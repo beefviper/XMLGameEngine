@@ -81,6 +81,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "hivebreaker", "Hive Breaker", "seek(guard, nearest(guard, [wasp]), 120 * seconds);" },
 		{ "homefold", "Homefold", "for (const other of lambs) {" },
 		{ "junkstorm", "Junk Storm", "get level() { return secondsLeft(this.timers[0]); }," },
+		{ "klondike", "Klondike", "function sendFitting(from, onto) {" },
 		{ "lilyrun", "Lily Run", "if (other === water && !touchesAny(duckling, river)) {" },
 		{ "minefield", "Minefield", "for (const square of squares.filter(square => sameCell(square, theCursor))) squareOpen(square);" },
 		{ "mossworm", "Mossworm", "function split(thing) {" },

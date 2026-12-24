@@ -559,6 +559,9 @@
   <xsl:template match="object[not(sprite)]/variables/variable[@name = 'place']" mode="knows" priority="3" />
   <xsl:template match="object/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round mirror toward lift solid place atEdge touches meets drawn reset links growing animation shown waited sinceStep stride steppedFrom facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile onPath grip ground pivot stroke spin sway swayed held carried dropped friction settled rest ', concat(' ', @name, ' '))] | group/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing animation shown waited sinceStep stride steppedFrom facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile onPath grip ground pivot stroke spin sway swayed held carried dropped friction settled rest ', concat(' ', @name, ' '))]" mode="knows" priority="2">named as a field of its own</xsl:template>
 
+  <!-- a card's color is its suit's: what it is drawn in is its looks' -->
+  <xsl:template match="group[@class = //holds/@class][sprite[2]]/variables/variable[@name = 'color']" mode="knows" priority="4" />
+
   <!-- : width, or nothing more when the number is named as the field is. -->
   <xsl:template match="*" mode="field">
     <xsl:param name="self" />

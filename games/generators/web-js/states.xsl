@@ -65,7 +65,13 @@
     <xsl:if test="inputs//trigger[count(. | $held) = count($held)]"><xsl:text>    steer: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'steer'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="inputs//trigger[count(. | $driven) = count($driven)]"><xsl:text>    drive: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'drive'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="inputs//input[@on = 'hold']"><xsl:text>    whileDown: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'while down'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
-    <xsl:if test="inputs//input[count(. | $let-go) = count($let-go)]"><xsl:text>    letGo: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'let go'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
+    <xsl:if test="inputs//input[count(. | $let-go) = count($let-go)]">
+      <xsl:variable name="let-go"><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'let go'" /></xsl:apply-templates></xsl:variable>
+      <xsl:choose>
+        <xsl:when test="inputs//undo"><xsl:value-of select="concat('    letGo: key =&gt; undoable(() =&gt; ', $let-go, '(key)),&#10;')" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('    letGo: ', $let-go, ',&#10;')" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
     <xsl:if test="inputs//trigger[count(. | $going-on) = count($going-on)]"><xsl:text>    hold: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'hold'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="inputs//input/*[count(. | $pressed) = count($pressed)]">
       <xsl:variable name="press"><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'press'" /></xsl:apply-templates></xsl:variable>
@@ -138,6 +144,7 @@ function change(next) {
         <xsl:for-each select="$maps[not(@in)]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
         <xsl:call-template name="first-scene"><xsl:with-param name="indent" select="'  '" /></xsl:call-template>
         <xsl:if test="$holders"><xsl:text>  dealOut();&#10;</xsl:text></xsl:if>
+        <xsl:if test="$cards-back"><xsl:text>  undoSteps = [];&#10;</xsl:text></xsl:if>
         <xsl:text>  change([</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>]);&#10;</xsl:text>
         <xsl:if test="$states/timers"><xsl:text>  startTimers(</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>);&#10;</xsl:text></xsl:if>
         <xsl:text>}&#10;</xsl:text>

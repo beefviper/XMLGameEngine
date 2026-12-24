@@ -395,6 +395,7 @@ set(web_js_games
 	games/descriptions/hivebreaker
 	games/descriptions/homefold
 	games/descriptions/junkstorm
+	games/descriptions/klondike
 	games/descriptions/lilyrun
 	games/descriptions/minefield
 	games/descriptions/mossworm

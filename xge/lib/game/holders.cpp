@@ -1345,6 +1345,8 @@ namespace xge
 			// A hand pointing into its own holder, emptied then dealt to again:
 			// at its first item.
 			if (holder && game.handOf(hand).at < 0 && !game.holderOf(*holder).items.empty() && !game.handOf(hand).own.empty() && holderNamed(game.handOf(hand).own) == holder) { game.handOf(hand).at = 0; }
+			// Past its top one, those on it gone: at the top one left.
+			if (holder) { game.handOf(hand).at = std::min(game.handOf(hand).at, static_cast<int>(game.holderOf(*holder).items.size()) - 1); }
 			Vector2f pointed = holder ? holder->position : hand.position;
 			Vector2f size = holder ? sizeOf(*holder) : Vector2f{};
 			if (holder && game.handOf(hand).at >= 0 && static_cast<std::size_t>(game.handOf(hand).at) < game.holderOf(*holder).items.size())

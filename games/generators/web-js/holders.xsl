@@ -28,6 +28,10 @@
   </xsl:template>
   <xsl:template match="holds/@class" mode="knows" />
   <xsl:template match="holds/@sprite" mode="knows"><xsl:if test="not(. = $packs[@class = current()/../@class]/sprite/@name)">that they do not have</xsl:if></xsl:template>
+  <xsl:variable name="loose" select="$holders/holds/spread[@sprite or most]" />
+  <xsl:template match="holds/spread[@sprite][../spread[not(@sprite)]] | holds/spread/@sprite | holds/spread[@sprite]/x | holds/spread[@sprite]/y | holds/spread[not(@sprite)]/most" mode="knows" />
+  <xsl:template match="holds/spread[@sprite][preceding-sibling::spread[@sprite]]" mode="knows" priority="2">of a second look</xsl:template>
+  <xsl:template match="holds/spread/width[//holds/spread[@sprite or most]]" mode="knows" priority="2">beside those that spread by their look, or the top few</xsl:template>
   <xsl:template match="holds/spread[not(@sprite)][not(preceding-sibling::spread)] | holds/spread[not(@sprite)]/x | holds/spread[not(@sprite)]/y | holds/spread[not(@sprite)]/width" mode="knows" />
   <xsl:template match="holds/counts | counts/@variable | counts/atmost" mode="knows" />
 
@@ -44,6 +48,20 @@
           <xsl:value-of select="concat(substring('across: ', 1, 8 * boolean(self::x)), substring('down: ', 1, 6 * boolean(self::y)), substring('room: ', 1, 6 * boolean(self::width)))" /><xsl:apply-templates select="." mode="value" />
         </xsl:for-each>
         <xsl:text>,&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:for-each select="spread[@sprite]">
+        <xsl:value-of select="concat($indent, 'by: { ', @sprite, ': { ')" />
+        <xsl:for-each select="x | y">
+          <xsl:if test="position() &gt; 1">, </xsl:if>
+          <xsl:value-of select="concat(substring('across: ', 1, 8 * boolean(self::x)), substring('down: ', 1, 6 * boolean(self::y)))" /><xsl:apply-templates select="." mode="value" />
+        </xsl:for-each>
+        <xsl:text> } },&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:for-each select="spread/most">
+        <xsl:choose>
+          <xsl:when test="string(number(.)) != 'NaN'"><xsl:value-of select="concat($indent, 'few: ', number(.), ',&#10;')" /></xsl:when>
+          <xsl:otherwise><xsl:value-of select="concat($indent, 'get few() { return ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>; },&#10;</xsl:text></xsl:otherwise>
+        </xsl:choose>
       </xsl:for-each>
       <xsl:for-each select="counts/atmost"><xsl:value-of select="concat($indent, 'most: ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>,&#10;</xsl:text></xsl:for-each>
       <xsl:apply-templates select="." mode="accept-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
@@ -207,7 +225,33 @@ function lay(cards, into, look = into.shows) {
   into.has.push(...cards);
   layOut(into);
 }
-
+</xsl:text>
+    <xsl:if test="$loose"><xsl:call-template name="lay-loose" /></xsl:if>
+    <xsl:if test="not($loose)"><xsl:call-template name="lay-out" /></xsl:if>
+    <xsl:call-template name="after-laying" />
+  </xsl:template>
+  <!-- each by its look, or only so many of the top -->
+  <xsl:template name="lay-loose">
+    <xsl:text>
+// What one holds where it lies: each on from the one under it, </xsl:text>
+    <xsl:if test="$loose/@sprite">by the look of that</xsl:if><xsl:if test="$loose/@sprite and $loose/most">, and
+// </xsl:if><xsl:if test="$loose/most">of some only the top few</xsl:if><xsl:text>.
+function layOut(pile) {
+  const { </xsl:text><xsl:if test="$loose/most">few = Infinity, </xsl:if><xsl:text>has } = pile;
+  let { x, y } = pile;
+  has.forEach((card, i) =&gt; {
+    Object.assign(card, { x, y });
+</xsl:text>
+    <xsl:if test="$loose/most"><xsl:text>    if (has.length - i &gt; few) return;&#10;</xsl:text></xsl:if>
+    <xsl:text>    const { across = 0, down = 0 } = </xsl:text><xsl:if test="$loose/@sprite">pile.by?.[card.look] ?? </xsl:if><xsl:text>pile;
+    x += across;
+    y += down;
+  });
+}
+</xsl:text>
+  </xsl:template>
+  <xsl:template name="lay-out">
+    <xsl:text>
 // What one holds where it lies: each on from the one under it.
 function layOut({ x, y, </xsl:text>
     <xsl:if test="$holders/holds/spread/x">across = 0, </xsl:if><xsl:if test="$holders/holds/spread/y">down = 0, </xsl:if><xsl:if test="$holders/holds/spread/width">room = Infinity, </xsl:if>
@@ -227,6 +271,16 @@ function layOut({ x, y, </xsl:text>
     <xsl:text>;
 }
 </xsl:text>
+  </xsl:template>
+  <xsl:template name="after-laying">
+    <xsl:if test="$holders/holds/top">
+      <xsl:text>
+// What is on top is turned as its pile has it.
+function showTop({ has, turns }) {
+  if (turns &amp;&amp; has.length) has.at(-1).look = turns;
+}
+</xsl:text>
+    </xsl:if>
     <xsl:if test="//order[random]">
       <xsl:text>
 // Puts what one holds in any order.

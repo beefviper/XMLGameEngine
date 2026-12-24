@@ -33,6 +33,8 @@
     <xsl:variable name="row" select="number(substring-before(substring-after($field, '.'), '.'))" />
     <xsl:variable name="group" select="$kinds/self::group[@name = substring-before($text, '.')][$number &gt;= 1]" />
     <xsl:choose>
+      <!-- of the card another is laid on -->
+      <xsl:when test="starts-with($text, 'top.') and ancestor::accepts"><xsl:text>top.</xsl:text><xsl:call-template name="field-name"><xsl:with-param name="name" select="$field" /></xsl:call-template></xsl:when>
       <xsl:when test="$cell and $row &gt;= 1 and $made">
         <xsl:apply-templates select="$cell" mode="called" /><xsl:value-of select="concat('[', ($row - 1) * sum($cell/columns) + $number - 1 + ($row - 1) * not($cell/columns), ']')" />
         <xsl:call-template name="field-of"><xsl:with-param name="name" select="substring-after(substring-after($field, '.'), '.')" /></xsl:call-template>

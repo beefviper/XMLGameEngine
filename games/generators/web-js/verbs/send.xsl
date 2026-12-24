@@ -18,6 +18,16 @@
 
   <xsl:template match="send[@from]/@sprite" mode="knows"><xsl:if test="not(. = $seen-packs/sprite/@name)">that they do not have</xsl:if></xsl:template>
 
+  <!-- the first top one that one of the others takes -->
+  <xsl:template match="send/fits[not(node())]" mode="knows">
+    <xsl:if test="not($hands)">where there is no hand</xsl:if>
+    <xsl:if test="../@sprite or ../all">of a look, or of all</xsl:if>
+  </xsl:template>
+  <xsl:template match="send[fits]" mode="asked" priority="2">
+    <xsl:text>sendFitting([</xsl:text><xsl:call-template name="listed"><xsl:with-param name="things" select="$holders[@name = current()/@from]" /></xsl:call-template>
+    <xsl:text>], [</xsl:text><xsl:call-template name="listed"><xsl:with-param name="things" select="$holders[@name = current()/@into]" /></xsl:call-template><xsl:text>])</xsl:text>
+  </xsl:template>
+
   <!-- wherever they are -->
   <xsl:template match="send[@from = //group[columns and rows]/@name]" mode="do" priority="2">
     <xsl:text>gather(</xsl:text><xsl:apply-templates select="$seen-packs[@name = current()/@from]" mode="called" />
@@ -80,6 +90,18 @@ function send(from, into, count = from.has.length</xsl:text><xsl:if test="//send
   lay(sent, into</xsl:text><xsl:if test="//send/@sprite">, look</xsl:if><xsl:text>);
 </xsl:text><xsl:if test="$holders/holds/top"><xsl:text>  showTop(from);&#10;</xsl:text></xsl:if><xsl:text>  layOut(from);
 </xsl:text><xsl:text>  return sent.length &gt; 0;
+}
+</xsl:text></xsl:if>
+    <xsl:if test="//send/fits"><xsl:text>
+// The first top card, face up, that one of the others takes, onto that. Whether there
+// is one.
+function sendFitting(from, onto) {
+  for (const pile of from) {
+    const top = pile.has.at(-1);
+    const taker = top &amp;&amp; isUp(top) &amp;&amp; onto.find(other =&gt; other !== pile &amp;&amp; takes(other, [top]));
+    if (taker) return send(pile, taker, 1);
+  }
+  return false;
 }
 </xsl:text></xsl:if>
     <xsl:if test="not($seen-holders) and //send[not(@object)]"><xsl:text>
