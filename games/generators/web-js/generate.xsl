@@ -41,6 +41,7 @@
   <xsl:include href="demo.xsl" />
   <xsl:include href="drag.xsl" />
   <xsl:include href="driving.xsl" />
+  <xsl:include href="fields.xsl" />
   <xsl:include href="friction.xsl" />
   <xsl:include href="grip.xsl" />
   <xsl:include href="mirror.xsl" />

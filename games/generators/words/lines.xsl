@@ -4,20 +4,28 @@
 <!-- author: beefviper -->
 <!-- date: Dec 23, 2026 -->
 
-<!-- Pictures of <line>s, as the game is prepared (prepare.xsl). -->
+<!-- Pictures of <line>s and <polygon>s, as the game is prepared (prepare.xsl). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
     exclude-result-prefixes="exsl">
 
-  <!-- What is drawn with lines is a picture like those in rows, <bitmap><line>...</line></bitmap>:
+  <!-- What is drawn with lines or polygons is a picture like those in rows, <bitmap><line>...</line></bitmap>:
        as big as they reach, and with a heading, as the square they turn in. -->
-  <xsl:template match="objects//drawing[@from] | pictures/drawing[line]" mode="animated">
+  <xsl:template match="objects//drawing[@from] | pictures/drawing" mode="animated">
     <bitmap><xsl:apply-templates select="@* | node()" mode="animated" /></bitmap>
   </xsl:template>
-  <xsl:template match="objects//sprite[line]" mode="animated"><xsl:apply-templates select="." mode="a-look" /></xsl:template>
-  <xsl:template match="sprite[line]" mode="a-look">
+  <xsl:template match="objects//sprite[line or polygon]" mode="animated"><xsl:apply-templates select="." mode="a-look" /></xsl:template>
+  <xsl:template match="sprite[line or polygon]" mode="a-look">
     <sprite><xsl:copy-of select="@*" /><bitmap><xsl:apply-templates select="node()" mode="animated" /></bitmap></sprite>
+  </xsl:template>
+  <xsl:template match="animation/frame[line or polygon]" mode="animated">
+    <frame><xsl:copy-of select="@*" /><bitmap><xsl:copy-of select="line | polygon" /></bitmap><xsl:copy-of select="*[not(self::line or self::polygon)]" /></frame>
+  </xsl:template>
+  <xsl:template match="bitmap[polygon or /game/pictures/bitmap[polygon]/@name = @from]" mode="size" priority="1">
+    <xsl:variable name="points" select="(. | /game/pictures/bitmap[@name = current()/@from])/polygon/point" />
+    <width><xsl:for-each select="$points"><xsl:sort select="x" data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="ceiling(x)" /></xsl:if></xsl:for-each></width>
+    <height><xsl:for-each select="$points"><xsl:sort select="y" data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="ceiling(y)" /></xsl:if></xsl:for-each></height>
   </xsl:template>
   <xsl:template match="bitmap[line or /game/pictures/bitmap[line]/@name = @from]" mode="size" priority="1">
     <xsl:variable name="lines" select="line | /game/pictures/bitmap[@name = current()/@from]/line" />

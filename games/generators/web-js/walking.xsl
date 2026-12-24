@@ -139,10 +139,10 @@ function tilesOf({ x, y, tileWidth, tileHeight, rows }, letter) {
 
   <!-- <go>, <hunt> and <wander> are given to it, and are what it does from then on. -->
   <xsl:template match="action/hunt | timer/hunt | condition/hunt | then/hunt | hunt/@object | hunt/search | hunt/ahead | otherwise/hunt" mode="knows">
-    <xsl:if test="self::hunt and not(ancestor::*[self::object or self::group][.//maze])">by what walks no map</xsl:if>
+    <xsl:if test="self::hunt and not(ancestor::*[self::object or self::group][.//maze or rides])">by what walks no map</xsl:if>
   </xsl:template>
   <xsl:template match="action/wander | timer/wander | condition/wander | then/wander | otherwise/wander" mode="knows">
-    <xsl:if test="not(ancestor::*[self::object or self::group][.//maze])">by what walks no map</xsl:if>
+    <xsl:if test="not(ancestor::*[self::object or self::group][.//maze or rides])">by what walks no map</xsl:if>
   </xsl:template>
 
   <xsl:template match="hunt" mode="do">
@@ -171,8 +171,9 @@ function go(walker, way, speed) {
   </xsl:template>
   <xsl:template match="hunt" mode="function-of">
     <xsl:text>
-// Goes for another thing: at each tile it takes the way that </xsl:text>
+// Goes for another thing: </xsl:text><xsl:choose><xsl:when test="$walkers">at each tile</xsl:when><xsl:otherwise>where lines meet</xsl:otherwise></xsl:choose><xsl:text> it takes the way that </xsl:text>
     <xsl:choose>
+      <xsl:when test="not($walkers)">is the shortest to it</xsl:when>
       <xsl:when test="not(//hunt[not(search)])">is the shortest to it</xsl:when>
       <xsl:otherwise>
         <xsl:text>brings it nearest</xsl:text>
@@ -190,7 +191,7 @@ function hunt(walker, quarry, speed</xsl:text><xsl:if test="//hunt/ahead or //hu
   </xsl:template>
   <xsl:template match="wander" mode="function-of">
     <xsl:text>
-// Takes any way at each tile</xsl:text><xsl:if test="not($upright)">, but never back</xsl:if><xsl:text>.
+// Takes any way </xsl:text><xsl:choose><xsl:when test="$walkers">at each tile</xsl:when><xsl:otherwise>where lines meet</xsl:otherwise></xsl:choose><xsl:if test="not($upright)">, but never back</xsl:if><xsl:text>.
 function wander(walker, speed) {
   walker.walk = { speed };
 }

@@ -20,9 +20,11 @@
   </xsl:template>
   <xsl:template name="live">
     <xsl:param name="text" />
+    <!-- a record cannot name a record while it is being made -->
+    <xsl:variable name="made" select="not(ancestor::variables) or ancestor::variable[@update = 'live']" />
     <xsl:variable name="owner" select="$objects[@name = substring-before($text, '.')]" />
     <xsl:variable name="field" select="substring-after($text, '.')" />
-    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude or $field = 'light' and $owner/light
+    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude or $field = 'light' and $owner/light or $field = 'claimed' and $owner/field or $field = 'drawing' and $owner/rides/draws or $field = 'fused' and $owner/rides/fuse
         or contains(' x y width height velocity.x velocity.y @scene ', concat(' ', $field, ' '))" />
     <!-- grouper.2.y: of the second of a group -->
     <xsl:variable name="number" select="number(substring-before($field, '.'))" />
@@ -31,11 +33,11 @@
     <xsl:variable name="row" select="number(substring-before(substring-after($field, '.'), '.'))" />
     <xsl:variable name="group" select="$kinds/self::group[@name = substring-before($text, '.')][$number &gt;= 1]" />
     <xsl:choose>
-      <xsl:when test="$cell and $row &gt;= 1 and not(ancestor::variables)">
+      <xsl:when test="$cell and $row &gt;= 1 and $made">
         <xsl:apply-templates select="$cell" mode="called" /><xsl:value-of select="concat('[', ($row - 1) * sum($cell/columns) + $number - 1 + ($row - 1) * not($cell/columns), ']')" />
         <xsl:call-template name="field-of"><xsl:with-param name="name" select="substring-after(substring-after($field, '.'), '.')" /></xsl:call-template>
       </xsl:when>
-      <xsl:when test="$group and not(ancestor::variables)">
+      <xsl:when test="$group and $made">
         <xsl:choose>
           <xsl:when test="$group/member[$number]/@name"><xsl:apply-templates select="$group/member[$number]" mode="called" /></xsl:when>
           <xsl:otherwise><xsl:apply-templates select="$group" mode="called" /><xsl:value-of select="concat('[', $number - 1, ']')" /></xsl:otherwise>
@@ -50,8 +52,7 @@
       <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /></xsl:when>
       <!-- a scene's own number -->
       <xsl:when test="$scenes/variables/variable[@name = $text]"><xsl:value-of select="concat($scene-one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template></xsl:when>
-      <!-- a record cannot name a record while it is being made -->
-      <xsl:when test="$own and not(ancestor::variables)">
+      <xsl:when test="$own and $made">
         <xsl:apply-templates select="$owner" mode="called" />
         <xsl:call-template name="field-of"><xsl:with-param name="name" select="$field" /></xsl:call-template>
       </xsl:when>
@@ -74,7 +75,7 @@
   </xsl:template>
 
   <!-- <self>worth</self>: of the thing whose rule or action it is in -->
-  <xsl:template match="map/group/sprite/text/number/self | collision/*//self | action/*//self | object/timers//self | group/timers//self" mode="knows">
+  <xsl:template match="map/group/sprite/text/number/self | collision/*//self | action/*//self | object/timers//self | group/timers//self | variables/variable[@update = 'live']//self" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
     <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')) or $its/parent::map and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
   </xsl:template>

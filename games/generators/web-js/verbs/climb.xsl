@@ -5,19 +5,38 @@
 <!-- date: Dec 23, 2026 -->
 
 <!-- <climb direction class="ladder">speed</climb>: up or down a ladder while its key is
-     held (driving.xsl). -->
+     held (driving.xsl), or once a rule has sent it, to the end of it. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="action/climb" mode="knows">
     <xsl:choose>
-      <xsl:when test="count(.. | $driving) != count($driving)">that no key goes on with</xsl:when>
-      <xsl:when test="../*[not(self::climb)]">with something else</xsl:when>
+      <xsl:when test="count(. | $sent-climbing) != count($sent-climbing) and ../*[not(self::climb)]">with something else</xsl:when>
       <xsl:when test="../../action/climb/@class != @class">of ladders of several classes</xsl:when>
-      <xsl:when test="../../../descendant-or-self::*[@copies]">of what is made while the game runs</xsl:when>
+      <xsl:when test="count(. | $sent-climbing) = count($sent-climbing) and ../../action/climb[count(. | $sent-climbing) != count($sent-climbing)]">by a rule, of what keys take up and down too</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="climb/@direction | climb/@class" mode="knows" />
+
+  <!-- One a rule sends, not a key: tyre.climbs = 90; it goes on until it is off. -->
+  <xsl:variable name="sent-climbing" select="//action[not(@name = $inputs/trigger/@action)]/climb" />
+  <xsl:template match="climb" mode="do">
+    <xsl:param name="it" />
+    <xsl:value-of select="concat($it, '.climbs = ')" />
+    <xsl:choose>
+      <xsl:when test="@direction = 'down'"><xsl:apply-templates select="." mode="value" /></xsl:when>
+      <xsl:otherwise>-<xsl:apply-templates select="." mode="value"><xsl:with-param name="wrap" select="3" /></xsl:apply-templates></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>;</xsl:text>
+  </xsl:template>
+  <xsl:template name="climb-on">
+    <xsl:if test="$sent-climbing">
+      <xsl:text>  for (const thing of </xsl:text><xsl:if test="$staged">current().</xsl:if><xsl:text>things</xsl:text><xsl:value-of select="$flat" /><xsl:text>) {
+    if (thing.climbs) climb(thing, thing.climbs, seconds);
+  }
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
 
   <!-- climb(player, climbspeed * (down.down - down.up), seconds); -->
   <xsl:template name="climb-drive">
@@ -48,7 +67,9 @@
     <xsl:variable name="climbs" select="ancestor-or-self::*[self::object or self::group]/actions/action/climb" />
     <xsl:if test="$climbs">
       <xsl:variable name="lands" select="ancestor-or-self::*[self::object or self::group]/collisions//land/ancestor::collision[@class or @object][1]" />
-      <xsl:value-of select="concat($indent, 'climbing: false,&#10;', $indent, 'ladders: () =&gt; ')" />
+      <xsl:value-of select="concat($indent, 'climbing: false,&#10;')" />
+      <xsl:if test="$climbs[count(. | $sent-climbing) = count($sent-climbing)]"><xsl:value-of select="concat($indent, 'climbs: 0, // how fast it was sent down a ladder, or up one&#10;')" /></xsl:if>
+      <xsl:value-of select="concat($indent, 'ladders: () =&gt; ')" />
       <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = $climbs/@class]" /></xsl:call-template>
       <xsl:value-of select="concat(',&#10;', $indent, 'floors: () =&gt; ')" />
       <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = $lands/@class or ancestor-or-self::*/@name = $lands/@object]" /></xsl:call-template>
@@ -90,9 +111,10 @@ function climb(thing, speed, seconds) {
   thing.velocityX = 0;
   thing.velocityY = (to - feet) / seconds;
   const atEnd = speed &lt; 0 &amp;&amp; to === top || speed > 0 &amp;&amp; to === bottom;
-  if (atEnd &amp;&amp; (!was || hasFloorAt(thing, to))) {
+  if (atEnd &amp;&amp; (!was || </xsl:text><xsl:if test="$sent-climbing">thing.climbs || </xsl:if><xsl:text>hasFloorAt(thing, to))) {
     thing.climbing = false;
-    thing.velocityX = thing.wantedX;
+</xsl:text><xsl:if test="$sent-climbing"><xsl:text>    thing.climbs = 0;
+</xsl:text></xsl:if><xsl:text>    thing.velocityX = thing.wantedX;
   }
 }
 </xsl:text>

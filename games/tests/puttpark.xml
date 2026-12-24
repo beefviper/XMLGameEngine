@@ -61,6 +61,18 @@
     <expect object="arrow" variable="x"><atleast><subtract><value><add><value>ball.x</value><value><subtract><value><divide><value>ball.width</value><value>2</value></divide></value><value><divide><value>arrow.width</value><value>2</value></divide></value></subtract></value></add></value><value>1</value></subtract></atleast></expect> <expect object="arrow" variable="x"><atmost><add><value><add><value>ball.x</value><value><subtract><value><divide><value>ball.width</value><value>2</value></divide></value><value><divide><value>arrow.width</value><value>2</value></divide></value></subtract></value></add></value><value>1</value></add></atmost></expect>
   </test>
 
+  <test name="letgo" from="playing">
+    <says>a key let go stops the arrow turning, also while it waits for the ball</says>
+    <press button="d" /> <wait>0.17</wait>
+    <set variable="arrow.power">20</set> <press button="space" /> <release button="space" />
+    <expect object="arrow" sprite="waiting" />
+    <release button="d" />
+    <expect object="arrow" sprite="ready"><within>15</within></expect>
+    <remember name="was" object="arrow" />
+    <wait>0.17</wait>
+    <expect object="arrow" variable="heading"><equal>was.heading</equal></expect>
+  </test>
+
   <!-- the holes -->
 
   <test name="sunk" from="playing">

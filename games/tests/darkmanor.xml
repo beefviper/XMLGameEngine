@@ -172,6 +172,19 @@
     <expect object="piece1"><shown /></expect>
   </test>
 
+  <test name="floorbelow" from="stairs">
+    <says>a light on one floor finds nothing on the floor above it</says>
+    <die object="rat" /> <die object="moth" />
+    <set variable="player.x">691</set> <set variable="player.y">135</set>
+    <enter scene="floor1" />
+    <set variable="player.x">491</set> <set variable="player.y">255</set>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect scene="floor1" />
+    <enter scene="floor2" />
+    <expect object="piece1"><hidden /></expect>
+  </test>
+
   <test name="takes" from="found">
     <says>taken, it is one of three</says>
     <set variable="player.x"><add><value>piece1.x</value><value>25</value></add></set> <set variable="player.y">piece1.y</set>

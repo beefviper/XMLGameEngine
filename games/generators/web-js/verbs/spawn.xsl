@@ -24,7 +24,7 @@
   <xsl:template match="spawn[not(free)]" mode="asked" priority="2">
     <xsl:param name="it" />
     <xsl:variable name="group" select="$copied[@name = current()/@object]" />
-    <xsl:variable name="by"><xsl:if test="ancestor::objects"><xsl:value-of select="$it" /></xsl:if></xsl:variable>
+    <xsl:variable name="by"><xsl:if test="ancestor::objects and not(ancestor::object[1][not(sprite or animation)])"><xsl:value-of select="$it" /></xsl:if></xsl:variable>
     <!-- where words are drawn, where one goes is drawn before what it is: spawn(makeStone, status, { x: 40 }) -->
     <xsl:variable name="made"><xsl:choose>
       <xsl:when test="$worded and ($by != '' or position or velocity)"><xsl:apply-templates select="$group" mode="maker-name" /></xsl:when>

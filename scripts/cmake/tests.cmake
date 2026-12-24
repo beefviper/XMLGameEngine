@@ -403,6 +403,7 @@ set(web_js_games
 	games/descriptions/dockside
 	games/descriptions/doubles
 	games/descriptions/embers
+	games/descriptions/fenceline
 	games/descriptions/flaklanes
 	games/descriptions/hailword
 	games/descriptions/hedgehop
@@ -414,9 +415,11 @@ set(web_js_games
 	games/descriptions/nightwings
 	games/descriptions/pinball
 	games/descriptions/puttpark
+	games/descriptions/ravine
 	games/descriptions/robothalls
 	games/descriptions/rockfall
 	games/descriptions/sapper
+	games/descriptions/scaffold
 	games/descriptions/shortorder
 	games/descriptions/skyshield
 	games/descriptions/snake
@@ -427,6 +430,7 @@ set(web_js_games
 	games/descriptions/sunwell
 	games/descriptions/tankduel
 	games/descriptions/threekeys
+	games/descriptions/tinrow
 	games/descriptions/touchdown
 	games/descriptions/tumblers
 	games/descriptions/vinerun

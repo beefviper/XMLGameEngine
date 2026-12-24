@@ -63,7 +63,7 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="sized" /></xsl:copy>
   </xsl:template>
   <xsl:template match="objects//bitmap/width | objects//bitmap/height | sprite/animation/width | sprite/animation/height" mode="sized" />
-  <xsl:template match="objects//bitmap[@from or row]" mode="sized">
+  <xsl:template match="objects//bitmap[@from or row or polygon]" mode="sized">
     <xsl:variable name="size"><xsl:apply-templates select="." mode="size" /></xsl:variable>
     <xsl:copy>
       <xsl:apply-templates select="@* | node()" mode="sized" />
