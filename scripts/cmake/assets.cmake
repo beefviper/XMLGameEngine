@@ -250,6 +250,7 @@ set(data_generators
 	"games/generators/web-js/verbs/despawn.xsl"
 	"games/generators/web-js/verbs/die.xsl"
 	"games/generators/web-js/verbs/enter.xsl"
+	"games/generators/web-js/verbs/fill.xsl"
 	"games/generators/web-js/verbs/fire.xsl"
 	"games/generators/web-js/verbs/fullscreen.xsl"
 	"games/generators/web-js/verbs/go.xsl"

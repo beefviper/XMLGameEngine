@@ -81,6 +81,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "lilyrun", "Lily Run", "if (other === water && !touchesAny(duckling, river)) {" },
 		{ "minefield", "Minefield", "for (const square of squares.filter(square => sameCell(square, theCursor))) squareOpen(square);" },
 		{ "mossworm", "Mossworm", "function split(thing) {" },
+		{ "mowline", "Mowline", "function fill(thing, makeWall, walls, line = []) {" },
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
 		{ "pinball", "Pinball", "swing(leftflipper, down.flip, 30, -60, 0.1, seconds);" },
 		{ "prismfall", "Prism Fall", "if (turnBack(shards, side)) for (const each of shards) each.y += 12;" },

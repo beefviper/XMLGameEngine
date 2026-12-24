@@ -20,7 +20,7 @@
   <xsl:template match="input/reset[not(@*)] | conditions//condition/reset[not(@*)]" mode="knows" />
   <xsl:template match="collision/reset[@object] | action/reset[@object] | input/reset[@object] | condition/reset[@object] | timer/reset[@object] | then/reset[@object] | otherwise/reset[@object]" mode="knows" />
   <xsl:template match="reset/@object" mode="knows">
-    <xsl:if test="not($placed/ancestor-or-self::*[self::object or self::group or self::member]/@name = current() or $begun-groups/@name = current() or $copied/ancestor-or-self::group/@name = current() or $maps/group/@name = current())">that is not there</xsl:if>
+    <xsl:if test="not($placed/ancestor-or-self::*[self::object or self::group or self::member]/@name = current() or $begun-groups/@name = current() or $copied/ancestor-or-self::group/@name = current() or $maps/@name = current() or $maps/*/@name = current())">that is not there</xsl:if>
   </xsl:template>
 
   <xsl:template match="group/collisions/collision/reset[not(@*)] | group/actions/action/reset[not(@*)] | group/timers/timer/reset[not(@*)]" mode="do" priority="1"><xsl:param name="it" /><xsl:value-of select="concat($it, '.reset(', substring($it, 1, 99 * boolean(../../../descendant-or-self::group[@many or columns or rows])), ');')" /></xsl:template>
@@ -29,7 +29,7 @@
   </xsl:template>
   <xsl:template match="input/reset[not(@*)] | conditions//condition/reset[not(@*)]" mode="do" priority="2">newGame();</xsl:template>
   <xsl:template match="reset[@object]" mode="do" priority="2">
-    <xsl:for-each select="$placed[ancestor-or-self::*[self::object or self::group or self::member]/@name = current()/@object] | $begun-groups[@name = current()/@object] | $copied[ancestor-or-self::group/@name = current()/@object] | $maps/group[@name = current()/@object]">
+    <xsl:for-each select="$placed[ancestor-or-self::*[self::object or self::group or self::member]/@name = current()/@object] | $begun-groups[@name = current()/@object] | $copied[ancestor-or-self::group/@name = current()/@object] | $maps[@name = current()/@object] | $maps/*[@name = current()/@object]">
       <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
       <xsl:choose>
         <xsl:when test="@copies"><xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);</xsl:text></xsl:when>

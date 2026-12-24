@@ -810,6 +810,21 @@ TEST_CASE("A <trail> leaves its piece in each cell the piece steps out of and le
 	CHECK(play.game.place(play.get("playing.drawer")).column == 4.0f);
 }
 
+TEST_CASE("A piece on cells stays in its cell while one of two keys that <move> it is let go", "[cells]")
+{
+	const std::string moves = "<move direction=\"right\">10<wait>0.5</wait></move>";
+	played::Scratch file(drawField({ "#######", "#@....#", "#######" }, moves), "<trigger object=\"drawer\" action=\"go\" /></input>"
+		"<input button=\"d\"><trigger object=\"drawer\" action=\"go\" />");
+	Played play(file.path);
+	play.engine.handleKeyPressed(KeyCode::Space);
+	play.engine.handleKeyPressed(KeyCode::D);
+	play.engine.handleKeyReleased(KeyCode::D);
+	const float x = play.get("playing.drawer").position.x;
+	play.frames(20);
+	CHECK(play.game.place(play.get("playing.drawer")).column == 4.0f);
+	CHECK(play.get("playing.drawer").position.x == x);
+}
+
 TEST_CASE("A <fill> fills each area shut in by the walls that holds nothing, and the cell it stands in", "[cells][fill]")
 {
 	played::Scratch file(drawField({ "#######", "#..#..#", "#..#x.#", "#@#####" }, "<fill object=\"walls\" />"), drawKeys);

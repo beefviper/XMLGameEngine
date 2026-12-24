@@ -76,6 +76,7 @@
   <xsl:include href="verbs/despawn.xsl" />
   <xsl:include href="verbs/die.xsl" />
   <xsl:include href="verbs/enter.xsl" />
+  <xsl:include href="verbs/fill.xsl" />
   <xsl:include href="verbs/fire.xsl" />
   <xsl:include href="verbs/fullscreen.xsl" />
   <xsl:include href="verbs/go.xsl" />

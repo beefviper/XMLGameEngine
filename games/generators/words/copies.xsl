@@ -15,6 +15,9 @@
      own name, each in turn: <x><each><value>-96</value><value>84</value></each></x>.
      What cannot be said so is left, for the list of gaps.
 
+     A thing of a map that no letter stands for, and that something there leaves or
+     puts into cells, is a group of as many as there come to be.
+
      Mode "copied" is done after the scenes are laid together (prepare.xsl). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
@@ -58,6 +61,10 @@
   <xsl:template match="state/shows/show[@object = /game/objects/*/@name]" mode="copied">
     <xsl:variable name="home"><xsl:apply-templates select="/game/objects/*[@name = current()/@object]" mode="home" /></xsl:variable>
     <xsl:if test="not(starts-with($home, concat(generate-id(ancestor::state), ' ')))"><xsl:copy-of select="." /></xsl:if>
+  </xsl:template>
+
+  <xsl:template match="map/object[not(@char)][@name = //trail/@object or @name = //fill/@object]" mode="copied">
+    <group><xsl:apply-templates select="@* | node()" mode="copied" /></group>
   </xsl:template>
 
   <xsl:template match="object" mode="copies">

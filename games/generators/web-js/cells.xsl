@@ -32,10 +32,22 @@
     <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$group" /></xsl:call-template>
   </xsl:template>
   <!-- those put back while the game runs -->
-  <xsl:variable name="laid-again" select="$maps/group[@name = //reset/@object]" />
+  <xsl:variable name="laid-again" select="$maps/*[@name = //reset/@object]" />
+  <!-- One a key steps: at once, and on that way until the key is let go. -->
+  <xsl:variable name="key-steps" select="$maps//action[move]" />
+  <xsl:template match="map//action/move/wait" mode="knows" />
+  <xsl:template match="map//action[move]" mode="knows" priority="4"><xsl:if test="*[2] or not(@name = $inputs[not(@on)]/trigger/@action)">of a &lt;move&gt; and something else, or by no key</xsl:if></xsl:template>
+  <xsl:template match="map//group/actions/action[move]" mode="knows" priority="5">of a group stepped by a key</xsl:template>
+  <!-- another state is played: no key steps it any more -->
+  <xsl:template name="steps-end">
+    <xsl:for-each select="$key-steps[generate-id() = generate-id(../action[move][1])]"><xsl:text>  </xsl:text><xsl:apply-templates select="../.." mode="called" /><xsl:text>.direction = undefined;&#10;</xsl:text></xsl:for-each>
+  </xsl:template>
+  <!-- what it leaves in a cell it steps out of -->
+  <xsl:template match="map/object/trail | trail/@object[. = ../../../group[not(group)]/@name]" mode="knows" />
+  <xsl:variable name="trails" select="$maps//trail" />
 
   <xsl:variable name="maps" select="(/game/states/objects | /game/states/state/objects)/map[cells]" />
-  <xsl:variable name="goes" select="$maps//go" />
+  <xsl:variable name="goes" select="$maps//go | $maps//action/move" />
   <xsl:variable name="asks" select="$maps//hop | $maps//shove | //slide[@class]" />
   <!-- how a step not made ends -->
   <xsl:variable name="refused"><xsl:text>return</xsl:text><xsl:if test="$asks"> false</xsl:if><xsl:text>;</xsl:text></xsl:variable>
@@ -130,8 +142,8 @@ function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:tex
       <xsl:value-of select="concat('  ', $it, '.rows = ', $scene-one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
     </xsl:if>
     <xsl:apply-templates select=".//group[not(group)]" mode="emptied" />
-    <xsl:if test="group[count(. | $laid-again) = count($laid-again)]"><xsl:value-of select="concat('  layOut(', $it, ');&#10;')" /></xsl:if>
-    <xsl:if test=".//@char and not(group[count(. | $laid-again) = count($laid-again)])"><xsl:value-of select="concat('  ', $it, '.rows.forEach((letters, row) =&gt; [...letters].forEach((letter, column) =&gt; {&#10;    const thing = ', $it, '.letters[letter]?.();&#10;    if (thing) putInCell(thing, ', $it, ', column + 1, row + 1);&#10;  }));&#10;')" /></xsl:if>
+    <xsl:if test="*[count(. | $laid-again) = count($laid-again)]"><xsl:value-of select="concat('  layOut(', $it, ');&#10;')" /></xsl:if>
+    <xsl:if test=".//@char and not(*[count(. | $laid-again) = count($laid-again)])"><xsl:value-of select="concat('  ', $it, '.rows.forEach((letters, row) =&gt; [...letters].forEach((letter, column) =&gt; {&#10;    const thing = ', $it, '.letters[letter]?.();&#10;    if (thing) putInCell(thing, ', $it, ', column + 1, row + 1);&#10;  }));&#10;')" /></xsl:if>
     <xsl:for-each select="object">
       <xsl:variable name="thing"><xsl:apply-templates select="." mode="called" /></xsl:variable>
       <xsl:if test="sprite[2]"><xsl:value-of select="concat('  ', $thing, &quot;.look = '&quot;, sprite[1]/@name, &quot;';&#10;&quot;)" /></xsl:if>
@@ -140,7 +152,7 @@ function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:tex
         <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
         <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
-      <xsl:if test="actions/action/go"><xsl:value-of select="concat('  ', $thing, '.direction = undefined;&#10;')" /></xsl:if>
+      <xsl:if test="actions/action//go or actions/action/move"><xsl:value-of select="concat('  ', $thing, '.direction = undefined;&#10;')" /></xsl:if>
       <xsl:if test="chain">
         <xsl:value-of select="concat('  ', $thing, '.links = linksOf(', $thing, ', ')" />
         <xsl:apply-templates select="../group[@name = current()/chain/@object]" mode="called" />
@@ -148,7 +160,7 @@ function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:tex
       </xsl:if>
     </xsl:for-each>
     <xsl:text>}&#10;</xsl:text>
-    <xsl:for-each select="group[count(. | $laid-again) = count($laid-again)]">
+    <xsl:for-each select="*[count(. | $laid-again) = count($laid-again)]">
       <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:text>() {&#10;</xsl:text>
       <xsl:apply-templates select="descendant-or-self::group[not(group)]" mode="emptied" />
       <xsl:value-of select="concat('  layOut(', $it, &quot;, '&quot;)" />
@@ -268,6 +280,7 @@ const ways = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
         <xsl:text>
 // A step into the next cell. Something in it is touched, and the step is made
 // only if that took it away.</xsl:text>
+        <xsl:if test="$trails"> One that draws a line leaves some of it behind.</xsl:if>
         <xsl:if test="$chains"> What follows comes after, each into the cell of the
 // one ahead, so the last one's cell is as good as empty.</xsl:if>
         <xsl:if test="$throughs">&#10;// One that passes goes in all the same.</xsl:if>
@@ -324,6 +337,14 @@ function takeStep(thing, direction) {
         </xsl:choose>
         <xsl:text>  putInCell(thing, map, ...next);
 </xsl:text>
+        <xsl:choose>
+          <xsl:when test="$trails and $demo and $chances"><xsl:text>  if (thing.trail &amp;&amp; !inCell(map, column, row)) {
+    if (demoPlaying) random(); // one was drawn here as the demo was played
+    putInCell(thing.trail(), map, column, row);
+  }
+</xsl:text></xsl:when>
+          <xsl:when test="$trails"><xsl:text>  if (thing.trail &amp;&amp; !inCell(map, column, row)) putInCell(thing.trail(), map, column, row);&#10;</xsl:text></xsl:when>
+        </xsl:choose>
         <xsl:if test="$chains">
           <xsl:text>  let left = [column, row];
   for (const link of links) {
