@@ -45,14 +45,39 @@ FAIL  fourthhit: the fourth hit makes the ball faster
 
 | Step | Does |
 |---|---|
-| `<tap button="space" />` | presses a key and lets it go |
+| `<tap button="space" />` | presses a key and lets it go; `<tap button="w">3</tap>` does so three times |
 | `<press button="up" />`, `<release button="up" />` | holds a key down until it is let go |
 | `<wait>0.5</wait>` | plays for so many seconds |
 | `<set variable="ball.x">60</set>` | gives an object's number a value, to begin from there |
+| `<set group="lambs" variable="y">20</set>` | the same for each member of a group |
 | `<remember name="before" object="ball" />` | keeps the object's numbers as they are now: `before.x` is one later |
 | `<expect ...>` | says what should be so |
 
 The keys are [the game's](input.md).
+
+### Beginning from another board
+
+A `<map>` right after `<says>` gives one of the game's [maps](maps.md) other rows, and the test's game starts with those. A test `from=` this one starts with them too.
+
+```xml
+<test name="chain" from="twoplayers">
+  <says>a man that can jump again must, before the turn passes</says>
+  <map name="board">
+    <row>.......w</row>
+    <row>........</row>
+    <row>........</row>
+    <row>....w...</row>
+    <row>........</row>
+    <row>..w.....</row>
+    <row>.r......</row>
+    <row>r.......</row>
+  </map>
+  <tap button="s" /> <tap button="space" />
+  ...
+</test>
+```
+
+There are as many rows as in the game, as wide, and each piece is the character the game writes it with.
 
 ## What to expect
 
@@ -63,10 +88,14 @@ The keys are [the game's](input.md).
 | `<expect object="computer" sprite="smart" />` | it shows that look |
 | `<expect object="ball"><shown /></expect>` | it is on the screen, moving or held still under a pause |
 | `<expect object="ball"><hidden /></expect>` | it is not |
+| `<expect object="lambs" total="count"><equal>8</equal></expect>` | so many of them are on the screen |
+| `<expect object="red" variable="moves" total="sum"><equal>7</equal></expect>` | the numbers of all those on the screen make this one: `sum`, `highest` or `lowest` |
+| `<expect map="board"><row>..r.</row>...</expect>` | the pieces on a [map of cells](maps.md#cells) lie so, a `<row>` for each of its rows |
 
 - **`<within>2</within>`**, last in an `<expect>`, lets it come true at some moment in the next two seconds, and the test goes on from that moment.
 - **Equal is to a hundredth.** Another machine need not agree further than that.
 - **A group's name** is any of its members: one of them is enough, and `<hidden />` is none.
+- **A map's rows** show each piece by the character the game writes it with, whatever its look, and `.` for a cell with none. When they are not so, the rows that are get shown.
 
 ## Numbers
 

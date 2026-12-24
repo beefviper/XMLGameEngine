@@ -1,6 +1,6 @@
 # A game's tests
 
-**Status:** Built for Volley. Reference: [a game's tests](../reference/tests.md).
+**Status:** Built for Volley, Checkers and Homefold. Reference: [a game's tests](../reference/tests.md).
 
 ## What was wanted
 
@@ -15,6 +15,10 @@ A game is one XML file, but what it should do was written in C++, against the en
 - **`<within>`, not "wait until".** One element says both what should happen and how long it may take, and the test goes on from the moment it did.
 - **Seconds, and equal to a hundredth.** Frames are the engine's. Volley's tests hold on steps from a 144th to a 20th of a second, which is held by a test: a tests file that leans on the engine's step would show there.
 - **No seed in the file.** Two machines draw different random numbers from one seed, so a test must set what matters; `--seed` is there to find one that does not.
+- **A board is drawn as rows,** both the one a test begins from and the one it expects, with the game's own characters: a test of a board game is read by looking at it. The rows take the place of the game's before it starts, so the pieces are the game's own, as many as drawn, and nothing has to be taken off a board or moved about on it.
+- **A piece's look is not in its rows:** a king is drawn as the man it was. The game's characters say which piece, and `sprite=` says the look.
+- **`total=`, not `<remaining>`,** to count. In a condition `<remaining>8</remaining>` holds for eight or fewer, which would let a test pass with none.
+- **No `class=`:** a group's name says the same in every test so far.
 - **`<shown />` and `<hidden />`** are about what a player sees: the game held still under its pause is shown. The engine's own difference, in play or drawn still, is told by whether it moves.
 
 ## How it is read and played
@@ -24,6 +28,7 @@ A game is one XML file, but what it should do was written in C++, against the en
 ## What it does not say
 
 - **Two plays compared** frame by frame (a person tapping the computer's keys changes nothing): that one of Volley's stays in C++.
+- **The mouse,** sounds and the words on the screen, until a game's tests are moved that need them.
 - **Sums are long,** as they are in a game.
 - An object's number hides the engine's of the same name: Volley's ball had a `speed` of its own, the one it is served at, so a test could not read how fast it went. It is `serve` now.
 

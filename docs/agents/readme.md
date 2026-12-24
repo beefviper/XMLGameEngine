@@ -15,7 +15,7 @@ Rules, build and test commands: [AGENTS.md](../../AGENTS.md). How the engine wor
 
 ## The repository
 
-- The games are in `games/descriptions/`, one test file per area in `xge/tests/engine/` and per game in `xge/tests/games/`; Volley's are in XML, `games/tests/volley.xml` ([a game's tests](../reference/tests.md)), and what a game's tests can say there goes there, not in C++. New work lands on `working` ahead of `master`: check `git branch -r` and `git log` first.
+- The games are in `games/descriptions/`, one test file per area in `xge/tests/engine/` and per game in `xge/tests/games/`; some games' are in XML already, `games/tests/` ([a game's tests](../reference/tests.md)), and what a game's tests can say there goes there, not in C++. New work lands on `working` ahead of `master`: check `git branch -r` and `git log` first.
 - **How work lands:** do it on your own side branch off `working`, then, once it builds and its tests pass, always fast-forward `working` to it (`git push origin HEAD:working`) for the author to test on Windows. No need to ask each time. `master` is the author's: he moves it himself.
 - The author builds on Windows (Visual Studio, vcpkg). Agents build on Linux, often without Qt, and cannot watch or listen.
 - Windows headers define macros a Linux build never sees: `near`, `far`, `min`, `max`, `small`, `interface`, `ERROR`. Never name anything one of them (`-Dnear= -Dfar=` on a syntax-only compile catches it).

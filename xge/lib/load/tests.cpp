@@ -51,60 +51,81 @@ namespace xge
 			return read;
 		}
 
+		std::vector<std::string> readRows(const XmlNode& node)
+		{
+			std::vector<std::string> rows;
+			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
+			{
+				if (child->getName() == "row") { rows.push_back(trim(child->getText())); }
+			}
+			return rows;
+		}
+
 		void readExpect(const XmlNode& node, const std::string& where, TestStep& step)
 		{
 			static const std::map<std::string, Compare> compares{
 				{ "atleast", Compare::AtLeast }, { "atmost", Compare::AtMost }, { "above", Compare::Above },
 				{ "below", Compare::Below }, { "equal", Compare::Equal }, { "unequal", Compare::Unequal } };
+			static const std::map<std::string, Total> totals{
+				{ "count", Total::Count }, { "sum", Total::Sum }, { "highest", Total::Highest }, { "lowest", Total::Lowest } };
+			// What it may be made of: its attributes, then what is in it.
+			static const std::map<std::string, TestStep::Kind> kinds{
+				{ "state", TestStep::Kind::State },
+				{ "map row", TestStep::Kind::Map },
+				{ "object variable compare", TestStep::Kind::Compared },
+				{ "object variable total compare", TestStep::Kind::Compared },
+				{ "object count compare", TestStep::Kind::Compared },
+				{ "object sprite", TestStep::Kind::Look },
+				{ "object shown", TestStep::Kind::Shown },
+				{ "object hidden", TestStep::Kind::Hidden } };
 
-			const std::string state = node.getAttribute("state");
-			const std::string sprite = node.getAttribute("sprite");
-			step.object = node.getAttribute("object");
-			step.variable = node.getAttribute("variable");
-
-			std::string test;
+			std::string madeOf;
+			const auto note = [&](const std::string& part) { madeOf += (madeOf.empty() ? "" : " ") + part; };
+			for (const char* attribute : { "state", "map", "object", "variable", "total", "sprite" })
+			{
+				const std::string value = node.getAttribute(attribute);
+				if (!value.empty()) { note(value == "count" && attribute == std::string("total") ? value : attribute); }
+			}
 			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
 			{
 				const std::string name = child->getName();
-				if (name == "within")
+				if (name == "within") { step.seconds = std::strtod(child->getText().c_str(), nullptr); }
+				else if (const auto found = compares.find(name); found != compares.end())
 				{
-					step.seconds = std::strtod(child->getText().c_str(), nullptr);
-					continue;
-				}
-				test = name;
-				if (const auto found = compares.find(name); found != compares.end())
-				{
+					note("compare");
 					step.compare = found->second;
 					step.value = readNumber(*child, where + " > <" + name + ">");
 				}
+				else if (name != "row" || step.rows.empty())
+				{
+					note(name);
+					step.rows = readRows(node);
+				}
 			}
 
-			const bool onScreen = test == "shown" || test == "hidden";
-			const bool compared = !test.empty() && !onScreen;
-			const bool object = !step.object.empty();
-			const bool variable = !step.variable.empty();
-			if (!state.empty() && !object && !variable && sprite.empty() && test.empty())
+			const auto kind = kinds.find(madeOf);
+			if (kind == kinds.end())
 			{
-				step.kind = TestStep::Kind::State;
-				step.name = state;
+				fail(where, "says one thing: state=; map= with its <row>s; or object= with variable= and a comparison (or total=, of all of them), with sprite=, or with <shown /> or <hidden />");
 			}
-			else if (state.empty() && object && variable && sprite.empty() && compared)
-			{
-				step.kind = TestStep::Kind::Compared;
-			}
-			else if (state.empty() && object && !variable && !sprite.empty() && test.empty())
-			{
-				step.kind = TestStep::Kind::Look;
-				step.name = sprite;
-			}
-			else if (state.empty() && object && !variable && sprite.empty() && onScreen)
-			{
-				step.kind = test == "shown" ? TestStep::Kind::Shown : TestStep::Kind::Hidden;
-			}
-			else
-			{
-				fail(where, "says one thing: state=, or object= with variable= and a comparison, with sprite=, or with <shown /> or <hidden />");
-			}
+			step.kind = kind->second;
+			step.object = node.getAttribute("object");
+			step.variable = node.getAttribute("variable");
+			if (const auto total = totals.find(node.getAttribute("total")); total != totals.end()) { step.total = total->second; }
+			if (step.kind == TestStep::Kind::State) { step.name = node.getAttribute("state"); }
+			else if (step.kind == TestStep::Kind::Map) { step.name = node.getAttribute("map"); }
+			else if (step.kind == TestStep::Kind::Look) { step.name = node.getAttribute("sprite"); }
+		}
+
+		// How many times a <tap> is made: once when it does not say.
+		int readTimes(const XmlNode& node, const std::string& where)
+		{
+			const std::string text = trim(node.getText());
+			if (text.empty()) { return 1; }
+			const bool whole = text.find_first_not_of("0123456789") == std::string::npos && text.size() < 4;
+			const int times = whole ? std::atoi(text.c_str()) : 0;
+			if (times < 1) { fail(where, "'" + text + "' is not how many times: a whole number from 1 to 999"); }
+			return times;
 		}
 
 		TestStep readStep(const XmlNode& node, const std::string& where)
@@ -117,6 +138,7 @@ namespace xge
 			{
 				step.kind = tag == "tap" ? TestStep::Kind::Tap : tag == "press" ? TestStep::Kind::Press : TestStep::Kind::Release;
 				step.name = requireAttribute(node, "button", here);
+				if (tag == "tap") { step.times = readTimes(node, here); }
 			}
 			else if (tag == "wait")
 			{
@@ -126,6 +148,7 @@ namespace xge
 			else if (tag == "set")
 			{
 				step.kind = TestStep::Kind::Set;
+				step.object = node.getAttribute("group");
 				step.variable = requireAttribute(node, "variable", here);
 				step.value = readNumber(node, here);
 			}
@@ -139,6 +162,13 @@ namespace xge
 			return step;
 		}
 
+		// A map as the test begins, with other rows than the game's.
+		void readBegin(const XmlNode& node, const std::string& where, MapRows& begin)
+		{
+			const std::string name = requireAttribute(node, "name", where + " > <map>");
+			if (!begin.emplace(name, readRows(node)).second) { fail(where, "begins map '" + name + "' twice"); }
+		}
+
 		GameTest readTest(const XmlNode& node)
 		{
 			GameTest test;
@@ -147,6 +177,7 @@ namespace xge
 			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
 			{
 				if (child->getName() == "says") { test.says = trim(child->getText()); }
+				else if (child->getName() == "map") { onLineOf(*child, [&] { readBegin(*child, "test '" + test.name + "'", test.begin); }); }
 				else { test.steps.push_back(onLineOf(*child, [&] { return readStep(*child, "test '" + test.name + "'"); })); }
 			}
 			return test;

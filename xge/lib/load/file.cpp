@@ -12,9 +12,11 @@
 #include "load/xsd.h"
 #include "picture/font.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -77,6 +79,104 @@ namespace xge
 			}
 		};
 
+		// The game's elements with the rows of some maps other than written.
+		class WithRows : public XmlNode
+		{
+		public:
+			WithRows(std::unique_ptr<XmlNode> element, const MapRows& all) : WithRows(std::move(element), all, nullptr, 0) {}
+
+			std::string getName() const override { return node->getName(); }
+			std::string getAttribute(const std::string& name) const override { return node->getAttribute(name); }
+			std::vector<std::pair<std::string, std::string>> getAttributes() const override { return node->getAttributes(); }
+			std::string getText() const override { return isRow() ? (*rows)[row] : node->getText(); }
+			std::unique_ptr<XmlNode> getFirstChild() const override
+			{
+				const auto found = node->getName() == "map" ? maps.find(node->getAttribute("name")) : maps.end();
+				return with(node->getFirstChild(), found == maps.end() ? nullptr : &found->second, 0);
+			}
+			std::unique_ptr<XmlNode> getNextSibling() const override { return with(node->getNextSibling(), rows, isRow() ? row + 1 : row); }
+			int line() const override { return node->line(); }
+
+		private:
+			std::unique_ptr<XmlNode> node;
+			const MapRows& maps;
+			// In a map with other rows: those, and which of them is next.
+			const std::vector<std::string>* rows;
+			std::size_t row;
+
+			WithRows(std::unique_ptr<XmlNode> element, const MapRows& all, const std::vector<std::string>* mapRows, std::size_t nextRow) :
+				node(std::move(element)), maps(all), rows(mapRows), row(nextRow) {}
+
+			bool isRow() const { return rows && node->getName() == "row"; }
+
+			std::unique_ptr<XmlNode> with(std::unique_ptr<XmlNode> element, const std::vector<std::string>* mapRows, std::size_t nextRow) const
+			{
+				return element ? std::unique_ptr<XmlNode>(new WithRows(std::move(element), maps, mapRows, nextRow)) : nullptr;
+			}
+		};
+
+		// Every character a map's groups and objects pick.
+		void addPicked(const XmlNode& node, std::string& characters)
+		{
+			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
+			{
+				if (child->getName() == "group" || child->getName() == "object") { characters += child->getAttribute("char"); }
+				addPicked(*child, characters);
+			}
+		}
+
+		// Other rows fit the map: as many, as wide, of characters it knows.
+		void checkRows(const XmlNode& map, const std::vector<std::string>& rows)
+		{
+			const std::string where = "map '" + map.getAttribute("name") + "'";
+			std::string characters = ".";
+			addPicked(map, characters);
+			std::size_t count = 0;
+			std::size_t width = 0;
+			for (std::unique_ptr<XmlNode> child = map.getFirstChild(); child; child = child->getNextSibling())
+			{
+				if (child->getName() != "row") { continue; }
+				const std::string written = trim(child->getText());
+				characters += written;
+				width = written.size();
+				++count;
+			}
+			const bool fits = rows.size() == count && std::all_of(rows.begin(), rows.end(), [&](const std::string& each) { return each.size() == width; });
+			if (!fits) { fail(where, "has " + std::to_string(count) + " rows of " + std::to_string(width) + "; the rows to begin from are not that size"); }
+			for (const std::string& each : rows)
+			{
+				const std::size_t unknown = each.find_first_not_of(characters);
+				if (unknown != std::string::npos) { fail(where, "nothing on it is picked by '" + each.substr(unknown, 1) + "'"); }
+			}
+		}
+
+		void checkMaps(const XmlNode& node, const MapRows& begin, std::set<std::string>& found)
+		{
+			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
+			{
+				const auto rows = child->getName() == "map" ? begin.find(child->getAttribute("name")) : begin.end();
+				if (rows != begin.end())
+				{
+					checkRows(*child, rows->second);
+					found.insert(rows->first);
+				}
+				checkMaps(*child, begin, found);
+			}
+		}
+
+		// The game's root element, its maps beginning from the rows given.
+		std::unique_ptr<XmlNode> beginningFrom(std::unique_ptr<XmlNode> root, const MapRows& begin)
+		{
+			if (begin.empty()) { return root; }
+			std::set<std::string> found;
+			checkMaps(*root, begin, found);
+			for (const auto& [name, rows] : begin)
+			{
+				if (found.count(name) == 0) { throw std::runtime_error("the game has no map named '" + name + "'"); }
+			}
+			return std::make_unique<WithRows>(std::move(root), begin);
+		}
+
 		// A DOCTYPE is how an XML file reads others in, or grows as it is
 		// read. No game needs one, and a packed one comes from anybody.
 		void refuseDoctype(const std::string& gameFile)
@@ -133,14 +233,14 @@ namespace xge
 		return document;
 	}
 
-	GameData readGame(const std::string& filename, XmlBackend backend)
+	GameData readGame(const std::string& filename, XmlBackend backend, const MapRows& begin)
 	{
 		std::vector<LoadStep> steps;
 		StepClock clock(steps);
 		const std::string gameFile = gameFileIn(filename);
 		if (isInPackage(gameFile)) { refuseDoctype(gameFile); }
 		const std::unique_ptr<XmlDocument> document = loadChecked(gameFile, engineSchema, backend, clock);
-		GameData data = readGame(FoundAssets(document->getRootElement(), gameFile));
+		GameData data = readGame(FoundAssets(beginningFrom(document->getRootElement(), begin), gameFile));
 		const std::filesystem::path ownFont = std::filesystem::path(gameFile).parent_path() / textFontFile("");
 		if (fileExists(ownFont)) { data.standardFont = ownFont.string(); }
 		clock.done("read the game from it");
@@ -154,13 +254,13 @@ namespace xge
 		copyFrom(copiesOf(file));
 	}
 
-	std::function<std::unique_ptr<Game>()> copiesOf(const std::string& filename, XmlBackend backend)
+	std::function<std::unique_ptr<Game>()> copiesOf(const std::string& filename, XmlBackend backend, const MapRows& begin)
 	{
 		// The file read again once, when the first copy is wanted, then
 		// each copy made from what it says.
-		return [filename, backend, data = std::shared_ptr<const GameData>()]() mutable
+		return [filename, backend, begin, data = std::shared_ptr<const GameData>()]() mutable
 		{
-			if (!data) { data = std::make_shared<const GameData>(readGame(filename, backend)); }
+			if (!data) { data = std::make_shared<const GameData>(readGame(filename, backend, begin)); }
 			return std::make_unique<Game>(GameData(*data));
 		};
 	}

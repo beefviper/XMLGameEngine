@@ -15,6 +15,7 @@
 #include "xml/document.h"
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <utility>
@@ -47,7 +48,10 @@ namespace xge
 	// made from it. GameData::validation says how it was checked: Strong when
 	// Xerces checked it as it loaded, Weak when the engine's own checker did
 	// (load/xsd.h).
-	GameData readGame(const std::string& filename, XmlBackend backend = XmlDocumentFactory::defaultBackend());
+	// `begin` gives maps other rows than the file does, by the map's name:
+	// what a game's test begins from.
+	using MapRows = std::map<std::string, std::vector<std::string>>;
+	GameData readGame(const std::string& filename, XmlBackend backend = XmlDocumentFactory::defaultBackend(), const MapRows& begin = {});
 
 	// An XML file loaded with that library and checked against the schema it
 	// names, or when it names none the one called `schema` beside it, in a
@@ -57,5 +61,5 @@ namespace xge
 	class Game;
 	// Copies of the game in that file, for a computer to try moves on
 	// (Game::copyFrom).
-	std::function<std::unique_ptr<Game>()> copiesOf(const std::string& filename, XmlBackend backend = XmlDocumentFactory::defaultBackend());
+	std::function<std::unique_ptr<Game>()> copiesOf(const std::string& filename, XmlBackend backend = XmlDocumentFactory::defaultBackend(), const MapRows& begin = {});
 }

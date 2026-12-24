@@ -1,0 +1,638 @@
+<!-- checkers.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 24, 2026 -->
+
+<!--
+  What Checkers should do. The board is drawn as in the game: r is red, w is
+  white, the same for a man and a king. A test that starts with a <map> begins
+  from that board.
+
+  The cursor begins on red's man in column 3, row 6, and stops on the dark
+  squares only. A and D go to the next one along the row, two columns on; W
+  and S go to the next row, keeping as near to its column as they can.
+-->
+<tests game="checkers" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <!-- the board and its moves -->
+
+  <test name="twoplayers">
+    <says>2 starts a game for two, red to move</says>
+    <expect state="title" />
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect object="reds" sprite="moving" />
+    <expect object="cursor" sprite="free" />
+  </test>
+
+  <test name="board" from="twoplayers">
+    <says>twelve men each, on the dark squares</says>
+    <expect map="board">
+      <row>.w.w.w.w</row>
+      <row>w.w.w.w.</row>
+      <row>.w.w.w.w</row>
+      <row>........</row>
+      <row>........</row>
+      <row>r.r.r.r.</row>
+      <row>.r.r.r.r</row>
+      <row>r.r.r.r.</row>
+    </expect>
+    <expect object="red" total="count"><equal>12</equal></expect>
+    <expect object="white" total="count"><equal>12</equal></expect>
+  </test>
+
+  <test name="frontrow" from="twoplayers">
+    <says>only the front row can move: one way from the edge, two from the others</says>
+    <expect object="red" variable="moves" total="sum"><equal>7</equal></expect>
+    <expect object="red" variable="moves" total="highest"><equal>2</equal></expect>
+    <expect object="white" variable="moves" total="sum"><equal>7</equal></expect>
+  </test>
+
+  <test name="step" from="twoplayers">
+    <says>a man steps forward on a slant, and the turn passes</says>
+    <tap button="space" />
+    <expect object="cursor" sprite="held" />
+    <tap button="w" /> <tap button="d" /> <tap button="space" />
+    <expect map="board">
+      <row>.w.w.w.w</row>
+      <row>w.w.w.w.</row>
+      <row>.w.w.w.w</row>
+      <row>........</row>
+      <row>...r....</row>
+      <row>r...r.r.</row>
+      <row>.r.r.r.r</row>
+      <row>r.r.r.r.</row>
+    </expect>
+    <expect object="cursor" sprite="free" />
+    <expect object="whites" sprite="moving" />
+  </test>
+
+  <test name="notyours" from="twoplayers">
+    <says>a piece of the other side is not picked up, and neither is a man that cannot move</says>
+    <tap button="w">3</tap> <tap button="space" />
+    <expect object="cursor" sprite="free" />
+    <tap button="s">4</tap> <tap button="space" />
+    <expect object="cursor" sprite="free" />
+  </test>
+
+  <test name="nomove" from="twoplayers">
+    <says>a man goes neither backwards nor two squares</says>
+    <tap button="space" />
+    <tap button="s" /> <tap button="d" /> <tap button="space" />
+    <tap button="w">3</tap> <tap button="d" /> <tap button="space" />
+    <expect map="board">
+      <row>.w.w.w.w</row>
+      <row>w.w.w.w.</row>
+      <row>.w.w.w.w</row>
+      <row>........</row>
+      <row>........</row>
+      <row>r.r.r.r.</row>
+      <row>.r.r.r.r</row>
+      <row>r.r.r.r.</row>
+    </expect>
+    <expect object="cursor" sprite="held" />
+  </test>
+
+  <test name="another" from="nomove">
+    <says>space on another of your men holds that one instead</says>
+    <tap button="s">2</tap> <tap button="space" />
+    <expect object="cursor" sprite="held" />
+    <tap button="w" /> <tap button="d" /> <tap button="space" />
+    <expect map="board">
+      <row>.w.w.w.w</row>
+      <row>w.w.w.w.</row>
+      <row>.w.w.w.w</row>
+      <row>........</row>
+      <row>.....r..</row>
+      <row>r.r...r.</row>
+      <row>.r.r.r.r</row>
+      <row>r.r.r.r.</row>
+    </expect>
+    <expect object="cursor" sprite="free" />
+  </test>
+
+  <test name="putback" from="twoplayers">
+    <says>X puts the piece held back</says>
+    <tap button="space" />
+    <expect object="cursor" sprite="held" />
+    <tap button="x" />
+    <expect object="cursor" sprite="free" />
+    <expect map="board">
+      <row>.w.w.w.w</row>
+      <row>w.w.w.w.</row>
+      <row>.w.w.w.w</row>
+      <row>........</row>
+      <row>........</row>
+      <row>r.r.r.r.</row>
+      <row>.r.r.r.r</row>
+      <row>r.r.r.r.</row>
+    </expect>
+    <expect object="reds" sprite="moving" />
+  </test>
+
+  <!-- taking -->
+
+  <test name="canjump" from="step">
+    <says>red's man and white's meet</says>
+    <tap button="w">2</tap> <tap button="d" /> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <expect map="board">
+      <row>.w.w.w.w</row>
+      <row>w.w.w.w.</row>
+      <row>.w.w...w</row>
+      <row>....w...</row>
+      <row>...r....</row>
+      <row>r...r.r.</row>
+      <row>.r.r.r.r</row>
+      <row>r.r.r.r.</row>
+    </expect>
+    <expect object="reds" sprite="moving" />
+    <expect object="cursor" sprite="free" />
+  </test>
+
+  <test name="mustjump" from="canjump">
+    <says>a man that can jump must: no other may move, and it may not step</says>
+    <tap button="s">2</tap> <tap button="d" /> <tap button="space" />
+    <expect object="cursor" sprite="free" />
+    <tap button="w" /> <tap button="a" /> <tap button="space" />
+    <expect object="cursor" sprite="held" />
+    <tap button="w" /> <tap button="space" />
+    <expect map="board">
+      <row>.w.w.w.w</row>
+      <row>w.w.w.w.</row>
+      <row>.w.w...w</row>
+      <row>....w...</row>
+      <row>...r....</row>
+      <row>r...r.r.</row>
+      <row>.r.r.r.r</row>
+      <row>r.r.r.r.</row>
+    </expect>
+    <expect object="cursor" sprite="held" />
+  </test>
+
+  <test name="jump" from="mustjump">
+    <says>a jump takes the piece jumped</says>
+    <tap button="w" /> <tap button="d" /> <tap button="space" />
+    <expect map="board">
+      <row>.w.w.w.w</row>
+      <row>w.w.w.w.</row>
+      <row>.w.w.r.w</row>
+      <row>........</row>
+      <row>........</row>
+      <row>r...r.r.</row>
+      <row>.r.r.r.r</row>
+      <row>r.r.r.r.</row>
+    </expect>
+    <expect object="white" total="count"><equal>11</equal></expect>
+    <expect object="cursor" sprite="free" />
+    <expect object="whites" sprite="moving" />
+  </test>
+
+  <test name="chain" from="twoplayers">
+    <says>a man that can jump again must, before the turn passes</says>
+    <map name="board">
+      <row>.......w</row>
+      <row>........</row>
+      <row>........</row>
+      <row>....w...</row>
+      <row>........</row>
+      <row>..w.....</row>
+      <row>.r......</row>
+      <row>r.......</row>
+    </map>
+    <tap button="s" /> <tap button="space" />
+    <expect object="cursor" sprite="held" />
+    <tap button="w">2</tap> <tap button="d" /> <tap button="space" />
+    <expect map="board">
+      <row>.......w</row>
+      <row>........</row>
+      <row>........</row>
+      <row>....w...</row>
+      <row>...r....</row>
+      <row>........</row>
+      <row>........</row>
+      <row>r.......</row>
+    </expect>
+    <expect object="cursor" sprite="held" />
+    <expect object="reds" sprite="moving" />
+  </test>
+
+  <test name="chainheld" from="chain">
+    <says>in a run of jumps no other piece is held, no step made, and nothing put back</says>
+    <tap button="backspace" />
+    <expect object="cursor" sprite="held" />
+    <tap button="s">3</tap> <tap button="a" /> <tap button="space" />
+    <tap button="w">4</tap> <tap button="d" /> <tap button="space" />
+    <expect map="board">
+      <row>.......w</row>
+      <row>........</row>
+      <row>........</row>
+      <row>....w...</row>
+      <row>...r....</row>
+      <row>........</row>
+      <row>........</row>
+      <row>r.......</row>
+    </expect>
+    <expect object="cursor" sprite="held" />
+    <expect object="reds" sprite="moving" />
+  </test>
+
+  <test name="chaindone" from="chainheld">
+    <says>the last jump of the run ends the move</says>
+    <tap button="w" /> <tap button="d">2</tap> <tap button="space" />
+    <expect map="board">
+      <row>.......w</row>
+      <row>........</row>
+      <row>.....r..</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>r.......</row>
+    </expect>
+    <expect object="cursor" sprite="free" />
+    <expect object="whites" sprite="moving" />
+  </test>
+
+  <!-- kings -->
+
+  <test name="crowned" from="twoplayers">
+    <says>a man on the far row is crowned</says>
+    <map name="board">
+      <row>.......w</row>
+      <row>..r.....</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>w.......</row>
+      <row>........</row>
+      <row>........</row>
+    </map>
+    <tap button="w">4</tap> <tap button="space" />
+    <tap button="w" /> <tap button="d" /> <tap button="space" />
+    <expect map="board">
+      <row>...r...w</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>w.......</row>
+      <row>........</row>
+      <row>........</row>
+    </expect>
+    <expect object="red" sprite="king" />
+    <expect object="red" variable="moves"><equal>2</equal></expect>
+  </test>
+
+  <test name="backwards" from="crowned">
+    <says>a king goes backwards too</says>
+    <tap button="s">5</tap> <tap button="a" /> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <tap button="w">6</tap> <tap button="d" /> <tap button="space" />
+    <tap button="s" /> <tap button="d" /> <tap button="space" />
+    <expect map="board">
+      <row>.......w</row>
+      <row>....r...</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>.w......</row>
+      <row>........</row>
+    </expect>
+  </test>
+
+  <test name="crowningjump" from="twoplayers">
+    <says>a jump that crowns ends the move, though the king could jump on</says>
+    <map name="board">
+      <row>........</row>
+      <row>..w.w...</row>
+      <row>.....r..</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>.......w</row>
+      <row>........</row>
+    </map>
+    <tap button="w">3</tap> <tap button="d">2</tap> <tap button="space" />
+    <tap button="w">2</tap> <tap button="a" /> <tap button="space" />
+    <expect map="board">
+      <row>...r....</row>
+      <row>..w.....</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>.......w</row>
+      <row>........</row>
+    </expect>
+    <expect object="red" sprite="king" />
+    <expect object="cursor" sprite="free" />
+    <expect object="whites" sprite="moving" />
+  </test>
+
+  <!-- how it ends -->
+
+  <test name="lastpiece" from="twoplayers">
+    <says>taking the last piece wins</says>
+    <map name="board">
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>...w....</row>
+      <row>..r.....</row>
+      <row>........</row>
+      <row>........</row>
+    </map>
+    <tap button="space" />
+    <tap button="w">2</tap> <tap button="d" /> <tap button="space" />
+    <expect state="over" />
+    <expect object="winner" sprite="red" />
+  </test>
+
+  <test name="blocked" from="twoplayers">
+    <says>a side with no move on its turn has lost</says>
+    <map name="board">
+      <row>.......w</row>
+      <row>......r.</row>
+      <row>.....r..</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>r.......</row>
+    </map>
+    <expect object="white" variable="moves" total="sum"><equal>0</equal></expect>
+    <expect state="playing" />
+    <tap button="s">2</tap> <tap button="a" /> <tap button="space" />
+    <tap button="w" /> <tap button="space" />
+    <expect state="over" />
+    <expect object="winner" sprite="red" />
+  </test>
+
+  <test name="kings" from="twoplayers">
+    <says>both sides' last men are crowned</says>
+    <map name="board">
+      <row>........</row>
+      <row>......r.</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>.w......</row>
+      <row>........</row>
+    </map>
+    <tap button="w">4</tap> <tap button="d">2</tap> <tap button="space" />
+    <tap button="w" /> <tap button="d" /> <tap button="space" />
+    <tap button="s">6</tap> <tap button="a">3</tap> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <expect map="board">
+      <row>.......r</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>w.......</row>
+    </expect>
+    <expect object="red" sprite="king" />
+    <expect object="white" sprite="king" />
+  </test>
+
+  <test name="back" from="kings">
+    <says>two kings step out and back: the board as it was, once more</says>
+    <tap button="w">7</tap> <tap button="d">3</tap> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <tap button="s">6</tap> <tap button="a">3</tap> <tap button="space" />
+    <tap button="w" /> <tap button="space" />
+    <tap button="w">5</tap> <tap button="d">3</tap> <tap button="space" />
+    <tap button="w" /> <tap button="d" /> <tap button="space" />
+    <tap button="s">6</tap> <tap button="a">3</tap> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <expect map="board">
+      <row>.......r</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>w.......</row>
+    </expect>
+    <expect object="reds" variable="repeats"><equal>2</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="draw" from="back">
+    <says>the same board a third time, the same side to move, is a draw</says>
+    <tap button="w">7</tap> <tap button="d">3</tap> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <tap button="s">6</tap> <tap button="a">3</tap> <tap button="space" />
+    <tap button="w" /> <tap button="space" />
+    <tap button="w">5</tap> <tap button="d">3</tap> <tap button="space" />
+    <tap button="w" /> <tap button="d" /> <tap button="space" />
+    <tap button="s">6</tap> <tap button="a">3</tap> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <expect state="over" />
+    <expect object="winner" sprite="draw" />
+  </test>
+
+  <test name="newgame" from="lastpiece">
+    <says>space goes to the title, and the next game has its board again</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect object="reds" sprite="moving" />
+    <expect object="cursor" sprite="free" />
+    <expect map="board">
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>...w....</row>
+      <row>..r.....</row>
+      <row>........</row>
+      <row>........</row>
+    </expect>
+  </test>
+
+  <!-- what the cursor marks -->
+
+  <test name="marks" from="twoplayers">
+    <says>the piece held is ringed, and where it can go is dotted</says>
+    <tap button="space" />
+    <expect object="heldmark" total="count"><equal>1</equal></expect>
+    <expect object="heldmark" variable="column"><equal>3</equal></expect>
+    <expect object="heldmark" variable="row"><equal>6</equal></expect>
+    <expect object="movemark" total="count"><equal>2</equal></expect>
+    <expect object="movemark" variable="column"><equal>2</equal></expect>
+    <expect object="movemark" variable="column"><equal>4</equal></expect>
+    <expect object="movemark" variable="row"><equal>5</equal></expect>
+  </test>
+
+  <test name="lastmove" from="marks">
+    <says>the move made is cornered, and the other marks are gone</says>
+    <tap button="w" /> <tap button="d" /> <tap button="space" />
+    <expect object="heldmark"><hidden /></expect>
+    <expect object="movemark"><hidden /></expect>
+    <expect object="lastmark" total="count"><equal>2</equal></expect>
+    <expect object="lastmark" variable="column"><equal>3</equal></expect>
+    <expect object="lastmark" variable="column"><equal>4</equal></expect>
+  </test>
+
+  <test name="markoptions" from="twoplayers">
+    <says>the options mark the pieces that can move, and leave the moves unmarked</says>
+    <set variable="options.moves">0</set>
+    <set variable="options.movable">1</set>
+    <wait>0.1</wait>
+    <expect object="movablemark" total="count"><equal>4</equal></expect>
+    <expect object="movablemark" variable="row"><equal>6</equal></expect>
+    <tap button="space" />
+    <expect object="movablemark"><hidden /></expect>
+    <expect object="movemark"><hidden /></expect>
+    <expect object="heldmark" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="jumper" from="twoplayers">
+    <says>with that option on, the only piece that can move is picked up for you</says>
+    <map name="board">
+      <row>.......w</row>
+      <row>........</row>
+      <row>........</row>
+      <row>....w...</row>
+      <row>...r....</row>
+      <row>........</row>
+      <row>.r......</row>
+      <row>r.......</row>
+    </map>
+    <set variable="options.jumper">1</set>
+    <wait>0.1</wait>
+    <expect object="cursor" sprite="held" />
+    <expect object="heldmark" variable="column"><equal>4</equal></expect>
+    <expect object="heldmark" variable="row"><equal>5</equal></expect>
+    <tap button="w">3</tap> <tap button="d">2</tap> <tap button="space" />
+    <expect map="board">
+      <row>.......w</row>
+      <row>........</row>
+      <row>.....r..</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>.r......</row>
+      <row>r.......</row>
+    </expect>
+  </test>
+
+  <!-- the computer -->
+
+  <test name="alone" from="step">
+    <says>with two players the computer leaves white alone</says>
+    <wait>5</wait>
+    <expect object="whites" sprite="moving" />
+    <expect object="cursor" sprite="free" />
+    <expect map="board">
+      <row>.w.w.w.w</row>
+      <row>w.w.w.w.</row>
+      <row>.w.w.w.w</row>
+      <row>........</row>
+      <row>...r....</row>
+      <row>r...r.r.</row>
+      <row>.r.r.r.r</row>
+      <row>r.r.r.r.</row>
+    </expect>
+  </test>
+
+  <test name="computer">
+    <says>1 starts a game against the computer, which plays white</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="reds" variable="person"><equal>1</equal></expect>
+    <expect object="whites" variable="person"><equal>0</equal></expect>
+  </test>
+
+  <test name="answers" from="computer">
+    <says>white answers red's move with one of its own</says>
+    <tap button="space" />
+    <tap button="w" /> <tap button="d" /> <tap button="space" />
+    <expect object="whites" sprite="moving" />
+    <expect object="reds" sprite="moving"><within>10</within></expect>
+    <expect object="white" total="count"><equal>12</equal></expect>
+    <expect object="red" total="count"><equal>12</equal></expect>
+    <expect object="white" variable="row" total="sum"><equal>25</equal></expect>
+    <expect object="cursor" sprite="free" />
+  </test>
+
+  <test name="notyourturn" from="computer">
+    <says>your keys do not reach the cursor on the computer's turn</says>
+    <tap button="space" />
+    <tap button="w" /> <tap button="d" /> <tap button="space" />
+    <expect object="whites" sprite="moving" />
+    <remember name="before" object="cursor" />
+    <tap button="a" />
+    <expect object="cursor" variable="column"><equal>before.column</equal></expect>
+  </test>
+
+  <test name="careful" from="computer">
+    <says>the computer does not step where it would be taken</says>
+    <map name="board">
+      <row>.......w</row>
+      <row>......r.</row>
+      <row>.w...r..</row>
+      <row>........</row>
+      <row>...r....</row>
+      <row>........</row>
+      <row>........</row>
+      <row>......r.</row>
+    </map>
+    <tap button="s">2</tap> <tap button="d">2</tap> <tap button="space" />
+    <tap button="w" /> <tap button="space" />
+    <expect object="whites" sprite="moving" />
+    <expect object="reds" sprite="moving"><within>10</within></expect>
+    <expect map="board">
+      <row>.......w</row>
+      <row>......r.</row>
+      <row>.....r..</row>
+      <row>w.......</row>
+      <row>...r....</row>
+      <row>........</row>
+      <row>.....r..</row>
+      <row>........</row>
+    </expect>
+  </test>
+
+  <test name="computerwins" from="computer">
+    <says>the computer takes three men in one run of jumps, and wins</says>
+    <map name="board">
+      <row>.......w</row>
+      <row>......w.</row>
+      <row>.....r..</row>
+      <row>........</row>
+      <row>...r....</row>
+      <row>........</row>
+      <row>........</row>
+      <row>r.......</row>
+    </map>
+    <tap button="s">2</tap> <tap button="a" /> <tap button="space" />
+    <tap button="w" /> <tap button="space" />
+    <expect state="over"><within>20</within></expect>
+    <expect object="winner" sprite="white" />
+    <expect object="red" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="watch">
+    <says>0 leaves both sides to the computer, and your keys do nothing</says>
+    <tap button="num0" />
+    <expect state="playing" />
+    <remember name="before" object="cursor" />
+    <tap button="d" />
+    <expect object="cursor" variable="column"><equal>before.column</equal></expect>
+    <expect object="whites" sprite="moving"><within>10</within></expect>
+    <expect object="reds" sprite="moving"><within>10</within></expect>
+    <expect object="whites" sprite="moving"><within>10</within></expect>
+    <expect object="reds" sprite="moving"><within>10</within></expect>
+  </test>
+
+</tests>

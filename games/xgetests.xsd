@@ -23,6 +23,31 @@
     <xs:attribute name="button" type="xs:NMTOKEN" use="required" />
   </xs:complexType>
 
+  <xs:complexType name="tapType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[Presses a button and lets it go, as many times as its number says (once without one).]]></xs:documentation>
+    </xs:annotation>
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="button" type="xs:NMTOKEN" use="required" />
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="mapType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        A map of the game with other rows than its own, as many and as wide,
+        for the test to begin from: <map name="board"><row>..r.</row>...</map>.
+        Each piece is the character the game writes it with, '.' is none.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="row" type="xs:string" maxOccurs="unbounded" />
+    </xs:sequence>
+    <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+  </xs:complexType>
+
   <xs:complexType name="numberType" mixed="true">
     <xs:annotation>
       <xs:documentation><![CDATA[
@@ -51,10 +76,12 @@
 
   <xs:complexType name="setType" mixed="true">
     <xs:annotation>
-      <xs:documentation><![CDATA[Gives an object's number a value, to begin from there: <set variable="ball.x">60</set>.]]></xs:documentation>
+      <xs:documentation><![CDATA[Gives an object's number a value, to begin from there: <set variable="ball.x">60</set>,
+        or to each member of a group: <set group="lambs" variable="y">20</set>.]]></xs:documentation>
     </xs:annotation>
     <xs:complexContent>
       <xs:extension base="numberType">
+        <xs:attribute name="group" type="xs:NMTOKEN" use="optional" />
         <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
       </xs:extension>
     </xs:complexContent>
@@ -72,6 +99,15 @@
     <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
   </xs:complexType>
 
+  <xs:simpleType name="totalType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="count" />
+      <xs:enumeration value="sum" />
+      <xs:enumeration value="highest" />
+      <xs:enumeration value="lowest" />
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:complexType name="expectType">
     <xs:annotation>
       <xs:documentation><![CDATA[
@@ -79,10 +115,13 @@
         many seconds (the test goes on from that moment). One of:
         state=, the state the game is in;
         object= and variable= and a comparison, as in a <condition>, where equal
-        is to a hundredth;
+        is to a hundredth, and total= makes one number of all of them on the
+        screen (count, of how many there are, takes no variable=);
         object= and sprite=, the look it shows;
         object= and <shown /> or <hidden />, whether it is on the screen, which
-        a game held still under its pause is.
+        a game held still under its pause is;
+        map= and a <row> for each of its rows, the pieces on a map of cells, each
+        the character the game writes it with, '.' for none.
       ]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
@@ -95,12 +134,15 @@
         <xs:element name="unequal" type="numberType" />
         <xs:element name="shown" type="emptyType" />
         <xs:element name="hidden" type="emptyType" />
+        <xs:element name="row" type="xs:string" maxOccurs="unbounded" />
       </xs:choice>
       <xs:element name="within" type="secondsType" minOccurs="0" />
     </xs:sequence>
     <xs:attribute name="state" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="map" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="variable" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="total" type="totalType" use="optional" />
     <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />
   </xs:complexType>
 
@@ -108,14 +150,16 @@
     <xs:annotation>
       <xs:documentation><![CDATA[
         One play of the game, from its start or, with from=, from where another
-        test ends: what it checks in words, then its steps in order. A tap
+        test ends: what it checks in words, any map it begins from, then its steps
+        in order. A tap
         presses a button and lets it go; a press holds it down until its release.
       ]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
       <xs:element name="says" type="xs:string" />
+      <xs:element name="map" type="mapType" minOccurs="0" maxOccurs="unbounded" />
       <xs:choice maxOccurs="unbounded">
-        <xs:element name="tap" type="buttonType" />
+        <xs:element name="tap" type="tapType" />
         <xs:element name="press" type="buttonType" />
         <xs:element name="release" type="buttonType" />
         <xs:element name="wait" type="secondsType" />

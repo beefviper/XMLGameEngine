@@ -56,10 +56,10 @@ namespace xge
 		class Play
 		{
 		public:
-			Play(const std::string& gameFile, XmlBackend backend, float stepSeconds) :
-				game(readGame(gameFile, backend)), engine(game, std::make_unique<NullWindow>(game.getWindowDesc())), step(stepSeconds)
+			Play(const std::string& gameFile, XmlBackend backend, const MapRows& begin, float stepSeconds) :
+				game(readGame(gameFile, backend, begin)), engine(game, std::make_unique<NullWindow>(game.getWindowDesc())), step(stepSeconds)
 			{
-				game.copyFrom(copiesOf(gameFile, backend));
+				game.copyFrom(copiesOf(gameFile, backend, begin));
 			}
 
 			double seconds() const noexcept { return played; }
@@ -69,10 +69,13 @@ namespace xge
 				switch (each.kind)
 				{
 				case TestStep::Kind::Tap:
-					engine.handleKeyPressed(keyOf(each));
-					forward(step);
-					engine.handleKeyReleased(keyOf(each));
-					forward(step);
+					for (int time = 0; time < each.times; ++time)
+					{
+						engine.handleKeyPressed(keyOf(each));
+						forward(step);
+						engine.handleKeyReleased(keyOf(each));
+						forward(step);
+					}
 					break;
 				case TestStep::Kind::Press: engine.handleKeyPressed(keyOf(each)); break;
 				case TestStep::Kind::Release: engine.handleKeyReleased(keyOf(each)); break;
@@ -120,7 +123,7 @@ namespace xge
 			// Every object a name is of: itself, or a group's members.
 			std::vector<const Object*> objectsNamed(const std::string& name)
 			{
-				const Name wanted = Name::of(name);
+				const Name wanted = game.fullName(Name::of(name));
 				std::vector<const Object*> found;
 				for (const Object& object : game.getCurrentObjects())
 				{
@@ -200,11 +203,21 @@ namespace xge
 
 			void set(const TestStep& each)
 			{
-				const VariableName target = split(each.variable);
-				const Object& object = objectNamed(target.owner);
-				if (!numberOf(game.parts(), object, target.variable) || !game.setNumber(VariableName{ object.name, target.variable }, valueOf(each.value)))
+				const float value = valueOf(each.value);
+				if (each.object.empty())
 				{
-					throw std::runtime_error("'" + target.owner + "' has no number named '" + target.variable + "' to set");
+					const VariableName target = split(each.variable);
+					setNumber(objectNamed(target.owner), target.variable, value);
+					return;
+				}
+				for (const Object* member : objectsNamed(each.object)) { setNumber(*member, each.variable, value); }
+			}
+
+			void setNumber(const Object& object, const std::string& variable, float value)
+			{
+				if (!numberOf(game.parts(), object, variable) || !game.setNumber(VariableName{ object.name, variable }, value))
+				{
+					throw std::runtime_error("'" + object.name.str() + "' has no number named '" + variable + "' to set");
 				}
 			}
 
@@ -227,7 +240,8 @@ namespace xge
 				switch (each.kind)
 				{
 				case TestStep::Kind::State: return wrongState(each.name);
-				case TestStep::Kind::Compared: return wrongNumber(each);
+				case TestStep::Kind::Compared: return each.total == Total::None ? wrongNumber(each) : wrongTotal(each);
+				case TestStep::Kind::Map: return wrongMap(each);
 				case TestStep::Kind::Look: return wrongLook(each);
 				default: return wrongOnScreen(each);
 				}
@@ -265,6 +279,73 @@ namespace xge
 				return each.object + "." + each.variable + " is " + found + (each.value.kind == TestNumber::Kind::Number ? std::string{} : ", compared with " + written(against));
 			}
 
+			bool isOnScreen(const Object& object) { return game.isShown(object) || game.isStill(object); }
+
+			// One number over all of them on the screen.
+			std::string wrongTotal(const TestStep& each)
+			{
+				float total = 0.0f;
+				float count = 0.0f;
+				for (const Object* object : objectsNamed(each.object))
+				{
+					if (!object->exists || !isOnScreen(*object)) { continue; }
+					float number = 1.0f;
+					if (each.total != Total::Count)
+					{
+						const std::optional<float> found = numberIn(*object, each.variable);
+						if (!found) { throw std::runtime_error("'" + object->name.str() + "' has no number named '" + each.variable + "'"); }
+						number = *found;
+					}
+					if (each.total == Total::Highest && count > 0.0f) { total = std::max(total, number); }
+					else if (each.total == Total::Lowest && count > 0.0f) { total = std::min(total, number); }
+					else { total += number; }
+					count += 1.0f;
+				}
+				const bool extreme = each.total == Total::Highest || each.total == Total::Lowest;
+				if (extreme && count == 0.0f) { return each.object + " is not on the screen"; }
+				const float against = valueOf(each.value);
+				if (compares(each.compare, total, against)) { return {}; }
+				static const std::map<Total, std::string> said{
+					{ Total::Count, "count" }, { Total::Sum, "sum" }, { Total::Highest, "highest" }, { Total::Lowest, "lowest" } };
+				return "the " + said.at(each.total) + " of " + each.object + (each.variable.empty() ? "" : "." + each.variable) + " is " + written(total);
+			}
+
+			// Whether a map's whole name (playing.board) is, or ends, this one.
+			static bool isMap(const std::string& whole, const std::string& name)
+			{
+				return whole == name || (whole.size() > name.size() && whole.compare(whole.size() - name.size() - 1, std::string::npos, "." + name) == 0);
+			}
+
+			// The map as rows: each cell the character of the piece on it, '.'
+			// for one with none.
+			std::vector<std::string> rowsNow(const std::string& map)
+			{
+				std::vector<std::string> rows;
+				for (const Object& object : game.getCurrentObjects())
+				{
+					const Object::MapPlace& on = game.mapOf(object);
+					if (!object.onCells || !isMap(on.name.str(), map)) { continue; }
+					if (on.stack > 1) { throw std::runtime_error("map '" + map + "' has several pieces to a cell, which rows cannot say"); }
+					if (rows.empty()) { rows.assign(static_cast<std::size_t>(on.rows), std::string(static_cast<std::size_t>(on.columns), '.')); }
+					if (!object.exists || !isOnScreen(object)) { continue; }
+					const int column = static_cast<int>(std::lround(game.place(object).column));
+					const int row = static_cast<int>(std::lround(game.place(object).row));
+					if (on.character == '\0' || !on.isCell(column, row)) { continue; }
+					rows[static_cast<std::size_t>(row - 1)][static_cast<std::size_t>(column - 1)] = on.character;
+				}
+				if (rows.empty()) { throw std::runtime_error("the game has no map of cells named '" + map + "'"); }
+				return rows;
+			}
+
+			std::string wrongMap(const TestStep& each)
+			{
+				const std::vector<std::string> rows = rowsNow(each.name);
+				if (rows == each.rows) { return {}; }
+				std::string found = "map " + each.name + " is";
+				for (const std::string& row : rows) { found += "\n  " + row; }
+				return found;
+			}
+
 			std::string wrongLook(const TestStep& each)
 			{
 				std::vector<std::string> looks;
@@ -286,11 +367,20 @@ namespace xge
 			std::string wrongOnScreen(const TestStep& each)
 			{
 				const std::vector<const Object*> objects = objectsNamed(each.object);
-				const bool shown = std::any_of(objects.begin(), objects.end(), [&](const Object* object) { return game.isShown(*object) || game.isStill(*object); });
+				const bool shown = std::any_of(objects.begin(), objects.end(), [&](const Object* object) { return isOnScreen(*object); });
 				if (shown == (each.kind == TestStep::Kind::Shown)) { return {}; }
 				return each.object + (shown ? " is on the screen" : " is not on the screen");
 			}
 		};
+
+		// The maps a test begins from: those of the test it is from, its own
+		// in place of one of the same name.
+		MapRows beginOf(const GameTest& test, const std::map<std::string, const GameTest*>& byName)
+		{
+			MapRows begin = test.begin;
+			if (!test.from.empty()) { begin.merge(beginOf(*byName.at(test.from), byName)); }
+			return begin;
+		}
 
 		// A test's steps after those of the test it is from.
 		std::vector<TestStep> stepsOf(const GameTest& test, const std::map<std::string, const GameTest*>& byName)
@@ -299,6 +389,25 @@ namespace xge
 			if (!test.from.empty()) { steps = stepsOf(*byName.at(test.from), byName); }
 			steps.insert(steps.end(), test.steps.begin(), test.steps.end());
 			return steps;
+		}
+
+		// What went wrong in a play of the steps, "" when all of them held.
+		std::string problemIn(Play& play, const std::vector<TestStep>& steps, const std::vector<std::string>& lines)
+		{
+			for (const TestStep& step : steps)
+			{
+				try { play.run(step); }
+				catch (const std::exception& error)
+				{
+					std::ostringstream problem;
+					problem.precision(3);
+					problem << "line " << step.line << ", " << play.seconds() << " seconds in: ";
+					if (step.line > 0 && static_cast<std::size_t>(step.line) <= lines.size()) { problem << lines[static_cast<std::size_t>(step.line) - 1]; }
+					problem << "\n" << error.what();
+					return problem.str();
+				}
+			}
+			return {};
 		}
 	}
 
@@ -319,21 +428,12 @@ namespace xge
 			}
 			else
 			{
-				Play play(gameFile, backend, pace.step);
-				for (const TestStep& step : stepsOf(test, byName))
+				try
 				{
-					try { play.run(step); }
-					catch (const std::exception& error)
-					{
-						std::ostringstream problem;
-						problem.precision(3);
-						problem << "line " << step.line << ", " << play.seconds() << " seconds in: ";
-						if (step.line > 0 && static_cast<std::size_t>(step.line) <= tests.lines.size()) { problem << tests.lines[static_cast<std::size_t>(step.line) - 1]; }
-						problem << "\n" << error.what();
-						result.problem = problem.str();
-						break;
-					}
+					Play play(gameFile, backend, beginOf(test, byName), pace.step);
+					result.problem = problemIn(play, stepsOf(test, byName), tests.lines);
 				}
+				catch (const std::exception& error) { result.problem = error.what(); }
 			}
 			if (!result.problem.empty()) { failed.insert(test.name); }
 			results.push_back(std::move(result));
