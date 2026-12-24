@@ -16,7 +16,7 @@
       | action/condition | timer/condition | collision/condition | collision/any | condition/any" mode="knows" />
   <xsl:template match="condition/@variable" mode="knows">
     <xsl:variable name="of-lines"><xsl:apply-templates select="self::node()[. = 'claimed' or . = 'drawing' or . = 'fused']" mode="of-lines" /></xsl:variable>
-    <xsl:if test="not($of-lines = 'true' or . = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')) or . = //objects//*[self::columns or self::rows]/@name or . = 'untyped' and $worded or ../@object = $holders/@name and (. = 'held' or . = 'cards' or . = 'hidden' and $seen-holders or . = $holders/holds/counts/@variable or starts-with(., 'top.') and (. = 'top.worth' or substring-after(., '.') = $packs/*/variables/variable/@name or substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
+    <xsl:if test="not($of-lines = 'true' or . = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')) or . = //objects//*[self::columns or self::rows]/@name or . = 'untyped' and $worded or . = 'turn' and $turn-takers or ../@object = $holders/@name and (. = 'held' or . = 'cards' or . = 'hidden' and $seen-holders or (. = 'calling' or . = 'called') and $wild or . = $holders/holds/counts/@variable or starts-with(., 'top.') and (. = 'top.worth' or substring-after(., '.') = $packs/*/variables/variable/@name or substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- how fast a thing goes, where it has no number of that name -->
   <xsl:variable name="numbered-speed" select="//*[self::object or self::group or self::member][variables/variable/@name = 'speed']" />
@@ -248,7 +248,8 @@ function speedOf(thing) {
       <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$movable[ancestor-or-self::*[@class][1]/@class = current()/@touching]" /></xsl:call-template>
       <xsl:text>)</xsl:text>
     </xsl:if>
-    <xsl:if test="$number and not(@touching)">
+    <xsl:if test="@variable = 'calling' and equal = 1 and @object = $holders/@name"><xsl:value-of select="concat('isCalling(', $it, ')')" /></xsl:if>
+    <xsl:if test="$number and not(@touching or @variable = 'calling' and equal = 1 and @object = $holders/@name)">
       <xsl:choose>
         <xsl:when test="@distance">
           <xsl:value-of select="concat('howFar(', $it, ', ')" />
@@ -263,7 +264,7 @@ function speedOf(thing) {
           </xsl:choose>
         </xsl:when>
         <xsl:when test="@variable = 'untyped'"><xsl:value-of select="concat($it, '.word.length')" /></xsl:when>
-        <xsl:when test="@object = $holders/@name and (@variable = 'held' or @variable = 'cards' or @variable = 'hidden' or @variable = $holders[@name = current()/@object]/holds/counts/@variable or starts-with(@variable, 'top.'))"><xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
+        <xsl:when test="@object = $holders/@name and (@variable = 'held' or @variable = 'cards' or @variable = 'hidden' or @variable = 'calling' or @variable = 'called' or @variable = $holders[@name = current()/@object]/holds/counts/@variable or starts-with(@variable, 'top.'))"><xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:when>
         <xsl:otherwise><xsl:value-of select="$it" /><xsl:call-template name="field-of"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>
       <xsl:text> </xsl:text><xsl:apply-templates select="$number" mode="sign" /><xsl:text> </xsl:text>

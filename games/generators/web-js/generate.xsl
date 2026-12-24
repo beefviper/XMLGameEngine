@@ -32,6 +32,8 @@
   <xsl:include href="objects.xsl" />
   <xsl:include href="holders.xsl" />
   <xsl:include href="hands.xsl" />
+  <xsl:include href="turns.xsl" />
+  <xsl:include href="choosing.xsl" />
   <xsl:include href="images.xsl" />
   <xsl:include href="inputs.xsl" />
   <xsl:include href="collisions.xsl" />

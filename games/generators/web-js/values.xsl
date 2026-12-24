@@ -24,7 +24,7 @@
     <xsl:variable name="made" select="not(ancestor::variables) or ancestor::variable[@update = 'live']" />
     <xsl:variable name="owner" select="$objects[@name = substring-before($text, '.')]" />
     <xsl:variable name="field" select="substring-after($text, '.')" />
-    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude or $field = 'light' and $owner/light or $field = 'claimed' and $owner/field or $field = 'drawing' and $owner/rides/draws or $field = 'fused' and $owner/rides/fuse
+    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude or $field = 'light' and $owner/light or $field = 'turn' and $owner/parent::group/turns or $field = 'claimed' and $owner/field or $field = 'drawing' and $owner/rides/draws or $field = 'fused' and $owner/rides/fuse
         or contains(' x y width height velocity.x velocity.y @scene ', concat(' ', $field, ' '))" />
     <!-- grouper.2.y: of the second of a group -->
     <xsl:variable name="number" select="number(substring-before($field, '.'))" />
@@ -34,6 +34,9 @@
     <xsl:variable name="group" select="$kinds/self::group[@name = substring-before($text, '.')][$number &gt;= 1]" />
     <xsl:choose>
       <!-- of the card another is laid on -->
+      <xsl:when test="starts-with($text, 'top.') and ancestor::any/parent::accepts/wild/@variable = $field">
+        <xsl:text>(</xsl:text><xsl:apply-templates select="ancestor::holds/.." mode="called" /><xsl:text>.called || top.</xsl:text><xsl:call-template name="field-name"><xsl:with-param name="name" select="$field" /></xsl:call-template><xsl:text>)</xsl:text>
+      </xsl:when>
       <xsl:when test="starts-with($text, 'top.') and ancestor::accepts"><xsl:text>top.</xsl:text><xsl:call-template name="field-name"><xsl:with-param name="name" select="$field" /></xsl:call-template></xsl:when>
       <xsl:when test="$cell and $row &gt;= 1 and $made">
         <xsl:apply-templates select="$cell" mode="called" /><xsl:value-of select="concat('[', ($row - 1) * sum($cell/columns) + $number - 1 + ($row - 1) * not($cell/columns), ']')" />
@@ -46,7 +49,7 @@
         </xsl:choose>
         <xsl:call-template name="field-of"><xsl:with-param name="name" select="substring-after($field, '.')" /></xsl:call-template>
       </xsl:when>
-      <xsl:when test="$owner/holds and ($field = 'held' or $field = 'cards' or $field = 'hidden' or $field = $owner/holds/counts/@variable or starts-with($field, 'top.'))">
+      <xsl:when test="$owner/holds and ($field = 'held' or $field = 'cards' or $field = 'hidden' or $field = 'calling' or $field = 'called' or $field = $owner/holds/counts/@variable or starts-with($field, 'top.'))">
         <xsl:variable name="it"><xsl:apply-templates select="$owner" mode="called" /></xsl:variable>
         <xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="$field" /></xsl:call-template>
       </xsl:when>

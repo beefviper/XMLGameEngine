@@ -33,7 +33,7 @@
   <xsl:variable name="computers" select="boolean($playing)" />
 
   <xsl:template match="people" mode="do">people = <xsl:apply-templates select="." mode="value" />;</xsl:template>
-  <xsl:template match="value/people[not(node())]" mode="knows"><xsl:if test="not($seated)">where nobody has a seat</xsl:if></xsl:template>
+  <xsl:template match="value/people[not(node())]" mode="knows"><xsl:if test="not($seated or $thinking)">where nobody has a seat</xsl:if></xsl:template>
   <xsl:template match="people[not(node())]" mode="operation">people</xsl:template>
   <xsl:template match="hold" mode="do">hold('<xsl:apply-templates select="@button" mode="key-code" />');</xsl:template>
   <xsl:template match="think[@computer]" mode="do">

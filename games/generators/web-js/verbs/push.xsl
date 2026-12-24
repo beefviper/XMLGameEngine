@@ -9,7 +9,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="input/push | conditions//condition/push | state/timers/timer/push | push/@state
+  <xsl:template match="input/push | conditions//condition/push | conditions//otherwise/push | state/timers/timer/push | push/@state
       | input/pop | conditions//condition/pop | state/timers/timer/pop | pop/@state" mode="knows" />
 
   <xsl:template match="push | pop" mode="do">

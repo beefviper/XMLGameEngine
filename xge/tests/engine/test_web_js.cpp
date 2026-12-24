@@ -67,6 +67,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "capsules", "Capsules", "function showJoins() {" },
 		{ "cometrun", "Comet Run", "wrap(comet, side);" },
 		{ "crates", "Crates", "if (shove(other, side)) playSound('push');" },
+		{ "crazyeights", "Crazy Eights", "wild: card => card.rank === 8," },
 		{ "cubehop", "Cube Hop", "if (leap(thePip, across, down, flight, height)) {" },
 		{ "cueball", "Cue Ball", "knock(ball, other, side);" },
 		{ "darkmanor", "Dark Manor", "lightAll();" },

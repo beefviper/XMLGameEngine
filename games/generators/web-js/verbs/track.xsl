@@ -25,7 +25,7 @@ function trackCell(thing, axis, at) {
   putInCell(thing, map, ...axis === 'x' ? [cell, row] : [column, cell]);
 }
 </xsl:text></xsl:if>
-    <xsl:if test="//track[not(ancestor::map/cells)]">
+    <xsl:if test="//track[not(ancestor::map/cells or ancestor::actions//pick)]">
     <xsl:text>
 // Its middle at so many pixels across or down, all of it kept in the window.
 function track(thing, axis, at) {

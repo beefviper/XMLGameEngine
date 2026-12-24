@@ -92,6 +92,18 @@ function send(from, into, count = from.has.length</xsl:text><xsl:if test="//send
 </xsl:text><xsl:text>  return sent.length &gt; 0;
 }
 </xsl:text></xsl:if>
+    <xsl:if test="$holders/holds/picked/empty/order"><xsl:text>
+// All that one holds but the top few, onto another in any order. Whether there was
+// anything.
+function shuffleBack(from, into, leave) {
+  const sent = from.has.splice(0, Math.max(0, from.has.length - leave));
+  if (!sent.length) return false;
+  lay(sent, into);
+  shuffle(into);
+  layOut(from);
+  return true;
+}
+</xsl:text></xsl:if>
     <xsl:if test="//send/fits"><xsl:text>
 // The first top card, face up, that one of the others takes, onto that. Whether there
 // is one.

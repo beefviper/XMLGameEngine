@@ -140,6 +140,8 @@
         <xsl:text> ?? 0)</xsl:text>
       </xsl:when>
       <xsl:when test="$name = 'held' or $name = 'cards'"><xsl:value-of select="concat($it, '.has.length')" /></xsl:when>
+      <xsl:when test="$name = 'calling'"><xsl:value-of select="concat('Number(isCalling(', $it, '))')" /></xsl:when>
+      <xsl:when test="$name = 'called'"><xsl:value-of select="concat($it, '.called')" /></xsl:when>
       <xsl:when test="$name = 'hidden'"><xsl:value-of select="concat($it, &quot;.has.filter(card =&gt; card.look !== '&quot;, $seen-packs[1]/sprite[1]/@name, &quot;').length&quot;)" /></xsl:when>
       <xsl:otherwise><xsl:call-template name="counted-by"><xsl:with-param name="variable" select="$name" /></xsl:call-template><xsl:value-of select="concat('(', $it, ')')" /></xsl:otherwise>
     </xsl:choose>
@@ -181,7 +183,7 @@ function shuffle(list) {
     </xsl:if>
   </xsl:template>
   <xsl:template name="top-of">
-    <xsl:if test="//condition[starts-with(@variable, 'top.')] or $holders[//text()[contains(., concat(current()/@name, '.top.'))]]">
+    <xsl:if test="$wild or //condition[starts-with(@variable, 'top.')] or $holders[//text()[contains(., concat(current()/@name, '.top.'))]]">
       <xsl:text>
 // What lies on top of the others, if anything.
 function topOf(holder) {
@@ -205,7 +207,12 @@ function dealOut() {
         <xsl:text>  </xsl:text><xsl:apply-templates select="$holders[@name = current()/@into]" mode="called" /><xsl:text>.has.reverse();&#10;</xsl:text>
       </xsl:if>
     </xsl:for-each>
+    <xsl:for-each select="$wild">
+      <xsl:variable name="it"><xsl:apply-templates select="ancestor::holds/.." mode="called" /></xsl:variable>
+      <xsl:value-of select="concat('  // one that is wild counts as what it is&#10;  if (isCalling(', $it, ')) ', $it, '.called = topOf(', $it, ').')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="@variable" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:call-template name="hands-out" />
+    <xsl:if test="$hand-kinds/turns"><xsl:call-template name="first-turn" /></xsl:if>
     <xsl:text>}
 
 // All of a pack onto one, wherever they are.
@@ -223,7 +230,10 @@ function gather(pack, into) {
 function lay(cards, into, look = into.shows) {
   if (look) for (const card of cards) card.look = look;
   into.has.push(...cards);
-  layOut(into);
+</xsl:text>
+    <xsl:if test="$holders/holds/order"><xsl:text>  if (into.order) into.has.sort(into.order);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$wild"><xsl:text>  if (into.wild) into.called = 0;&#10;</xsl:text></xsl:if>
+    <xsl:text>  layOut(into);
 }
 </xsl:text>
     <xsl:if test="$loose"><xsl:call-template name="lay-loose" /></xsl:if>
@@ -340,6 +350,10 @@ const piles = [</xsl:text><xsl:call-template name="listed"><xsl:with-param name=
       </xsl:choose>
     </xsl:for-each>
     <!-- what a hand holds, and the hand over it -->
+    <xsl:for-each select="$there/self::group[count(. | $hand-kinds) = count($hand-kinds)]">
+      <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+      <xsl:value-of select="concat(', ...', $it, '.map(({ held }) =&gt; held), ', $it)" />
+    </xsl:for-each>
     <xsl:for-each select="$there[count(. | $hands) = count($hands)]">
       <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
       <xsl:value-of select="concat(', ', $it, '.held, ', $it)" />
