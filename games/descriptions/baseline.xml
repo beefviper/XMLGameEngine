@@ -32,6 +32,9 @@
     second player would use, and the <computer seat="2"> lets the second
     player have them after <people>2. "nearchaser" plays the near racket
     the same way with 0 on the title, to watch.
+  * Neither computer judges the ball quite right: each hit and each point
+    draws anew how far to one side of it they run (misjudged), and about one
+    time in ten that puts it out of the racket's reach.
   * The score is words: a <choose> shows LOVE, 15, 30, 40 or AD from the
     points. Conditions in conditions say who takes the game: four points
     with the other on 30 or less, or five, after four all has gone back to
@@ -53,6 +56,9 @@
     <variable name="loft">360</variable>
     <variable name="spin">7.2</variable>
     <variable name="set">6</variable>
+    <!-- a computer runs to a spot this far to the left or right of the ball's: past its racket's ends, it misses -->
+    <variable name="leftmost">-35</variable>
+    <variable name="rightmost">17</variable>
   </variables>
   <styles>
     <style name="banner"><size>110</size><color>white</color></style>
@@ -64,11 +70,11 @@
     <computer name="chaser">
       <rules>
         <condition object="cpu" variable="x">
-          <below>ball.x</below>
+          <below><add><value>ball.x</value><value>cpu.misjudged</value></add></below>
           <hold button="right" />
         </condition>
         <condition object="cpu" variable="x">
-          <above>ball.x</above>
+          <above><add><value>ball.x</value><value>cpu.misjudged</value></add></above>
           <hold button="left" />
         </condition>
       </rules>
@@ -77,11 +83,11 @@
     <computer name="nearchaser">
       <rules>
         <condition object="player" variable="x">
-          <below>ball.x</below>
+          <below><add><value>ball.x</value><value>player.misjudged</value></add></below>
           <hold button="d" />
         </condition>
         <condition object="player" variable="x">
-          <above>ball.x</above>
+          <above><add><value>ball.x</value><value>player.misjudged</value></add></above>
           <hold button="a" />
         </condition>
       </rules>
@@ -151,10 +157,13 @@
             <action name="down"><move direction="down">step</move></action>
             <action name="left"><move direction="left">step</move></action>
             <action name="right"><move direction="right">step</move></action>
+            <!-- how far to one side of the ball a computer runs for the next one -->
+            <action name="judge"><set who="self" variable="misjudged"><random><min>leftmost</min><max>rightmost</max></random></set></action>
           </actions>
           <variables>
             <variable name="points">0</variable>
             <variable name="games">0</variable>
+            <variable name="misjudged"><random><min>leftmost</min><max>rightmost</max></random></variable>
           </variables>
           <member name="cpu">
             <sprite><bitmap><color>magenta</color></bitmap></sprite>
@@ -184,11 +193,13 @@
             <collision edge="top">
               <inc variable="player.points" />
               <play sound="point" />
+              <trigger object="players" action="judge" />
               <reset />
             </collision>
             <collision edge="bottom">
               <inc variable="cpu.points" />
               <play sound="point" />
+              <trigger object="players" action="judge" />
               <reset />
             </collision>
             <!-- hit back when it is low enough to reach: up, and away, angled by where on the racket -->
@@ -209,6 +220,7 @@
               </set>
               <set variable="ball.rise">loft</set>
               <play sound="hit" />
+              <trigger object="players" action="judge" />
             </collision>
             <collision object="cpu">
               <condition variable="altitude"><below>reach</below></condition>
@@ -227,6 +239,7 @@
               </set>
               <set variable="ball.rise">loft</set>
               <play sound="hit" />
+              <trigger object="players" action="judge" />
             </collision>
           </collisions>
         </object>
@@ -371,228 +384,11 @@
       <color char="r">lightgrey</color>
     </bitmap>
   </pictures>
+  <!-- the computer plays both ends -->
   <demo>
-    <seed>45808720</seed>
+    <seed>3</seed>
     <seconds>30</seconds>
-    <press button="num1">0.5</press>
-    <release button="num1">0.567</release>
-    <press button="s">1</press>
-    <press button="a">1.5</press>
-    <release button="a">2</release>
-    <release button="s">2</release>
-    <press button="d">2</press>
-    <release button="d">2.45</release>
-    <press button="a">2.7</press>
-    <press button="s">2.7</press>
-    <release button="a">2.95</release>
-    <release button="s">2.95</release>
-    <press button="d">2.95</press>
-    <release button="d">3</release>
-    <press button="s">3</press>
-    <release button="s">3.25</release>
-    <press button="a">3.25</press>
-    <press button="w">3.25</press>
-    <release button="a">3.45</release>
-    <release button="w">3.95</release>
-    <press button="a">3.95</press>
-    <release button="a">4</release>
-    <press button="d">4</press>
-    <release button="d">4.5</release>
-    <press button="a">5</press>
-    <release button="a">5.2</release>
-    <press button="s">5.2</press>
-    <press button="w">5.2</press>
-    <release button="s">5.55</release>
-    <release button="w">5.55</release>
-    <press button="d">5.75</press>
-    <press button="s">5.75</press>
-    <release button="d">6</release>
-    <release button="s">6</release>
-    <press button="w">6</press>
-    <release button="w">6.2</release>
-    <press button="s">6.3</press>
-    <press button="w">6.3</press>
-    <release button="w">6.55</release>
-    <release button="s">6.65</release>
-    <press button="d">6.65</press>
-    <press button="w">6.75</press>
-    <release button="d">6.85</release>
-    <release button="w">6.85</release>
-    <press button="w">7</press>
-    <press button="s">7.2</press>
-    <release button="s">7.7</release>
-    <release button="w">7.7</release>
-    <press button="d">7.95</press>
-    <press button="w">7.95</press>
-    <release button="d">8</release>
-    <release button="w">8</release>
-    <press button="s">8</press>
-    <press button="w">8.2</press>
-    <release button="s">8.45</release>
-    <release button="w">8.45</release>
-    <press button="a">8.45</press>
-    <press button="d">8.45</press>
-    <release button="a">8.55</release>
-    <release button="d">8.55</release>
-    <press button="s">8.55</press>
-    <press button="w">8.55</press>
-    <release button="s">8.65</release>
-    <press button="a">8.65</press>
-    <release button="a">8.85</release>
-    <release button="w">8.85</release>
-    <press button="d">8.85</press>
-    <release button="d">9</release>
-    <press button="s">9</press>
-    <press button="w">9</press>
-    <release button="s">9.2</release>
-    <release button="w">9.2</release>
-    <press button="a">9.2</press>
-    <release button="a">9.3</release>
-    <press button="s">9.3</press>
-    <press button="w">9.3</press>
-    <release button="w">9.4</release>
-    <press button="d">9.4</press>
-    <release button="d">9.9</release>
-    <press button="w">9.9</press>
-    <release button="w">10</release>
-    <press button="d">10</press>
-    <release button="d">10.5</release>
-    <release button="s">10.5</release>
-    <press button="d">10.75</press>
-    <release button="d">11</release>
-    <press button="w">11</press>
-    <release button="w">11.1</release>
-    <press button="d">12.45</press>
-    <press button="w">12.45</press>
-    <release button="d">12.95</release>
-    <press button="a">12.95</press>
-    <release button="a">13</release>
-    <press button="s">13</press>
-    <release button="s">13.2</release>
-    <release button="w">13.2</release>
-    <press button="d">13.2</press>
-    <release button="d">13.45</release>
-    <press button="w">13.45</press>
-    <release button="w">13.55</release>
-    <press button="d">13.55</press>
-    <release button="d">13.8</release>
-    <press button="a">13.8</press>
-    <release button="a">13.9</release>
-    <press button="a">14</press>
-    <release button="a">14.7</release>
-    <press button="d">14.7</press>
-    <release button="d">14.9</release>
-    <press button="w">15</press>
-    <release button="w">15.25</release>
-    <press button="a">15.25</press>
-    <press button="d">15.25</press>
-    <release button="a">15.35</release>
-    <press button="s">15.35</press>
-    <release button="d">15.45</release>
-    <release button="s">15.45</release>
-    <press button="a">15.45</press>
-    <press button="w">15.45</press>
-    <release button="w">15.65</release>
-    <release button="a">16</release>
-    <press button="d">16</press>
-    <press button="w">16</press>
-    <release button="w">16.1</release>
-    <press button="s">16.1</press>
-    <release button="d">16.35</release>
-    <release button="s">16.35</release>
-    <press button="d">16.8</press>
-    <press button="w">16.8</press>
-    <release button="d">17</release>
-    <release button="w">17</release>
-    <press button="a">17</press>
-    <release button="a">17.2</release>
-    <press button="w">17.2</press>
-    <release button="w">17.6</release>
-    <press button="d">17.6</press>
-    <press button="s">17.6</press>
-    <release button="s">18</release>
-    <press button="w">18</press>
-    <release button="d">18.5</release>
-    <release button="w">18.5</release>
-    <press button="s">18.5</press>
-    <release button="s">18.75</release>
-    <press button="a">18.75</press>
-    <release button="a">19</release>
-    <press button="d">19</press>
-    <release button="d">19.5</release>
-    <press button="s">19.5</press>
-    <release button="s">19.7</release>
-    <press button="a">19.7</press>
-    <release button="a">19.8</release>
-    <press button="s">19.8</press>
-    <press button="w">19.8</press>
-    <release button="s">20</release>
-    <release button="w">20</release>
-    <press button="d">20</press>
-    <release button="d">20.25</release>
-    <press button="s">20.25</press>
-    <press button="w">20.25</press>
-    <release button="s">20.5</release>
-    <press button="a">20.5</press>
-    <release button="w">20.75</release>
-    <press button="w">21</press>
-    <release button="a">21.2</release>
-    <release button="w">21.2</release>
-    <press button="a">21.7</press>
-    <press button="s">21.7</press>
-    <release button="a">22</release>
-    <release button="s">22</release>
-    <press button="s">22.1</press>
-    <press button="w">22.35</press>
-    <release button="s">22.6</release>
-    <release button="w">22.6</release>
-    <press button="d">22.6</press>
-    <release button="d">22.95</release>
-    <press button="a">22.95</press>
-    <press button="w">22.95</press>
-    <release button="a">23</release>
-    <release button="w">23</release>
-    <press button="d">23.1</press>
-    <press button="w">23.1</press>
-    <release button="d">23.6</release>
-    <release button="w">23.6</release>
-    <press button="s">23.85</press>
-    <release button="s">24</release>
-    <press button="a">24</press>
-    <press button="w">24</press>
-    <release button="w">24.5</release>
-    <press button="s">24.5</press>
-    <release button="a">24.6</release>
-    <release button="s">24.85</release>
-    <press button="w">24.85</press>
-    <release button="w">25</release>
-    <press button="a">25.45</press>
-    <release button="a">25.75</release>
-    <press button="a">25.95</press>
-    <press button="d">25.95</press>
-    <release button="a">26</release>
-    <release button="d">26.5</release>
-    <press button="a">26.5</press>
-    <release button="a">26.6</release>
-    <press button="d">26.85</press>
-    <press button="s">26.85</press>
-    <release button="d">27</release>
-    <press button="a">27</press>
-    <release button="a">27.5</release>
-    <release button="s">27.5</release>
-    <press button="d">28.2</press>
-    <release button="d">28.3</release>
-    <press button="s">28.3</press>
-    <press button="w">28.4</press>
-    <release button="w">28.9</release>
-    <press button="a">28.9</press>
-    <release button="a">29</release>
-    <release button="s">29</release>
-    <press button="a">29.1</press>
-    <press button="d">29.1</press>
-    <release button="a">29.35</release>
-    <release button="d">29.55</release>
-    <press button="s">29.8</press>
-    <release button="s">29.9</release>
+    <press button="num0">0.5</press>
+    <release button="num0">0.6</release>
   </demo>
 </game>

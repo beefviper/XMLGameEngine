@@ -227,6 +227,29 @@
     <expect object="cpu" variable="x"><above>was.x</above></expect>
   </test>
 
+  <test name="ends">
+    <says>and now and then one misses: a rally between them ends</says>
+    <tap button="num0" />
+    <expect state="playing" />
+    <repeat>
+      <until class="racket" variable="points" total="sum"><atleast>1</atleast><within>300</within></until>
+      <wait>0.1</wait>
+    </repeat>
+  </test>
+
+  <test name="misjudges" from="watch">
+    <says>but not often: most of what comes down to them goes back</says>
+    <tries>30</tries>
+    <set variable="ball.x">400</set> <set variable="ball.y">300</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">270</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">360</set>
+    <trigger object="players" action="judge" />
+    <repeat>
+      <until object="ball" variable="y"><atleast>505</atleast><within>5</within></until>
+      <wait>0.02</wait>
+    </repeat>
+    <wait>0.4</wait>
+    <expect object="cpu" variable="points"><equal>0</equal><often><atleast>60</atleast></often></expect>
+  </test>
+
   <test name="paused" from="playing">
     <says>pause holds the ball where it is</says>
     <tap button="pause" />
