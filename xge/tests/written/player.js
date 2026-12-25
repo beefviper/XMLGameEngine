@@ -26,6 +26,11 @@ const keys = {
   lshift: 'ShiftLeft', rshift: 'ShiftRight', lcontrol: 'ControlLeft', rcontrol: 'ControlRight', lalt: 'AltLeft', ralt: 'AltRight',
   ',': 'Comma', '.': 'Period', '/': 'Slash', '=': 'Equal', '-': 'Minus',
 };
+// The colors a page may name as the file does; any other it writes as numbers.
+const plain = {
+  black: '0 0 0', white: '255 255 255', red: '255 0 0', lime: '0 255 0', blue: '0 0 255', yellow: '255 255 0', magenta: '255 0 255', cyan: '0 255 255',
+  grey: '128 128 128', orange: '255 165 0', purple: '128 0 128', darkblue: '0 0 139', darkgreen: '0 100 0', forestgreen: '34 139 34',
+};
 const mouseButtons = { 'mouse.left': 0, 'mouse.middle': 1, 'mouse.right': 2 };
 
 function codeOf(button) {
@@ -53,12 +58,10 @@ const seeding = seed => `{
 let page;
 let storage;
 let rows = {};
-// The one of what comes and goes that has each number, the lowest free one's as it came.
-let numbered;
 
 function begin(seed, kept = browserStorage()) {
   storage = kept;
-  numbered = new Map();
+  for (const list of listed) list.numbers = [];
   page = open(file, storage, { before: seeding(seed), changed: withRows });
   page.draw();
   settle();
@@ -87,19 +90,27 @@ function said(expression) {
 
 const isThere = name => said(`typeof ${name}`) !== 'undefined';
 
+// The lists of what comes and goes, one for each look where those are the kinds:
+// { called: 'playing.ember', its, look, numbers: [{ thing, isThere }] }.
+const listed = [];
+for (const its of things.filter(({ make }) => make)) {
+  for (const look of its.kinds ? its.looks : [undefined]) {
+    listed.push({ called: [its.state, its.scene, look ?? its.name].filter(Boolean).join('.'), its, look, numbers: [] });
+  }
+}
+
+const inList = ({ its, look }) => page.at(its.list).filter(thing => !look || thing.look === camel(look));
+
 // What came takes the lowest number free; what went leaves its own.
 function settle() {
-  for (const { copies, list } of things) {
-    if (!copies) continue;
-    const all = page.at(list);
-    const slots = numbered.get(list) ?? [];
-    numbered.set(list, slots);
-    slots.forEach(slot => { slot.isThere = all.includes(slot.thing); });
+  for (const list of listed) {
+    const all = inList(list);
+    for (const slot of list.numbers) slot.isThere = all.includes(slot.thing);
     for (const thing of all) {
-      if (slots.some(slot => slot.isThere && slot.thing === thing)) continue;
-      const free = slots.find(slot => !slot.isThere);
+      if (list.numbers.some(slot => slot.isThere && slot.thing === thing)) continue;
+      const free = list.numbers.find(slot => !slot.isThere);
       if (free) Object.assign(free, { thing, isThere: true });
-      else slots.push({ thing, isThere: true });
+      else list.numbers.push({ thing, isThere: true });
     }
   }
 }
@@ -115,6 +126,9 @@ function currentScene() {
 function find(name) {
   const words = name.split('.');
   const state = things.some(its => its.state === words[0]) ? words[0] : undefined;
+  const last = Number(words.at(-1));
+  const list = listed.find(({ called }) => called === (last ? words.slice(0, -1).join('.') : name));
+  if (list) return { its: list.its, ...(list.numbers[(last || 1) - 1] ?? { thing: {}, isThere: false }) };
   let missing;
   for (let from = state ? 1 : 0; from < words.length; ++from) {
     const scene = words.slice(1, from).find(isScene);
@@ -130,25 +144,13 @@ function find(name) {
       missing ??= { its, thing: {}, isThere: false };
     }
   }
-  return missing ?? findByLook(state, words);
-}
-
-// Those the page has together, each with the look of its name: green.2, of the pebbles.
-function findByLook(state, words) {
-  const number = Number(words.at(-1));
-  const look = Number.isNaN(number) ? words.at(-1) : words.at(-2);
-  const its = things.find(each => each.state === state && each.list && each.looks?.includes(look));
-  if (!its) return undefined;
-  const those = page.at(its.list).filter(thing => thing.look === camel(look));
-  const thing = those[(number || 1) - 1];
-  return { its, thing: thing ?? {}, isThere: Boolean(thing) };
+  return missing;
 }
 
 const isScene = name => scenes && name in page.at(scenes.all);
 
 function partOf(its, at) {
   if (its.is) return { thing: page.at(its.is), isThere: true };
-  if (its.copies) return numbered.get(its.list)[(at[0] ?? 1) - 1] ?? { thing: {}, isThere: false };
   const all = page.at(its.list);
   const [column, row] = at.length > 1 ? at : its.columns && its.rows && its.columns === 1 ? [1, at[0]] : [at[0] ?? 1, 1];
   const thing = all[(row - 1) * (its.columns ?? all.length) + column - 1];
@@ -209,6 +211,13 @@ function drawn() {
   return [...behind, state].flatMap(each => [...each.things].flat(Infinity)).filter(thing => thing.visible !== false && !thing.unseen);
 }
 
+function memberName(its, at) {
+  const front = [its.state, its.scene].filter(Boolean);
+  if (its.names) return [...front, its.names[at]].join('.');
+  const place = its.columns && its.rows ? [at % its.columns + 1, Math.floor(at / its.columns) + 1] : [at + 1];
+  return [...front, its.name, ...place].join('.');
+}
+
 function nameOf(thing) {
   for (const its of things) {
     const front = [its.state, its.scene].filter(Boolean).concat(its.name).join('.');
@@ -216,16 +225,13 @@ function nameOf(thing) {
       if (page.at(its.is) === thing) return front;
       continue;
     }
-    if (its.copies) {
-      const slot = numbered.get(its.list).findIndex(each => each.isThere && each.thing === thing);
-      if (slot >= 0) return `${front}.${slot + 1}`;
-      continue;
-    }
+    if (its.make) continue;
     const at = page.at(its.list).indexOf(thing);
-    if (at < 0) continue;
-    if (its.names) return [its.state, its.scene].filter(Boolean).concat(its.names[at]).join('.');
-    if (its.columns && its.rows) return `${front}.${at % its.columns + 1}.${Math.floor(at / its.columns) + 1}`;
-    return `${front}.${at + 1}`;
+    if (at >= 0) return memberName(its, at);
+  }
+  for (const { called, numbers } of listed) {
+    const at = numbers.findIndex(each => each.isThere && each.thing === thing);
+    if (at >= 0) return `${called}.${at + 1}`;
   }
   return '';
 }
@@ -254,7 +260,8 @@ const told = {
   die(name) {
     const { its, thing } = find(name) ?? {};
     if (!thing) return '?';
-    if (its.copies) page.at('despawn')(page.at(its.list), thing);
+    if (its.make && isThere('despawn')) page.at('despawn')(page.at(its.list), thing);
+    else if (its.make) page.at(its.list).splice(page.at(its.list).indexOf(thing), 1);
     else if (isThere('die')) page.at('die')(thing);
     else thing.visible = false;
     return 'yes';
@@ -282,6 +289,33 @@ const told = {
     else thing.look = camel(look);
     return 'yes';
   },
+  spawn(name, ...said) {
+    const list = listed.find(({ called }) => called === name);
+    if (!list) return '?';
+    const at = Object.fromEntries(said.flatMap((word, i) => (i % 2 ? [] : [[word, said[i + 1]]])));
+    for (let i = 0; i < Number(at.count ?? 1); ++i) {
+      const thing = page.at(list.its.make)(list.look && camel(list.look));
+      if (!thing) return yes(i > 0);
+      for (const word of ['x', 'y', 'velocity.x', 'velocity.y']) if (word in at) thing[fields[word] ?? word] = Number(at[word]);
+      if ('middle.x' in at) thing.x = Number(at['middle.x']) - thing.width / 2;
+      if ('middle.y' in at) thing.y = Number(at['middle.y']) - thing.height / 2;
+      if ('column' in at) page.at('putInCell')(thing, page.at(maps[at.into ?? list.its.map]), Number(at.column), Number(at.row));
+    }
+    return 'yes';
+  },
+  reveal(count, ...names) {
+    const out = names.map(name => find(name)?.thing).filter(thing => thing?.visible === false);
+    for (const thing of out.slice(0, Number(count))) thing.visible = true;
+  },
+  send(from, into, count, look) {
+    const holder = find(from)?.thing;
+    const other = find(into)?.thing;
+    if (!holder || !other || !isThere('send')) return '?';
+    const sent = has(holder).slice(count === 'all' ? 0 : -Number(count));
+    const is = page.at('send')(holder, other, sent.length) !== false;
+    if (look) for (const card of sent) card.look = camel(look);
+    return yes(is);
+  },
   trigger(name, action) {
     const { its, thing } = find(name) ?? {};
     const does = its?.actions?.[action];
@@ -294,6 +328,21 @@ const told = {
 };
 
 const asked = {
+  names() {
+    return things.filter(({ make }) => !make).flatMap(its => (
+      its.is ? [[its.state, its.scene, its.name].filter(Boolean).join('.')] : page.at(its.list).map((_, at) => memberName(its, at))
+    )).join('\t');
+  },
+  copies() {
+    return listed.map(({ called, numbers }) => [called, ...numbers.flatMap(({ isThere: is }, i) => (is ? [i + 1] : []))].join(' ')).join('\t');
+  },
+  maps() {
+    const named = Object.entries(maps).filter(([, map]) => isThere(map)).map(([name, map]) => [name, page.at(map)]);
+    return listed.flatMap(({ called, its, numbers }) => numbers.flatMap(({ thing, isThere: is }, i) => {
+      const on = is && named.find(([, map]) => map === thing.map)?.[0];
+      return on && on !== its.map ? [`${called}.${i + 1} ${on}`] : [];
+    })).join('\t');
+  },
   state() {
     if (!isThere('states')) return things.find(({ state }) => state).state;
     const now = page.at('Object.keys(states).find(name => states[name] === current())');
@@ -328,12 +377,13 @@ const asked = {
     const { thing } = find(name) ?? {};
     return thing?.column === undefined ? '?' : `${thing.column} ${thing.row}`;
   },
-  color(name, named) {
+  colors(name) {
     const { thing } = find(name) ?? {};
     if (!thing) return undefined;
-    const { color: filled, style, picture, animation } = { ...thing, ...lookOf(thing) };
+    const { color, style, picture, animation } = { ...thing, ...lookOf(thing) };
     const pictures = [picture, ...(animation?.frames ?? [])].map(each => (typeof each === 'function' ? each() : each)).filter(Boolean);
-    return yes([filled, style?.color, ...pictures.flatMap(({ colors, color: own }) => [own, ...Object.values(colors ?? {})])].includes(named));
+    const all = [color, style?.color, ...pictures.flatMap(each => [each.color, ...Object.values(each.colors ?? {})])];
+    return all.filter(Boolean).map(each => plain[each] ?? each.match(/\d+/g)?.join(' ')).filter(Boolean).join('\t');
   },
   mirrored(name) {
     const { thing } = find(name) ?? {};

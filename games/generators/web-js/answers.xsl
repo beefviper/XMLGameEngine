@@ -73,7 +73,10 @@ module.exports = {
         </xsl:choose><xsl:text>'</xsl:text>
       </xsl:for-each><xsl:text>]</xsl:text>
     </xsl:if>
-    <xsl:for-each select="@copies"><xsl:text>, copies: true</xsl:text></xsl:for-each>
+    <xsl:if test="self::group and not(shape) and (@copies or ancestor::map)">
+      <xsl:text>, make: '</xsl:text><xsl:apply-templates select="." mode="maker-name" /><xsl:text>'</xsl:text>
+      <xsl:if test="@told"><xsl:text>, kinds: true</xsl:text></xsl:if>
+    </xsl:if>
     <xsl:for-each select="(holds/score | holds)/with[@object]"><xsl:text>, shares: '</xsl:text><xsl:value-of select="@object" /><xsl:text>'</xsl:text></xsl:for-each>
     <xsl:for-each select="ancestor::map"><xsl:text>, map: '</xsl:text><xsl:value-of select="@name" />'</xsl:for-each>
     <xsl:for-each select="(. | self::member/parent::group)[sprite[@name]][last()]"><xsl:text>, looks: [</xsl:text>
