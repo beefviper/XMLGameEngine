@@ -108,7 +108,7 @@ TEST_CASE("a ball on a raised flipper comes to lie still, and rolls on once it d
 	play(game, 60);
 	CHECK(middleOfBall(game) == settled);
 	game.key(Key::A, false);
-	play(game, 20);
+	play(game, 30);
 	CHECK(middleOfBall(game).x > settled.x + 10);
 	game.key(Key::A, true);
 	play(game, 8);

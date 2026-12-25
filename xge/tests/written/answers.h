@@ -108,6 +108,13 @@ public:
 	// whether one is: what a test takes out is made too small to touch.
 	void nothingLeaves() { shrinks = true; }
 
+	// About its middle.
+	static void resize(Thing& thing, sf::Vector2f size)
+	{
+		thing.position += (thing.size - size) / 2.0f;
+		thing.size = size;
+	}
+
 	// So many of those out of play in it again, as the program does it.
 	void reveals(const std::string& name, std::function<void(int)> does) { revealing[name] = std::move(does); }
 
@@ -400,8 +407,8 @@ private:
 			if (shrinks)
 			{
 				const sf::Vector2f nothing{ -4000, -4000 };
-				own.position += (own.size - nothing) / 2.0f;
-				own.size = nothing;
+				sizes.try_emplace(&own, own.size);
+				resize(own, nothing);
 			}
 			if constexpr (requires { own.gone; }) { own.gone = true; }
 		};
@@ -873,6 +880,7 @@ private:
 			Part* const part = partOf(words[i]);
 			if (!part || !part->thing || part->thing->visible) { continue; }
 			part->thing->visible = true;
+			if (const auto was = sizes.find(part->thing); was != sizes.end()) { resize(*part->thing, was->second); sizes.erase(was); }
 			if constexpr (requires { part->thing->touchable; }) { part->thing->touchable = true; }
 			--left;
 		}
@@ -1001,6 +1009,7 @@ private:
 		lists.clear();
 		piles.clear();
 		revealing.clear();
+		sizes.clear();
 		inShapes.clear();
 		shapesOn.clear();
 		passing.clear();
@@ -1025,6 +1034,7 @@ private:
 	std::map<std::string, Part> parts;
 	std::vector<Holds> piles;
 	bool shrinks = false;
+	std::map<const Thing*, sf::Vector2f> sizes; // that those taken out had
 	std::map<std::string, std::function<void(int)>> revealing;
 	std::vector<Several> lists;
 	std::vector<std::any> inShapes; // each goes through the lists of parts

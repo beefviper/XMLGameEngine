@@ -99,6 +99,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_cli.cpp"
 	"xge/tests/engine/test_game_tests.cpp"
 	"xge/tests/engine/test_report.cpp"
+	"xge/tests/engine/test_part_names.cpp"
 	"xge/tests/engine/test_data_folder.cpp"
 	"xge/tests/engine/test_packages.cpp"
 	"xge/tests/engine/test_generate.cpp"
@@ -329,10 +330,6 @@ xge_ctest_folder(xgetest long
 # the same name is played besides.
 file(GLOB written_games RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS "xge/tests/written/*.xml")
 
-# Those whose own tests each generator's do not all hold yet.
-set(not_held_by_web_js)
-set(not_held_by_windows_cpp)
-
 find_program(XGE_NODE node DOC "Node.js, which plays the pages web-js writes in the tests")
 if (NOT XGE_NODE)
 	message(STATUS "no Node.js: the pages web-js writes are written in the tests, not played")
@@ -359,8 +356,7 @@ function(xge_generated_folder)
 		foreach(file IN LISTS data_xml written_games)
 			get_filename_component(game "${file}" NAME_WE)
 			set(played "")
-			string(REPLACE "-" "_" by "${generator}")
-			if ("games/tests/${game}.xml" IN_LIST data_tests AND NOT game IN_LIST not_held_by_${by})
+			if ("games/tests/${game}.xml" IN_LIST data_tests)
 				set(played " \"-DPLAYED=ON\"")
 			endif()
 			string(APPEND lines
