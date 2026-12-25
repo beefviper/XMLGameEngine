@@ -403,10 +403,13 @@ function touchesAny(thing, others) {
             <xsl:variable name="kinds-named" select="$named[@copies][not(../@alike and preceding-sibling::group)] | $named[not(@copies)][count(. | $met-in-cells) = count($met-in-cells)]
                 [not(ancestor::map) or generate-id() = generate-id(ancestor-or-self::*[parent::map]/descendant-or-self::*[self::object or self::group][not(group or object)][1])]" />
             <xsl:if test="count($kinds-named | $rest) &gt; 1 and (@sprite or @side or condition or any)">(</xsl:if>
+            <xsl:variable name="several" select="count($kinds-named) &gt; 2" />
+            <xsl:if test="$several">[</xsl:if>
             <xsl:for-each select="$kinds-named">
-              <xsl:if test="position() &gt; 1"> || </xsl:if>
-              <xsl:text>other.kind === '</xsl:text><xsl:choose><xsl:when test="ancestor::map"><xsl:apply-templates select="ancestor-or-self::*[parent::map]" mode="kind-name" /></xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="one" /></xsl:otherwise></xsl:choose><xsl:text>'</xsl:text>
+              <xsl:if test="position() &gt; 1"><xsl:choose><xsl:when test="$several">, </xsl:when><xsl:otherwise> || </xsl:otherwise></xsl:choose></xsl:if>
+              <xsl:if test="not($several)">other.kind === </xsl:if><xsl:text>'</xsl:text><xsl:choose><xsl:when test="ancestor::map"><xsl:apply-templates select="ancestor-or-self::*[parent::map]" mode="kind-name" /></xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="one" /></xsl:otherwise></xsl:choose><xsl:text>'</xsl:text>
             </xsl:for-each>
+            <xsl:if test="$several">].includes(other.kind)</xsl:if>
             <xsl:choose>
               <xsl:when test="count($rest) = 1 and not($rest/self::group)"> || other === <xsl:apply-templates select="$rest" mode="called" /></xsl:when>
               <xsl:when test="$rest"> || <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$rest" /></xsl:call-template>.includes(other)</xsl:when>

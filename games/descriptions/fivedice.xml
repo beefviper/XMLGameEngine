@@ -70,7 +70,7 @@
     <style name="prompt"><size>32</size></style>
     <style name="help"><size>22</size><color>lightgrey</color></style>
     <style name="note"><size>26</size><color>white</color></style>
-    <style name="box"><size>26</size><color>lightgrey</color></style>
+    <style name="caption"><size>26</size><color>lightgrey</color></style>
     <style name="points"><size>26</size><color>white</color></style>
     <style name="offer"><size>26</size><color>yellow</color></style>
     <style name="die"><scale>5</scale><color char="w">white</color><color char="k">black</color></style>
@@ -617,7 +617,7 @@
         <group name="labels" class="label">
           <rows>13</rows>
           <padding><y>rowstep</y></padding>
-          <sprite><text style="box" /></sprite>
+          <sprite><text style="caption" /></sprite>
           <position><x>labelx</x><y>cardy</y></position>
           <row number="1"><sprite><text><content>ones</content></text></sprite></row>
           <row number="2"><sprite><text><content>twos</content></text></sprite></row>
@@ -634,11 +634,11 @@
           <row number="13"><sprite><text><content>chance</content></text></sprite></row>
         </group>
         <object name="upperlabel">
-          <sprite><text style="box"><content>upper</content></text></sprite>
+          <sprite><text style="caption"><content>upper</content></text></sprite>
           <position><x>labelx</x><y>uppery</y></position>
         </object>
         <object name="bonuslabel">
-          <sprite><text style="box"><content>bonus at 63</content></text></sprite>
+          <sprite><text style="caption"><content>bonus at 63</content></text></sprite>
           <position><x>labelx</x><y>bonusy</y></position>
         </object>
         <object name="totallabel">

@@ -11,7 +11,7 @@ const assert = require('assert');
 const { open } = require('./page.js');
 
 const page = open(process.argv[2]);
-const [cards, stock, discard, mine, theirs] = ['cards', 'stock', 'discard', 'mine', 'theTheirs'].map(page.at);
+const [cards, stock, discard, mine, theirs] = ['cards', 'stock', 'discard', 'mine', 'theirs'].map(page.at);
 const [you, computer, count, winner] = ['you', 'computer', 'count', 'winner'].map(page.at);
 const lay = page.at('lay');
 const frames = seconds => { for (let i = 0; i < seconds * 60; ++i) page.frame(1 / 60); };

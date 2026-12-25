@@ -303,6 +303,7 @@ set(data_generators
 	"games/generators/web-js/verbs/undo.xsl"
 	"games/generators/web-js/verbs/wrap.xsl"
 	"games/generators/web-js/walking.xsl"
+	"games/generators/web-js/wrap.xsl"
 	"games/generators/windows-cpp/generate.xsl"
 	"games/generators/windows-cpp/names.xsl"
 	"games/generators/windows-cpp/prepare.xsl"

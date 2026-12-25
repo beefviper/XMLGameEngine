@@ -128,6 +128,7 @@
   <xsl:include href="verbs/type.xsl" />
   <xsl:include href="verbs/undo.xsl" />
   <xsl:include href="verbs/wrap.xsl" />
+  <xsl:include href="wrap.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
 
@@ -142,7 +143,9 @@
     </xsl:call-template>
 
     <exsl:document href="{$name}.html" method="text" encoding="UTF-8">
-      <xsl:apply-templates select="game" mode="page" />
+      <xsl:call-template name="wrapped">
+        <xsl:with-param name="text"><xsl:apply-templates select="game" mode="page" /></xsl:with-param>
+      </xsl:call-template>
     </exsl:document>
 
     <generated>
