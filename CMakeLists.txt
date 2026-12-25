@@ -50,6 +50,7 @@ set(ENGINE_SOURCES
 	"xge/lib/game/parts.cpp"
 	"xge/lib/engine/folder.cpp"
 	"xge/lib/engine/package.cpp"
+	"xge/lib/engine/partnames.cpp"
 	"xge/lib/engine/playedby.cpp"
 	"xge/lib/engine/playedhere.cpp"
 	"xge/lib/engine/talk.cpp"

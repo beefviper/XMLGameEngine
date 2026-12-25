@@ -183,29 +183,38 @@ A tests file names only what the game file names and what a player presses and s
 
 ## Played by another program
 
-`--by` starts a program and plays the tests in it, in place of the engine. It is told and asked a line at a time on its input, and answers each with a line on its output: `yes` to what it did, `no`, a value, or `?` for what it cannot say. The words of a line have a tab between them. A thing is called what the engine calls it: its state (or scene), then its name, `playing.ball`, `playing.net.1.4`.
+`--by` starts a program and plays the tests in it, in place of the engine. It is told and asked a line at a time on its input, and answers each with a line on its output: `yes` to what it did, `no`, a value, or `?` for what it cannot say. The words of a line have a tab between them. A thing is called what the engine calls it, its state and then its name, `playing.ball`, `playing.net.1.4`; a program may leave out the scene or the map it is in: `playing.rocks.3` for `playing.wave1.field.rocks.3`.
+
+What comes and goes (a shot, the pieces of a map) is in lists, each thing after its list and a number: a new one takes the first number that is free, as in the engine.
 
 | Told | Does |
 |---|---|
 | `begin 1` | a new game, its random numbers from that seed |
-| `rows playing.board .x. ...` | before `begin`: that map starts with these rows |
+| `rows board .x. ...` | before `begin`: that map starts with these rows |
 | `restart` | closed and started again: only what is kept is left |
 | `press num1`, `release num1`, `point 430 330` | a key down, a key up, the mouse there |
 | `frame 0.0166667` | plays on for so many seconds |
 | `set playing.ball hits 3`, `word playing.stone.1 BASIL` | gives it that number, that word |
 | `die playing.fox`, `lay cards.9.2 playing.waste face` | takes it out of play, lays it on a holder |
 | `become table moving`, `trigger queen dive`, `push over`, `enter playing.wave3` | [those verbs](#the-games-own-verbs) |
+| `spawn playing.ember x 100 y 200` | one more of that list; also `middle.x`, `middle.y`, `velocity.x`, `velocity.y`, `count`, `member`, and for a map `into board column 3 row 4`: each a word and its value |
+| `reveal 2 playing.guards.1 playing.guards.2 ...` | puts the first so many of these that are out of play back in it |
+| `send playing.stock playing.waste 3 face` | that many from holder to holder, or `all`, showing that look |
 | `quiet` | forgets which sounds began |
 
 | Asked | Answers |
 |---|---|
+| `names` | the name of every thing that is always there |
+| `copies` | the lists of what comes and goes, each with the numbers there are now: `playing.ember 1 3`, `playing.shot` |
+| `maps` | those that lie on another map than their own: `playing.red.1 next` |
 | `state`, `scene playing` | `playing`, `playing.wave2` |
 | `number playing.ball hits` | the number, `?` when it has none called that |
 | `shown playing.ball` | whether it is on the screen |
 | `look playing.table` | `moving` |
 | `reads playing.offer` | what the text says, `?` when it is none |
 | `holder playing.cards.9.2`, `cell playing.men.3` | the holder it lies in; its column and row, a space between |
-| `color playing.meteor orange`, `mirrored playing.pip` | whether it has that color, is turned round |
+| `colors playing.meteor` | every color it is drawn in, as red, green and blue: `255 165 0` |
+| `mirrored playing.pip` | whether it is turned round |
 | `sounds`, `drawn` | all that sounded since `quiet`, all that is drawn, from the back: a tab between each |
 
 A written game says none of this itself. `xgecli volley --generate windows-cpp --answers` writes what goes beside it, `tests/answers.cpp`: which part of the program is which name in the game's file. `xge/tests/written/answers.h` does the talking.

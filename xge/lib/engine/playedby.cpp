@@ -5,11 +5,16 @@
 
 #include "engine/played.h"
 
+#include "engine/partnames.h"
 #include "engine/talk.h"
 #include "game/game.h"
 #include "load/xml.h"
+#include "picture/color.h"
 
+#include <algorithm>
 #include <charconv>
+#include <map>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 
@@ -43,7 +48,7 @@ namespace xge
 
 			void begin(const MapRows& rows, unsigned int seed) override
 			{
-				if (!plan || !rows.empty() || rowsBefore) { plan = std::make_unique<Game>(readGame(gameFile, backend, rows)); }
+				if (!plan || !rows.empty() || rowsBefore) { plan = std::make_unique<Game>(readGame(gameFile, backend, rows)); names.reset(); }
 				rowsBefore = !rows.empty();
 				for (const auto& [map, lines] : rows)
 				{
@@ -52,27 +57,47 @@ namespace xge
 					tell("rows", map, all);
 				}
 				tell("begin", std::to_string(seed));
+				if (!names)
+				{
+					const std::vector<std::string> parts = wordsOf(said("names"));
+					std::set<std::string> lists;
+					for (const std::string& line : wordsOf(said("copies"))) { lists.insert(line.substr(0, line.find(' '))); }
+					names.emplace(*plan, std::set<std::string>(parts.begin(), parts.end()), std::move(lists));
+				}
+				knowsCopies = false;
 			}
 
-			void restart() override { tell("restart"); }
-			Game& game() override { return *plan; }
+			void restart() override { told("restart"); }
 
-			void press(const std::string& button) override { tell("press", button); }
-			void release(const std::string& button) override { tell("release", button); }
-			void point(float x, float y) override { tell("point", wholeNumber(x), wholeNumber(y)); }
-			void frame(float seconds) override { tell("frame", wholeNumber(seconds)); }
+			Game& game() override
+			{
+				if (!knowsCopies) { copyWhatIsThere(); }
+				return *plan;
+			}
+
+			void press(const std::string& button) override { told("press", button); }
+			void release(const std::string& button) override { told("release", button); }
+			void point(float x, float y) override { told("point", wholeNumber(x), wholeNumber(y)); }
+			void frame(float seconds) override { told("frame", wholeNumber(seconds)); }
 
 			bool setNumber(const Object& object, const std::string& variable, float value) override { return answer("set", nameOf(object), variable, wholeNumber(value)) == "yes"; }
 			bool setWord(const Object& object, const std::string& word) override { return answer("word", nameOf(object), word) == "yes"; }
 			bool lay(const Object& item, const Object& holder, const std::string& look) override { return isSo("lay", nameOf(item), nameOf(holder), look); }
-			void takeOut(const Object& object) override { tell("die", nameOf(object)); }
+			void takeOut(const Object& object) override { told("die", nameOf(object)); }
 
-			bool run(const WrittenCommand& verb, const ValueEvaluator&) override
+			bool run(const WrittenCommand& verb, const ValueEvaluator& worth) override
 			{
-				if (verb.verb == "become") { return isSo("become", verb.object, verb.sprite); }
+				knowsCopies = false;
+				if (verb.verb == "become") { return isSo("become", names->of(verb.object), verb.sprite); }
 				if (verb.verb == "push") { return isSo("push", verb.state); }
-				if (verb.verb == "trigger") { return isSo("trigger", verb.object, verb.action); }
+				if (verb.verb == "trigger") { return isSo("trigger", names->of(verb.object), verb.action); }
 				if (verb.verb == "enter") { return isSo("enter", verb.scene); }
+				if (const auto* spawn = std::get_if<WrittenSpawn>(&verb.own)) { return isSo(spawnLine(verb, *spawn, worth)); }
+				if (const auto* reveal = std::get_if<WrittenReveal>(&verb.own)) { return isSo(revealLine(verb.object, reveal->count ? worth(*reveal->count) : 1.0f)); }
+				if (const auto* send = std::get_if<WrittenSend>(&verb.own); send && verb.object.empty() && !send->selected && !send->fits)
+				{
+					return isSo("send", names->of(verb.from), names->of(verb.into), send->all ? std::string("all") : wholeNumber(send->count ? worth(*send->count) : 1.0f), verb.sprite);
+				}
 				throw std::runtime_error("another program is not told to <" + verb.verb + ">");
 			}
 
@@ -81,16 +106,20 @@ namespace xge
 
 			std::set<std::string> sounds() override
 			{
-				std::set<std::string> all;
-				std::istringstream names(said("sounds"));
-				for (std::string name; std::getline(names, name, '\t');) { all.insert(name); }
-				return all;
+				const std::vector<std::string> all = wordsOf(said("sounds"));
+				return { all.begin(), all.end() };
 			}
 
 			void quiet() override { tell("quiet"); }
 
-			bool exists(const Object&) override { return true; }
-			bool isShown(const Object& object) override { return isSo("shown", nameOf(object)); }
+			bool exists(const Object& object) override
+			{
+				const std::string& part = nameOf(object);
+				const auto known = there.find(names->listOf(part));
+				return known == there.end() ? object.exists : known->second.contains(part);
+			}
+
+			bool isShown(const Object& object) override { return isInScene(object) && isSo("shown", nameOf(object)); }
 
 			std::optional<float> number(const Object& object, const std::string& variable) override
 			{
@@ -111,7 +140,18 @@ namespace xge
 
 			std::string holder(const Object& object) override { return said("holder", nameOf(object)); }
 			bool isMirrored(const Object& object) override { return isSo("mirrored", nameOf(object)); }
-			bool hasColor(const Object& object, const std::string& color) override { return isSo("color", nameOf(object), color); }
+			bool hasColor(const Object& object, const std::string& color) override 
+			{
+				const Color wanted = colorFromName(color);
+				const std::vector<std::string> all = wordsOf(said("colors", nameOf(object)));
+				return std::any_of(all.begin(), all.end(), [&](const std::string& each)
+				{
+					std::istringstream numbers(each);
+					int red{}, green{}, blue{};
+					numbers >> red >> green >> blue;
+					return red == wanted.r && green == wanted.g && blue == wanted.b;
+				});
+			}
 
 			std::pair<int, int> cell(const Object& object) override
 			{
@@ -123,14 +163,127 @@ namespace xge
 
 			std::vector<std::string> drawn() override
 			{
-				std::vector<std::string> all;
-				std::istringstream names(said("drawn"));
-				for (std::string name; std::getline(names, name, '\t');) { all.push_back(name); }
-				return all;
+				return wordsOf(said("drawn"));
 			}
 
 		private:
-			static std::string nameOf(const Object& object) { return object.name.str(); }
+			// Those of the game that come and go: which are there now, each
+			// put in the plan too, so that it can be spoken of.
+			void copyWhatIsThere()
+			{
+				knowsCopies = true;
+				there.clear();
+				scenes.clear();
+				std::set<std::string> here;
+				for (const std::string& line : wordsOf(said("copies")))
+				{
+					std::istringstream words(line);
+					std::string list;
+					words >> list;
+					std::set<std::string>& all = there[list];
+					for (std::string number; words >> number;)
+					{
+						all.insert(list + "." + number);
+						copy(*here.insert(names->inGame(list, sceneNow(list.substr(0, list.find('.')))) + "." + number).first);
+					}
+				}
+				for (Object& object : plan->getCurrentObjects())
+				{
+					if (object.isCopy() && !here.contains(object.name.str())) { plan->despawn(object); }
+				}
+				plan->settleSpawns();
+				putOnMaps();
+			}
+
+			// What is on another map than its own, as the program has it.
+			void putOnMaps()
+			{
+				std::map<std::string, std::string> others;
+				const std::string all = answer("maps");
+				for (const std::string& each : all == "?" ? std::vector<std::string>{} : wordsOf(all)) { others[each.substr(0, each.find(' '))] = each.substr(each.find(' ') + 1); }
+				for (Object& object : plan->getCurrentObjects())
+				{
+					if (!object.onCells || (others.empty() && !plan->awayFromHome(object))) { continue; }
+					const auto other = others.find(nameOf(object));
+					const std::string home = plan->mapOf(object).home.str();
+					const std::size_t own = home.rfind('.');
+					const std::string wanted = other == others.end() ? home : (own == std::string::npos ? std::string{} : home.substr(0, own + 1)) + other->second;
+					if (plan->mapOf(object).name.str() != wanted) { plan->cellMaps().moveToMap(object, Name::of(wanted)); }
+				}
+			}
+
+			void copy(const std::string& name)
+			{
+				const Object* const known = plan->find(Name::of(name));
+				if (known && known->name.str() == name) { return; }
+				const Object* const original = plan->find(Name::of(name.substr(0, name.rfind('.'))));
+				if (!original) { throw std::runtime_error("the program has a '" + name + "', which the game has not"); }
+				plan->spawnCopy(*original, Name::of(name));
+				plan->settleSpawns();
+			}
+
+			// What is said of it, a word and its number: x 100, or middle.x 100
+			// for where its middle goes.
+			std::string spawnLine(const WrittenCommand& verb, const WrittenSpawn& own, const ValueEvaluator& worth)
+			{
+				if (own.random || own.free) { throw std::runtime_error("another program is not told to <spawn> at random"); }
+				std::string line = lineOf("spawn", names->of(verb.object));
+				if (!verb.into.empty()) { line += "\tinto\t" + verb.into.substr(verb.into.rfind('.') + 1); }
+				const auto say = [&](const std::string& word, const std::optional<WrittenValue>& value)
+				{
+					if (!value) { return; }
+					const bool isMiddle = value->kind == WrittenValue::Kind::Centered;
+					line += "\t" + ((isMiddle ? "middle." : "") + word) + "\t" + wholeNumber(worth(isMiddle ? WrittenValue::expression(value->text) : *value));
+				};
+				say("count", own.count);
+				say("member", own.member);
+				say("x", own.positionX);
+				say("y", own.positionY);
+				say("velocity.x", own.velocityX);
+				say("velocity.y", own.velocityY);
+				say("column", own.column);
+				say("row", own.row);
+				return line;
+			}
+
+			std::string revealLine(const std::string& name, float count)
+			{
+				std::string line = lineOf("reveal", wholeNumber(count));
+				for (const Object& object : plan->getCurrentObjects()) { if (object.named(Name::of(name))) { line += "\t" + nameOf(object); } }
+				return line;
+			}
+
+			// "" when the state has no scenes.
+			const std::string& sceneNow(const std::string& state)
+			{
+				const auto [its, isNew] = scenes.try_emplace(state);
+				if (isNew && !plan->currentScene(Name::of(state)).empty()) { its->second = said("scene", state); }
+				return its->second;
+			}
+
+			bool isInScene(const Object& object)
+			{
+				const std::string& scene = object.ownerScene.str();
+				return scene.empty() || scene == sceneNow(scene.substr(0, scene.find('.')));
+			}
+
+			static std::vector<std::string> wordsOf(const std::string& line)
+			{
+				std::vector<std::string> all;
+				std::istringstream words(line);
+				for (std::string word; std::getline(words, word, '\t');) { all.push_back(word); }
+				return all;
+			}
+
+			template <typename... Words>
+			void told(const Words&... words)
+			{
+				tell(words...);
+				knowsCopies = false;
+			}
+
+			// What the program calls it.
+			const std::string& nameOf(const Object& object) { return names->of(object); }
 
 			template <typename... Words>
 			static std::string lineOf(const std::string& first, const Words&... others)
@@ -163,6 +316,10 @@ namespace xge
 			XmlBackend backend;
 			std::unique_ptr<Game> plan;
 			bool rowsBefore{ false };
+			std::optional<PartNames> names;
+			std::map<std::string, std::set<std::string>> there; // by the list each is in
+			std::map<std::string, std::string> scenes; // by the state, that of now
+			bool knowsCopies{ false };
 		};
 	}
 

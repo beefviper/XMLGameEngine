@@ -29,7 +29,9 @@
 //
 // What </xsl:text><xsl:value-of select="$source" /><xsl:text> calls the parts of the program, for its tests to ask about them.
 
-#include "</xsl:text><xsl:value-of select="$name" /><xsl:text>.h"
+#include "opened.h"
+
+#include "</xsl:text><xsl:value-of select="$name" /><xsl:text>.cpp"
 
 #include "answers.h"
 
@@ -37,7 +39,33 @@ using namespace </xsl:text><xsl:value-of select="$space" /><xsl:text>;
 
 sf::Vector2f measured(const std::string&amp; text, unsigned size) { return lettersOf(text, size); }
 
-static void name(Answers&lt;Game&gt;&amp; it, Game&amp; game)
+// The game, which can be told what a rule would do from outside.
+struct Opened : Game
+{
+	using Game::Game;
+
+	bool pushes(const std::string&amp; state)
+	{
+</xsl:text>
+    <xsl:for-each select="$states">
+      <xsl:for-each select="(//push[@state = current()/@name])[1]">
+        <xsl:value-of select="concat('&#9;&#9;if (state == &quot;', @state, '&quot;) { ')" /><xsl:apply-templates select="." mode="statement" /><xsl:text> return true; }&#10;</xsl:text>
+      </xsl:for-each>
+    </xsl:for-each>
+    <xsl:text>		static_cast&lt;void&gt;(state);
+		return false;
+	}
+};
+
+static void maps([[maybe_unused]] Answers&lt;Opened&gt;&amp; it)
+{
+</xsl:text>
+    <xsl:for-each select="$states/objects/map[row] | $maps[not(row)][not(@in)]">
+      <xsl:value-of select="concat('&#9;it.map(&quot;', @name, '&quot;, ')" /><xsl:apply-templates select="." mode="field" /><xsl:text>);&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:text>}
+
+static void name(Answers&lt;Opened&gt;&amp; it, Opened&amp; game)
 {
 </xsl:text>
     <xsl:for-each select="$states[$screens]">
@@ -45,6 +73,14 @@ static void name(Answers&lt;Game&gt;&amp; it, Game&amp; game)
     </xsl:for-each>
     <!-- one that is never left -->
     <xsl:if test="not($screens)"><xsl:value-of select="concat('&#9;it.state(&quot;', $states/@name, '&quot;);&#10;')" /></xsl:if>
+    <xsl:for-each select="$scenes/scene">
+      <xsl:variable name="now"><xsl:text>game.</xsl:text><xsl:apply-templates select=".." mode="scene-now" /></xsl:variable>
+      <xsl:value-of select="concat('&#9;it.scene(&quot;', ancestor::state/@name, '&quot;, &quot;', @name, '&quot;, [&amp;]')" />
+      <xsl:choose>
+        <xsl:when test="../scene[2]"><xsl:value-of select="concat(' { return ', $now, ' == ', position(), '; }, [&amp;] { game.')" /><xsl:apply-templates select=".." mode="scene-enter" /><xsl:value-of select="concat('(', position(), '); });&#10;')" /></xsl:when>
+        <xsl:otherwise> { return true; });&#10;</xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
     <xsl:for-each select="$sounds">
       <xsl:value-of select="concat('&#9;it.sound(&quot;', @name, '&quot;, ')" />Sound::<xsl:call-template name="look-name"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>);&#10;</xsl:text>
     </xsl:for-each>
@@ -70,11 +106,51 @@ static void name(Answers&lt;Game&gt;&amp; it, Game&amp; game)
         </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
+    <xsl:for-each select="$shaped">	it.shapes(game.<xsl:apply-templates select="." mode="field" />);&#10;</xsl:for-each>
+    <xsl:for-each select="$lists">
+      <xsl:variable name="group" select="." />
+      <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
+      <xsl:variable name="in"><xsl:for-each select="ancestor::state | ancestor::scene"><xsl:value-of select="concat(@name, '.')" /></xsl:for-each></xsl:variable>
+      <!-- the first is the look they have when no kind is another -->
+      <xsl:variable name="by-look" select="(@number or @told or @any) and sprite[2]" />
+      <xsl:variable name="sides" select="concat(@sides, substring('1', 1, not(@sides)))" />
+      <xsl:text>&#9;it.list({ </xsl:text>
+      <xsl:for-each select="kind | sprite[$by-look][not($group/kind)][position() mod $sides = 1 or $sides = 1] | $group[not(kind or $by-look)]">
+        <xsl:if test="position() &gt; 1">, </xsl:if>
+        <xsl:variable name="letter" select="@char[not(parent::sprite)]" />
+        <xsl:text>{ "</xsl:text><xsl:value-of select="$in" />
+        <xsl:choose>
+          <xsl:when test="self::sprite and $group/@sides"><xsl:value-of select="substring-before(@name, '-')" /></xsl:when>
+          <xsl:when test="self::group"><xsl:apply-templates select="." mode="asked-name" /></xsl:when>
+          <xsl:otherwise><xsl:value-of select="@name" /></xsl:otherwise>
+        </xsl:choose>
+        <xsl:text>", </xsl:text>
+        <xsl:choose>
+          <xsl:when test="$letter and $group/parent::map/row">it.startsWith(<xsl:apply-templates select="$group/.." mode="field" />, '<xsl:if test="$letter = '\' or $letter = &quot;'&quot;">\</xsl:if><xsl:value-of select="$letter" />')</xsl:when>
+          <xsl:otherwise>0</xsl:otherwise>
+        </xsl:choose>
+        <xsl:choose>
+          <xsl:when test="self::kind"><xsl:value-of select="concat(', ', count($group/sprite[@name = current()/@sprite]/preceding-sibling::sprite))" /></xsl:when>
+          <xsl:when test="self::sprite"><xsl:value-of select="concat(', ', position() - 1)" /></xsl:when>
+        </xsl:choose>
+        <xsl:text> }</xsl:text>
+      </xsl:for-each>
+      <xsl:value-of select="concat(' }, game.', $field, ', ')" />
+      <xsl:choose>
+        <xsl:when test="@copies">&amp;game.<xsl:apply-templates select="." mode="coming" /></xsl:when>
+        <xsl:otherwise>nullptr</xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>, [](Answers&lt;Opened&gt;&amp; its, const std::string&amp; one, </xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; thing)
+	{
+</xsl:text>
+      <xsl:call-template name="answers-of"><xsl:with-param name="it" select="'its'" /><xsl:with-param name="called" select="'one'" /><xsl:with-param name="field" select="'thing'" /><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:call-template>
+      <xsl:text>	}, [&amp;]([[maybe_unused]] int kind) { return </xsl:text><xsl:if test="not(@copies)">&amp;</xsl:if><xsl:text>game.make</xsl:text><xsl:apply-templates select="." mode="title" />(<xsl:if test="@number">kind</xsl:if><xsl:text>); }</xsl:text><xsl:if test="@sides"><xsl:value-of select="concat(', ', @sides)" /></xsl:if><xsl:text>);&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:text>}
 
 int main()
 {
-	Answers&lt;Game&gt;(name).run();
+	Answers&lt;Opened&gt;(maps, name).run();
 }
 </xsl:text>
   </xsl:template>
@@ -84,18 +160,29 @@ int main()
     <xsl:param name="called" />
     <xsl:param name="field" />
     <xsl:param name="indent" />
-      <xsl:value-of select="concat($indent, 'it.thing(', $called, ', ', $field, ');&#10;')" />
+    <xsl:param name="it" select="'it'" />
+      <xsl:value-of select="concat($indent, $it, '.thing(', $called, ', ', $field, ');&#10;')" />
       <xsl:for-each select="ancestor-or-self::*[self::object or self::member or self::group]/variables/variable">
-        <xsl:value-of select="concat($indent, 'it.number(', $called, ', &quot;', @name, '&quot;, ', $field, '.')" /><xsl:call-template name="member-name" /><xsl:text>);&#10;</xsl:text>
+        <xsl:value-of select="concat($indent, $it, '.number(', $called, ', &quot;', @name, '&quot;, ', $field, '.')" /><xsl:call-template name="member-name" /><xsl:text>);&#10;</xsl:text>
       </xsl:for-each>
+      <!-- as the program does it, where it ever does -->
+      <xsl:variable name="become">
+        <xsl:for-each select="(. | parent::group)[count(. | $with-looks) = count($with-looks)][1]">
+          <xsl:variable name="as-another"><xsl:call-template name="looks-as-another" /></xsl:variable>
+          <xsl:if test="$as-another = ''"><xsl:value-of select="concat('[&amp;](auto look) { ', $it, '.program().become')" /><xsl:apply-templates select="." mode="become-title" />(<xsl:if test="self::group"><xsl:value-of select="concat($field, ', ')" /></xsl:if>look); }</xsl:if>
+        </xsl:for-each>
+        <xsl:if test="not((. | parent::group)[count(. | $with-looks) = count($with-looks)])">{}</xsl:if>
+      </xsl:variable>
       <xsl:for-each select="((. | parent::group)[sprite[@name]])[last()]/sprite[@name]">
         <xsl:choose>
-          <xsl:when test="count(../sprite[@name]) = 1"><xsl:value-of select="concat($indent, 'it.look(', $called, ', &quot;', @name, '&quot;);&#10;')" /></xsl:when>
-          <xsl:otherwise><xsl:value-of select="concat($indent, 'it.look(', $called, ', &quot;', @name, '&quot;, ', $field, '.look, decltype(', $field, '.look)::')" /><xsl:call-template name="look-name"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>);&#10;</xsl:text></xsl:otherwise>
+          <xsl:when test="count(../sprite[@name]) = 1"><xsl:value-of select="concat($indent, $it, '.look(', $called, ', &quot;', @name, '&quot;);&#10;')" /></xsl:when>
+          <xsl:otherwise><xsl:value-of select="concat($indent, $it, '.look(', $called, ', &quot;', substring-after(concat(substring('-', 1, not(../@sides)), @name), '-'), '&quot;, ', $field, '.look, decltype(', $field, '.look)::')" /><xsl:call-template name="look-name"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>, </xsl:text><xsl:value-of select="$become" /><xsl:text>);&#10;</xsl:text></xsl:otherwise>
         </xsl:choose>
       </xsl:for-each>
   </xsl:template>
 
   <xsl:template match="object | group | member[@name]" mode="asked-name"><xsl:value-of select="@name" /></xsl:template>
+  <!-- of one scene only: floor1.rat -->
+  <xsl:template match="*[contains(@name, '-')][substring-before(@name, '-') = //scene/@name]" mode="asked-name" priority="1"><xsl:value-of select="concat(substring-before(@name, '-'), '.', substring-after(@name, '-'))" /></xsl:template>
   <xsl:template match="member" mode="asked-name"><xsl:value-of select="concat(../@name, '.', count(preceding-sibling::member) + 1)" /></xsl:template>
 </xsl:stylesheet>
