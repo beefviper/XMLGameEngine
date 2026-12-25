@@ -74,7 +74,9 @@
 function pass(</xsl:text><xsl:value-of select="$player" /><xsl:text>) {
 </xsl:text>
     <xsl:if test="$wild"><xsl:text>  if (piles.some(isCalling)) return false;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$takings"><xsl:text>  if (</xsl:text><xsl:apply-templates select="$picker" mode="called" /><xsl:text>.taking) return false; // not until it has taken one&#10;</xsl:text></xsl:if>
     <xsl:value-of select="concat('  giveTurn(', $players, '[(', $players, '.indexOf(', $player, ') + 1) % ', $players, '.length]);&#10;')" />
+    <xsl:if test="$counts-repeats or $counts-quiet"><xsl:text>  notePosition();&#10;</xsl:text></xsl:if>
     <xsl:text>  return true;
 }
 </xsl:text>

@@ -29,7 +29,7 @@
       <xsl:when test="../sprite[not(bitmap or animation[frame/bitmap])]">of what is not a &lt;bitmap&gt;</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="object/variables | object/variables/variable | group/variables | group/variables/variable" mode="knows" />
+  <xsl:template match="object/variables | object/variables/variable | group[turns]/member/variables | group[turns]/member/variables/variable | group/variables | group/variables/variable" mode="knows" />
   <xsl:template match="object/hidden | group/hidden | member/hidden | object/waiting | group/waiting | member/waiting | object/ready" mode="knows" />
   <xsl:template match="object/@name[. = ../preceding::*[(self::object or self::group or self::member) and ancestor::objects]/@name]" mode="knows" priority="2">that another has already</xsl:template>
 
@@ -456,6 +456,7 @@
     <xsl:apply-templates select="self::object | self::group" mode="holder-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::object | self::member" mode="name-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::member" mode="turn-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="self::member" mode="supply-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::member | self::object | self::group" mode="board-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::object | self::member" mode="hand-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="variables/variable[not($card)][not(@name = current()/row/variables/variable/@name)] | parent::group/variables/variable[not(@name = current()/variables/variable/@name)]" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>

@@ -145,6 +145,7 @@ function change(next) {
         <xsl:call-template name="first-scene"><xsl:with-param name="indent" select="'  '" /></xsl:call-template>
         <xsl:if test="$holders"><xsl:text>  dealOut();&#10;</xsl:text></xsl:if>
         <xsl:if test="$marks/self::last"><xsl:text>  lastMove = [];&#10;</xsl:text></xsl:if>
+        <xsl:if test="$moved"><xsl:call-template name="positions-again" /></xsl:if>
         <xsl:if test="$turn-begins"><xsl:text>  startTurns();&#10;</xsl:text></xsl:if>
         <xsl:if test="$cards-back"><xsl:text>  undoSteps = [];&#10;</xsl:text></xsl:if>
         <xsl:text>  change([</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>]);&#10;</xsl:text>

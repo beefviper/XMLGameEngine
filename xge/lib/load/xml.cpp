@@ -769,10 +769,11 @@ namespace xge
 
 			if (!animation)
 			{
-				// Several sprites and no animation: the object's looks, which
-				// <become> switches between; it starts as the first. Each needs a
-				// name to be asked for by.
-				if (sprites.size() > 1)
+				// Named sprites and no animation: the object's looks, which
+				// <become> switches between; it starts as the first. Each of
+				// several needs a name to be asked for by, and one alone keeps
+				// its own (<worth sprite="crown">).
+				if (sprites.size() > 1 || !sprites.front().name.empty())
 				{
 					for (const WrittenSprite& sprite : sprites)
 					{

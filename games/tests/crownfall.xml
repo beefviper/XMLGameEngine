@@ -207,6 +207,23 @@
     <expect class="silver" variable="row" total="sum"><equal>19</equal></expect>
   </test>
 
+  <test name="worth" from="computer">
+    <says>silver takes the piece that is worth most</says>
+    <map name="board">
+      <row>.....k</row>
+      <row>......</row>
+      <row>t..F..</row>
+      <row>......</row>
+      <row>Q.F...</row>
+      <row>.....K</row>
+    </map>
+    <tap button="a" /> <tap button="space" />
+    <tap button="w" /> <tap button="space" />
+    <expect object="silvers" sprite="moving" />
+    <expect object="golds" sprite="moving"><within>10</within></expect>
+    <expect object="goldsage" total="count"><equal>0</equal></expect>
+  </test>
+
   <test name="watch">
     <says>0 leaves both sides to the computer, and your keys do nothing</says>
     <tap button="num0" />

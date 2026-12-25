@@ -32,7 +32,7 @@
   <xsl:template match="action/place | action//condition/place" mode="knows"><xsl:if test="not(count(ancestor::*[self::object or self::group][1] | $hand-kinds) = count($hand-kinds))">by what picks nothing up</xsl:if></xsl:template>
   <xsl:template match="action/place/@into | action//condition/place/@into" mode="knows"><xsl:if test="not(. = $seen-holders/@name) or $tricks and not(. = $tricks/@name)">where nothing is held, or it is no trick</xsl:if></xsl:template>
   <xsl:template match="place[//holds/trick][not(@into)]" mode="knows" priority="2">where there is a trick</xsl:template>
-  <xsl:template match="*[actions//pick]/actions/action/drop | *[actions//pick]/actions/action/hop[not(node())]" mode="knows" priority="3">
+  <xsl:template match="*[actions//pick/@class]/actions/action/drop | *[actions//pick/@class]/actions/action/hop[not(node())]" mode="knows" priority="3">
     <xsl:if test="not(count(ancestor::*[self::object or self::group][1] | $hand-kinds) = count($hand-kinds))">of what is no pack</xsl:if>
   </xsl:template>
 
@@ -65,9 +65,9 @@
     <xsl:if test="@into and not($tricks)"><xsl:text>, [</xsl:text><xsl:call-template name="listed"><xsl:with-param name="things" select="$seen-holders[@name = current()/@into]" /></xsl:call-template><xsl:text>]</xsl:text></xsl:if>
     <xsl:text>)</xsl:text>
   </xsl:template>
-  <xsl:template match="*[actions//pick]/actions//drop" mode="asked" priority="2"><xsl:param name="it" /><xsl:value-of select="concat('drop(', $it, ')')" /></xsl:template>
-  <xsl:template match="*[actions//pick]/actions//hop" mode="asked" priority="3"><xsl:param name="it" /><xsl:value-of select="concat('pointFrom(', $it, &quot;, '&quot;, @direction, &quot;')&quot;)" /></xsl:template>
-  <xsl:template match="*[actions//pick]/actions//track" mode="do" priority="3"><xsl:param name="it" /><xsl:value-of select="concat('pointWith(', $it, ', axis, at);')" /></xsl:template>
+  <xsl:template match="*[actions//pick/@class]/actions//drop" mode="asked" priority="2"><xsl:param name="it" /><xsl:value-of select="concat('drop(', $it, ')')" /></xsl:template>
+  <xsl:template match="*[actions//pick/@class]/actions//hop" mode="asked" priority="3"><xsl:param name="it" /><xsl:value-of select="concat('pointFrom(', $it, &quot;, '&quot;, @direction, &quot;')&quot;)" /></xsl:template>
+  <xsl:template match="*[actions//pick/@class]/actions//track" mode="do" priority="3"><xsl:param name="it" /><xsl:value-of select="concat('pointWith(', $it, ', axis, at);')" /></xsl:template>
 
   <!-- What a pile takes: one on another by what the two are, the first by itself, and
        all that are laid at once. -->

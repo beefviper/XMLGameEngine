@@ -379,11 +379,14 @@ set(web_js_games
 	games/descriptions/brickbat
 	games/descriptions/burrow
 	games/descriptions/capsules
+	games/descriptions/checkers
 	games/descriptions/cometrun
 	games/descriptions/coralkeep
+	games/descriptions/cornerhop
 	games/descriptions/crates
 	games/descriptions/crazyeights
 	games/descriptions/crosswise
+	games/descriptions/crownfall
 	games/descriptions/cubehop
 	games/descriptions/cueball
 	games/descriptions/darkmanor
@@ -394,6 +397,7 @@ set(web_js_games
 	games/descriptions/fenceline
 	games/descriptions/flaklanes
 	games/descriptions/fourinarow
+	games/descriptions/foxfold
 	games/descriptions/gin
 	games/descriptions/hailword
 	games/descriptions/hearts
@@ -404,6 +408,7 @@ set(web_js_games
 	games/descriptions/junkstorm
 	games/descriptions/klondike
 	games/descriptions/lilyrun
+	games/descriptions/millward
 	games/descriptions/minefield
 	games/descriptions/mossworm
 	games/descriptions/mowline
@@ -427,6 +432,7 @@ set(web_js_games
 	games/descriptions/spades
 	games/descriptions/sparring
 	games/descriptions/speedway
+	games/descriptions/starleap
 	games/descriptions/subhunt
 	games/descriptions/sunwell
 	games/descriptions/tankduel

@@ -14,7 +14,7 @@
     <xsl:param name="things" />
     <xsl:param name="it" />
     <xsl:param name="indent" select="'  '" />
-    <xsl:variable name="asked" select="$things[self::bounce[ancestor::group[1]/collisions/lockstep][ancestor::collision/@edge] or self::carry or self::put or self::send[not(@from = $seen-packs/@name)] or self::type or self::pick[@class] or self::place or self::select or self::drop[ancestor::actions//pick] or self::pass[not(@member)] or self::call or self::hop or self::jump or self::shove or self::fire or self::aim[lined] or self::slide[@class] or self::merge or self::turn[not(node())] or self::spawn[@object = ($copied | $pieced)/@name] or self::spawn[free][ancestor::action]][not(parent::timer) or ancestor::objects][1]" />
+    <xsl:variable name="asked" select="$things[self::bounce[ancestor::group[1]/collisions/lockstep][ancestor::collision/@edge] or self::carry or self::put or self::send[not(@from = $seen-packs/@name)] or self::type or self::pick or self::take or self::place or self::select or self::drop[ancestor::actions//pick] or self::pass[not(@member)] or self::call or self::hop or self::jump or self::shove or self::fire or self::aim[lined] or self::slide[@class] or self::merge or self::turn[not(node())] or self::spawn[@object = ($copied | $pieced)/@name] or self::spawn[free][ancestor::action]][not(parent::timer) or ancestor::objects][1]" />
     <!-- one send straight after another is asked with it -->
     <xsl:variable name="too" select="$asked/self::send/following-sibling::send[following-sibling::*][not(@from = $seen-packs/@name)][not(preceding-sibling::*[not(self::send)][preceding-sibling::*[generate-id() = generate-id($asked)]])]" />
     <xsl:variable name="after" select="$things[preceding-sibling::*[generate-id() = generate-id($asked)]][count(. | $too) != count($too)]" />
@@ -68,7 +68,7 @@
     <xsl:for-each select="$things">
       <xsl:choose>
         <xsl:when test="self::pass[not(@member)] and position() = last()"><xsl:text>  return </xsl:text><xsl:apply-templates select="." mode="asked"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text></xsl:when>
-        <xsl:when test="self::carry or self::put or self::send[not(@from = $seen-packs/@name)] or self::type or self::pick[@class] or self::place or self::select or self::drop[ancestor::actions//pick] or self::pass[not(@member)] or self::call or self::hop or self::jump or self::shove or self::fire or self::aim[lined] or self::spawn[@object = $copied/@name]">
+        <xsl:when test="self::carry or self::put or self::send[not(@from = $seen-packs/@name)] or self::type or self::pick or self::take or self::place or self::select or self::drop[ancestor::actions//pick] or self::pass[not(@member)] or self::call or self::hop or self::jump or self::shove or self::fire or self::aim[lined] or self::spawn[@object = $copied/@name]">
           <xsl:text>  if (!</xsl:text><xsl:apply-templates select="." mode="asked"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>) return false;&#10;</xsl:text>
         </xsl:when>
         <xsl:otherwise><xsl:call-template name="commands"><xsl:with-param name="things" select="." /><xsl:with-param name="it" select="$it" /></xsl:call-template></xsl:otherwise>
@@ -77,7 +77,7 @@
     <xsl:if test="not($things[last()]/self::pass)"><xsl:text>  return true;&#10;</xsl:text></xsl:if>
   </xsl:template>
 
-  <xsl:template match="carry | put | send | type | pick[@class] | place | select | *[actions//pick]/actions//drop | pass | call | hop | jump | shove | fire | aim[lined]" mode="do" priority="1">
+  <xsl:template match="carry | put | send | type | pick | take | place | select | *[actions//pick]/actions//drop | pass | call | hop | jump | shove | fire | aim[lined]" mode="do" priority="1">
     <xsl:param name="it" />
     <xsl:apply-templates select="." mode="asked"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>;</xsl:text>
   </xsl:template>

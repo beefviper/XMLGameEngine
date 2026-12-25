@@ -49,13 +49,19 @@
 
   <xsl:variable name="maps" select="(/game/states/objects | /game/states/state/objects)/map[cells]" />
   <!-- <hex />: each row lies half a tile further right than the one above it. -->
-  <xsl:template match="map/cells[hex][not(@* | *[not(self::hex)])]" mode="knows" priority="2">
+  <xsl:template match="map/cells[*][not(@* | *[not(self::hex or self::gap or self::edge)])]" mode="knows" priority="2">
     <xsl:choose>
-      <xsl:when test="$maps[not(cells/hex)]">beside a map that has none</xsl:when>
-      <xsl:when test="$board-lines">of a board with lines</xsl:when>
+      <xsl:when test="hex and edge">of hexagons with lines</xsl:when>
+      <xsl:when test="$hexes and $maps[not(cells/hex)]">beside a map that has none</xsl:when>
+      <xsl:when test="hex and $board-lines">of a board with lines</xsl:when>
+      <xsl:when test="(gap | edge)/@char = $maps/*/@char or (gap | edge)/@char = '.'">whose gap is a thing on another map</xsl:when>
+      <xsl:when test="$gapped and ($maps[not(cells/gap)]//hop[not(onto)] or $goes)">where things step on another map</xsl:when>
+      <xsl:when test="edge and count(.. | $board) != 1">with lines beside the board</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="map/cells/hex" mode="knows" />
+  <xsl:template match="map/cells/hex | map/cells/gap[not(* or text())] | map/cells/gap/@char | map/cells/edge[count(*) = 1] | map/cells/edge/@char | map/cells/edge/across[not(node())] | map/cells/edge/down[not(node())] | map/cells/edge/falling[not(node())] | map/cells/edge/rising[not(node())]" mode="knows" />
+  <!-- <gap char="-" />, <edge char="|">: the letters of the rows where there is no cell -->
+  <xsl:variable name="gapped" select="$maps/cells/gap | $maps/cells/edge" />
   <xsl:variable name="hexes" select="boolean($maps/cells/hex)" />
   <xsl:variable name="goes" select="$maps//go | $maps//action/move" />
   <xsl:variable name="asks" select="$maps//hop | $maps//shove | //slide[@class]" />
@@ -206,6 +212,21 @@ function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:tex
   <xsl:template match="map[not(group or object)]" mode="begin" priority="2" />
   <xsl:template match="map" mode="begin"><xsl:apply-templates select="." mode="begin-name" /><xsl:text>();&#10;</xsl:text></xsl:template>
 
+  <xsl:template name="gaps">
+    <xsl:if test="$gapped"><xsl:text>
+// The letters in the rows of a map that are no cells of it: its gaps</xsl:text><xsl:if test="$gapped/self::edge">, and the lines between
+// its cells</xsl:if><xsl:text>.
+const noCells = '</xsl:text>
+      <xsl:for-each select="$gapped[not(@char = ../../preceding-sibling::map/cells/*/@char)][not(@char = preceding-sibling::*/@char)]"><xsl:value-of select="concat(substring('\', 1, @char = '\'), @char)" /></xsl:for-each>
+      <xsl:text>';
+
+function isCell(map, column, row) {
+  const letter = map.rows[row - 1]?.[column - 1];
+  return letter !== undefined &amp;&amp; !noCells.includes(letter);
+}
+</xsl:text></xsl:if>
+  </xsl:template>
+
   <xsl:template name="cells">
     <xsl:if test="$maps">
       <xsl:variable name="touches" select="$maps//collisions/collision[not(@edge)]" />
@@ -220,7 +241,7 @@ function putInCell(thing, map, column, row) {
   Object.assign(thing, { map, column, row });
 </xsl:text>
       <xsl:choose>
-        <xsl:when test="$hexes"><xsl:text>  const { x, y } = middleOf(map, column, row);
+        <xsl:when test="$hexes or $gapped"><xsl:text>  const { x, y } = middleOf(map, column, row);
   thing.x = x - thing.width / 2;
   thing.y = y - thing.height / 2;
 </xsl:text></xsl:when>
@@ -229,15 +250,16 @@ function putInCell(thing, map, column, row) {
 </xsl:text></xsl:otherwise>
       </xsl:choose><xsl:if test="$met-in-cells and $newcomers"><xsl:text>  newcomers.add(thing);&#10;</xsl:text></xsl:if><xsl:text>}
 </xsl:text>
-      <xsl:if test="$hexes"><xsl:text>
-// The cells are hexagons: each row lies half a tile further right than the one above.
+      <xsl:if test="$hexes or $gapped"><xsl:text>
+// </xsl:text><xsl:choose><xsl:when test="$hexes">The cells are hexagons: each row lies half a tile further right than the one above.</xsl:when><xsl:otherwise>The middle of a cell.</xsl:otherwise></xsl:choose><xsl:text>
 function middleOf(map, column, row) {
   return {
-    x: map.x + (column - 0.5 + (row - 1) / 2) * map.tileWidth,
+    x: map.x + (column - 0.5</xsl:text><xsl:if test="$hexes"> + (row - 1) / 2</xsl:if><xsl:text>) * map.tileWidth,
     y: map.y + (row - 0.5) * map.tileHeight,
   };
 }
 </xsl:text></xsl:if>
+      <xsl:if test="not($board)"><xsl:call-template name="gaps" /></xsl:if>
       <xsl:text>
 // What is in a cell, if anything.
 function inCell(map, column, row</xsl:text><xsl:if test="$chains and $throughs">, but</xsl:if><xsl:text>) {
@@ -319,8 +341,12 @@ const ways = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
           <xsl:if test="$touches and not($movable//collision[not(@edge)])"><xsl:text>const opposite = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };&#10;</xsl:text></xsl:if>
         </xsl:if>
         <xsl:text>
-// A step into the next cell. Something in it is touched, and the step is made
-// only if that took it away.</xsl:text>
+// A step into the next cell</xsl:text><xsl:if test="$gapped">, over what is no cell</xsl:if><xsl:text>.</xsl:text>
+        <xsl:choose>
+          <xsl:when test="$touches"> Something in it is touched, and the step is made
+// only if that took it away.</xsl:when>
+          <xsl:otherwise><xsl:if test="$gapped">&#10;//</xsl:if> It is made only if that is empty.</xsl:otherwise>
+        </xsl:choose>
         <xsl:if test="$trails"> One that draws a line leaves some of it behind.</xsl:if>
         <xsl:if test="$chains"> What follows comes after, each into the cell of the
 // one ahead, so the last one's cell is as good as empty.</xsl:if>
@@ -331,7 +357,15 @@ function takeStep(thing, direction) {
   const { map, column, row } = thing;
   const [across, down] = ways[direction];
   const next = [column + across, row + down];
-  if (!map.rows[next[1] - 1]?.[next[0] - 1]) </xsl:text>
+</xsl:text>
+        <xsl:choose>
+          <xsl:when test="$gapped"><xsl:text>  while (map.rows[next[1] - 1]?.[next[0] - 1] &amp;&amp; !isCell(map, ...next)) {
+    next[0] += across;
+    next[1] += down;
+  }
+  if (!isCell(map, ...next)) </xsl:text></xsl:when>
+          <xsl:otherwise>  if (!map.rows[next[1] - 1]?.[next[0] - 1]) </xsl:otherwise>
+        </xsl:choose>
         <xsl:choose>
           <xsl:when test="$edges"><xsl:text>{
     thing.atEdge?.(thing, sides[direction]);
@@ -352,7 +386,7 @@ function takeStep(thing, direction) {
   };
 </xsl:text></xsl:otherwise></xsl:choose>
           </xsl:when>
-          <xsl:otherwise><xsl:text>  const inTheWay = () =&gt; inCell(map, ...next);&#10;</xsl:text></xsl:otherwise>
+          <xsl:when test="$touches"><xsl:text>  const inTheWay = () =&gt; inCell(map, ...next);&#10;</xsl:text></xsl:when>
         </xsl:choose>
         <xsl:choose>
           <xsl:when test="$touches">
@@ -374,7 +408,7 @@ function takeStep(thing, direction) {
   }
 </xsl:text>
           </xsl:when>
-          <xsl:otherwise><xsl:text>  if (inTheWay()) </xsl:text><xsl:value-of select="$refused" /><xsl:text>&#10;</xsl:text></xsl:otherwise>
+          <xsl:otherwise><xsl:value-of select="concat('  if (', substring('inTheWay()', 1, 10 * boolean($chains)), substring('inCell(map, ...next)', 1, 20 * not($chains)), ') ')" /><xsl:value-of select="$refused" /><xsl:text>&#10;</xsl:text></xsl:otherwise>
         </xsl:choose>
         <xsl:text>  putInCell(thing, map, ...next);
 </xsl:text>

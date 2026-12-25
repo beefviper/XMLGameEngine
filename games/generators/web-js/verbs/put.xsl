@@ -9,7 +9,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="map/object/actions/action/put[not(@* or node())]" mode="knows"><xsl:if test="not($board)">on no board</xsl:if></xsl:template>
+  <xsl:template match="map/object/actions/action/put[not(@* or node())]" mode="knows"><xsl:choose><xsl:when test="not($board)">on no board</xsl:when><xsl:when test="$moved and not($supplies)">of pieces that are moved</xsl:when></xsl:choose></xsl:template>
   <xsl:template match="put" mode="asked"><xsl:param name="it" /><xsl:value-of select="concat('put(', $it, ')')" /></xsl:template>
 
   <xsl:template match="put" mode="function-of">
@@ -21,6 +21,12 @@ function put(at) {
   const side = onTurn().owns;
 </xsl:text>
     <xsl:choose>
+      <xsl:when test="$supplies">
+        <xsl:text>  const cell = cellOf(at);
+  if (</xsl:text><xsl:if test="$takings">at.taking || </xsl:if><xsl:text>at.holds || !onTurn().supply || boardNow()[cell]) return false;
+  onTurn().supply -= 1;
+</xsl:text>
+      </xsl:when>
       <xsl:when test="$rules/fall">
         <xsl:text>  const cell = movesOf(boardNow(), side).find(cell =&gt; cell % boardColumns === at.column - 1);
   if (cell === undefined) return false;
@@ -54,7 +60,7 @@ function put(at) {
   }
 </xsl:text>
       </xsl:when>
-      <xsl:when test="$marks">
+      <xsl:when test="$marks or $moved">
         <xsl:value-of select="concat('  const another = ', $another, ';&#10;  putOnBoard(another(), ', $board-name, ', cell);&#10;')" />
       </xsl:when>
       <xsl:otherwise>
@@ -62,6 +68,7 @@ function put(at) {
       </xsl:otherwise>
     </xsl:choose>
     <xsl:if test="$marks/self::last"><xsl:text>  lastMove = [cell];&#10;</xsl:text></xsl:if>
+    <xsl:if test="$takings">  at.taking = inLine(boardNow(), cell);&#10;</xsl:if>
     <xsl:if test="$board-checks"><xsl:value-of select="concat('  ', $ask-board, '();&#10;')" /></xsl:if>
     <xsl:choose>
       <xsl:when test="$claims">

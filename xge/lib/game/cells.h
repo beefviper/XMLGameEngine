@@ -169,7 +169,7 @@ namespace xge
 		bool inTakeLine(const Object& piece);
 		// <supply>: the member that owns the class and how many it has still
 		// to put; null when the class has no supply.
-		Object::Turns* supplierOf(Name objClass);
+		Object* supplierOf(Name objClass);
 		// Every piece's live number `moves`, counted again.
 		void countMoves();
 		// Every placed object's live number `covered`, counted again.
