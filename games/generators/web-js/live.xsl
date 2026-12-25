@@ -11,17 +11,19 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="@update[. = 'once']" mode="knows" />
-  <xsl:template match="object/position/*/@update | group[@copies or @many]/position/*/@update | object/variables/variable/@update | group[@copies]/variables/variable/@update | object/heading/@update" mode="knows">
+  <xsl:template match="object/position/*/@update | group[@copies or @many]/position/*/@update | object/variables/variable/@update | group[member]/variables/variable/@update | group[member]/heading/@update | member/position/*/@update | member/variables/variable/@update | group[@copies]/variables/variable/@update | object/heading/@update" mode="knows">
     <xsl:if test=". != 'live' and . != 'once'"><xsl:value-of select="." /></xsl:if>
     <xsl:if test="ancestor::map">of a map's</xsl:if>
   </xsl:template>
 
-  <xsl:variable name="live" select="$kinds/position/*[@update = 'live'] | $kinds[sprite or self::group]/variables/variable[@update = 'live'] | $kinds/heading[@update = 'live'] | $kinds/shadow | $hand-kinds" />
+  <xsl:variable name="live" select="($kinds | $kinds/member)/position/*[@update = 'live'] | $kinds/member/variables/variable[@update = 'live'] | $kinds[sprite or self::group]/variables/variable[@update = 'live'] | $kinds/heading[@update = 'live'] | $kinds/shadow | $hand-kinds" />
 
   <xsl:template match="object | group" mode="follow">
     <xsl:param name="indent" />
     <xsl:param name="it" />
-    <xsl:variable name="numbers" select="(position/* | variables/variable | heading)[@update = 'live']" />
+    <xsl:param name="member" select="/.." />
+    <!-- all of a group's, then what is one member's own -->
+    <xsl:variable name="numbers" select="(position/*[not(name() = $member/position/*[name()])] | heading | variables/variable[not(@name = $member/variables/variable/@name)] | $member/position/* | $member/variables/variable)[@update = 'live']" />
     <xsl:if test="$numbers or shadow">
       <xsl:value-of select="concat($indent, 'follow(', $it, ') {&#10;')" />
       <xsl:for-each select="$numbers">

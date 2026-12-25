@@ -74,8 +74,8 @@
   </xsl:template>
 
   <!-- The value of a verb that says how besides: 90 in <hunt>90<search /></hunt>. -->
-  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //hunt/with | //hunt/retreat | //chase/near | //hop/seconds | //light/past | //move/wait" />
-  <xsl:template match="hunt | wander | chase | hop | light | move[wait]" mode="lead-value">
+  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //hunt/with | //hunt/retreat | //chase/near | //hop/seconds | //light/past | //hole/rough | //move/wait" />
+  <xsl:template match="hunt | wander | chase | hop | light | hole | move[wait]" mode="lead-value">
     <xsl:variable name="value" select="*[count(. | $hows) != count($hows)][1]" />
     <xsl:variable name="text" select="normalize-space(text()[normalize-space(.) != ''][1])" />
     <xsl:choose>
@@ -86,9 +86,9 @@
   </xsl:template>
 
   <!-- <self>worth</self>: of the thing whose rule or action it is in -->
-  <xsl:template match="map/group/sprite/text/number/self | group[member]/sprite/text/number/self | group[member]/sprite/text/letter/self | collision/*//self | action/*//self | object/timers//self | group/timers//self | variables/variable[@update = 'live']//self" mode="knows">
+  <xsl:template match="map/group/sprite/text/number/self | group[member]/sprite/text/number/self | group[member]/sprite/text/letter/self | collision/*//self | action/*//self | object/timers//self | group/timers//self | variables/variable[@update = 'live']//self | position/*[@update = 'live']//self | heading[@update = 'live']//self" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
-    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')) or $its/parent::map and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
+    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')) or . = 'heading' and $its/heading or $its/parent::map and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- <other>worth</other>: of what it touches -->
   <xsl:template match="collision//other[normalize-space(text()) != '']" mode="knows">
@@ -115,7 +115,22 @@
     <xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template>
   </xsl:template>
 
-  <xsl:template match="sign | sine | cosine | floor | ceiling | absolute | squareroot" mode="knows" />
+  <xsl:template match="sign | sine | cosine | tangent | floor | ceiling | round | absolute | squareroot | power/value" mode="knows" />
+  <!-- what is never 0: the greater of something and 1, a cosine squared (no angle in degrees
+       is exactly on 90), and any of these times each other -->
+  <xsl:template match="divide/value[preceding-sibling::value][power/value[1]/cosine
+      or multiply[not(value[not(number(.) &gt; 0 or largest/value[number(.) &gt; 0] or power/value[1]/cosine)])]]" mode="knows" priority="1" />
+  <!-- width ** 2 -->
+  <xsl:template match="power" mode="knows"><xsl:if test="count(value) != 2">of other than two</xsl:if></xsl:template>
+  <xsl:template match="power" mode="operation">
+    <xsl:param name="self" select="/.." />
+    <xsl:param name="wrap" select="0" />
+    <xsl:call-template name="chain">
+      <xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="$wrap * 0" />
+      <xsl:with-param name="sign" select="' ** '" /><xsl:with-param name="binds" select="4" />
+    </xsl:call-template>
+  </xsl:template>
+  <xsl:template match="round" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.round(', $of, ')')" /></xsl:template>
   <xsl:template match="floor" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.floor(', $of, ')')" /></xsl:template>
   <xsl:template match="ceiling" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.ceil(', $of, ')')" /></xsl:template>
   <xsl:template match="absolute" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.abs(', $of, ')')" /></xsl:template>
@@ -131,7 +146,7 @@
     </xsl:call-template>
   </xsl:template>
   <xsl:template match="sign" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.sign(', $of, ')')" /></xsl:template>
-  <xsl:template match="sine | cosine" mode="function"><xsl:param name="of" /><xsl:value-of select="concat(name(), '(', $of, ')')" /></xsl:template>
+  <xsl:template match="sine | cosine | tangent" mode="function"><xsl:param name="of" /><xsl:value-of select="concat(name(), '(', $of, ')')" /></xsl:template>
 
   <!-- The least or the most of some, and 1 for a test that holds. -->
   <xsl:template match="smallest | largest | smallest/value | largest/value" mode="knows" />
@@ -201,7 +216,7 @@ function between(low, high) {
         </xsl:otherwise>
       </xsl:choose>
     </xsl:if>
-    <xsl:if test="//sine | //cosine | //deflect | $kinds[heading]//fire | $drawn/heading or $hinged or //thrust or $lined[ancestor::*/heading]">
+    <xsl:if test="//sine | //cosine | //tangent | //deflect | $kinds[heading]//fire | $drawn/heading or $hinged or //thrust or $lined[ancestor::*/heading]">
       <xsl:text>
 // Of an angle in degrees.
 function sine(degrees) {
@@ -212,6 +227,11 @@ function cosine(degrees) {
   return Math.cos(degrees * Math.PI / 180);
 }
 </xsl:text>
+      <xsl:if test="//tangent"><xsl:text>
+function tangent(degrees) {
+  return Math.tan(degrees * Math.PI / 180);
+}
+</xsl:text></xsl:if>
     </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

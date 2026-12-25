@@ -65,6 +65,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "beaddrop", "Bead Drop", "function linesIn(map, count) {" },
 		{ "belfry", "Belfry", "function shuffle(list) {" },
 		{ "blackjack", "Blackjack", "function worthOf({ has, most = Infinity }) {" },
+		{ "cannonhill", "Cannon Hill", "    velocityX: barrel.power * speed * sine(barrel.heading)," },
 		{ "capsules", "Capsules", "function showJoins() {" },
 		{ "checkers", "Checkers", "function runsFrom(board, cell, way, stops) {" },
 		{ "cometrun", "Comet Run", "wrap(comet, side);" },

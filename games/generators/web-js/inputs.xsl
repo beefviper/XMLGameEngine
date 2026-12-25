@@ -265,7 +265,7 @@
       <xsl:if test="($one = '' or $player) and $may-be-out != 'true' and preceding-sibling::*[1]/self::trigger[@from != current()/@from][@object = current()/@object]">else </xsl:if>
       <xsl:text>if (</xsl:text>
       <xsl:choose>
-        <xsl:when test="$one != ''"><xsl:value-of select="concat($one, substring('?', 1, number(boolean($player))), '.look')" /></xsl:when>
+        <xsl:when test="$one != ''"><xsl:value-of select="concat($one, substring($if-any, 1, number(boolean($player))), '.look')" /></xsl:when>
         <xsl:otherwise><xsl:apply-templates select="$object" mode="called" />.look</xsl:otherwise>
       </xsl:choose>
       <xsl:value-of select="concat(&quot; === '&quot;, @from, &quot;'&quot;, substring(') ', 1, 2 * (not(otherwise) or $another-look)), substring('{ if (!', 1, 7 * $another-look))" />
@@ -387,7 +387,7 @@
     <xsl:param name="does" />
     <xsl:variable name="object" select="//objects//*[self::object or self::member or self::group[turns]][@name = $does[self::trigger]/@object]" />
     <xsl:if test="count($does) = 1 and $does/@from and $object">
-      <xsl:text> &amp;&amp; </xsl:text><xsl:choose><xsl:when test="$object/turns"><xsl:value-of select="concat($player, '?')" /></xsl:when><xsl:otherwise><xsl:apply-templates select="$object" mode="called" /></xsl:otherwise></xsl:choose><xsl:value-of select="concat(&quot;.look === '&quot;, $does/@from, &quot;'&quot;)" />
+      <xsl:text> &amp;&amp; </xsl:text><xsl:choose><xsl:when test="$object/turns"><xsl:value-of select="concat($player, $if-any)" /></xsl:when><xsl:otherwise><xsl:apply-templates select="$object" mode="called" /></xsl:otherwise></xsl:choose><xsl:value-of select="concat(&quot;.look === '&quot;, $does/@from, &quot;'&quot;)" />
     </xsl:if>
   </xsl:template>
 
@@ -528,6 +528,7 @@ addEventListener('blur', () => held.forEach(letGo));
       <xsl:if test="$lasts">
         <xsl:text>&#10;// Each frame: what a key does all the while it is down.&#10;function </xsl:text>
         <xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'while down'" /></xsl:apply-templates><xsl:text>(</xsl:text><xsl:if test="$adding or $while-down[inc or dec]">seconds</xsl:if><xsl:text>) {&#10;</xsl:text>
+        <xsl:call-template name="who-answers"><xsl:with-param name="triggers" select="$lasts/trigger[@object = $turn-takers/@name]" /></xsl:call-template>
         <xsl:apply-templates select="$lasts" mode="if-down"><xsl:sort select="string-length((@button | button)[1]) != 1" /><xsl:sort select="substring((@button | button)[1], 1, string-length((@button | button)[1]) = 1)" /><xsl:sort select="string-length(substring-before(' space left right up down ', concat(' ', (@button | button)[1], ' ')))" data-type="number" /><xsl:with-param name="keys" select="'pressedHere'" /></xsl:apply-templates>
         <xsl:text>}&#10;</xsl:text>
       </xsl:if>
@@ -535,6 +536,7 @@ addEventListener('blur', () => held.forEach(letGo));
       <xsl:variable name="steps" select="inputs//input[count(. | $let-go) = count($let-go)][not(@on)]" />
       <xsl:if test="$ends | $steps">
         <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'let go'" /></xsl:apply-templates><xsl:text>(key) {&#10;</xsl:text>
+        <xsl:call-template name="who-answers"><xsl:with-param name="triggers" select="$ends/trigger" /></xsl:call-template>
         <xsl:apply-templates select="$ends" mode="press"><xsl:with-param name="let-go" select="true()" /></xsl:apply-templates>
         <xsl:for-each select="$steps">
           <xsl:variable name="object" select="$objects[@name = current()/trigger/@object]" />

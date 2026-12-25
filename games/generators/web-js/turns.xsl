@@ -146,6 +146,8 @@ function answering() {
     </xsl:if>
   </xsl:template>
 
+  <!-- there may be nobody that does -->
+  <xsl:variable name="if-any" select="substring('?', 1, number(boolean($thinking or //pass/@member[. = 0])))" />
   <!-- who answers a key: const player = answering(); -->
   <xsl:template name="who-answers">
     <xsl:param name="triggers" />

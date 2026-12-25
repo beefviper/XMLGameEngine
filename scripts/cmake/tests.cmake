@@ -379,6 +379,7 @@ set(web_js_games
 	games/descriptions/blackjack
 	games/descriptions/brickbat
 	games/descriptions/burrow
+	games/descriptions/cannonhill
 	games/descriptions/capsules
 	games/descriptions/checkers
 	games/descriptions/cometrun

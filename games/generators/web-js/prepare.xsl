@@ -70,6 +70,29 @@
     <xsl:copy><self><xsl:value-of select="substring-after(normalize-space(.), '.')" /></self></xsl:copy>
   </xsl:template>
 
+  <!-- a member's own numbers, where what follows them is worked out -->
+  <xsl:template match="objects//member//*[ancestor-or-self::*/@update = 'live'][not(*)][starts-with(normalize-space(.), concat(ancestor::member/@name, '.'))]" mode="placed">
+    <xsl:copy><self><xsl:value-of select="substring-after(normalize-space(.), '.')" /></self></xsl:copy>
+  </xsl:template>
+
+  <!-- What is cut by holes and is drawn another way in each scene: one picture, the scene's.
+       <bitmap by="scenes"> of the pictures ground-field1, ground-field2. -->
+  <xsl:template match="objects/object[@looks = 'scenes'][collisions//hole][not(sprite[not(bitmap[row or polygon][not(@from)])])]" mode="placed">
+    <xsl:copy>
+      <xsl:copy-of select="@*[name() != 'looks']" />
+      <sprite><bitmap by="scenes" from="{@name}-{sprite[1]/@name}"><xsl:copy-of select="sprite[1]/bitmap/*[self::width or self::height]" /></bitmap></sprite>
+      <xsl:apply-templates select="*[not(self::sprite)]" mode="placed" />
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="/game/pictures" mode="placed">
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" mode="placed" />
+      <xsl:for-each select="//objects/object[@looks = 'scenes'][collisions//hole][not(sprite[not(bitmap[row or polygon][not(@from)])])]/sprite">
+        <bitmap name="{../@name}-{@name}"><xsl:copy-of select="bitmap/*[not(self::width or self::height)]" /></bitmap>
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+
   <!-- it starts as it stands -->
   <xsl:template match="objects//*[poses][sprite[1]/@name != poses/standing/@sprite]" mode="placed">
     <xsl:copy>

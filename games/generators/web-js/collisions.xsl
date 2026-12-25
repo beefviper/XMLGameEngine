@@ -769,8 +769,12 @@ function solidPart(thing) {
   ));
 </xsl:text></xsl:if>
     <xsl:text>  let first;
-  for (const part of solidParts(thing</xsl:text><xsl:if test="$discs">, other.drawn</xsl:if><xsl:text>)) {
+  for (const part of </xsl:text><xsl:choose>
+      <xsl:when test="$filled-in and not($drawn-lines)">partsNear(thing, other, seconds)</xsl:when>
+      <xsl:otherwise>solidParts(thing<xsl:if test="$discs">, other.drawn</xsl:if>)</xsl:otherwise>
+    </xsl:choose><xsl:text>) {
     for (const otherPart of </xsl:text><xsl:choose>
+      <xsl:when test="$filled-in and not($drawn-lines)">partsNear(other, thing, seconds)</xsl:when>
       <xsl:when test="$drawn-lines">otherParts</xsl:when>
       <xsl:otherwise>solidParts(other<xsl:if test="$discs">, thing.drawn</xsl:if>)</xsl:otherwise>
     </xsl:choose><xsl:text>) {
@@ -788,7 +792,17 @@ function solidPart(thing) {
     : (speedY > 0 ? 'bottom' : 'top');
   return { time: first.time, side };
 }
-
+</xsl:text>
+    <!-- a hill has hundreds -->
+    <xsl:if test="$filled-in and not($drawn-lines)"><xsl:text>
+// The solid parts of a thing that another may come to in so many seconds.
+function partsNear(thing, other, seconds) {
+  const across = Math.abs(</xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text>) * seconds + 1;
+  const down = Math.abs(</xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>) * seconds + 1;
+  return solidParts(thing</xsl:text><xsl:if test="$discs">, other.drawn</xsl:if><xsl:text>).filter(part => isNear(other, part, across, down));
+}
+</xsl:text></xsl:if>
+    <xsl:text>
 // What is solid of a thing: the runs of drawn squares in the rows of its
 // picture, each a box that goes along with it; with no picture, all of it</xsl:text><xsl:if test="$discs"> or,
 // if asked for in pixels, the rows of a ball</xsl:if><xsl:text>.
@@ -850,13 +864,14 @@ function discRows({ x, y, width, velocityX, velocityY</xsl:text><xsl:if test="$r
   return rows;
 }
 </xsl:text></xsl:if>
-    <xsl:if test="$drawn-lines"><xsl:text>
+    <xsl:if test="$drawn-lines or $filled-in"><xsl:text>
 // Whether a part of something else is no further from a thing than so much each way.
 function isNear(thing, part, across, down) {
   return part.x &lt;= thing.x + thing.width + across &amp;&amp; part.x + part.width >= thing.x - across
     &amp;&amp; part.y &lt;= thing.y + thing.height + down &amp;&amp; part.y + part.height >= thing.y - down;
 }
-
+</xsl:text></xsl:if>
+    <xsl:if test="$drawn-lines"><xsl:text>
 // The pixels of some lines: those whose middle is no further from one than half its
 // thickness. In each row of a line, out both ways from where it crosses the row.
 function linedRuns(lines) {

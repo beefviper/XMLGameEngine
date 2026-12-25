@@ -75,8 +75,7 @@
     </xsl:choose>
     <xsl:if test="self::centered"> / 2</xsl:if>
     <xsl:text> - </xsl:text>
-    <xsl:call-template name="own-size"><xsl:with-param name="self" select="$self" /><xsl:with-param name="across" select="$across" /></xsl:call-template>
-    <xsl:if test="self::centered"> / 2</xsl:if>
+    <xsl:call-template name="own-size"><xsl:with-param name="self" select="$self" /><xsl:with-param name="across" select="$across" /><xsl:with-param name="half" select="boolean(self::centered)" /></xsl:call-template>
     <xsl:variable name="inwards" select="1 - 2 * not(self::centered)" />
     <xsl:choose>
       <xsl:when test="string(number(offset)) != 'NaN' and offset * $inwards &lt; 0"><xsl:value-of select="concat(' - ', -$inwards * offset)" /></xsl:when>
@@ -93,14 +92,14 @@
     <xsl:param name="self" />
     <xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="1" /></xsl:apply-templates>
     <xsl:text> - </xsl:text>
-    <xsl:call-template name="own-size"><xsl:with-param name="self" select="$self" /><xsl:with-param name="across" select="boolean(parent::x)" /></xsl:call-template>
-    <xsl:text> / 2</xsl:text>
+    <xsl:call-template name="own-size"><xsl:with-param name="self" select="$self" /><xsl:with-param name="across" select="boolean(parent::x)" /><xsl:with-param name="half" select="true()" /></xsl:call-template>
   </xsl:template>
 
-  <!-- How wide or how high a thing is as it starts. -->
+  <!-- How wide or how high a thing is as it starts, or half that: of a circle, its radius. -->
   <xsl:template name="own-size">
     <xsl:param name="self" />
     <xsl:param name="across" />
+    <xsl:param name="half" select="false()" />
     <xsl:variable name="sprites" select="$self/sprite | $self/parent::group/sprite" />
     <xsl:variable name="sprite" select="$sprites[1][* or not($self/position//on-tile)] | $sprites[*][1][not($sprites[1]/*) and $self/position//on-tile]" />
     <xsl:choose>
@@ -111,10 +110,11 @@
           <xsl:otherwise>.height</xsl:otherwise>
         </xsl:choose>
       </xsl:when>
-      <xsl:when test="$sprite/circle"><xsl:text>2 * </xsl:text><xsl:apply-templates select="$sprite/circle/radius" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="2" /></xsl:apply-templates></xsl:when>
+      <xsl:when test="$sprite/circle"><xsl:if test="not($half)">2 * </xsl:if><xsl:apply-templates select="$sprite/circle/radius" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="2" /></xsl:apply-templates></xsl:when>
       <xsl:when test="$across"><xsl:apply-templates select="$sprite/*/width" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="3" /></xsl:apply-templates></xsl:when>
       <xsl:otherwise><xsl:apply-templates select="$sprite/*/height" mode="value"><xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="3" /></xsl:apply-templates></xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$half and not($sprite/circle and not($sprite/text))"> / 2</xsl:if>
   </xsl:template>
 
   <!-- From one column (or row) of a group to the next: (20 + 5) -->
@@ -443,7 +443,7 @@
     <xsl:apply-templates select="$kind" mode="mirror-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="pose-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="light-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
-    <xsl:if test="$kind/heading"><xsl:value-of select="concat($indent, 'heading: ')" /><xsl:apply-templates select="$kind/heading" mode="value" /><xsl:text>,&#10;</xsl:text></xsl:if>
+    <xsl:if test="$kind/heading"><xsl:value-of select="concat($indent, 'heading: ')" /><xsl:choose><xsl:when test="self::member and $kind/heading/@update = 'live'">0</xsl:when><xsl:otherwise><xsl:apply-templates select="$kind/heading" mode="value" /></xsl:otherwise></xsl:choose><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:apply-templates select="$kind" mode="walk-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="own-actions"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="line-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
@@ -478,7 +478,7 @@
     <xsl:if test="chain"><xsl:value-of select="concat($indent, 'links: [],&#10;', $indent, 'growing: 0,&#10;')" /></xsl:if>
     <xsl:variable name="one"><xsl:apply-templates select="$kind" mode="one" /></xsl:variable>
     <xsl:apply-templates select="$kind/timers" mode="record"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
-    <xsl:apply-templates select="$kind" mode="follow"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
+    <xsl:apply-templates select="$kind" mode="follow"><xsl:with-param name="member" select="self::member" /><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="record-rules"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
   </xsl:template>
 
@@ -864,9 +864,12 @@
       <xsl:otherwise>
         <xsl:value-of select="concat('  ', $it, '.x = ')" />
         <xsl:apply-templates select="." mode="where"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
-        <xsl:value-of select="concat(';&#10;  ', $it, '.y = ')" />
-        <xsl:apply-templates select="." mode="where"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
         <xsl:text>;&#10;</xsl:text>
+        <xsl:if test="not(self::member/position/y/@update = 'live')">
+          <xsl:value-of select="concat('  ', $it, '.y = ')" />
+          <xsl:apply-templates select="." mode="where"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
+          <xsl:text>;&#10;</xsl:text>
+        </xsl:if>
       </xsl:otherwise>
     </xsl:choose>
     <xsl:if test="count((self::object | self::member/parent::group) | $moving) = count($moving)">
