@@ -25,12 +25,13 @@
   <!-- in rows: each back at its own place among them -->
   <xsl:variable name="grids-revealed" select="$revealed/descendant-or-self::group[columns | rows][not(@many)]" />
 
-  <xsl:template match="object/waiting | group/waiting" mode="knows" />
+  <xsl:template match="object/waiting | group/waiting | member/waiting | reveal/@number" mode="knows" />
   <xsl:template match="object/ready | group/ready" mode="knows" />
   <xsl:template match="reveal" mode="knows">
     <xsl:variable name="what" select="$revealed[@name = current()/@object]" />
     <xsl:choose>
       <xsl:when test="not($what)">of what is in no screen</xsl:when>
+      <xsl:when test="@number and $what/@each" />
       <xsl:when test="$what/descendant-or-self::group[not(group)][not(@many or columns or rows or count(member) = 1) or row]">of a group whose things are named, or have rows of their own</xsl:when>
       <xsl:when test="$what[ancestor::map]">of what is in a map</xsl:when>
     </xsl:choose>
@@ -39,8 +40,12 @@
 
   <xsl:template match="object | group | member" mode="reveal-head">
     <xsl:param name="class" select="''" />
-    <xsl:value-of select="$class" /><xsl:text>reveal</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template>
-    <xsl:text>(</xsl:text><xsl:if test="self::group[not(count(member) = 1)]">int many</xsl:if><xsl:text>)</xsl:text>
+    <xsl:value-of select="$class" /><xsl:text>reveal</xsl:text><xsl:if test="@each"><xsl:apply-templates select="." mode="title" /></xsl:if><xsl:if test="not(@each)"><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:if>
+    <xsl:text>(</xsl:text><xsl:if test="@each"><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /></xsl:if><xsl:if test="self::group[not(@each)][not(count(member) = 1)]">int many</xsl:if><xsl:text>)</xsl:text>
+  </xsl:template>
+  <xsl:template match="reveal[@number]" mode="statement" priority="1">
+    <xsl:for-each select="$revealed[@name = current()/@object]"><xsl:text>reveal</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="field" /></xsl:for-each>
+    <xsl:value-of select="concat('[', @number - 1, ']);')" />
   </xsl:template>
   <xsl:template match="reveal" mode="statement">
     <xsl:param name="thing" />
@@ -59,10 +64,15 @@
   </xsl:template>
   <xsl:template name="reveal-functions">
     <xsl:for-each select="$revealed">
-      <xsl:text>&#10;&#9;// </xsl:text><xsl:choose><xsl:when test="self::group[not(count(member) = 1)]">So many that are out of the game</xsl:when><xsl:otherwise>If it is out of the game,</xsl:otherwise></xsl:choose>
-      <xsl:text> back in it, where they start.&#10;&#9;void </xsl:text>
+      <xsl:text>&#10;&#9;// </xsl:text><xsl:choose><xsl:when test="self::group[not(@each or count(member) = 1)]">So many that are out of the game</xsl:when><xsl:otherwise>If it is out of the game,</xsl:otherwise></xsl:choose>
+      <xsl:text> back in it, where </xsl:text><xsl:choose><xsl:when test="@each">it starts</xsl:when><xsl:otherwise>they start</xsl:otherwise></xsl:choose><xsl:text>.&#10;&#9;void </xsl:text>
       <xsl:apply-templates select="." mode="reveal-head"><xsl:with-param name="class" select="'Game::'" /></xsl:apply-templates><xsl:text>&#10;&#9;{&#10;</xsl:text>
       <xsl:choose>
+        <xsl:when test="@each">
+          <xsl:variable name="its"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+          <xsl:value-of select="concat('&#9;&#9;if (', $its, '.visible) { return; }&#10;')" />
+          <xsl:apply-templates select="." mode="back-in"><xsl:with-param name="thing" select="string($its)" /><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates>
+        </xsl:when>
         <xsl:when test="self::object or self::member or count(member) = 1">
           <xsl:variable name="field"><xsl:apply-templates select="self::object | self::member | self::group/member" mode="field" /></xsl:variable>
           <xsl:value-of select="concat('&#9;&#9;if (', $field, '.visible) { return; }&#10;')" />
@@ -100,7 +110,7 @@
     <xsl:choose>
       <!-- by the keys that are held -->
       <xsl:when test="self::object/actions/action/move"><xsl:value-of select="substring($indent, 3)" /><xsl:apply-templates select="." mode="speed-again"><xsl:with-param name="field" select="$thing" /><xsl:with-param name="bare" select="true()" /></xsl:apply-templates></xsl:when>
-      <xsl:otherwise><xsl:value-of select="concat($indent, $thing, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text></xsl:otherwise>
+      <xsl:otherwise><xsl:value-of select="concat($indent, $thing, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template><xsl:text>;&#10;</xsl:text></xsl:otherwise>
     </xsl:choose>
     <xsl:call-template name="heading-again"><xsl:with-param name="revealed" select="true()" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
   </xsl:template>

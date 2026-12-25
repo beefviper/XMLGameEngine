@@ -89,23 +89,9 @@
   <xsl:variable name="arcs" select="$leaps/arc" />
   <xsl:template name="leap-fields">
     <xsl:if test="$leaps">&#9;std::optional&lt;Leap&gt; leap; // through the air, until it lands&#10;</xsl:if>
-    <xsl:if test="$mirrors">&#9;std::optional&lt;Side&gt; mirror; // its picture is the other way round while it goes this way&#10;&#9;Side toward = Side::Right; // it leapt last&#10;</xsl:if>
+    <xsl:call-template name="mirror-fields" />
   </xsl:template>
 
-  <!-- <mirror>left</mirror>: its pictures are of it going right -->
-  <xsl:variable name="mirrors" select="$objects/mirror" />
-  <xsl:template match="object/mirror" mode="knows">
-    <xsl:choose>
-      <xsl:when test="ancestor::map">of what is in a map</xsl:when>
-      <xsl:when test="not(..//hop/seconds) or ..//hop[not(seconds)] or ../velocity or ../facing or ..//move or $headings">of what goes by more than leaps, or beside what turns</xsl:when>
-      <xsl:when test="not(../collisions/hitbox) and ../collisions/type">of what is touched where it is drawn</xsl:when>
-    </xsl:choose>
-  </xsl:template>
-  <xsl:template name="mirror-weights">
-    <xsl:param name="thing" />
-    <xsl:param name="indent" />
-    <xsl:for-each select="mirror"><xsl:value-of select="concat($indent, $thing, '.mirror = Side::')" /><xsl:call-template name="capital"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template><xsl:text>;&#10;</xsl:text></xsl:for-each>
-  </xsl:template>
   <xsl:template name="leap-type">
     <xsl:if test="$mirrors and not($walkers)"><xsl:call-template name="side-type" /></xsl:if>
     <xsl:if test="$leaps">
@@ -124,7 +110,7 @@ struct Leap
     <xsl:param name="thing" />
     <xsl:param name="indent" />
     <xsl:if test="(. | ancestor::group)[count(. | $leaping) = count($leaping)]"><xsl:value-of select="concat($indent, $thing, '.leap = {};&#10;')" /><xsl:if test="$arcs"><xsl:value-of select="concat($indent, $thing, '.altitude = 0;&#10;')" /></xsl:if></xsl:if>
-    <xsl:if test="mirror"><xsl:value-of select="concat($indent, $thing, '.toward = Side::Right;&#10;')" /></xsl:if>
+    <xsl:call-template name="mirror-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
   </xsl:template>
 
   <xsl:template match="hop" mode="verb">

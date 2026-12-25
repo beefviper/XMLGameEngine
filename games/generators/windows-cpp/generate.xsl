@@ -120,6 +120,9 @@
   <xsl:include href="words/holding.xsl" />
   <xsl:include href="words/manner.xsl" />
   <xsl:include href="words/palette.xsl" />
+  <xsl:include href="words/blink.xsl" />
+  <xsl:include href="words/mirror.xsl" />
+  <xsl:include href="words/through.xsl" />
   <xsl:include href="words/patterns.xsl" />
   <xsl:include href="words/onto.xsl" />
   <xsl:include href="words/think.xsl" />

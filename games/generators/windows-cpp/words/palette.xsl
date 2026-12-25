@@ -9,10 +9,10 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="palettes" select="/game/styles/style[@name = //become/@style]" />
+  <xsl:variable name="palettes" select="/game/styles/style[@name = (//become/@style | //member/@wears)]" />
 
   <xsl:template match="become/@style" mode="knows"><xsl:if test="not($palettes/@name = .)">of a style that is not there</xsl:if></xsl:template>
-  <xsl:template match="become[@style][@object]" mode="knows" priority="2">in another's colors, of another thing</xsl:template>
+  <xsl:template match="become[@style][@object]" mode="knows" priority="2"><xsl:if test="not(@object = $objects[(. | parent::group)//bitmap][not((. | parent::group)//bitmap[not(@from)])]/@name)">in another's colors, of what is not one thing of rows</xsl:if></xsl:template>
   <xsl:template match="become[@style][@sprite]" mode="knows" priority="3">another look and its colors at once</xsl:template>
   <xsl:template match="become[@style][not(@object or @sprite)]" mode="knows" priority="2">
     <xsl:if test="ancestor::*[self::object or self::group][1]/descendant::sprite[bitmap][not(bitmap/@from)]">of a picture not in rows</xsl:if>
@@ -32,10 +32,21 @@
   </xsl:template>
   <xsl:template name="palette-field"><xsl:if test="$palettes">&#9;const Palette* wears = nullptr; // colors its picture is drawn in instead of its own&#10;</xsl:if></xsl:template>
 
+  <!-- as it starts: member wears="bess", else in its own -->
+  <xsl:template match="member/@wears" mode="knows" />
+  <xsl:template name="palette-again">
+    <xsl:param name="thing" />
+    <xsl:param name="indent" />
+    <xsl:variable name="changes" select="@name = //become[@style]/@object or (. | ancestor::group)[.//become[@style][not(@object)]]" />
+    <xsl:if test="@wears or $changes">
+      <xsl:value-of select="concat($indent, $thing, '.wears = ')" />
+      <xsl:choose><xsl:when test="@wears">&amp;<xsl:for-each select="$palettes[@name = current()/@wears]"><xsl:call-template name="palette-name" /></xsl:for-each></xsl:when><xsl:otherwise>nullptr</xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text>
+    </xsl:if>
+  </xsl:template>
   <!-- die.wears = &keptPalette; -->
   <xsl:template match="become[@style]" mode="statement" priority="2">
     <xsl:param name="thing" />
-    <xsl:value-of select="concat($thing, '.wears = &amp;')" />
+    <xsl:choose><xsl:when test="@object"><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" /></xsl:when><xsl:otherwise><xsl:value-of select="$thing" /></xsl:otherwise></xsl:choose><xsl:text>.wears = &amp;</xsl:text>
     <xsl:for-each select="$palettes[@name = current()/@style]"><xsl:call-template name="palette-name" /></xsl:for-each>
     <xsl:text>;</xsl:text>
   </xsl:template>

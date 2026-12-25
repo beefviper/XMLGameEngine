@@ -293,6 +293,7 @@
     <xsl:variable name="x" select="$own/x | $group[not($own/x)]/x" />
     <xsl:variable name="y" select="$own/y | $group[not($own/y)]/y" />
     <xsl:choose>
+      <xsl:when test="@each and $thing != ''"><xsl:value-of select="concat($thing, substring('.start', 1, 6 * ($part = 'position')), substring('.startVelocity', 1, 14 * ($part = 'velocity')))" /></xsl:when>
       <xsl:when test="$placed and not($corner) and not($x//random or $y//random)"><xsl:value-of select="concat($thing, '.start')" /></xsl:when>
       <xsl:when test="$part = 'position' and $own/x/centered/on-tile"><xsl:apply-templates select="$own" mode="on-tile"><xsl:with-param name="thing"><xsl:apply-templates select="." mode="field" /></xsl:with-param></xsl:apply-templates></xsl:when>
       <xsl:when test="$x | $y">

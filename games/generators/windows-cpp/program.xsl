@@ -109,6 +109,7 @@ struct Thing
     <xsl:if test="$rounds">&#9;bool round = false;&#10;</xsl:if>
     <xsl:if test="$bitmaps">&#9;const Picture* picture = nullptr; // drawn as that when it has one&#10;</xsl:if>
     <xsl:call-template name="palette-field" />
+    <xsl:call-template name="blink-field" />
     <xsl:call-template name="sheet-field" />
     <xsl:call-template name="patch-field" />
     <xsl:if test="$moving-looks">&#9;const Animation* animation = nullptr; // going through its pictures when it has one&#10;&#9;std::size_t at = 0; // which of them, and for how long&#10;&#9;float shownFor = 0;&#10;</xsl:if>
@@ -117,7 +118,8 @@ struct Thing
     <xsl:if test="$headings">&#9;float heading = 0; // turned so many degrees clockwise, and drawn so&#10;</xsl:if>
     <xsl:if test="$boxed">&#9;std::optional&lt;Box&gt; hitbox; // the part of it that touches others, when not all does&#10;</xsl:if>
     <xsl:if test="$parted">&#9;std::vector&lt;Hitbox&gt; hitboxes; // the parts of it that touch others, when not all does&#10;</xsl:if>
-    <xsl:if test="$grids-revealed | $grids-placed">&#9;sf::Vector2f start; // its place among its rows&#10;</xsl:if>
+    <xsl:if test="$grids-revealed | $grids-placed | $each-starting">&#9;sf::Vector2f start; // <xsl:choose><xsl:when test="$each-starting">where it starts</xsl:when><xsl:otherwise>its place among its rows</xsl:otherwise></xsl:choose><xsl:text>&#10;</xsl:text></xsl:if>
+    <xsl:if test="$each-starting">&#9;sf::Vector2f startVelocity; // and how fast&#10;</xsl:if>
     <xsl:if test="$aimers">&#9;sf::Vector2f aim; // the way its shots go; none before it aims&#10;</xsl:if>
     <xsl:if test="$lookers">&#9;sf::Vector2f facing; // the way it looks, which its shots go&#10;</xsl:if>
     <xsl:if test="$lines">&#9;float thickness = 0; // a line that wide, from its position as far as its size&#10;</xsl:if>
@@ -186,6 +188,9 @@ constexpr float slack = 0.0001f;
     </xsl:if>
     <!-- by name, but ways first: others go along them -->
     <xsl:call-template name="jump-verbs" />
+    <xsl:call-template name="mirror-verb" />
+    <xsl:call-template name="blink-verb" />
+    <xsl:call-template name="through-verb" />
     <xsl:variable name="before-ways" select="$words[self::heading]" />
     <xsl:apply-templates select="$before-ways[$fields]" mode="verb" />
     <xsl:call-template name="field-verbs" />
@@ -347,6 +352,7 @@ constexpr float slack = 0.0001f;
     <xsl:apply-templates select="$steppers" mode="step-name" />
     <xsl:call-template name="step-names" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="rule-names" />
+    <xsl:call-template name="through-names" />
     <xsl:if test="$demo"><xsl:text>&#10;</xsl:text><xsl:call-template name="demo-names" /></xsl:if>
     <xsl:if test="$holds">&#10;&#9;&#9;std::set&lt;Key&gt; keys; // down now&#10;</xsl:if>
     <xsl:if test="$pads and $holds">&#9;&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; pads;&#10;</xsl:if>
@@ -525,6 +531,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="manner-functions" />
     <xsl:call-template name="plan-functions" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="rules" />
+    <xsl:call-template name="through-functions" />
     <xsl:apply-templates select="$steppers" mode="step" />
     <xsl:call-template name="step-functions" />
     <xsl:call-template name="timers-function" />
@@ -594,7 +601,17 @@ constexpr float slack = 0.0001f;
     <!-- and those beside the states that it shows, and that go by themselves -->
     <xsl:variable name="its" select="$kinds[not(parent::map)][generate-id(ancestor::state) = generate-id(current())] | $outer-groups[generate-id(ancestor::state) = generate-id(current())]
         | $going-about[ancestor-or-self::*/@name = current()/shows/show/@object]" />
-    <xsl:variable name="list"><xsl:apply-templates select="." mode="list" /></xsl:variable>
+    <xsl:variable name="list">
+      <xsl:choose>
+        <!-- over things that stand still -->
+        <xsl:when test="shows/show/@state and $its[self::object][velocity or acceleration]">
+          <xsl:text>{ </xsl:text>
+          <xsl:for-each select="$its[velocity or acceleration or actions]"><xsl:if test="position() &gt; 1">, </xsl:if>&amp;<xsl:apply-templates select="." mode="field" /></xsl:for-each>
+          <xsl:text> }</xsl:text>
+        </xsl:when>
+        <xsl:otherwise><xsl:apply-templates select="." mode="list" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
     <!-- what is out of the game goes nowhere -->
     <xsl:variable name="if-there"><xsl:if test="$dying[start/velocity or (. | parent::group)/*[self::velocity or self::actions or self::timers]]">if (thing->visible) { </xsl:if></xsl:variable>
     <xsl:variable name="and-there"><xsl:if test="$if-there != ''"> }</xsl:if></xsl:variable>
@@ -611,6 +628,7 @@ constexpr float slack = 0.0001f;
       <xsl:call-template name="animate" />
     </xsl:if>
     <xsl:if test="$timed and not($screens)">&#9;&#9;runTimers(elapsed);&#10;&#10;</xsl:if>
+    <xsl:if test="$its/descendant-or-self::*[count(. | $blinking) = count($blinking)]"><xsl:value-of select="concat('&#9;&#9;blinkOn(', $list, ', elapsed);&#10;')" /></xsl:if>
     <xsl:if test="computer[count(. | $thinking) = count($thinking)]">&#9;&#9;think();&#10;&#10;</xsl:if>
     <xsl:apply-templates select="$goers[generate-id(ancestor::state) = generate-id(current())]" mode="steps" />
     <xsl:call-template name="held-steps" />
@@ -683,7 +701,14 @@ constexpr float slack = 0.0001f;
     <xsl:for-each select="$its[self::object or self::group][.//ride]"><xsl:call-template name="ridden-inside" /></xsl:for-each>
     <xsl:if test="$placing and $its//collision"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->was = ', substring('thing->touchable ? thing->position : nowhere', 1, 200 * boolean(//touchable)), substring('thing->position', 1, 200 * not(//touchable)), ';', substring(' thing->showed = thing->picture;', 1, 32 * boolean($reshaped)), ' }&#10;')" /></xsl:if>
     <xsl:if test="$its//dark"><xsl:value-of select="concat('&#9;&#9;lightUp(', $list, ');&#10;')" /></xsl:if>
-    <xsl:for-each select="$its[poses]"><xsl:text>&#9;&#9;pose</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
+    <xsl:if test="$its/mirror[count(. | $mirrors-going) = count($mirrors-going)]"><xsl:value-of select="concat('&#9;&#9;faceAhead(', $list, ');&#10;')" /></xsl:if>
+    <xsl:for-each select="$its[poses]">
+      <xsl:variable name="pose"><xsl:text>pose</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text></xsl:variable>
+      <xsl:text>&#9;&#9;</xsl:text>
+      <xsl:for-each select="self::object"><xsl:value-of select="concat($pose, ');')" /></xsl:for-each>
+      <xsl:for-each select="self::group/member"><xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if><xsl:value-of select="$pose" /><xsl:apply-templates select="." mode="field" /><xsl:text>);</xsl:text></xsl:for-each>
+      <xsl:text>&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:if test="$landings[generate-id(ancestor::state) = generate-id(current())]">&#9;&#9;markLandings();&#10;</xsl:if>
     <xsl:apply-templates select="." mode="conditions"><xsl:with-param name="first" select="not($its//collision or $its//velocity or $its//acceleration or $its//action[not(../action/slide or $shaped)] or computer[count(. | $thinking) = count($thinking)] or ($goers | $landings | $shaped[.//hold-step])[generate-id(ancestor::state) = generate-id(current())] or not($screens))" /></xsl:apply-templates>
     <xsl:call-template name="show-joins" />
@@ -855,6 +880,7 @@ void prepare(sf::RenderWindow&amp; window)
 void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 {
 </xsl:text>
+    <xsl:if test="$blinking">&#9;if (blinkedOut(thing)) { return; }&#10;</xsl:if>
     <xsl:if test="$flying or $arcs">&#9;const sf::Vector2f position = thing.position - sf::Vector2f{ 0, thing.altitude };&#10;</xsl:if>
     <xsl:if test="//text">
       <xsl:text>	if (!thing.text.empty())

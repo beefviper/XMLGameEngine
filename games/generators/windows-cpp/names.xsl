@@ -90,9 +90,14 @@
     <xsl:choose>
       <!-- wolves are of the class wolf -->
       <xsl:when test="string-length(@class) &gt; 2 and count(../group[@class = current()/@class]) = 1 and @class != @name and substring(@name, string-length(@name)) = 's' and starts-with(@name, substring(@class, 1, string-length(@class) - 1))"><xsl:value-of select="@class" /></xsl:when>
-      <xsl:otherwise><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:otherwise>
+      <xsl:otherwise>
+        <xsl:variable name="one"><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
+        <!-- coins put out at the start, beside a coin that is made while the game runs -->
+        <xsl:if test="$one != @name and not(@copies) and key('copied-name', $one)">placed-</xsl:if><xsl:value-of select="$one" />
+      </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <xsl:key name="copied-name" match="group[@copies]" use="@name" />
   <xsl:template match="group[group][@class]" mode="one-of-them"><xsl:value-of select="@class" /></xsl:template>
 
   <!-- One of a group in a loop, or a rule's own object: paddle, or eachPaddle

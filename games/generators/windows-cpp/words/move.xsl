@@ -130,7 +130,7 @@
         <xsl:apply-templates select="$back" mode="steer" />
       </xsl:if>
       <xsl:text>;&#10;</xsl:text>
-      <xsl:if test="$waits"><xsl:text>&#9;&#9;</xsl:text><xsl:if test="$jumps"><xsl:value-of select="concat('if (!', $one, '.jumping) { ')" /></xsl:if><xsl:value-of select="concat($one, '.velocity.x = ', $one, '.across;')" /><xsl:if test="$jumps"> }</xsl:if><xsl:text>&#10;</xsl:text></xsl:if>
+      <xsl:if test="$waits and count(. | $slithering) != count($slithering)"><xsl:text>&#9;&#9;</xsl:text><xsl:if test="$jumps"><xsl:value-of select="concat('if (!', $one, '.jumping) { ')" /></xsl:if><xsl:value-of select="concat($one, '.velocity.x = ', $one, '.across;')" /><xsl:if test="$jumps"> }</xsl:if><xsl:text>&#10;</xsl:text></xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
   </xsl:template>

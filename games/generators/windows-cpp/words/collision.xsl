@@ -14,7 +14,7 @@
     xmlns:str="http://exslt.org/strings"
     exclude-result-prefixes="str">
 
-  <xsl:template match="object/collisions | group/collisions | collisions/collision | collision/@edge | collision/@class | collision/@object" mode="knows" />
+  <xsl:template match="collision/@among | object/collisions | group/collisions | collisions/collision | collision/@edge | collision/@class | collision/@object" mode="knows" />
   <!-- One in another: when both say so. <collision sprite>: while it looks so, as it did
        when they touched. -->
   <xsl:template match="collision/collision" mode="knows" priority="1"><xsl:if test="@class or @object or @edge">that says of what again</xsl:if></xsl:template>

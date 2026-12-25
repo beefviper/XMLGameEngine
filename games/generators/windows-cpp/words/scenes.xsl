@@ -197,7 +197,8 @@
     <xsl:for-each select="key('scene-timer', concat(@name, ' ', (count(preceding-sibling::timer) + 1) * not(@name)))">
       <xsl:variable name="alike"><xsl:apply-templates select="." mode="scenes-alike"><xsl:with-param name="part" select="$part" /></xsl:apply-templates></xsl:variable>
       <xsl:if test="starts-with($alike, concat(' ', generate-id(../..), ' '))">
-        <xsl:variable name="where"><xsl:call-template name="where"><xsl:with-param name="its" select="$scenes/scene[contains($alike, concat(' ', generate-id(), ' '))]" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="there"><xsl:call-template name="where"><xsl:with-param name="its" select="$scenes/scene[contains($alike, concat(' ', generate-id(), ' '))]" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="where" select="substring($there, 1 + starts-with($there, '('), string-length($there) - 2 * starts-with($there, '('))" />
         <xsl:variable name="inner" select="concat($indent, substring('&#9;', 1, $where != ''))" />
         <xsl:choose>
           <xsl:when test="$part = 'all'">
@@ -252,6 +253,9 @@
       <xsl:when test="$first = $last"><xsl:value-of select="concat($now, ' == ', $first)" /></xsl:when>
       <xsl:when test="$last - $first + 1 = count($its) and $first = 1"><xsl:value-of select="concat($now, ' &lt;= ', $last)" /></xsl:when>
       <xsl:when test="$last - $first + 1 = count($its) and $last = $all"><xsl:value-of select="concat($now, ' &gt;= ', $first)" /></xsl:when>
+      <xsl:when test="count($its) = $all - 1">
+        <xsl:value-of select="concat($now, ' != ')" /><xsl:for-each select="$scenes/scene[count(. | $its) != count($its)]"><xsl:value-of select="count(preceding-sibling::scene) + 1" /></xsl:for-each>
+      </xsl:when>
       <xsl:otherwise>
         <xsl:text>(</xsl:text>
         <xsl:for-each select="$its"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:value-of select="concat($now, ' == ')" /><xsl:apply-templates select="." mode="place-of" /></xsl:for-each>

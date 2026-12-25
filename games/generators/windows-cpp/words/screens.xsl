@@ -27,7 +27,7 @@
   <xsl:template match="show" mode="knows" priority="1">
     <xsl:choose>
       <xsl:when test="@object"><xsl:if test="not(/game/states/objects/*/@name = @object or /game/states/state/objects/object[@name = current()/@object])">of another state's group</xsl:if></xsl:when>
-      <xsl:when test="../../objects//*[self::velocity or self::actions or self::timers] or $states[@name = current()/@state]/shows/show/@state">under things that move, or that show another</xsl:when>
+      <xsl:when test="../../objects/group//*[self::velocity or self::acceleration or self::actions or self::timers] or $states[@name = current()/@state]/shows/show/@state">under things that move, or that show another</xsl:when>
     </xsl:choose>
   </xsl:template>
 

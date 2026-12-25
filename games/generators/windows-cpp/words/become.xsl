@@ -67,10 +67,19 @@
         <xsl:if test="position() &gt; 1">, </xsl:if>
         <xsl:call-template name="look-name"><xsl:with-param name="name" select="@name" /></xsl:call-template>
       </xsl:for-each>
+      <!-- and those that only another of its groups has -->
+      <xsl:variable name="others" select="self::group/descendant::group[not(group)]/sprite[@name][not(@name = $looks/@name)]" />
+      <xsl:for-each select="$others">
+        <xsl:variable name="at" select="position()" />
+        <xsl:if test="not(@name = $others[position() &lt; $at]/@name)">
+          <xsl:text>, </xsl:text>
+          <xsl:call-template name="look-name"><xsl:with-param name="name" select="@name" /></xsl:call-template>
+        </xsl:if>
+      </xsl:for-each>
       <xsl:text> };&#10;&#9;&#9;Look look = Look::</xsl:text>
       <xsl:call-template name="look-name"><xsl:with-param name="name" select="$looks[1]/@name" /></xsl:call-template>
       <xsl:text>;&#10;</xsl:text>
-      <xsl:variable name="before"><xsl:apply-templates select="." mode="keeps-look-before" /></xsl:variable>
+      <xsl:variable name="before"><xsl:apply-templates select="self::*[not(group)] | .//group[not(group)]" mode="keeps-look-before" /></xsl:variable>
       <xsl:if test="$before != ''"><xsl:text>&#9;&#9;Look lookBefore = look; // of those not shown once only&#10;</xsl:text></xsl:if>
     </xsl:if>
   </xsl:template>
@@ -230,6 +239,9 @@
         </xsl:for-each>
         <xsl:text>&#9;&#9;&#9;break;&#10;</xsl:text>
       </xsl:for-each>
+      <!-- a look that only others of its record have -->
+      <xsl:variable name="own" select="sprite/@name | member[1]/sprite/@name" />
+      <xsl:if test="self::group/parent::group/descendant::group[not(group)]/sprite[@name][not(@name = $own)]"><xsl:text>&#9;&#9;default: break;&#10;</xsl:text></xsl:if>
       <xsl:text>&#9;&#9;}&#10;</xsl:text>
       </xsl:variable>
       <xsl:if test="not($unseen) or timers/timer/@sprite"><xsl:value-of select="$cases" /></xsl:if>

@@ -59,7 +59,7 @@
   <xsl:template match="group//reset[not(@*)]" mode="knows"><xsl:if test="ancestor::map">of one of a map's group</xsl:if></xsl:template>
 
   <xsl:template match="reset" mode="verb">
-    <xsl:if test="$ones-restarted[group[@many]] or $looked-together//group[columns or rows]">
+    <xsl:if test="$ones-restarted[group[@many]] or $looked-together//group[columns or rows] or //collision/@among">
 // Whether it is one of those.
 template &lt;typename Things&gt;
 bool among(const Thing&amp; thing, const Things&amp; things)
@@ -105,7 +105,8 @@ bool among(const Thing&amp; thing, const Things&amp; things)
     <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
     <xsl:text>&#10;&#9;void Game::start</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $one, ')&#10;&#9;{&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;', $one, '.position = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
-    <xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    <xsl:value-of select="concat('&#9;&#9;', $one, '.velocity = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'velocity'" /><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    <xsl:call-template name="off-feet"><xsl:with-param name="thing" select="$one" /></xsl:call-template>
     <xsl:call-template name="heading-again"><xsl:with-param name="bare" select="true()" /><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:call-template name="let-go-again"><xsl:with-param name="thing" select="string($one)" /></xsl:call-template><xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 

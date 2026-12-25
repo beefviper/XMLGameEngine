@@ -28,8 +28,8 @@
     <xsl:variable name="its" select="../../.." />
     <xsl:choose>
       <xsl:when test="ancestor::map">in a map</xsl:when>
-      <xsl:when test="not($its//land)">of what never lands</xsl:when>
-      <xsl:when test="$its//grip or $its/ancestor::group/grip">of what slides to a stop</xsl:when>
+      <xsl:when test="not(($its | $its/ancestor::group)/collisions//land)">of what never lands</xsl:when>
+      <xsl:when test="self::climb and ($its//grip or $its/ancestor::group/grip)">of what slides to a stop</xsl:when>
       <xsl:when test="self::jump and not($its/acceleration/y or $its/ancestor::group/acceleration/y)">of what does not fall</xsl:when>
       <xsl:when test="self::climb and not(@class = $ladders/@class)">of a ladder that is not there</xsl:when>
       <xsl:when test="self::climb and $its/actions/action/climb/@class != @class">up one and down another</xsl:when>

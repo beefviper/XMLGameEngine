@@ -9,6 +9,8 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="collision[not(@edge)]//land" mode="knows" />
+  <!-- on its feet its keys decide at once how fast it goes across -->
+  <xsl:variable name="keyed-steps" select="$footed[.//action/move][count(. | $slithering) != count($slithering)]" />
   <xsl:template match="land" mode="statement">
     <xsl:param name="thing" />
     <xsl:value-of select="concat('land(', $thing, ', other, side);')" />
@@ -27,11 +29,15 @@ inline void land(Thing&amp; thing, const Thing&amp; other, Side side)
 </xsl:otherwise>
 </xsl:choose>	thing.velocity.y = 0;
 <xsl:if test="$footed">	thing.grounded = true;
-</xsl:if><xsl:if test="$jumps">	if (thing.jumping)
+</xsl:if><xsl:choose>
+  <xsl:when test="$jumps and $keyed-steps">	if (thing.jumping)
 	{
 		thing.jumping = false;
-		thing.velocity.x = thing.across;
+		<xsl:if test="$slithering">if (thing.grip &lt;= 0) { </xsl:if>thing.velocity.x = thing.across;<xsl:if test="$slithering"> } // what slides goes on</xsl:if>
 	}
-</xsl:if>}
+</xsl:when>
+  <xsl:when test="$jumps">	thing.jumping = false;
+</xsl:when>
+</xsl:choose>}
 </xsl:template>
 </xsl:stylesheet>

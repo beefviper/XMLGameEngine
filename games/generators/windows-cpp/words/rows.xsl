@@ -27,7 +27,7 @@
       or key('changed-by-name', (. | ancestor::group)/@name) or key('become-by-name', (. | ancestor::group)/@name) or .//untouchable or key('by-carry', (@name | @class | ancestor::group/@class)))]" />
   <xsl:key name="by-carry" match="collision[.//carry]" use="@object | @class" />
 
-  <xsl:template match="group/columns | group/rows | group/slope | row/sprite | group/padding | padding/x | padding/y | group/@many | group/@placed" mode="knows" />
+  <xsl:template match="group/columns | group/rows | group/slope | row/sprite | group/padding | padding/x | padding/y | group/@many | group/@placed | group/@each" mode="knows" />
   <xsl:template match="group[columns | rows]" mode="knows">
     <xsl:choose>
       <xsl:when test="@many" />
@@ -168,6 +168,7 @@
     </xsl:otherwise></xsl:choose>
   </xsl:template>
   <xsl:template match="group" mode="places" />
+  <xsl:variable name="each-starting" select="$kinds[@each]" />
   <xsl:template name="start-verb">
     <xsl:if test="$blocks">
 // Where each of many still blocks is, and how big.
@@ -198,8 +199,8 @@ void startAll(Things&amp; things, sf::Vector2f velocity, std::initializer_list&l
 	auto thing = things.begin();
 	for (const sf::Vector2f place : places)
 	{
-		thing->position = place;
-		thing->velocity = velocity;
+		thing->position = <xsl:if test="$each-starting">thing->start = </xsl:if>place;
+		thing->velocity = <xsl:if test="$each-starting">thing->startVelocity = </xsl:if>velocity;
 		++thing;
 	}
 }
@@ -218,8 +219,8 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
 	auto thing = things.begin();
 	for (const Starting&amp; its : starts)
 	{
-		thing->position = its.position;
-		thing->velocity = its.velocity;
+		thing->position = <xsl:if test="$each-starting">thing->start = </xsl:if>its.position;
+		thing->velocity = <xsl:if test="$each-starting">thing->startVelocity = </xsl:if>its.velocity;
 		++thing;
 	}
 }
