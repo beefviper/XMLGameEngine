@@ -163,6 +163,10 @@
 
   <!-- in verbs.h, before the things that show them -->
   <xsl:template name="picture-type">
+    <xsl:if test="$palettes">
+// The color of some of a picture's letters.
+using Palette = std::map&lt;char, sf::Color&gt;;
+</xsl:if>
     <xsl:call-template name="line-type" />
     <xsl:call-template name="polygon-type" />
     <xsl:call-template name="drawing-type" />
@@ -259,13 +263,13 @@ inline void show(Thing&amp; thing, const Picture&amp; picture)
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="bitmap" mode="window-prototype"><xsl:if test="$painted">const sf::Texture&amp; painted(const Picture&amp; picture);&#10;</xsl:if></xsl:template>
+  <xsl:template match="bitmap" mode="window-prototype"><xsl:if test="$painted">const sf::Texture&amp; painted(const Picture&amp; picture<xsl:if test="$palettes">, const Palette* wears</xsl:if>);&#10;</xsl:if></xsl:template>
   <xsl:template match="bitmap" mode="window">
     <xsl:if test="$painted">
       <xsl:text>
 // A picture painted </xsl:text><xsl:choose><xsl:when test="$in-rows">square by square</xsl:when><xsl:when test="not($with-polygons)">from its drawing</xsl:when><xsl:otherwise>row by row</xsl:otherwise></xsl:choose><xsl:text>, once: from then on it is drawn whole</xsl:text><xsl:if test="$holed">,
 // until a hole is cut in it</xsl:if><xsl:text>.
-const sf::Texture&amp; painted(const Picture&amp; picture)
+const sf::Texture&amp; painted(const Picture&amp; picture</xsl:text><xsl:if test="$palettes">, const Palette* wears</xsl:if><xsl:text>)
 {
 </xsl:text><xsl:choose><xsl:when test="$holed"><xsl:text>	struct Painting
 	{
@@ -274,6 +278,9 @@ const sf::Texture&amp; painted(const Picture&amp; picture)
 	};
 	static std::map&lt;const Picture*, Painting&gt; all;
 	if (const auto done = all.find(&amp;picture); done != all.end() &amp;&amp; done->second.holes == picture.holes) { return done->second.texture; }
+</xsl:text></xsl:when><xsl:when test="$palettes"><xsl:text>	static std::map&lt;std::pair&lt;const Picture*, const Palette*&gt;, sf::Texture&gt; all;
+	const std::pair look{ &amp;picture, wears };
+	if (const auto done = all.find(look); done != all.end()) { return done->second; }
 </xsl:text></xsl:when><xsl:otherwise><xsl:text>	static std::map&lt;const Picture*, sf::Texture&gt; all;
 	if (const auto done = all.find(&amp;picture); done != all.end()) { return done->second; }
 </xsl:text></xsl:otherwise></xsl:choose>
@@ -289,12 +296,13 @@ const sf::Texture&amp; painted(const Picture&amp; picture)
 		for (unsigned x = 0; x &lt; size.x; ++x)
 		{
 			const char letter = picture.rows[y][x];
-			if (letter != '.') { image.setPixel({ x, y }, picture.colors.at(letter)); }
+</xsl:text><xsl:if test="$palettes">			const auto&amp; colors = wears &amp;&amp; wears->contains(letter) ? *wears : picture.colors;
+</xsl:if><xsl:text>			if (letter != '.') { image.setPixel({ x, y }, </xsl:text><xsl:if test="not($palettes)">picture.</xsl:if><xsl:text>colors.at(letter)); }
 		}
 	}
 </xsl:text></xsl:if><xsl:choose><xsl:when test="$holed"><xsl:text>	return all.insert_or_assign(&amp;picture, Painting{ sf::Texture(image), picture.holes }).first->second.texture;
 }
-</xsl:text></xsl:when><xsl:otherwise><xsl:text>	return all.try_emplace(&amp;picture, image).first->second;
+</xsl:text></xsl:when><xsl:otherwise><xsl:text>	return all.try_emplace(</xsl:text><xsl:choose><xsl:when test="$palettes">look</xsl:when><xsl:otherwise>&amp;picture</xsl:otherwise></xsl:choose><xsl:text>, image).first->second;
 }
 </xsl:text></xsl:otherwise></xsl:choose>
       </xsl:if>

@@ -22,10 +22,10 @@
     <xsl:choose>
       <xsl:when test="$holders[not(position)]">of what is seen, beside those no one sees</xsl:when>
       <xsl:when test="count($seen-pack) != 1 or $holders/holds/@class != $seen-pack/@class">of no pack, or of several</xsl:when>
-      <xsl:when test="*[not(self::spread or self::order)] or @sprite">of more than what lies there</xsl:when>
+      <xsl:when test="*[not(self::spread or self::order or self::counts[not(*)])] or @sprite">of more than what lies there</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="object[position]/holds/@class | object[position]/holds/spread[not(@*)] | holds/spread/x | holds/spread/y | holds/order | holds/order/by | holds/order/by/@variable" mode="knows" priority="2" />
+  <xsl:template match="object[position]/holds/@class | object[position]/holds/spread[not(@*)] | holds/spread/x | holds/spread/y | holds/order | holds/order/by | holds/order/by/@variable | holds/counts | holds/counts/@variable" mode="knows" priority="2" />
   <xsl:template match="holds/order[by[not(@variable = //group//variables/variable/@name)]]" mode="knows" priority="3">by what they do not have</xsl:template>
 
   <xsl:template match="object[holds][position]" mode="type" priority="3">Pile</xsl:template>
@@ -44,7 +44,11 @@
       <xsl:if test="$holders/holds/order"><xsl:value-of select="concat('&#9;&#9;bool (*before)(const ', $held-type, '&amp;, const ', $held-type, '&amp;) = nullptr; // the order it keeps them in&#10;')" /></xsl:if>
       <xsl:text>
 		int held() const { return static_cast&lt;int&gt;(has.size()); }
-	};
+</xsl:text>
+      <xsl:for-each select="$holders/holds/counts[1]">
+        <xsl:text>&#9;&#9;float worth() const { return std::accumulate(has.begin(), has.end(), 0.0f, [](float sum, const </xsl:text><xsl:value-of select="concat($held-type, '* ', $held-one, ') { return sum + static_cast&lt;float&gt;(', $held-one, '-&gt;')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@variable" /></xsl:call-template><xsl:text>); }); }&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:text>	};
 </xsl:text>
     </xsl:if>
   </xsl:template>
@@ -52,6 +56,7 @@
     <xsl:if test="$seen-holders">
       <xsl:text>&#9;&#9;void dealOut();&#10;</xsl:text>
       <xsl:value-of select="concat('&#9;&#9;void lay(const std::vector&lt;', $held-type, '*&gt;&amp; sent, Pile&amp; into);&#10;&#9;&#9;void layOut(Pile&amp; pile);&#10;')" />
+      <xsl:call-template name="pattern-names" />
       <xsl:if test="//send[not(parent::starts)]">&#9;&#9;bool send(Pile&amp; from, Pile&amp; into, int count);&#10;</xsl:if>
     </xsl:if>
   </xsl:template>
@@ -73,8 +78,8 @@
       <xsl:text> };&#10;</xsl:text>
     </xsl:for-each>
     <xsl:for-each select="holds/order">
-      <xsl:value-of select="concat('&#9;&#9;', $field, '.before = [](const ', $held-type, '&amp; one, const ', $held-type, '&amp; other) { return ')" />
-      <xsl:call-template name="kept-by"><xsl:with-param name="of" select="'one'" /></xsl:call-template><xsl:text> &lt; </xsl:text><xsl:call-template name="kept-by"><xsl:with-param name="of" select="'other'" /></xsl:call-template>
+      <xsl:value-of select="concat('&#9;&#9;', $field, '.before = [](const ', $held-type, '&amp; ', $held-one, ', const ', $held-type, '&amp; next) { return ')" />
+      <xsl:call-template name="kept-by"><xsl:with-param name="of" select="$held-one" /></xsl:call-template><xsl:text> &lt; </xsl:text><xsl:call-template name="kept-by"><xsl:with-param name="of" select="'next'" /></xsl:call-template>
       <xsl:text>; };&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>
@@ -154,6 +159,7 @@
       <xsl:text>		}
 	}
 </xsl:text>
+      <xsl:call-template name="pattern-functions" />
       <xsl:if test="//send[not(parent::starts)]"><xsl:text>
 	// So many from one pile onto another, the top one first; false when there are none.
 	bool Game::send(Pile&amp; from, Pile&amp; into, int count)

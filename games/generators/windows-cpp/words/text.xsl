@@ -16,6 +16,11 @@
   <!-- rows that each show numbers of their own -->
   <xsl:variable name="written-rows" select="$grids[not(ancestor::map)][count(sprite) = 1]/sprite[text/*[self::number or self::letter]]/.." />
 
+  <!-- those with several looks, some of them words -->
+  <xsl:variable name="written-looks" select="$grids[@many][not(ancestor::map)][sprite[2]][sprite/text/*[self::number or self::letter]]" />
+  <!-- and rows that each say something else -->
+  <xsl:variable name="worded-rows" select="$grids[@many][rows][not(columns or sprite[2])][sprite/text][not(row[not(sprite/text/content)]) and count(row) = rows][not(row/sprite/*/*[not(self::content)] or row/sprite/*/@*)]" />
+
   <!-- pieces of a map with a number on them -->
   <xsl:variable name="written-cells" select="$map-groups[sprite/text/number]" />
 
@@ -26,7 +31,8 @@
     <xsl:choose>
       <xsl:when test="word and count(*) = 1 and @style" />
       <xsl:when test="ancestor::map and (@style or size) and (count(../../sprite) = 1 or not(number))" />
-      <xsl:when test="$written-rows[count(. | current()/../..) = 1]"><xsl:if test="ancestor::group[1]/velocity or ancestor::group[1]/position//centered">numbers of a group that is centered, or moves</xsl:if></xsl:when>
+      <xsl:when test="($worded-rows | $worded-rows/row)[count(. | current()/../..) = 1]" />
+      <xsl:when test="($written-rows | $written-looks)[count(. | current()/../..) = 1]"><xsl:if test="ancestor::group[1]/velocity or ancestor::group[1]/position//centered">numbers of a group that is centered, or moves</xsl:if></xsl:when>
       <xsl:when test="ancestor::group and not(ancestor::member)">words in a group, the same for all of it</xsl:when>
       <xsl:when test="ancestor::member and ../../sprite[2] and not(../../../turns)">words that one of a group changes</xsl:when>
       <xsl:when test="ancestor::member and number">a number one of a group shows</xsl:when>
@@ -88,7 +94,7 @@ inline std::string letterOf(int number)
     <xsl:call-template name="number-name">
       <xsl:with-param name="name">
         <xsl:value-of select="$name" />
-        <xsl:if test="//*[self::color or self::background][normalize-space(.) = $name]">Style</xsl:if>
+        <xsl:if test="//*[self::color or self::background][normalize-space(.) = $name] or $states//group[@class = $name][not(@name = $name)]">Style</xsl:if>
       </xsl:with-param>
     </xsl:call-template>
   </xsl:template>
@@ -126,7 +132,7 @@ inline std::string letterOf(int number)
         <xsl:when test="self::word"><xsl:value-of select="concat($thing, '.word')" /></xsl:when>
         <xsl:when test="self::choose"><xsl:apply-templates select="." mode="written" /></xsl:when>
         <xsl:when test="self::number">
-          <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template><xsl:apply-templates select="self/ancestor::group[1][count(. | $written-rows) = count($written-rows)]/variables/variable[@name = normalize-space(current())]" mode="is-count" /></xsl:variable>
+          <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template><xsl:apply-templates select="self/ancestor::group[1][count(. | $written-rows | $written-looks) = count($written-rows | $written-looks)]/variables/variable[@name = normalize-space(current())]" mode="is-count" /></xsl:variable>
           <xsl:choose><xsl:when test="$count != ''">std::to_string(</xsl:when><xsl:otherwise>shown(</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>)</xsl:text>
         </xsl:when>
         <xsl:when test="position() = 1 and last() &gt; 1">
@@ -147,7 +153,7 @@ inline std::string letterOf(int number)
   </xsl:template>
 
   <xsl:template name="write-numbers">
-    <xsl:if test="$written or $written-cells or $written-rows">
+    <xsl:if test="$written or $written-cells or $written-rows or $written-looks">
       <xsl:text>
 	// The words that show a number, as it is now.
 	void Game::writeNumbers()
@@ -170,6 +176,11 @@ inline std::string letterOf(int number)
         <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
         <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates><xsl:text>&#9;&#9;{&#10;</xsl:text>
         <xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="string($one)" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates><xsl:text>&#9;&#9;}&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:for-each select="$written-looks">
+        <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+        <xsl:variable name="loop"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates></xsl:variable>
+        <xsl:value-of select="concat(substring-before($loop, '&#10;'), ' { become')" /><xsl:apply-templates select="." mode="become-title" /><xsl:value-of select="concat('(', $one, ', ', $one, '.look); }&#10;')" />
       </xsl:for-each>
       <!-- what stands beside words that grow -->
       <xsl:apply-templates select="$objects[position//*[not(*)][substring-after(normalize-space(.), '.') = 'width' or substring-after(normalize-space(.), '.') = 'height'][substring-before(normalize-space(.), '.') = $written/@name]][count(. | $written) != count($written)][not(position/*[@update])]" mode="put-in-place" />
@@ -199,7 +210,14 @@ inline void write(Thing&amp; thing, const std::string&amp; text, const Style&amp
 <xsl:if test="$fonts[2]">	thing.font = style.font;
 </xsl:if>	thing.size = measured(text, style.size<xsl:if test="$fonts[2]">, style.font</xsl:if>);
 }
-</xsl:template>
+<xsl:if test="$worded-rows">
+template &lt;typename Things&gt;
+void writeEach(Things&amp; things, std::initializer_list&lt;const char*&gt; lines, const Style&amp; style)
+{
+	auto thing = things.begin();
+	for (const char* line : lines) { write(*thing++, line, style); }
+}
+</xsl:if></xsl:template>
 
   <!-- shows one that is no count -->
   <xsl:template match="number" mode="verb">

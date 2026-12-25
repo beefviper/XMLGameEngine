@@ -118,6 +118,9 @@
   <xsl:include href="words/stacks.xsl" />
   <xsl:include href="words/taps.xsl" />
   <xsl:include href="words/holding.xsl" />
+  <xsl:include href="words/manner.xsl" />
+  <xsl:include href="words/palette.xsl" />
+  <xsl:include href="words/patterns.xsl" />
   <xsl:include href="words/onto.xsl" />
   <xsl:include href="words/think.xsl" />
   <xsl:include href="words/text.xsl" />

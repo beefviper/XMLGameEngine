@@ -52,8 +52,8 @@
   <!-- what is asked how it looks as it is touched: changed, it is met anew -->
   <xsl:variable name="met-anew" select="$with-looks[(. | ancestor::group)/collisions//collision/@sprite[. = //become/@sprite] or (. | ancestor::group)[@class = //collision[.//condition[@who = 'other']/@sprite]/@class]]" />
 
-  <xsl:template match="object[count(sprite) &gt; 1]/sprite/@name | group[count(sprite) &gt; 1]/sprite/@name | member[count(sprite) &gt; 1]/sprite/@name" mode="knows" />
-  <xsl:template match="group[count(sprite) &gt; 1][not(parent::map)]/sprite[text]" mode="knows" priority="1">words that one of a group changes</xsl:template>
+  <xsl:template match="sprite[not(*)][not(parent::*/sprite[2])]/@name | object[count(sprite) &gt; 1]/sprite/@name | group[count(sprite) &gt; 1]/sprite/@name | member[count(sprite) &gt; 1]/sprite/@name" mode="knows" />
+  <xsl:template match="group[count(sprite) &gt; 1][not(parent::map)]/sprite[text]" mode="knows" priority="1"><xsl:if test="not(../rows and ../@many)">words that one of a group changes</xsl:if></xsl:template>
   <xsl:template match="object[count(sprite) &gt; 1]/sprite[not(@name)]" mode="knows">one look of several, with no name</xsl:template>
   <xsl:template match="become/@object | become/@sprite | become/@from" mode="knows" />
   <xsl:template match="become" mode="knows"><xsl:if test="not(@object = ($with-looks[self::object] | $with-looks/member)/@name) and not(@object = ($with-looks[self::group][not(member[@name = current()/@object])] | $looked-together)/@name) and (@object or not(ancestor::*[self::object or self::group][1][count(. | $with-looks | $looked-together) = count($with-looks | $looked-together)]))">of no named object with several looks</xsl:if></xsl:template>
@@ -110,6 +110,7 @@
     <xsl:param name="thing" />
     <xsl:variable name="group" select="($with-looks[self::group] | $looked-together)[@name = current()/@object][not($objects/@name = current()/@object)]" />
     <xsl:variable name="sprite" select="@sprite" />
+    <xsl:variable name="from" select="@from" />
     <xsl:choose>
       <xsl:when test="$group">
         <xsl:for-each select="$group">
@@ -117,8 +118,10 @@
           <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
           <xsl:variable name="it"><xsl:choose><xsl:when test="string($one) = string($thing)">each</xsl:when><xsl:otherwise><xsl:value-of select="$one" /></xsl:otherwise></xsl:choose></xsl:variable>
           <xsl:variable name="loop"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="called" select="string($it)" /></xsl:apply-templates></xsl:variable>
+          <xsl:variable name="its-it"><xsl:apply-templates select="." mode="it" /></xsl:variable>
           <xsl:value-of select="concat(substring-before($loop, '&#10;'), ' { ')" />
-          <xsl:text>become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:text>(</xsl:text><xsl:variable name="its-it"><xsl:apply-templates select="." mode="it" /></xsl:variable><xsl:if test="starts-with($its-it, '*')">*</xsl:if><xsl:value-of select="$it" /><xsl:text>, </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template><xsl:text>); }</xsl:text>
+          <xsl:if test="$from"><xsl:value-of select="concat('if (', $it, substring('-&gt;', 1, 2 * starts-with($its-it, '*')), substring('.', 1, number(not(starts-with($its-it, '*')))), 'look == ')" /><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template><xsl:text>) { </xsl:text></xsl:if>
+          <xsl:text>become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:text>(</xsl:text><xsl:if test="starts-with($its-it, '*')">*</xsl:if><xsl:value-of select="$it" /><xsl:text>, </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template><xsl:text>);</xsl:text><xsl:if test="$from"> }</xsl:if><xsl:text> }</xsl:text>
         </xsl:for-each>
       </xsl:when>
       <xsl:otherwise><xsl:apply-templates select="." mode="become-one"><xsl:with-param name="thing" select="/.." /></xsl:apply-templates></xsl:otherwise>

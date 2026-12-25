@@ -453,7 +453,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
   </xsl:template>
 
   <xsl:template match="condition" mode="verb">
-    <xsl:variable name="asked" select="$states/conditions//condition[@sprite or @variable][@object = ($grids | $lists)/@name or @class = ($grids | $lists)/@class][count(. | $totals) != count($totals) or not($totals)][count(. | $extremes) != count($extremes) or not($extremes) or @total = 'lowest' and (atmost or below) or @total = 'highest' and (atleast or above)]" />
+    <xsl:variable name="asked" select="($states/conditions | $states/computer | /game/computers)//condition[@sprite or @variable][@object = ($grids | $lists)/@name or @class = ($grids | $lists)/@class][count(. | $totals) != count($totals) or not($totals)][count(. | $extremes) != count($extremes) or not($extremes) or @total = 'lowest' and (atmost or below) or @total = 'highest' and (atleast or above)]" />
     <xsl:if test="$asked[count(. | $picking) != count($picking)] or //condition[@who = 'group']">
 // Whether that is so of any of them.
 template &lt;typename Things, typename Test&gt;

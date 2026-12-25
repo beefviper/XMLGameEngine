@@ -43,14 +43,15 @@
     <xsl:text>#include &lt;cmath&gt;
 </xsl:text>
     <xsl:if test="$onto-hops"><xsl:text>#include &lt;cstdlib&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$touches or $picking"><xsl:text>#include &lt;functional&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$starting or $blocks or $drawn-with-lines or $kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$touches or $picking or $patterns"><xsl:text>#include &lt;functional&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$starting or $blocks or $drawn-with-lines or $worded-rows or $kinds[self::group][not(columns or rows)]/@name = $near-by-names"><xsl:text>#include &lt;initializer_list&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$shaped//cycle"><xsl:text>#include &lt;iterator&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touch-rules or $states//timer/after or $clocks-read"><xsl:text>#include &lt;limits&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$shaped or $board-marks"><xsl:text>#include &lt;list&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$in-rows or $turned-pixels or $pixels and $rounds or $fields"><xsl:text>#include &lt;map&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//sine | //cosine | //deflect | //seek | $headings"><xsl:text>#include &lt;numbers&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$touches or $boxed or $surfaces or $walkers or $leaps or $shape-holds or $held-steppers"><xsl:text>#include &lt;optional&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$patterns"><xsl:text>#include &lt;ranges&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$pixels"><xsl:text>#include &lt;span&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$wanders or $line-wanderers or $rough-holes"><xsl:text>#include &lt;random&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="//text or $in-rows"><xsl:text>#include &lt;string&gt;&#10;</xsl:text></xsl:if>
@@ -107,6 +108,7 @@ struct Thing
     <xsl:if test="$colored">&#9;sf::Color color = sf::Color::White;&#10;</xsl:if>
     <xsl:if test="$rounds">&#9;bool round = false;&#10;</xsl:if>
     <xsl:if test="$bitmaps">&#9;const Picture* picture = nullptr; // drawn as that when it has one&#10;</xsl:if>
+    <xsl:call-template name="palette-field" />
     <xsl:call-template name="sheet-field" />
     <xsl:call-template name="patch-field" />
     <xsl:if test="$moving-looks">&#9;const Animation* animation = nullptr; // going through its pictures when it has one&#10;&#9;std::size_t at = 0; // which of them, and for how long&#10;&#9;float shownFor = 0;&#10;</xsl:if>
@@ -144,6 +146,7 @@ struct Thing
     <xsl:text>};&#10;</xsl:text>
     <xsl:if test="$grids[@placed = 'rows' or not(@many)]"><xsl:call-template name="arrange" /></xsl:if>
     <xsl:call-template name="start-verb" />
+    <xsl:call-template name="pattern-type" />
     <xsl:if test="$grids or $lists"><xsl:text>
 // Puts all of these at the end of a list.
 template &lt;typename List, typename... Groups&gt;
@@ -175,7 +178,7 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:call-template name="how-many-verb" />
     <xsl:call-template name="total-verbs" />
     <xsl:call-template name="turn-verb" />
-    <xsl:if test="$timed or $looking-ahead or $goers or $moving-looks">
+    <xsl:if test="$timed or $looking-ahead or $mannered or $goers or $moving-looks">
       <xsl:text>
 // A wait this near its end is over: frames do not add up exactly.
 constexpr float slack = 0.0001f;
@@ -204,9 +207,10 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$grids or $seen-holders or $maps/@in or $worded or $scenes/scene/variables or $sticks or ($pads and $holds) or $moment-pads">#include &lt;array&gt;&#10;</xsl:if>
     <xsl:if test="$keeping">#include &lt;iosfwd&gt;&#10;</xsl:if>
     <xsl:if test="$lists">#include &lt;list&gt;&#10;</xsl:if>
+    <xsl:if test="$holders/holds/counts">#include &lt;numeric&gt;&#10;</xsl:if>
     <xsl:if test="$looking-ahead">#include &lt;optional&gt;&#10;</xsl:if>
     <xsl:if test="$chances">#include &lt;random&gt;&#10;</xsl:if>
-    <xsl:if test="$holds or $thinking or $tapping or $holding or $loops or $moment-buttons">#include &lt;set&gt;&#10;</xsl:if>
+    <xsl:if test="$holds or $thinking or $tapping or $holding or $mannered or $loops or $moment-buttons">#include &lt;set&gt;&#10;</xsl:if>
     <xsl:if test="$worded or $keeping and $demo">#include &lt;string&gt;&#10;</xsl:if><xsl:if test="$worded">#include &lt;string_view&gt;&#10;</xsl:if>
     <xsl:if test="$alternating">#include &lt;tuple&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;vector&gt;&#10;</xsl:text>
@@ -219,6 +223,8 @@ constexpr float slack = 0.0001f;
     </xsl:if>
     <xsl:call-template name="word-lists" />
     <xsl:call-template name="picture-constants" />
+    <xsl:call-template name="palette-constants" />
+    <xsl:call-template name="pattern-constants" />
     <xsl:call-template name="sheet-constants" />
     <xsl:call-template name="path-constants" />
     <xsl:call-template name="screen-type" />
@@ -328,6 +334,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="plan-names" />
     <xsl:call-template name="tap-names" />
     <xsl:call-template name="holding-names" />
+    <xsl:call-template name="manner-names" />
     <xsl:if test="$demo or $screens or //collision or $steppers"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:if test="$screens">
       <xsl:if test="$demo">&#9;&#9;void advance(float elapsed);&#10;</xsl:if>
@@ -351,6 +358,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$thinking">&#9;&#9;std::set&lt;Key&gt; computerKeys;&#10;</xsl:if>
     <xsl:call-template name="tap-fields" />
     <xsl:call-template name="holding-fields" />
+    <xsl:call-template name="manner-fields" />
     <xsl:if test="$loops-played">&#9;&#9;std::set&lt;Sound&gt; looping; // until they are silenced&#10;</xsl:if>
     <xsl:if test="$hushed">&#9;&#9;std::set&lt;Sound&gt; hushed; // until its key is let go&#10;</xsl:if>
     <xsl:if test="$screens">
@@ -514,6 +522,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="think-functions" />
     <xsl:call-template name="tap-functions" />
     <xsl:call-template name="holding-functions" />
+    <xsl:call-template name="manner-functions" />
     <xsl:call-template name="plan-functions" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="rules" />
     <xsl:apply-templates select="$steppers" mode="step" />
@@ -549,6 +558,7 @@ constexpr float slack = 0.0001f;
         <xsl:variable name="body">
         <xsl:if test="$tapping">&#9;&#9;computerTaps();&#10;</xsl:if>
         <xsl:if test="$holding">&#9;&#9;computerHolds(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
+        <xsl:if test="$mannered">&#9;&#9;computerTaps(elapsed);&#10;</xsl:if>
         <xsl:if test="$looking-ahead">&#9;&#9;computerPlays(elapsed);&#10;</xsl:if>
         <xsl:if test="$keyed-comings">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
         <xsl:if test="$ongoing">&#9;&#9;holdKeys(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
@@ -864,7 +874,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
     <xsl:if test="$painted">
       <xsl:text>	if (thing.picture)
 	{
-		sf::Sprite sprite(painted(*thing.picture));
+		sf::Sprite sprite(painted(*thing.picture</xsl:text><xsl:if test="$palettes">, thing.wears</xsl:if><xsl:text>));
 </xsl:text>
       <xsl:choose>
         <xsl:when test="$headings">

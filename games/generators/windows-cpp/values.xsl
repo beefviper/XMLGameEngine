@@ -311,7 +311,7 @@ inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_
     <xsl:choose>
       <xsl:when test="ancestor::*[count(. | $picking) = count($picking)]"><xsl:if test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')))">a number of its own</xsl:if></xsl:when>
       <xsl:when test="(ancestor::spawn/column or ancestor::spawn/row) and (normalize-space(.) = 'column' or normalize-space(.) = 'row') and ancestor::map" />
-      <xsl:when test="ancestor::variable/@update = 'live' or ancestor::map//sprite/text/number[count(. | current()/..) = 1] or parent::*[parent::text]/ancestor::group[1][count(. | $written-rows) = count($written-rows)]" />
+      <xsl:when test="ancestor::variable/@update = 'live' or ancestor::map//sprite/text/number[count(. | current()/..) = 1] or parent::*[parent::text]/ancestor::group[1][count(. | $written-rows | $written-looks) = count($written-rows | $written-looks)] or ancestor::variable/@own" />
       <xsl:when test="ancestor::heading/@update = 'live' or ancestor::spawn[not(ancestor::map)]/ancestor::action" />
       <xsl:when test="not(ancestor::inc or ancestor::dec or ancestor::set or ancestor::condition) or not(ancestor::collision or ancestor::action or ancestor::timer)">where no rule of a thing changes a number</xsl:when>
       <xsl:when test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' '))) and not(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">a number it has not</xsl:when>

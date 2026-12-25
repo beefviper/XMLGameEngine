@@ -90,7 +90,7 @@
         <xsl:call-template name="member-name" />
         <xsl:text> = </xsl:text>
         <xsl:choose>
-          <xsl:when test=".//random or .//people or descendant-or-self::*[not(*)][key('scene-number', normalize-space(.))] or $numbers[@name = current()/@name][2] or @update = 'live' and (.//self or descendant-or-self::*[not(*)][contains(., '.') and string(number(.)) = 'NaN'])">0</xsl:when>
+          <xsl:when test=".//random or .//people or descendant-or-self::*[not(*)][key('scene-number', normalize-space(.))] or $numbers[@name = current()/@name][2][* or normalize-space(.) != normalize-space($numbers[@name = current()/@name][1])] or @own or @update = 'live' and (.//self or descendant-or-self::*[not(*)][contains(., '.') and string(number(.)) = 'NaN'])">0</xsl:when>
           <xsl:otherwise><xsl:apply-templates select="." mode="value" /></xsl:otherwise>
         </xsl:choose>
         <xsl:text>;&#10;</xsl:text>
