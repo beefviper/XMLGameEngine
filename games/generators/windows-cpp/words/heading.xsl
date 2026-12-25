@@ -32,7 +32,7 @@
     <xsl:call-template name="hang-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
     <xsl:if test="not($revealed) and (. | parent::group)[count(. | $aimers) = count($aimers)]"><xsl:value-of select="concat($indent, $thing, '.aim = {};&#10;')" /></xsl:if>
     <xsl:if test="not($bare or $revealed)"><xsl:call-template name="facing-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
-    <xsl:if test="(. | parent::group)[count(. | $followers) = count($followers)]"><xsl:value-of select="concat($indent, $thing, '.path = nullptr;&#10;')" /></xsl:if>
+    <xsl:if test="(. | parent::group)[count(. | $followers) = count($followers)]"><xsl:value-of select="concat($indent, $thing, '.path = nullptr;&#10;')" /><xsl:if test="$strays"><xsl:value-of select="concat($indent, $thing, '.home = ', $thing, '.position;&#10;')" /></xsl:if></xsl:if>
     <xsl:if test="not($bare)"><xsl:call-template name="walk-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
     <xsl:if test="not($bare)"><xsl:call-template name="field-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
     <xsl:if test="not($bare)"><xsl:call-template name="light-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>

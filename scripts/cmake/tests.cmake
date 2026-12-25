@@ -341,6 +341,7 @@ set(windows_cpp_games
 	games/descriptions/crates
 	games/descriptions/crosswise
 	games/descriptions/crownfall
+	games/descriptions/crumbs
 	games/descriptions/cubehop
 	games/descriptions/cueball
 	games/descriptions/darkmanor

@@ -348,6 +348,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/land.xsl"
 	"games/generators/windows-cpp/words/light.xsl"
 	"games/generators/windows-cpp/words/line.xsl"
+	"games/generators/windows-cpp/words/lists.xsl"
 	"games/generators/windows-cpp/words/live.xsl"
 	"games/generators/windows-cpp/words/manner.xsl"
 	"games/generators/windows-cpp/words/march.xsl"

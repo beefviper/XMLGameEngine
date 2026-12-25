@@ -16,6 +16,7 @@
   <xsl:variable name="hunts" select="$walkers/ancestor-or-self::*[self::object or self::group]//hunt" />
   <xsl:variable name="wanders" select="$walkers/ancestor-or-self::*[self::object or self::group]//wander" />
   <xsl:variable name="upright" select="$walkers/maze/ladder" />
+  <xsl:variable name="slowing" select="$walkers/maze/slow" />
   <xsl:variable name="stood-on" select="$upright/../stand" />
   <!-- what may be a wall and yet stand open: out of play, or not to be touched -->
   <xsl:variable name="wall-kinds" select="$kinds[ancestor-or-self::*[@class][1]/@class = $walkers/maze/wall/@class]" />
@@ -36,6 +37,12 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="hunt/@object | hunt/search | hunt/ahead" mode="knows" />
+  <xsl:template match="maze/slow" mode="knows"><xsl:if test="$upright or ../slow[2] or ../../descendant::slow[normalize-space(.) != normalize-space(current())]">of several, or seen from the side</xsl:if></xsl:template>
+  <xsl:template match="slow/@class" mode="knows" />
+  <!-- with one that closes in from the other side, and backing off when it is near -->
+  <xsl:template match="hunt/with | hunt/retreat" mode="knows"><xsl:if test="$upright or not(@object = $objects/@name or $kinds[count(member) = 1]/@name = @object) or ($kinds | $objects)[@name = current()/@object][count(. | $dying) = count($dying)]">of a group, or of what may be gone</xsl:if></xsl:template>
+  <xsl:template match="hunt/with/@object | hunt/retreat/@object" mode="knows" />
+  <xsl:template match="with | retreat" mode="who"><xsl:apply-templates select="($objects[@name = current()/@object] | $kinds[@name = current()/@object]/member)[1]" mode="field" /></xsl:template>
   <!-- leapAfter(hornet, pip, { across, down }, bounce, height); -->
   <xsl:template match="hunt[hop]" mode="knows" priority="2"><xsl:if test="not(@object = $objects/@name) or *[not(self::hop)] or hop[not(seconds)] or //hunt/hop[x] and //hunt/hop[not(x)] or ancestor::map">of a group, at once or in a map</xsl:if></xsl:template>
   <xsl:template match="hunt[hop]" mode="refusable">
@@ -75,6 +82,8 @@ struct Hunt
 	const Thing* quarry = nullptr;
 </xsl:text>
         <xsl:if test="$hunts/ahead">&#9;float ahead = 0; // so many tiles in front of it&#10;</xsl:if>
+        <xsl:if test="$hunts/with">&#9;const Thing* partner = nullptr; // it closes in from the other side of that place to this one&#10;</xsl:if>
+        <xsl:if test="$hunts/retreat">&#9;const Thing* retreat = nullptr; // where it backs off to&#10;&#9;float within = 0; // so many tiles of it&#10;</xsl:if>
         <xsl:if test="$hunts/search">&#9;bool search = false; // by the fewest steps there; if not, by the tile nearest to it&#10;</xsl:if>
         <xsl:text>};
 </xsl:text>
@@ -107,9 +116,9 @@ enum class Side { Left, Right, Top, Bottom };
   <xsl:template name="walk-fields"><xsl:if test="$walkers">&#9;Walk walk; // when it walks a map&#10;</xsl:if></xsl:template>
 
   <!-- foxMaze: those of one kind that walk alike have one -->
-  <xsl:key name="maze-said" match="maze" use="concat(@map, '|', wall[1]/@class, wall[1]/@sprite, '|', wall[2]/@class, wall[2]/@sprite, '|', wall[3]/@class, wall[3]/@sprite, '|', wall[4]/@class, wall[4]/@sprite, '|', count(wall), '|', ladder[1]/@class, ladder[2]/@class, '|', stand[1]/@class, stand[2]/@class, '|', falling)" />
+  <xsl:key name="maze-said" match="maze" use="concat(@map, '|', wall[1]/@class, wall[1]/@sprite, '|', wall[2]/@class, wall[2]/@sprite, '|', wall[3]/@class, wall[3]/@sprite, '|', wall[4]/@class, wall[4]/@sprite, '|', count(wall), '|', ladder[1]/@class, ladder[2]/@class, '|', stand[1]/@class, stand[2]/@class, '|', falling, slow, slow/@class)" />
   <xsl:template match="maze" mode="first">
-    <xsl:value-of select="generate-id(key('maze-said', concat(@map, '|', wall[1]/@class, wall[1]/@sprite, '|', wall[2]/@class, wall[2]/@sprite, '|', wall[3]/@class, wall[3]/@sprite, '|', wall[4]/@class, wall[4]/@sprite, '|', count(wall), '|', ladder[1]/@class, ladder[2]/@class, '|', stand[1]/@class, stand[2]/@class, '|', falling))[parent::*[count(. | $walkers) = count($walkers)]][1])" />
+    <xsl:value-of select="generate-id(key('maze-said', concat(@map, '|', wall[1]/@class, wall[1]/@sprite, '|', wall[2]/@class, wall[2]/@sprite, '|', wall[3]/@class, wall[3]/@sprite, '|', wall[4]/@class, wall[4]/@sprite, '|', count(wall), '|', ladder[1]/@class, ladder[2]/@class, '|', stand[1]/@class, stand[2]/@class, '|', falling, slow, slow/@class))[parent::*[count(. | $walkers) = count($walkers)]][1])" />
   </xsl:template>
   <xsl:variable name="first-mazes"><xsl:for-each select="$walkers/maze"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="first" /></xsl:for-each></xsl:variable>
   <xsl:variable name="mazes" select="$walkers/maze[contains(concat($first-mazes, ' '), concat(' ', generate-id(), ' '))]" />
@@ -133,9 +142,9 @@ enum class Side { Left, Right, Top, Bottom };
     <xsl:for-each select="$mazes">
       <xsl:if test="position() = 1"><xsl:text>&#10;</xsl:text></xsl:if>
       <xsl:text>&#9;&#9;Maze </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>{ </xsl:text><xsl:apply-templates select="$tile-maps[@name = current()/@map]" mode="field" />
-      <xsl:if test="falling"><xsl:text>, </xsl:text><xsl:apply-templates select="falling" mode="value" /></xsl:if>
+      <xsl:if test="falling"><xsl:text>, </xsl:text><xsl:apply-templates select="falling" mode="value" /></xsl:if><xsl:for-each select="slow"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each>
       <xsl:text> };</xsl:text><xsl:if test="position() = 1"> // what is a wall to each that walks</xsl:if><xsl:text>&#10;</xsl:text>
-      <xsl:if test="wall/@sprite"><xsl:text>&#9;&#9;Maze </xsl:text><xsl:apply-templates select="." mode="called-open" /><xsl:text>{ </xsl:text><xsl:apply-templates select="$tile-maps[@name = current()/@map]" mode="field" /><xsl:if test="falling"><xsl:text>, </xsl:text><xsl:apply-templates select="falling" mode="value" /></xsl:if> }; // while <xsl:value-of select="wall[@sprite][1]/@class" /> is no wall to it&#10;</xsl:if>
+      <xsl:if test="wall/@sprite"><xsl:text>&#9;&#9;Maze </xsl:text><xsl:apply-templates select="." mode="called-open" /><xsl:text>{ </xsl:text><xsl:apply-templates select="$tile-maps[@name = current()/@map]" mode="field" /><xsl:if test="falling"><xsl:text>, </xsl:text><xsl:apply-templates select="falling" mode="value" /></xsl:if><xsl:for-each select="slow"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each> }; // while <xsl:value-of select="wall[@sprite][1]/@class" /> is no wall to it&#10;</xsl:if>
     </xsl:for-each>
   </xsl:template>
   <xsl:template name="fill-mazes">
@@ -148,7 +157,7 @@ enum class Side { Left, Right, Top, Bottom };
   <xsl:template name="fill-maze">
     <xsl:param name="maze" />
     <xsl:param name="open" select="/.." /><!-- a class that is no wall -->
-    <xsl:for-each select="wall[not(@class = $open)][1] | ladder[1] | stand[1]">
+    <xsl:for-each select="wall[not(@class = $open)][1] | ladder[1] | stand[1] | slow[1]">
       <xsl:call-template name="fill-list">
         <xsl:with-param name="list" select="concat($maze, '.', name(), 's')" />
         <xsl:with-param name="its" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/../*[name() = name(current())][not(self::wall and @class = $open)]/@class]" />
@@ -158,12 +167,12 @@ enum class Side { Left, Right, Top, Bottom };
 
   <!-- walk(rabbit, rabbitMaze, elapsed); -->
   <xsl:template match="object | group" mode="walk-call">
-    <xsl:variable name="one"><xsl:choose><xsl:when test="self::group[not(count(member) = 1)]"><xsl:apply-templates select="." mode="one" /></xsl:when><xsl:when test="self::group"><xsl:apply-templates select="member" mode="field" /></xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="field" /></xsl:otherwise></xsl:choose></xsl:variable>
     <!-- all of a group of groups at once, when they walk alike -->
     <xsl:variable name="all" select="ancestor::group[count(. | $listed) = count($listed)][not(.//group[not(group)][not(maze)])][1]" />
     <xsl:variable name="first"><xsl:apply-templates select="maze" mode="first" /></xsl:variable>
     <xsl:variable name="unlike"><xsl:for-each select="$all//maze"><xsl:variable name="its"><xsl:apply-templates select="." mode="first" /></xsl:variable><xsl:if test="$its != $first">x</xsl:if></xsl:for-each></xsl:variable>
     <xsl:variable name="together" select="$all and $unlike = ''" />
+    <xsl:variable name="one"><xsl:choose><xsl:when test="$together or self::group[not(count(member) = 1)]"><xsl:apply-templates select="." mode="one" /></xsl:when><xsl:when test="self::group"><xsl:apply-templates select="member" mode="field" /></xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="field" /></xsl:otherwise></xsl:choose></xsl:variable>
     <!-- what the loop calls it is a pointer -->
     <xsl:variable name="pointed" select="$together or member[2]" />
     <xsl:variable name="looped" select="$together or self::group[not(count(member) = 1)]" />
@@ -195,6 +204,8 @@ enum class Side { Left, Right, Top, Bottom };
     <xsl:value-of select="concat('hunt(', $thing, ', ')" /><xsl:call-template name="lead-value"><xsl:with-param name="self" select="$thing" /></xsl:call-template>
     <xsl:text>, { .quarry = &amp;</xsl:text><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" />
     <xsl:if test="ahead"><xsl:text>, .ahead = </xsl:text><xsl:apply-templates select="ahead" mode="value" /></xsl:if>
+    <xsl:for-each select="with"><xsl:text>, .partner = &amp;</xsl:text><xsl:apply-templates select="." mode="who" /></xsl:for-each>
+    <xsl:for-each select="retreat"><xsl:text>, .retreat = &amp;</xsl:text><xsl:apply-templates select="." mode="who" /><xsl:text>, .within = </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each>
     <xsl:if test="search">, .search = true</xsl:if>
     <xsl:text> });</xsl:text>
   </xsl:template>
@@ -229,9 +240,11 @@ struct Maze
 {
 	const Map&amp; map;
 <xsl:if test="$upright">	float falling;
+</xsl:if><xsl:if test="$slowing">	float slowed = 1; // the share of its speed it keeps on some tiles
 </xsl:if>	std::vector&lt;Thing*&gt; walls{};
 <xsl:if test="$upright">	std::vector&lt;Thing*&gt; ladders{};
 </xsl:if><xsl:if test="$stood-on">	std::vector&lt;Thing*&gt; stands{};
+</xsl:if><xsl:if test="$slowing">	std::vector&lt;Thing*&gt; slows{}; // what those have on them
 </xsl:if>};
 
 // Of ways as good as each other the first is taken.
@@ -348,7 +361,11 @@ inline Side huntersWay(const Thing&amp; walker, const Maze&amp; maze, Cell tile,
 		const bool on = walker.velocity != sf::Vector2f{} &amp;&amp; std::find(open.begin(), open.end(), walker.walk.way) != open.end();
 		return on ? walker.walk.way : open.front();
 	}
-</xsl:if><xsl:text>&#9;</xsl:text><xsl:choose><xsl:when test="$hunts/ahead">const sf::Vector2f point = middleOf(*hunt.quarry) + pointing(hunt.quarry-&gt;walk.way) * (hunt.ahead * maze.map.tile.x);</xsl:when><xsl:otherwise>const sf::Vector2f point = middleOf(*hunt.quarry);</xsl:otherwise></xsl:choose>
+</xsl:if><xsl:text>&#9;</xsl:text><xsl:if test="not($hunts/*[self::with or self::retreat])">const </xsl:if><xsl:choose><xsl:when test="$hunts/ahead">sf::Vector2f point = middleOf(*hunt.quarry) + pointing(hunt.quarry-&gt;walk.way) * (hunt.ahead * maze.map.tile.x);</xsl:when><xsl:otherwise>sf::Vector2f point = middleOf(*hunt.quarry);</xsl:otherwise></xsl:choose>
+<xsl:if test="$hunts/with">
+	if (hunt.partner) { point = point * 2.0f - middleOf(*hunt.partner); }</xsl:if><xsl:if test="$hunts/retreat">
+	const sf::Vector2f away = (middleOf(walker) - middleOf(*hunt.quarry)) / maze.map.tile.x;
+	if (hunt.retreat &amp;&amp; away.x * away.x + away.y * away.y &lt; hunt.within * hunt.within) { point = middleOf(*hunt.retreat); }</xsl:if>
 <xsl:if test="$hunts/search">
 <xsl:if test="$hunts[not(search)]">
 	if (hunt.search)
@@ -423,13 +440,15 @@ inline void walk(Thing&amp; walker, const Maze&amp; maze, float elapsed<xsl:if t
 <xsl:if test="$rooms">	if (!walker.here) { return; }
 </xsl:if><xsl:if test="$walkers[count(. | $dying) = count($dying)]">	if (!walker.visible) { return; }
 </xsl:if><xsl:if test="$walkers[(. | ancestor::group)[count(. | $leaping) = count($leaping)]]">	if (walker.leap) { return; }
-</xsl:if><xsl:if test="not($upright)">	if (walk.told == Walk::Told::Nothing) { return; }
+</xsl:if><xsl:if test="not($upright)">	if (walk.told == Walk::Told::Nothing<xsl:if test="$followers"> || walker.path</xsl:if>) { return; }
 </xsl:if>	const Cell tile = tileUnder(maze.map, walker);
 	const bool onMap = isTile(maze.map, tile);
 	const sf::Vector2f middle = middleOfTile(maze.map, tile) - walker.size / 2.0f; // where it is in the middle of its tile
 <xsl:choose><xsl:when test="$upright">	const bool held = !onMap || isHeld(<xsl:if test="$stood-on">walker, </xsl:if>maze, tile, shutTiles(maze));
 	const bool falls = !held || (walker.velocity.y &gt; 0 &amp;&amp; !isLadder(maze, tile) &amp;&amp; !isLadder(maze, nextTile(tile, Side::Bottom)));
 	const float speed = walk.told == Walk::Told::Nothing || falls ? maze.falling : walk.speed;
+</xsl:when><xsl:when test="$slowing">	const bool slow = std::any_of(maze.slows.begin(), maze.slows.end(), [&amp;](const Thing* one) { return tileUnder(maze.map, *one) == tile; });
+	const float speed = slow ? walk.speed * maze.slowed : walk.speed;
 </xsl:when><xsl:otherwise>	const float speed = walk.speed;
 </xsl:otherwise></xsl:choose>	if (walker.velocity == sf::Vector2f{})
 	{

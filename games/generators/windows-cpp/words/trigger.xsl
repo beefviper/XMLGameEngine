@@ -18,6 +18,10 @@
   <xsl:variable name="pads" select="$buttons[starts-with(normalize-space(.), 'pad') and contains(., '.')]" />
   <xsl:variable name="holds" select="$buttons[../trigger[@action = ($kinds | $outer-groups)/actions/action[move or count(. | $held-on) = count($held-on)]/@name]]" />
 
+  <!-- what walks a map is asked again by those still down -->
+  <xsl:variable name="asking" select="$own-buttons[../trigger[@object = ($walkers/@name | $walkers/member/@name)][@action = $walkers/actions/action[go]/@name]]" />
+  <xsl:variable name="kept-down" select="$holds | $asking" />
+
   <xsl:template match="states/inputs | state/inputs | input | trigger" mode="knows" />
   <xsl:template match="trigger/@who" mode="knows" />
   <xsl:template match="collision//trigger[@who = 'other']" mode="knows" priority="2">
@@ -90,18 +94,33 @@
   <xsl:template match="trigger/@object | trigger/@action" mode="knows" />
   <!-- only while it looks so -->
   <xsl:template match="trigger/@from" mode="knows">
-    <xsl:if test="not(../@object = ($objects | $players)/@name) or $holds/../trigger[count(. | current()/..) = 1][@action = ($kinds | $outer-groups)/actions/action[move]/@name or $holds/../trigger[@object = current()/../@object][@action = current()/../@action][not(@from = current())]] or not(($objects | $players)[@name = current()/../@object]/descendant-or-self::*/sprite[@name = current()])">of a move, or of a look that is not there</xsl:if>
+    <xsl:if test="not(../@object = $whole-triggered[.//sprite/@name = current()]/@name and not(ancestor::input)) and (not(../@object = ($objects | $players)/@name) or $holds/../trigger[count(. | current()/..) = 1][@action = ($kinds | $outer-groups)/actions/action[move]/@name or $holds/../trigger[@object = current()/../@object][@action = current()/../@action][not(@from = current())]] or not(($objects | $players)[@name = current()/../@object]/descendant-or-self::*/sprite[@name = current()]))">of a move, or of a look that is not there</xsl:if>
   </xsl:template>
   <xsl:template match="trigger[@from]" mode="statement" priority="1">
     <xsl:variable name="from" select="@from" />
+    <xsl:variable name="one" select="@object = ($objects | $players)/@name" />
     <xsl:if test="preceding-sibling::*[1][self::trigger[otherwise][@from][@object = current()/@object]]">else </xsl:if>
-    <xsl:text>if (</xsl:text>
+    <xsl:if test="$one">if (</xsl:if>
     <xsl:for-each select="$objects[@name = current()/@object]"><xsl:apply-templates select="." mode="field" /><xsl:text>.look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template></xsl:for-each>
     <!-- the one whose turn it is -->
     <xsl:for-each select="$players[@name = current()/@object]"><xsl:text>onTurn-&gt;look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template></xsl:for-each>
-    <xsl:text>) { </xsl:text><xsl:apply-templates select="." mode="does" /><xsl:text> }</xsl:text>
+    <xsl:if test="$one">) { </xsl:if><xsl:apply-templates select="." mode="does" /><xsl:if test="$one"> }</xsl:if>
   </xsl:template>
   <xsl:template match="trigger" mode="does"><xsl:param name="thing" /><xsl:call-template name="act"><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:template>
+
+  <!-- if (&cat == &ginger) { gingerScatter(cat); }, of all that do it each in its own way -->
+  <xsl:template match="its-own | its-own/@*" mode="knows" />
+  <xsl:template match="its-own" mode="statement">
+    <xsl:param name="thing" />
+    <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:variable>
+    <xsl:for-each select="$kinds[@name = current()/@of]">
+      <xsl:choose>
+        <xsl:when test="count(member) = 1"><xsl:value-of select="concat('if (&amp;', $thing, ' == &amp;')" /><xsl:apply-templates select="member" mode="field" /><xsl:text>) { </xsl:text></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('if (among(', $thing, ', ')" /><xsl:apply-templates select="." mode="field" /><xsl:text>)) { </xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template><xsl:value-of select="concat('(', $thing, '); }')" />
+    </xsl:for-each>
+  </xsl:template>
 
   <!-- if (!gardenerKey(letter)) { play(Sound::Miss); } -->
   <xsl:template match="trigger/otherwise" mode="knows">
@@ -163,6 +182,7 @@
       <xsl:text>);</xsl:text>
     </xsl:for-each>
     <!-- for (Gate* gate : northwestThings) { gateSwing(*gate); } -->
+    <xsl:variable name="from" select="@from[not(current()/@object = ($objects | $players)/@name)]" />
     <xsl:for-each select="$whole-triggered[@name = current()/@object][not(turns and current()/parent::input)]">
       <xsl:variable name="its-name"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:variable name="called"><xsl:choose><xsl:when test="parent::map and string($its-name) = string($thing)">each</xsl:when><xsl:otherwise><xsl:value-of select="$its-name" /></xsl:otherwise></xsl:choose></xsl:variable>
@@ -173,7 +193,11 @@
         <xsl:text>);</xsl:text>
       </xsl:variable>
       <xsl:choose>
-        <xsl:when test="group or columns or rows or parent::map"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="called" select="string($called)" /><xsl:with-param name="end" select="' { '" /></xsl:apply-templates><xsl:value-of select="concat($call, ' }')" /></xsl:when>
+        <xsl:when test="group or columns or rows or parent::map">
+          <xsl:apply-templates select="." mode="loop"><xsl:with-param name="called" select="string($called)" /><xsl:with-param name="end" select="' { '" /></xsl:apply-templates>
+          <xsl:if test="$from"><xsl:value-of select="concat('if (', $called, substring('.', 1, number(not(group | shape))), substring('->', 1, 2 * boolean(group | shape)), 'look == ')" /><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template><xsl:text>) { </xsl:text></xsl:if>
+          <xsl:value-of select="$call" /><xsl:if test="$from"> }</xsl:if><xsl:text> }</xsl:text>
+        </xsl:when>
         <xsl:otherwise>
           <xsl:variable name="one" select="string($called)" />
           <xsl:for-each select="member"><xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if><xsl:value-of select="substring-before($call, concat('(', $one))" />(<xsl:apply-templates select="." mode="field" /><xsl:value-of select="substring-after($call, concat('(', $one))" /></xsl:for-each>
@@ -329,10 +353,11 @@
       <xsl:otherwise>&#10;&#9;void Game::key(Key key, bool pressed)&#10;</xsl:otherwise>
     </xsl:choose>
     <xsl:text>&#9;{&#10;</xsl:text>
-    <xsl:if test="$holds">
+    <xsl:if test="$kept-down">
       <xsl:text>		if (pressed) { keys.insert(key); }
 		else { keys.erase(key); }
 </xsl:text>
+      <xsl:if test="$asking and $screens">&#9;&#9;const Screen before = screen();&#10;</xsl:if>
       <xsl:if test="$stopped-steering">&#9;&#9;if (!pressed) { standing.erase(key); goOn(); }&#10;</xsl:if>
       <xsl:if test="not($moment-buttons[not(contains(., '.'))])"><xsl:text>&#10;</xsl:text></xsl:if>
     </xsl:if>
@@ -342,6 +367,7 @@
     <xsl:call-template name="shapes-let-go"><xsl:with-param name="its" select="$buttons[not(contains(., '.'))]" /></xsl:call-template>
     <xsl:if test="$moment-buttons[not(contains(., '.'))]">&#9;&#9;if (!pressed) { pressedHere.erase(key); }&#10;</xsl:if>
     <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>
+    <xsl:if test="$asking">&#9;&#9;if (!pressed<xsl:if test="$screens"> || screen() != before</xsl:if>) { askAgain(); }&#10;</xsl:if>
     <xsl:text>&#9;}&#10;</xsl:text>
     <xsl:if test="$pads">
       <xsl:text>
@@ -356,11 +382,12 @@
 		}
 </xsl:text>
       </xsl:if>
-      <xsl:if test="$holds">
+      <xsl:if test="$kept-down">
         <xsl:text>		std::set&lt;Pad&gt;&amp; held = pads.at(static_cast&lt;std::size_t&gt;(number - 1));
 		if (pressed) { held.insert(button); }
 		else { held.erase(button); }
 </xsl:text>
+        <xsl:if test="$asking and $screens">&#9;&#9;const Screen before = screen();&#10;</xsl:if>
         <xsl:if test="$stopped-steering">
           <xsl:text>&#9;&#9;if (!pressed) { </xsl:text>
           <xsl:if test="$stopped-by-pads">standingPads.at(static_cast&lt;std::size_t&gt;(number - 1)).erase(button); </xsl:if>
@@ -374,9 +401,33 @@
     <xsl:call-template name="shapes-let-go"><xsl:with-param name="its" select="$pads" /></xsl:call-template>
       <xsl:if test="$moment-pads">&#9;&#9;if (!pressed) { padsPressedHere.at(static_cast&lt;std::size_t&gt;(number - 1)).erase(button); }&#10;</xsl:if>
       <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>
+      <xsl:if test="$asking">&#9;&#9;if (!pressed<xsl:if test="$screens"> || screen() != before</xsl:if>) { askAgain(); }&#10;</xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
     <xsl:call-template name="held-functions" />
+    <xsl:if test="$asking">
+      <xsl:text>
+	// What the keys still down ask for, now that another is up or the screen is another.
+	void Game::askAgain()
+	{
+</xsl:text>
+      <xsl:for-each select="$states[.//input/@button[count(. | $asking) = count($asking)] or .//input/button[count(. | $asking) = count($asking)]]">
+        <xsl:variable name="state" select="." />
+        <xsl:variable name="in" select="substring('&#9;', 1, 1 * boolean($screens))" />
+        <xsl:if test="$screens"><xsl:text>&#9;&#9;if (screen() == </xsl:text><xsl:apply-templates select="." mode="screen" />)<xsl:text>&#10;&#9;&#9;{&#10;</xsl:text></xsl:if>
+        <xsl:for-each select="$walkers/actions/action[go]">
+          <xsl:variable name="names" select="../../@name | ../../member/@name" />
+          <xsl:variable name="its" select="$asking[ancestor::state[1][generate-id() = generate-id($state)]][../trigger[@object = $names and @action = current()/@name]]" />
+          <xsl:if test="$its">
+            <xsl:value-of select="concat($in, '&#9;&#9;if (')" />
+            <xsl:for-each select="$its"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:apply-templates select="." mode="is-down" /></xsl:for-each>
+            <xsl:text>) { </xsl:text><xsl:apply-templates select="$its[1]/../trigger[@object = $names and @action = current()/@name]" mode="statement" /><xsl:text> }&#10;</xsl:text>
+          </xsl:if>
+        </xsl:for-each>
+        <xsl:if test="$screens">&#9;&#9;}&#10;</xsl:if>
+      </xsl:for-each>
+      <xsl:text>&#9;}&#10;</xsl:text>
+    </xsl:if>
     <xsl:if test="$holds">
     <xsl:text>
 	// What the keys that are down make things do.

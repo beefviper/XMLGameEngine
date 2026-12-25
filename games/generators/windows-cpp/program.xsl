@@ -215,7 +215,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$holders/holds/counts">#include &lt;numeric&gt;&#10;</xsl:if>
     <xsl:if test="$looking-ahead">#include &lt;optional&gt;&#10;</xsl:if>
     <xsl:if test="$chances">#include &lt;random&gt;&#10;</xsl:if>
-    <xsl:if test="$holds or $thinking or $tapping or $holding or $mannered or $loops or $moment-buttons">#include &lt;set&gt;&#10;</xsl:if>
+    <xsl:if test="$kept-down or $thinking or $tapping or $holding or $mannered or $loops or $moment-buttons">#include &lt;set&gt;&#10;</xsl:if>
     <xsl:if test="$worded or $keeping and $demo">#include &lt;string&gt;&#10;</xsl:if><xsl:if test="$worded">#include &lt;string_view&gt;&#10;</xsl:if>
     <xsl:if test="$alternating">#include &lt;tuple&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;vector&gt;&#10;</xsl:text>
@@ -238,6 +238,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="scene-types" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="record" />
     <xsl:call-template name="pile-record" />
+    <xsl:call-template name="list-records" />
     <xsl:apply-templates select="$maps | $tile-maps" mode="record" />
     <xsl:call-template name="shape-records" />
     <xsl:text>
@@ -329,7 +330,7 @@ constexpr float slack = 0.0001f;
     <xsl:text>&#10;</xsl:text>
     <xsl:if test="$demo">&#9;&#9;void press(Key key, bool pressed);&#10;</xsl:if>
     <xsl:call-template name="held-names" />
-    <xsl:if test="$holds">&#9;&#9;void steer();&#10;</xsl:if>
+    <xsl:if test="$holds">&#9;&#9;void steer();&#10;</xsl:if><xsl:if test="$asking">&#9;&#9;void askAgain();&#10;</xsl:if>
     <xsl:call-template name="action-names" />
     <xsl:call-template name="moment-names" />
     <xsl:call-template name="stand-still-names" />
@@ -354,12 +355,12 @@ constexpr float slack = 0.0001f;
     <xsl:apply-templates select="$kinds | $outer-groups" mode="rule-names" />
     <xsl:call-template name="through-names" />
     <xsl:if test="$demo"><xsl:text>&#10;</xsl:text><xsl:call-template name="demo-names" /></xsl:if>
-    <xsl:if test="$holds">&#10;&#9;&#9;std::set&lt;Key&gt; keys; // down now&#10;</xsl:if>
-    <xsl:if test="$pads and $holds">&#9;&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; pads;&#10;</xsl:if>
+    <xsl:if test="$kept-down">&#10;&#9;&#9;std::set&lt;Key&gt; keys; // down now&#10;</xsl:if>
+    <xsl:if test="$pads and $kept-down">&#9;&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; pads;&#10;</xsl:if>
     <xsl:if test="$stopped-steering">&#9;&#9;std::set&lt;Key&gt; standing; // down, but moving nothing since a stop, until any is let go&#10;</xsl:if>
     <xsl:if test="$stopped-by-pads">&#9;&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; standingPads;&#10;</xsl:if>
     <xsl:call-template name="moment-fields" />
-    <xsl:if test="$mouse"><xsl:if test="not($holds)">&#10;</xsl:if>&#9;&#9;sf::Vector2f pointer{ -1, -1 }; // where the mouse was last&#10;</xsl:if>
+    <xsl:if test="$mouse"><xsl:if test="not($kept-down)">&#10;</xsl:if>&#9;&#9;sf::Vector2f pointer{ -1, -1 }; // where the mouse was last&#10;</xsl:if>
     <xsl:if test="$sticks">&#9;&#9;std::array&lt;sf::Vector2f, 2&gt; sticks{ sf::Vector2f{ windowWidth, windowHeight } / 2.0f, sf::Vector2f{ windowWidth, windowHeight } / 2.0f }; // where each pad's was&#10;</xsl:if>
     <xsl:if test="$thinking">&#9;&#9;std::set&lt;Key&gt; computerKeys;&#10;</xsl:if>
     <xsl:call-template name="tap-fields" />
@@ -456,6 +457,7 @@ constexpr float slack = 0.0001f;
       <xsl:text>&#10;&#9;// All that play changes, as it starts</xsl:text>
       <xsl:if test="$keeping">; what is kept stays as it is</xsl:if>
       <xsl:text>.&#10;&#9;void Game::newGame()&#10;&#9;{&#10;</xsl:text>
+      <xsl:if test="$timed-by-top"><xsl:call-template name="deal" /></xsl:if>
       <xsl:apply-templates select="($again | $groups-again)[$rooms or not(ancestor-or-self::*/@in)]" mode="new-game" />
       <xsl:for-each select="$cleared[not(ancestor-or-self::*/@in)]"><xsl:text>&#9;&#9;despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
       <xsl:call-template name="undo-forgotten" />
@@ -466,7 +468,7 @@ constexpr float slack = 0.0001f;
       <xsl:call-template name="first-turn" />
       <xsl:call-template name="marks-again" />
       <xsl:call-template name="moves-again" />
-      <xsl:call-template name="deal" />
+      <xsl:if test="not($timed-by-top)"><xsl:call-template name="deal" /></xsl:if>
       <xsl:if test="$maps or $copied or $rooms or $seen-holders">&#9;&#9;listThings();&#10;</xsl:if>
       <xsl:if test="$looking-ahead">&#9;&#9;plan.reset();&#10;</xsl:if>
       <xsl:for-each select="$states/timers/timer"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off" /><xsl:text>&#10;</xsl:text></xsl:for-each>
@@ -563,6 +565,7 @@ constexpr float slack = 0.0001f;
         <xsl:text>&#10;&#9;void Game::</xsl:text>
         <xsl:choose><xsl:when test="$demo">advance</xsl:when><xsl:otherwise>frame</xsl:otherwise></xsl:choose>
         <xsl:variable name="body">
+        <xsl:if test="$asking and $screens">&#9;&#9;const Screen before = screen();&#10;</xsl:if>
         <xsl:if test="$tapping">&#9;&#9;computerTaps();&#10;</xsl:if>
         <xsl:if test="$holding">&#9;&#9;computerHolds(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
         <xsl:if test="$mannered">&#9;&#9;computerTaps(elapsed);&#10;</xsl:if>
@@ -585,6 +588,7 @@ constexpr float slack = 0.0001f;
         <xsl:text>&#9;&#9;}&#10;</xsl:text>
         <xsl:if test="$comings">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
         <xsl:if test="$holds and $states/*[self::conditions or self::timers]//*[self::push or self::pop]">&#9;&#9;steer(); // the screen may be another&#10;</xsl:if>
+        <xsl:if test="$asking and $screens">&#9;&#9;if (screen() != before) { askAgain(); }&#10;</xsl:if>
         <xsl:call-template name="shown-again" />
         </xsl:variable>
         <xsl:value-of select="concat('(float', substring(' elapsed', 1, 8 * contains($body, 'elapsed')), ')&#10;&#9;{&#10;', $body)" />
@@ -635,13 +639,13 @@ constexpr float slack = 0.0001f;
     <xsl:for-each select="$shaped[.//hold-step][generate-id(ancestor::state) = generate-id(current())]"><xsl:text>&#9;&#9;move</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>(elapsed);&#10;</xsl:text></xsl:for-each>
     <xsl:if test="$goers[generate-id(ancestor::state) = generate-id(current())] and ($its//collision or $its//velocity or $its//acceleration or $its//action[not(../action/slide or $shaped)])"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:variable name="drags" select="$its/drag" />
+    <xsl:if test="$its[count(. | $followers) = count($followers)] and not($routes)"><xsl:value-of select="concat('&#9;&#9;goAlongPaths(', $list, ', elapsed);&#10;')" /></xsl:if>
+    <xsl:if test="$routes"><xsl:apply-templates select="($kinds | $outer-groups)[not(ancestor::group)][count(descendant-or-self::*[count(. | $followers) = count($followers)][count(. | $its) = count($its)]) != 0]" mode="path-call" /></xsl:if>
     <xsl:apply-templates select="$its[count(. | $walkers) = count($walkers)]" mode="walk-call" />
     <xsl:variable name="field-riders" select="$its[count(. | $line-riders) = count($line-riders)]" />
     <xsl:apply-templates select="$field-riders" mode="ride-call" />
     <xsl:apply-templates select="$fields[@name = $field-riders/rides/@object]" mode="paint-call" />
     <xsl:if test="$its[count(. | $leaping) = count($leaping)]"><xsl:value-of select="concat('&#9;&#9;leapOn(', $list, ', elapsed);&#10;')" /></xsl:if>
-    <xsl:if test="$its[count(. | $followers) = count($followers)] and not($routes)"><xsl:value-of select="concat('&#9;&#9;goAlongPaths(', $list, ', elapsed);&#10;')" /></xsl:if>
-    <xsl:if test="$routes"><xsl:apply-templates select="($kinds | $outer-groups)[not(ancestor::group)][count(descendant-or-self::*[count(. | $followers) = count($followers)][count(. | $its) = count($its)]) != 0]" mode="path-call" /></xsl:if>
     <xsl:apply-templates select="$its[count(. | $climbers) = count($climbers)]" mode="climb-call"><xsl:with-param name="list" select="$list" /></xsl:apply-templates>
     <xsl:if test="$its[count(. | $gripping) = count($gripping)]">
       <xsl:if test="$surfaces"><xsl:value-of select="concat('&#9;&#9;findGround(', $list, ');&#10;')" /></xsl:if>

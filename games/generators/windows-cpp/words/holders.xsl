@@ -12,15 +12,15 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="holders" select="$kinds[holds]" />
-  <xsl:variable name="packs" select="$kinds[self::group][@class = $holders/holds/@class]" />
+  <xsl:variable name="packs" select="$kinds[self::group][@class = $holders/holds/@class] | $states/objects/list" />
   <xsl:variable name="dealt" select="$states/starts" />
 
   <xsl:template match="object/holds" mode="knows"><xsl:if test="../sprite">of what is seen</xsl:if></xsl:template>
-  <xsl:template match="holds/@class" mode="knows"><xsl:if test="not(. = $packs/@class) or $packs[@class = current()][2]">of no pack, or of several</xsl:if></xsl:template>
+  <xsl:template match="holds/@class" mode="knows"><xsl:if test="not(. = $packs/@class) or $packs[self::group][@class = current()][2]">of no pack, or of several</xsl:if></xsl:template>
 
   <!-- Pile<Stroke>, what it is of being a record of its pack's -->
   <xsl:template match="object[holds][not(sprite or variables/variable)]" mode="type" priority="1">
-    <xsl:text>Pile&lt;</xsl:text><xsl:apply-templates select="$packs[@class = current()/holds/@class]" mode="type" /><xsl:text>&gt;</xsl:text>
+    <xsl:text>Pile&lt;</xsl:text><xsl:apply-templates select="$packs[@class = current()/holds/@class][1]" mode="type" /><xsl:text>&gt;</xsl:text>
   </xsl:template>
   <xsl:template match="object[holds][not(sprite or variables/variable)]" mode="record" priority="1" />
   <!-- .held() and .top().bell -->
@@ -30,7 +30,7 @@
       <xsl:when test="$part = 'held'">.held()</xsl:when>
       <xsl:when test="$part = 'worth' and holds/counts">.worth()</xsl:when>
       <xsl:when test="starts-with($part, 'top.')">
-        <xsl:text>.top()</xsl:text><xsl:apply-templates select="$packs[@class = current()/holds/@class]" mode="part"><xsl:with-param name="part" select="substring-after($part, '.')" /></xsl:apply-templates>
+        <xsl:text>.top()</xsl:text><xsl:apply-templates select="$packs[@class = current()/holds/@class][1]" mode="part"><xsl:with-param name="part" select="substring-after($part, '.')" /></xsl:apply-templates>
       </xsl:when>
       <xsl:otherwise><xsl:apply-imports /></xsl:otherwise>
     </xsl:choose>
@@ -57,6 +57,7 @@
   <xsl:template match="send" mode="statement"><xsl:param name="thing" /><xsl:apply-templates select="." mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates>;</xsl:template>
   <xsl:template match="starts/send" mode="statement" priority="1">
     <xsl:text>takeAll(</xsl:text><xsl:apply-templates select="$packs[@name = current()/@from]" mode="field" /><xsl:text>, </xsl:text><xsl:apply-templates select="$holders[@name = current()/@into]" mode="field" /><xsl:text>);</xsl:text>
+    <xsl:apply-templates select="$holders[@name = current()/@into][holds/order/by]" mode="in-order" />
   </xsl:template>
   <xsl:template match="order[random]" mode="statement">
     <xsl:variable name="pile"><xsl:apply-templates select="$holders[@name = current()/@group]" mode="field" /></xsl:variable>
@@ -74,12 +75,13 @@
 
   <xsl:variable name="shuffled" select="//order[random]" />
   <xsl:template name="deal-name">
-    <xsl:if test="$holders and not($seen-holders)">&#9;&#9;void dealOut();&#10;</xsl:if><xsl:call-template name="pile-names" />
+    <xsl:if test="$holders and not($seen-holders)">&#9;&#9;void dealOut();&#10;</xsl:if><xsl:call-template name="pile-names" /><xsl:call-template name="gather-name" />
     <xsl:if test="$shuffled and $demo">&#9;&#9;template &lt;typename Held&gt;&#10;&#9;&#9;void shuffle(Pile&lt;Held&gt;&amp; pile);&#10;</xsl:if>
   </xsl:template>
   <xsl:template name="deal"><xsl:if test="$holders">&#9;&#9;dealOut();&#10;</xsl:if></xsl:template>
   <xsl:template name="deal-function">
     <xsl:call-template name="pile-functions" />
+    <xsl:call-template name="gather-function" />
     <xsl:if test="$holders and not($seen-holders)">
       <xsl:text>&#10;&#9;// What each holds as a game begins.&#10;&#9;void Game::dealOut()&#10;&#9;{&#10;</xsl:text>
       <xsl:for-each select="$holders"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.has.clear();&#10;</xsl:text></xsl:for-each>

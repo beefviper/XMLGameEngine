@@ -646,6 +646,38 @@
     </xsl:for-each>
   </xsl:template>
   <!-- each on a tile of its letter: rows of things too, of a map's own making -->
+  <!-- a pack that no one sees, each with numbers of its own: a table of them -->
+  <xsl:key name="held" match="objects/object[not(position)]/holds" use="@class" />
+  <xsl:template match="objects/group[key('held', @class)][columns][column/variables][not(rows[number(.) != 1])][not(sprite/*)]" mode="alike" priority="9">
+    <list name="{@name}" class="{@class}">
+      <xsl:for-each select="column"><xsl:sort select="number" data-type="number" /><item><xsl:apply-templates select="variables" mode="alike" /></item></xsl:for-each>
+    </list>
+  </xsl:template>
+  <!-- what each group of a group does in its own way, told to them all, or by a rule they share -->
+  <xsl:key name="told" match="trigger" use="concat(@object, ' ', @action)" />
+  <xsl:template match="objects//group[group]/actions" mode="alike">
+    <xsl:variable name="whole" select=".." />
+    <actions>
+      <xsl:apply-templates select="@* | node()" mode="alike" />
+      <xsl:for-each select="../group[1]/actions/action[not(@name = $whole/actions/action/@name)]">
+        <xsl:if test="not($whole/group[not(actions/action/@name = current()/@name)]) and (key('told', concat($whole/@name, ' ', @name)) or $whole/*[self::collisions or self::actions or self::timers]//trigger[not(@object or @who)][@action = current()/@name])">
+          <xsl:variable name="name" select="@name" />
+          <action name="{@name}"><xsl:for-each select="$whole/group"><its-own of="{@name}" action="{$name}" /></xsl:for-each></action>
+        </xsl:if>
+      </xsl:for-each>
+    </actions>
+  </xsl:template>
+  <!-- groups of a group that have one tile each: one thing each, of its own name -->
+  <xsl:template match="group/group[@many = '1'][@map][@only or not(ancestor::*/@in)][not(columns or @placed)][not(../group[not(@many = '1' and @map)])]" mode="alike" priority="9">
+    <group>
+      <xsl:copy-of select="@*[not(name() = 'many' or name() = 'map' or name() = 'char' or name() = 'placed')]" />
+      <member><position>
+        <x><centered><on-tile axis="x" map="{@map}" char="{@char}" /></centered></x>
+        <y><centered><on-tile axis="y" map="{@map}" char="{@char}" /></centered></y>
+      </position></member>
+      <xsl:apply-templates select="*[not(self::columns or self::position)]" mode="alike" />
+    </group>
+  </xsl:template>
   <xsl:template match="objects//group[@many][@map][not(columns or @placed)]" mode="alike" priority="2">
     <xsl:copy>
       <xsl:copy-of select="@*" />

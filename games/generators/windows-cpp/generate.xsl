@@ -66,6 +66,7 @@
   <xsl:include href="words/hitbox.xsl" />
   <xsl:include href="words/live.xsl" />
   <xsl:include href="words/holders.xsl" />
+  <xsl:include href="words/lists.xsl" />
   <xsl:include href="words/hole.xsl" />
   <xsl:include href="words/hop.xsl" />
   <xsl:include href="words/inc.xsl" />
