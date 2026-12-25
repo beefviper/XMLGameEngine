@@ -12,7 +12,7 @@ const { open } = require('./page.js');
 
 const page = open(process.argv[2]);
 const state = () => page.at('Object.keys(states).find(name => states[name] === current())');
-const [golds, silvers, winner, cursor] = ['golds', 'silvers', 'winner', 'theCursor'].map(page.at);
+const [golds, silvers, winner, cursor] = ['golds', 'silvers', 'winner', 'cursor'].map(page.at);
 const press = (...keys) => keys.forEach(key => { page.tap(key); page.frame(1 / 60); });
 // a click in a cell: its column and row, counted from 1
 const [left, top, wide, high] = ['x', 'y', 'tileWidth', 'tileHeight'].map(side => page.at(`theBoard.${side}`));
@@ -35,8 +35,8 @@ const lay = (turn, ...rows) => {
       K: makeGoldcrown, Q: makeGoldsage, T: makeGoldtower, L: makeGoldlance, F: makeGoldfootmen };
     theBoard.things.forEach(pieces => pieces.length = 0);
     [...'${rows.join('')}'].forEach((letter, cell) => { if (letter !== '.') putOnBoard(makers[letter](), theBoard, cell); });
-    letGo(theCursor);
-    theCursor.look = 'free';
+    letGo(cursor);
+    cursor.look = 'free';
     giveTurn(${turn});
   }`);
 };

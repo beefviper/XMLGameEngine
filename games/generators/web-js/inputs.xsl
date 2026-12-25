@@ -324,9 +324,16 @@
         <xsl:when test="contains($moving, ',')"><xsl:value-of select="concat('[', $moving, '].includes(key)')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('key === ', $moving)" /></xsl:otherwise>
       </xsl:choose>
-      <xsl:if test="count((. | self::member/parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)"> &amp;&amp; <xsl:apply-templates select="." mode="called" />.visible</xsl:if>
-      <xsl:text>) {&#10;    </xsl:text>
       <xsl:variable name="footed" select="$one-way = 'left' and count((self::object | self::member/parent::group) | $footed) = count($footed)" />
+      <xsl:if test="count((. | self::member/parent::group) | $dying) = count($dying) or count(. | $dying) = count($dying)">
+        <xsl:text> &amp;&amp; </xsl:text>
+        <!-- one that is out wants nothing any more once its key is let go -->
+        <xsl:choose>
+          <xsl:when test="$footed">(<xsl:apply-templates select="." mode="called" />.visible || !held.has(key))</xsl:when>
+          <xsl:otherwise><xsl:apply-templates select="." mode="called" />.visible</xsl:otherwise>
+        </xsl:choose>
+      </xsl:if>
+      <xsl:text>) {&#10;    </xsl:text>
       <xsl:apply-templates select="." mode="called" />
       <xsl:choose>
         <xsl:when test="$footed">.wantedX = 0;&#10;</xsl:when>
@@ -340,7 +347,7 @@
         </xsl:for-each>
         <xsl:text>) </xsl:text><xsl:apply-templates select="." mode="do"><xsl:with-param name="object" select="$it" /><xsl:with-param name="steering" select="true()" /></xsl:apply-templates><xsl:text>&#10;</xsl:text>
       </xsl:for-each>
-      <xsl:if test="$footed">
+      <xsl:if test="$footed and not((. | parent::group)/grip)">
         <xsl:variable name="called"><xsl:apply-templates select="." mode="called" /></xsl:variable>
         <xsl:value-of select="concat('    if (!', $called, '.jumping) ', $called, '.velocityX = ', $called, '.wantedX;&#10;')" />
       </xsl:if>

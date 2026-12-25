@@ -49,6 +49,7 @@
   <xsl:include href="fields.xsl" />
   <xsl:include href="friction.xsl" />
   <xsl:include href="grip.xsl" />
+  <xsl:include href="blinking.xsl" />
   <xsl:include href="marching.xsl" />
   <xsl:include href="mirror.xsl" />
   <xsl:include href="poses.xsl" />

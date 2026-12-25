@@ -59,7 +59,7 @@
         <xsl:if test="$scene-named">
           <xsl:text>    name: '</xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>',&#10;</xsl:text>
         </xsl:if>
-        <xsl:for-each select="ways/way[@name = //enter[not(ancestor::scene) or ancestor::scene/@name = $scene/@name or ancestor::scene/@name = $scene/conditions/@like]/@way]">
+        <xsl:for-each select="ways/way[@name = //enter[not(ancestor::scene or ancestor::*/@only) or ancestor::*/@only = $scene/@name or ancestor::scene/@name = $scene/@name or ancestor::scene/@name = $scene/conditions/@like]/@way]">
           <xsl:text>    </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
           <xsl:text>: '</xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@scene" /></xsl:call-template><xsl:text>',&#10;</xsl:text>
         </xsl:for-each>

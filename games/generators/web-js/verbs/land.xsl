@@ -23,12 +23,27 @@ function land(thing, other, side) {
   </xsl:text><xsl:if test="$landed-drawn">if (!(thing.drawn || other.drawn)) </xsl:if><xsl:text>thing.y = other.y - thing.height;
   thing.velocityY = 0;
 </xsl:text>
+    <!-- what never jumps is pulled down onto it each frame, so that it falls off the end -->
+    <xsl:if test="$footed and $kinds[ancestor-or-self::*/collisions//land][count(. | $footed) != count($footed)]"><xsl:text>  if (!('jumping' in thing)) return;&#10;</xsl:text></xsl:if>
     <xsl:if test="$footed"><xsl:text>  thing.grounded = true;
-  if (thing.jumping) {
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$walked[not(grip)]">
+          <xsl:text>  if (thing.jumping) {
     thing.jumping = false;
-    thing.velocityX = thing.wantedX; // as its keys say again
+    </xsl:text>
+          <xsl:choose>
+            <xsl:when test="$sliding and count($walked) != count($footed)">if ('wantedX' in thing &amp;&amp; !thing.grip) </xsl:when>
+            <xsl:when test="$sliding">if (!thing.grip) </xsl:when>
+            <xsl:when test="count($walked) != count($footed)">if ('wantedX' in thing) </xsl:when>
+          </xsl:choose>
+          <xsl:text>thing.velocityX = thing.wantedX; // as its keys say again
   }
-</xsl:text></xsl:if>
+</xsl:text>
+        </xsl:when>
+        <xsl:otherwise><xsl:text>  thing.jumping = false;&#10;</xsl:text></xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
     <xsl:text>}
 </xsl:text>
   </xsl:template>

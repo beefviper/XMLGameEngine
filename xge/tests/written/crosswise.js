@@ -12,7 +12,7 @@ const { open } = require('./page.js');
 
 const page = open(process.argv[2]);
 const state = () => page.at('Object.keys(states).find(name => states[name] === current())');
-const [cursor, reds, blues, winner] = ['theCursor', 'reds', 'blues', 'winner'].map(page.at);
+const [cursor, reds, blues, winner] = ['cursor', 'reds', 'blues', 'winner'].map(page.at);
 const press = (...keys) => keys.forEach(key => { page.tap(key); page.frame(1 / 60); });
 const count = kind => page.at(`boardNow().filter(piece => piece === '${kind}').length`);
 // the middle of a hexagon, a column and a row counted from 1: each row half a tile further right

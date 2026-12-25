@@ -5,14 +5,16 @@
 <!-- date: Dec 23, 2026 -->
 
 <!-- <grip>: a thing turned some way goes where it points, more or less. A <surface> is
-     ground with a drag and a grip of its own, for what is over it. -->
+     ground with a drag and a grip of its own, for what is over it. One turned no way
+     slides into a walk and out of one. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="gripping" select="$kinds[grip]" />
+  <xsl:variable name="gripping" select="$kinds[grip][heading]" />
+  <xsl:variable name="sliding" select="$kinds[grip][not(heading)]" />
   <xsl:variable name="grounds" select="$kinds[surface]" />
 
-  <xsl:template match="object/grip | group/grip" mode="knows"><xsl:if test="not(../heading)">of what is turned no way</xsl:if></xsl:template>
+  <xsl:template match="object/grip | group/grip" mode="knows"><xsl:if test="not(../heading) and count(.. | $footed) != count($footed)">of what is turned no way and does not jump</xsl:if><xsl:if test="$sliding and $grounds">where there is ground of another grip</xsl:if></xsl:template>
   <xsl:template match="object/surface | group/surface | surface/drag | surface/grip" mode="knows" />
   <xsl:template match="surface" mode="knows" priority="1"><xsl:if test="not(drag and grip)">that leaves one as it is</xsl:if></xsl:template>
 
@@ -25,6 +27,18 @@
   </xsl:template>
 
   <xsl:template name="gripping">
+    <xsl:if test="$sliding"><xsl:text>
+// What slides nears the speed its keys ask for, half of the way every `grip` seconds.
+// In a jump it goes on as it was.
+function slideAll(seconds) {
+  for (const thing of </xsl:text><xsl:if test="$staged">current().</xsl:if><xsl:text>things</xsl:text><xsl:value-of select="$flat" /><xsl:text>) {
+    if (!thing.grip || thing.jumping</xsl:text><xsl:if test="$gripping"> || 'heading' in thing</xsl:if><xsl:if test="$hides"> || !thing.visible</xsl:if><xsl:text>) continue;
+    const { wantedX } = thing;
+    thing.velocityX = wantedX + (thing.velocityX - wantedX) * 0.5 ** (seconds / thing.grip);
+    if (Math.abs(thing.velocityX - wantedX) &lt; 3) thing.velocityX = wantedX;
+  }
+}
+</xsl:text></xsl:if>
     <xsl:if test="$gripping">
       <xsl:if test="$grounds">
         <xsl:text>

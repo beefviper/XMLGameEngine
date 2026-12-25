@@ -40,6 +40,7 @@
   </xsl:template>
   <xsl:key name="color" match="color | background | field/claimed | field/lines | field/drawing | field/fuse" use="normalize-space(.)" />
 
+  <xsl:variable name="writing" select="/game/styles/style[@name = $texts/@style or not(@name = //bitmap/@style or @name = $palettes/@name)]" />
   <xsl:template name="styles">
     <xsl:variable name="own" select="(//color | //background | //field/*)[generate-id() = generate-id(key('color', normalize-space(.))[1])][not(contains($same-in-a-browser, concat(' ', normalize-space(.), ' ')))]" />
     <xsl:if test="$own">
@@ -50,7 +51,6 @@
         <xsl:text>)';&#10;</xsl:text>
       </xsl:for-each>
     </xsl:if>
-    <xsl:variable name="writing" select="styles/style[@name = $texts/@style or not(@name = //bitmap/@style or @name = $palettes/@name)]" />
     <xsl:if test="$writing">
       <xsl:text>&#10;// How words are written.&#10;</xsl:text>
       <xsl:for-each select="$writing">

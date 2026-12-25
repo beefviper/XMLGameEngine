@@ -39,16 +39,21 @@ namespace
 		fs::path path;
 	};
 
-	GeneratedProgram writePage(const std::string& game, const fs::path& output)
+	GeneratedProgram writePage(const fs::path& game, const fs::path& output)
 	{
 		GenerateRequest request;
-		request.gameFile = fs::current_path() / "descriptions" / (game + ".xml");
+		request.gameFile = game;
 		request.target = "web-js";
 		request.generators = fs::current_path() / "generators";
 		request.dataFolder = fs::current_path();
 		request.engineFolder = XGE_ENGINE_FOLDER;
 		request.output = output;
 		return generateGame(request);
+	}
+
+	GeneratedProgram writePage(const std::string& game, const fs::path& output)
+	{
+		return writePage(fs::current_path() / "descriptions" / (game + ".xml"), output);
 	}
 }
 
@@ -67,6 +72,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "blackjack", "Blackjack", "function worthOf({ has, most = Infinity }) {" },
 		{ "cannonhill", "Cannon Hill", "    velocityX: barrel.power * speed * sine(barrel.heading)," },
 		{ "capsules", "Capsules", "function showJoins() {" },
+		{ "cellarpests", "Cellar Pests", "function knockThrough(thing, other, side, bounciness = 1) {" },
 		{ "checkers", "Checkers", "function runsFrom(board, cell, way, stops) {" },
 		{ "cometrun", "Comet Run", "wrap(comet, side);" },
 		{ "cornerhop", "Cornerhop", "function hasArrived(board, side) {" },
@@ -75,7 +81,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "crosswise", "Crosswise", "function isJoined(board, side) {" },
 		{ "crownfall", "Crownfall", "function goesFrom(board, cell) {" },
 		{ "crumbs", "Crumbs", "followPath(smoke, paths.smokeout);" },
-		{ "cubehop", "Cube Hop", "if (leap(thePip, across, down, flight, height)) {" },
+		{ "cubehop", "Cube Hop", "if (leap(pip, across, down, flight, height)) {" },
 		{ "cueball", "Cue Ball", "knock(ball, other, side);" },
 		{ "darkmanor", "Dark Manor", "lightAll();" },
 		{ "dockside", "Dockside", "if (carry(hook, other)) {" },
@@ -99,7 +105,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "klondike", "Klondike", "function sendFitting(from, onto) {" },
 		{ "lilyrun", "Lily Run", "if (other === water && !touchesAny(duckling, river)) {" },
 		{ "millward", "Millward", "function takeable(board, side) {" },
-		{ "minefield", "Minefield", "for (const square of squares.filter(square => sameCell(square, theCursor))) squareOpen(square);" },
+		{ "minefield", "Minefield", "for (const square of squares.filter(square => sameCell(square, cursor))) squareOpen(square);" },
 		{ "mossworm", "Mossworm", "function split(thing) {" },
 		{ "mowline", "Mowline", "function fill(thing, makeWall, walls, line = []) {" },
 		{ "nightwings", "Night Wings", "if (spawn(makeMothling(), moth)) {" },
@@ -111,7 +117,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "quadfall", "Quadfall", "function takeStep(thing, direction) {" },
 		{ "ravine", "Ravine", "sway: { from: 0, degrees: 35, seconds: 2.4 }" },
 		{ "reversi", "Reversi", "function turnedBy(board, side, cell) {" },
-		{ "robothalls", "Robot Halls", "if (canSee(robot, nearest(robot, [thePlayer]), [...posts, ...acrosses, ...downs, ...doors])) {" },
+		{ "robothalls", "Robot Halls", "if (canSee(robot, nearest(robot, [player]), [...posts, ...acrosses, ...downs, ...doors])) {" },
 		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
 		{ "sapper", "Sapper", "hunt(guard, sapper, status.pace, { search: true });" },
 		{ "scaffold", "Scaffold", "tyre.climbs = 90;" },
@@ -138,7 +144,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 	const PageFolder folder("xge_test_web_js_page");
 	const GeneratedProgram program = writePage(game, folder.path);
 	// a font under a licence of its own brings that along
-	const bool pressStart = game == "burrow" || game == "crumbs" || game == "cubehop" || game == "hailword" || game == "ravine" || game == "sapper" || game == "scaffold" || game == "shortorder" || game == "wicket";
+	const bool pressStart = game == "burrow" || game == "cellarpests" || game == "crumbs" || game == "cubehop" || game == "hailword" || game == "ravine" || game == "sapper" || game == "scaffold" || game == "shortorder" || game == "wicket";
 	REQUIRE(program.files.size() == (pressStart ? 3 : 2));
 	CHECK(program.files[0] == fs::path(game + ".html"));
 	CHECK(program.files[1] == fs::path("LICENSE"));
@@ -174,12 +180,27 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 
 TEST_CASE("web-js lists every word it cannot write yet and writes nothing", "[generate][web-js]")
 {
+	// Two crabs drawn the other way round as they go left, each met by more of one
+	// side than of the other: those would have to change sides too.
+	const auto crab = [](const std::string& name)
+	{
+		return "<object name=\"" + name + "\"><sprite><rectangle><width>20</width><height>10</height></rectangle></sprite>"
+			"<position><x>50</x><y>50</y></position><velocity><x>30</x></velocity><mirror>left</mirror>"
+			"<collisions><hitbox><left>6</left></hitbox><collision edge=\"horizontal\"><bounce /></collision></collisions></object>";
+	};
+	const PageFolder made("xge_test_web_js_gaps_game");
+	fs::create_directories(made.path);
+	std::ofstream(made.path / "crabs.xml") << "<game><window name=\"Crabs\"><width>200</width><height>100</height></window>"
+			"<variables><variable name=\"reef\">1</variable></variables>"
+		"<states><state name=\"beach\"><objects>" << crab("red") << crab("blue") << "</objects><inputs><input><button>f11</button><fullscreen /></input></inputs></state></states></game>";
+
 	const PageFolder folder("xge_test_web_js_gaps");
 	std::string message;
-	try { writePage("cellarpests", folder.path); }
+	try { writePage(made.path / "crabs.xml", folder.path); }
 	catch (const GenerateError& error) { message = error.what(); }
-	CHECK(message.find("web-js cannot write these parts of cellarpests.xml yet:") != std::string::npos);
-	CHECK(message.find("<mirror> in <group> (5 times)") != std::string::npos);
-	CHECK(message.find("<push>") == std::string::npos);
+	INFO(message);
+	CHECK(message.find("web-js cannot write these parts of crabs.xml yet:") != std::string::npos);
+	CHECK(message.find("<mirror> in <object>: of what is met by one side more than by the other (2 times)") != std::string::npos);
+	CHECK(message.find("<bounce>") == std::string::npos);
 	CHECK_FALSE(fs::exists(folder.path));
 }

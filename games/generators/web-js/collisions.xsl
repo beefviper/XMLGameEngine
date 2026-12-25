@@ -15,7 +15,6 @@
   <xsl:template match="object/collisions | group/collisions" mode="knows" />
   <xsl:template match="collisions/collision" mode="knows" />
   <xsl:template match="collision/collision" mode="knows">
-    <xsl:if test="../*[not(self::collision or self::condition or self::any)]">beside what the outer one does</xsl:if>
     <xsl:if test="@edge">of an edge</xsl:if>
   </xsl:template>
   <xsl:template match="collision/@sprite" mode="knows" />
@@ -87,10 +86,10 @@
        at, bounces off or rides, and what does so with it. -->
   <xsl:template match="object | group" mode="whole-to">
     <xsl:param name="indent" />
-    <xsl:variable name="its" select="ancestor-or-self::*/collisions//collision[count(. | $standing) = count($standing)]/ancestor-or-self::collision" />
+    <xsl:variable name="its" select="ancestor-or-self::*/collisions//collision[count(. | $standing) = count($standing)]" />
     <xsl:variable name="names" select="ancestor-or-self::*[self::object or self::group]/@name" />
     <xsl:variable name="class" select="ancestor-or-self::*[@class][1]/@class" />
-    <xsl:variable name="whole" select="$movable[ancestor-or-self::*[@class][1]/@class = $its/@class or ancestor-or-self::*/@name = $its/@object or $its[not(ancestor-or-self::collision[@class or @object])]
+    <xsl:variable name="whole" select="$movable[ancestor-or-self::*[@class][1]/@class = $its/ancestor-or-self::collision/@class or ancestor-or-self::*/@name = $its/ancestor-or-self::collision/@object or $its[not(ancestor-or-self::collision[@class or @object])]
         or ancestor-or-self::*/collisions//collision[count(. | $standing) = count($standing)][ancestor-or-self::collision[@class = $class or @object = $names] or not(ancestor-or-self::collision[@class or @object])]]" />
     <xsl:if test="$whole">
       <xsl:value-of select="concat($indent, 'wholeTo: () =&gt; ')" /><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$whole" /></xsl:call-template><xsl:text>,&#10;</xsl:text>
@@ -254,6 +253,7 @@ function touchesAny(thing, others) {
     <xsl:for-each select="$ruled[collisions/collision[not(@edge)]][last()]">
       <xsl:value-of select="$indent" /><xsl:text>touches: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'touches'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:for-each select="$ruled[struck][last()]"><xsl:value-of select="concat($indent, 'struck: ')" /><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'struck'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:for-each>
     <xsl:for-each select="../group[@name = current()/trail/@object]"><xsl:value-of select="concat($indent, 'trail: ')" /><xsl:apply-templates select="." mode="maker-name" /><xsl:text>,&#10;</xsl:text></xsl:for-each>
     <xsl:if test="$by-drawing and count(. | $drawn) = count($drawn)"><xsl:value-of select="concat($indent, 'drawn: true,&#10;')" /></xsl:if>
     <xsl:if test="$inked and count(. | $drawn) = count($drawn) and $ruled/collisions/solid"><xsl:value-of select="concat($indent, &quot;solid: '&quot;)" /><xsl:for-each select="$ruled[collisions/solid][last()]/collisions/solid"><xsl:value-of select="@char" /></xsl:for-each><xsl:text>',&#10;</xsl:text></xsl:if>
@@ -303,10 +303,18 @@ function touchesAny(thing, others) {
       <xsl:apply-templates select="collisions/collision[not(@edge)]" mode="touch-rule"><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
       <xsl:text>}&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:for-each select="($kinds | $families)[struck]">
+      <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+      <xsl:text>&#10;function </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'struck'" /></xsl:apply-templates>
+      <xsl:value-of select="concat('(', $one, ', other) {&#10;')" />
+      <xsl:apply-templates select="struck" mode="look-kept"><xsl:with-param name="rules" select="struck/collision" /><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
+      <xsl:apply-templates select="struck/collision" mode="touch-rule"><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
+      <xsl:text>}&#10;</xsl:text>
+    </xsl:for-each>
   </xsl:template>
 
   <!-- const { look } = moth; the look it has as it touches -->
-  <xsl:template match="collisions" mode="look-kept">
+  <xsl:template match="collisions | struck" mode="look-kept">
     <xsl:param name="rules" />
     <xsl:param name="it" />
     <xsl:variable name="was"><xsl:apply-templates select="$rules/descendant-or-self::collision[@sprite]" mode="look-was"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:variable>
@@ -315,7 +323,7 @@ function touchesAny(thing, others) {
     <xsl:if test="$fast = 'true'"><xsl:value-of select="concat('  const speed = speedOf(', $it, '); // as it touches&#10;')" /></xsl:if>
   </xsl:template>
   <!-- whether more than one rule goes by how fast it touched -->
-  <xsl:template match="collisions" mode="speed-kept">
+  <xsl:template match="collisions | struck" mode="speed-kept">
     <xsl:param name="rules" />
     <xsl:variable name="alike" select="collision[boolean(@edge) = boolean($rules/@edge)]" />
     <xsl:value-of select="count($alike//condition[count(. | $speed-tests) = count($speed-tests)][not(@object or @class or @who)]) &gt; 1" />
@@ -355,6 +363,7 @@ function touchesAny(thing, others) {
     <xsl:param name="it" />
     <xsl:param name="indent" />
     <xsl:variable name="one-of" select="not(collision[not(@sprite) or @class or @object or @by or @hitbox or @side or condition or any]) and not(collision[@sprite = preceding-sibling::collision/@sprite])" />
+    <xsl:call-template name="commands"><xsl:with-param name="things" select="*[not(self::condition or self::any or self::collision)]" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
     <xsl:for-each select="collision">
       <xsl:apply-templates select="." mode="touch-rule"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="else" select="$one-of and position() &gt; 1" /></xsl:apply-templates>
     </xsl:for-each>
@@ -363,7 +372,7 @@ function touchesAny(thing, others) {
   <!-- whether a look a rule asks for may have been changed by a rule before it -->
   <xsl:template match="collision" mode="look-was">
     <xsl:param name="it" />
-    <xsl:variable name="rules" select="ancestor::collisions/collision[boolean(@edge) = boolean(current()/ancestor-or-self::collision[last()]/@edge)]" />
+    <xsl:variable name="rules" select="(ancestor::collisions | ancestor::struck)/collision[boolean(@edge) = boolean(current()/ancestor-or-self::collision[last()]/@edge)]" />
     <xsl:variable name="apart" select="$rules/descendant-or-self::collision[@sprite][not(parent::collision[not(collision[not(@sprite) or @class or @object or @by or @hitbox or @side or condition or any])])]" />
     <xsl:choose>
       <xsl:when test="$rules//become[not(@object)] and ($apart[2] or $apart and $rules//collision/@sprite)">look</xsl:when>

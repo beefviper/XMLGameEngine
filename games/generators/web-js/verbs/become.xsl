@@ -64,7 +64,8 @@
 
   <!-- style="kept": the pictures' letters in the colors of that; a new look with it, or not -->
   <xsl:variable name="palettes" select="/game/styles/style[@name = //become/@style]" />
-  <xsl:variable name="repainted" select="$kinds[(. | ancestor::group)//become[@style][not(@object)] or ancestor-or-self::*/@name = //become[@style]/@object]" />
+  <xsl:variable name="repainted" select="$kinds[ancestor-or-self::*[self::object or self::group]/*[not(self::object or self::group)]//become[@style][not(@object)][not(@who) or @who = 'self'] or (. | member)/ancestor-or-self::*/@name = //become[@style]/@object
+      or ancestor-or-self::*/@class = //become[@style][@who = 'other']/ancestor::collision/@class or ancestor-or-self::*/@name = //become[@style][@who = 'other']/ancestor::collision/@object]" />
   <xsl:template match="become/@style" mode="knows">
     <xsl:choose>
       <xsl:when test="ancestor::map or $repainted/ancestor::map">of what is on a map</xsl:when>

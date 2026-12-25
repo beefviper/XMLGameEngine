@@ -12,7 +12,7 @@ const { open } = require('./page.js');
 
 const page = open(process.argv[2]);
 const state = () => page.at('Object.keys(states).find(name => states[name] === current())');
-const [reds, greens, winner, cursor] = ['reds', 'greens', 'winner', 'theCursor'].map(page.at);
+const [reds, greens, winner, cursor] = ['reds', 'greens', 'winner', 'cursor'].map(page.at);
 const press = (...keys) => keys.forEach(key => { page.tap(key); page.frame(1 / 60); });
 // a click in a cell: its column and row, counted from 1
 const [left, top, wide, high] = ['x', 'y', 'tileWidth', 'tileHeight'].map(side => page.at(`theBoard.${side}`));
@@ -32,8 +32,8 @@ const lay = (turn, red, green) => {
     ${cells(red)}.forEach(([column, row]) => putInCell(makeRed(), theBoard, column, row));
     ${cells(green)}.forEach(([column, row]) => putInCell(makeGreen(), theBoard, column, row));
     positions = {};
-    letGo(theCursor);
-    theCursor.look = 'free';
+    letGo(cursor);
+    cursor.look = 'free';
     giveTurn(${turn});
   }`);
 };

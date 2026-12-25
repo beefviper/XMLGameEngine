@@ -87,6 +87,8 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="gathering" />
     <xsl:call-template name="follow-all" />
     <xsl:call-template name="lighting" />
+    <xsl:call-template name="blinking" />
+    <xsl:call-template name="turning-to-go" />
     <xsl:call-template name="posing" />
     <xsl:call-template name="carrying" />
     <xsl:call-template name="pulling" />
@@ -115,6 +117,7 @@ function </xsl:text>
     <xsl:if test="$thinking"><xsl:value-of select="concat('  ', $computer-steps, '(seconds);&#10;')" /></xsl:if>
     <xsl:if test="$while-down"><xsl:text>  current().whileDown?.(</xsl:text><xsl:if test="$adding or $while-down[inc or dec]">seconds</xsl:if><xsl:text>);&#10;</xsl:text></xsl:if>
     <xsl:if test="$gathered"><xsl:text>  gather();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$blinking"><xsl:text>  blinkAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$ticking"><xsl:text>  passTime(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$states/timers"><xsl:text>  countTimers(current(), seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$scenes/timers"><xsl:text>  if (current() === </xsl:text><xsl:apply-templates select="$states[scenes]" mode="called" /><xsl:value-of select="concat(') countTimers(', $scene-one, ', seconds);&#10;')" /></xsl:if>
@@ -125,6 +128,7 @@ function </xsl:text>
     <xsl:if test="$leaping"><xsl:text>  leapAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:call-template name="climb-on" />
     <xsl:if test="$gripping"><xsl:if test="$grounds"><xsl:text>  findGround();&#10;</xsl:text></xsl:if><xsl:text>  gripAll(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$sliding"><xsl:text>  slideAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$driven">
       <xsl:if test="$hummed"><xsl:text>  humming.clear();&#10;</xsl:text></xsl:if>
       <xsl:choose>
@@ -161,6 +165,7 @@ function </xsl:text>
     <xsl:if test="$carriers"><xsl:text>  holdAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$dark"><xsl:text>  lightAll();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$going-mirrored"><xsl:text>  turnToGo();&#10;</xsl:text></xsl:if>
     <xsl:if test="$posed"><xsl:text>  poseAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$marks"><xsl:value-of select="concat('  if (current() === states.', $board/ancestor::state/@name, ') showMarks();&#10;')" /></xsl:if>
     <xsl:for-each select="$maps[cells/height]"><xsl:text>  pileUp(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);&#10;</xsl:text></xsl:for-each>
@@ -298,6 +303,7 @@ function drawThing(thing) {
   }
 </xsl:text></xsl:if>
         <xsl:if test="$hides"><xsl:text>  if (!thing.visible</xsl:text><xsl:if test="$unseen"> || thing.unseen</xsl:if><xsl:if test="$dark"> || thing.dark &amp;&amp; !thing.lit</xsl:if><xsl:text>) return;&#10;</xsl:text></xsl:if>
+        <xsl:if test="$blinking"><xsl:text>  if (Math.floor((thing.blink ?? 0) * 15) % 2 === 1) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$dark and not($hides)"><xsl:text>  if (thing.dark &amp;&amp; !thing.lit) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$fields"><xsl:text>  if (thing.riders) {
     drawField(thing);

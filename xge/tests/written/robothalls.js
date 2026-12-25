@@ -12,7 +12,7 @@ const { open, near } = require('./page.js');
 
 const page = open(process.argv[2]);
 const [player, robots, doors, warden, bullets, shots, icon, lives] =
-  ['thePlayer', 'robots', 'doors', 'warden', 'bullets', 'robotshots', 'liveicon', 'lives'].map(page.at);
+  ['player', 'robots', 'doors', 'warden', 'bullets', 'robotshots', 'liveicon', 'lives'].map(page.at);
 const pass = seconds => { for (let i = 0; i < seconds * 60; ++i) page.frame(1 / 60); };
 const there = () => [...robots].filter(robot => robot.visible);
 const room = () => page.at('Object.keys(rooms).find(name => rooms[name] === room)');

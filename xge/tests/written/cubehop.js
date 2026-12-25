@@ -12,7 +12,7 @@ const { open, near } = require('./page.js');
 
 const page = open(process.argv[2]);
 const [player, pip, pebble, hornet, blocks, balloons] =
-  ['player', 'thePip', 'pebble', 'theHornet', 'blocks', 'balloons'].map(page.at);
+  ['player', 'pip', 'pebble', 'hornet', 'blocks', 'balloons'].map(page.at);
 const pass = seconds => { for (let i = 0; i < Math.round(seconds * 60); ++i) page.frame(1 / 60); };
 const state = () => page.at('Object.keys(states).find(name => states[name] === current())');
 const green = () => blocks.filter(block => block.look === 'mossy').length;
@@ -74,7 +74,7 @@ quiet();
 const last = blocks[blocks.length - 1];
 stand(hornet, last);
 Object.assign(hornet, { look: 'hornet', hatched: 1 });
-page.at("theHornet.timers = [{ look: 'hornet', every: () => 1, run(it) { leapTowards(it, thePip, 16, 24, 0.35, 10); } }]");
+page.at("hornet.timers = [{ look: 'hornet', every: () => 1, run(it) { leapTowards(it, pip, 16, 24, 0.35, 10); } }]");
 const from = { x: hornet.x, y: hornet.y };
 pass(1.4);
 near(assert, hornet.x, from.x - 16, 0.01);
@@ -106,7 +106,7 @@ assert.deepStrictEqual([state(), player.lives], ['playing', 1]);
 quiet();
 player.blocks = 27;
 stand(pip, blocks.find(block => block.look === 'bare'));
-page.at('newcomers.add(thePip)');
+page.at('newcomers.add(pip)');
 pass(0.1);
 assert.strictEqual(state(), 'over');
 page.draw();

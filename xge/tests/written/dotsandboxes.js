@@ -12,7 +12,7 @@ const { open } = require('./page.js');
 
 const page = open(process.argv[2]);
 const state = () => page.at('Object.keys(states).find(name => states[name] === current())');
-const [score, cursor, reds, blues, winner] = ['score', 'theCursor', 'reds', 'blues', 'winner'].map(page.at);
+const [score, cursor, reds, blues, winner] = ['score', 'cursor', 'reds', 'blues', 'winner'].map(page.at);
 const press = (...keys) => keys.forEach(key => { page.tap(key); page.frame(1 / 60); });
 const at = () => [cursor.column, cursor.row];
 const kind = (column, row) => page.at(`boardNow()[cellOf({ column: ${column}, row: ${row} })]`);
