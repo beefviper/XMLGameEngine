@@ -29,7 +29,7 @@
   </xsl:template>
 
   <!-- wherever they are -->
-  <xsl:template match="send[@from = //group[columns and rows]/@name]" mode="do" priority="2">
+  <xsl:template match="send[@from = //group[columns or rows][not(holds)]/@name]" mode="do" priority="2">
     <xsl:text>gather(</xsl:text><xsl:apply-templates select="$seen-packs[@name = current()/@from]" mode="called" />
     <xsl:text>, </xsl:text><xsl:apply-templates select="$holders[@name = current()/@into]" mode="called" /><xsl:text>);</xsl:text>
   </xsl:template>

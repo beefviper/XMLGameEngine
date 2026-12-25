@@ -72,6 +72,7 @@
   <xsl:include href="marks.xsl" />
   <xsl:include href="pieces.xsl" />
   <xsl:include href="takings.xsl" />
+  <xsl:include href="routes.xsl" />
   <xsl:include href="thinking.xsl" />
   <xsl:include href="text.xsl" />
   <xsl:include href="timers.xsl" />

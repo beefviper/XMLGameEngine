@@ -63,7 +63,7 @@
     <xsl:param name="indent" />
     <xsl:choose>
       <xsl:when test="$moved and moves and count(ancestor::map | $board) = 1 and sprite[2]"><xsl:value-of select="concat($indent, 'get kind() { return `', @class, ' ${this.look}`; },&#10;')" /></xsl:when>
-      <xsl:when test="$moved and moves and count(ancestor::map | $board) = 1"><xsl:value-of select="concat($indent, 'kind: ', $quote)" /><xsl:apply-templates select="." mode="kind-of-piece" /><xsl:value-of select="concat($quote, ',&#10;')" /></xsl:when>
+      <xsl:when test="($moved or $routed) and moves and count(ancestor::map | $board) = 1"><xsl:value-of select="concat($indent, 'kind: ', $quote)" /><xsl:apply-templates select="." mode="kind-of-piece" /><xsl:value-of select="concat($quote, ',&#10;')" /></xsl:when>
       <xsl:when test="$board and @class and ancestor::map and count(ancestor::map | $board | $onto-maps) = count($board | $onto-maps)"><xsl:value-of select="concat($indent, &quot;kind: '&quot;, @class, &quot;',&#10;&quot;)" /></xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -119,7 +119,8 @@
   </xsl:template>
 
   <xsl:template name="boards">
-    <xsl:if test="$board">
+    <xsl:if test="$routed"><xsl:call-template name="routes" /></xsl:if>
+    <xsl:if test="$board and not($routed)">
       <xsl:call-template name="gaps" />
       <xsl:text>
 // The board as its rules see it: what is in each cell, row after row, the kind of

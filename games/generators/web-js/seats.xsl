@@ -16,7 +16,7 @@
   <xsl:template match="computer/think | rules//condition/think | computer//condition/think | think/@computer" mode="knows" />
   <xsl:template match="think/@by" mode="knows"><xsl:if test="not(//objects/object[@name = current()]/sprite)">of no object</xsl:if></xsl:template>
   <xsl:template match="rules//condition/hold | computer//condition/hold" mode="knows">
-    <xsl:if test="not(//seat/input[@button = current()/@button or button = current()/@button] or $turn-takers and $states/inputs/input[button = current()/@button] and (ancestor::computer/@seat = 1 or $states/computer[@seat = 1]/think/@computer = ancestor::computer/@name))">of a key in no seat</xsl:if>
+    <xsl:if test="not($routed and //state/inputs//input[@button = current()/@button or button = current()/@button]) and not(//seat/input[@button = current()/@button or button = current()/@button] or $turn-takers and $states/inputs/input[button = current()/@button] and (ancestor::computer/@seat = 1 or $states/computer[@seat = 1]/think/@computer = ancestor::computer/@name))">of a key in no seat</xsl:if>
   </xsl:template>
   <xsl:template match="hold/@button" mode="knows" />
   <!-- the same keys for whoever's turn it is: <seat number="2" from="1" /> -->

@@ -372,6 +372,7 @@ set(windows_cpp_games
 	xge/tests/written/tiers)
 
 set(web_js_games
+	games/descriptions/backgammon
 	games/descriptions/baseline
 	games/descriptions/beaddrop
 	games/descriptions/belfry

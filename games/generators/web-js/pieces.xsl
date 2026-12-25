@@ -355,7 +355,7 @@ function notePosition() {
   <!-- The picker. -->
   <xsl:template match="map/object/actions/action/pick[not(@class)] | map/object/actions/action/pick[not(@class)]/only | map/object/actions/action/place[not(@* or node())] | map/object/actions/action/drop[not(@* or node())]" mode="knows" priority="6">
     <xsl:choose>
-      <xsl:when test="not($moved)">of what has no moves</xsl:when>
+      <xsl:when test="not($moved or $routed) or $routed and only">of what has no moves</xsl:when>
       <xsl:when test="count($picker) != 1 or count(ancestor::object | $picker) != 1">by a second one</xsl:when>
       <xsl:when test="$picker/parent::map[normalize-space(tile) != normalize-space($board/tile) or normalize-space(position) != normalize-space($board/position)]">on a map laid in another place</xsl:when>
     </xsl:choose>
@@ -367,6 +367,7 @@ function notePosition() {
   <xsl:variable name="run" select="$runs or $leaps" />
   <xsl:variable name="can-go"><xsl:choose><xsl:when test="$forced">canGo</xsl:when><xsl:otherwise>goesFrom</xsl:otherwise></xsl:choose></xsl:variable>
   <xsl:template name="picking">
+    <xsl:if test="$routed and $picker"><xsl:call-template name="route-picking" /></xsl:if>
     <xsl:if test="$moved and $picker">
       <xsl:text>
 // Takes up the piece in the cell it is at, of the one whose turn it is, if that can go

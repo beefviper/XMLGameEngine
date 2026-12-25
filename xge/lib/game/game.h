@@ -772,6 +772,7 @@ namespace xge
 		std::map<std::string, Path> paths;
 		std::stack<State> currentState;
 		unsigned long stateChanges = 0;
+		unsigned long computerSawChange = 0; // the one its rules were last asked after
 
 		// What isShown asks of each object (runsIn the top state), kept
 		// until the state stack, a scene or an object's scene changes

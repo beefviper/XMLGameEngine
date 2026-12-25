@@ -456,6 +456,7 @@
     <xsl:apply-templates select="self::object | self::group" mode="holder-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::object | self::member" mode="name-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::member" mode="turn-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="self::member" mode="pips-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::member" mode="supply-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::member | self::object | self::group" mode="board-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="self::object | self::member" mode="hand-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
@@ -916,6 +917,7 @@
     <xsl:apply-templates select="$maps[not(@in)]" mode="begin" />
     <xsl:call-template name="first-scene" />
     <xsl:if test="$holders"><xsl:text>dealOut();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$pips-read"><xsl:text>countPips();&#10;</xsl:text></xsl:if>
     <xsl:if test="$turn-begins"><xsl:text>startTurns();&#10;</xsl:text></xsl:if>
     <xsl:if test="$kept"><xsl:text>remember();&#10;</xsl:text></xsl:if>
   </xsl:template>

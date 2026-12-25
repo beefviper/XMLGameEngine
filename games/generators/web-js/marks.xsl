@@ -24,8 +24,12 @@
   <!-- what is held, where that can go, and what can go anywhere; some while the picker
        has one look only -->
   <xsl:template match="object/marks/@sprite[. = ../../sprite/@name]" mode="knows" />
-  <xsl:template match="marks/held | marks/moves | marks/movable | marks/held/@object | marks/moves/@object | marks/movable/@object" mode="knows" priority="2"><xsl:if test="not($moved)">of what has no moves</xsl:if></xsl:template>
+  <xsl:template match="marks/held | marks/moves | marks/movable | marks/held/@object | marks/moves/@object | marks/movable/@object" mode="knows" priority="2"><xsl:if test="not($moved or $routed and not(self::movable))">of what has no moves</xsl:if></xsl:template>
   <xsl:template match="marks/held" mode="cells">[cellOf(<xsl:apply-templates select="$picker" mode="called" />.holds)]</xsl:template>
+  <xsl:template match="marks/moves[//moves/route]" mode="cells" priority="2">
+    <xsl:variable name="it"><xsl:apply-templates select="$picker" mode="called" /></xsl:variable>
+    <xsl:value-of select="concat('movesFrom(', $it, '.holds).map(({ to }) =&gt; routes[', $it, '.holds.kind][to])')" />
+  </xsl:template>
   <xsl:template match="marks/moves" mode="cells">
     <xsl:variable name="it"><xsl:apply-templates select="$picker" mode="called" /></xsl:variable>
     <xsl:value-of select="concat($can-go, '(boardNow(), cellOf(', $it, '.holds)', substring(concat(', ', $it, '.onRun'), 1, 99 * $run), ').map(({ to }) =&gt; to)')" />

@@ -221,6 +221,7 @@ set(data_generators
 	"games/generators/web-js/marks.xsl"
 	"games/generators/web-js/pieces.xsl"
 	"games/generators/web-js/takings.xsl"
+	"games/generators/web-js/routes.xsl"
 	"games/generators/web-js/thinking.xsl"
 	"games/generators/web-js/tricks.xsl"
 	"games/generators/web-js/turns.xsl"

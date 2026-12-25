@@ -60,6 +60,15 @@
     <xsl:if test="not(parent::input) and //action[@name = current()/@action][move]">of a &lt;move&gt;, which goes on while a key is held</xsl:if>
   </xsl:template>
   <xsl:template match="trigger/@object | trigger/@action" mode="knows" />
+  <!-- object="dice.3": the third of a group -->
+  <xsl:template match="trigger[number(substring-after(@object, '.')) &gt;= 1][not(@from or @who)]" mode="knows" priority="3">
+    <xsl:if test="not($kinds/self::group[columns or rows][not(columns and rows)][@name = substring-before(current()/@object, '.')]/actions/action[@name = current()/@action][not(move or track)])">of an action or an object it cannot find</xsl:if>
+  </xsl:template>
+  <xsl:template match="trigger[number(substring-after(@object, '.')) &gt;= 1][not(@from or @who)]" mode="do" priority="3">
+    <xsl:variable name="group" select="$kinds/self::group[@name = substring-before(current()/@object, '.')]" />
+    <xsl:apply-templates select="$group" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
+    <xsl:text>(</xsl:text><xsl:apply-templates select="$group" mode="called" /><xsl:value-of select="concat('[', substring-after(@object, '.') - 1, ']);')" />
+  </xsl:template>
   <!-- from=: only while it shows that look -->
   <xsl:template match="trigger[@object]/@from" mode="knows">
     <xsl:if test="count(.. | $held | $going-on) = count($held | $going-on) or ../@action = //action[thrust]/@name">of what goes on while a key is held</xsl:if>
@@ -220,17 +229,19 @@
       </xsl:choose>
       <xsl:text>.visible) </xsl:text>
     </xsl:if>
+    <!-- the next one is of another look: { } about this one's own if -->
+    <xsl:variable name="another-look" select="boolean(otherwise and @from and not($look-asked) and following-sibling::*[1]/self::trigger[@from != current()/@from][@object = current()/@object])" />
     <xsl:if test="@from and not($look-asked)">
       <!-- the look it has as the key is pressed: not one that the trigger before gave it -->
-      <xsl:if test="($one = '' or $player) and $may-be-out != 'true' and preceding-sibling::*[1]/self::trigger[@from != current()/@from][@object = current()/@object][not(otherwise)]">else </xsl:if>
+      <xsl:if test="($one = '' or $player) and $may-be-out != 'true' and preceding-sibling::*[1]/self::trigger[@from != current()/@from][@object = current()/@object]">else </xsl:if>
       <xsl:text>if (</xsl:text>
       <xsl:choose>
         <xsl:when test="$one != ''"><xsl:value-of select="concat($one, substring('?', 1, number(boolean($player))), '.look')" /></xsl:when>
         <xsl:otherwise><xsl:apply-templates select="$object" mode="called" />.look</xsl:otherwise>
       </xsl:choose>
-      <xsl:value-of select="concat(&quot; === '&quot;, @from, &quot;'&quot;, substring(') ', 1, 2 * not(otherwise)))" />
+      <xsl:value-of select="concat(&quot; === '&quot;, @from, &quot;'&quot;, substring(') ', 1, 2 * (not(otherwise) or $another-look)), substring('{ if (!', 1, 7 * $another-look))" />
     </xsl:if>
-    <xsl:if test="otherwise"><xsl:choose><xsl:when test="$joined or $answers or @from and not($look-asked)"> &amp;&amp; !</xsl:when><xsl:otherwise>if (!</xsl:otherwise></xsl:choose></xsl:if>
+    <xsl:if test="otherwise and not($another-look)"><xsl:choose><xsl:when test="$joined or $answers or @from and not($look-asked)"> &amp;&amp; !</xsl:when><xsl:otherwise>if (!</xsl:otherwise></xsl:choose></xsl:if>
     <xsl:apply-templates select="$object/ancestor-or-self::*[self::object or self::group][actions/action[@name = current()/@action]][1]" mode="function-name"><xsl:with-param name="does" select="concat(@action, substring(' pressed', 1, 8 * (not($steering) and @action = $held-and-more/@name)))" /></xsl:apply-templates>
     <xsl:text>(</xsl:text>
     <xsl:choose>
@@ -249,6 +260,7 @@
       <xsl:when test="otherwise"><xsl:text>) </xsl:text><xsl:apply-templates select="otherwise/*" mode="do" /></xsl:when>
       <xsl:otherwise>;</xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$another-look"> }</xsl:if>
   </xsl:template>
 
   <!-- Every key that moves an object, for its reset: 'KeyA', 'ArrowLeft' -->

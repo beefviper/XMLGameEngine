@@ -88,7 +88,8 @@ function become(thing, look) {
       <xsl:if test="$resized or not($look-timed)"><xsl:text>  const { width, height } = thing.looks[look];
   thing.width = width ?? thing.width;
   thing.height = height ?? thing.height;
-</xsl:text><xsl:if test="$resized[ancestor::map]"><xsl:text>  if (thing.map) thing.place</xsl:text><xsl:if test="$kinds[ancestor::map][sprite[2]][count(. | $resized) != count($resized)]">?.</xsl:if><xsl:text>();
+</xsl:text><xsl:if test="$resized[parent::map][self::object]"><xsl:text>  if (thing.map) putInCell(thing, thing.map, thing.column, thing.row);
+</xsl:text></xsl:if><xsl:if test="$resized[ancestor::map] and not($resized[parent::map][self::object])"><xsl:text>  if (thing.map) thing.place</xsl:text><xsl:if test="$kinds[ancestor::map][sprite[2]][count(. | $resized) != count($resized)]">?.</xsl:if><xsl:text>();
 </xsl:text></xsl:if></xsl:if>
       <xsl:if test="$look-timed"><xsl:text>  for (const timer of thing.timers ?? []) if (timer.look === look) timer.left = undefined;&#10;</xsl:text></xsl:if>
       <xsl:if test="$animations"><xsl:text>  thing.shown = 0;&#10;</xsl:text></xsl:if>

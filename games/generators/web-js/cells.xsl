@@ -132,7 +132,7 @@
     <xsl:text>, y: </xsl:text><xsl:apply-templates select="position/y" mode="value" /><xsl:if test="not(position/y)">0</xsl:if>
     <xsl:text>,
   tileWidth: </xsl:text><xsl:apply-templates select="tile/width" mode="value" />
-    <xsl:text>, tileHeight: </xsl:text><xsl:apply-templates select="tile/height" mode="value" />
+    <xsl:text>, tileHeight: </xsl:text><xsl:apply-templates select="tile/height" mode="value"><xsl:with-param name="wrap" select="3 * boolean(cells/height)" /></xsl:apply-templates><xsl:for-each select="cells/height"><xsl:value-of select="concat(' * ', number(.), ', tall: ', number(.))" /></xsl:for-each>
     <xsl:text>,
   rows: </xsl:text>
     <xsl:choose>
@@ -170,7 +170,7 @@ function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:tex
     </xsl:if>
     <xsl:apply-templates select=".//group[not(group)]" mode="emptied" />
     <xsl:if test="*[count(. | $laid-again) = count($laid-again)]"><xsl:value-of select="concat('  layOut(', $it, ');&#10;')" /></xsl:if>
-    <xsl:if test=".//@char and not(rows) and not(*[count(. | $laid-again) = count($laid-again)])"><xsl:value-of select="concat('  ', $it, '.rows.forEach((letters, row) =&gt; [...letters].forEach((letter, column) =&gt; {&#10;    const thing = ', $it, '.letters[letter]?.();&#10;    if (thing) putInCell(thing, ', $it, ', column + 1, row + 1);&#10;  }));&#10;')" /></xsl:if>
+    <xsl:if test=".//@char and not(rows) and not(*[count(. | $laid-again) = count($laid-again)])"><xsl:value-of select="concat('  ', $it, '.rows.forEach((letters, row) =&gt; [...letters].forEach((letter, column) =&gt; {&#10;    const thing = ', $it, '.letters[letter]?.();&#10;    if (thing) putInCell(thing, ', $it, ', column + 1, ', substring('row + 1', 1, 7 * not(cells/height)), substring(concat('Math.floor(row / ', number(cells/height), ') + 1'), 1, 99 * boolean(cells/height)), ');&#10;  }));&#10;')" /></xsl:if>
     <xsl:for-each select="object">
       <xsl:variable name="thing"><xsl:apply-templates select="." mode="called" /></xsl:variable>
       <xsl:if test="sprite[2]"><xsl:value-of select="concat('  ', $thing, &quot;.look = '&quot;, sprite[1]/@name, &quot;';&#10;&quot;)" /></xsl:if>
@@ -229,6 +229,7 @@ function isCell(map, column, row) {
 
   <xsl:template name="cells">
     <xsl:if test="$maps">
+      <xsl:call-template name="tall-cells" />
       <xsl:variable name="touches" select="$maps//collisions/collision[not(@edge)]" />
       <xsl:variable name="edges" select="$maps//collisions/collision[@edge]" />
       <xsl:variable name="throughs" select="$maps//through" />
@@ -364,6 +365,7 @@ function takeStep(thing, direction) {
     next[1] += down;
   }
   if (!isCell(map, ...next)) </xsl:text></xsl:when>
+          <xsl:when test="$tall">  if (!map.rows[(next[1] - 1) * (map.tall ?? 1)]?.[next[0] - 1]) </xsl:when>
           <xsl:otherwise>  if (!map.rows[next[1] - 1]?.[next[0] - 1]) </xsl:otherwise>
         </xsl:choose>
         <xsl:choose>

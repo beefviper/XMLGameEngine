@@ -237,6 +237,7 @@
     <expect object="table" sprite="stuck"><within>0.2</within></expect>
     <tap button="space" />
     <expect state="offered"><within>10</within></expect>
+    <expect state="offered"><for>0.5</for></expect>
     <tap button="y" />
     <expect state="playing"><within>0.1</within></expect>
     <expect object="cube" variable="value"><equal>2</equal></expect>

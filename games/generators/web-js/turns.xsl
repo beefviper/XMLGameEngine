@@ -43,7 +43,7 @@
   <xsl:template match="pass[@object]" mode="knows">
     <xsl:choose>
       <xsl:when test="not(@object = $turn-takers/@name)">of what takes no turns</xsl:when>
-      <xsl:when test="not(@member) and following-sibling::*[not(self::pass or self::condition)] and ancestor::action">with something after it</xsl:when>
+      <xsl:when test="not(@member) and following-sibling::*[not(self::pass or self::condition)] and ancestor::action and ($wild or $takings)">with something after it</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="pass/@object" mode="knows" />
@@ -76,6 +76,7 @@ function pass(</xsl:text><xsl:value-of select="$player" /><xsl:text>) {
     <xsl:if test="$wild"><xsl:text>  if (piles.some(isCalling)) return false;&#10;</xsl:text></xsl:if>
     <xsl:if test="$takings"><xsl:text>  if (</xsl:text><xsl:apply-templates select="$picker" mode="called" /><xsl:text>.taking) return false; // not until it has taken one&#10;</xsl:text></xsl:if>
     <xsl:value-of select="concat('  giveTurn(', $players, '[(', $players, '.indexOf(', $player, ') + 1) % ', $players, '.length]);&#10;')" />
+    <xsl:if test="$pips-read"><xsl:text>  countPips();&#10;</xsl:text></xsl:if>
     <xsl:if test="$counts-repeats or $counts-quiet"><xsl:text>  notePosition();&#10;</xsl:text></xsl:if>
     <xsl:text>  return true;
 }

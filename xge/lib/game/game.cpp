@@ -2815,6 +2815,9 @@ namespace xge
 	{
 		held.clear();
 		taps.clear();
+		// A state come back to has its live numbers as they were left: they
+		// are worked out before the computer's rules ask them.
+		if (std::exchange(computerSawChange, stateChanges) != stateChanges) { follow(); }
 		bool thought = false;
 		// A <think> with no class= plays the pieces of the player on its turn.
 		const auto play = [&](const CmdThink& written)

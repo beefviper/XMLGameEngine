@@ -26,6 +26,7 @@
     <xsl:choose>
       <xsl:when test="not($board and $in-turn and $cursor)">of no board, or of keys that are not everybody's</xsl:when>
       <xsl:when test="$thinks[@object != current()/@object or @button != current()/@button or not($minds) and string(@computer) != string(current()/@computer) or string(@by) != string(current()/@by)]">as another is not</xsl:when>
+      <xsl:when test="$routed"><xsl:if test="@by or not(@computer) or ../*[not(self::think or self::equal or self::above)] or not(ancestor::computer/@seat = $thinks[1]/ancestor::computer/@seat) or ../@total">with something else beside it</xsl:if></xsl:when>
       <xsl:when test="not(../../self::computer) or $sides[not(../../@name = $thinks/../@object)] or ../@variable != 'turn' or not(../equal = 1 or ../above = concat(../@object, '.person'))">at some times only</xsl:when>
       <xsl:when test="not(@computer or @by) and not($moved and $strategy/pieces and not($towards or $board-lines))">of its own mind</xsl:when>
     </xsl:choose>
@@ -34,6 +35,7 @@
   <xsl:template match="computers/computer/@from" mode="knows" priority="2"><xsl:if test="not(($thinking or $thinks) and /game/computers/computer[@name = current()][not(@from)])">of one made from another</xsl:if></xsl:template>
   <xsl:template match="computer/strategy | computer/lookahead | computer/manner" mode="looks-ahead">
     <xsl:choose>
+      <xsl:when test="$routed"><xsl:if test="not(self::strategy) or *[not(self::race or self::points or self::risk)]">beside a race</xsl:if></xsl:when>
       <xsl:when test="not(../lookahead/depth or /game/computers/computer[@name = current()/../@from]/lookahead/depth)">with no depth</xsl:when>
       <xsl:when test="self::strategy and count(. | $strategies) != count($strategies)">of a second one</xsl:when>
       <xsl:when test="self::strategy/*[not(self::lines or self::pieces or self::mobility or self::corners or self::chain[$board-chains] or self::ways[$board-chains] or self::middle or self::claims[$claims] or self::worth[$moved] or self::toward[$towards] or self::hindmost[$towards])]"><xsl:value-of select="concat('of ', name(*[not(self::lines or self::pieces or self::mobility or self::corners or self::chain[$board-chains] or self::ways[$board-chains] or self::middle or self::claims[$claims] or self::worth[$moved] or self::toward[$towards] or self::hindmost[$towards])][1]))" /></xsl:when>
@@ -49,7 +51,7 @@
   <!-- what a board is worth: linesOf(board, side) + 2 * … -->
   <xsl:template match="strategy" mode="worth">
     <xsl:for-each select="*[not(self::worth)]">
-      <xsl:if test="position() &gt; 1"> + </xsl:if>
+      <xsl:choose><xsl:when test="self::risk"> - </xsl:when><xsl:when test="position() &gt; 1"> + </xsl:when></xsl:choose>
       <xsl:if test="number(.) != 1"><xsl:value-of select="concat(number(.), ' * ')" /></xsl:if>
       <xsl:choose><xsl:when test="self::middle">nearMiddle</xsl:when><xsl:otherwise><xsl:value-of select="concat(name(), 'Of')" /></xsl:otherwise></xsl:choose>
       <xsl:text>(board, side)</xsl:text>
@@ -57,7 +59,8 @@
   </xsl:template>
 
   <xsl:template name="thinking">
-    <xsl:if test="$thinks">
+    <xsl:if test="$thinks and $routed"><xsl:call-template name="route-thinking" /></xsl:if>
+    <xsl:if test="$thinks and not($routed)">
       <xsl:choose>
         <xsl:when test="$thinks/@by">
           <xsl:text>
