@@ -163,7 +163,7 @@ void add(List&amp; list, Groups&amp;... groups)
 </xsl:text></xsl:if>
     <xsl:call-template name="swing-helpers" />
     <xsl:if test="$touches or $steppers"><xsl:call-template name="touching" /></xsl:if>
-    <xsl:if test="($shaped or $onto-hops or $hands//hop) and not($touches or $steppers)"><xsl:call-template name="side-type" /></xsl:if>
+    <xsl:if test="($shaped or $onto-hops or ($hands | $owners)//hop) and not($touches or $steppers)"><xsl:call-template name="side-type" /></xsl:if>
     <xsl:call-template name="friction-verbs" />
     <xsl:call-template name="nearness" />
     <xsl:call-template name="speed-of" />
@@ -180,7 +180,7 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:call-template name="how-many-verb" />
     <xsl:call-template name="total-verbs" />
     <xsl:call-template name="turn-verb" />
-    <xsl:if test="$timed or $looking-ahead or $mannered or $goers or $moving-looks">
+    <xsl:if test="$timed or $looking-ahead or $card-thinking or $mannered or $goers or $moving-looks">
       <xsl:text>
 // A wait this near its end is over: frames do not add up exactly.
 constexpr float slack = 0.0001f;
@@ -407,7 +407,7 @@ constexpr float slack = 0.0001f;
   <xsl:variable name="framed" select="$states[shows/show/@object = $going-about/ancestor-or-self::*/@name or computer[count(. | $thinking) = count($thinking)] or conditions or scenes/scene/conditions or objects//collision or objects//velocity or objects//acceleration or objects//action or objects//@update[. = 'live']]" />
 
   <!-- and those of them where something goes on as time does -->
-  <xsl:variable name="moving" select="$framed[shows/show/@object = $going-about/ancestor-or-self::*/@name or .//velocity or .//acceleration or .//action[not(ancestor::map or ../action/slide)][not($hands) or count(../.. | $hands) != count($hands)] or .//collision[not(ancestor::map)] or .//go or .//hold-step]" />
+  <xsl:variable name="moving" select="$framed[shows/show/@object = $going-about/ancestor-or-self::*/@name or .//velocity or .//acceleration or .//action[not(ancestor::map or ../action/slide)][count(../.. | $hands | $owners) != count($hands | $owners)] or .//collision[not(ancestor::map)] or .//go or .//hold-step]" />
 
   <xsl:template name="screen-type">
     <xsl:if test="$screens">
@@ -421,7 +421,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="file-header"><xsl:with-param name="file" select="concat($name, '.cpp')" /></xsl:call-template>
     <xsl:value-of select="concat('&#10;#include &quot;', $name, '.h&quot;&#10;')" />
     <xsl:if test="$demo">&#10;#include "demo.h"&#10;</xsl:if>
-    <xsl:if test="$hands">&#10;#include &lt;SFML/Graphics/Rect.hpp&gt;&#10;</xsl:if>
+    <xsl:if test="$hands or $led-owners">&#10;#include &lt;SFML/Graphics/Rect.hpp&gt;&#10;</xsl:if>
     <xsl:if test="$keeping">&#10;#include &lt;istream&gt;&#10;#include &lt;ostream&gt;&#10;</xsl:if>
     <xsl:if test="$keeping and $demo">#include &lt;sstream&gt;&#10;</xsl:if>
     <xsl:text>&#10;namespace </xsl:text><xsl:call-template name="namespace" />
@@ -571,7 +571,7 @@ constexpr float slack = 0.0001f;
         <xsl:if test="$tapping">&#9;&#9;computerTaps();&#10;</xsl:if>
         <xsl:if test="$holding">&#9;&#9;computerHolds(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
         <xsl:if test="$mannered">&#9;&#9;computerTaps(elapsed);&#10;</xsl:if>
-        <xsl:if test="$looking-ahead">&#9;&#9;computerPlays(elapsed);&#10;</xsl:if>
+        <xsl:if test="$looking-ahead or $card-thinking">&#9;&#9;computerPlays(elapsed);&#10;</xsl:if>
         <xsl:if test="$keyed-comings">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
         <xsl:if test="$ongoing">&#9;&#9;holdKeys(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
         <xsl:call-template name="animate" />
@@ -589,6 +589,7 @@ constexpr float slack = 0.0001f;
         <xsl:if test="count($framed) &lt; count($states)">&#9;&#9;default: break;&#10;</xsl:if>
         <xsl:text>&#9;&#9;}&#10;</xsl:text>
         <xsl:if test="$hands">&#9;&#9;follow();&#10;</xsl:if>
+        <xsl:for-each select="$owners/member"><xsl:text>&#9;&#9;follow(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>);&#10;</xsl:text></xsl:for-each>
         <xsl:if test="$comings">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
         <xsl:if test="$holds and $states/*[self::conditions or self::timers]//*[self::push or self::pop]">&#9;&#9;steer(); // the screen may be another&#10;</xsl:if>
         <xsl:if test="$asking and $screens">&#9;&#9;if (screen() != before) { askAgain(); }&#10;</xsl:if>
@@ -640,7 +641,7 @@ constexpr float slack = 0.0001f;
     <xsl:apply-templates select="$goers[generate-id(ancestor::state) = generate-id(current())]" mode="steps" />
     <xsl:call-template name="held-steps" />
     <xsl:for-each select="$shaped[.//hold-step][generate-id(ancestor::state) = generate-id(current())]"><xsl:text>&#9;&#9;move</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>(elapsed);&#10;</xsl:text></xsl:for-each>
-    <xsl:if test="$goers[generate-id(ancestor::state) = generate-id(current())] and ($its//collision or $its//velocity or $its//acceleration or $its[count(. | $hands) != count($hands)]//action[not(../action/slide or $shaped)])"><xsl:text>&#10;</xsl:text></xsl:if>
+    <xsl:if test="$goers[generate-id(ancestor::state) = generate-id(current())] and ($its//collision or $its//velocity or $its//acceleration or $its[count(. | $hands | $owners) != count($hands | $owners)]//action[not(../action/slide or $shaped)])"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:variable name="drags" select="$its/drag" />
     <xsl:if test="$its[count(. | $followers) = count($followers)] and not($routes)"><xsl:value-of select="concat('&#9;&#9;goAlongPaths(', $list, ', elapsed);&#10;')" /></xsl:if>
     <xsl:if test="$routes"><xsl:apply-templates select="($kinds | $outer-groups)[not(ancestor::group)][count(descendant-or-self::*[count(. | $followers) = count($followers)][count(. | $its) = count($its)]) != 0]" mode="path-call" /></xsl:if>
@@ -691,7 +692,7 @@ constexpr float slack = 0.0001f;
 		} while (touches.happen());
 </xsl:text>
       </xsl:when>
-      <xsl:when test="$its//velocity or $its//acceleration or $its[count(. | $hands) != count($hands)]//action[not(../action/slide or $shaped)] or (not($screens) and not($goers))">
+      <xsl:when test="$its//velocity or $its//acceleration or $its[count(. | $hands | $owners) != count($hands | $owners)]//action[not(../action/slide or $shaped)] or (not($screens) and not($goers))">
         <xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there)" />
         <xsl:choose>
           <xsl:when test="$swinging">moveOn(*thing, elapsed);</xsl:when>
@@ -717,7 +718,7 @@ constexpr float slack = 0.0001f;
       <xsl:text>&#10;</xsl:text>
     </xsl:for-each>
     <xsl:if test="$landings[generate-id(ancestor::state) = generate-id(current())]">&#9;&#9;markLandings();&#10;</xsl:if>
-    <xsl:apply-templates select="." mode="conditions"><xsl:with-param name="first" select="not($its//collision or $its//velocity or $its//acceleration or $its[count(. | $hands) != count($hands)]//action[not(../action/slide or $shaped)] or computer[count(. | $thinking) = count($thinking)] or ($goers | $landings | $shaped[.//hold-step])[generate-id(ancestor::state) = generate-id(current())] or not($screens))" /></xsl:apply-templates>
+    <xsl:apply-templates select="." mode="conditions"><xsl:with-param name="first" select="not($its//collision or $its//velocity or $its//acceleration or $its[count(. | $hands | $owners) != count($hands | $owners)]//action[not(../action/slide or $shaped)] or computer[count(. | $thinking) = count($thinking)] or ($goers | $landings | $shaped[.//hold-step])[generate-id(ancestor::state) = generate-id(current())] or not($screens))" /></xsl:apply-templates>
     <xsl:call-template name="show-joins" />
     <xsl:if test="$comings and not($screens)">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
     <xsl:if test="not($screens)"><xsl:call-template name="shown-again" /></xsl:if>

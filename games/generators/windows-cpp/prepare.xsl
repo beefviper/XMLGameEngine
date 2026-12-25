@@ -246,7 +246,12 @@
       <xsl:apply-templates select="../computer[@name = $own/@from]/*[not(name() = name($own/*[1]) or name() = name($own/*[2]) or name() = name($own/*[3]))]" mode="apart" />
     </computer>
   </xsl:template>
-  <xsl:template match="input/people[not(//seat or //people[not(parent::input)])]" mode="apart" />
+  <xsl:template match="state/inputs/input[trigger][not(*[not(self::button or self::trigger[@object = //objects/group[turns][member/think]/@name])])]" mode="apart">
+    <seat turns="yes"><xsl:copy><xsl:apply-templates select="@* | node()" mode="apart" /></xsl:copy></seat>
+  </xsl:template>
+  <!-- in any order, and not a number drawn at random -->
+  <xsl:template match="picked/empty/order/random" mode="apart"><shuffled /></xsl:template>
+  <xsl:template match="input/people[not(//seat or //member/think or //people[not(parent::input)])]" mode="apart" />
   <!-- a number of its own, told by the name of the group it is in -->
   <xsl:template match="objects//group//text/*[self::number or self::letter][not(*)][starts-with(normalize-space(.), concat(ancestor::group[1]/@name, '.'))][not(contains(substring-after(normalize-space(.), '.'), '.'))]" mode="apart">
     <xsl:copy><self><xsl:value-of select="substring-after(normalize-space(.), '.')" /></self></xsl:copy>

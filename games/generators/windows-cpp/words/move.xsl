@@ -73,11 +73,12 @@
     <xsl:for-each select="$commands">
       <xsl:variable name="refusable"><xsl:apply-templates select="." mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:variable>
       <xsl:choose>
+        <xsl:when test="$refusable != '' and position() = last()"><xsl:value-of select="concat('&#9;&#9;return ', $refusable, ';&#10;')" /></xsl:when>
         <xsl:when test="$refusable != ''"><xsl:value-of select="concat('&#9;&#9;if (!', $refusable, ') { return false; }&#10;')" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="lines"><xsl:with-param name="commands" select="." /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:call-template></xsl:otherwise>
       </xsl:choose>
+      <xsl:if test="$refusable = '' and position() = last()"><xsl:text>&#9;&#9;return true;&#10;</xsl:text></xsl:if>
     </xsl:for-each>
-    <xsl:text>&#9;&#9;return true;&#10;</xsl:text>
   </xsl:template>
 
   <!-- those of an axis, in the order of the file -->

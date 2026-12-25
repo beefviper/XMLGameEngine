@@ -79,6 +79,7 @@
       <xsl:call-template name="joined-field" />
       <xsl:call-template name="held-step-fields" />
       <xsl:call-template name="hand-fields" />
+      <xsl:call-template name="owner-fields" />
       <xsl:if test="count(. | $told-by-letter) = count($told-by-letter)">&#9;&#9;char letter = 0; // of the map, that it started as&#10;</xsl:if>
       <xsl:variable name="numbers" select="variables/variable | self::group//group/variables/variable" />
       <xsl:for-each select="$numbers[not(ancestor::group[group]) or generate-id() = generate-id(key('shared-number', concat(@name, ' ', generate-id(ancestor::group[last()])))[1])]">
@@ -175,6 +176,7 @@
           <xsl:call-template name="facing-again"><xsl:with-param name="thing" select="$field" /></xsl:call-template>
         </xsl:if>
       </xsl:when>
+      <xsl:when test="parent::*[count(. | $owners) = count($owners)][turns/@sprite]" /> <!-- with the first turn -->
       <!-- where a hand is comes of what it points at -->
       <xsl:when test="count(. | $hands) = count($hands)"><xsl:apply-templates select="." mode="variables-again" /></xsl:when>
       <xsl:otherwise>

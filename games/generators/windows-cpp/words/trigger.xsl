@@ -125,7 +125,7 @@
   <!-- if (!gardenerKey(letter)) { play(Sound::Miss); } -->
   <xsl:template match="trigger/otherwise" mode="knows">
     <xsl:variable name="done" select="$doing[@name = current()/../@action]" />
-    <xsl:if test="not(ancestor::input) or count($done) != 1 or $done/*[self::condition or self::collision or self::fire or self::spawn or self::aim]">of an action that chooses, or not by a key</xsl:if>
+    <xsl:if test="not(ancestor::input) or count($done) != 1 or $done/*[self::condition[.//pick or .//place or .//pass or .//hop] or self::collision or self::fire or self::spawn or self::aim]">of an action that chooses, or not by a key</xsl:if>
   </xsl:template>
   <xsl:template match="trigger[otherwise][@from]" mode="does" priority="2">
     <xsl:call-template name="done-or" />
@@ -175,7 +175,7 @@
       </xsl:for-each>
     </xsl:for-each>
     <!-- a key is heard by the one whose turn it is -->
-    <xsl:for-each select="$players[@name = current()/@object][current()/parent::input]">
+    <xsl:for-each select="$players[@name = current()/@object][current()/ancestor::input]">
       <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template>
       <xsl:text>(*onTurn</xsl:text>
       <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="actions/action[@name = $does-of]" /><xsl:with-param name="says" select="', elapsed'" /></xsl:call-template>
@@ -183,7 +183,7 @@
     </xsl:for-each>
     <!-- for (Gate* gate : northwestThings) { gateSwing(*gate); } -->
     <xsl:variable name="from" select="@from[not(current()/@object = ($objects | $players)/@name)]" />
-    <xsl:for-each select="$whole-triggered[@name = current()/@object][not(turns and current()/parent::input)]">
+    <xsl:for-each select="$whole-triggered[@name = current()/@object][not(turns and current()/ancestor::input)]">
       <xsl:variable name="its-name"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:variable name="called"><xsl:choose><xsl:when test="parent::map and string($its-name) = string($thing)">each</xsl:when><xsl:otherwise><xsl:value-of select="$its-name" /></xsl:otherwise></xsl:choose></xsl:variable>
       <xsl:variable name="call">

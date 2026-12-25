@@ -17,7 +17,7 @@
       <xsl:when test="not(contains(' mouse.x mouse.y pad1.x pad1.y pad2.x pad2.y ', concat(' ', ., ' ')))"><xsl:value-of select="." /></xsl:when>
       <xsl:when test="ancestor::seat[not(@turns)]">of a seat</xsl:when>
       <xsl:when test="not(ancestor::state)">of every state</xsl:when>
-      <xsl:when test="../*[not(self::trigger[@object = $objects[self::object][actions/action[track]/@name = current()/../trigger/@action]/@name])]">that does more than lead one thing</xsl:when>
+      <xsl:when test="../*[not(self::trigger[@object = ($owners | $objects[self::object])[actions/action[track]/@name = current()/../trigger/@action]/@name])]">that does more than lead one thing</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="action/track[not(@* or node())]" mode="knows">
@@ -93,7 +93,7 @@ inline void trackY(Thing&amp; thing, float y)
         <!-- to the nearest of some cells: both ways at once -->
         <xsl:variable name="onto" select="$onto-tracks[ancestor::object[1]/@name = current()/trigger/@object][../@name = current()/trigger/@action]" />
         <xsl:choose>
-          <xsl:when test="trigger/@object = $hands/@name"><xsl:if test="not($axis = 'y' and ../input[@axis = 'mouse.x'])"><xsl:call-template name="leads"><xsl:with-param name="axis" select="$axis" /><xsl:with-param name="moved" select="'at != pointer'" /></xsl:call-template></xsl:if></xsl:when>
+          <xsl:when test="trigger/@object = ($hands | $owners)/@name"><xsl:if test="not($axis = 'y' and ancestor::inputs//input[@axis = 'mouse.x'])"><xsl:call-template name="leads"><xsl:with-param name="axis" select="$axis" /><xsl:with-param name="moved" select="'at != pointer'" /></xsl:call-template></xsl:if></xsl:when>
           <xsl:when test="$onto and $axis = 'y' and ../input[@axis = 'mouse.x']" />
           <xsl:when test="$onto"><xsl:call-template name="leads"><xsl:with-param name="axis" select="$axis" /><xsl:with-param name="moved" select="'at != pointer'" /><xsl:with-param name="onto" select="$onto[1]" /></xsl:call-template></xsl:when>
           <xsl:otherwise><xsl:call-template name="leads"><xsl:with-param name="axis" select="$axis" /><xsl:with-param name="moved" select="concat('at.', $axis, ' != pointer.', $axis)" /></xsl:call-template></xsl:otherwise>
@@ -136,7 +136,8 @@ inline void trackY(Thing&amp; thing, float y)
       <xsl:for-each select="$maps/object[@name = current()/@object]"><xsl:value-of select="concat(' track', substring('Column', 1, 6 * ($axis = 'x')), substring('Row', 1, 3 * ($axis = 'y')), '(')" /><xsl:apply-templates select="." mode="field" /><xsl:text>, </xsl:text><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(', at.', $axis, ');')" /></xsl:for-each>
     </xsl:for-each>
     <xsl:for-each select="trigger[@object = $hands/@name]"><xsl:text> pointWith(at);</xsl:text></xsl:for-each>
-    <xsl:for-each select="trigger[not(@object = ($maps/object | $hands)/@name)]">
+    <xsl:if test="trigger/@object = $owners/@name"> pointWith(*onTurn, at);</xsl:if>
+    <xsl:for-each select="trigger[not(@object = ($maps/object | $hands | $owners)/@name)]">
       <xsl:value-of select="concat(' track', translate($axis, 'xy', 'XY'), '(')" /><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" /><xsl:value-of select="concat(', at.', $axis, ');')" />
     </xsl:for-each>
     <xsl:text> }&#10;</xsl:text>

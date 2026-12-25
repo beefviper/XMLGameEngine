@@ -360,6 +360,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/move.xsl"
 	"games/generators/windows-cpp/words/moves.xsl"
 	"games/generators/windows-cpp/words/onto.xsl"
+	"games/generators/windows-cpp/words/owns.xsl"
 	"games/generators/windows-cpp/words/pad.xsl"
 	"games/generators/windows-cpp/words/palette.xsl"
 	"games/generators/windows-cpp/words/parts.xsl"

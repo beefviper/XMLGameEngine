@@ -14,9 +14,9 @@
   <xsl:variable name="accepting" select="$holders/holds/accepts" />
 
   <xsl:template match="holds/accepts" mode="knows">
-    <xsl:if test="*[not(self::condition or self::empty)] or empty[*[not(self::condition)]]">by more than what lies there</xsl:if>
+    <xsl:if test="*[not(self::condition or self::empty or self::any or self::wild)] or any/*[not(self::condition)] or wild/*[not(self::condition)] or count($wild) &gt; 1 or empty[*[not(self::condition)]]">by more than what lies there</xsl:if>
   </xsl:template>
-  <xsl:template match="accepts/empty | holds/carry | holds/top | holds/top/@sprite | accepts//condition/* | accepts//condition/@variable | accepts/condition/@total | accepts//condition//value | accepts//condition//add | accepts//condition//subtract" mode="knows" priority="4" />
+  <xsl:template match="accepts/empty | accepts/any | accepts/wild | accepts/wild/@variable | holds/carry | holds/top | holds/top/@sprite | accepts//condition/* | accepts//condition/@variable | accepts/condition/@total | accepts//condition//value | accepts//condition//add | accepts//condition//subtract" mode="knows" priority="4" />
   <xsl:template match="accepts//condition" mode="knows" priority="4">
     <xsl:choose>
       <xsl:when test="@*[not(name() = 'variable' or name() = 'total')] or *[not(self::equal or self::unequal or self::above or self::below or self::atleast or self::atmost)] or *[2]">of more than a number</xsl:when>
@@ -66,6 +66,7 @@
     <xsl:if test="$accepting">
       <xsl:value-of select="concat('&#10;&#9;&#9;// What it takes: one on another, the first there', substring(', and all that are laid at once', 1, 31 * boolean($accepting/condition/@total)), '.&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;bool (*follows)(const ', $held-type, '&amp; ', $held-one, ', const ', $held-type, '&amp; under) = nullptr;&#10;')" />
+      <xsl:if test="$wild"><xsl:value-of select="concat('&#9;&#9;bool (*wild)(const ', $held-type, '&amp; ', $held-one, ') = nullptr; // goes on anything, and stands for what is called&#10;&#9;&#9;int called = 0;&#10;')" /></xsl:if>
       <xsl:if test="$accepting/empty"><xsl:value-of select="concat('&#9;&#9;bool (*first)(const ', $held-type, '&amp; ', $held-one, ') = nullptr;&#10;')" /></xsl:if>
       <xsl:if test="$accepting/condition/@total"><xsl:value-of select="concat('&#9;&#9;bool (*together)(const std::vector&lt;', $held-type, '*&gt;&amp; laid) = nullptr;&#10;')" /></xsl:if>
     </xsl:if>
@@ -74,14 +75,24 @@
     <xsl:if test="//condition[@variable = 'hidden' or substring-after(@variable, '.') = 'hidden']">
       <xsl:value-of select="concat('&#9;&#9;int hidden() const { return static_cast&lt;int&gt;(std::ranges::count_if(has, [](const ', $held-type, '* ', $held-one, ') { return !isUp(*', $held-one, '); })); }&#10;')" />
     </xsl:if>
+    <xsl:if test="$wild">&#9;&#9;bool calling() const { return wild &amp;&amp; !has.empty() &amp;&amp; called == 0 &amp;&amp; wild(*has.back()); }&#10;</xsl:if>
     <xsl:if test="$accepting">
       <xsl:value-of select="concat('&#10;&#9;&#9;bool takes(const std::vector&lt;', $held-type, '*&gt;&amp; laid) const&#10;')" />
       <xsl:text>		{
-			if (!follows</xsl:text><xsl:if test="$accepting/condition/@total"> || (together &amp;&amp; !together(laid))</xsl:if><xsl:text>) { return false; }
+			if (!follows</xsl:text><xsl:if test="$accepting/condition/@total"> || (together &amp;&amp; !together(laid))</xsl:if><xsl:if test="$wild"> || calling()</xsl:if><xsl:text>) { return false; }
 			if (has.empty()) { return </xsl:text><xsl:if test="$accepting/empty">!first || first(*laid.front())</xsl:if><xsl:if test="not($accepting/empty)">true</xsl:if><xsl:text>; }
-			return isUp(*has.back()) &amp;&amp; follows(*laid.front(), *has.back());
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$wild">
+          <xsl:value-of select="concat('&#9;&#9;&#9;if (wild &amp;&amp; wild(*laid.front())) { return true; }&#10;&#9;&#9;&#9;', $held-type, ' under = *has.back();&#10;&#9;&#9;&#9;if (called != 0) { under.')" /><xsl:call-template name="wild-number" /><xsl:text> = called; }
+			return isUp(under) &amp;&amp; follows(*laid.front(), under);
 		}
 </xsl:text>
+        </xsl:when>
+        <xsl:otherwise><xsl:text>			return isUp(*has.back()) &amp;&amp; follows(*laid.front(), *has.back());
+		}
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
     </xsl:if>
   </xsl:template>
 
@@ -105,16 +116,32 @@
       </xsl:for-each>
       <xsl:if test="@sprite"><xsl:value-of select="concat($start, 'shows = ', $held-type, '::Look::')" /><xsl:call-template name="capital"><xsl:with-param name="name" select="@sprite" /></xsl:call-template><xsl:text>;&#10;</xsl:text></xsl:if>
       <xsl:for-each select="top"><xsl:value-of select="concat($start, 'turns = ', $held-type, '::Look::')" /><xsl:call-template name="capital"><xsl:with-param name="name" select="@sprite" /></xsl:call-template><xsl:text>;&#10;</xsl:text></xsl:for-each>
+      <xsl:for-each select="lift"><xsl:value-of select="concat($start, 'lift = ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
+      <xsl:for-each select="order">
+        <xsl:value-of select="concat($start, 'before = [](const ', $held-type, '&amp; ', $held-one, ', const ', $held-type, '&amp; next) { return ')" />
+        <xsl:call-template name="kept-by"><xsl:with-param name="of" select="$held-one" /></xsl:call-template><xsl:text> &lt; </xsl:text><xsl:call-template name="kept-by"><xsl:with-param name="of" select="'next'" /></xsl:call-template>
+        <xsl:text>; };&#10;</xsl:text>
+      </xsl:for-each>
       <xsl:if test="carry"><xsl:value-of select="concat($start, 'carry = true;&#10;')" /></xsl:if>
       <xsl:for-each select="accepts">
         <xsl:choose>
-          <xsl:when test="condition[not(@total)]">
+          <xsl:when test="condition[not(@total)] | any">
             <xsl:value-of select="concat($start, 'follows = [](const ', $held-type, '&amp; ', $held-one, ', const ', $held-type, '&amp; under) { return ')" />
             <xsl:for-each select="condition[not(@total)]"><xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if><xsl:apply-templates select="." mode="accepting" /></xsl:for-each>
+            <xsl:for-each select="any">
+              <xsl:if test="../condition[not(@total)]"> &amp;&amp; (</xsl:if>
+              <xsl:for-each select="condition"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:apply-templates select="." mode="accepting" /></xsl:for-each>
+              <xsl:if test="../condition[not(@total)]">)</xsl:if>
+            </xsl:for-each>
             <xsl:text>; };&#10;</xsl:text>
           </xsl:when>
           <xsl:otherwise><xsl:value-of select="concat($start, 'follows = [](const ', $held-type, '&amp;, const ', $held-type, '&amp;) { return true; }; // anything on anything&#10;')" /></xsl:otherwise>
         </xsl:choose>
+        <xsl:for-each select="wild">
+          <xsl:value-of select="concat($start, 'wild = [](const ', $held-type, '&amp; ', $held-one, ') { return ')" />
+          <xsl:for-each select="condition"><xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if><xsl:apply-templates select="." mode="accepting" /></xsl:for-each>
+          <xsl:text>; };&#10;</xsl:text>
+        </xsl:for-each>
         <xsl:for-each select="empty">
           <xsl:value-of select="concat($start, 'first = [](const ', $held-type, '&amp; ', $held-one, ') { return ')" />
           <xsl:for-each select="condition"><xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if><xsl:apply-templates select="." mode="accepting" /></xsl:for-each>

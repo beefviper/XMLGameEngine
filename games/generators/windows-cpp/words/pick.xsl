@@ -14,7 +14,7 @@
     xmlns:str="http://exslt.org/strings"
     exclude-result-prefixes="str">
 
-  <xsl:variable name="hands" select="$kinds[not(ancestor::map)][.//pick]" />
+  <xsl:variable name="hands" select="$kinds[not(ancestor::map or turns)][.//pick]" />
   <xsl:variable name="hand-type"><xsl:apply-templates select="$hands[1]" mode="type" /></xsl:variable>
   <xsl:variable name="by-hand" select="$hands//pick | $hands//place | $hands//drop | $hands//hop" />
   <xsl:variable name="led-hands" select="$hands[actions/action/track]" />
@@ -28,8 +28,8 @@
   <xsl:template match="objects/object//place" mode="knows" priority="4"><xsl:if test="not($seen-holders) or not(parent::action) or *">of more than what is held</xsl:if></xsl:template>
   <xsl:template match="objects/object[.//pick]//drop" mode="knows" priority="4"><xsl:if test="not($hands and parent::action)">by one that carries nothing</xsl:if></xsl:template>
   <xsl:template match="pick/@class | pick/most | place/@into" mode="knows" />
-  <xsl:template match="holds/picked" mode="knows"><xsl:if test="send/@from or *[not(self::send or self::empty or self::play)] or empty/*[not(self::send[all][@from])]">of more than sending on</xsl:if></xsl:template>
-  <xsl:template match="picked/empty | picked/send | picked/empty/send | picked/play" mode="knows" priority="4" />
+  <xsl:template match="holds/picked" mode="knows"><xsl:if test="send/@from or *[not(self::send or self::empty or self::play)] or not($owners) and (not(send/@into) or empty/*[not(self::send[all][@from][not(leave)])]) or $owners and empty and not(empty[send[all][leave]][order/shuffled])">of more than sending on</xsl:if></xsl:template>
+  <xsl:template match="picked/empty | picked/send | picked/empty/send | picked/empty/send/leave | picked/empty/order | picked/empty/order/shuffled | picked/play" mode="knows" priority="4" />
 
   <!-- what it does -->
   <xsl:template match="objects/object//pick" mode="refusable" priority="4"><xsl:param name="thing" /><xsl:value-of select="'pick()'" /></xsl:template>
@@ -94,6 +94,39 @@
       <xsl:value-of select="str:replace(string($lines), 'hand.', concat($field, '.'))" />
     </xsl:if>
   </xsl:template>
+  <!-- the pile beside one, or the nearest one of the next row -->
+  <xsl:template name="nearest-pile">
+    <xsl:text>		Pile* nearest = nullptr;
+		sf::Vector2f least; // how far that is on, and to the side
+		for (Pile* pile : piles)
+		{
+			const sf::Vector2f apart = pile-&gt;position - on.position;
+			const sf::Vector2f off{ (sideways ? apart.x : apart.y) * static_cast&lt;float&gt;(ahead), std::abs(sideways ? apart.y : apart.x) };
+			if (off.x &lt;= 0 || (sideways &amp;&amp; off.y != 0)) { continue; }
+			if (!nearest || off.x &lt; least.x || (off.x == least.x &amp;&amp; off.y &lt; least.y))
+			{
+				nearest = pile;
+				least = off;
+			}
+		}
+</xsl:text>
+  </xsl:template>
+  <xsl:template name="under-mouse">
+    <xsl:text>		const auto under = [mouse](const Thing&amp; thing) { return sf::FloatRect(thing.position, thing.size).contains(mouse); };
+		Pile* found = nullptr;
+		int at = -1;
+		for (Pile* pile : piles)
+		{
+			for (int i = 0; i &lt; pile-&gt;held(); ++i)
+			{
+				if (!under(*pile-&gt;has[static_cast&lt;std::size_t&gt;(i)])) { continue; }
+				found = pile;
+				at = i;
+			}
+			if (!found &amp;&amp; under(*pile)) { found = pile; }
+		}
+</xsl:text>
+  </xsl:template>
   <xsl:template name="hand-lines">
       <xsl:variable name="several" select="normalize-space($hands//pick/most[number(.) &gt; 1])" />
       <xsl:variable name="carries" select="boolean($holders/holds/carry)" />
@@ -130,20 +163,8 @@
 		}
 </xsl:text>
         </xsl:if>
-        <xsl:text>		Pile* nearest = nullptr;
-		sf::Vector2f least; // how far that is on, and to the side
-		for (Pile* pile : piles)
-		{
-			const sf::Vector2f apart = pile-&gt;position - on.position;
-			const sf::Vector2f off{ (sideways ? apart.x : apart.y) * static_cast&lt;float&gt;(ahead), std::abs(sideways ? apart.y : apart.x) };
-			if (off.x &lt;= 0 || (sideways &amp;&amp; off.y != 0)) { continue; }
-			if (!nearest || off.x &lt; least.x || (off.x == least.x &amp;&amp; off.y &lt; least.y))
-			{
-				nearest = pile;
-				least = off;
-			}
-		}
-		if (!nearest) { return false; }
+        <xsl:call-template name="nearest-pile" />
+        <xsl:text>		if (!nearest) { return false; }
 		pointAt(*nearest);
 		return true;
 	}
@@ -155,20 +176,9 @@
 	// stays where it was when there is nothing.
 	void Game::pointWith(sf::Vector2f mouse)
 	{
-		const auto under = [mouse](const Thing&amp; thing) { return sf::FloatRect(thing.position, thing.size).contains(mouse); };
-		Pile* found = nullptr;
-		int at = -1;
-		for (Pile* pile : piles)
-		{
-			for (int i = 0; i &lt; pile-&gt;held(); ++i)
-			{
-				if (!under(*pile-&gt;has[static_cast&lt;std::size_t&gt;(i)])) { continue; }
-				found = pile;
-				at = i;
-			}
-			if (!found &amp;&amp; under(*pile)) { found = pile; }
-		}
-		hand.pointer = mouse;
+</xsl:text>
+        <xsl:call-template name="under-mouse" />
+        <xsl:text>		hand.pointer = mouse;
 		hand.byMouse = true;
 		hand.over = found != nullptr;
 		if (!found) { return; }
