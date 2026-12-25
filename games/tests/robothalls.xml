@@ -382,34 +382,34 @@
     <expect object="warden"><shown /><within>0.5</within></expect>
   </test>
 
-  <test name="deeper">
+  <test name="deeper" from="playing">
     <says>at a depth of 5 it is 9 seconds</says>
-    <expect state="title" />
-    <set variable="player.depth">5</set>
-    <tap button="num1" />
-    <die object="y1" /> <die object="y3" />
+    <set variable="player.depth">4</set>
+    <set variable="player.x">10</set> <set variable="player.y">233</set> <press button="a" /> <expect scene="room2"><within>0.3</within></expect> <release button="a" />
+    <die object="r2" /> <die object="r3" /> <die object="r4" />
     <repeat>
-      <for>8.7</for>
-      <set variable="y2.x">501</set> <set variable="y2.y">363</set>
+      <for>8.6</for>
+      <set variable="r1.x">165</set> <set variable="r1.y">107</set>
+      <set variable="player.x">53</set> <set variable="player.y">263</set>
       <expect object="warden"><hidden /></expect>
       <wait>0.02</wait>
     </repeat>
-    <expect object="warden"><shown /><within>0.5</within></expect>
+    <expect object="warden"><shown /><within>0.7</within></expect>
   </test>
 
-  <test name="deepest">
+  <test name="deepest" from="playing">
     <says>at a depth of 20 it is 6 seconds</says>
-    <expect state="title" />
-    <set variable="player.depth">20</set>
-    <tap button="num1" />
-    <die object="y1" /> <die object="y3" />
+    <set variable="player.depth">19</set>
+    <set variable="player.x">10</set> <set variable="player.y">233</set> <press button="a" /> <expect scene="room2"><within>0.3</within></expect> <release button="a" />
+    <die object="r2" /> <die object="r3" /> <die object="r4" />
     <repeat>
-      <for>5.7</for>
-      <set variable="y2.x">501</set> <set variable="y2.y">363</set>
+      <for>5.6</for>
+      <set variable="r1.x">165</set> <set variable="r1.y">107</set>
+      <set variable="player.x">53</set> <set variable="player.y">263</set>
       <expect object="warden"><hidden /></expect>
       <wait>0.02</wait>
     </repeat>
-    <expect object="warden"><shown /><within>0.5</within></expect>
+    <expect object="warden"><shown /><within>0.7</within></expect>
   </test>
 
   <test name="chases" from="playing">

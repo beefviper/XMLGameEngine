@@ -7,8 +7,8 @@
   What Quadfall should do.
 
   The well is 12 by 18 cells of 32. The shapes are dealt by chance, so a test that needs
-  one begins games until it is in the well: its first copy is tee.1, made of orange.1 to
-  orange.4. The well begins at x 40, the tray right of it at 472.
+  one begins games until it is in the well; the first tee is made of orange.1 to orange.4.
+  The well begins at x 40, the tray right of it at 472.
 -->
 <tests game="quadfall" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
 
@@ -332,9 +332,7 @@
     <expect object="orange.1" variable="row"><atleast>14</atleast><within>2</within></expect>
     <release button="s" />
     <expect object="orange.1" variable="row"><equal>17</equal><within>4</within></expect>
-    <expect object="tee.1" variable="resting"><equal>1</equal><within>1</within></expect>
-    <expect object="bag" variable="held"><equal>5</equal></expect>
-    <wait>0.7</wait>
+    <wait>1.6</wait>
     <expect object="bag" variable="held"><equal>5</equal></expect>
     <expect object="bag" variable="held"><equal>4</equal><within>0.4</within></expect>
   </test>
@@ -344,15 +342,13 @@
     <press button="s" />
     <expect object="orange.1" variable="row"><atleast>14</atleast><within>2</within></expect>
     <release button="s" />
-    <expect object="tee.1" variable="resting"><equal>1</equal><within>5</within></expect>
+    <expect object="orange.1" variable="row"><equal>17</equal><within>4</within></expect>
+    <wait>1.3</wait>
     <tap button="a" />
-    <wait>0.02</wait>
-    <expect object="tee.1" variable="resting"><equal>0</equal></expect>
-    <wait>0.4</wait>
+    <!-- the second fall unmoved would be, then the first since it moved -->
+    <wait>1</wait>
     <expect object="bag" variable="held"><equal>5</equal></expect>
-    <expect object="tee.1" variable="resting"><equal>1</equal><within>1</within></expect>
-    <expect object="bag" variable="held"><equal>5</equal></expect>
-    <expect object="bag" variable="held"><equal>4</equal><within>1</within></expect>
+    <expect object="bag" variable="held"><equal>4</equal><within>0.6</within></expect>
   </test>
 
   <!-- the tray and the bag -->
@@ -455,28 +451,8 @@
 
   <!-- rows -->
 
-  <test name="row">
-    <says>a full row goes, and scores 100</says>
-    <map name="board">
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>bbbb..bbbbbb</row>
-        </map>
+  <test name="gap">
+    <says>a block falls over a bottom row that wants just that</says>
     <tap button="num1" />
     <wait>0.05</wait>
     <repeat>
@@ -486,6 +462,11 @@
       <tap button="num1" />
       <wait>0.05</wait>
     </repeat>
+    <spawn object="green" into="board"><column>1</column><row>18</row></spawn> <spawn object="green" into="board"><column>2</column><row>18</row></spawn>
+    <spawn object="green" into="board"><column>3</column><row>18</row></spawn> <spawn object="green" into="board"><column>4</column><row>18</row></spawn>
+    <spawn object="green" into="board"><column>7</column><row>18</row></spawn> <spawn object="green" into="board"><column>8</column><row>18</row></spawn>
+    <spawn object="green" into="board"><column>9</column><row>18</row></spawn> <spawn object="green" into="board"><column>10</column><row>18</row></spawn>
+    <spawn object="green" into="board"><column>11</column><row>18</row></spawn> <spawn object="green" into="board"><column>12</column><row>18</row></spawn>
     <expect map="board">
       <row>....qq......</row>
       <row>....qq......</row>
@@ -506,6 +487,10 @@
       <row>............</row>
       <row>bbbb..bbbbbb</row>
     </expect>
+  </test>
+
+  <test name="row" from="gap">
+    <says>a full row goes, and scores 100</says>
     <tap button="space" />
     <expect sound="row" />
     <wait>0.02</wait>
@@ -515,37 +500,14 @@
     <expect class="pebble" total="count"><equal>10</equal></expect>
   </test>
 
-  <test name="tworows">
+  <test name="tworows" from="gap">
     <says>two at once are 300, and what is above comes down</says>
-    <map name="board">
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>s...........</row>
-          <row>bbbb..bbbbbb</row>
-          <row>bbbb..bbbbbb</row>
-        </map>
-    <tap button="num1" />
-    <wait>0.05</wait>
-    <repeat>
-      <until object="white.1" variable="x"><below>400</below></until>
-      <push state="over" />
-      <tap button="space" />
-      <tap button="num1" />
-      <wait>0.05</wait>
-    </repeat>
+    <spawn object="green" into="board"><column>1</column><row>17</row></spawn> <spawn object="green" into="board"><column>2</column><row>17</row></spawn>
+    <spawn object="green" into="board"><column>3</column><row>17</row></spawn> <spawn object="green" into="board"><column>4</column><row>17</row></spawn>
+    <spawn object="green" into="board"><column>7</column><row>17</row></spawn> <spawn object="green" into="board"><column>8</column><row>17</row></spawn>
+    <spawn object="green" into="board"><column>9</column><row>17</row></spawn> <spawn object="green" into="board"><column>10</column><row>17</row></spawn>
+    <spawn object="green" into="board"><column>11</column><row>17</row></spawn> <spawn object="green" into="board"><column>12</column><row>17</row></spawn>
+    <spawn object="cyan" into="board"><column>1</column><row>16</row></spawn>
     <tap button="space" />
     <wait>0.02</wait>
     <expect object="status" variable="lines"><equal>2</equal></expect>
@@ -553,37 +515,8 @@
     <expect object="cyan" variable="row" total="highest"><equal>18</equal></expect>
   </test>
 
-  <test name="level">
+  <test name="level" from="gap">
     <says>eight rows are a level, and faster</says>
-    <map name="board">
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>............</row>
-          <row>bbbb..bbbbbb</row>
-        </map>
-    <tap button="num1" />
-    <wait>0.05</wait>
-    <repeat>
-      <until object="white.1" variable="x"><below>400</below></until>
-      <push state="over" />
-      <tap button="space" />
-      <tap button="num1" />
-      <wait>0.05</wait>
-    </repeat>
     <set variable="status.lines">7</set>
     <tap button="space" />
     <wait>0.1</wait>

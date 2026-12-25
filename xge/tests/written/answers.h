@@ -104,6 +104,9 @@ public:
 		parts[name].looks.push_back({ called, [&field, look] { return field == look; }, [&field, look, become = std::move(become)] { if (become) { become(look); } else { field = look; } } });
 	}
 
+	// So many of those out of play in it again, as the program does it.
+	void reveals(const std::string& name, std::function<void(int)> does) { revealing[name] = std::move(does); }
+
 	// The only one it has.
 	void look(const std::string& name, const std::string& called) { parts[name].looks.push_back({ called, [] { return true; }, [] {} }); }
 
@@ -172,6 +175,7 @@ public:
 			}
 			return now;
 		};
+		if constexpr (!requires(One one) { one.gone; }) { all.takes = [&there](void* gone) { there.remove_if([gone](const One& one) { return &one == gone; }); }; }
 		all.makes = [makes = std::move(makes)](int kind) -> void* { return makes(kind); };
 		all.says = [this, says](const std::string& called, void* one) { says(*this, called, *static_cast<One*>(one)); };
 		lists.push_back(std::move(all));
@@ -238,9 +242,11 @@ private:
 		std::vector<Kind> kinds;
 		std::function<std::vector<void*>()> now;
 		std::function<int(void*)> lookOf;
+		std::function<void(void*)> takes; // out of the game; none: what has gone says so itself
 		std::function<void*(int)> makes; // one more, of that kind, counted from 1
 		std::function<void(const std::string&, void*)> says;
 		std::map<void*, std::string> called;
+		std::vector<void*> before; // in their order when they were last called so
 		std::set<std::string> dead; // taken out of play by a test: their numbers are not free
 	};
 
@@ -383,10 +389,11 @@ private:
 			own.visible = false;
 			if constexpr (requires { own.gone; }) { own.gone = true; }
 		};
-		number(name, "x", own.position.x);
-		number(name, "y", own.position.y);
-		number(name, "width", own.size.x);
-		number(name, "height", own.size.y);
+		// a line's size is how far it goes, either way
+		parts[name].numbers["x"] = { [&own] { return own.position.x + std::min(own.size.x, 0.0f); }, [&own](float value) { own.position.x = value; } };
+		parts[name].numbers["y"] = { [&own] { return own.position.y + std::min(own.size.y, 0.0f); }, [&own](float value) { own.position.y = value; } };
+		parts[name].numbers["width"] = { [&own] { return std::abs(own.size.x); }, [&own](float value) { own.size.x = value; } };
+		parts[name].numbers["height"] = { [&own] { return std::abs(own.size.y); }, [&own](float value) { own.size.y = value; } };
 		number(name, "velocity.x", own.velocity.x);
 		number(name, "velocity.y", own.velocity.y);
 		live(name, "speed", [&own] { return std::hypot(own.velocity.x, own.velocity.y); });
@@ -462,6 +469,18 @@ private:
 		if (asked == "sounds") { return allSo(sounds); }
 		if (asked == "names") { return joined(parts); }
 		if (asked == "maps") { return onMaps(); }
+		if (asked == "drawn")
+		{
+			std::map<const void*, std::string> called;
+			for (const auto& [one, part] : parts) { if (part.thing) { called.emplace(part.thing, one); } }
+			for (const Several& all : lists) { called.insert(all.called.begin(), all.called.end()); }
+			std::string all;
+			for (const Thing* thing : drawn())
+			{
+				if (const auto its = called.find(thing); its != called.end() && isShown(*thing)) { all += (all.empty() ? "" : "\t") + its->second; }
+			}
+			return all;
+		}
 		if (asked == "push")
 		{
 			if constexpr (requires { game->pushes(name); }) { if (!game->pushes(name)) { return "?"; } listAgain(); return "yes"; }
@@ -509,7 +528,13 @@ private:
 		{
 			if (!part->thing) { return "?"; }
 			part->leaves();
-			for (Several& all : lists) { for (const auto& [one, called] : all.called) { if (called == name) { all.dead.insert(name); } } }
+			for (Several& all : lists)
+			{
+				const auto one = std::find_if(all.called.begin(), all.called.end(), [&](const auto& each) { return each.second == name; });
+				if (one == all.called.end()) { continue; }
+				all.dead.insert(name);
+				if (all.takes) { all.takes(one->first); }
+			}
 			listAgain();
 			return "yes";
 		}
@@ -634,6 +659,15 @@ private:
 
 	// Each that comes is called as the engine calls it: the file's own by their
 	// number, one made from another after that one, by the first number free.
+	// Those that stay keep their order, with any new ones after them. Where that
+	// is not so the list was laid anew, some of it where others had lain.
+	static bool isLaidAnew(const std::vector<void*>& before, const std::vector<void*>& now)
+	{
+		std::vector<void*> stayed;
+		for (void* one : before) { if (std::find(now.begin(), now.end(), one) != now.end()) { stayed.push_back(one); } }
+		return !std::equal(stayed.begin(), stayed.end(), now.begin());
+	}
+
 	void nameLists()
 	{
 		for (const std::string& name : passing) { parts.erase(name); }
@@ -643,6 +677,10 @@ private:
 			const std::vector<void*> now = all.now();
 			std::map<void*, std::string> called;
 			std::set<std::string> taken;
+			std::size_t first = 0;
+			for (const Kind& kind : all.kinds) { first += kind.first; }
+			if (first > 0 && now.size() >= first && isLaidAnew(all.before, now)) { all.called.clear(); }
+			all.before = now;
 			for (void* one : now)
 			{
 				if (const auto before = all.called.find(one); before != all.called.end())
@@ -651,8 +689,6 @@ private:
 					taken.insert(before->second);
 				}
 			}
-			std::size_t first = 0;
-			for (const Kind& kind : all.kinds) { first += kind.first; }
 			const bool anew = called.empty() && (first > 0 || all.dead.empty()) && now.size() >= first; // a new game
 			if (anew) { all.dead.clear(); }
 			taken.insert(all.dead.begin(), all.dead.end());
@@ -777,6 +813,10 @@ private:
 	std::string reveal(const std::vector<std::string>& words)
 	{
 		int left = static_cast<int>(std::stof(words[1]));
+		for (const auto& [name, does] : revealing)
+		{
+			if (words[2] == name || words[2].compare(0, name.size() + 1, name + ".") == 0) { does(left); listAgain(); return "yes"; }
+		}
 		for (std::size_t i = 2; i < words.size() && left > 0; ++i)
 		{
 			Part* const part = partOf(words[i]);
@@ -909,6 +949,7 @@ private:
 		parts.clear();
 		lists.clear();
 		piles.clear();
+		revealing.clear();
 		inShapes.clear();
 		shapesOn.clear();
 		passing.clear();
@@ -932,6 +973,7 @@ private:
 	std::map<std::string, std::vector<Called>> scenes; // by the state they are in
 	std::map<std::string, Part> parts;
 	std::vector<Holds> piles;
+	std::map<std::string, std::function<void(int)>> revealing;
 	std::vector<Several> lists;
 	std::vector<std::any> inShapes; // each goes through the lists of parts
 	std::vector<std::function<void(const std::function<void(void*, const void*)>&)>> shapesOn; // and tells which map each part is on

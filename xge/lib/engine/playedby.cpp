@@ -183,9 +183,9 @@ namespace xge
 			std::vector<std::string> drawn() override
 			{
 				std::map<std::string, std::string> inGame;
-				for (const Object& object : plan->getCurrentObjects()) { inGame.emplace(nameOf(object), object.name.str()); }
-				std::vector<std::string> all = wordsOf(said("drawn"));
-				for (std::string& name : all) { if (const auto its = inGame.find(name); its != inGame.end()) { name = its->second; } }
+				for (const Object& object : game().getCurrentObjects()) { if (isInScene(object)) { inGame.emplace(nameOf(object), object.name.str()); } }
+				std::vector<std::string> all;
+				for (const std::string& part : wordsOf(said("drawn"))) { if (const auto its = inGame.find(part); its != inGame.end()) { all.push_back(its->second); } }
 				return all;
 			}
 
@@ -245,7 +245,7 @@ namespace xge
 				{
 					// A group that has some from the start: any of those will do.
 					const std::vector<Object>& all = plan->getCurrentObjects();
-					const auto first = std::find_if(all.begin(), all.end(), [&](const Object& each) { return each.named(its) || each.name.str().starts_with(its.str() + "."); });
+					const auto first = std::find_if(all.begin(), all.end(), [&](const Object& each) { return each.named(its) || each.name.str().compare(0, its.str().size() + 1, its.str() + ".") == 0; });
 					if (first != all.end()) { original = &*first; }
 				}
 				if (!original) { throw std::runtime_error("the program has a '" + name + "', which the game has not"); }

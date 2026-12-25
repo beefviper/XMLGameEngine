@@ -102,7 +102,6 @@
       <row>###############</row>
     </map>
     <tap button="num1" />
-    <die object="foxes" />
     <tap button="a" />
     <expect object="status" variable="score"><equal>100</equal><within>1</within></expect>
     <expect state="playing" />

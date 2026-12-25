@@ -30,7 +30,13 @@
     <xsl:if test="not((ancestor::object | ancestor::group)/collisions//carry) or ancestor::map">by one that carries nothing</xsl:if>
   </xsl:template>
 
-  <xsl:template match="carry" mode="statement"><xsl:param name="thing" /><xsl:value-of select="concat('pickUp(', $thing, ', other);')" /></xsl:template>
+  <xsl:template match="carry" mode="statement"><xsl:param name="thing" />
+    <!-- not taken, nothing more is done -->
+    <xsl:choose>
+      <xsl:when test="following-sibling::*"><xsl:value-of select="concat('if (!pickUp(', $thing, ', other)) { return; }')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('pickUp(', $thing, ', other);')" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template match="drop" mode="statement"><xsl:param name="thing" /><xsl:value-of select="concat('putDown(', $thing, ');')" /></xsl:template>
 
   <!-- as it starts again -->
@@ -71,15 +77,17 @@ inline void letGo(Thing&amp; thing)
 	thing.carries = nullptr;
 </xsl:text><xsl:if test="$drops">&#9;thing.dropped = nullptr;&#10;</xsl:if><xsl:text>}
 
-// Picked up and taken along, held where it is now: one at a time, and by one.
-inline void pickUp(Thing&amp; thing, Thing&amp; other)
+// Picked up and taken along, held where it is now: one at a time, and by one;
+// false when it was carried already, or not yet left.
+inline bool pickUp(Thing&amp; thing, Thing&amp; other)
 {
-	if (thing.carries == &amp;other</xsl:text><xsl:if test="$drops"> || thing.dropped == &amp;other</xsl:if><xsl:text>) { return; }
+	if (thing.carries == &amp;other</xsl:text><xsl:if test="$drops"> || thing.dropped == &amp;other</xsl:if><xsl:text>) { return false; }
 	if (thing.carries) { thing.carries->carrier = nullptr; }
 	if (other.carrier) { other.carrier->carries = nullptr; }
 	thing.carries = &amp;other;
 	thing.carriedAt = </xsl:text><xsl:choose><xsl:when test="$swinging">turnedBy(other.position + other.size / 2.0f - hingeOf(thing), -thing.heading)</xsl:when><xsl:otherwise>other.position - thing.position</xsl:otherwise></xsl:choose><xsl:text>;
 	other.carrier = &amp;thing;
+	return true;
 }
 
 // What is carried goes as its carrier does, so that it meets what is on the way.

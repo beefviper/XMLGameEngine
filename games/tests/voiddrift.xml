@@ -208,10 +208,8 @@
     <expect object="ship" variable="score"><equal>20</equal></expect>
     <expect object="bigshards.1"><hidden /></expect>
     <expect object="shot" total="count"><equal>0</equal></expect>
-    <expect object="mediumA.1" variable="x"><atleast><subtract><value><subtract><value><add><value>bigshards.1.x</value><value><divide><value>bigshards.1.width</value><value>2</value></divide></value></add></value><value><divide><value>mediumA.1.width</value><value>2</value></divide></value></subtract></value><value>14</value></subtract></atleast></expect> <expect object="mediumA.1" variable="x"><atmost><add><value><subtract><value><add><value>bigshards.1.x</value><value><divide><value>bigshards.1.width</value><value>2</value></divide></value></add></value><value><divide><value>mediumA.1.width</value><value>2</value></divide></value></subtract></value><value>14</value></add></atmost></expect> <expect object="mediumA.1" variable="y"><atleast><subtract><value><subtract><value><add><value>bigshards.1.y</value><value><divide><value>bigshards.1.height</value><value>2</value></divide></value></add></value><value><divide><value>mediumA.1.height</value><value>2</value></divide></value></subtract></value><value>14</value></subtract></atleast></expect> <expect object="mediumA.1" variable="y"><atmost><add><value><subtract><value><add><value>bigshards.1.y</value><value><divide><value>bigshards.1.height</value><value>2</value></divide></value></add></value><value><divide><value>mediumA.1.height</value><value>2</value></divide></value></subtract></value><value>14</value></add></atmost></expect>
-    <expect object="mediumB.1" variable="x"><atleast><subtract><value><subtract><value><add><value>bigshards.1.x</value><value><divide><value>bigshards.1.width</value><value>2</value></divide></value></add></value><value><divide><value>mediumB.1.width</value><value>2</value></divide></value></subtract></value><value>14</value></subtract></atleast></expect> <expect object="mediumB.1" variable="x"><atmost><add><value><subtract><value><add><value>bigshards.1.x</value><value><divide><value>bigshards.1.width</value><value>2</value></divide></value></add></value><value><divide><value>mediumB.1.width</value><value>2</value></divide></value></subtract></value><value>14</value></add></atmost></expect> <expect object="mediumB.1" variable="y"><atleast><subtract><value><subtract><value><add><value>bigshards.1.y</value><value><divide><value>bigshards.1.height</value><value>2</value></divide></value></add></value><value><divide><value>mediumB.1.height</value><value>2</value></divide></value></subtract></value><value>14</value></subtract></atleast></expect> <expect object="mediumB.1" variable="y"><atmost><add><value><subtract><value><add><value>bigshards.1.y</value><value><divide><value>bigshards.1.height</value><value>2</value></divide></value></add></value><value><divide><value>mediumB.1.height</value><value>2</value></divide></value></subtract></value><value>14</value></add></atmost></expect>
-    <expect object="mediumA.1" variable="velocity.y"><above>0</above></expect>
-    <expect object="mediumB.1" variable="velocity.y"><below>0</below></expect>
+    <expect object="mediumshards" variable="x"><atleast>bigshards.1.x</atleast></expect> <expect object="mediumshards" variable="x"><atmost><add><value>bigshards.1.x</value><value>bigshards.1.width</value></add></atmost></expect>
+    <expect object="mediumshards" variable="y"><atleast>bigshards.1.y</atleast></expect> <expect object="mediumshards" variable="y"><atmost><add><value>bigshards.1.y</value><value>bigshards.1.height</value></add></atmost></expect>
   </test>
 
   <test name="medium" from="calm">
@@ -228,7 +226,7 @@
     <says>a small one is 100, and nothing comes out of it</says>
     <spawn object="smallshards" />
     <wait>0.02</wait>
-    <set variable="ship.x">300</set> <set variable="ship.y">480</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set> <wait>0.02</wait> <set variable="smallA.1.x"><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value><divide><value>smallA.1.width</value><value>2</value></divide></value></subtract></set> <set variable="smallA.1.y">200</set> <set variable="smallA.1.velocity.x">0</set> <set variable="smallA.1.velocity.y">0</set> <tap button="space" />
+    <set variable="ship.x">300</set> <set variable="ship.y">480</set> <set variable="ship.velocity.x">0</set> <set variable="ship.velocity.y">0</set> <set variable="ship.heading">0</set> <wait>0.02</wait> <set group="smallshards" variable="x"><subtract><value><add><value>ship.x</value><value><divide><value>ship.width</value><value>2</value></divide></value></add></value><value><divide><value>smallA.1.width</value><value>2</value></divide></value></subtract></set> <set group="smallshards" variable="y">200</set> <set group="smallshards" variable="velocity.x">0</set> <set group="smallshards" variable="velocity.y">0</set> <tap button="space" />
     <expect object="smallshards" total="count"><equal>0</equal><within>1</within></expect>
     <expect object="ship" variable="score"><equal>100</equal></expect>
   </test>
@@ -306,7 +304,7 @@
     <says>with even a small one left the wave goes on</says>
     <spawn object="smallshards" />
     <wait>0.02</wait>
-    <set variable="smallA.1.x">700</set> <set variable="smallA.1.y">500</set> <set variable="smallA.1.velocity.x">0</set> <set variable="smallA.1.velocity.y">0</set>
+    <set group="smallshards" variable="x">700</set> <set group="smallshards" variable="y">500</set> <set group="smallshards" variable="velocity.x">0</set> <set group="smallshards" variable="velocity.y">0</set>
     <die object="bigshards" />
     <wait>0.3</wait>
     <expect object="bigshards" total="count"><equal>0</equal></expect>

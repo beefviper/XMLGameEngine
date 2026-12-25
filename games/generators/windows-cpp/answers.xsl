@@ -106,6 +106,13 @@ static void name(Answers&lt;Opened&gt;&amp; it, Opened&amp; game)
         </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
+    <xsl:for-each select="$revealed[not(@each)]">
+      <xsl:text>	it.reveals("</xsl:text><xsl:for-each select="ancestor::state | ancestor::scene"><xsl:value-of select="concat(@name, '.')" /></xsl:for-each><xsl:apply-templates select="." mode="asked-name" />
+      <xsl:choose>
+        <xsl:when test="self::group[not(count(member) = 1)]">", [&amp;](int many) { game.reveal<xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template>(many); });&#10;</xsl:when>
+        <xsl:otherwise>", [&amp;](int) { game.reveal<xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template>(); });&#10;</xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
     <xsl:for-each select="$shaped">	it.shapes(game.<xsl:apply-templates select="." mode="field" />);&#10;</xsl:for-each>
     <xsl:for-each select="$lists">
       <xsl:variable name="group" select="." />

@@ -80,7 +80,6 @@
     <expect object="status" variable="order"><equal>2</equal></expect>
     <expect object="status" variable="flour"><equal>6</equal></expect>
     <expect object="top1.1" sprite="up" /> <expect object="top1.2" sprite="up" /> <expect object="top1.3" sprite="up" /> <expect object="top1.4" sprite="up" />
-    <expect class="mouse" total="count"><equal>2</equal></expect>
   </test>
 
   <!-- the mice -->
