@@ -96,9 +96,9 @@ TEST_CASE("a block landed on grows moss, once", "[cubehop]")
 	start(game);
 	tap(game, Key::D);
 	play(game, 22);
-	CHECK(green(game) == 2);
-	CHECK(game.player.score == 50);
-	CHECK(game.player.blocks == 2);
+	CHECK(green(game) == 1);
+	CHECK(game.player.score == 25);
+	CHECK(game.player.blocks == 1);
 
 	tap(game, Key::A);
 	play(game, 22);

@@ -137,6 +137,7 @@ namespace xge
 
 			std::optional<float> number(const Object& object, const std::string& variable) override
 			{
+				if (variable == "x" || variable == "y" || variable == "width" || variable == "height") { learnPlaces(); }
 				const std::string number = answer("number", nameOf(object), variable);
 				if (number == "?") { return std::nullopt; }
 				return numberFrom(number);
@@ -343,15 +344,34 @@ namespace xge
 			// Nothing has another answer until the program is told something.
 			std::string answerTo(const std::string& line)
 			{
-				static const std::set<std::string> asks{ "cell", "colors", "copies", "drawn", "holder", "look", "maps", "mirrored", "names", "number", "reads", "scene", "shown", "sounds", "state" };
+				static const std::set<std::string> asks{ "cell", "colors", "copies", "drawn", "holder", "look", "maps", "mirrored", "names", "number", "places", "reads", "scene", "shown", "sounds", "state" };
 				if (!asks.contains(line.substr(0, line.find('\t'))))
 				{
 					answered.clear();
+					knowsPlaces = false;
 					return talk.ask(line);
 				}
 				const auto [its, isNew] = answered.try_emplace(line);
 				if (isNew) { its->second = talk.ask(line); }
 				return its->second;
+			}
+
+			// Where everything is, in one answer: a test may want it of each of hundreds
+			// of things, every frame. A program need not have this one.
+			void learnPlaces()
+			{
+				if (knowsPlaces) { return; }
+				knowsPlaces = true;
+				const std::string all = answer("places");
+				if (all == "?") { return; }
+				for (const std::string& each : wordsOf(all))
+				{
+					std::istringstream words(each);
+					std::string name;
+					words >> name;
+					for (const char* const number : { "x", "y", "width", "height" }) { words >> answered[lineOf("number", name, std::string(number))]; }
+					words >> answered[lineOf("shown", name)];
+				}
 			}
 
 			// As `answer`, of what it has to know.
@@ -379,6 +399,7 @@ namespace xge
 			std::map<std::string, std::string> scenes; // by the state, that of now
 			bool knowsCopies{ false };
 			std::unordered_map<std::string, std::string> answered; // since it was last told something
+			bool knowsPlaces{ false };
 		};
 	}
 

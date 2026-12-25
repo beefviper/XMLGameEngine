@@ -210,6 +210,7 @@ What comes and goes (a shot, the pieces of a map) is in lists, each thing after 
 | `maps` | those that lie on another map than their own: `playing.red.1 next` |
 | `state`, `scene playing` | `playing`, `playing.wave2` |
 | `number playing.ball hits` | the number, `?` when it has none called that |
+| `places` | where everything seen is, how wide and high, and whether it is on the screen: `playing.ball 392 300 16 16 yes`, a tab between each. It spares a question for each, and may be left out |
 | `shown playing.ball` | whether it is on the screen |
 | `look playing.table` | `moving` |
 | `reads playing.offer` | what the text says, `?` when it is none |

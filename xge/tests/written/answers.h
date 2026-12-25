@@ -180,6 +180,11 @@ public:
 			return now;
 		};
 		if constexpr (!requires(One one) { one.gone; }) { all.takes = [&there](void* gone) { there.remove_if([gone](const One& one) { return &one == gone; }); }; }
+		all.thingOf = [](void* one) -> const Thing*
+		{
+			if constexpr (std::is_convertible_v<One*, const Thing*>) { return static_cast<One*>(one); }
+			else { return nullptr; }
+		};
 		all.makes = [makes = std::move(makes)](int kind) -> void* { return makes(kind); };
 		all.says = [this, says](const std::string& called, void* one) { says(*this, called, *static_cast<One*>(one)); };
 		lists.push_back(std::move(all));
@@ -246,6 +251,7 @@ private:
 		std::vector<Kind> kinds;
 		std::function<std::vector<void*>()> now;
 		std::function<int(void*)> lookOf;
+		std::function<const Thing*(void*)> thingOf; // none: it is nothing seen
 		std::function<void(void*)> takes; // out of the game; none: what has gone says so itself
 		std::function<void*(int)> makes; // one more, of that kind, counted from 1
 		std::function<void(const std::string&, void*)> says;
@@ -399,9 +405,8 @@ private:
 			}
 			if constexpr (requires { own.gone; }) { own.gone = true; }
 		};
-		// a line's size is how far it goes, either way
-		parts[name].numbers["x"] = { [&own] { return own.position.x + std::min(own.size.x, 0.0f); }, [&own](float value) { own.position.x = value; } };
-		parts[name].numbers["y"] = { [&own] { return own.position.y + std::min(own.size.y, 0.0f); }, [&own](float value) { own.position.y = value; } };
+		parts[name].numbers["x"] = { [&own] { return leftOf(own); }, [&own](float value) { own.position.x = value; } };
+		parts[name].numbers["y"] = { [&own] { return topOf(own); }, [&own](float value) { own.position.y = value; } };
 		parts[name].numbers["width"] = { [&own] { return std::abs(own.size.x); }, [&own](float value) { own.size.x = value; } };
 		parts[name].numbers["height"] = { [&own] { return std::abs(own.size.y); }, [&own](float value) { own.size.y = value; } };
 		number(name, "velocity.x", own.velocity.x);
@@ -486,6 +491,7 @@ private:
 		if (asked == "sounds") { return allSo(sounds); }
 		if (asked == "names") { return joined(parts); }
 		if (asked == "maps") { return onMaps(); }
+		if (asked == "places") { return places(); }
 		if (asked == "drawn")
 		{
 			std::map<const void*, std::string> called;
@@ -580,10 +586,38 @@ private:
 
 	static std::string numberOf(const Part& part, const std::string& variable)
 	{
+		return written(part.numbers.at(variable).get());
+	}
+
+	static std::string written(float number)
+	{
 		std::ostringstream text;
 		text.precision(9);
-		text << part.numbers.at(variable).get();
+		text << number;
 		return text.str();
+	}
+
+	// A line's size is how far it goes, either way.
+	static float leftOf(const Thing& thing) { return thing.position.x + std::min(thing.size.x, 0.0f); }
+	static float topOf(const Thing& thing) { return thing.position.y + std::min(thing.size.y, 0.0f); }
+
+	std::string placeOf(const std::string& name, const Thing& thing, const std::set<const Thing*>& shown) const
+	{
+		std::string place = name;
+		for (const float number : { leftOf(thing), topOf(thing), std::abs(thing.size.x), std::abs(thing.size.y) }) { place += " " + written(number); }
+		return place + (shown.contains(&thing) ? " yes" : " no");
+	}
+
+	// Where everything is, how large, and whether it is shown.
+	std::string places()
+	{
+		std::set<const Thing*> shown;
+		for (const Thing* thing : drawn()) { if (thing->visible && !isHidden(*thing)) { shown.insert(thing); } }
+		std::string all;
+		const auto add = [&](const std::string& name, const Thing* thing) { if (thing) { all += (all.empty() ? "" : "\t") + placeOf(name, *thing, shown); } };
+		for (const auto& [name, part] : parts) { add(name, part.thing); }
+		for (const Several& these : lists) { for (const auto& [one, called] : these.called) { if (!parts.contains(called)) { add(called, these.thingOf(one)); } } }
+		return all;
 	}
 
 	// What a test put somewhere has moved there: it touches what is there,

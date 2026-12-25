@@ -84,10 +84,12 @@ inline std::vector&lt;Line&gt; linesTurned(std::vector&lt;Line&gt; lines, float 
 	const float half = (side - 1) / 2;
 	for (Line&amp; line : lines)
 	{
+		// it is drawn right and down of its points, and turned goes through them
+		const float corner = std::floor((std::max(line.thickness, 1.0f) - 1) / 2);
 		for (sf::Vector2f* point : { &amp;line.from, &amp;line.to })
 		{
 			const sf::Vector2f out = *point - middle;
-			*point = { half + out.x * across - out.y * down, half + out.x * down + out.y * across };
+			*point = { half - corner + out.x * across - out.y * down, half - corner + out.x * down + out.y * across };
 		}
 	}
 	return lines;
