@@ -96,6 +96,12 @@ namespace xge
 				if (const auto* reveal = std::get_if<WrittenReveal>(&verb.own)) { return isSo(revealLine(verb.object, reveal->count ? worth(*reveal->count) : 1.0f)); }
 				if (const auto* send = std::get_if<WrittenSend>(&verb.own); send && verb.object.empty() && !send->selected && !send->fits)
 				{
+					// All of a pack, wherever each lies.
+					if (send->all && !plan->isHolder(plan->object(Name::of(verb.from))))
+					{
+						for (const Object& item : plan->getCurrentObjects()) { if (item.named(Name::of(verb.from)) && !lay(item, plan->object(Name::of(verb.into)), verb.sprite)) { return false; } }
+						return true;
+					}
 					return isSo("send", names->of(verb.from), names->of(verb.into), send->all ? std::string("all") : wholeNumber(send->count ? worth(*send->count) : 1.0f), verb.sprite);
 				}
 				throw std::runtime_error("another program is not told to <" + verb.verb + ">");
@@ -138,7 +144,13 @@ namespace xge
 				return words;
 			}
 
-			std::string holder(const Object& object) override { return said("holder", nameOf(object)); }
+			std::string holder(const Object& object) override
+			{
+				const std::string its = said("holder", nameOf(object));
+				const std::vector<Object>& all = plan->getCurrentObjects();
+				const auto found = std::find_if(all.begin(), all.end(), [&](const Object& each) { return !its.empty() && nameOf(each) == its; });
+				return found == all.end() ? its : found->name.str();
+			}
 			bool isMirrored(const Object& object) override { return isSo("mirrored", nameOf(object)); }
 			bool hasColor(const Object& object, const std::string& color) override 
 			{

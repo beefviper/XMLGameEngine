@@ -84,6 +84,15 @@ namespace xge
 	// The first of the ways it may be called that the program knows, "" for none.
 	std::string PartNames::firstKnown(const std::string& name) const
 	{
+		// One of every state, which the program has in the only one that has it.
+		if (name.find('.') == std::string::npos && !isKnown(name))
+		{
+			for (const std::set<std::string>* const all : { &parts, &lists })
+			{
+				const auto its = std::find_if(all->begin(), all->end(), [&](const std::string& each) { return each.size() > name.size() && each.compare(each.size() - name.size() - 1, std::string::npos, "." + name) == 0; });
+				if (its != all->end()) { return *its; }
+			}
+		}
 		const std::vector<std::string> names = shorter(name);
 		const auto its = std::find_if(names.begin(), names.end(), [&](const std::string& each) { return isKnown(each); });
 		return its == names.end() ? std::string{} : *its;
