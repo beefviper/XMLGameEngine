@@ -263,13 +263,15 @@
   <test name="blocked" from="playing">
     <says>and both passing ends the game, the fewer cards winning</says>
     <send from="cards" into="stock"><all /></send>
-    <send object="cards.3.2" into="mine" />
+    <send object="cards.2.2" into="theirs" /> <send object="cards.3.2" into="theirs" />
+    <send object="cards.4.2" into="theirs" /> <send object="cards.5.2" into="theirs" />
     <send object="cards.9.1" into="discard" />
-    <send from="stock" into="theirs"><all /></send>
-    <set variable="count.passes">1</set>
-    <point><x><add><value>cards.3.2.x</value><value>20</value></add></x><y><add><value>cards.3.2.y</value><value>30</value></add></y></point> <tap button="space" />
-    <expect state="over"><within>0.2</within></expect>
-    <expect object="winner" sprite="you" />
+    <send from="stock" into="mine"><all /></send>
+    <wait>0.05</wait>
+    <point><x><add><value>cards.3.3.x</value><value>5</value></add></x><y><add><value>cards.3.3.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="count" variable="passes"><equal>1</equal></expect>
+    <expect state="over"><within>10</within></expect>
+    <expect object="winner" sprite="computer" />
   </test>
 
   <test name="newgame" from="wins">
