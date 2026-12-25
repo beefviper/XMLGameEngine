@@ -259,7 +259,7 @@
       <xsl:otherwise>
         <group many="{count(member)}">
           <xsl:copy-of select="@* | *[not(self::member)]" />
-          <places><xsl:for-each select="member"><place><xsl:copy-of select="*" /></place></xsl:for-each></places>
+          <places><xsl:for-each select="member"><place><xsl:copy-of select="@name | *" /></place></xsl:for-each></places>
         </group>
       </xsl:otherwise>
     </xsl:choose>

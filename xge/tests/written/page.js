@@ -74,9 +74,10 @@ function browserStorage() {
 }
 
 // The page's own names are read by evaluating them: page.at('ball').
-function open(file, localStorage = browserStorage()) {
+// What `before` says runs before the page's own script, which `changed` may alter.
+function open(file, localStorage = browserStorage(), { before = '', changed = script => script } = {}) {
   const html = fs.readFileSync(file, 'utf8');
-  const script = html.slice(html.indexOf('<script>') + '<script>'.length, html.indexOf('</script>'));
+  const script = changed(html.slice(html.indexOf('<script>') + '<script>'.length, html.indexOf('</script>')));
   const listeners = {};
   const canvas = {
     getContext: () => pen,
@@ -108,6 +109,7 @@ function open(file, localStorage = browserStorage()) {
     requestAnimationFrame() {},
   };
   vm.createContext(page);
+  vm.runInContext(before, page);
   vm.runInContext(script, page, { filename: file });
   const tell = (type, event) => (listeners[type] ?? []).forEach(listener => listener(event));
 
@@ -136,9 +138,10 @@ function open(file, localStorage = browserStorage()) {
     },
     // the mouse over a place of the picture, in its own pixels
     point: (x, y) => tell('mousemove', { offsetX: x / 2, offsetY: y / 2 }),
+    mouse: (button, isDown) => tell(isDown ? 'mousedown' : 'mouseup', { button }),
     click(button) {
-      tell('mousedown', { button });
-      tell('mouseup', { button });
+      this.mouse(button, true);
+      this.mouse(button, false);
     },
     blur: () => tell('blur'),
     leave: () => tell('pagehide'),
