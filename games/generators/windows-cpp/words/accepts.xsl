@@ -21,7 +21,7 @@
     <xsl:choose>
       <xsl:when test="@*[not(name() = 'variable' or name() = 'total')] or *[not(self::equal or self::unequal or self::above or self::below or self::atleast or self::atmost)] or *[2]">of more than a number</xsl:when>
       <xsl:when test="@total and not(@total = 'count' or @total = 'sum' and @variable)">of no count or sum</xsl:when>
-      <xsl:when test="@variable and not(@variable = $seen-pack/variables/variable/@name)">of a number they do not have</xsl:when>
+      <xsl:when test="@variable and not(@variable = $seen-pack/variables/variable/@name or @variable = 'worth' and $seen-pack/columns/@name)">of a number they do not have</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -54,6 +54,8 @@
   <xsl:template name="held-number">
     <xsl:param name="name" />
     <xsl:for-each select="$seen-pack[1]/variables/variable[@name = $name]"><xsl:call-template name="member-name" /></xsl:for-each>
+    <!-- a pack's worth is its rank, where it has no other -->
+    <xsl:if test="$name = 'worth' and not($seen-pack[1]/variables/variable[@name = 'worth'])"><xsl:value-of select="$seen-pack[1]/columns/@name" /></xsl:if>
   </xsl:template>
 
   <!-- in the record -->

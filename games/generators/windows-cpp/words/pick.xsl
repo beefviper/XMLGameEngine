@@ -22,12 +22,12 @@
   <xsl:template match="objects/object//pick" mode="knows" priority="4">
     <xsl:choose>
       <xsl:when test="not($seen-holders) or $hands[2] or $seen-pack/@class != @class">of what lies in no pile, or by several</xsl:when>
-      <xsl:when test="not(parent::action) or *[not(self::holds)]">of more than what is pointed at</xsl:when>
+      <xsl:when test="not(parent::action) or *[not(self::most[not(*)][number(.) &gt; 0])] or most and $holders/holds/carry or string(most) != string($hands[1]//pick[1]/most)">of more than what is pointed at</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="objects/object//place" mode="knows" priority="4"><xsl:if test="not($seen-holders) or not(parent::action) or *">of more than what is held</xsl:if></xsl:template>
   <xsl:template match="objects/object//drop" mode="knows" priority="4"><xsl:if test="not($hands and parent::action)">by one that carries nothing</xsl:if></xsl:template>
-  <xsl:template match="pick/@class | place/@into" mode="knows" />
+  <xsl:template match="pick/@class | pick/most | place/@into" mode="knows" />
   <xsl:template match="holds/picked" mode="knows"><xsl:if test="send/@from or *[not(self::send or self::empty or self::play)] or empty/*[not(self::send[all][@from])]">of more than sending on</xsl:if></xsl:template>
   <xsl:template match="picked/empty | picked/send | picked/empty/send | picked/play" mode="knows" priority="4" />
 
@@ -75,7 +75,9 @@
       <xsl:value-of select="'&#10;&#9;&#9;void pointAt(Pile&amp; pile);&#10;'" />
       <xsl:if test="$hands//hop"><xsl:value-of select="'&#9;&#9;bool pointFrom(Side way);&#10;'" /></xsl:if>
       <xsl:if test="$led-hands"><xsl:value-of select="'&#9;&#9;void pointWith(sf::Vector2f mouse);&#10;'" /></xsl:if>
-      <xsl:value-of select="'&#9;&#9;bool pick();&#10;&#9;&#9;bool isCovered(const Pile&amp; pile) const;&#10;'" />
+      <xsl:value-of select="'&#9;&#9;bool pick();&#10;'" />
+      <xsl:if test="$hands//pick/most[number(.) &gt; 1]">&#9;&#9;bool pickAnother(Pile&amp; pile);&#10;</xsl:if>
+      <xsl:text>&#9;&#9;bool isCovered(const Pile&amp; pile) const;&#10;</xsl:text>
       <xsl:for-each select="$holders[holds/picked]"><xsl:text>&#9;&#9;void </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>Picked();&#10;</xsl:text></xsl:for-each>
       <xsl:if test="$hands//place[not(@into)]"><xsl:value-of select="'&#9;&#9;bool place();&#10;'" /></xsl:if>
       <xsl:value-of select="'&#9;&#9;bool placeOn(Pile* pile);&#10;'" />
@@ -93,6 +95,7 @@
     </xsl:if>
   </xsl:template>
   <xsl:template name="hand-lines">
+      <xsl:variable name="several" select="normalize-space($hands//pick/most[number(.) &gt; 1])" />
       <xsl:variable name="carries" select="boolean($holders/holds/carry)" />
       <xsl:text>
 	// A hand on a pile, at what lies on top.
@@ -179,15 +182,24 @@
 	// what is face down, or under something of another pile.
 	bool Game::pick()
 	{
-		if (!hand.held.empty()</xsl:text><xsl:if test="$led-hands"> || (hand.byMouse &amp;&amp; !hand.over)</xsl:if><xsl:text>) { return false; }
-		Pile&amp; on = *hand.on;
+		</xsl:text>
+      <xsl:choose>
+        <xsl:when test="not($several)">if (!hand.held.empty()<xsl:if test="$led-hands"> || (hand.byMouse &amp;&amp; !hand.over)</xsl:if><xsl:text>) { return false; }&#10;</xsl:text></xsl:when>
+        <xsl:when test="$led-hands">if (hand.byMouse &amp;&amp; !hand.over) { return false; }&#10;</xsl:when>
+      </xsl:choose>
+      <xsl:text>		Pile&amp; on = *hand.on;
 </xsl:text>
       <xsl:for-each select="$holders[holds/picked]">
         <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
-        <xsl:value-of select="concat('&#9;&#9;if (&amp;on == &amp;', $field, ')&#10;&#9;&#9;{&#10;&#9;&#9;&#9;', $field, 'Picked();&#10;&#9;&#9;&#9;hand.at = on.held() - 1;&#10;&#9;&#9;&#9;return false;&#10;&#9;&#9;}&#10;')" />
+        <xsl:value-of select="concat('&#9;&#9;if (&amp;on == &amp;', $field, ')&#10;&#9;&#9;{&#10;', substring('&#9;&#9;&#9;if (!hand.held.empty()) { return false; }&#10;', 1, 200 * boolean($several)), '&#9;&#9;&#9;', $field, 'Picked();&#10;&#9;&#9;&#9;hand.at = on.held() - 1;&#10;&#9;&#9;&#9;return false;&#10;&#9;&#9;}&#10;')" />
       </xsl:for-each>
       <xsl:text>		if (on.has.empty() || isCovered(on)) { return false; }
-		const auto from = on.has.begin() + (hand.at &lt; 0 ? on.held() - 1 : hand.at);
+</xsl:text>
+      <xsl:if test="$several">
+        <xsl:text>		if (!hand.held.empty()) { return pickAnother(on); }
+</xsl:text>
+      </xsl:if>
+      <xsl:text>		const auto from = on.has.begin() + (hand.at &lt; 0 ? on.held() - 1 : hand.at);
 </xsl:text>
       <xsl:choose>
         <xsl:when test="$carries">
@@ -210,7 +222,23 @@
 		return true;
 	}
 
-	// Whether something of a pile drawn later lies over the top of this one.
+</xsl:text>
+      <xsl:if test="$several">
+        <xsl:text>	// The top one of another pile too, while a hand may hold so many.
+	bool Game::pickAnother(Pile&amp; pile)
+	{
+		if (hand.held.size() >= </xsl:text><xsl:value-of select="$several" /><xsl:text> || std::ranges::find(hand.homes, &amp;pile) != hand.homes.end() || !isUp(*pile.has.back())) { return false; }
+		hand.held.push_back(pile.has.back());
+		hand.homes.push_back(&amp;pile);
+		pile.has.pop_back();
+		layOut(pile);
+		changed = true;
+		return true;
+	}
+
+</xsl:text>
+      </xsl:if>
+      <xsl:text>	// Whether something of a pile drawn later lies over the top of this one.
 	bool Game::isCovered(const Pile&amp; pile) const
 	{
 		const sf::FloatRect place(pile.has.back()-&gt;position, pile.has.back()-&gt;size);

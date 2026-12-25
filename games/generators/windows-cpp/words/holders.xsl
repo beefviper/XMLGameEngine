@@ -29,6 +29,7 @@
     <xsl:choose>
       <xsl:when test="$part = 'held'">.held()</xsl:when>
       <xsl:when test="$part = 'hidden'">.hidden()</xsl:when>
+      <xsl:when test="$part = 'cards'">.held()</xsl:when>
       <xsl:when test="$part = 'worth' and holds/counts">.worth()</xsl:when>
       <xsl:when test="starts-with($part, 'top.')">
         <xsl:text>.top()</xsl:text><xsl:apply-templates select="$packs[@class = current()/holds/@class][1]" mode="part"><xsl:with-param name="part" select="substring-after($part, '.')" /></xsl:apply-templates>
