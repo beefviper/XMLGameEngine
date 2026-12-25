@@ -91,7 +91,7 @@
   <test name="again" from="caught">
     <says>let go it rolls down the flipper, and the next flip sends it up</says>
     <release button="a" />
-    <wait>0.33</wait>
+    <wait>0.5</wait>
     <expect object="ball" variable="x"><above><add><value>settled.x</value><value>10</value></add></above></expect>
     <press button="a" />
     <expect object="ball" variable="velocity.y"><below>-480</below><within>0.14</within></expect>

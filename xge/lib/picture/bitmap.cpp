@@ -430,8 +430,7 @@ namespace xge
 		const float middleY = (top + bottom) / 2.0f;
 
 		// The furthest any end lies from the middle is how far the drawing can
-		// reach at any heading; a line is drawn by stamping a square of its
-		// thickness at each point, so that much more on the far side.
+		// reach at any heading, and half its thickness more on either side.
 		float reach = 0.0f;
 		for (const LineSegment& line : lines)
 		{
@@ -458,12 +457,14 @@ namespace xge
 		std::vector<LineSegment> turnedLines = lines;
 		for (LineSegment& line : turnedLines)
 		{
+			// Its stamps are put by their top left corner: the line itself goes through where it is placed.
+			const auto corner = static_cast<float>((std::max(line.thickness, 1) - 1) / 2);
 			const auto from = place(line.x1, line.y1);
 			const auto to = place(line.x2, line.y2);
-			line.x1 = from.first;
-			line.y1 = from.second;
-			line.x2 = to.first;
-			line.y2 = to.second;
+			line.x1 = from.first - corner;
+			line.y1 = from.second - corner;
+			line.x2 = to.first - corner;
+			line.y2 = to.second - corner;
 		}
 
 		return rasterizeLines(turnedLines, side, side);

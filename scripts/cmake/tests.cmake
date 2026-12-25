@@ -330,49 +330,7 @@ xge_ctest_folder(xgetest long
 file(GLOB written_games RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS "xge/tests/written/*.xml")
 
 # Those whose own tests each generator's do not all hold yet.
-set(not_held_by_web_js
-	backgammon
-	beaddrop
-	capsules
-	cellarpests
-	checkers
-	crazyeights
-	crosswise
-	crumbs
-	cubehop
-	darkmanor
-	dotsandboxes
-	doubles
-	fenceline
-	fivedice
-	fourinarow
-	gin
-	hearts
-	holdem
-	homefold
-	klondike
-	millward
-	mowline
-	pinball
-	pyramid
-	quadfall
-	ravine
-	reversi
-	robothalls
-	shortorder
-	skyshield
-	snake
-	spades
-	starleap
-	subhunt
-	swarmdive
-	tankduel
-	threekeys
-	tictactoe
-	tinrow
-	touchdown
-	tumblers
-	wicket)
+set(not_held_by_web_js)
 set(not_held_by_windows_cpp
 	checkers
 	coralkeep

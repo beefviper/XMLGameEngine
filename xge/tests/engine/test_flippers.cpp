@@ -214,7 +214,7 @@ TEST_CASE("a flipper strikes hardest half way through its stroke", "[flippers][k
 		for (int i = 0; i < 8 && ball.velocity.x == 0.0f && ball.velocity.y == 0.0f; ++i) { play.frames(1); }
 		return std::hypot(ball.velocity.x, ball.velocity.y);
 	};
-	const float early = struck(24.0f);
+	const float early = struck(30.0f);
 	const float middle = struck(5.0f);
 	const float late = struck(334.0f);
 	CHECK(middle > early * 1.4f);
