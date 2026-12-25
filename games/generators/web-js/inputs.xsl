@@ -122,7 +122,7 @@
   <xsl:variable name="held" select="$inputs/trigger[@action = $holding/@name]" />
   <!-- held, and something else that is done once -->
   <xsl:variable name="held-and-more" select="//action[move][*[not(self::move)]][not(ancestor::map[cells])]" />
-  <xsl:variable name="pressed" select="$inputs[not(@on = 'hold' or @on = 'release')]/*[not(self::button or self::letters)][count(. | $held) != count($held) or @action = $held-and-more/@name][count(. | $driven) != count($driven)]" />
+  <xsl:variable name="pressed" select="$inputs[not(@on = 'hold' or @on = 'release')]/*[not(self::button or self::letters or self::people and not($people-asked))][count(. | $held) != count($held) or @action = $held-and-more/@name][count(. | $driven) != count($driven)]" />
   <!-- keys that move what a rule puts back, or stops one way of two, while they are down -->
   <xsl:variable name="stopped-one-way" select="$objects[ancestor-or-self::*/collisions/collision[not(@edge)]//stick][ancestor-or-self::*/actions/action/move[@direction = 'left' or @direction = 'right']][ancestor-or-self::*/actions/action/move[@direction = 'up' or @direction = 'down']]" />
   <xsl:variable name="put-back" select="//reset/@object | $pushed-out/@name | $stopped-one-way/@name" />
@@ -217,6 +217,15 @@
       <xsl:otherwise><xsl:apply-templates select="ancestor::*[self::object or self::group][actions/action[@name = current()/@action]][1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates></xsl:otherwise>
     </xsl:choose>
     <xsl:value-of select="concat('(', $it, ');')" />
+  </xsl:template>
+
+  <!-- All that one key does, a line each; after <out /> only once everyone is. -->
+  <xsl:template name="done-together">
+    <xsl:param name="does" />
+    <xsl:choose>
+      <xsl:when test="$does/self::out"><xsl:call-template name="commands"><xsl:with-param name="things" select="$does" /><xsl:with-param name="indent" select="'    '" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:for-each select="$does"><xsl:text>    </xsl:text><xsl:apply-templates select="." mode="do" /><xsl:text>&#10;</xsl:text></xsl:for-each></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <!-- <trigger>: the action's function, given the object, or each of a group. One
@@ -366,7 +375,7 @@
     <xsl:choose>
       <xsl:when test="$does[2]">
         <xsl:text>{&#10;</xsl:text>
-        <xsl:for-each select="$does"><xsl:text>    </xsl:text><xsl:apply-templates select="." mode="do" /><xsl:text>&#10;</xsl:text></xsl:for-each>
+        <xsl:call-template name="done-together"><xsl:with-param name="does" select="$does" /></xsl:call-template>
         <xsl:text>  }</xsl:text>
       </xsl:when>
       <xsl:otherwise><xsl:apply-templates select="$does" mode="do"><xsl:with-param name="look-asked" select="$look != ''" /></xsl:apply-templates></xsl:otherwise>
@@ -411,7 +420,7 @@
         <xsl:when test="$out = 'true' or $look != '' or $by-player"><xsl:apply-templates select="$does" mode="do"><xsl:with-param name="asked" select="$out = 'true' or $by-player" /><xsl:with-param name="look-asked" select="$look != ''" /></xsl:apply-templates></xsl:when>
         <xsl:when test="$does[2]">
           <xsl:text>{&#10;</xsl:text>
-          <xsl:for-each select="$does"><xsl:text>    </xsl:text><xsl:apply-templates select="." mode="do" /><xsl:text>&#10;</xsl:text></xsl:for-each>
+          <xsl:call-template name="done-together"><xsl:with-param name="does" select="$does" /></xsl:call-template>
           <xsl:text>  }</xsl:text>
         </xsl:when>
         <xsl:otherwise><xsl:apply-templates select="$does" mode="do" /></xsl:otherwise>

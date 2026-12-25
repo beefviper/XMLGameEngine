@@ -122,6 +122,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "starleap", "Starleap", "function isCell(map, column, row) {" },
 		{ "subhunt", "Sub Hunt", "music: 'sonar'," },
 		{ "sunwell", "Sunwell", "pull(ship, star, thePull);" },
+		{ "swarmdive", "Swarm Dive", "takeTurns([states.player1, states.player2]);" },
 		{ "tankduel", "Tank Duel", "if (down.forward) thrust(tank, drive);" },
 		{ "threekeys", "Three Keys", "putAway(room.things);" },
 		{ "tictactoe", "Tic-Tac-Toe", "function linesOf(board, side) {" },

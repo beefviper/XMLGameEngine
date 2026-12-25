@@ -69,6 +69,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="conditions" />
     <xsl:call-template name="seats" />
     <xsl:call-template name="turns" />
+    <xsl:call-template name="alternating" />
     <xsl:call-template name="choosing" />
     <xsl:call-template name="thinking" />
     <xsl:call-template name="keys" />

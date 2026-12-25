@@ -177,7 +177,7 @@
   <xsl:variable name="changed-things" select="$objects[key('changed', @name) or ancestor::group[key('changed', @name)]]" />
 
   <!-- Those sent somewhere other than by the speed they have at first. -->
-  <xsl:variable name="sent" select="$grids[count(. | $leaping) = count($leaping) or ancestor-or-self::group//*[self::set or self::inc or self::dec][@who = 'self'][@variable = 'x' or @variable = 'y' or starts-with(@variable, 'velocity.')]
+  <xsl:variable name="sent" select="$grids[count(. | $leaping | $followers) = count($leaping | $followers) or ancestor-or-self::group//*[self::set or self::inc or self::dec][@who = 'self'][@variable = 'x' or @variable = 'y' or starts-with(@variable, 'velocity.')]
       or ancestor-or-self::group[key('changed', @name)[@variable = 'x' or @variable = 'y' or starts-with(@variable, 'velocity.')]]]" />
 
   <!-- The objects and groups that move or can be met. The rest are only seen,
@@ -202,7 +202,7 @@
   <!-- Those with one that starts them whole, their numbers and looks too: any that
        a <reset object> names, and any that changes where the game starts over. -->
   <xsl:variable name="begun" select="$placed[ancestor-or-self::*[self::object or self::group or self::member]/@name = //reset/@object]
-      | $placed[$starts-over or ancestor-or-self::*/@in][not(@name = /game/keeps/keep/@object)][(. | self::member/parent::group)/velocity or (. | self::member/parent::group)/maze or (. | ancestor::group)/actions/action[move or track]
+      | $placed[$starts-over or ancestor-or-self::*/@in][not((. | parent::group)/@name = /game/keeps/keep/@object)][(. | self::member/parent::group)/velocity or (. | self::member/parent::group)/maze or (. | ancestor::group)/actions/action[move or track]
         or (. | self::member/parent::group)/variables/variable[not(@update = 'live')] or sprite[2] or parent::group/sprite[2] or @name = $changed-things/@name
         or (. | self::member/parent::group)/timers or sprite/animation or parent::group/sprite/animation
         or (. | self::member/parent::group)/mass or (. | self::member/parent::group)/pivot or (. | ancestor::group)/collisions//hole or count(. | $scene-placed) = count($scene-placed) or (. | self::member/parent::group)[count(. | $dying) = count($dying)]]" />
@@ -517,6 +517,7 @@
   <xsl:template name="look-fields">
     <xsl:param name="sprites" />
     <xsl:param name="indent" />
+    <xsl:variable name="it"><xsl:apply-templates select="self::member" mode="called" /></xsl:variable>
     <xsl:choose>
       <xsl:when test="$sprites[2]">
         <xsl:value-of select="concat($indent, 'look: ')" />
@@ -534,13 +535,13 @@
           <xsl:value-of select="$indent" /><xsl:text>  </xsl:text>
           <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
           <xsl:choose>
-            <xsl:when test="*"><xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle | circle | bitmap | animation | image | cell" mode="looks-like"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:apply-templates select="animation/then" mode="after-look"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:text> },&#10;</xsl:text></xsl:when>
+            <xsl:when test="*"><xsl:text>: { </xsl:text><xsl:apply-templates select="text | rectangle | circle | bitmap | animation | image | cell" mode="looks-like"><xsl:with-param name="indent" select="concat($indent, '  ')" /><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:apply-templates select="animation/then" mode="after-look"><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:apply-templates><xsl:text> },&#10;</xsl:text></xsl:when>
             <xsl:otherwise><xsl:text>: {},&#10;</xsl:text></xsl:otherwise>
           </xsl:choose>
         </xsl:for-each>
         <xsl:value-of select="concat($indent, '},&#10;')" />
       </xsl:when>
-      <xsl:when test="$colored and $sprites/*"><xsl:value-of select="$indent" /><xsl:apply-templates select="$sprites/*" mode="looks-like"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:when>
+      <xsl:when test="$colored and $sprites/*"><xsl:value-of select="$indent" /><xsl:apply-templates select="$sprites/*" mode="looks-like"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:when>
     </xsl:choose>
   </xsl:template>
 

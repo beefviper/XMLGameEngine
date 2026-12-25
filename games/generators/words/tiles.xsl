@@ -26,7 +26,7 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="laid" /></xsl:copy>
   </xsl:template>
 
-  <xsl:template match="state/objects/map[row and not(cells)] | scene/objects/map[row and not(cells)]" mode="laid">
+  <xsl:template match="states/objects/map[row and not(cells)] | state/objects/map[row and not(cells)] | scene/objects/map[row and not(cells)]" mode="laid">
     <map><xsl:copy-of select="@* | *[not(self::group or self::object)]" /></map>
     <xsl:apply-templates select="group | object" mode="laid" />
   </xsl:template>
@@ -121,8 +121,15 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="reset[@object = //state/objects/map[row and not(cells)]/@name]" mode="laid">
-    <xsl:for-each select="//state/objects/map[@name = current()/@object]/*[self::group or self::object][.//collisions/* or .//timers or .//sprite[2] or .//variables or .//maze]">
+  <!-- a map every state may show: what is in it is shown -->
+  <xsl:template match="show[@object = /game/states/objects/map[row and not(cells)]/@name]" mode="laid">
+    <xsl:for-each select="/game/states/objects/map[@name = current()/@object]/*[self::group or self::object]">
+      <show object="{@name}" />
+    </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template match="reset[@object = (//state | //states)/objects/map[row and not(cells)]/@name]" mode="laid">
+    <xsl:for-each select="(//state | //states)/objects/map[@name = current()/@object]/*[self::group or self::object][.//collisions/* or .//timers or .//sprite[2] or .//variables or .//maze]">
       <reset object="{@name}" />
     </xsl:for-each>
   </xsl:template>

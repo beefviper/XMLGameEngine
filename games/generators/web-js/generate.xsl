@@ -33,6 +33,7 @@
   <xsl:include href="holders.xsl" />
   <xsl:include href="hands.xsl" />
   <xsl:include href="turns.xsl" />
+  <xsl:include href="alternating.xsl" />
   <xsl:include href="choosing.xsl" />
   <xsl:include href="images.xsl" />
   <xsl:include href="inputs.xsl" />
@@ -110,6 +111,8 @@
   <xsl:include href="verbs/ride.xsl" />
   <xsl:include href="verbs/select.xsl" />
   <xsl:include href="verbs/send.xsl" />
+  <xsl:include href="verbs/rank.xsl" />
+  <xsl:include href="verbs/shift.xsl" />
   <xsl:include href="verbs/set.xsl" />
   <xsl:include href="verbs/settle.xsl" />
   <xsl:include href="verbs/shove.xsl" />

@@ -10,7 +10,13 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="game/paths | paths/path | path/@name | path/speed | path/start | path/start/x | path/start/y | path/step | step/x | step/y | step/bend | path/home[not(node())]" mode="knows" />
-  <xsl:template match="path/step//self" mode="knows" />
+  <xsl:template match="path/step//self" mode="knows">
+    <xsl:variable name="its" select="$kinds[ancestor-or-self::*/@name = //follow[@path = current()/ancestor::path/@name]/@object or (. | ancestor::group)//follow[not(@object)]/@path = current()/ancestor::path/@name]" />
+    <xsl:if test="not(contains(' x y width height ', concat(' ', normalize-space(.), ' '))) and $its[not(ancestor-or-self::*/variables/variable/@name = normalize-space(current()))]">of a number not all that fly there have</xsl:if>
+  </xsl:template>
+  <!-- what is done as a step begins, by the one that flies it -->
+  <xsl:template match="step/play | step/fire | step/spawn | step/inc | step/dec | step/set | step/trigger[@object]" mode="knows" priority="2" />
+  <xsl:template match="step/*/@who[. = 'self']" mode="knows" priority="2" />
   <xsl:template match="follow[@path] | follow/@path" mode="knows" />
   <xsl:template match="follow[@object]/@object" mode="knows"><xsl:if test="not($kinds[ancestor-or-self::*/@name = current()])">of what is not there</xsl:if></xsl:template>
   <xsl:template match="follow/stagger | follow/nearest" mode="knows"><xsl:if test="not(../@object)">of its own</xsl:if></xsl:template>

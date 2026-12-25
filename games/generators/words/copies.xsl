@@ -130,11 +130,13 @@
   <xsl:template match="object[not(most/*)] | group[member][not(most/* | member/most | member[not(@name)][../member[@name] or *[not(self::position or self::velocity)]] | self::group[most][member[not(@name)]] | columns | rows | group)]" mode="home">
     <xsl:param name="asked" select="' '" />
     <xsl:variable name="makers" select="(//spawn | //fire)[@object = current()/descendant-or-self::*[self::object or self::group or self::member]/@name]" />
-    <xsl:variable name="states" select="$makers/ancestor::state" />
+    <!-- made on a path: where it is flown -->
+    <xsl:variable name="flying" select="//follow[@path = $makers/ancestor::path/@name]" />
+    <xsl:variable name="states" select="($makers | $flying)/ancestor::state" />
     <xsl:choose>
       <xsl:when test="count($states) = 1">
         <xsl:value-of select="concat(generate-id($states), ' ')" />
-        <xsl:if test="$makers/ancestor::scene or $makers/ancestor::objects/*[@in]/descendant-or-self::*[count(. | $makers) = count($makers)]">scenes</xsl:if>
+        <xsl:if test="($makers | $flying)/ancestor::scene or $makers/ancestor::objects/*[@in]/descendant-or-self::*[count(. | $makers) = count($makers)]">scenes</xsl:if>
       </xsl:when>
       <!-- made by what several states share, but shown in one -->
       <xsl:when test="not($states) and count(/game/states/state[shows/show/@object = current()/@name]) = 1"><xsl:value-of select="concat(generate-id(/game/states/state[shows/show/@object = current()/@name]), ' ')" /></xsl:when>

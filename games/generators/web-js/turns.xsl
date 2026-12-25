@@ -67,7 +67,7 @@
 
   <xsl:variable name="first-looks" select="$turn-takers/member[not(sprite[1]/@name = $turn-takers/member[1]/sprite[1]/@name)]" />
   <xsl:template match="pass" mode="function-of">
-    <xsl:if test="//pass[not(@member)]">
+    <xsl:if test="$turn-takers and //pass[not(@member)]">
     <xsl:text>
 // The turn to the next of them</xsl:text><xsl:if test="$wild">, unless a card that is laid waits for its kind to be named.
 //</xsl:if><xsl:if test="not($wild)">.</xsl:if><xsl:text> Whether it went.

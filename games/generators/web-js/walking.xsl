@@ -13,11 +13,10 @@
 
   <xsl:template match="objects/map[not(cells)]" mode="knows">
     <xsl:if test="not(tile and (row or $scenes/map[@name = current()/@name]))">with no &lt;tile&gt; or no rows</xsl:if>
-    <xsl:if test="object | group">in every state</xsl:if>
   </xsl:template>
   <xsl:template match="group/@map | group/@char | on-tile | on-tile/@*" mode="knows" />
 
-  <xsl:variable name="tiled" select="/game/states/state/objects/map[not(cells)]" />
+  <xsl:variable name="tiled" select="(/game/states | /game/states/state)/objects/map[not(cells)]" />
   <xsl:variable name="walkers" select="$kinds[maze]" />
   <!-- Whether one may stand between two tiles: put there, or stopped. -->
   <xsl:variable name="between-tiles" select="boolean($walkers[.//on-tile/@between] or $walkers/ancestor-or-self::*[self::object or self::group]//stop)" />

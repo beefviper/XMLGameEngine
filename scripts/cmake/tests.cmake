@@ -437,6 +437,7 @@ set(web_js_games
 	games/descriptions/starleap
 	games/descriptions/subhunt
 	games/descriptions/sunwell
+	games/descriptions/swarmdive
 	games/descriptions/tankduel
 	games/descriptions/threekeys
 	games/descriptions/tictactoe

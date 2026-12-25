@@ -993,6 +993,27 @@ TEST_CASE("<alternate> names the players' states, and goes only where a state's 
 		ContainsSubstring("unexpected element <pass>"));
 }
 
+TEST_CASE("a rule reads the numbers of the player whose turn it is", "[alternate]")
+{
+	const std::string vars = "<variables><variable name=\"way\">1</variable></variables>";
+	Loaded loaded(gameXml(box("o", 0, 0, 1, 1, "<off />", {}, vars), state("s", { "o" })));
+	Game& game = loaded.game;
+	const auto shifted = [&]()
+	{
+		const float before = game.object("o").position.x;
+		game.shift("o", { game.evaluateFor(WrittenValue::expression("o.way"), game.object("o")), 0 });
+		return game.object("o").position.x - before;
+	};
+
+	game.startTurns({ "", "" });
+	game.setVariable("o", "way", -5);
+	CHECK(shifted() == Approx(-5));
+	game.passTurn(false);
+	CHECK(shifted() == Approx(1));
+	game.passTurn(false);
+	CHECK(shifted() == Approx(-5));
+}
+
 TEST_CASE("withDemo writes a <demo> in before </game>, to the millisecond, in place of the one there, as the file's lines end", "[demo]")
 {
 	WrittenDemo demo;

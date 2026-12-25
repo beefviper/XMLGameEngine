@@ -65,6 +65,11 @@
   </xsl:template>
   <xsl:template match="/game/@named" mode="placed" />
 
+  <!-- a number of the group's in its own text is that of each: <self>score</self> -->
+  <xsl:template match="objects//group/sprite/text/*[self::number or self::letter][starts-with(normalize-space(.), concat(ancestor::group[1]/@name, '.'))]" mode="placed">
+    <xsl:copy><self><xsl:value-of select="substring-after(normalize-space(.), '.')" /></self></xsl:copy>
+  </xsl:template>
+
   <!-- it starts as it stands -->
   <xsl:template match="objects//*[poses][sprite[1]/@name != poses/standing/@sprite]" mode="placed">
     <xsl:copy>

@@ -15,7 +15,8 @@
   <xsl:template match="objects//drawing[@from] | pictures/drawing" mode="animated">
     <bitmap><xsl:apply-templates select="@* | node()" mode="animated" /></bitmap>
   </xsl:template>
-  <xsl:template match="objects//sprite[line or polygon]" mode="animated">
+  <xsl:template match="objects//sprite[line or polygon]" mode="animated"><xsl:apply-templates select="." mode="a-look" /></xsl:template>
+  <xsl:template match="sprite[line or polygon]" mode="a-look">
     <sprite><xsl:copy-of select="@*" /><bitmap><xsl:apply-templates select="node()" mode="animated" /></bitmap></sprite>
   </xsl:template>
   <xsl:template match="animation/frame[line or polygon]" mode="animated">

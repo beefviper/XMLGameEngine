@@ -66,6 +66,7 @@
 
   <!-- What asks how many comes before the seats. -->
   <xsl:variable name="people-shown" select="//value/people[not(node())] | //condition[@variable = 'person'] | $states[$in-turn]" />
+  <xsl:variable name="people-asked" select="$people-shown or $seated or $thinking" />
   <!-- people >= 2: somebody has the seat of the second -->
   <xsl:template match="condition" mode="sits">
     <xsl:variable name="seat" select="count($turn-takers/member[@name = current()/@object]/preceding-sibling::member) + 1" />
