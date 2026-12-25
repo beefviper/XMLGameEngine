@@ -72,12 +72,15 @@ namespace xge
 	void Players::notePosition(const std::vector<Object*>& members, const Object& next)
 	{
 		std::vector<std::string> standing;
-		for (const Object& piece : game.getCurrentObjects())
+		const auto note = [&](const Object& piece)
 		{
-			if (!piece.exists || !piece.isVisible || !game.parts().moves.has(piece.id)) { continue; }
+			if (!piece.exists || !piece.isVisible || !game.parts().moves.has(piece.id)) { return; }
 			const auto& place = game.place(piece);
 			standing.push_back(std::to_string(static_cast<int>(place.column)) + "," + std::to_string(static_cast<int>(place.row)) + "," + piece.objClass.str() + "," + piece.lookName().str());
-		}
+		};
+		for (const Object& piece : game.getCurrentObjects()) { note(piece); }
+		// The piece just put, which joins the others when the frame is over.
+		for (const Object& piece : game.spawning()) { note(piece); }
 		std::sort(standing.begin(), standing.end());
 		std::string board = next.name.str();
 		for (const std::string& each : standing) { board += ";" + each; }

@@ -200,7 +200,11 @@ const ofHolders = {
   hidden: holder => has(holder).filter(({ look }) => look === 'back').length,
   selected: holder => has(holder).filter(({ selected }) => selected).length,
   pattern: (holder, shared) => page.at('bestOf')([...holder.has, ...shared]).pattern,
-  strength: (holder, shared) => page.at('strengthOf')([...holder.has, ...shared]),
+  // small enough for the engine's numbers
+  strength(holder, shared) {
+    const { pattern, worths } = page.at('bestOf')([...holder.has, ...shared]);
+    return worths.reduce((strength, worth) => strength * 15 + worth, pattern);
+  },
   odds: holder => page.at('oddsOf')(holder),
   tricks: holder => page.at('reckon')(holder),
 };
