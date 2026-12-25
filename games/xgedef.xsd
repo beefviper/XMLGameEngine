@@ -2448,11 +2448,12 @@
       </xs:element>
       <xs:element name="pick">
         <xs:annotation>
-          <xs:documentation><![CDATA[pick: a picker on a map of cells over a board takes up the piece of that class (left out: of the pieces the player on its turn <owns>) in its cell, one with a move to make; refused when there is none, or while the piece held must jump on. With <only />: the one piece of that class that has a move, wherever the picker is, when only one has]]></xs:documentation>
+          <xs:documentation><![CDATA[pick: a picker on a map of cells over a board takes up the piece of that class (left out: of the pieces the player on its turn <owns>) in its cell, one with a move to make; refused when there is none, or while the piece held must jump on. With <only />: the one piece of that class that has a move, wherever the picker is, when only one has. With <own />, by a picker that <owns> a holder: only one from there, refused at a holder it draws from]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:sequence>
             <xs:element name="only" type="emptyType" minOccurs="0" />
+            <xs:element name="own" type="emptyType" minOccurs="0" />
             <xs:element name="most" type="xs:positiveInteger" minOccurs="0">
               <xs:annotation>
                 <xs:documentation><![CDATA[most: by a picker of a class a <holds> holds, from how many holders it may hold one at once (Pyramid's two)]]></xs:documentation>

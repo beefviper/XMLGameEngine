@@ -29,7 +29,7 @@
 
 ## Players, patterns, tricks
 
-- **Players in turn** ([players as a group](07-states-and-conditions.md#players-as-a-group)): a member's `<owns>` is its hand; `<distribute into="players">` deals a card a round by seat; `<pass member="trick.winner">`; `<team>` for partners. Gin's turn is two looks, changed by a condition on holding eleven since a pick on a `<picked>` holder is refused.
+- **Players in turn** ([players as a group](07-states-and-conditions.md#players-as-a-group)): a member's `<owns>` is its hand; `<pick><own /></pick>` picks only from there, since a pile that sends a card when picked would otherwise give one at any press (Gin, with eleven held); `<distribute into="players">` deals a card a round by seat; `<pass member="trick.winner">`; `<team>` for partners. Gin's turn is two looks, changed by a condition on holding eleven since a pick on a `<picked>` holder is refused.
 - **Wild cards and a call:** `<wild variable>` in `<accepts>` makes the holder wait for `<call object>` naming a value of that variable from a card the caller points at; no suit picker screen. A wait in the turn says the rule in one place (rejected: a `laid` variable and two conditions).
 - **Patterns, not poker:** a `<patterns>` set from `<alike variable>` (the grid games' word for sharing a value; once `<same>`) and `<run variable>`, the same parts rummy and dice use. Each reads the variable it names off the cards, so a pack's suit and rank are only names; ties go by groups of the set's first `<alike>` variable, poker's kickers without a poker word.
   - The engine finds the best and orders two by one general tie rule; a holder `<score>`s `<with>` a shared pile, the `<best>` so many.

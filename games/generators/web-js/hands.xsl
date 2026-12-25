@@ -28,7 +28,7 @@
   <xsl:template match="action/pick | action//condition/pick" mode="knows">
     <xsl:if test="not(count(ancestor::*[self::object or self::group][1] | $hand-kinds) = count($hand-kinds))">of what is no pack</xsl:if>
   </xsl:template>
-  <xsl:template match="pick/@class[ancestor::action] | pick/most[ancestor::action]" mode="knows" />
+  <xsl:template match="pick/@class[ancestor::action] | pick/most[ancestor::action] | pick/own[ancestor::action]" mode="knows" />
   <xsl:template match="action/place | action//condition/place" mode="knows"><xsl:if test="not(count(ancestor::*[self::object or self::group][1] | $hand-kinds) = count($hand-kinds))">by what picks nothing up</xsl:if></xsl:template>
   <xsl:template match="action/place/@into | action//condition/place/@into" mode="knows"><xsl:if test="not(. = $seen-holders/@name) or $tricks and not(. = $tricks/@name)">where nothing is held, or it is no trick</xsl:if></xsl:template>
   <xsl:template match="place[//holds/trick][not(@into)]" mode="knows" priority="2">where there is a trick</xsl:template>
@@ -57,7 +57,9 @@
 
   <xsl:template match="pick[@class]" mode="asked">
     <xsl:param name="it" />
+    <xsl:if test="own"><xsl:value-of select="concat('(', $it, '.on === ', $it, '.own &amp;&amp; ')" /></xsl:if>
     <xsl:value-of select="concat('pick(', $it)" /><xsl:for-each select="most"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each><xsl:text>)</xsl:text>
+    <xsl:if test="own">)</xsl:if>
   </xsl:template>
   <xsl:template match="place" mode="asked">
     <xsl:param name="it" />

@@ -31,7 +31,7 @@ namespace xge
 		// A hand's verbs, each false when refused. <pick />: takes what the
 		// hand points at, or from a holder with <picked> sends as that says
 		// (then false: nothing held).
-		bool pickItems(Object& hand);
+		bool pickItems(Object& hand, bool own = false);
 		bool layItems(Object& hand, Name holder);
 		bool dropItems(Object& hand);
 		bool callValue(Object& hand, Name holder);

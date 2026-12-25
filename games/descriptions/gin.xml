@@ -255,7 +255,7 @@
             </action>
             <!-- the card pointed at onto the discard pile, and the other's turn -->
             <action name="play">
-              <pick class="card" />
+              <pick class="card"><own /></pick>
               <place into="discard" />
               <play sound="card" />
               <set who="self" variable="discarded">1</set>
@@ -265,7 +265,7 @@
             <action name="back"><drop /></action>
             <!-- the same, and a knock: it holds if the deadwood left is ten or less -->
             <action name="knock">
-              <pick class="card" />
+              <pick class="card"><own /></pick>
               <place into="discard" />
               <play sound="knock" />
               <set variable="table.knocking">1</set>

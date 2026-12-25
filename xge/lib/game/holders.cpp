@@ -1600,8 +1600,9 @@ namespace xge
 		return true;
 	}
 
-	bool Holders::pickItems(Object& hand)
+	bool Holders::pickItems(Object& hand, bool own)
 	{
+		if (own && holderNamed(game.handOf(hand).holder) != holderNamed(game.handOf(hand).own)) { return false; }
 		// From a holder with <picked>: it sends instead, and nothing is
 		// picked up, so the picker's verbs after <pick /> do not run.
 		const Object* holder = game.isHand(hand) ? holderNamed(game.handOf(hand).holder) : nullptr;

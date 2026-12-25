@@ -32,8 +32,9 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="group[turns]//pick" mode="knows" priority="4">
-    <xsl:if test="not($owners) or * or not(following-sibling::*[1][self::place[@into]] or not(following-sibling::*))">of more than is laid at once</xsl:if>
+    <xsl:if test="not($owners) or *[not(self::own)] or own and count($owners//pick[own]) != count($owners//pick[following-sibling::*]) or not(following-sibling::*[1][self::place[@into]] or not(own or following-sibling::*))">of more than is laid at once</xsl:if>
   </xsl:template>
+  <xsl:template match="group[turns]//pick/own" mode="knows" priority="4" />
   <xsl:template match="group[turns]//place" mode="knows" priority="4"><xsl:if test="not($owners) or * or not(preceding-sibling::*[1][self::pick]) or not(@into = $laid-on/@name)">of what was not picked just before</xsl:if></xsl:template>
   <xsl:template match="group[turns]//drop" mode="knows" priority="4"><xsl:if test="not($owners) or following-sibling::*">before other things</xsl:if></xsl:template>
   <xsl:template match="group[turns]//call" mode="knows" priority="4"><xsl:if test="not(@object = $wild/../../../@name)">of a pile with nothing wild</xsl:if></xsl:template>
@@ -222,12 +223,13 @@
     </xsl:if>
     <xsl:text>
 	// The one of its own it points at onto a pile, if that takes it; false when it does
-	// not</xsl:text><xsl:if test="$pickable">, or when it points at a pile to draw from, and does that instead</xsl:if><xsl:text>.
+	// not</xsl:text><xsl:if test="$pickable and not($owners//pick/own)">, or when it points at a pile to draw from, and does that instead</xsl:if><xsl:text>.
 	bool Game::layOnto(Hand&amp; hand, </xsl:text><xsl:if test="$trick">Trick</xsl:if><xsl:if test="not($trick)">Pile</xsl:if><xsl:text>&amp; pile)
 	{
 </xsl:text>
     <xsl:if test="$led-owners">&#9;&#9;if (hand.byMouse &amp;&amp; !hand.over) { return false; }&#10;</xsl:if>
     <xsl:choose>
+      <xsl:when test="$owners//pick/own" />
       <xsl:when test="$owners//pick[not(following-sibling::*)]">&#9;&#9;if (drawFrom(hand)) { return false; }&#10;</xsl:when>
       <xsl:otherwise>
         <xsl:for-each select="$pickable">

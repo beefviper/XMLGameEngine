@@ -781,10 +781,12 @@ namespace xge
 	// holds must jump on. See Game::pickPiece.
 	// <only />: the one piece of that class that has a move, wherever the
 	// picker is, when only one has (a jump that must be made).
+	// <own />: only of the holder the picker <owns>, not of one it draws from.
 	struct CmdPick
 	{
 		Name objClass;
 		bool only{ false };
+		bool own{ false };
 	};
 
 	// <place />: the piece the picker holds makes the one of its moves
@@ -1286,7 +1288,7 @@ namespace xge
 
 	// <pick><only /><most>N</most></pick>: pick the only piece that can
 	// move; from how many holders a picker may hold one at once.
-	struct WrittenPick { bool only{ false }; int most{ 0 }; static auto values(auto&) { return std::tie(); } };
+	struct WrittenPick { bool only{ false }; bool own{ false }; int most{ 0 }; static auto values(auto&) { return std::tie(); } };
 
 	// <think button="..."><depth>N</depth><worth sprite="...">N</worth></think>.
 	struct WrittenThink
