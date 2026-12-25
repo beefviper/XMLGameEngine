@@ -21,9 +21,9 @@
   <xsl:variable name="wild" select="$seen-holders/holds/accepts/wild" />
   <xsl:variable name="led-owners" select="$owners[actions/action/track]" />
   <xsl:variable name="pickable" select="$seen-holders[holds/picked]" />
-  <xsl:variable name="laid-on" select="$seen-holders[holds/accepts]" />
+  <xsl:variable name="laid-on" select="$seen-holders[holds/accepts or holds/trick]" />
   <xsl:variable name="card-thinking" select="$owners/member/think" />
-  <xsl:variable name="card-computer" select="/game/computers/computer[@name = $card-thinking/@computer]" />
+  <xsl:variable name="card-computer" select="/game/computers/computer[@name = $card-thinking/@computer or @name = $objects[@name = $card-thinking/@by]/sprite/@name][manner][1]" />
 
   <xsl:template match="member/owns/@object" mode="knows">
     <xsl:choose>
@@ -39,7 +39,7 @@
   <xsl:template match="group[turns]//call" mode="knows" priority="4"><xsl:if test="not(@object = $wild/../../../@name)">of a pile with nothing wild</xsl:if></xsl:template>
   <xsl:template match="call/@object" mode="knows" />
   <xsl:template match="group[turns]//pass[not(@* or *)]" mode="knows" priority="4"><xsl:if test="not(ancestor::action)">by no action of a player's</xsl:if></xsl:template>
-  <xsl:template match="member/think" mode="knows" priority="4">
+  <xsl:template match="member/think" mode="card-think">
     <xsl:choose>
       <xsl:when test="not($owners) or $owners/member[not(think)]">of players without cards of their own, or of some of them</xsl:when>
       <xsl:when test="* or @depth or not(@computer) or $card-thinking[@computer != current()/@computer or @button != current()/@button]">unlike the other players'</xsl:when>
@@ -91,15 +91,18 @@
       <xsl:if test="$led-owners"><xsl:value-of select="concat('&#9;&#9;void pointWith(', $hand, ', sf::Vector2f mouse);&#10;')" /></xsl:if>
       <xsl:for-each select="$pickable"><xsl:text>&#9;&#9;void </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat('Picked(', $hand, ');&#10;')" /></xsl:for-each>
       <xsl:if test="$owners//pick[not(following-sibling::*)]"><xsl:value-of select="concat('&#9;&#9;bool drawFrom(', $hand, ');&#10;')" /></xsl:if>
-      <xsl:value-of select="concat('&#9;&#9;bool layOnto(', $hand, ', Pile&amp; pile);&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;bool layOnto(', $hand, substring(', Pile&amp; pile);&#10;', 1, 200 * not($trick)), substring(', Trick&amp; pile);&#10;', 1, 200 * boolean($trick)))" />
       <xsl:if test="$owners//call"><xsl:value-of select="concat('&#9;&#9;bool call(const ', $hand, ', Pile&amp; pile);&#10;')" /></xsl:if>
       <xsl:if test="$pickable/holds/picked/empty/send/leave">&#9;&#9;bool shuffleUnder(Pile&amp; from, Pile&amp; into, int leave);&#10;</xsl:if>
       <xsl:value-of select="concat('&#9;&#9;void follow(', $hand, ');&#10;')" />
       <xsl:if test="$card-thinking"><xsl:value-of select="concat('&#10;&#9;&#9;void computerPlays(float elapsed);&#10;&#9;&#9;std::pair&lt;Pile*, int&gt; choose(const ', $hand, ');&#10;&#9;&#9;std::optional&lt;float&gt; untilStep; // of the computer, on a turn of its own&#10;')" /></xsl:if>
+      <xsl:if test="$trick and $card-thinking"><xsl:call-template name="trick-think-names" /></xsl:if>
+      <xsl:if test="//distribute/@into = $owners/@name">&#9;&#9;void dealToAll(Pile&amp; from, int number);&#10;</xsl:if>
     </xsl:if>
   </xsl:template>
   <!-- in dealOut(): you.own = &mine; pointAt(you, mine); -->
   <xsl:template name="owners-begin">
+    <xsl:call-template name="teams" />
     <xsl:for-each select="$owners/member">
       <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
       <xsl:variable name="own"><xsl:apply-templates select="$seen-holders[@name = current()/owns/@object]" mode="field" /></xsl:variable>
@@ -212,7 +215,7 @@
     <xsl:text>
 	// The one of its own it points at onto a pile, if that takes it; false when it does
 	// not</xsl:text><xsl:if test="$pickable">, or when it points at a pile to draw from, and does that instead</xsl:if><xsl:text>.
-	bool Game::layOnto(Hand&amp; hand, Pile&amp; pile)
+	bool Game::layOnto(Hand&amp; hand, </xsl:text><xsl:if test="$trick">Trick</xsl:if><xsl:if test="not($trick)">Pile</xsl:if><xsl:text>&amp; pile)
 	{
 </xsl:text>
     <xsl:if test="$led-owners">&#9;&#9;if (hand.byMouse &amp;&amp; !hand.over) { return false; }&#10;</xsl:if>
@@ -228,8 +231,15 @@
     <xsl:text>		if (hand.on != hand.own || hand.at &lt; 0) { return false; }
 		Pile&amp; own = *hand.own;
 		const std::vector laid{ own.has[static_cast&lt;std::size_t&gt;(hand.at)] };
-		if (!pile.takes(laid)) { return false; }
-		own.has.erase(own.has.begin() + hand.at);
+</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$trick"><xsl:text>		if (!pile.takes(*laid.front(), own)) { return false; }
+		laid.front()-&gt;by = seat();
+		pile.laid.push_back(laid.front());
+</xsl:text></xsl:when>
+      <xsl:otherwise>&#9;&#9;if (!pile.takes(laid)) { return false; }&#10;</xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>		own.has.erase(own.has.begin() + hand.at);
 		lay(laid, pile);
 		return true;
 	}
@@ -282,6 +292,18 @@
     <xsl:text>		hand.position = pointed.position + (pointed.size - hand.size) / 2.0f;
 	}
 </xsl:text>
+    <xsl:if test="//distribute/@into = $owners/@name">
+      <xsl:text>
+	// So many to each player's own, one a round.
+	void Game::dealToAll(Pile&amp; from, int number)
+	{
+		for (int round = 0; round &lt; number; ++round)
+		{
+			for (const auto* each : players) { send(from, *each-&gt;own, 1); }
+		}
+	}
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$card-thinking"><xsl:call-template name="card-thinking" /></xsl:if>
   </xsl:template>
 
@@ -295,7 +317,7 @@
 	// chose, and a moment later it does with it what a person would by the key.
 	void Game::computerPlays(float elapsed)
 	{
-		if (screen() != </xsl:text><xsl:for-each select="$owners/ancestor::state"><xsl:apply-templates select="." mode="screen" /></xsl:for-each><xsl:text> || </xsl:text><xsl:text>seat() &lt;= people)
+		if (screen() != </xsl:text><xsl:for-each select="$owners/ancestor::state"><xsl:apply-templates select="." mode="screen" /></xsl:for-each><xsl:text> || </xsl:text><xsl:if test="$nobodys">!onTurn || </xsl:if><xsl:text>seat() &lt;= people)
 		{
 			untilStep.reset();
 			return;
@@ -309,6 +331,7 @@
 		}
 		const auto [pile, at] = choose(*onTurn);
 </xsl:text>
+    <xsl:if test="$trick">&#9;&#9;if (!pile) { return; }&#10;</xsl:if>
     <xsl:value-of select="concat('&#9;&#9;untilStep = ', $beat, ';&#10;')" />
     <xsl:text>		if (onTurn-&gt;on != pile || onTurn-&gt;at != at)
 		{
@@ -319,9 +342,15 @@
     <xsl:text>			return;
 		}
 </xsl:text>
-    <xsl:for-each select="$owners/ancestor::state/inputs//input[button = $think/@button]/*[not(self::button)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="statement" /><xsl:text>&#10;</xsl:text></xsl:for-each>
+    <xsl:for-each select="$owners/ancestor::state/inputs//input[button = $think/@button]/*[not(self::button)][not($trick) or @object = $owners/@name]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="statement" /><xsl:text>&#10;</xsl:text></xsl:for-each>
     <xsl:text>	}
 </xsl:text>
+    <xsl:choose>
+      <xsl:when test="$trick"><xsl:call-template name="trick-thinking" /></xsl:when>
+      <xsl:otherwise><xsl:call-template name="fitting" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="fitting">
     <xsl:variable name="onto"><xsl:apply-templates select="$laid-on" mode="field" /></xsl:variable>
     <xsl:variable name="kind"><xsl:call-template name="wild-number" /></xsl:variable>
     <xsl:text>

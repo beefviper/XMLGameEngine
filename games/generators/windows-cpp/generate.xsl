@@ -69,6 +69,7 @@
   <xsl:include href="words/accepts.xsl" />
   <xsl:include href="words/pick.xsl" />
   <xsl:include href="words/owns.xsl" />
+  <xsl:include href="words/tricks.xsl" />
   <xsl:include href="words/lists.xsl" />
   <xsl:include href="words/hole.xsl" />
   <xsl:include href="words/hop.xsl" />

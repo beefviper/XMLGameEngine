@@ -40,7 +40,7 @@
     <xsl:choose>
       <xsl:when test="$holders[not(position)]">of what is seen, beside those no one sees</xsl:when>
       <xsl:when test="count($seen-pack) != 1 or $holders/holds/@class != $seen-pack/@class">of no pack, or of several</xsl:when>
-      <xsl:when test="*[not(self::spread or self::order or self::counts[not(*) or atmost and not(*[2])] or self::accepts or self::carry or self::top or self::picked or self::lift)] or parent::group[not(columns or rows)]">of more than what lies there</xsl:when>
+      <xsl:when test="*[not(self::spread or self::order or self::counts[not(*) or atmost and not(*[2])] or self::accepts or self::carry or self::top or self::picked or self::lift or self::trick)] or parent::group[not(columns or rows)]">of more than what lies there</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="objects/*[position]/holds/@class | objects/*[position]/holds/spread | holds/lift | holds/spread/@sprite | holds/spread/most | holds/spread/width | holds/counts/atmost | objects/*[position]/holds/@sprite | holds/spread/x | holds/spread/y | holds/order | holds/order/by | holds/order/by/@variable | holds/counts | holds/counts/@variable" mode="knows" priority="2" />
@@ -54,7 +54,7 @@
     <xsl:if test="$seen-holders">
       <xsl:text>
 </xsl:text>
-      <xsl:if test="$hands or $accepting or $counting/atmost">
+      <xsl:if test="$hands or $owners or $accepting or $counting/atmost">
         <xsl:value-of select="concat('&#9;inline bool isUp(const ', $held-type, '&amp; ', $held-one, ') { return ', $held-one, '.look == ', $held-type, '::Look::')" /><xsl:call-template name="capital"><xsl:with-param name="name" select="$seen-pack[1]/sprite[1]/@name" /></xsl:call-template><xsl:text>; }
 
 </xsl:text>
@@ -74,6 +74,7 @@
       <xsl:text>
 		int held() const { return static_cast&lt;int&gt;(has.size()); }
 </xsl:text>
+      <xsl:if test="$reckoned">&#9;&#9;float tricks() const;&#10;</xsl:if>
       <xsl:call-template name="accepts-parts" />
       <xsl:choose>
         <xsl:when test="$counting/atmost">
@@ -104,6 +105,7 @@
       </xsl:if>
       <xsl:text>	};
 </xsl:text>
+      <xsl:call-template name="trick-record" />
       <xsl:if test="$by-hand/@into = $pile-groups/@name or //send/fits">
         <xsl:text>
 	// The first of some piles that takes what is to be laid, or none.
@@ -146,16 +148,7 @@
   <xsl:template match="object[holds][position][not(sprite)]" mode="create" priority="3">
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
     <xsl:apply-templates select="." mode="put-in-place" />
-    <xsl:for-each select="holds/spread[not(@*)]">
-      <xsl:value-of select="concat('&#9;&#9;', $field, '.spread = { ')" />
-      <xsl:apply-templates select="x" mode="value" /><xsl:if test="not(x)">0</xsl:if><xsl:text>, </xsl:text><xsl:apply-templates select="y" mode="value" /><xsl:if test="not(y)">0</xsl:if>
-      <xsl:text> };&#10;</xsl:text>
-    </xsl:for-each>
-    <xsl:for-each select="holds/order">
-      <xsl:value-of select="concat('&#9;&#9;', $field, '.before = [](const ', $held-type, '&amp; ', $held-one, ', const ', $held-type, '&amp; next) { return ')" />
-      <xsl:call-template name="kept-by"><xsl:with-param name="of" select="$held-one" /></xsl:call-template><xsl:text> &lt; </xsl:text><xsl:call-template name="kept-by"><xsl:with-param name="of" select="'next'" /></xsl:call-template>
-      <xsl:text>; };&#10;</xsl:text>
-    </xsl:for-each>
+    <xsl:apply-templates select="." mode="pile-rules"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates>
   </xsl:template>
   <xsl:template name="kept-by">
     <xsl:param name="of" />
@@ -195,16 +188,20 @@
     <xsl:text>lay(allOf(</xsl:text><xsl:apply-templates select="$packs[@name = current()/@from]" mode="field" /><xsl:text>), </xsl:text><xsl:apply-templates select="$holders[@name = current()/@into]" mode="field" /><xsl:text>);</xsl:text>
   </xsl:template>
   <!-- deal(stock, columns, 1, 1); -->
-  <xsl:template match="starts/distribute" mode="knows">
+  <xsl:template match="distribute" mode="knows">
     <xsl:choose>
       <xsl:when test="@*[not(name() = 'from' or name() = 'into')] or *[not(self::more)] or not(@from = $holders/@name)">of more than so many each</xsl:when>
-      <xsl:when test="not(@into = $seen-holders/@name) or more and not(@into = $pile-groups/@name)">into what is no pile</xsl:when>
+      <xsl:when test="not(@into = ($seen-holders | $owners)/@name) or more and not(@into = $pile-groups/@name)">into what is no pile</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="distribute/@from | distribute/@into | distribute/more | send/fits" mode="knows" />
   <xsl:template match="distribute" mode="statement">
     <xsl:text>deal(</xsl:text><xsl:apply-templates select="$holders[@name = current()/@from]" mode="field" /><xsl:text>, </xsl:text><xsl:apply-templates select="$holders[@name = current()/@into]" mode="field" />
     <xsl:value-of select="concat(', ', normalize-space(text()))" /><xsl:for-each select="more"><xsl:value-of select="concat(', ', normalize-space(.))" /></xsl:for-each><xsl:text>);</xsl:text>
+  </xsl:template>
+  <!-- dealToAll(stock, 13); -->
+  <xsl:template match="distribute[key('players-that-own', @into)]" mode="statement" priority="3">
+    <xsl:text>dealToAll(</xsl:text><xsl:apply-templates select="$holders[@name = current()/@from]" mode="field" /><xsl:value-of select="concat(', ', normalize-space(text()), ');')" />
   </xsl:template>
   <!-- send(stock, mine, 7); -->
   <xsl:template match="distribute[key('seen-holder', @into)[self::object]]" mode="statement" priority="2">
@@ -330,6 +327,7 @@
 	{
 		for (Pile* pile : piles) { pile-&gt;has.clear(); }
 </xsl:text>
+        <xsl:for-each select="$trick"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.laid.clear();&#10;</xsl:text></xsl:for-each>
         <xsl:for-each select="$hands"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.held.clear();&#10;</xsl:text></xsl:for-each>
         <xsl:text>		lay(allOf(</xsl:text><xsl:apply-templates select="$seen-pack" mode="field" /><xsl:text>), into);
 	}
@@ -407,6 +405,7 @@
 </xsl:text></xsl:if>
       <xsl:call-template name="hand-functions" />
       <xsl:call-template name="owner-functions" />
+      <xsl:call-template name="trick-functions" />
     </xsl:if>
   </xsl:template>
 

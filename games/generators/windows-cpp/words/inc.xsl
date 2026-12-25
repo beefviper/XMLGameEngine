@@ -20,6 +20,7 @@
       <xsl:when test="@group and not($kinds[not(ancestor::map)][@name = current()/@group][(. | parent::group)/variables/variable/@name = current()/@variable or contains(' x y velocity.x velocity.y ', concat(' ', current()/@variable, ' '))])">of each of a group</xsl:when>
       <xsl:when test="@group" />
       <xsl:when test="$objects[starts-with(current()/@variable, concat(@name, '.'))]" />
+      <xsl:when test="$players[starts-with(current()/@variable, concat(@name, '.current.'))]/variables/variable/@name = substring-after(@variable, '.current.')" />
       <xsl:when test="(ancestor::collision or ancestor::action or @who = 'self' and ancestor::timer) and ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable/@name = @variable" />
       <xsl:otherwise>of <xsl:value-of select="@variable" /></xsl:otherwise>
     </xsl:choose>

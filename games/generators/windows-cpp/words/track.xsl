@@ -129,7 +129,7 @@ inline void trackY(Thing&amp; thing, float y)
     <xsl:text>&#9;&#9;if (</xsl:text>
     <xsl:if test="$demo">!demoPlaying &amp;&amp; </xsl:if>
     <xsl:if test="$screens"><xsl:text>screen() == </xsl:text><xsl:apply-templates select="ancestor::state" mode="screen" /> &amp;&amp; </xsl:if>
-    <xsl:if test="ancestor::seat/@turns">seat() &lt;= people &amp;&amp; </xsl:if>
+    <xsl:if test="ancestor::seat/@turns"><xsl:if test="$nobodys">onTurn &amp;&amp; </xsl:if>seat() &lt;= people &amp;&amp; </xsl:if>
     <xsl:value-of select="concat($moved, ') {')" />
     <xsl:for-each select="$onto"><xsl:text> trackOnto(</xsl:text><xsl:apply-templates select="ancestor::object[1]" mode="field" /><xsl:text>, </xsl:text><xsl:apply-templates select="ancestor::map" mode="field" /><xsl:text>, at, </xsl:text><xsl:apply-templates select="." mode="onto-cells" />);<xsl:text /></xsl:for-each>
     <xsl:for-each select="trigger[@object = $maps/object/@name][not($onto)]">

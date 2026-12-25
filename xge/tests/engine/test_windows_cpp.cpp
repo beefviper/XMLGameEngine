@@ -54,10 +54,10 @@ namespace
 		return text.str();
 	}
 
-	GeneratedProgram write(const std::string& game, const fs::path& output)
+	GeneratedProgram write(const fs::path& game, const fs::path& output)
 	{
 		GenerateRequest request;
-		request.gameFile = fs::current_path() / "descriptions" / (game + ".xml");
+		request.gameFile = game;
 		request.target = "windows-cpp";
 		request.generators = fs::current_path() / "generators";
 		request.dataFolder = fs::current_path();
@@ -65,12 +65,14 @@ namespace
 		request.output = output;
 		return generateGame(request);
 	}
+
+	fs::path shipped(const std::string& game) { return fs::current_path() / "descriptions" / (game + ".xml"); }
 }
 
 TEST_CASE("windows-cpp writes volley_min, and nothing in it names the engine", "[generate]")
 {
 	TempFolder folder("xge_test_generate_windows_cpp");
-	const GeneratedProgram program = write("volley_min", folder.path / "out");
+	const GeneratedProgram program = write(shipped("volley_min"), folder.path / "out");
 	CHECK(program.files.size() == 8);
 	for (const fs::path& file : program.files)
 	{
@@ -89,7 +91,7 @@ TEST_CASE("windows-cpp writes volley_min, and nothing in it names the engine", "
 TEST_CASE("windows-cpp writes volley, with its sounds, its demo and its font", "[generate]")
 {
 	TempFolder folder("xge_test_generate_windows_cpp_volley");
-	const GeneratedProgram program = write("volley", folder.path / "out");
+	const GeneratedProgram program = write(shipped("volley"), folder.path / "out");
 	for (const char* file : { "source/sounds.cpp", "source/demo.h", "assets/fonts/tuffy.ttf" })
 	{
 		INFO(file);
@@ -105,18 +107,24 @@ TEST_CASE("windows-cpp writes volley, with its sounds, its demo and its font", "
 TEST_CASE("windows-cpp lists each word it cannot write, once, and writes nothing", "[generate]")
 {
 	TempFolder folder("xge_test_generate_gaps");
+	std::string text = readFile(shipped("volley_min"));
+	for (const std::string word : { "<bounce />", "<deflect>45</deflect>" })
+	{
+		text.insert(text.find(word), "<pick class=\"ball\" />");
+	}
+	std::ofstream(folder.path / "pileless.xml", std::ios::binary) << text;
 	std::string said;
 	try
 	{
-		write("spades", folder.path / "out");
+		write(folder.path / "pileless.xml", folder.path / "out");
 	}
 	catch (const GenerateError& error)
 	{
 		said = error.what();
 	}
-	CHECK(said.find("windows-cpp cannot write these parts of spades.xml yet:") != std::string::npos);
-	const std::string team = "\n  <team> in <member>";
-	CHECK(said.find(team) != std::string::npos);
-	CHECK(said.find(team) == said.rfind(team));
+	CHECK(said.find("windows-cpp cannot write these parts of pileless.xml yet:") != std::string::npos);
+	const std::string pick = "\n  <pick> in <collision>";
+	CHECK(said.find(pick) != std::string::npos);
+	CHECK(said.find(pick) == said.rfind(pick));
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }

@@ -194,13 +194,31 @@
       <xsl:value-of select="concat('&#9;&#9;', $field, '.look = look;&#10;')" />
       <xsl:variable name="unseen" select="not((sprite | member/sprite)[*])" />
       <xsl:if test="$unseen"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = true;&#10;')" /></xsl:if>
+      <xsl:variable name="unseen-in" select="(self::group/sprite | self::group/member[1]/sprite)[*][@name = $members/sprite[not(*)]/@name]" />
       <xsl:if test="not($unseen) and $blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = ')" /><xsl:for-each select="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:variable name="sprite" select="@name" /><xsl:if test="position() &gt; 1"> || </xsl:if>
         <!-- of a group, nothing but for one who has something then -->
         <xsl:variable name="seen" select="parent::member/following-sibling::member[sprite[@name = $sprite]/*]" />
         <xsl:if test="$seen">(</xsl:if>look == <xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
         <xsl:for-each select="$seen"><xsl:value-of select="concat(' &amp;&amp; &amp;', $field, ' != &amp;')" /><xsl:apply-templates select="." mode="field" /></xsl:for-each>
         <xsl:if test="$seen">)</xsl:if>
-        </xsl:for-each><xsl:text>;&#10;</xsl:text></xsl:if>
+        </xsl:for-each>
+        <!-- and the members that look like nothing where the others look like something -->
+        <xsl:for-each select="$unseen-in">
+          <xsl:variable name="sprite" select="@name" />
+          <xsl:variable name="none" select="$members[sprite[@name = $sprite][not(*)]]" />
+          <xsl:variable name="some" select="$members[not(sprite[@name = $sprite][not(*)])]" />
+          <xsl:text> || (look == </xsl:text><xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
+          <xsl:choose>
+            <xsl:when test="not($some[2])"><xsl:value-of select="concat(' &amp;&amp; &amp;', $field, ' != &amp;')" /><xsl:apply-templates select="$some" mode="field" /></xsl:when>
+            <xsl:otherwise>
+              <xsl:text> &amp;&amp; (</xsl:text>
+              <xsl:for-each select="$none"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:value-of select="concat('&amp;', $field, ' == &amp;')" /><xsl:apply-templates select="." mode="field" /></xsl:for-each>
+              <xsl:text>)</xsl:text>
+            </xsl:otherwise>
+          </xsl:choose>
+          <xsl:text>)</xsl:text>
+        </xsl:for-each>
+        <xsl:text>;&#10;</xsl:text></xsl:if>
       <!-- of kinds that differ in more or less than their size: what is so of all of them first -->
       <xsl:variable name="shared">
         <xsl:if test="@number and not(sprite[not(circle or rectangle)])">
@@ -233,7 +251,7 @@
         <!-- one of the group that looks another way -->
         <xsl:for-each select="$members/sprite[@name = $sprite][not($second)]">
           <xsl:variable name="own"><xsl:apply-templates select="." mode="look"><xsl:with-param name="thing" select="$field" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;&#9;'" /></xsl:apply-templates></xsl:variable>
-          <xsl:if test="translate($own, '&#9;', '') != translate($most, '&#9;', '')">
+          <xsl:if test="* and translate($own, '&#9;', '') != translate($most, '&#9;', '')">
             <xsl:value-of select="concat('&#9;&#9;&#9;if (&amp;', $field, ' == &amp;')" /><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(')&#10;&#9;&#9;&#9;{&#10;', $own, '&#9;&#9;&#9;}&#10;')" />
           </xsl:if>
         </xsl:for-each>

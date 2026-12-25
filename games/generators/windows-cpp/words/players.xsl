@@ -27,6 +27,23 @@
   <xsl:template match="pass/@object" mode="knows" priority="2" />
   <xsl:template match="pass[@object = //group[turns]/@name][not(@member)]" mode="statement" priority="2">passTurn();</xsl:template>
 
+  <!-- the turn to one of them by its number, or to nobody -->
+  <xsl:variable name="turns-given" select="//pass[@member][@object = $players/@name]" />
+  <xsl:variable name="nobodys" select="$turns-given[@member = 0]" />
+  <xsl:template match="pass[@object][@member]" mode="knows" priority="2">
+    <xsl:if test="not(@object = $players/@name) or not($owners)">of what takes no turns, or has nothing of its own</xsl:if>
+  </xsl:template>
+  <xsl:template match="pass/@member" mode="knows" />
+  <xsl:template match="pass[@object][@member]" mode="statement" priority="3">
+    <xsl:text>giveTurn(</xsl:text>
+    <xsl:choose>
+      <xsl:when test="@member = 0">nullptr</xsl:when>
+      <xsl:when test="number(@member) &gt; 0">&amp;<xsl:apply-templates select="$players/member[position() = number(current()/@member)]" mode="field" /></xsl:when>
+      <xsl:otherwise><xsl:text>players[static_cast&lt;std::size_t&gt;(</xsl:text><xsl:call-template name="number-of-an-object"><xsl:with-param name="name" select="string(@member)" /></xsl:call-template><xsl:text> - 1)]</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>);</xsl:text>
+  </xsl:template>
+
   <!-- onTurn == &noughts -->
   <xsl:template match="condition[@variable = 'turn'][@object = //group[turns]/member/@name][equal = 1 or equal = 0 or above[substring-after(normalize-space(.), '.') = 'person']]" mode="test" priority="3">
     <xsl:variable name="member" select="$players/member[@name = current()/@object]" />
@@ -52,10 +69,12 @@
   <xsl:template name="pass-returns"><xsl:choose><xsl:when test="$wild">bool</xsl:when><xsl:otherwise>void</xsl:otherwise></xsl:choose></xsl:template>
   <xsl:template name="player-names">
     <xsl:if test="$players"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="pass-returns" /> passTurn();&#10;</xsl:if>
+    <xsl:if test="$turns-given"><xsl:text>&#9;&#9;void giveTurn(</xsl:text><xsl:apply-templates select="$players[1]" mode="type" /><xsl:text>* next);&#10;</xsl:text></xsl:if>
   </xsl:template>
   <xsl:template name="player-fields">
     <xsl:if test="$players">
-      <xsl:text>&#10;&#9;&#9;</xsl:text><xsl:apply-templates select="$players[1]" mode="type" /><xsl:text>* onTurn = &amp;</xsl:text><xsl:apply-templates select="$players[1]/member[1]" mode="field" /><xsl:text>;&#10;</xsl:text>
+      <xsl:text>&#10;&#9;&#9;</xsl:text><xsl:apply-templates select="$players[1]" mode="type" /><xsl:text>* onTurn = &amp;</xsl:text><xsl:apply-templates select="$players[1]/member[1]" mode="field" /><xsl:text>;</xsl:text><xsl:if test="$nobodys"> // or nobody's</xsl:if><xsl:text>&#10;</xsl:text>
+      <xsl:if test="$turns-given"><xsl:text>&#9;&#9;const std::array&lt;</xsl:text><xsl:apply-templates select="$players[1]" mode="type" /><xsl:value-of select="concat('*, ', count($players/member), '&gt; players{ ')" /><xsl:for-each select="$players/member"><xsl:if test="position() &gt; 1">, </xsl:if>&amp;<xsl:apply-templates select="." mode="field" /></xsl:for-each><xsl:text> };&#10;</xsl:text></xsl:if>
     </xsl:if>
   </xsl:template>
   <!-- in newGame(): the first has it -->
@@ -89,9 +108,11 @@
     <xsl:for-each select="$players[1]">
       <xsl:variable name="first"><xsl:apply-templates select="member[1]" mode="field" /></xsl:variable>
       <xsl:variable name="second"><xsl:apply-templates select="member[2]" mode="field" /></xsl:variable>
-      <xsl:text>&#10;&#9;// Whose turn it is: the first has seat 1.&#10;&#9;int Game::seat() const&#10;&#9;{&#10;&#9;&#9;return </xsl:text>
-      <xsl:for-each select="member[position() != last()]"><xsl:text>onTurn == &amp;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(' ? ', position(), ' : ')" /></xsl:for-each>
+      <xsl:text>&#10;&#9;// Whose turn it is: the first has seat 1</xsl:text><xsl:if test="$nobodys">, and 0 is nobody</xsl:if><xsl:text>.&#10;&#9;int Game::seat() const&#10;&#9;{&#10;&#9;&#9;return </xsl:text>
+      <xsl:if test="$nobodys">!onTurn ? 0 : </xsl:if><xsl:for-each select="member[position() != last()]"><xsl:text>onTurn == &amp;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(' ? ', position(), ' : ')" /></xsl:for-each>
       <xsl:value-of select="concat(count(member), ';&#10;&#9;}&#10;')" />
+      <xsl:if test="$turns-given"><xsl:call-template name="gives-turn" /></xsl:if>
+      <xsl:if test="not($turns-given)">
       <xsl:text>&#10;&#9;// The next one's turn.</xsl:text><xsl:if test="$wild"><xsl:text> False while a wild one waits to be called for.</xsl:text></xsl:if><xsl:text>&#10;&#9;</xsl:text><xsl:call-template name="pass-returns" /><xsl:text> Game::passTurn()&#10;&#9;{&#10;</xsl:text>
       <xsl:for-each select="$laid-on[holds/accepts/wild]"><xsl:text>&#9;&#9;if (</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.calling()) { return false; }&#10;</xsl:text></xsl:for-each>
       <xsl:if test="$mills">&#9;&#9;if (owesTake) { return; }&#10;</xsl:if>
@@ -114,6 +135,32 @@
       <xsl:if test="$card-thinking">&#9;&#9;untilStep.reset();&#10;</xsl:if>
       <xsl:if test="$wild">&#9;&#9;return true;&#10;</xsl:if>
       <xsl:text>&#9;}&#10;</xsl:text>
+      </xsl:if>
     </xsl:for-each>
+  </xsl:template>
+  <xsl:template name="gives-turn">
+    <xsl:variable name="type"><xsl:apply-templates select="." mode="type" /></xsl:variable>
+    <xsl:text>
+	// The turn to one of them</xsl:text><xsl:if test="$nobodys">, or to nobody</xsl:if><xsl:text>.
+	void Game::giveTurn(</xsl:text><xsl:value-of select="$type" /><xsl:text>* next)
+	{
+</xsl:text>
+    <xsl:if test="turns/@sprite">
+      <xsl:text>&#9;&#9;if (</xsl:text><xsl:if test="$nobodys">onTurn &amp;&amp; </xsl:if><xsl:text>onTurn != next) {</xsl:text>
+      <xsl:variable name="off"><xsl:call-template name="player-looks"><xsl:with-param name="who" select="'*onTurn'" /></xsl:call-template></xsl:variable><xsl:value-of select="concat(' ', normalize-space($off), ' }&#10;')" />
+      <xsl:text>&#9;&#9;if (</xsl:text><xsl:if test="$nobodys">next &amp;&amp; </xsl:if><xsl:text>next-&gt;look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="turns/@sprite" /></xsl:call-template><xsl:text>) {</xsl:text>
+      <xsl:variable name="on"><xsl:call-template name="player-looks"><xsl:with-param name="who" select="'*next'" /><xsl:with-param name="on" select="true()" /></xsl:call-template></xsl:variable><xsl:value-of select="concat(' ', normalize-space($on), ' }&#10;')" />
+    </xsl:if>
+    <xsl:text>		onTurn = next;
+</xsl:text>
+    <xsl:if test="$card-thinking">&#9;&#9;untilStep.reset();&#10;</xsl:if>
+    <xsl:text>	}
+
+	// The next one's turn.
+	void Game::passTurn()
+	{
+		giveTurn(players[static_cast&lt;std::size_t&gt;(seat()) % players.size()]);
+	}
+</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

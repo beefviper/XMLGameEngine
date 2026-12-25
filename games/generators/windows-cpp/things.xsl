@@ -80,6 +80,7 @@
       <xsl:call-template name="held-step-fields" />
       <xsl:call-template name="hand-fields" />
       <xsl:call-template name="owner-fields" />
+      <xsl:call-template name="trick-field" />
       <xsl:if test="count(. | $told-by-letter) = count($told-by-letter)">&#9;&#9;char letter = 0; // of the map, that it started as&#10;</xsl:if>
       <xsl:variable name="numbers" select="variables/variable | self::group//group/variables/variable" />
       <xsl:for-each select="$numbers[not(ancestor::group[group]) or generate-id() = generate-id(key('shared-number', concat(@name, ' ', generate-id(ancestor::group[last()])))[1])]">

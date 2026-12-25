@@ -283,7 +283,7 @@
       <xsl:variable name="test">
         <!-- a person's seat: the first always is, unless the computer may have both -->
         <xsl:variable name="sat" select="ancestor::seat[@turns or number(@number) &gt; 1 or //people[not(number(.) &gt;= 1)]]" />
-        <xsl:if test="$sat"><xsl:value-of select="concat(substring('people &gt;= ', 1, 10 * not($sat/@turns)), $sat/@number, substring('seat() &lt;= people', 1, 16 * boolean($sat/@turns)), ' &amp;&amp; ')" /><xsl:if test="$mine[2] and not($one-pad)">(</xsl:if></xsl:if>
+        <xsl:if test="$sat"><xsl:value-of select="concat(substring('people &gt;= ', 1, 10 * not($sat/@turns)), $sat/@number, substring('onTurn &amp;&amp; ', 1, 10 * boolean($sat/@turns and $nobodys)), substring('seat() &lt;= people', 1, 16 * boolean($sat/@turns)), ' &amp;&amp; ')" /><xsl:if test="$mine[2] and not($one-pad)">(</xsl:if></xsl:if>
         <xsl:if test="$one-pad and $mine[2]"><xsl:value-of select="concat($on-pad, ' &amp;&amp; (')" /></xsl:if>
         <xsl:if test="letters">const char letter = letterOf(key)</xsl:if>
         <xsl:for-each select="$mine[not(self::letters)]">

@@ -39,6 +39,18 @@
   </xsl:template>
   <xsl:template name="number-of-an-object">
     <xsl:param name="name" />
+    <xsl:choose>
+      <!-- players.current.won is onTurn->won -->
+      <xsl:when test="$players and starts-with($name, concat($players/@name, '.current.'))">
+        <xsl:text>onTurn-&gt;</xsl:text>
+        <xsl:variable name="part"><xsl:apply-templates select="$players/member[1]" mode="part"><xsl:with-param name="part" select="substring-after($name, '.current.')" /></xsl:apply-templates></xsl:variable>
+        <xsl:value-of select="substring($part, 2)" />
+      </xsl:when>
+      <xsl:otherwise><xsl:call-template name="number-of-a-named"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="number-of-a-named">
+    <xsl:param name="name" />
     <xsl:variable name="named" select="($objects[@name][starts-with($name, concat(@name, '.'))] | $kinds/member[starts-with($name, concat(../@name, '.', count(preceding-sibling::member) + 1, '.'))])[1]" />
     <!-- or the one of a room that says it, of those of that name -->
     <xsl:variable name="its-own" select="ancestor::member[not($named)][starts-with($name, concat(../@name, '.'))]" />
@@ -138,7 +150,9 @@
     <xsl:variable name="whole" select="$owner[not(parent::group)] | $owner/ancestor::group[last()]" />
     <xsl:variable name="same" select=". | $whole[self::group]//group/variables/variable[@name = $name]" />
     <xsl:variable name="names" select="$owner/@name | $owner/member/@name" />
-    <xsl:variable name="changes" select="key('changed', $name)[ancestor::*[generate-id() = generate-id($whole)]] | //*[@variable][self::inc or self::dec or self::set][substring-after(@variable, '.') = $name][substring-before(@variable, '.') = $names] | //set[@variable = $name][@group = $whole/descendant-or-self::group/@name]" />
+    <!-- players.current.won is of whoever's turn it is -->
+    <xsl:variable name="of-current" select="//*[@variable = concat($owner[turns]/@name, '.current.', $name)]" />
+    <xsl:variable name="changes" select="key('changed', $name)[ancestor::*[generate-id() = generate-id($whole)]] | //*[@variable][self::inc or self::dec or self::set][substring-after(@variable, '.') = $name][substring-before(@variable, '.') = $names] | //set[@variable = $name][@group = $whole/descendant-or-self::group/@name] | $of-current[self::inc or self::dec or self::set]" />
     <xsl:variable name="counted" select="$whole//count[@into = $name] | //match[substring-after(@into, '.') = $name][substring-before(@into, '.') = $names]" />
     <xsl:variable name="read" select="key('leaf', $name)[ancestor::*[generate-id() = generate-id($whole)]] | //*[not(*)][substring-after(normalize-space(.), '.') = $name][substring-before(normalize-space(.), '.') = $names]" />
     <xsl:choose>
@@ -219,6 +233,8 @@
     <xsl:param name="asked" select="/.." />
     <xsl:if test="$limits[@name = $name]">yes</xsl:if>
     <xsl:if test="key('scene-number', $name)"><xsl:call-template name="scene-count"><xsl:with-param name="name" select="$name" /><xsl:with-param name="asked" select="$asked" /></xsl:call-template></xsl:if>
+    <xsl:if test="$trick and substring-after($name, '.') = 'winner' and $trick/@name = substring-before($name, '.')">yes</xsl:if>
+    <xsl:if test="starts-with($name, concat($players/@name, '.current.'))"><xsl:apply-templates select="$players/variables/variable[@name = substring-after($name, '.current.')]" mode="is-count"><xsl:with-param name="asked" select="$asked" /></xsl:apply-templates></xsl:if>
     <xsl:if test="contains(' held cards hidden ', concat(' ', substring-after($name, '.'), ' ')) and $seen-holders[@name = substring-before($name, '.')] or $counting/atmost and substring-after($name, '.') = 'worth' and $seen-holders[holds/counts][@name = substring-before($name, '.')]">yes</xsl:if>
     <xsl:for-each select="$objects[@name = substring-before($name, '.')]">
       <xsl:apply-templates select="(. | parent::group)/variables/variable[@name = substring-after($name, '.')]" mode="is-count"><xsl:with-param name="asked" select="$asked" /></xsl:apply-templates>

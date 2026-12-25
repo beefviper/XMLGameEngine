@@ -57,7 +57,7 @@
           </xsl:choose>
         </xsl:for-each>
         <xsl:if test="$when[2]">)</xsl:if><xsl:text>))&#10;&#9;&#9;{&#10;</xsl:text>
-        <xsl:for-each select="($state/inputs/input | $state/inputs/seat[1]/input)[@button = $key or button = $key]/*[not(self::button)]"><xsl:text>&#9;&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="statement" /><xsl:text>&#10;</xsl:text></xsl:for-each>
+        <xsl:for-each select="($state/inputs/input | $state/inputs/seat[not($nobodys)][1]/input)[@button = $key or button = $key]/*[not(self::button)]"><xsl:text>&#9;&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="statement" /><xsl:text>&#10;</xsl:text></xsl:for-each>
         <xsl:text>&#9;&#9;}&#10;</xsl:text>
       </xsl:for-each>
       <xsl:text>	}

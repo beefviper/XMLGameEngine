@@ -406,6 +406,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/total.xsl"
 	"games/generators/windows-cpp/words/touchable.xsl"
 	"games/generators/windows-cpp/words/track.xsl"
+	"games/generators/windows-cpp/words/tricks.xsl"
 	"games/generators/windows-cpp/words/trigger.xsl"
 	"games/generators/windows-cpp/words/turns.xsl"
 	"games/generators/windows-cpp/words/type.xsl"

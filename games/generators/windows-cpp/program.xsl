@@ -568,10 +568,11 @@ constexpr float slack = 0.0001f;
         <xsl:choose><xsl:when test="$demo">advance</xsl:when><xsl:otherwise>frame</xsl:otherwise></xsl:choose>
         <xsl:variable name="body">
         <xsl:if test="$asking and $screens">&#9;&#9;const Screen before = screen();&#10;</xsl:if>
+        <xsl:if test="$card-thinking">&#9;&#9;computerPlays(elapsed);&#10;</xsl:if>
         <xsl:if test="$tapping">&#9;&#9;computerTaps();&#10;</xsl:if>
         <xsl:if test="$holding">&#9;&#9;computerHolds(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
         <xsl:if test="$mannered">&#9;&#9;computerTaps(elapsed);&#10;</xsl:if>
-        <xsl:if test="$looking-ahead or $card-thinking">&#9;&#9;computerPlays(elapsed);&#10;</xsl:if>
+        <xsl:if test="$looking-ahead">&#9;&#9;computerPlays(elapsed);&#10;</xsl:if>
         <xsl:if test="$keyed-comings">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
         <xsl:if test="$ongoing">&#9;&#9;holdKeys(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
         <xsl:call-template name="animate" />

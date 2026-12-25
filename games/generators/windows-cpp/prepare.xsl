@@ -249,6 +249,11 @@
   <xsl:template match="state/inputs/input[trigger][not(*[not(self::button or self::trigger[@object = //objects/group[turns][member/think]/@name])])]" mode="apart">
     <seat turns="yes"><xsl:copy><xsl:apply-templates select="@* | node()" mode="apart" /></xsl:copy></seat>
   </xsl:template>
+  <!-- and what else such a key does is apart from that -->
+  <xsl:template match="state/inputs/input[trigger[@object = //objects/group[turns][member/think]/@name]][trigger[not(@object = //objects/group[turns][member/think]/@name)]]" mode="apart">
+    <seat turns="yes"><xsl:copy><xsl:apply-templates select="@* | button | trigger[@object = //objects/group[turns]/@name]" mode="apart" /></xsl:copy></seat>
+    <xsl:copy><xsl:apply-templates select="@* | node()[not(self::trigger[@object = //objects/group[turns]/@name])]" mode="apart" /></xsl:copy>
+  </xsl:template>
   <!-- in any order, and not a number drawn at random -->
   <xsl:template match="picked/empty/order/random" mode="apart"><shuffled /></xsl:template>
   <xsl:template match="input/people[not(//seat or //member/think or //people[not(parent::input)])]" mode="apart" />
