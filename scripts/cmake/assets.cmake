@@ -333,6 +333,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/go.xsl"
 	"games/generators/windows-cpp/words/grip.xsl"
 	"games/generators/windows-cpp/words/grow.xsl"
+	"games/generators/windows-cpp/words/hands.xsl"
 	"games/generators/windows-cpp/words/heading.xsl"
 	"games/generators/windows-cpp/words/held.xsl"
 	"games/generators/windows-cpp/words/hexagons.xsl"

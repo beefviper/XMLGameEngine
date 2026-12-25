@@ -14,13 +14,22 @@
     <xsl:choose>
       <xsl:when test=". = 'once'" />
       <xsl:when test=". != 'live'"><xsl:value-of select="." /></xsl:when>
-      <xsl:when test="ancestor::map or not(ancestor::object or ancestor::group)">of a map's, or of the game's</xsl:when>
+      <xsl:when test="ancestor::map">of a map's</xsl:when>
       <xsl:when test="ancestor::group[columns or rows][not(@many)]">of things in rows</xsl:when>
-      <xsl:when test="not(ancestor::state)">of one of every state</xsl:when>
+      <xsl:when test="not(ancestor::state) and not(parent::variable/parent::variables/parent::game)">of one of every state</xsl:when>
     </xsl:choose>
   </xsl:template>
 
   <xsl:variable name="live" select="($kinds | $objects)[(position/* | variables/variable | heading)/@update = 'live']" />
+
+  <!-- one of the game's is asked for where it is read: potodds() -->
+  <xsl:variable name="live-numbers" select="/game/variables/variable[@update = 'live']" />
+  <xsl:template name="live-number-names">
+    <xsl:for-each select="$live-numbers"><xsl:text>&#9;&#9;float </xsl:text><xsl:call-template name="number-name" /><xsl:text>() const;&#10;</xsl:text></xsl:for-each>
+  </xsl:template>
+  <xsl:template name="live-number-functions">
+    <xsl:for-each select="$live-numbers"><xsl:text>&#10;&#9;float Game::</xsl:text><xsl:call-template name="number-name" /><xsl:text>() const&#10;&#9;{&#10;&#9;&#9;return </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;&#9;}&#10;</xsl:text></xsl:for-each>
+  </xsl:template>
 
   <!-- followPlaying(), a function each screen: beam.position.x = player.position.x + 18; -->
   <xsl:template name="follow-name">follow<xsl:if test="$screens"><xsl:apply-templates select="." mode="screen-title" /></xsl:if></xsl:template>

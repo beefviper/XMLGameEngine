@@ -43,7 +43,7 @@
   <xsl:template match="text/number" mode="knows">
     <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
     <xsl:variable name="part" select="substring-after(normalize-space(.), '.')" />
-    <xsl:if test="$count = '' and not(self) and not($holders[@name = substring-before(normalize-space(current()), '.')][$part = 'held' or $part = 'cards' or $part = 'hidden' or $part = 'worth' and holds/counts or $part = 'deadwood' and holds/score/melds]) and not($part = '@scene' and $objects[@name = substring-before(normalize-space(current()), '.')]) and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
+    <xsl:if test="$count = '' and not(self) and not($holders[@name = substring-before(normalize-space(current()), '.')][$part = 'held' or $part = 'cards' or $part = 'hidden' or $part = 'worth' and holds/counts or $part = 'deadwood' and holds/score/melds or $part = 'pattern' and holds/score[not(melds)]]) and not($part = '@scene' and $objects[@name = substring-before(normalize-space(current()), '.')]) and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
   </xsl:template>
 
   <!-- <letter>: the letter that number is, A of 0 -->

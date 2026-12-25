@@ -123,6 +123,7 @@
         <xsl:text>; };&#10;</xsl:text>
       </xsl:for-each>
       <xsl:if test="score/melds"><xsl:value-of select="concat($start, 'inMelds = true;&#10;')" /></xsl:if>
+      <xsl:call-template name="score-set"><xsl:with-param name="start" select="$start" /></xsl:call-template>
       <xsl:if test="carry"><xsl:value-of select="concat($start, 'carry = true;&#10;')" /></xsl:if>
       <xsl:for-each select="accepts">
         <xsl:choose>

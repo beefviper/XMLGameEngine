@@ -404,7 +404,7 @@
         <xsl:for-each select="(columns | rows)[@name][key('held', $group/@class) or @name = $group//@variable or @name = $group//self or key('told', concat($group/@name, '.', @name))]"><variable name="{@name}" counts="{name()}">0</variable></xsl:for-each>
         <!-- what is held is worth its column, but where one says something else -->
         <xsl:for-each select="(column | row)/variables/variable[not(@name = ../../../variables/variable/@name)][not(@name = ../../preceding-sibling::*[self::column or self::row]/variables/variable/@name)]">
-          <variable name="{@name}"><xsl:if test="@name = 'worth' and key('held', $group/@class)"><xsl:attribute name="counts">columns</xsl:attribute></xsl:if>0</variable>
+          <variable name="{@name}"><xsl:if test="(@name = 'worth' or @name = 'high' and not($group/*/variables/variable/@name = 'worth')) and key('held', $group/@class)"><xsl:attribute name="counts">columns</xsl:attribute></xsl:if>0</variable>
         </xsl:for-each>
       </variables>
     </group>
@@ -454,6 +454,9 @@
   <xsl:template match="@* | node()" mode="alike">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="alike" /></xsl:copy>
   </xsl:template>
+
+  <!-- playing.table.pot, read by a number of the game's, is table.pot -->
+  <xsl:template match="game/variables/variable[@update = 'live']//*[not(*)][substring-before(normalize-space(.), '.') = /game/states/state/@name]/text()" mode="alike" priority="2"><xsl:value-of select="substring-after(normalize-space(.), '.')" /></xsl:template>
 
   <!-- What holds nothing and scores with another's only asks whether they make a pattern:
        three.pattern is <made patterns="three" of="cup" />, and it is not there itself. -->

@@ -31,6 +31,7 @@
       <xsl:when test="$part = 'hidden'">.hidden()</xsl:when>
       <xsl:when test="$part = 'cards'">.held()</xsl:when>
       <xsl:when test="$part = 'tricks' or $part = 'winner' or $part = 'selected' or $part = 'points' and holds/counts"><xsl:value-of select="concat('.', $part, '()')" /></xsl:when>
+      <xsl:when test="($part = 'pattern' or $part = 'strength' or $part = 'odds') and holds/score[not(melds)]"><xsl:call-template name="score-part"><xsl:with-param name="part" select="$part" /></xsl:call-template></xsl:when>
       <xsl:when test="$part = 'deadwood' and holds/score/melds">.deadwood</xsl:when>
       <xsl:when test="$part = 'laidoff' and holds/score/onto"><xsl:text>.laidOff(</xsl:text><xsl:apply-templates select="$seen-holders[@name = current()/holds/score/onto/@object]" mode="field" /><xsl:text>)</xsl:text></xsl:when>
       <xsl:when test="$part = 'called' or $part = 'calling'"><xsl:value-of select="concat('.', $part, substring('()', 1, 2 * ($part = 'calling')))" /></xsl:when>

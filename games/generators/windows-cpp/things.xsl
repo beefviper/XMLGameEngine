@@ -51,6 +51,7 @@
   <xsl:variable name="limits" select="/game/variables/variable[not(*)][string(number(.)) != 'NaN'][not(contains(., '.'))][key('leaf', @name)][not(key('leaf', @name)[not((self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal) and (parent::condition/@variable or parent::condition/@total = 'count') or (self::inc or self::dec or self::set) and key('named-variable', concat(substring-after(@variable, '.'), substring(@variable, 1, 200 * not(contains(@variable, '.')))))[not(* or contains(., '.'))] and not(ancestor::action[count(. | $going-on) = count($going-on)]))])][not(key('lead', @name))]" />
 
   <!-- constexpr float margin = 30; -->
+  <xsl:template match="game/variables/variable[@update = 'live']" mode="constant" priority="1" />
   <xsl:template match="game/variables/variable" mode="constant">
     <xsl:choose>
       <xsl:when test=".//sine | .//cosine | .//sign">&#9;const float </xsl:when>

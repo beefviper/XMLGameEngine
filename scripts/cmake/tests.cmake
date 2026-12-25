@@ -361,6 +361,7 @@ set(windows_cpp_games
 	games/descriptions/hearts
 	games/descriptions/hedgehop
 	games/descriptions/hivebreaker
+	games/descriptions/holdem
 	games/descriptions/homefold
 	games/descriptions/junkstorm
 	games/descriptions/klondike

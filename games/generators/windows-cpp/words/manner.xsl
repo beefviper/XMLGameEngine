@@ -17,7 +17,8 @@
   <xsl:template match="state/computer[think[@computer = /game/computers/computer[manner][rules]/@name]]" mode="knows" priority="4">
     <xsl:choose>
       <xsl:when test="$mannered[2]">in more than one state</xsl:when>
-      <xsl:when test="*[2]">beside other rules</xsl:when>
+      <xsl:when test="*[not(self::think)]">beside other rules</xsl:when>
+      <xsl:when test="$its-manner[normalize-space(pause) != normalize-space($its-manner[1]/pause) or normalize-space(beat) != normalize-space($its-manner[1]/beat) or normalize-space(pace) != normalize-space($its-manner[1]/pace)]">of several manners</xsl:when>
       <xsl:when test="not(@seat)">of no seat</xsl:when>
       <xsl:when test="not(../inputs/seat/@turns)">where no turns are taken</xsl:when>
       <xsl:when test="../inputs//input[@on]">where keys stay down</xsl:when>

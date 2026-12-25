@@ -32,7 +32,7 @@
       <xsl:when test="/game/variables/variable/@name = $name">
         <!-- <variable name="seconds">seconds</variable> of an object -->
         <xsl:if test="ancestor-or-self::variable[parent::variables[not(parent::game)]]/../variable/@name = $name"><xsl:call-template name="namespace" />::</xsl:if>
-        <xsl:call-template name="number-name"><xsl:with-param name="name" select="$name" /></xsl:call-template>
+        <xsl:call-template name="number-name"><xsl:with-param name="name" select="$name" /></xsl:call-template><xsl:if test="$live-numbers[@name = $name]">()</xsl:if>
       </xsl:when>
       <xsl:otherwise><xsl:call-template name="number-of-an-object"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>

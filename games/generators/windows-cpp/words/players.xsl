@@ -33,7 +33,7 @@
   <xsl:variable name="turns-given" select="//pass[@member][@object = $players/@name]" />
   <xsl:variable name="nobodys" select="$turns-given[@member = 0]" />
   <xsl:template match="pass[@object][@member]" mode="knows" priority="2">
-    <xsl:if test="not(@object = $players/@name) or not($owners)">of what takes no turns, or has nothing of its own</xsl:if>
+    <xsl:if test="not(@object = $players/@name)">of what takes no turns</xsl:if>
   </xsl:template>
   <xsl:template match="pass/@member" mode="knows" />
   <xsl:template match="pass[@object][@member]" mode="statement" priority="3">

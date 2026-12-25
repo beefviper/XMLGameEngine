@@ -412,8 +412,8 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
         <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands[position() &gt; 1]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       </xsl:when>
       <!-- some that come one after the other: if (spawnPeg(...) && spawnPeg(...)) -->
-      <xsl:when test="$refusable != '' and $commands[1][self::spawn[column]] and $commands[2][self::spawn[column]]">
-        <xsl:variable name="next" select="$commands[not(self::spawn[column][not(count)])][1]" />
+      <xsl:when test="$refusable != '' and ($commands[1][self::spawn[column]] and $commands[2][self::spawn[column]] or $commands[1][self::send] and $commands[2][self::send] and $commands[last()][not(self::send)])">
+        <xsl:variable name="next" select="$commands[not(self::spawn[column][not(count)] or self::send)][1]" />
         <xsl:variable name="rest" select="count($next/following-sibling::*[count(. | $commands) = count($commands)]) + boolean($next)" />
         <xsl:variable name="run" select="$commands[position() &lt;= count($commands) - $rest]" />
         <xsl:call-template name="when">

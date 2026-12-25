@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="patterns" select="/game/patterns[not(@name = //holds/score[melds]/@patterns)]" />
+  <xsl:variable name="patterns" select="/game/patterns[not(@name = //holds/score[melds or ../../position]/@patterns)]" />
 
   <xsl:template match="game/patterns" mode="knows">
     <xsl:choose>

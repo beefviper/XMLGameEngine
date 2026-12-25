@@ -194,7 +194,9 @@
       <xsl:value-of select="concat('&#9;&#9;', $field, '.look = look;&#10;')" />
       <xsl:variable name="unseen" select="not((sprite | member/sprite)[*])" />
       <xsl:if test="$unseen"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = true;&#10;')" /></xsl:if>
-      <xsl:variable name="unseen-in" select="(self::group/sprite | self::group/member[1]/sprite)[*][@name = $members/sprite[not(*)]/@name]" />
+      <xsl:variable name="unseen-in" select="(self::group/sprite | self::group/member[1]/sprite)[*][@name = $members[sprite/*]/sprite[not(*)]/@name]" />
+      <!-- those nobody sees, whatever they look like -->
+      <xsl:variable name="never-seen" select="$members[sprite][not(sprite/*)]" />
       <xsl:if test="not($unseen) and $blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = ')" /><xsl:for-each select="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:variable name="sprite" select="@name" /><xsl:if test="position() &gt; 1"> || </xsl:if>
         <!-- of a group, nothing but for one who has something then -->
         <xsl:variable name="seen" select="parent::member/following-sibling::member[sprite[@name = $sprite]/*]" />
@@ -202,6 +204,9 @@
         <xsl:for-each select="$seen"><xsl:value-of select="concat(' &amp;&amp; &amp;', $field, ' != &amp;')" /><xsl:apply-templates select="." mode="field" /></xsl:for-each>
         <xsl:if test="$seen">)</xsl:if>
         </xsl:for-each>
+        <xsl:variable name="ever-seen" select="$members[count(. | $never-seen) != count($never-seen)]" />
+        <xsl:if test="$never-seen and not($ever-seen[2])"><xsl:value-of select="concat(' || &amp;', $field, ' != &amp;')" /><xsl:apply-templates select="$ever-seen" mode="field" /></xsl:if>
+        <xsl:for-each select="$never-seen[$ever-seen[2]]"><xsl:value-of select="concat(' || &amp;', $field, ' == &amp;')" /><xsl:apply-templates select="." mode="field" /></xsl:for-each>
         <!-- and the members that look like nothing where the others look like something -->
         <xsl:for-each select="$unseen-in">
           <xsl:variable name="sprite" select="@name" />
@@ -241,7 +246,7 @@
         <xsl:variable name="second" select="parent::member[$players][count(../member) = 2]/../member[2]/sprite[@name = $sprite][starts-with(normalize-space($most), 'write(')]" />
         <xsl:choose>
           <xsl:when test="$shared != ''"><xsl:value-of select="concat('&#9;&#9;&#9;', $field, '.color', substring-after($most, concat($field, '.color')))" /></xsl:when>
-          <xsl:when test="$second and starts-with(normalize-space($most), 'write(') and not(contains(substring-after($most, ';'), ';'))"><xsl:value-of select="concat('&#9;&#9;&#9;if (&amp;', $field, ' == &amp;')" /><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(') { ', normalize-space($most), ' }&#10;&#9;&#9;&#9;else { ')" /><xsl:variable name="its"><xsl:apply-templates select="$second" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates></xsl:variable><xsl:value-of select="concat(normalize-space($its), ' }&#10;')" /></xsl:when>
+          <xsl:when test="$second and starts-with(normalize-space($most), 'write(') and not(contains(substring-after($most, ';'), ';'))"><xsl:value-of select="concat('&#9;&#9;&#9;if (&amp;', $field, ' == &amp;')" /><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(') { ', normalize-space($most), ' }&#10;')" /><xsl:variable name="its"><xsl:apply-templates select="$second" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates></xsl:variable><xsl:if test="normalize-space($its) != ''"><xsl:value-of select="concat('&#9;&#9;&#9;else { ', normalize-space($its), ' }&#10;')" /></xsl:if></xsl:when>
           <xsl:otherwise><xsl:value-of select="$most" /></xsl:otherwise>
         </xsl:choose>
         <xsl:variable name="before"><xsl:apply-templates select=".." mode="keeps-look-before" /></xsl:variable>

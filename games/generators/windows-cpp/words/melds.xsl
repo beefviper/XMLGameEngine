@@ -16,15 +16,15 @@
   <xsl:variable name="melds" select="/game/patterns[@name = $melded/holds/score/@patterns]" />
   <xsl:variable name="best" select="normalize-space($melded[1]/holds/score/best)" />
 
-  <xsl:template match="holds/score" mode="knows" priority="2">
+  <xsl:template match="holds/score[melds]" mode="knows" priority="2">
     <xsl:choose>
-      <xsl:when test="not(melds) or *[not(self::melds or self::best or self::onto)] or not(best) or @with">by more than its melds</xsl:when>
+      <xsl:when test="*[not(self::melds or self::best or self::onto)] or not(best) or @with">by more than its melds</xsl:when>
       <xsl:when test="$melds[2] or normalize-space(best) != $best">in another way than the others</xsl:when>
       <xsl:when test="$seen-holders[holds/counts]">of what counts something else too</xsl:when>
       <xsl:when test="onto and not(onto/@object = $melded/@name)">onto what has no melds</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="holds/score/@patterns | score/melds | score/best | score/onto | onto/@object" mode="knows" priority="2" />
+  <xsl:template match="score[melds]/@patterns | score/melds | score[melds]/best | score/onto | onto/@object" mode="knows" priority="2" />
   <xsl:template match="game/patterns[@name = //holds/score[melds]/@patterns]" mode="knows" priority="2">
     <xsl:choose>
       <xsl:when test="pattern/*/@variable = 'worth'">by what they are worth</xsl:when>
@@ -128,7 +128,7 @@ bool inARow(const Things&amp; things, Number number)
 		float points = 0; // of those left over
 	};
 
-	static Melds meldsOf(Some some)
+	static Melds meldsOf(Some some, int spare = 0) // so many of them need not count
 	{
 		if (some.empty()) { return {}; }
 		</xsl:text><xsl:value-of select="$held-type" /><xsl:text>* const first = some.front();
@@ -136,16 +136,21 @@ bool inARow(const Things&amp; things, Number number)
 		std::vector&lt;Some&gt; found;
 		addMelds({ first }, some, found);
 
-		// left over, or in one of its melds
-		Melds best = meldsOf(some);
+		// left over, or in one of its melds, or not counted
+		Melds best = meldsOf(some, spare);
 		best.left.push_back(first);
 		best.points += static_cast&lt;float&gt;(first-&gt;</xsl:text><xsl:value-of select="$number" /><xsl:text>);
 		for (const Some&amp; meld : found)
 		{
-			Melds other = meldsOf(without(some, meld));
+			Melds other = meldsOf(without(some, meld), spare);
 			if (other.points &gt;= best.points) { continue; }
 			other.made.push_back(meld);
 			best = other;
+		}
+		if (spare &gt; 0)
+		{
+			const Melds other = meldsOf(some, spare - 1);
+			if (other.points &lt; best.points) { best = other; }
 		}
 		return best;
 	}
@@ -153,18 +158,24 @@ bool inARow(const Things&amp; things, Number number)
 	// The points left over, of the best </xsl:text><xsl:value-of select="$best" /><xsl:text> of them.
 	static float deadwoodOf(const Some&amp; some)
 	{
-		if (some.size() &lt;= </xsl:text><xsl:value-of select="$best" /><xsl:text>) { return meldsOf(some).points; }
-		float least = std::numeric_limits&lt;float&gt;::max();
-		for (</xsl:text><xsl:value-of select="$held-type" /><xsl:text>* each : some) { least = std::min(least, deadwoodOf(without(some, { each }))); }
-		return least;
+		return meldsOf(some, std::max(0, static_cast&lt;int&gt;(some.size()) - </xsl:text><xsl:value-of select="$best" /><xsl:text>)).points;
 	}
 
 	// The melds of a pile first, then the others, each in the order of the pack.
 	void Game::putInMelds(Pile&amp; pile)
 	{
 		if (!pile.inMelds) { return; }
-		pile.deadwood = deadwoodOf(pile.has);
-		Melds melds = meldsOf(pile.has);
+		Melds melds;
+		if (pile.held() &gt; 16) // too many to try them all
+		{
+			melds.left = pile.has;
+			pile.deadwood = std::accumulate(pile.has.begin(), pile.has.end(), 0.0f, [](float sum, const </xsl:text><xsl:value-of select="concat($held-type, '* ', $held-one, ') { return sum + static_cast&lt;float&gt;(', $held-one, '-&gt;')" /><xsl:call-template name="held-number"><xsl:with-param name="name" select="'worth'" /></xsl:call-template><xsl:text>); });
+		}
+		else
+		{
+			melds = meldsOf(pile.has);
+			pile.deadwood = deadwoodOf(pile.has);
+		}
 		pile.has.clear();
 		for (Some&amp; meld : melds.made | std::views::reverse)
 		{

@@ -72,6 +72,7 @@
   <xsl:include href="words/tricks.xsl" />
   <xsl:include href="words/selecting.xsl" />
   <xsl:include href="words/melds.xsl" />
+  <xsl:include href="words/hands.xsl" />
   <xsl:include href="words/lists.xsl" />
   <xsl:include href="words/hole.xsl" />
   <xsl:include href="words/hop.xsl" />

@@ -40,7 +40,7 @@
     <xsl:choose>
       <xsl:when test="$holders[not(position)]">of what is seen, beside those no one sees</xsl:when>
       <xsl:when test="count($seen-pack) != 1 or $holders/holds/@class != $seen-pack/@class">of no pack, or of several</xsl:when>
-      <xsl:when test="*[not(self::spread or self::order or self::counts[not(*) or atmost and not(*[2])] or self::accepts or self::carry or self::top or self::picked or self::lift or self::trick or self::selecting or self::score[melds])] or parent::group[not(columns or rows)]">of more than what lies there</xsl:when>
+      <xsl:when test="*[not(self::spread or self::order or self::counts[not(*) or atmost and not(*[2])] or self::accepts or self::carry or self::top or self::picked or self::lift or self::trick or self::selecting or self::score)] or parent::group[not(columns or rows)]">of more than what lies there</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="objects/*[position]/holds/@class | objects/*[position]/holds/spread | holds/lift | holds/spread/@sprite | holds/spread/most | holds/spread/width | holds/counts/atmost | objects/*[position]/holds/@sprite | holds/spread/x | holds/spread/y | holds/order | holds/order/by | holds/order/by/@variable | holds/counts | holds/counts/@variable" mode="knows" priority="2" />
@@ -71,6 +71,7 @@
       <xsl:if test="$holders/holds/lift">&#9;&#9;float lift = 0; // the one pointed at is so much higher&#10;</xsl:if>
       <xsl:call-template name="selecting-fields" />
       <xsl:call-template name="meld-fields" />
+      <xsl:call-template name="score-fields" />
       <xsl:call-template name="accepts-fields" />
       <xsl:if test="$holders/holds/order"><xsl:value-of select="concat('&#9;&#9;bool (*before)(const ', $held-type, '&amp;, const ', $held-type, '&amp;) = nullptr; // the order it keeps them in&#10;')" /></xsl:if>
       <xsl:text>
@@ -79,6 +80,7 @@
       <xsl:if test="$reckoned">&#9;&#9;float tricks() const;&#10;</xsl:if>
       <xsl:call-template name="selecting-parts" />
       <xsl:call-template name="meld-parts" />
+      <xsl:call-template name="score-parts" />
       <xsl:call-template name="accepts-parts" />
       <xsl:choose>
         <xsl:when test="$counting/atmost">
@@ -318,6 +320,7 @@
 </xsl:text>
       <xsl:call-template name="pattern-functions" />
       <xsl:call-template name="meld-functions" />
+      <xsl:call-template name="score-functions" />
       <xsl:if test="//send[not(parent::starts)] or $owners"><xsl:text>
 	// So many from one pile onto another, the top one first; false when there are none.
 	bool Game::send(Pile&amp; from, Pile&amp; into, int number</xsl:text><xsl:if test="$sent-as">, std::optional&lt;<xsl:value-of select="$held-type" />::Look&gt; look</xsl:if><xsl:text>)
