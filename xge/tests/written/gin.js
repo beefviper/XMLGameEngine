@@ -152,3 +152,13 @@ press('Space');
 press('Digit0');
 frames(20);
 assert.ok(discard.has.length > 4 || you.score + north.score > 0 || table.first);
+
+// a hand grown far too large is still laid out at once
+{
+  const page = open(process.argv[2]);
+  page.draw();
+  page.tap('Digit1');
+  const began = Date.now();
+  for (const many of [14, 16, 30]) page.at(`sortMelds({ has: cards.slice(0, ${many}), counts: 10 })`);
+  assert.ok(Date.now() - began < 5000);
+}

@@ -130,8 +130,12 @@ function meldsOf(cards, others) {
   return melds;
 }
 
+// Of more cards than this no melds are sought: there would be too many to try.
+const mostMelded = 16;
+
 // Some cards in melds, so that the points of those left over are the fewest.
 function arrange(cards) {
+  if (cards.length &gt; mostMelded) return { melds: [], left: cards };
   if (!cards.length) return { melds: [], left: [] };
   const [card, ...others] = cards;
   const without = arrange(others);
@@ -149,8 +153,15 @@ function pointsOf(cards) {
 
 // The fewest points in no meld of the best so many of some cards.
 function fewest(cards, count = cards.length) {
-  if (cards.length &lt;= count) return pointsOf(arrange(cards).left);
-  return Math.min(...cards.map(card =&gt; fewest(cards.filter(other =&gt; other !== card), count)));
+  if (cards.length &gt; mostMelded) return pointsOf(cards);
+  if (!cards.length || !count) return 0;
+  const [card, ...others] = cards;
+  const points = [card.worth + fewest(others, count - 1)];
+  if (cards.length &gt; count) points.push(fewest(others, count));
+  for (const meld of meldsOf([card], others)) {
+    if (meld.length &lt;= count) points.push(fewest(others.filter(other =&gt; !meld.includes(other)), count - meld.length));
+  }
+  return Math.min(...points);
 }
 
 // What a pile holds in its melds, then the rest, each in the pack's order; and the
