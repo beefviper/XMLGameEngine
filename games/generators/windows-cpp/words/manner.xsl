@@ -12,7 +12,8 @@
 
   <xsl:variable name="mannered" select="$states/computer[think[@computer = /game/computers/computer[manner][rules]/@name]]" />
   <xsl:variable name="its-manner" select="/game/computers/computer[@name = $mannered/think/@computer]/manner" />
-  <xsl:variable name="its-keys" select="$mannered/../inputs/seat[1]/input[button = /game/computers/computer[@name = $mannered/think/@computer]/rules//hold/@button]" />
+  <xsl:variable name="its-keys" select="($mannered/../inputs/input | $mannered/../inputs/seat[not($nobodys)][1]/input)[button = /game/computers/computer[@name = $mannered/think/@computer]/rules//hold/@button]" />
+  <xsl:variable name="one-beat" select="normalize-space($its-manner/pace) = normalize-space($its-manner/beat)" />
 
   <xsl:template match="state/computer[think[@computer = /game/computers/computer[manner][rules]/@name]]" mode="knows" priority="4">
     <xsl:choose>
@@ -35,12 +36,14 @@
   <xsl:template name="manner-fields">
     <xsl:if test="$mannered">
       <xsl:text>
-		// How the computer plays: whose turn it saw, how long ago that began, the key it
-		// tapped last and how long ago.
+		// How the computer plays: whose turn it saw, how long ago that began</xsl:text>
+      <xsl:if test="not($one-beat)">, the key it&#10;&#9;&#9;// tapped last</xsl:if>
+      <xsl:text> and how long ago</xsl:text><xsl:if test="$one-beat"> it&#10;&#9;&#9;// tapped a key</xsl:if><xsl:text>.
 		int seatSeen = 0;
 		float sinceTurn = 0;
-		Key lastTap{};
-		float sinceTap = 0;
+</xsl:text>
+      <xsl:if test="not($one-beat)">&#9;&#9;Key lastTap{};&#10;</xsl:if>
+      <xsl:text>		float sinceTap = 0;
 </xsl:text>
     </xsl:if>
   </xsl:template>
@@ -61,7 +64,7 @@
 	}
 
 	// It taps one at a time, as a person would: the first a moment after its turn began,
-	// each a beat after the last, and the same key again sooner.
+	// each a beat after the last</xsl:text><xsl:if test="not($one-beat)">, and the same key again sooner</xsl:if><xsl:text>.
 	void Game::computerTaps(float elapsed)
 	{
 </xsl:text>
@@ -75,9 +78,15 @@
       <xsl:text>
 		for (const Key key : keysWanted())
 		{
-			if (sinceTap &lt; (key == lastTap ? </xsl:text><xsl:value-of select="concat($pace, ' : ', $beat)" /><xsl:text>) - slack) { continue; }
-			lastTap = key;
-			sinceTap = 0;
+			if (sinceTap &lt; </xsl:text>
+      <xsl:choose>
+        <xsl:when test="$one-beat"><xsl:value-of select="$beat" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('(key == lastTap ? ', $pace, ' : ', $beat, ')')" /></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text> - slack) { continue; }
+</xsl:text>
+      <xsl:if test="not($one-beat)">&#9;&#9;&#9;lastTap = key;&#10;</xsl:if>
+      <xsl:text>			sinceTap = 0;
 </xsl:text>
       <xsl:for-each select="$its-keys">
         <xsl:variable name="button" select="button[. = /game/computers/computer[@name = $mannered/think/@computer]/rules//hold/@button][1]" />

@@ -12,10 +12,10 @@
   <xsl:variable name="holed" select="$kinds[ancestor-or-self::*/collisions//hole]" />
 
   <xsl:template match="collision[not(@edge)]/hole | hole/rough" mode="knows">
-    <xsl:if test="$holed[ancestor::map or sprite[2] or row/sprite or not(sprite/bitmap[row or key('picture', @from)/row]) or heading or mirror]">in what is not one drawn picture</xsl:if>
+    <xsl:if test="$holed[ancestor::map or sprite[2] or row/sprite or not(sprite/bitmap[row or key('picture', @from)[row or polygon] or polygon]) or heading or mirror]">in what is not one drawn picture</xsl:if>
   </xsl:template>
 
-  <xsl:template match="hole" mode="value"><xsl:value-of select="number(text()[normalize-space(.) != ''])" /></xsl:template>
+  <xsl:template match="hole" mode="value"><xsl:apply-templates select="." mode="lead-value" /></xsl:template>
   <xsl:template match="hole" mode="do">
     <xsl:param name="it" />
     <xsl:value-of select="concat('makeHole(', $it, ', other, ')" /><xsl:apply-templates select="." mode="value" />
@@ -90,7 +90,12 @@ function struckAt(thing, other, rows) {
     <xsl:param name="it" />
     <xsl:param name="indent" select="'  '" />
     <xsl:if test="count(. | $holed) = count($holed)">
-      <xsl:value-of select="concat($indent, $it, '.picture = ')" /><xsl:apply-templates select="sprite/bitmap" mode="picture-said"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
+      <xsl:value-of select="concat($indent, $it, '.picture = ')" />
+      <!-- as it is in this scene -->
+      <xsl:if test="sprite/bitmap/@by = 'scenes'">
+        <xsl:value-of select="concat($scene-one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+      </xsl:if>
+      <xsl:if test="not(sprite/bitmap/@by)"><xsl:apply-templates select="sprite/bitmap" mode="picture-said"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text></xsl:if>
     </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

@@ -632,12 +632,13 @@
             <bitmap from="floors" />
           </sprite>
           <collisions />
+          <!-- a tile past each side, so that nobody comes down beside it -->
           <group name="ground">
-            <columns>16</columns>
+            <columns>18</columns>
             <sprite>
               <bitmap from="ground" />
             </sprite>
-            <position><x>0</x><y>ground</y></position>
+            <position><x>-16</x><y>ground</y></position>
           </group>
           <group name="lowleft">
             <position><x>0</x><y>low</y></position>

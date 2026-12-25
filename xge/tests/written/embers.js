@@ -11,7 +11,7 @@ const assert = require('assert');
 const { open, near } = require('./page.js');
 
 const page = open(process.argv[2]);
-const [imp, pail, embers, message] = ['imp', 'thePail', 'embers', 'message'].map(page.at);
+const [imp, pail, embers, message] = ['imp', 'pail', 'embers', 'message'].map(page.at);
 const playing = () => page.at('current() === states.playing');
 const pass = seconds => { for (let i = 0; i < seconds * 60; ++i) page.frame(1 / 60); };
 page.draw();

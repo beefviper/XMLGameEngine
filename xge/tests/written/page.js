@@ -91,6 +91,7 @@ function open(file, localStorage = browserStorage()) {
     AudioContext,
     Image: class { decode() { return Promise.resolve(); } },
     localStorage,
+    performance: { now: () => 0 }, // it has all the time it needs
     navigator: { getGamepads: () => pads },
     document: {
       fonts: { load: () => Promise.resolve() },

@@ -23,8 +23,8 @@ const state = page => page.at('Object.keys(states).find(name => states[name] ===
 // the even bands of the haze show their pictures the other way round
 {
   const page = start();
-  assert.ok(page.at('theZone[0].animation.frames[0] === pictures.zoneA && theZone[1].animation.frames[0] === pictures.zoneB'));
-  assert.ok(page.at('theZone[8].animation.frames[0] === pictures.zoneA'));
+  assert.ok(page.at('zone[0].animation.frames[0] === pictures.zoneA && zone[1].animation.frames[0] === pictures.zoneB'));
+  assert.ok(page.at('zone[8].animation.frames[0] === pictures.zoneA'));
 }
 
 // the guard turns towards the wasp, and does nothing in the haze

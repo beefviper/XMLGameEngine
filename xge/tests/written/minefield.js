@@ -11,7 +11,7 @@ const assert = require('assert');
 const { open } = require('./page.js');
 
 const page = open(process.argv[2]);
-const [squares, mine, guard, cursor, status, message] = ['squares', 'mine', 'guard', 'theCursor', 'status', 'message'].map(page.at);
+const [squares, mine, guard, cursor, status, message] = ['squares', 'mine', 'guard', 'cursor', 'status', 'message'].map(page.at);
 const state = () => page.at('Object.keys(states).find(name => states[name] === current())');
 const square = (column, row) => squares.find(each => each.column === column && each.row === row);
 const over = (column, row) => page.point(24 + 48 * (column - 0.5), 104 + 48 * (row - 0.5));

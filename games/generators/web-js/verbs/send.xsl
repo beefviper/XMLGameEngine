@@ -11,7 +11,7 @@
 
   <xsl:template match="condition/send | action/send | timer/send | otherwise/send | input/send | then/send | collision/send" mode="knows">
     <xsl:if test="@object">of a piece, from map to map</xsl:if>
-    <xsl:if test="not(@object) and not(@from = $holders/@name or all and @from = $seen-packs/@name)">from what holds nothing</xsl:if>
+    <xsl:if test="not(@object) and not(@from = $holders/@name or all and @from = $numbered-packs/@name)">from what holds nothing</xsl:if>
     <xsl:if test="not(@object) and not(@into = $holders/@name)">into what holds nothing</xsl:if>
   </xsl:template>
   <xsl:template match="send/@from | send/@into | send/all" mode="knows" />
@@ -29,8 +29,8 @@
   </xsl:template>
 
   <!-- wherever they are -->
-  <xsl:template match="send[@from = //group[columns and rows]/@name]" mode="do" priority="2">
-    <xsl:text>gather(</xsl:text><xsl:apply-templates select="$seen-packs[@name = current()/@from]" mode="called" />
+  <xsl:template match="send[@from = //group[columns or rows][not(holds)]/@name]" mode="do" priority="2">
+    <xsl:text>gather(</xsl:text><xsl:apply-templates select="$numbered-packs[@name = current()/@from]" mode="called" />
     <xsl:text>, </xsl:text><xsl:apply-templates select="$holders[@name = current()/@into]" mode="called" /><xsl:text>);</xsl:text>
   </xsl:template>
   <xsl:template match="send" mode="asked">
@@ -125,7 +125,8 @@ function sendFitting(from, onto) {
 function send(from, into, count = from.has.length) {
   const sent = from.has.splice(-Math.min(count, from.has.length)).reverse();
   into.has.push(...sent);
-  return sent.length > 0;
+</xsl:text><xsl:if test="$holders/holds/order"><xsl:text>  if (into.order) into.has.sort(into.order);
+</xsl:text></xsl:if><xsl:text>  return sent.length > 0;
 }
 </xsl:text></xsl:if>
   </xsl:template>

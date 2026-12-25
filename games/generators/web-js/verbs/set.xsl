@@ -10,7 +10,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="collision/inc | collision/dec | collision/set | action/inc | action/dec | action/set | input/inc | input/dec | input/set
-      | condition/inc | condition/dec | condition/set | timer/inc | timer/dec | timer/set | then/inc | then/dec | then/set | inc/@variable | dec/@variable | set/@variable | full/inc | full/dec | full/set | checks/line/inc | checks/line/dec | checks/line/set | otherwise/inc | otherwise/dec | otherwise/set" mode="knows" />
+      | condition/inc | condition/dec | condition/set | timer/inc | timer/dec | timer/set | then/inc | then/dec | then/set | inc/@variable | dec/@variable | set/@variable | full/inc | full/dec | full/set | checks/line/inc | checks/line/dec | checks/line/set | checks/connects/inc | checks/connects/dec | checks/connects/set | otherwise/inc | otherwise/dec | otherwise/set" mode="knows" />
 
   <!-- group="dice": of each of them -->
   <xsl:template match="set/@group" mode="knows">
@@ -32,6 +32,7 @@
       </xsl:when>
       <xsl:when test=". != 'self'"><xsl:value-of select="." /></xsl:when>
       <xsl:when test="not(ancestor::collision or ancestor::action or ancestor::timer[ancestor::objects])">of itself, outside its own rules</xsl:when>
+      <xsl:when test="../@variable = 'worth' and count($its | $thrown) = count($thrown)" />
       <xsl:when test="not($its/descendant-or-self::*/variables/variable[@name = current()/../@variable]) and not(contains(' x y velocity.x velocity.y ', concat(' ', ../@variable, ' '))) and not(../@variable = 'heading' and $its/descendant-or-self::*/heading)">of a number it does not have</xsl:when>
     </xsl:choose>
   </xsl:template>

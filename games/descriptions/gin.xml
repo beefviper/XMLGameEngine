@@ -89,6 +89,13 @@
     <computer name="player">
       <manner><pause>0.5</pause><beat>0.5</beat></manner>
     </computer>
+    <!-- the next hand, with no one in your seat: after a moment to read the score -->
+    <computer name="watcher">
+      <rules>
+        <condition object="table" sprite="done"><hold button="space" /></condition>
+      </rules>
+      <manner><pause>2</pause><pace>1</pace><beat>1</beat></manner>
+    </computer>
   </computers>
   <states>
     <inputs>
@@ -392,8 +399,8 @@
 
         <!-- a draw: made when the player holds eleven; with two cards left in the stock the hand is void -->
         <condition object="table" sprite="drawing">
-          <condition object="mine" variable="cards"><equal>11</equal><trigger object="players" action="drawn" from="draw" /></condition>
-          <condition object="northcards" variable="cards"><equal>11</equal><trigger object="players" action="drawn" from="draw" /></condition>
+          <condition object="mine" variable="cards"><equal>11</equal><trigger object="you" action="drawn" /></condition>
+          <condition object="northcards" variable="cards"><equal>11</equal><trigger object="north" action="drawn" /></condition>
           <condition object="stock" variable="cards"><atmost>2</atmost>
             <become object="northcards" sprite="face" />
             <become object="message" sprite="void" />
@@ -408,9 +415,7 @@
         <condition object="table" sprite="dealing"><become object="message" sprite="dealing" /></condition>
       </conditions>
       <!-- with no one in the first seat (0 on the title, to watch): the next hand dealt -->
-      <computer seat="1">
-        <condition object="table" sprite="done"><hold button="space" /></condition>
-      </computer>
+      <computer seat="1"><think computer="watcher" /></computer>
     </state>
     <state name="paused">
       <objects>

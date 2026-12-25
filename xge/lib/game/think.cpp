@@ -1428,7 +1428,7 @@ namespace xge
 		// <supply>: what each side has still to put before it moves.
 		for (int side = 0; side < 2; ++side)
 		{
-			if (const Object::Turns* supplier = game.cellMaps().supplierOf(side == 0 ? think.objClass : other)) { board.supply[side] = whole(supplier->supply); }
+			if (const Object* supplier = game.cellMaps().supplierOf(side == 0 ? think.objClass : other)) { board.supply[side] = whole(game.turnsOf(*supplier).supply); }
 		}
 		for (int side = 0; side < 2; ++side)
 		{

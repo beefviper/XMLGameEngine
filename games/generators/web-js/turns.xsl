@@ -43,7 +43,7 @@
   <xsl:template match="pass[@object]" mode="knows">
     <xsl:choose>
       <xsl:when test="not(@object = $turn-takers/@name)">of what takes no turns</xsl:when>
-      <xsl:when test="not(@member) and following-sibling::*[not(self::pass or self::condition)] and ancestor::action">with something after it</xsl:when>
+      <xsl:when test="not(@member) and following-sibling::*[not(self::pass or self::condition)] and ancestor::action and ($wild or $takings)">with something after it</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="pass/@object" mode="knows" />
@@ -51,7 +51,7 @@
     <xsl:variable name="thing" select="$objects[@name = substring-before(current(), '.')]" />
     <xsl:if test="not(. &gt;= 0 and . &lt;= count($turn-takers/member) or . = concat($tricks/@name, '.winner') or . = concat($tricks/@name, '.opener') or $thing/variables/variable/@name = substring-after(., '.'))">as this one is</xsl:if>
   </xsl:template>
-  <xsl:variable name="nobody" select="//pass[@member]/@member[not(. &gt; 0)]" />
+  <xsl:variable name="nobody" select="//pass/@member[. = 0]" />
   <xsl:template match="pass[@object][not(@member)]" mode="asked" priority="2">pass(onTurn())</xsl:template>
   <xsl:template match="pass[@member]" mode="do" priority="3">
     <xsl:text>giveTurn(</xsl:text>
@@ -67,14 +67,17 @@
 
   <xsl:variable name="first-looks" select="$turn-takers/member[not(sprite[1]/@name = $turn-takers/member[1]/sprite[1]/@name)]" />
   <xsl:template match="pass" mode="function-of">
-    <xsl:if test="//pass[not(@member)]">
+    <xsl:if test="$turn-takers and //pass[not(@member)]">
     <xsl:text>
 // The turn to the next of them</xsl:text><xsl:if test="$wild">, unless a card that is laid waits for its kind to be named.
 //</xsl:if><xsl:if test="not($wild)">.</xsl:if><xsl:text> Whether it went.
 function pass(</xsl:text><xsl:value-of select="$player" /><xsl:text>) {
 </xsl:text>
     <xsl:if test="$wild"><xsl:text>  if (piles.some(isCalling)) return false;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$takings"><xsl:text>  if (</xsl:text><xsl:apply-templates select="$picker" mode="called" /><xsl:text>.taking) return false; // not until it has taken one&#10;</xsl:text></xsl:if>
     <xsl:value-of select="concat('  giveTurn(', $players, '[(', $players, '.indexOf(', $player, ') + 1) % ', $players, '.length]);&#10;')" />
+    <xsl:if test="$pips-read"><xsl:text>  countPips();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$counts-repeats or $counts-quiet"><xsl:text>  notePosition();&#10;</xsl:text></xsl:if>
     <xsl:text>  return true;
 }
 </xsl:text>
@@ -106,6 +109,7 @@ function giveTurn(next) {
       <xsl:if test="$thinking"><xsl:text>  untilStep = undefined;&#10;</xsl:text></xsl:if>
       <xsl:text>}
 </xsl:text>
+      <xsl:call-template name="first-turn-function" />
       <xsl:if test="$thinking">
         <xsl:text>
 // The one whose turn it is, if whoever presses plays for it: a person for those that
@@ -121,6 +125,16 @@ function answering() {
     </xsl:if>
   </xsl:template>
 
+  <!-- of those that hold nothing, a function of its own; the others' is with what is dealt -->
+  <xsl:variable name="turn-begins" select="$turn-takers[not($hand-kinds)]" />
+  <xsl:template name="first-turn-function">
+    <xsl:if test="$turn-begins">
+      <xsl:text>&#10;// The first has the turn as a game begins.&#10;function startTurns() {&#10;</xsl:text>
+      <xsl:call-template name="first-turn" />
+      <xsl:text>}&#10;</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
   <!-- as a game begins, the first has it -->
   <xsl:template name="first-turn">
     <xsl:if test="$turn-takers">
@@ -132,6 +146,8 @@ function answering() {
     </xsl:if>
   </xsl:template>
 
+  <!-- there may be nobody that does -->
+  <xsl:variable name="if-any" select="substring('?', 1, number(boolean($thinking or //pass/@member[. = 0])))" />
   <!-- who answers a key: const player = answering(); -->
   <xsl:template name="who-answers">
     <xsl:param name="triggers" />

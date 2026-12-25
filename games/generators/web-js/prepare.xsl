@@ -14,7 +14,9 @@
 
      Rows with a look of their own each have all of it, every row or the odd and
      the even ones. A name that things of two states have is that of the first:
-     the others have their state's in front (over-message). -->
+     the others have their state's in front (over-message). Things one after the
+     other that took the same piece are a family: what they do alike is said once,
+     in a group around them (bumpers: bumper1, bumper2). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
@@ -31,7 +33,9 @@
       </xsl:when>
       <xsl:otherwise>
         <xsl:variable name="plain"><xsl:apply-imports /></xsl:variable>
-        <xsl:apply-templates select="exsl:node-set($plain)/node()" mode="placed" />
+        <xsl:variable name="placed"><xsl:apply-templates select="exsl:node-set($plain)/node()" mode="placed" /></xsl:variable>
+        <xsl:variable name="familied"><xsl:apply-templates select="exsl:node-set($placed)/node()" mode="familied" /></xsl:variable>
+        <xsl:apply-templates select="exsl:node-set($familied)/node()" mode="struck" />
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -60,10 +64,146 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- Members that wait in each scene until they are revealed: as many as the scene
+       with the most of them has. -->
+  <xsl:template match="scene/objects/group[member][not(*[not(self::member)])]" mode="named">
+    <xsl:variable name="kind" select="/game/objects/group[@name = current()/@name][not(member)]" />
+    <xsl:variable name="waits" select="$kind[waiting] | /game/objects/group[@name = $kind/@from][waiting]" />
+    <xsl:variable name="most">
+      <xsl:for-each select="ancestor::scenes/scene/objects/group[@name = current()/@name][member][not(*[not(self::member)])]">
+        <xsl:sort select="count(member)" data-type="number" order="descending" />
+        <xsl:if test="position() = 1"><xsl:copy-of select="member" /></xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="mine"><xsl:apply-templates select="member" mode="said" /></xsl:variable>
+    <xsl:variable name="all"><xsl:apply-templates select="exsl:node-set($most)/member" mode="said" /></xsl:variable>
+    <xsl:copy>
+      <xsl:apply-templates select="@*" mode="named" />
+      <xsl:choose>
+        <xsl:when test="$waits and starts-with($all, $mine)"><xsl:copy-of select="$most" /></xsl:when>
+        <xsl:otherwise><xsl:apply-templates select="node()" mode="named" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:copy>
+  </xsl:template>
+
+  <!-- piece="keeper": what others beside it took too -->
+  <xsl:template match="objects/*/@from[. = ../../*[count(. | current()/..) = 2]/@from]" mode="named">
+    <xsl:copy />
+    <xsl:attribute name="piece"><xsl:value-of select="." /></xsl:attribute>
+  </xsl:template>
+
+  <xsl:template match="@* | node()" mode="familied">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="familied" /></xsl:copy>
+  </xsl:template>
+  <xsl:template match="@piece" mode="familied" />
+  <xsl:template match="objects/*[@piece][not(@copies)]" mode="familied">
+    <xsl:variable name="piece" select="@piece" />
+    <xsl:variable name="its" select="../*[@piece = $piece][not(@copies)][name() = name(current())]" />
+    <xsl:variable name="last" select="$its[last()]" />
+    <!-- nothing is drawn between them, but for what is never there with those after it -->
+    <xsl:variable name="between">
+      <xsl:for-each select="$its[1]/following-sibling::*[not(@piece = $piece)][following-sibling::*[count(. | $last) = 1]]">
+        <xsl:variable name="after" select="following-sibling::*[@piece = $piece]/@name" />
+        <xsl:variable name="scene" select="//scenes/scene[@name = current()/@only]" />
+        <xsl:if test="not($scene) or $after[not(. = $scene/waiting/@object)]">x</xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="shapes">
+      <xsl:for-each select="$its"><collisions><xsl:copy-of select="collisions/*[not(self::collision)]" /></collisions></xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="shapes-alike"><xsl:call-template name="alike"><xsl:with-param name="things" select="exsl:node-set($shapes)/collisions" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="rules"><xsl:choose>
+      <xsl:when test="$shapes-alike = 'true'"><xsl:call-template name="rules-alike"><xsl:with-param name="things" select="$its" /></xsl:call-template></xsl:when>
+      <xsl:otherwise>0</xsl:otherwise>
+    </xsl:choose></xsl:variable>
+    <xsl:variable name="actions">
+      <xsl:for-each select="$its[1]/actions/action">
+        <xsl:variable name="all" select="$its/actions/action[@name = current()/@name]" />
+        <xsl:variable name="alike"><xsl:call-template name="alike"><xsl:with-param name="things" select="$all" /></xsl:call-template></xsl:variable>
+        <xsl:if test="$alike = 'true' and count($all) = count($its)"><xsl:copy-of select="." /></xsl:if>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="shared" select="exsl:node-set($actions)/action" />
+    <xsl:variable name="many" select="concat($piece, substring('s', 1, 1 * (substring($piece, string-length($piece)) != 's')))" />
+    <xsl:choose>
+      <xsl:when test="not($its[2]) or //objects//*/@name = $many or string($between) != '' or not($rules &gt; 0 or $shared)">
+        <xsl:copy><xsl:apply-templates select="@* | node()" mode="familied" /></xsl:copy>
+      </xsl:when>
+      <xsl:when test="generate-id() = generate-id($its[1])">
+        <group name="{$many}">
+          <xsl:copy-of select="@class[not($its[not(@class) or @class != current()/@class])] | @in[not($its[not(@in)])]" />
+          <xsl:if test="collisions">
+            <collisions><xsl:if test="$rules &gt; 0"><xsl:copy-of select="collisions/*[not(self::collision)] | collisions/collision[position() &lt;= $rules]" /></xsl:if></collisions>
+          </xsl:if>
+          <xsl:if test="$shared"><actions><xsl:copy-of select="$shared" /></actions></xsl:if>
+          <xsl:for-each select="$its">
+            <xsl:copy>
+              <xsl:copy-of select="@*[not(name() = 'piece' or name() = 'in' and not($its[not(@in)]))] | *[not(self::collisions or self::actions)]" />
+              <xsl:if test="collisions"><collisions><xsl:copy-of select="collisions/*[not($rules &gt; 0)] | collisions/collision[position() &gt; $rules]" /></collisions></xsl:if>
+              <xsl:if test="actions/action[not(@name = $shared/@name)]"><actions><xsl:copy-of select="actions/action[not(@name = $shared/@name)]" /></actions></xsl:if>
+            </xsl:copy>
+          </xsl:for-each>
+        </group>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template match="@* | node()" mode="struck">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="struck" /></xsl:copy>
+  </xsl:template>
+  <!-- what a blow through something of that class does, apart from what a touch does:
+       <struck through="floor"><collision class="keeper">... -->
+  <xsl:template match="objects//collisions[collision[@through]]" mode="struck">
+    <xsl:copy><xsl:apply-templates select="@* | *[not(@through)]" mode="struck" /></xsl:copy>
+    <xsl:for-each select="collision[@through][not(@through = preceding-sibling::collision/@through)]">
+      <struck through="{@through}"><xsl:apply-templates select="../collision[@through = current()/@through]" mode="struck" /></struck>
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template match="collisions/collision/@through" mode="struck" />
+  <!-- what a rule does <first>, before those in it, stands before them -->
+  <xsl:template match="collision/first" mode="struck"><xsl:apply-templates select="node()" mode="struck" /></xsl:template>
+
   <xsl:template match="@* | node()" mode="placed">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="placed" /></xsl:copy>
   </xsl:template>
   <xsl:template match="/game/@named" mode="placed" />
+
+  <!-- a number of the group's in its own text is that of each: <self>score</self> -->
+  <xsl:template match="objects//group/sprite/text/*[self::number or self::letter][starts-with(normalize-space(.), concat(ancestor::group[1]/@name, '.'))]" mode="placed">
+    <xsl:copy><self><xsl:value-of select="substring-after(normalize-space(.), '.')" /></self></xsl:copy>
+  </xsl:template>
+
+  <!-- a member's own numbers, where what follows them is worked out -->
+  <xsl:template match="objects//member//*[ancestor-or-self::*/@update = 'live'][not(*)][starts-with(normalize-space(.), concat(ancestor::member/@name, '.'))]" mode="placed">
+    <xsl:copy><self><xsl:value-of select="substring-after(normalize-space(.), '.')" /></self></xsl:copy>
+  </xsl:template>
+
+  <!-- What is cut by holes and is drawn another way in each scene: one picture, the scene's.
+       <bitmap by="scenes"> of the pictures ground-field1, ground-field2. -->
+  <xsl:template match="objects/object[@looks = 'scenes'][collisions//hole][not(sprite[not(bitmap[row or polygon][not(@from)])])]" mode="placed">
+    <xsl:copy>
+      <xsl:copy-of select="@*[name() != 'looks']" />
+      <sprite><bitmap by="scenes" from="{@name}-{sprite[1]/@name}"><xsl:copy-of select="sprite[1]/bitmap/*[self::width or self::height]" /></bitmap></sprite>
+      <xsl:apply-templates select="*[not(self::sprite)]" mode="placed" />
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="/game/pictures" mode="placed">
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()" mode="placed" />
+      <xsl:for-each select="//objects/object[@looks = 'scenes'][collisions//hole][not(sprite[not(bitmap[row or polygon][not(@from)])])]/sprite">
+        <bitmap name="{../@name}-{@name}"><xsl:copy-of select="bitmap/*[not(self::width or self::height)]" /></bitmap>
+      </xsl:for-each>
+    </xsl:copy>
+  </xsl:template>
+
+  <!-- What scores the cards of another by one pattern and holds none itself only says
+       whether they make that: <made object="cup" pattern="house" /> -->
+  <xsl:key name="judge" match="objects/object[holds/score[@patterns][with/@object][not(melds)]][holds/score/@patterns = /game/patterns[count(pattern) = 1]/@name]" use="@name" />
+  <xsl:template match="objects/object[key('judge', @name)][not(//@object = @name or //@into = @name or //objects//@from[not(parent::bitmap)] = @name)]" mode="placed" />
+  <xsl:template match="objects//*[not(*)][substring-after(normalize-space(.), '.') = 'pattern'][key('judge', substring-before(normalize-space(.), '.'))]" mode="placed">
+    <xsl:variable name="score" select="key('judge', substring-before(normalize-space(.), '.'))/holds/score" />
+    <xsl:copy><xsl:copy-of select="@*" /><made object="{$score/with/@object}" pattern="{$score/@patterns}" /></xsl:copy>
+  </xsl:template>
 
   <!-- it starts as it stands -->
   <xsl:template match="objects//*[poses][sprite[1]/@name != poses/standing/@sprite]" mode="placed">
@@ -112,8 +252,8 @@
       [not(member/@* or member/*[not(self::position or self::velocity)])]" mode="placed">
     <xsl:variable name="names" select="ancestor-or-self::group/@name" />
     <xsl:choose>
-      <xsl:when test="//reveal[@object = $names] or ancestor-or-self::group/collisions//reset[not(@*)] or //text()[starts-with(normalize-space(.), concat(current()/@name, '.'))]
-          or //@object[starts-with(., concat(current()/@name, '.'))] or //@variable[starts-with(., concat(current()/@name, '.'))]">
+      <xsl:when test="//reveal[@object = $names] or //text()[starts-with(normalize-space(.), concat(current()/@name, '.'))]
+          or //@object[starts-with(., concat(current()/@name, '.'))][not(parent::reveal)] or //@variable[starts-with(., concat(current()/@name, '.'))]">
         <xsl:copy-of select="." />
       </xsl:when>
       <xsl:otherwise>

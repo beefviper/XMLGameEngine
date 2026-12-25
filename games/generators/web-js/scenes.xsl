@@ -59,7 +59,7 @@
         <xsl:if test="$scene-named">
           <xsl:text>    name: '</xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>',&#10;</xsl:text>
         </xsl:if>
-        <xsl:for-each select="ways/way[@name = //enter[not(ancestor::scene) or ancestor::scene/@name = $scene/@name or ancestor::scene/@name = $scene/conditions/@like]/@way]">
+        <xsl:for-each select="ways/way[@name = //enter[not(ancestor::scene or ancestor::*/@only) or ancestor::*/@only = $scene/@name or ancestor::scene/@name = $scene/@name or ancestor::scene/@name = $scene/conditions/@like]/@way]">
           <xsl:text>    </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
           <xsl:text>: '</xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@scene" /></xsl:call-template><xsl:text>',&#10;</xsl:text>
         </xsl:for-each>
@@ -68,6 +68,11 @@
           <xsl:text>    </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>: [&#10;</xsl:text>
           <xsl:apply-templates select="row" mode="row-of-letters"><xsl:with-param name="indent" select="'      '" /></xsl:apply-templates>
           <xsl:text>    ],&#10;</xsl:text>
+        </xsl:for-each>
+        <!-- ground: pictures.groundField1, what holes are cut in (verbs/hole.xsl) -->
+        <xsl:for-each select="$holed[sprite/bitmap/@by = 'scenes']">
+          <xsl:variable name="picture" select="key('picture', concat(@name, '-', $scene/@name))" />
+          <xsl:text>    </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>: </xsl:text><xsl:apply-templates select="$picture" mode="called" /><xsl:text>,&#10;</xsl:text>
         </xsl:for-each>
         <xsl:if test="$rooms"><xsl:value-of select="concat('    ', substring('thingshas', 1 + 6 * boolean($carriers), 6), ': [')" /><xsl:call-template name="room-things"><xsl:with-param name="scene" select="." /></xsl:call-template><xsl:text>],&#10;</xsl:text></xsl:if>
         <xsl:variable name="its-own" select="($started[not($rooms)] | $begun[not($rooms)] | $begun-groups[not($rooms)])[ancestor-or-self::*/@only = $scene/@name]" />

@@ -27,6 +27,8 @@
   <xsl:variable name="groups-of-one" select="true()" />
   <xsl:variable name="made-by-turns" select="true()" />
   <xsl:variable name="told-by-cell" select="false()" />
+  <xsl:variable name="one-on-a-map" select="false()" />
+  <xsl:variable name="shared-maps-laid" select="false()" />
 
   <!-- a condition says itself what it does first -->
   <xsl:template match="condition/first" mode="animated"><first><xsl:apply-templates select="node()" mode="animated" /></first></xsl:template>

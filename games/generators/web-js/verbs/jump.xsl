@@ -12,6 +12,9 @@
   <!-- What stands on the ground: whatever jumps or climbs. -->
   <xsl:variable name="footed" select="$movable[ancestor-or-self::*[self::object or self::group]/actions/action[jump or climb]]" />
 
+  <!-- those that keys walk about: no key says how fast a frog goes -->
+  <xsl:variable name="walked" select="$footed[ancestor-or-self::*[self::object or self::group]/actions/action[move or climb]]" />
+
   <xsl:template match="action/jump" mode="knows">
     <xsl:if test="../../../descendant-or-self::*[@copies]">of what is made while the game runs</xsl:if>
   </xsl:template>
@@ -20,7 +23,7 @@
   <xsl:template match="object | group" mode="foot-fields">
     <xsl:param name="indent" />
     <xsl:if test="count(. | $footed) = count($footed)">
-      <xsl:value-of select="concat($indent, 'grounded: false, jumping: false, wantedX: 0,&#10;')" />
+      <xsl:value-of select="concat($indent, 'grounded: false, jumping: false,', substring(' wantedX: 0,', 1, 12 * (count(. | $walked) = count($walked))), '&#10;')" />
       <xsl:apply-templates select="." mode="climb-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     </xsl:if>
   </xsl:template>

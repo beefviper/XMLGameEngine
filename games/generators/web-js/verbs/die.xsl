@@ -8,11 +8,12 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="collision/die | action/die | timer/die[ancestor::objects]" mode="knows" />
+  <xsl:template match="collision/die | action/die | then/die[ancestor::objects] | timer/die[ancestor::objects]" mode="knows" />
 
   <xsl:template match="die" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('die(', $it, ');')" /></xsl:template>
 
-  <xsl:template match="die" mode="function-of">
+  <xsl:template match="die" mode="function-of"><xsl:call-template name="die-function" /></xsl:template>
+  <xsl:template name="die-function">
     <xsl:text>
 // Out of play until it is started again: what is not visible is not touched.
 function die(thing) {

@@ -424,33 +424,48 @@ set(windows_cpp_games
 	xge/tests/written/tiers)
 
 set(web_js_games
+	games/descriptions/backgammon
 	games/descriptions/baseline
 	games/descriptions/beaddrop
 	games/descriptions/belfry
 	games/descriptions/blackjack
 	games/descriptions/brickbat
 	games/descriptions/burrow
+	games/descriptions/cannonhill
 	games/descriptions/capsules
+	games/descriptions/cellarpests
+	games/descriptions/checkers
 	games/descriptions/cometrun
 	games/descriptions/coralkeep
+	games/descriptions/cornerhop
 	games/descriptions/crates
 	games/descriptions/crazyeights
+	games/descriptions/crosswise
+	games/descriptions/crownfall
+	games/descriptions/crumbs
 	games/descriptions/cubehop
 	games/descriptions/cueball
 	games/descriptions/darkmanor
 	games/descriptions/dockside
+	games/descriptions/dotsandboxes
 	games/descriptions/doubles
 	games/descriptions/embers
 	games/descriptions/fenceline
+	games/descriptions/fivedice
 	games/descriptions/flaklanes
+	games/descriptions/fourinarow
+	games/descriptions/foxfold
+	games/descriptions/gin
 	games/descriptions/hailword
 	games/descriptions/hearts
 	games/descriptions/hedgehop
 	games/descriptions/hivebreaker
+	games/descriptions/holdem
 	games/descriptions/homefold
 	games/descriptions/junkstorm
 	games/descriptions/klondike
 	games/descriptions/lilyrun
+	games/descriptions/millward
 	games/descriptions/minefield
 	games/descriptions/mossworm
 	games/descriptions/mowline
@@ -462,6 +477,7 @@ set(web_js_games
 	games/descriptions/pyramid
 	games/descriptions/quadfall
 	games/descriptions/ravine
+	games/descriptions/reversi
 	games/descriptions/robothalls
 	games/descriptions/rockfall
 	games/descriptions/sapper
@@ -473,10 +489,13 @@ set(web_js_games
 	games/descriptions/spades
 	games/descriptions/sparring
 	games/descriptions/speedway
+	games/descriptions/starleap
 	games/descriptions/subhunt
 	games/descriptions/sunwell
+	games/descriptions/swarmdive
 	games/descriptions/tankduel
 	games/descriptions/threekeys
+	games/descriptions/tictactoe
 	games/descriptions/tinrow
 	games/descriptions/touchdown
 	games/descriptions/tumblers

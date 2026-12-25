@@ -24,7 +24,7 @@
     <xsl:variable name="made" select="not(ancestor::variables) or ancestor::variable[@update = 'live']" />
     <xsl:variable name="owner" select="$objects[@name = substring-before($text, '.')]" />
     <xsl:variable name="field" select="substring-after($text, '.')" />
-    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude or $field = 'light' and $owner/light or $field = 'turn' and $owner/parent::group/turns or $field = 'claimed' and $owner/field or $field = 'drawing' and $owner/rides/draws or $field = 'fused' and $owner/rides/fuse
+    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude or $field = 'blink' and count($owner | $blinking) = count($blinking) or $field = 'light' and $owner/light or $field = 'turn' and $owner/parent::group/turns or $field = 'supply' and $owner/owns/@class = $supplies/../../@class or $field = 'pips' and $pips-read and $owner/owns or $field = 'claimed' and $owner/field or $field = 'drawing' and $owner/rides/draws or $field = 'fused' and $owner/rides/fuse
         or contains(' x y width height velocity.x velocity.y @scene ', concat(' ', $field, ' '))" />
     <!-- grouper.2.y: of the second of a group -->
     <xsl:variable name="number" select="number(substring-before($field, '.'))" />
@@ -51,17 +51,22 @@
         </xsl:choose>
         <xsl:call-template name="field-of"><xsl:with-param name="name" select="substring-after($field, '.')" /></xsl:call-template>
       </xsl:when>
-      <xsl:when test="$owner/holds and ($field = 'held' or $field = 'cards' or $field = 'hidden' or $field = 'calling' or $field = 'called' or $field = 'selected' or ($field = 'winner' or $field = 'opener') and $owner/holds/trick or $field = 'tricks' and $tricks and $owner[@name = $owning/owns/@object] or $field = $owner/holds/counts/@variable or starts-with($field, 'top.'))">
+      <xsl:when test="$owner/holds and ($field = 'held' or $field = 'cards' or $field = 'hidden' or $field = 'calling' or $field = 'called' or $field = 'selected' or ($field = 'winner' or $field = 'opener') and $owner/holds/trick or ($field = 'deadwood' or $field = 'laidoff') and $owner/holds/score/melds or ($field = 'pattern' or $field = 'strength' or $field = 'odds') and $owner/holds/score[not(melds)] or $field = 'tricks' and $tricks and $owner[@name = $owning/owns/@object] or $field = $owner/holds/counts/@variable or starts-with($field, 'top.'))">
         <xsl:variable name="it"><xsl:apply-templates select="$owner" mode="called" /></xsl:variable>
         <xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="$field" /></xsl:call-template>
       </xsl:when>
+      <xsl:when test="$field = 'person' and $owner/parent::group/turns"><xsl:value-of select="concat('Number(people &gt;= ', count($owner/preceding-sibling::member) + 1, ')')" /></xsl:when>
       <xsl:when test="$field = 'speed' and $owner and not($owner[ancestor-or-self::*[count(. | $numbered-speed) = count($numbered-speed)]])">speedOf(<xsl:apply-templates select="$owner" mode="called" />)</xsl:when>
-      <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /></xsl:when>
+      <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /><xsl:if test="/game/variables/variable[@name = $text]/@update = 'live'">()</xsl:if></xsl:when>
       <!-- a scene's own number -->
       <xsl:when test="$scenes/variables/variable[@name = $text]"><xsl:value-of select="concat($scene-one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template></xsl:when>
       <xsl:when test="$own and $made">
         <xsl:apply-templates select="$owner" mode="called" />
         <xsl:call-template name="field-of"><xsl:with-param name="name" select="$field" /></xsl:call-template>
+      </xsl:when>
+      <!-- playing.table.owed, by the state it is in -->
+      <xsl:when test="$states[@name = substring-before($text, '.')]/objects/*[starts-with($field, concat(@name, '.'))]">
+        <xsl:call-template name="live"><xsl:with-param name="text" select="$field" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise>
         <xsl:message terminate="yes">web-js cannot write the name <xsl:value-of select="$text" /> in &lt;<xsl:value-of select="name()" />&gt; of <xsl:value-of select="$source" /> yet</xsl:message>
@@ -70,8 +75,8 @@
   </xsl:template>
 
   <!-- The value of a verb that says how besides: 90 in <hunt>90<search /></hunt>. -->
-  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //chase/near | //hop/seconds | //light/past | //move/wait" />
-  <xsl:template match="hunt | wander | chase | hop | light | move[wait]" mode="lead-value">
+  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //hunt/with | //hunt/retreat | //chase/near | //hop/seconds | //light/past | //hole/rough | //move/wait" />
+  <xsl:template match="hunt | wander | chase | hop | light | hole | move[wait]" mode="lead-value">
     <xsl:variable name="value" select="*[count(. | $hows) != count($hows)][1]" />
     <xsl:variable name="text" select="normalize-space(text()[normalize-space(.) != ''][1])" />
     <xsl:choose>
@@ -82,9 +87,9 @@
   </xsl:template>
 
   <!-- <self>worth</self>: of the thing whose rule or action it is in -->
-  <xsl:template match="map/group/sprite/text/number/self | collision/*//self | action/*//self | object/timers//self | group/timers//self | variables/variable[@update = 'live']//self" mode="knows">
+  <xsl:template match="map/group/sprite/text/number/self | group[columns or rows]/sprite/text/number/self | row/variables/variable//self | group[member]/sprite/text/number/self | group[member]/sprite/text/letter/self | collision/*//self | action/*//self | object/timers//self | group/timers//self | variables/variable[@update = 'live']//self | position/*[@update = 'live']//self | heading[@update = 'live']//self" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
-    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')) or $its/parent::map and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
+    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')) or . = 'heading' and $its/heading or . = 'worth' and count($its | $seen-packs) = count($seen-packs) or ($its/parent::map or $its[columns or rows]) and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- <other>worth</other>: of what it touches -->
   <xsl:template match="collision//other[normalize-space(text()) != '']" mode="knows">
@@ -111,7 +116,22 @@
     <xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template>
   </xsl:template>
 
-  <xsl:template match="sign | sine | cosine | floor | ceiling | absolute | squareroot" mode="knows" />
+  <xsl:template match="sign | sine | cosine | tangent | floor | ceiling | round | absolute | squareroot | power/value" mode="knows" />
+  <!-- what is never 0: the greater of something and 1, a cosine squared (no angle in degrees
+       is exactly on 90), and any of these times each other -->
+  <xsl:template match="divide/value[preceding-sibling::value][power/value[1]/cosine
+      or multiply[not(value[not(number(.) &gt; 0 or largest/value[number(.) &gt; 0] or power/value[1]/cosine)])]]" mode="knows" priority="1" />
+  <!-- width ** 2 -->
+  <xsl:template match="power" mode="knows"><xsl:if test="count(value) != 2">of other than two</xsl:if></xsl:template>
+  <xsl:template match="power" mode="operation">
+    <xsl:param name="self" select="/.." />
+    <xsl:param name="wrap" select="0" />
+    <xsl:call-template name="chain">
+      <xsl:with-param name="self" select="$self" /><xsl:with-param name="wrap" select="$wrap * 0" />
+      <xsl:with-param name="sign" select="' ** '" /><xsl:with-param name="binds" select="4" />
+    </xsl:call-template>
+  </xsl:template>
+  <xsl:template match="round" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.round(', $of, ')')" /></xsl:template>
   <xsl:template match="floor" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.floor(', $of, ')')" /></xsl:template>
   <xsl:template match="ceiling" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.ceil(', $of, ')')" /></xsl:template>
   <xsl:template match="absolute" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.abs(', $of, ')')" /></xsl:template>
@@ -127,7 +147,7 @@
     </xsl:call-template>
   </xsl:template>
   <xsl:template match="sign" mode="function"><xsl:param name="of" /><xsl:value-of select="concat('Math.sign(', $of, ')')" /></xsl:template>
-  <xsl:template match="sine | cosine" mode="function"><xsl:param name="of" /><xsl:value-of select="concat(name(), '(', $of, ')')" /></xsl:template>
+  <xsl:template match="sine | cosine | tangent" mode="function"><xsl:param name="of" /><xsl:value-of select="concat(name(), '(', $of, ')')" /></xsl:template>
 
   <!-- The least or the most of some, and 1 for a test that holds. -->
   <xsl:template match="smallest | largest | smallest/value | largest/value" mode="knows" />
@@ -164,7 +184,7 @@
   </xsl:template>
 
   <!-- Whatever draws a number at random. -->
-  <xsl:variable name="chances" select="//random | //spawn/free | //wander | //hole/rough" />
+  <xsl:variable name="chances" select="//random | //spawn/free | //wander | //hole/rough | $thinks" />
 
   <!-- The page's own small functions these need. -->
   <xsl:template name="value-functions">
@@ -197,7 +217,7 @@ function between(low, high) {
         </xsl:otherwise>
       </xsl:choose>
     </xsl:if>
-    <xsl:if test="//sine | //cosine | //deflect | $kinds[heading]//fire | $drawn/heading or $hinged or //thrust or $lined[ancestor::*/heading]">
+    <xsl:if test="//sine | //cosine | //tangent | //deflect | $kinds[heading]//fire | $drawn/heading or $hinged or //thrust or $lined[ancestor::*/heading]">
       <xsl:text>
 // Of an angle in degrees.
 function sine(degrees) {
@@ -208,6 +228,11 @@ function cosine(degrees) {
   return Math.cos(degrees * Math.PI / 180);
 }
 </xsl:text>
+      <xsl:if test="//tangent"><xsl:text>
+function tangent(degrees) {
+  return Math.tan(degrees * Math.PI / 180);
+}
+</xsl:text></xsl:if>
     </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

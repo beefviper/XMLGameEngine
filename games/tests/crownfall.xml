@@ -208,27 +208,20 @@
   </test>
 
   <test name="worth" from="computer">
-    <says>silver takes a tower rather than a footman, by what each is worth</says>
+    <says>silver takes the piece that is worth most</says>
     <map name="board">
       <row>.....k</row>
       <row>......</row>
-      <row>..t.F.</row>
+      <row>t..F..</row>
       <row>......</row>
-      <row>..T..F</row>
-      <row>K.....</row>
+      <row>Q.F...</row>
+      <row>.....K</row>
     </map>
-    <tap button="d">2</tap> <tap button="space" />
+    <tap button="a" /> <tap button="space" />
     <tap button="w" /> <tap button="space" />
     <expect object="silvers" sprite="moving" />
-    <expect object="golds" sprite="moving"><within>20</within></expect>
-    <expect map="board">
-      <row>.....k</row>
-      <row>......</row>
-      <row>....F.</row>
-      <row>.....F</row>
-      <row>..t...</row>
-      <row>K.....</row>
-    </expect>
+    <expect object="golds" sprite="moving"><within>10</within></expect>
+    <expect object="goldsage" total="count"><equal>0</equal></expect>
   </test>
 
   <test name="watch">

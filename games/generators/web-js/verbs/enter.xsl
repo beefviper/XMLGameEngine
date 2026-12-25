@@ -17,7 +17,7 @@
     <xsl:if test="@way and $scenes[not(ways/way/@name = current()/@way)]">by a way that a scene does not have</xsl:if>
   </xsl:template>
   <xsl:template match="conditions//condition/enter | input/enter | collision/enter | action/enter | timer/enter" mode="knows">
-    <xsl:variable name="own" select="ancestor::scene/@name" />
+    <xsl:variable name="own" select="ancestor::scene/@name | ancestor::*/@only" />
     <xsl:variable name="from" select="$scenes[not($own) or @name = $own or conditions/@like = $own]" />
     <xsl:choose>
       <xsl:when test="$rooms and @way" />

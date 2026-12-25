@@ -14,12 +14,12 @@
   <xsl:template match="game/states | states/state | state/@name | states/objects" mode="knows" />
   <xsl:template match="state/shows | shows/show | show/@object | show/@state" mode="knows" />
   <xsl:template match="game/keeps | keeps/keep | keep/@object" mode="knows" />
-  <xsl:template match="keep[not(@object = //objects/object/@name)]" mode="knows" priority="2">of a group</xsl:template>
+  <xsl:template match="keep[not(@object = //objects/object/@name)]" mode="knows" priority="2"><xsl:if test="not($kinds[@name = current()/@object][member][not(sprite[2])])">of a group</xsl:if></xsl:template>
 
   <xsl:variable name="states" select="/game/states/state" />
   <xsl:variable name="staged" select="boolean($states[2] or $states/timers or $states/conditions or $states/scenes or $playing or //objects//group/@copies or //input//reset or /game/keeps)" />
   <xsl:variable name="starts-over" select="boolean(//input//reset[not(@*)] or //condition//reset[not(@*)][ancestor::conditions] or //timers//demo)" />
-  <xsl:variable name="kept" select="$objects[@name = /game/keeps/keep/@object]" />
+  <xsl:variable name="kept" select="($objects | $kinds)[@name = /game/keeps/keep/@object]" />
 
   <!-- states.playing -->
   <xsl:template match="state" mode="called">
@@ -81,10 +81,10 @@
       </xsl:choose>
     </xsl:if>
     <xsl:if test="music"><xsl:value-of select="concat(&quot;    music: '&quot;, music/@sound, &quot;',&#10;&quot;)" /></xsl:if>
-    <xsl:if test="inputs/input/@axis"><xsl:text>    point: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'point'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
+    <xsl:if test="inputs//input/@axis"><xsl:text>    point: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'point'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="scenes/scene/conditions and not(conditions/condition)"><xsl:value-of select="concat('    conditions: () =&gt; ', $scene-one, '.conditions', substring('?.', 1, 2 * boolean(scenes/scene[not(conditions)])), '(),&#10;')" /></xsl:if>
     <xsl:if test="conditions/condition"><xsl:text>    conditions: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'conditions'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
-    <xsl:if test="count(computer | $playing) = count($playing) and computer"><xsl:text>    computer: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'computer'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
+    <xsl:if test="count(computer | $playing) = count($playing) and computer and (not($thinks) or $route-holds and computer/condition/hold)"><xsl:text>    computer: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'computer'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:apply-templates select="timers[timer]" mode="record"><xsl:with-param name="indent" select="'    '" /></xsl:apply-templates>
     <xsl:text>  },&#10;</xsl:text>
   </xsl:template>
@@ -144,7 +144,13 @@ function change(next) {
         <xsl:for-each select="$maps[not(@in)]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
         <xsl:call-template name="first-scene"><xsl:with-param name="indent" select="'  '" /></xsl:call-template>
         <xsl:if test="$holders"><xsl:text>  dealOut();&#10;</xsl:text></xsl:if>
+        <xsl:if test="$marks/self::last"><xsl:text>  lastMove = [];&#10;</xsl:text></xsl:if>
+        <xsl:if test="$moved"><xsl:call-template name="positions-again" /></xsl:if>
+        <xsl:if test="$routed and $picker"><xsl:text>  letGo(</xsl:text><xsl:apply-templates select="$picker" mode="called" /><xsl:text>);&#10;</xsl:text></xsl:if>
+        <xsl:if test="$pips-read"><xsl:text>  countPips();&#10;</xsl:text></xsl:if>
+        <xsl:if test="$turn-begins"><xsl:text>  startTurns();&#10;</xsl:text></xsl:if>
         <xsl:if test="$cards-back"><xsl:text>  undoSteps = [];&#10;</xsl:text></xsl:if>
+        <xsl:if test="$alternating"><xsl:text>  turns = [];&#10;</xsl:text></xsl:if>
         <xsl:text>  change([</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>]);&#10;</xsl:text>
         <xsl:if test="$states/timers"><xsl:text>  startTimers(</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>);&#10;</xsl:text></xsl:if>
         <xsl:text>}&#10;</xsl:text>
@@ -158,6 +164,8 @@ function change(next) {
     <xsl:text>&#10;// What is kept from one game to the next, and in the browser until the next visit.&#10;function kept() {&#10;  return {&#10;</xsl:text>
     <xsl:for-each select="$kept">
       <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+      <xsl:if test="self::group"><xsl:value-of select="concat('    ', $it, ': ', $it, '.map(')" /><xsl:apply-templates select="." mode="numbers-of" /><xsl:text>),&#10;</xsl:text></xsl:if>
+      <xsl:if test="not(self::group)">
       <xsl:value-of select="concat('    ', $it, ': { ')" />
       <xsl:if test="sprite[2]"><xsl:value-of select="concat('look: ', $it, '.look')" /></xsl:if>
       <xsl:for-each select="variables/variable">
@@ -166,11 +174,15 @@ function change(next) {
         <xsl:value-of select="concat($field, ': ', $it, '.', $field)" />
       </xsl:for-each>
       <xsl:text> },&#10;</xsl:text>
+      </xsl:if>
     </xsl:for-each>
     <xsl:text>  };&#10;}&#10;&#10;function putBack(saved) {&#10;</xsl:text>
     <xsl:for-each select="$kept">
       <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
-      <xsl:value-of select="concat('  Object.assign(', $it, ', saved.', $it, ');&#10;')" />
+      <xsl:choose>
+        <xsl:when test="self::group"><xsl:value-of select="concat('  ', $it, '.forEach((one, i) =&gt; Object.assign(one, saved.', $it, '?.[i]));&#10;')" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('  Object.assign(', $it, ', saved.', $it, ');&#10;')" /></xsl:otherwise>
+      </xsl:choose>
     </xsl:for-each>
     <xsl:text>}
 

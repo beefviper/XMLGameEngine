@@ -24,7 +24,45 @@
   <xsl:template match="action/hop[not(seconds)][node()] | timer/hop[not(seconds)][node()] | condition/hop[not(seconds)][node()] | otherwise/hop[not(seconds)][node()] | hop/x | hop/y" mode="knows">
     <xsl:if test="ancestor-or-self::hop[not(seconds)]/*[not(self::seconds or self::x or self::y)]">with something other than how far</xsl:if>
   </xsl:template>
-  <xsl:variable name="hopping" select="$kinds[ancestor-or-self::*[self::object or self::group][.//hop[node()][not(seconds)]]]" />
+  <xsl:variable name="hopping" select="$kinds[ancestor-or-self::*[self::object or self::group][.//hop[node()][not(seconds or onto)]]]" />
+
+  <!-- <onto>: to the next piece of these classes, however far -->
+  <xsl:variable name="onto-maps" select="$maps[*/@class = $maps//onto/@class]" />
+  <xsl:template match="map/object/actions/action/hop[onto] | map/object/actions/action/track[onto]" mode="knows" priority="3">
+    <xsl:choose>
+      <xsl:when test="*[not(self::onto)] or contains(@direction, '-')">and something else</xsl:when>
+      <xsl:when test="not($board) or $onto-maps[2] or onto[not(@class = $onto-maps/group/@class)]">what is not on one map</xsl:when>
+      <xsl:when test="ancestor::map[normalize-space(tile) != normalize-space($onto-maps/tile) or normalize-space(position) != normalize-space($onto-maps/position)]">on a map laid in another place</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="action/hop/onto | action/track/onto | onto/@class" mode="knows" />
+  <xsl:template match="onto" mode="value"><xsl:value-of select="concat($quote, @class, $quote)" /></xsl:template>
+  <xsl:template name="onto-kinds">[<xsl:for-each select="onto"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:apply-templates select="." mode="value" /></xsl:for-each>]</xsl:template>
+  <xsl:template match="hop[onto]" mode="asked" priority="3">
+    <xsl:param name="it" />
+    <xsl:value-of select="concat('hopOnto(', $it, ', ', $quote, @direction, $quote, ', ')" /><xsl:call-template name="onto-kinds" /><xsl:text>)</xsl:text>
+  </xsl:template>
+  <xsl:template name="hop-onto">
+    <xsl:if test="$maps//hop/onto"><xsl:text>
+// Into the cell of the nearest thing of these kinds: along the row, or in the
+// next row that has one, there the nearest to the column it set out from. Says whether
+// there is one.
+function hopOnto(thing, direction, onto) {
+  const { map, column, row, setOut } = thing;
+  const [across, down] = ways[direction];
+  const from = down &amp;&amp; setOut?.at === cellOf(thing) ? setOut.column : column;
+  const steps = to =&gt; across * (to.column - column) + down * (to.row - row);
+  const [next] = </xsl:text><xsl:apply-templates select="$onto-maps" mode="called" /><xsl:text>.things.flat()
+    .filter(to =&gt; onto.includes(to.kind) &amp;&amp; steps(to) &gt; 0 &amp;&amp; (down || to.row === row))
+    .sort((one, two) =&gt; steps(one) - steps(two)
+      || Math.abs(one.column - from) - Math.abs(two.column - from) || one.column - two.column);
+  thing.setOut = down &amp;&amp; { at: cellOf(next ?? thing), column: from };
+  if (!next) return false;
+  putInCell(thing, map, next.column, next.row);
+  return true;
+}
+</xsl:text></xsl:if>
+  </xsl:template>
 
   <xsl:variable name="arched" select="//objects//hop[seconds]/arc" />
 

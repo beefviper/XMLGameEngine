@@ -19,7 +19,7 @@ const start = () => {
 const frames = (page, count) => { for (let i = 0; i < count; ++i) page.frame(1 / 60); };
 const state = page => page.at('Object.keys(states).find(name => states[name] === current())');
 const at = page => ({
-  hook: page.at('hook1'), shark: page.at('theShark'), left: page.at('left'), herring: page.at('herring1'), bream: page.at('bream1'),
+  hook: page.at('hook1'), shark: page.at('shark'), left: page.at('left'), herring: page.at('herring1'), bream: page.at('bream1'),
 });
 
 // a fish that takes the hook hangs where it bit, and is reeled up and landed for its weight

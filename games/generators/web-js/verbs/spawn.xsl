@@ -20,7 +20,7 @@
 
   <!-- One not of a map: at the middle of the thing that spawns it, but where and
        how the <spawn> says otherwise. -->
-  <xsl:template match="spawn[not(free)] | spawn/position | spawn/velocity | spawn/position/x | spawn/position/y | spawn/velocity/x | spawn/velocity/y | spawn/count" mode="knows" />
+  <xsl:template match="spawn[not(free)] | spawn/position | spawn/velocity | spawn/position/x | spawn/position/y | spawn/velocity/x | spawn/velocity/y | spawn/count | spawn/acceleration" mode="knows" />
   <xsl:template match="spawn[not(free)]" mode="asked" priority="2">
     <xsl:param name="it" />
     <xsl:variable name="group" select="($copied | $mixed-makers)[@name = current()/@object]" />
@@ -31,25 +31,27 @@
       <xsl:otherwise><xsl:apply-templates select="$group" mode="made" /></xsl:otherwise>
     </xsl:choose></xsl:variable>
     <xsl:choose>
-      <xsl:when test="$by = '' and not(position or velocity)"><xsl:value-of select="$made" /></xsl:when>
+      <xsl:when test="$by = '' and not(position or velocity or acceleration)"><xsl:value-of select="$made" /></xsl:when>
       <xsl:otherwise>
         <xsl:value-of select="concat('spawn(', $made, ', ')" />
         <xsl:choose>
           <xsl:when test="$by = ''">undefined</xsl:when>
           <xsl:otherwise><xsl:value-of select="$by" /></xsl:otherwise>
         </xsl:choose>
-        <xsl:if test="position or velocity">
-          <xsl:text>, { </xsl:text>
-          <xsl:for-each select="position/* | velocity/*">
-            <xsl:if test="position() &gt; 1">, </xsl:if>
+        <xsl:if test="position or velocity or acceleration">
+          <!-- many of them, each on a line -->
+          <xsl:variable name="between"><xsl:choose><xsl:when test="acceleration"><xsl:text>&#10;    </xsl:text></xsl:when><xsl:otherwise><xsl:text> </xsl:text></xsl:otherwise></xsl:choose></xsl:variable>
+          <xsl:value-of select="concat(', {', $between)" />
+          <xsl:for-each select="position/* | velocity/* | acceleration/*">
+            <xsl:if test="position() &gt; 1"><xsl:value-of select="concat(',', $between)" /></xsl:if>
             <xsl:choose>
               <xsl:when test="parent::position"><xsl:value-of select="name()" /></xsl:when>
-              <xsl:when test="self::x">velocityX</xsl:when>
-              <xsl:otherwise>velocityY</xsl:otherwise>
+              <xsl:when test="self::x"><xsl:value-of select="name(..)" />X</xsl:when>
+              <xsl:otherwise><xsl:value-of select="name(..)" />Y</xsl:otherwise>
             </xsl:choose>
             <xsl:text>: </xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$group" /></xsl:apply-templates>
           </xsl:for-each>
-          <xsl:text> }</xsl:text>
+          <xsl:if test="acceleration"><xsl:text>,&#10;  </xsl:text></xsl:if><xsl:if test="not(acceleration)"><xsl:text> </xsl:text></xsl:if><xsl:text>}</xsl:text>
         </xsl:if>
         <xsl:text>)</xsl:text>
       </xsl:otherwise>
@@ -94,7 +96,7 @@
   <xsl:template match="spawn[not(//spawn/free or //spawn/column)]" mode="function-of" priority="2">
     <xsl:variable name="says"><xsl:if test="//spawn[following-sibling::*]"> false</xsl:if></xsl:variable>
     <xsl:call-template name="spawn-at" />
-    <xsl:if test="//spawn[position or velocity or ancestor::objects and not(ancestor::map)]">
+    <xsl:if test="//spawn[position or velocity or acceleration or ancestor::objects and not(ancestor::map)]">
       <xsl:text>
 // Puts what was made at the middle of the thing it comes from, but where and
 // going how it is told otherwise. None may be left to make.

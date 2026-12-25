@@ -1185,7 +1185,7 @@ namespace xge
 		{
 			for (int column = 1; column <= map.columns; ++column)
 			{
-				if (!map.isCell(column, row) || cellHolder(map.name, column, row, { &piece })) { continue; }
+				if (!map.isCell(column, row) || cellHolder(map.name, column, row, {})) { continue; }
 				const bool known = std::any_of(found.begin(), found.end(), [&](const PieceMoveTo& each) { return each.column == column && each.row == row && !each.taken; });
 				if (!known) { found.push_back({ column, row, nullptr }); }
 			}
@@ -1433,9 +1433,13 @@ namespace xge
 		}
 		if (!kind) { return false; }
 		// Its side's supply spent: no more are put.
-		Object::Turns* supplier = supplierOf(kind->objClass);
-		if (supplier && supplier->supply <= 0.0f) { return false; }
-		if (supplier) { supplier->supply -= 1.0f; }
+		Object* const supplier = supplierOf(kind->objClass);
+		if (Object::Turns* turns = supplier ? game.parts().turns.find(supplier->id) : nullptr)
+		{
+			if (turns->supply <= 0.0f) { return false; }
+			turns->supply -= 1.0f;
+			game.liveChanged(*supplier, "supply");
+		}
 
 		// Turned: each trapped piece goes, and one of the new kind comes in
 		// its cell; what it is put on goes too. (Names and cells first: a
@@ -1613,7 +1617,7 @@ namespace xge
 	{
 		if (game.pickerOf(picker).inChain || !picker.onCells || game.pickerOf(picker).taking) { return false; }
 		// Not until its side has put all its supply.
-		if (const Object::Turns* supplier = supplierOf(objClass); supplier && supplier->supply > 0.0f) { return false; }
+		if (const Object* supplier = supplierOf(objClass); supplier && game.turnsOf(*supplier).supply > 0.0f) { return false; }
 		if (only)
 		{
 			Object* one = nullptr;
@@ -1768,12 +1772,12 @@ namespace xge
 		return false;
 	}
 
-	Object::Turns* CellMaps::supplierOf(Name objClass)
+	Object* CellMaps::supplierOf(Name objClass)
 	{
 		for (Object& object : game.getCurrentObjects())
 		{
-			Object::Turns* turns = game.parts().turns.find(object.id);
-			if (turns && turns->supplyStart > 0 && turns->ownsClass == objClass && object.exists) { return turns; }
+			const Object::Turns& turns = game.turnsOf(object);
+			if (turns.supplyStart > 0 && turns.ownsClass == objClass && object.exists) { return &object; }
 		}
 		return nullptr;
 	}

@@ -41,6 +41,7 @@
       <row>.-----.-----.</row>
     </expect>
     <expect object="reds" variable="supply"><equal>8</equal></expect>
+    <expect object="redhand"><reads>in hand 8</reads></expect>
     <expect object="blues" sprite="moving" />
     <tap button="space" />
     <expect map="board">
@@ -542,6 +543,9 @@
     <expect object="red" total="count"><equal>3</equal></expect>
     <point><x>160</x><y>110</y></point>
     <tap button="mouse.left" />
+    <!-- back where it stood is no move -->
+    <tap button="mouse.left" />
+    <expect object="reds" sprite="moving" />
     <point><x>640</x><y>590</y></point>
     <tap button="mouse.left" />
     <expect object="blues" sprite="moving" />

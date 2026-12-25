@@ -134,6 +134,8 @@ namespace xge
 		// An object's variable is now `value`: expressions read it, and every
 		// text that shows it is made again.
 		void variableChanged(Name ownerName, Name variableName, float value);
+		// The same of a number the engine keeps: what a text shows of it follows.
+		void liveChanged(Object& object, Name part) override;
 
 		// Whether the object is in play: it moves, animates, counts its timers
 		// and collides (and is drawn, unless it is <hidden />). It
@@ -697,7 +699,6 @@ namespace xge
 		// sizes were last worked out (resolveSizeDependentPositions).
 		bool textsResized = false;
 		void cellMoves(float seconds) override;
-		void liveChanged(Object& object, Name part) override;
 		Thinker thinker;
 		// A state's computer with <rules>, paced by its <manner>: the seat on
 		// its turn and the state when last seen, the seconds since that turn
@@ -771,6 +772,7 @@ namespace xge
 		std::map<std::string, Path> paths;
 		std::stack<State> currentState;
 		unsigned long stateChanges = 0;
+		unsigned long computerSawChange = 0; // the one its rules were last asked after
 
 		// What isShown asks of each object (runsIn the top state), kept
 		// until the state stack, a scene or an object's scene changes

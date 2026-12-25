@@ -53,7 +53,7 @@
     <variable name="cardwidth">96</variable>
     <variable name="cardheight">140</variable>
     <variable name="left">56</variable>
-    <variable name="theirs">60</variable>
+    <variable name="upper">60</variable>
     <variable name="middle">310</variable>
     <variable name="yours">580</variable>
   </variables>
@@ -113,7 +113,7 @@
         <!-- the computer's cards, face down along the top -->
         <object name="theirs" class="place">
           <sprite><rectangle><width>cardwidth</width><height>cardheight</height><color>darkgreen</color></rectangle></sprite>
-          <position><x>left</x><y>theirs</y></position>
+          <position><x>left</x><y>upper</y></position>
           <holds class="card" sprite="back">
             <spread><x>40</x><width>768</width></spread>
             <order><by variable="suit" /><by variable="rank" /></order>
@@ -242,7 +242,7 @@
           <!-- the computer points at the card it plays (the suit it holds most of, eights last) or the stock, and presses Space -->
           <member name="computer">
             <sprite name="free"><drawing from="computerfree" /></sprite>
-            <position><x><subtract><value>left</value><value>3</value></subtract></x><y><subtract><value>theirs</value><value>3</value></subtract></y></position>
+            <position><x><subtract><value>left</value><value>3</value></subtract></x><y><subtract><value>upper</value><value>3</value></subtract></y></position>
             <owns object="theirs" />
             <think button="space" computer="player" />
           </member>

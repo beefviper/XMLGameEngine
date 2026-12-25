@@ -13,7 +13,6 @@
   <!-- what one has of its own, or from the one it is made from -->
   <xsl:variable name="manners" select="$thinkers/manner | /game/computers/computer[@name = $thinkers[not(manner)]/@from]/manner" />
   <xsl:variable name="unmannered" select="$thinkers[not(manner or @from = ../computer[manner]/@name)]" />
-  <xsl:template match="computers/computer/@from" mode="knows"><xsl:if test="not($thinking and /game/computers/computer[@name = current()][not(@from)])">of one made from another</xsl:if></xsl:template>
   <!-- what was played it knows of when it takes tricks -->
   <xsl:template match="computers/computer/knows | computer/knows/played[not(node())]" mode="knows"><xsl:if test="not($tricks)">where there are no tricks</xsl:if></xsl:template>
   <xsl:template match="member/team[not(*)]" mode="knows"><xsl:if test="not($tricks)">where there are no tricks</xsl:if></xsl:template>
@@ -73,6 +72,7 @@ function </xsl:text><xsl:value-of select="$computer-steps" /><xsl:text>(seconds)
 </xsl:text>
       <xsl:choose>
         <xsl:when test="$tricks"><xsl:call-template name="choose-for-trick" /></xsl:when>
+        <xsl:when test="$melding"><xsl:call-template name="choose-to-meld" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="choose-to-shed" /></xsl:otherwise>
       </xsl:choose>
       <xsl:call-template name="best" />

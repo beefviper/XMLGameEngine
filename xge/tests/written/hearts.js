@@ -36,6 +36,7 @@ const set = (hands, { laid = '2.3', tricks = 0 } = {}) => {
   page.at('giveTurn')(you);
   page.frame(1 / 60);
 };
+const untilFull = () => { for (let i = 0; i < 300 && table.look !== 'full'; ++i) page.frame(1 / 60); };
 
 // The deal: thirteen each, yours by suit and rank, the ace high.
 press('Digit1');
@@ -85,11 +86,11 @@ assert.strictEqual(names(trick), '', 'the two of clubs opens');
 play('2.3');
 assert.strictEqual(names(trick), '2.3');
 assert.strictEqual(trick.has[0].by, you);
-frames(3.4);
+untilFull();
 assert.strictEqual(names(trick), '2.3 3.3 4.3 5.3');
 assert.strictEqual(page.at('taker').words(), 'the trick: east\'s');
 assert.deepStrictEqual([table.look, players.some(({ turn }) => turn)], ['full', false]);
-frames(1.1);
+frames(1.4);
 assert.deepStrictEqual([table.tricks, trick.has.length, stock.has.length, east.turn], [1, 0, 46, 1]);
 
 // No points on the first trick while another may go.
@@ -114,7 +115,7 @@ assert.strictEqual(names(trick), '5.2');
 // the last to lay taking it with its highest.
 set(['10.4 2.4', '12.1 9.2 1.3', '9.4 3.4 12.4', '11.4 13.4']);
 play('10.4');
-frames(3.4);
+untilFull();
 assert.strictEqual(names(trick), '10.4 12.1 9.4 13.4');
 frames(1.5);
 assert.strictEqual(east.got, 13);
@@ -150,8 +151,15 @@ page.frame(1 / 60);
 assert.ok(page.at('current() === states.over'));
 assert.strictEqual(page.at('winner').look, 'west');
 press('Space');
+assert.deepStrictEqual(players.map(({ score, got }) => score + got), [0, 0, 0, 0]);
 
-// With nobody playing the computer deals the next hand too.
+// With nobody playing the computer deals the next hand too, once the score has been
+// there to read.
 press('Digit0');
-frames(80);
-assert.ok(table.way > 2 || table.way === 2 && you.score + west.score + north.score + east.score >= 26);
+const until = (seconds, done) => { for (let i = 0; i < seconds * 60 && !done(); ++i) page.frame(1 / 60); };
+until(120, () => table.look === 'done');
+assert.strictEqual(table.look, 'done');
+frames(1.5);
+assert.strictEqual(table.look, 'done');
+until(2, () => table.look === 'passing');
+assert.deepStrictEqual([table.look, table.way], ['passing', 2]);

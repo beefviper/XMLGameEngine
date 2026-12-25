@@ -13,7 +13,7 @@
 
   <xsl:template match="group/@alike" mode="knows" />
   <xsl:template match="objects//group/@copies" mode="knows">
-    <xsl:if test="$written/*[@name = concat(current()/../@name, 's')]">of a name that something else has</xsl:if>
+    <xsl:if test="$written/*[@name = concat('new-', current()/../@name, 's')]">of a name that something else has</xsl:if>
   </xsl:template>
 
   <xsl:template match="group[@turns > 1]/@turns" mode="knows" />
@@ -38,10 +38,11 @@
     <xsl:variable name="end" select="substring(@name, string-length(@name))" />
     <xsl:variable name="last-two" select="substring(@name, string-length(@name) - 1)" />
     <xsl:call-template name="object-name">
-      <xsl:with-param name="words"><xsl:value-of select="@name" /><xsl:if test="contains('sxz', $end) or $last-two = 'ch' or $last-two = 'sh'">e</xsl:if>s</xsl:with-param>
+      <!-- newCoins, where there are coins already -->
+      <xsl:with-param name="words"><xsl:if test="$written/*[@name = concat(current()/@name, 's')]">new </xsl:if><xsl:value-of select="@name" /><xsl:if test="contains('sxz', $end) or $last-two = 'ch' or $last-two = 'sh'">e</xsl:if>s</xsl:with-param>
     </xsl:call-template>
   </xsl:template>
-  <xsl:template match="group[@copies]" mode="one" priority="2"><xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template></xsl:template>
+  <xsl:template match="group[@copies]" mode="one" priority="2"><xsl:call-template name="object-name"><xsl:with-param name="words"><xsl:if test="$written/*[@name = concat(current()/@name, 's')]">new </xsl:if><xsl:value-of select="@name" /></xsl:with-param></xsl:call-template></xsl:template>
 
   <!-- those of a map may be called as several: walls, and one of them wall -->
   <xsl:template match="group[@copies][@map][substring(@name, string-length(@name)) = 's'][substring(@name, string-length(@name) - 1) != 'ss']" mode="called" priority="3"><xsl:call-template name="object-name"><xsl:with-param name="words" select="@name" /></xsl:call-template></xsl:template>

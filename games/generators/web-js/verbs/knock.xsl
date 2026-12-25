@@ -4,25 +4,64 @@
 <!-- author: beefviper -->
 <!-- date: Dec 23, 2026 -->
 
-<!-- <knock />: two that meet as things with weight, by their <mass>es. -->
+<!-- <knock />: two that meet as things with weight, by their <mass>es. Into a thing with
+     none it goes through it, to what rests on the other side: what a rule with a
+     through= does there is that thing's <struck> (prepare.xsl). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="object/mass | group/mass" mode="knows" />
   <xsl:template match="collision[not(@edge)]/knock" mode="knows">
     <xsl:variable name="met" select="$movable[not(current()/../@class) or ancestor-or-self::*[@class][1]/@class = current()/../@class][not(current()/../@object) or (ancestor-or-self::* | member)/@name = current()/../@object][collisions]" />
-    <!-- it would go through that, to what lies on the other side of it -->
-    <xsl:if test="$met[not(mass)]">into a thing with no mass</xsl:if>
+    <xsl:choose>
+      <xsl:when test="$met[mass] and $met[not(mass)]">into things with mass and things with none</xsl:when>
+      <xsl:when test="$met[not(mass)] and $knocked-through[count(struck) &gt; 1]">through things of two classes</xsl:when>
+    </xsl:choose>
   </xsl:template>
+  <xsl:variable name="blows" select="//collision[not(@edge)][knock][@class = $movable[not(mass)]/ancestor-or-self::*[@class][1]/@class or @object = $movable[not(mass)]/ancestor-or-self::*/@name]/knock" />
+  <xsl:variable name="knocked-through" select="$movable[$blows][mass]" />
+  <xsl:template match="object/struck | group/struck | struck/collision" mode="knows" />
+  <xsl:template match="struck/@through" mode="knows"><xsl:if test="not($blows/ancestor::collision/@class = current())">of a class nothing is knocked through</xsl:if></xsl:template>
+  <xsl:template match="struck//collision/@side | struck//*[self::land or self::knock or self::bounce or self::ride or self::carry or self::deflect]" mode="knows" priority="5">for a blow through another thing</xsl:template>
 
   <xsl:template match="knock" mode="do">
     <xsl:param name="it" />
-    <xsl:value-of select="concat('knock(', $it, ', other, side')" />
+    <xsl:value-of select="concat(substring('knockThrough', 1, 5 + 7 * (count(. | $blows) = count($blows))), '(', $it, ', other, side')" />
     <xsl:if test="node()"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:if>
     <xsl:text>);</xsl:text>
   </xsl:template>
 
   <xsl:template match="knock" mode="function-of">
+    <xsl:if test="$blows"><xsl:text>
+// What is hit on one side passes the blow on to all with weight that rests on the
+// other: it is sent off as fast as what hit, and runs its rules for that.
+function knockThrough(thing, other, side, bounciness = 1) {
+  const speed = side === 'left' || side === 'right' ? 'velocityX' : 'velocityY';
+  const way = side === 'left' || side === 'top' ? -1 : 1;
+  for (const next of </xsl:text><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$knocked-through" /></xsl:call-template><xsl:text>) {
+    if (</xsl:text><xsl:if test="$hides">!next.visible || </xsl:if><xsl:if test="$untouched">next.touchable === false || </xsl:if><xsl:text>!restsOn(next, other, side)) continue;
+    const closing = (thing[speed] - next[speed]) * way;
+    if (closing &lt;= 0) continue;
+    next[speed] += (1 + bounciness) * closing * way;
+    next.struck?.(next, thing);
+  }
+}
+
+// Whether a thing rests on that side of another.
+function restsOn(thing, other, side) {
+  const right = thing.x + thing.width;
+  const bottom = thing.y + thing.height;
+  const isAcross = right > other.x &amp;&amp; thing.x &lt; other.x + other.width;
+  const isBeside = bottom > other.y &amp;&amp; thing.y &lt; other.y + other.height;
+  if (side === 'top') return isAcross &amp;&amp; Math.abs(bottom - other.y) &lt;= 1;
+  if (side === 'bottom') return isAcross &amp;&amp; Math.abs(thing.y - other.y - other.height) &lt;= 1;
+  if (side === 'left') return isBeside &amp;&amp; Math.abs(right - other.x) &lt;= 1;
+  return isBeside &amp;&amp; Math.abs(thing.x - other.x - other.width) &lt;= 1;
+}
+</xsl:text></xsl:if>
+    <xsl:if test="//knock[count(. | $blows) != count($blows)]"><xsl:call-template name="knock-function" /></xsl:if>
+  </xsl:template>
+  <xsl:template name="knock-function">
     <xsl:text>
 // Two that meet as things with weight: along the way apart they share what they
 // carry by their masses, and across it each keeps its own. One with no mass is as

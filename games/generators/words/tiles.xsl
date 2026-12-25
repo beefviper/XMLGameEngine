@@ -31,12 +31,27 @@
     <xsl:apply-templates select="group | object" mode="laid" />
   </xsl:template>
 
+  <!-- One every state may show: as the target takes it, laid out too or left a map. -->
+  <xsl:variable name="shared-maps-laid" select="true()" />
+  <xsl:template match="states/objects/map[row and not(cells)]" mode="laid">
+    <xsl:choose>
+      <xsl:when test="$shared-maps-laid">
+        <map><xsl:copy-of select="@* | *[not(self::group or self::object)]" /></map>
+        <xsl:apply-templates select="group | object" mode="laid" />
+      </xsl:when>
+      <xsl:otherwise><xsl:copy><xsl:apply-templates select="@* | node()" mode="laid" /></xsl:copy></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:template match="map[row and not(cells)]//group[@char] | map[row and not(cells)]/object[@char]" mode="laid">
     <xsl:variable name="map" select="ancestor::map" />
     <xsl:variable name="rows"><xsl:for-each select="$map/row"><xsl:value-of select="normalize-space(.)" /></xsl:for-each></xsl:variable>
+    <!-- a group on one tile only is that one thing -->
+    <xsl:variable name="alone" select="$one-on-a-map and self::group[@name][not(ancestor::scene)] and string-length($rows) - string-length(translate($rows, @char, '')) = 1" />
     <xsl:copy>
       <xsl:copy-of select="@name | @class" />
-      <xsl:if test="self::group">
+      <xsl:if test="$alone"><xsl:attribute name="single">yes</xsl:attribute></xsl:if>
+      <xsl:if test="self::group and not($alone)">
         <xsl:choose>
           <xsl:when test="ancestor::scene and not($enters-afresh)"><xsl:attribute name="copies">any</xsl:attribute></xsl:when>
           <xsl:otherwise><xsl:attribute name="many"><xsl:value-of select="string-length($rows) - string-length(translate($rows, @char, ''))" /></xsl:attribute></xsl:otherwise>
@@ -46,8 +61,8 @@
       </xsl:if>
       <xsl:apply-templates select="@*[not(name() = 'name' or name() = 'class' or name() = 'char' or name() = 'between')] | node()[not(self::position)]" mode="laid" />
       <position>
-        <x><centered><on-tile axis="x"><xsl:call-template name="which-tile"><xsl:with-param name="map" select="$map" /></xsl:call-template></on-tile></centered></x>
-        <y><centered><on-tile axis="y"><xsl:call-template name="which-tile"><xsl:with-param name="map" select="$map" /></xsl:call-template></on-tile></centered></y>
+        <x><centered><on-tile axis="x"><xsl:call-template name="which-tile"><xsl:with-param name="map" select="$map" /><xsl:with-param name="alone" select="$alone" /></xsl:call-template></on-tile></centered></x>
+        <y><centered><on-tile axis="y"><xsl:call-template name="which-tile"><xsl:with-param name="map" select="$map" /><xsl:with-param name="alone" select="$alone" /></xsl:call-template></on-tile></centered></y>
       </position>
     </xsl:copy>
   </xsl:template>
@@ -73,6 +88,8 @@
        is made. Of what a shape's cells are, told="yes": the letter of the cell tells
        which, or any="yes" when they share one, for it is any of them. -->
   <xsl:variable name="told-by-cell" select="true()" />
+  <!-- whether the target writes a group on one tile only as the one thing it is -->
+  <xsl:variable name="one-on-a-map" select="true()" />
   <xsl:template match="map[cells][not(row)]/group[group[2]][not(group[not(@name and sprite) or sprite[2] or sprite/@name or *[not(self::sprite)] or @*[not(name() = 'name' or name() = 'char')]])]" mode="laid">
     <xsl:variable name="outer" select="." />
     <group>
@@ -99,9 +116,9 @@
     </group>
   </xsl:template>
 
-  <!-- What marks where a shape would land comes and goes: a group. -->
-  <xsl:template match="map[cells]/object[not(@char)][@name = //landing/@object]" mode="laid">
-    <group><xsl:apply-templates select="@* | node()" mode="laid" /></group>
+  <!-- What marks where a shape would land, or a move may go, comes and goes: a group. -->
+  <xsl:template match="map[cells]/object[not(@char) or not(contains(../row, @char))][@name = //marks/*/@object]" mode="laid" priority="2">
+    <group><xsl:apply-templates select="@*[name() != 'char'] | node()" mode="laid" /></group>
   </xsl:template>
 
   <!-- One of a map that no row has, only ever made while the game runs, is a group. -->
@@ -112,14 +129,23 @@
   <!-- one thing says the letter; of a group each has one of its own -->
   <xsl:template name="which-tile">
     <xsl:param name="map" />
-    <xsl:if test="self::object">
+    <xsl:param name="alone" />
+    <xsl:if test="self::object or $alone">
       <xsl:attribute name="map"><xsl:value-of select="$map/@name" /></xsl:attribute>
       <xsl:copy-of select="@char | @between" />
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="reset[@object = //state/objects/map[row and not(cells)]/@name]" mode="laid">
-    <xsl:for-each select="//state/objects/map[@name = current()/@object]/*[self::group or self::object][.//collisions/* or .//timers or .//sprite[2] or .//variables or .//maze]">
+  <!-- a map every state may show: what is in it is shown -->
+  <xsl:template match="show[@object = /game/states/objects/map[row and not(cells)]/@name]" mode="laid">
+    <xsl:if test="not($shared-maps-laid)"><xsl:copy-of select="." /></xsl:if>
+    <xsl:for-each select="/game/states/objects/map[$shared-maps-laid][@name = current()/@object]/*[self::group or self::object]">
+      <show object="{@name}" />
+    </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template match="reset[@object = (//state | //states)/objects/map[row and not(cells)]/@name]" mode="laid">
+    <xsl:for-each select="(//state | //states)/objects/map[@name = current()/@object]/*[self::group or self::object][.//collisions/* or .//timers or .//sprite[2] or .//variables or .//maze]">
       <reset object="{@name}" />
     </xsl:for-each>
   </xsl:template>

@@ -33,6 +33,7 @@
   <xsl:include href="holders.xsl" />
   <xsl:include href="hands.xsl" />
   <xsl:include href="turns.xsl" />
+  <xsl:include href="alternating.xsl" />
   <xsl:include href="choosing.xsl" />
   <xsl:include href="images.xsl" />
   <xsl:include href="inputs.xsl" />
@@ -48,6 +49,7 @@
   <xsl:include href="fields.xsl" />
   <xsl:include href="friction.xsl" />
   <xsl:include href="grip.xsl" />
+  <xsl:include href="blinking.xsl" />
   <xsl:include href="marching.xsl" />
   <xsl:include href="mirror.xsl" />
   <xsl:include href="poses.xsl" />
@@ -66,6 +68,14 @@
   <xsl:include href="live.xsl" />
   <xsl:include href="tethers.xsl" />
   <xsl:include href="tricks.xsl" />
+  <xsl:include href="patterns.xsl" />
+  <xsl:include href="scoring.xsl" />
+  <xsl:include href="boards.xsl" />
+  <xsl:include href="marks.xsl" />
+  <xsl:include href="pieces.xsl" />
+  <xsl:include href="takings.xsl" />
+  <xsl:include href="routes.xsl" />
+  <xsl:include href="thinking.xsl" />
   <xsl:include href="text.xsl" />
   <xsl:include href="timers.xsl" />
   <xsl:include href="walking.xsl" />
@@ -95,12 +105,15 @@
   <xsl:include href="verbs/match.xsl" />
   <xsl:include href="verbs/move.xsl" />
   <xsl:include href="verbs/push.xsl" />
+  <xsl:include href="verbs/put.xsl" />
   <xsl:include href="verbs/reset.xsl" />
   <xsl:include href="verbs/reveal.xsl" />
   <xsl:include href="verbs/reverse.xsl" />
   <xsl:include href="verbs/ride.xsl" />
   <xsl:include href="verbs/select.xsl" />
   <xsl:include href="verbs/send.xsl" />
+  <xsl:include href="verbs/rank.xsl" />
+  <xsl:include href="verbs/shift.xsl" />
   <xsl:include href="verbs/set.xsl" />
   <xsl:include href="verbs/settle.xsl" />
   <xsl:include href="verbs/shove.xsl" />
@@ -115,6 +128,7 @@
   <xsl:include href="verbs/type.xsl" />
   <xsl:include href="verbs/undo.xsl" />
   <xsl:include href="verbs/wrap.xsl" />
+  <xsl:include href="wrap.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
 
@@ -129,7 +143,9 @@
     </xsl:call-template>
 
     <exsl:document href="{$name}.html" method="text" encoding="UTF-8">
-      <xsl:apply-templates select="game" mode="page" />
+      <xsl:call-template name="wrapped">
+        <xsl:with-param name="text"><xsl:apply-templates select="game" mode="page" /></xsl:with-param>
+      </xsl:call-template>
     </exsl:document>
 
     <generated>

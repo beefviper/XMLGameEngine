@@ -32,7 +32,7 @@
   <xsl:template match="action/place | action//condition/place" mode="knows"><xsl:if test="not(count(ancestor::*[self::object or self::group][1] | $hand-kinds) = count($hand-kinds))">by what picks nothing up</xsl:if></xsl:template>
   <xsl:template match="action/place/@into | action//condition/place/@into" mode="knows"><xsl:if test="not(. = $seen-holders/@name) or $tricks and not(. = $tricks/@name)">where nothing is held, or it is no trick</xsl:if></xsl:template>
   <xsl:template match="place[//holds/trick][not(@into)]" mode="knows" priority="2">where there is a trick</xsl:template>
-  <xsl:template match="*[actions//pick]/actions/action/drop | *[actions//pick]/actions/action/hop[not(node())]" mode="knows" priority="3">
+  <xsl:template match="*[actions//pick/@class]/actions/action/drop | *[actions//pick/@class]/actions/action/hop[not(node())]" mode="knows" priority="3">
     <xsl:if test="not(count(ancestor::*[self::object or self::group][1] | $hand-kinds) = count($hand-kinds))">of what is no pack</xsl:if>
   </xsl:template>
 
@@ -65,9 +65,9 @@
     <xsl:if test="@into and not($tricks)"><xsl:text>, [</xsl:text><xsl:call-template name="listed"><xsl:with-param name="things" select="$seen-holders[@name = current()/@into]" /></xsl:call-template><xsl:text>]</xsl:text></xsl:if>
     <xsl:text>)</xsl:text>
   </xsl:template>
-  <xsl:template match="*[actions//pick]/actions//drop" mode="asked" priority="2"><xsl:param name="it" /><xsl:value-of select="concat('drop(', $it, ')')" /></xsl:template>
-  <xsl:template match="*[actions//pick]/actions//hop" mode="asked" priority="3"><xsl:param name="it" /><xsl:value-of select="concat('pointFrom(', $it, &quot;, '&quot;, @direction, &quot;')&quot;)" /></xsl:template>
-  <xsl:template match="*[actions//pick]/actions//track" mode="do" priority="3"><xsl:param name="it" /><xsl:value-of select="concat('pointWith(', $it, ', axis, at);')" /></xsl:template>
+  <xsl:template match="*[actions//pick/@class]/actions//drop" mode="asked" priority="2"><xsl:param name="it" /><xsl:value-of select="concat('drop(', $it, ')')" /></xsl:template>
+  <xsl:template match="*[actions//pick/@class]/actions//hop" mode="asked" priority="3"><xsl:param name="it" /><xsl:value-of select="concat('pointFrom(', $it, &quot;, '&quot;, @direction, &quot;')&quot;)" /></xsl:template>
+  <xsl:template match="*[actions//pick/@class]/actions//track" mode="do" priority="3"><xsl:param name="it" /><xsl:value-of select="concat('pointWith(', $it, ', axis, at);')" /></xsl:template>
 
   <!-- What a pile takes: one on another by what the two are, the first by itself, and
        all that are laid at once. -->
@@ -86,12 +86,12 @@
   </xsl:template>
   <xsl:variable name="wild" select="$seen-holders/holds/accepts/wild" />
   <xsl:template match="holds/carry[not(node())]" mode="knows" />
-  <xsl:template match="holds/lift" mode="knows"><xsl:if test="not(../../@name = //owns/@object)">of what is no player's</xsl:if></xsl:template>
+  <xsl:template match="holds/lift" mode="knows"><xsl:choose><xsl:when test="not(../../@name = //owns/@object)">of what is no player's</xsl:when><xsl:when test="../spread/y">of what is spread downwards</xsl:when></xsl:choose></xsl:template>
   <!-- kept in order, by one number and then another -->
   <xsl:template match="holds/order | holds/order/by" mode="knows" />
   <xsl:template match="holds/order/by/@variable" mode="knows">
-    <xsl:variable name="packs" select="$seen-packs[@class = current()/ancestor::holds/@class]" />
-    <xsl:if test="not(. = $packs//variables/variable/@name or . = $packs/*/@name)">that they do not have</xsl:if>
+    <xsl:variable name="packs" select="$packs[@class = current()/ancestor::holds/@class]" />
+    <xsl:if test="not(. = $packs//variables/variable/@name or . = $packs/*/@name or . = 'column')">that they do not have</xsl:if>
   </xsl:template>
   <xsl:template match="holds/top | holds/top/@sprite" mode="knows" />
 
@@ -391,7 +391,7 @@ function followPile(hand) {
       <xsl:text>  hand.at = Math.min(hand.at, on.has.length - 1);
 </xsl:text>
       <xsl:if test="$holders/holds/lift">  // the card pointed at lifted, so that all of it shows
-  if (on.lift &amp;&amp; isUp(on.has[hand.at])) on.has[hand.at].y -= on.lift;
+  if (on.lift &amp;&amp; isUp(on.has[hand.at])) on.has[hand.at].y = on.y - on.lift<xsl:if test="$selecting/lift"> - (on.has[hand.at].selected ? on.selecting.lift : 0)</xsl:if>;
 </xsl:if><xsl:text>  const { x, y, width, height } = on.has[hand.at] ?? on;
   hand.x = x + (width - hand.width) / 2;
   hand.y = y + (height - hand.height) / 2;
@@ -448,6 +448,7 @@ function pick(hand) {
   const [card] = own.has.splice(at, 1);
   card.home = own;
 </xsl:text>
+    <xsl:if test="$melding"><xsl:text>  if (own.counts) sortMelds(own);&#10;</xsl:text></xsl:if>
     <xsl:if test="$mouse"><xsl:text>  if (hand.byMouse) hand.grab = { x: mouse.x - card.x, y: mouse.y - card.y };&#10;</xsl:text></xsl:if>
     <xsl:text>  held.push(card);
   layOut(own);
