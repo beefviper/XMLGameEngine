@@ -191,6 +191,26 @@ TEST_CASE("a <jump> reaches the same height and lands at the same time, however 
 	CHECK(landed.front().value == Approx(290.0).margin(1.0));
 }
 
+TEST_CASE("one that no key drives goes on as it went when a <jump> lands", "[steps][jump]")
+{
+	// A frog going 30 pixels a second across, hopping on a floor at 300.
+	const std::string frog = "<object name=\"frog\"><sprite><rectangle><width>10</width><height>10</height></rectangle></sprite>"
+		"<position><x>100</x><y>290</y></position><velocity><x>30</x></velocity><acceleration><x>0</x><y>1000</y></acceleration>"
+		"<collisions><collision object=\"floor\"><land /></collision></collisions>"
+		"<actions><action name=\"hop\"><jump>20</jump></action></actions></object>";
+	const std::string floor = "<object name=\"floor\"><sprite><rectangle><width>400</width><height>20</height></rectangle></sprite>"
+		"<position><x>0</x><y>300</y></position><collisions></collisions></object>";
+	const auto hop = [](Played& play)
+	{
+		play.engine.input(); play.engine.update(0.05f);
+		xge::CommandExecutor(play.game).executeInput(xge::CmdTriggerAction{ "frog", "hop" }, true);
+	};
+	// Down again after 0.4 seconds, and on for as long.
+	const auto speed = atEveryStepLengthOf(smallGame(frog + floor), 0.8, [](Played& play) { return static_cast<double>(play.get("frog").velocity.x); }, hop);
+	agree(speed, 0.1);
+	CHECK(speed.front().value == Approx(30.0));
+}
+
 TEST_CASE("a turn held faces the same way, however the time is cut into steps", "[steps][turn]")
 {
 	// 45 degrees a second, held for 2 seconds.
