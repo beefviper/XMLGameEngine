@@ -32,6 +32,8 @@
 
   <!-- tins; galleryImage of gallery.png -->
   <xsl:template match="sheet" mode="called"><xsl:call-template name="cpp-name" /></xsl:template>
+  <!-- not as the things that show it are -->
+  <xsl:template match="sheet[@name = //states//objects/*/@name]" mode="called"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' sheet')" /></xsl:call-template></xsl:template>
   <xsl:template match="image" mode="called">
     <xsl:variable name="file"><xsl:call-template name="after-last"><xsl:with-param name="path" select="normalize-space(path)" /></xsl:call-template></xsl:variable>
     <xsl:call-template name="camel"><xsl:with-param name="name" select="concat(substring-before($file, '.'), ' image')" /></xsl:call-template>
@@ -70,7 +72,11 @@
     <xsl:param name="thing" />
     <xsl:param name="indent" select="'&#9;&#9;'" />
     <xsl:value-of select="concat($indent, 'show(', $thing, ', ')" /><xsl:apply-templates select="/game/pictures/sheet[@name = current()/cell/@sheet]" mode="called" />
-    <xsl:text>, </xsl:text><xsl:apply-templates select="cell/column" mode="value" /><xsl:text>, </xsl:text><xsl:apply-templates select="cell/row" mode="value" />
+    <xsl:text>, </xsl:text><xsl:apply-templates select="cell/column" mode="value" />
+    <!-- its own, by where it is in its group -->
+    <xsl:if test="not(cell/column)"><xsl:value-of select="concat($thing, '.', ../columns/@name)" /></xsl:if>
+    <xsl:text>, </xsl:text><xsl:apply-templates select="cell/row" mode="value" />
+    <xsl:if test="not(cell/row)"><xsl:value-of select="concat($thing, '.', ../rows/@name)" /></xsl:if>
     <xsl:if test="cell/scale"><xsl:text>, </xsl:text><xsl:apply-templates select="cell/scale" mode="value" /></xsl:if>
     <xsl:text>);&#10;</xsl:text>
   </xsl:template>

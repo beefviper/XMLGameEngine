@@ -15,7 +15,7 @@
   <xsl:variable name="packs" select="$kinds[self::group][@class = $holders/holds/@class] | $states/objects/list" />
   <xsl:variable name="dealt" select="$states/starts" />
 
-  <xsl:template match="object/holds" mode="knows"><xsl:if test="../sprite">of what is seen</xsl:if></xsl:template>
+  <xsl:template match="object/holds" mode="knows" priority="0.4"><xsl:if test="../sprite">of what is seen</xsl:if></xsl:template>
   <xsl:template match="holds/@class" mode="knows"><xsl:if test="not(. = $packs/@class) or $packs[self::group][@class = current()][2]">of no pack, or of several</xsl:if></xsl:template>
 
   <!-- Pile<Stroke>, what it is of being a record of its pack's -->
@@ -24,10 +24,11 @@
   </xsl:template>
   <xsl:template match="object[holds][not(sprite or variables/variable)]" mode="record" priority="1" />
   <!-- .held() and .top().bell -->
-  <xsl:template match="object[holds]" mode="part" priority="1">
+  <xsl:template match="object[holds] | group[holds]" mode="part" priority="1">
     <xsl:param name="part" />
     <xsl:choose>
       <xsl:when test="$part = 'held'">.held()</xsl:when>
+      <xsl:when test="$part = 'hidden'">.hidden()</xsl:when>
       <xsl:when test="$part = 'worth' and holds/counts">.worth()</xsl:when>
       <xsl:when test="starts-with($part, 'top.')">
         <xsl:text>.top()</xsl:text><xsl:apply-templates select="$packs[@class = current()/holds/@class][1]" mode="part"><xsl:with-param name="part" select="substring-after($part, '.')" /></xsl:apply-templates>
@@ -39,7 +40,7 @@
   <xsl:template match="state/starts | starts/send | starts/order | order | order/@group | order/random" mode="knows" />
   <xsl:template match="send" mode="knows">
     <xsl:choose>
-      <xsl:when test="@object or @sprite or *[not(self::all)]">of some of what one holds, or of a piece</xsl:when>
+      <xsl:when test="@object or @sprite or *[not(self::all or self::fits)]">of some of what one holds, or of a piece</xsl:when>
       <xsl:when test="not(@from = $holders/@name or parent::starts and all and @from = $packs/@name)">from what holds nothing</xsl:when>
       <xsl:when test="not(@into = $holders/@name)">into what holds nothing</xsl:when>
     </xsl:choose>
@@ -104,7 +105,17 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="holds[//object[holds][position]] | send[//object[holds][position]]" mode="verb" priority="1" />
+  <xsl:template match="holds[//objects/*[holds][position]] | send[//objects/*[holds][position]]" mode="verb" priority="1" />
+  <xsl:template match="send[//starts/send/@from = //group[columns or rows]/@name][//objects/*[holds][position]]" mode="verb" priority="2">
+// Each of some things, in a list.
+template &lt;typename Things&gt;
+auto allOf(Things&amp; things)
+{
+	std::vector&lt;typename Things::value_type*&gt; all;
+	for (auto&amp; thing : things) { all.push_back(&amp;thing); }
+	return all;
+}
+</xsl:template>
   <xsl:template match="holds" mode="verb">
 // What a thing holds, the last on top. Of one that holds nothing, the top one's
 // numbers are all 0.

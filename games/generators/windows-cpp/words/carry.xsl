@@ -12,7 +12,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="carries" select="($kinds[not(parent::map)] | $outer-groups)/collisions//carry" />
-  <xsl:variable name="drops" select="($kinds[not(parent::map)] | $outer-groups)//drop" />
+  <xsl:variable name="drops" select="($kinds[not(parent::map)] | $outer-groups)[not(.//pick)]//drop" />
   <!-- what may be let go as it starts again: the carriers, and what they carry -->
   <xsl:variable name="carried-about" select="$carries/ancestor::collision/@class | $carries/ancestor::collision/@object" />
   <xsl:variable name="held-things" select="($objects | $grids)[(. | ancestor::group)/collisions//carry or (@name | @class | ancestor::group/@name | ancestor::group/@class) = $carried-about]" />

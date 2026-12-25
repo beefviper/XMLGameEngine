@@ -359,6 +359,7 @@ set(windows_cpp_games
 	games/descriptions/hivebreaker
 	games/descriptions/homefold
 	games/descriptions/junkstorm
+	games/descriptions/klondike
 	games/descriptions/lilyrun
 	games/descriptions/millward
 	games/descriptions/minefield

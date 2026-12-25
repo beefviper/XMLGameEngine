@@ -99,7 +99,7 @@
   <xsl:template match="trigger[@from]" mode="statement" priority="1">
     <xsl:variable name="from" select="@from" />
     <xsl:variable name="one" select="@object = ($objects | $players)/@name" />
-    <xsl:if test="preceding-sibling::*[1][self::trigger[otherwise][@from][@object = current()/@object]]">else </xsl:if>
+    <xsl:if test="preceding-sibling::*[1][self::trigger[@from][@object = current()/@object][otherwise or ancestor::inputs and @from != current()/@from]]">else </xsl:if>
     <xsl:if test="$one">if (</xsl:if>
     <xsl:for-each select="$objects[@name = current()/@object]"><xsl:apply-templates select="." mode="field" /><xsl:text>.look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template></xsl:for-each>
     <!-- the one whose turn it is -->
