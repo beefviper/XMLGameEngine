@@ -117,6 +117,7 @@
   <xsl:include href="words/routes.xsl" />
   <xsl:include href="words/stacks.xsl" />
   <xsl:include href="words/taps.xsl" />
+  <xsl:include href="words/holding.xsl" />
   <xsl:include href="words/onto.xsl" />
   <xsl:include href="words/think.xsl" />
   <xsl:include href="words/text.xsl" />

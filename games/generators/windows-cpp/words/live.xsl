@@ -34,9 +34,10 @@
       <xsl:for-each select=".//*[count(. | $live) = count($live)]">
         <xsl:variable name="thing"><xsl:choose><xsl:when test="self::member"><xsl:apply-templates select="." mode="field" /></xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="one" /></xsl:otherwise></xsl:choose></xsl:variable>
         <xsl:variable name="numbers" select="(position/* | variables/variable | heading)[@update = 'live']" />
-        <xsl:variable name="loop"><xsl:if test="self::group"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates></xsl:if></xsl:variable>
+        <xsl:variable name="loop"><xsl:if test="self::group"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="called"><xsl:choose><xsl:when test="member[2]">each</xsl:when><xsl:otherwise><xsl:value-of select="$thing" /></xsl:otherwise></xsl:choose></xsl:with-param></xsl:apply-templates></xsl:if></xsl:variable>
         <xsl:value-of select="$loop" />
         <xsl:if test="$loop != ''">&#9;&#9;{&#10;</xsl:if>
+        <xsl:if test="$loop != '' and member[2]"><xsl:text>&#9;&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $thing, ' = *each;&#10;')" /></xsl:if>
         <xsl:for-each select="$numbers">
           <xsl:if test="$loop != ''"><xsl:text>&#9;</xsl:text></xsl:if>
           <xsl:value-of select="concat('&#9;&#9;', $thing)" />
@@ -46,7 +47,7 @@
             <xsl:otherwise><xsl:value-of select="concat('.position.', name())" /></xsl:otherwise>
           </xsl:choose>
           <xsl:text> = </xsl:text><xsl:choose>
-            <xsl:when test="self::variable"><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="string($thing)" /></xsl:apply-templates></xsl:when>
+            <xsl:when test="self::variable or self::heading"><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="string($thing)" /></xsl:apply-templates></xsl:when>
             <xsl:otherwise><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="ancestor::*[self::object or self::group or self::member][1]" /></xsl:apply-templates></xsl:otherwise>
           </xsl:choose><xsl:text>;&#10;</xsl:text>
         </xsl:for-each>

@@ -19,7 +19,7 @@
   <xsl:variable name="pulled" select="($kinds | $outer-groups)[pull]" />
   <xsl:variable name="drivers" select="($kinds | $outer-groups)[actions/action[count(. | $driving) = count($driving)]] | $pulled" />
   <xsl:variable name="accelerating" select="($kinds | $outer-groups | $kinds/member)[acceleration]" />
-  <xsl:variable name="gaining" select="$driving/thrust | $accelerating | $pulled" />
+  <xsl:variable name="gaining" select="$driving/thrust | $accelerating | $pulled | //spawn/acceleration" />
 
   <xsl:template match="action/thrust | thrust/@direction" mode="knows" />
   <xsl:template match="thrust/@burn" mode="knows"><xsl:if test="not((ancestor::*[self::object or self::group])/variables/variable/@name = .)">that it has not</xsl:if></xsl:template>
@@ -36,7 +36,7 @@
   </xsl:template>
   <xsl:template match="object/pull | group/pull | pull/@object" mode="knows" />
   <xsl:template match="pull" mode="knows" priority="1"><xsl:if test="ancestor::map or not(($objects | $kinds | $outer-groups)[not(ancestor::map)]/@name = @object)">of what is not there, or in a map</xsl:if></xsl:template>
-  <xsl:template match="object/acceleration | group/acceleration | member/acceleration | acceleration/x | acceleration/y" mode="knows" />
+  <xsl:template match="object/acceleration | group/acceleration | member/acceleration | spawn/acceleration | acceleration/x | acceleration/y" mode="knows" />
   <xsl:template match="acceleration" mode="knows" priority="1"><xsl:if test=".//random or ancestor::map">drawn at &lt;random&gt;, or in a map</xsl:if></xsl:template>
 
   <xsl:template match="action[thrust or turn or swing or climb or play[@sound = /game/sounds/sound[loop]/@name]]" mode="held" priority="1">

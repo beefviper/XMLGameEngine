@@ -239,11 +239,11 @@
     <xsl:param name="of" />
     <xsl:value-of select="concat(substring('std::abs(', 1, 9 * boolean(self::absolute)), substring('std::sqrt(', 1, 10 * boolean(self::squareroot)), $of, ')')" />
   </xsl:template>
-  <xsl:template match="floor | ceiling" mode="knows" />
-  <xsl:template match="floor | ceiling" mode="function">
+  <xsl:template match="floor | ceiling | round" mode="knows" />
+  <xsl:template match="floor | ceiling | round" mode="function">
     <xsl:param name="of" />
     <xsl:variable name="whole"><xsl:apply-templates select="ancestor::*[self::inc or self::dec or self::set][1]" mode="whole" /></xsl:variable>
-    <xsl:if test="$whole != ''">static_cast&lt;int&gt;(</xsl:if><xsl:value-of select="concat('std::', substring('floor', 1, 5 * boolean(self::floor)), substring('ceil', 1, 4 * boolean(self::ceiling)), '(', $of, ')')" /><xsl:if test="$whole != ''">)</xsl:if>
+    <xsl:if test="$whole != ''">static_cast&lt;int&gt;(</xsl:if><xsl:value-of select="concat('std::', substring('floor', 1, 5 * boolean(self::floor)), substring('ceil', 1, 4 * boolean(self::ceiling)), substring('round', 1, 5 * boolean(self::round)), '(', $of, ')')" /><xsl:if test="$whole != ''">)</xsl:if>
   </xsl:template>
   <!-- gem.hue % 6, and std::fmod(x, 6) of what is no count -->
   <xsl:template match="remainder | remainder/value[1]" mode="knows" />
@@ -268,8 +268,26 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="sign | sine | cosine" mode="knows" />
-  <xsl:template match="sign | sine | cosine" mode="function">
+  <xsl:template match="sign | sine | cosine | tangent" mode="knows" />
+  <!-- what is never 0: the greater of something and 1, a cosine squared (no angle in degrees
+       is exactly on 90), and any of these times each other -->
+  <xsl:template match="divide/value[preceding-sibling::value][largest/value[number(.) &gt; 0] or power/value[1]/cosine
+      or multiply[not(value[not(number(.) &gt; 0 or largest/value[number(.) &gt; 0] or power/value[1]/cosine)])]]" mode="knows" priority="1" />
+  <!-- squared(x), std::pow(x, 3.0f) -->
+  <xsl:template match="power" mode="knows"><xsl:if test="count(value) != 2 or string(number(value[2])) = 'NaN'">to what is worked out</xsl:if></xsl:template>
+  <xsl:template match="power/value" mode="knows" />
+  <xsl:template match="power" mode="operation">
+    <xsl:param name="self" select="/.." />
+    <xsl:variable name="of"><xsl:apply-templates select="value[1]" mode="value"><xsl:with-param name="self" select="$self" /></xsl:apply-templates></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="number(value[2]) = 2"><xsl:value-of select="concat('squared(', $of, ')')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('std::pow(', $of, ', static_cast&lt;float&gt;(', number(value[2]), '))')" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="power" mode="verb"><xsl:if test="//power/value[2] = 2">
+inline float squared(float number) { return number * number; }
+</xsl:if></xsl:template>
+  <xsl:template match="sign | sine | cosine | tangent" mode="function">
     <xsl:param name="of" />
     <xsl:value-of select="concat(name(), '(', $of, ')')" />
   </xsl:template>
@@ -279,6 +297,9 @@ inline float sign(float number) { return number > 0 ? 1.0f : number &lt; 0 ? -1.
 </xsl:template>
   <xsl:template match="sine" mode="verb">
 inline float sine(float degrees) { return std::sin(degrees * std::numbers::pi_v&lt;float&gt; / 180); }
+</xsl:template>
+  <xsl:template match="tangent" mode="verb">
+inline float tangent(float degrees) { return std::tan(degrees * std::numbers::pi_v&lt;float&gt; / 180); }
 </xsl:template>
   <xsl:template match="cosine" mode="verb">
 inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_v&lt;float&gt; / 180); }
@@ -291,6 +312,7 @@ inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_
       <xsl:when test="ancestor::*[count(. | $picking) = count($picking)]"><xsl:if test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')))">a number of its own</xsl:if></xsl:when>
       <xsl:when test="(ancestor::spawn/column or ancestor::spawn/row) and (normalize-space(.) = 'column' or normalize-space(.) = 'row') and ancestor::map" />
       <xsl:when test="ancestor::variable/@update = 'live' or ancestor::map//sprite/text/number[count(. | current()/..) = 1] or parent::*[parent::text]/ancestor::group[1][count(. | $written-rows) = count($written-rows)]" />
+      <xsl:when test="ancestor::heading/@update = 'live' or ancestor::spawn[not(ancestor::map)]/ancestor::action" />
       <xsl:when test="not(ancestor::inc or ancestor::dec or ancestor::set or ancestor::condition) or not(ancestor::collision or ancestor::action or ancestor::timer)">where no rule of a thing changes a number</xsl:when>
       <xsl:when test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' '))) and not(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">a number it has not</xsl:when>
     </xsl:choose>

@@ -180,7 +180,9 @@
       <xsl:if test="count(. | $met-anew) = count($met-anew)"><xsl:value-of select="concat('&#9;&#9;if (', $field, '.look != look) { ', $field, '.was = nowhere; } // touched anew&#10;')" /></xsl:if>
       <xsl:if test="marks[@sprite]"><xsl:value-of select="concat('&#9;&#9;changed = changed || ', $field, '.look != look; // it has other marks then&#10;')" /></xsl:if>
       <xsl:value-of select="concat('&#9;&#9;', $field, '.look = look;&#10;')" />
-      <xsl:if test="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = ')" /><xsl:for-each select="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:variable name="sprite" select="@name" /><xsl:if test="position() &gt; 1"> || </xsl:if>
+      <xsl:variable name="unseen" select="not((sprite | member/sprite)[*])" />
+      <xsl:if test="$unseen"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = true;&#10;')" /></xsl:if>
+      <xsl:if test="not($unseen) and $blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:value-of select="concat('&#9;&#9;', $field, '.blank = ')" /><xsl:for-each select="$blanks[count(.. | current() | current()/member[1]) = count(current() | current()/member[1])]"><xsl:variable name="sprite" select="@name" /><xsl:if test="position() &gt; 1"> || </xsl:if>
         <!-- of a group, nothing but for one who has something then -->
         <xsl:variable name="seen" select="parent::member/following-sibling::member[sprite[@name = $sprite]/*]" />
         <xsl:if test="$seen">(</xsl:if>look == <xsl:for-each select=".."><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
@@ -197,6 +199,7 @@
         </xsl:if>
       </xsl:variable>
       <xsl:if test="$shared != ''"><xsl:value-of select="concat('&#9;&#9;', substring-before($shared, '&#10;'), '&#10;')" /><xsl:if test="substring-after($shared, '&#10;') != ''"><xsl:value-of select="concat('&#9;&#9;', substring-after($shared, '&#10;'))" /></xsl:if></xsl:if>
+      <xsl:variable name="cases">
       <xsl:text>&#9;&#9;switch (look)&#10;&#9;&#9;{&#10;</xsl:text>
       <xsl:for-each select="sprite | member[1]/sprite">
         <xsl:variable name="sprite" select="@name" />
@@ -225,6 +228,8 @@
         <xsl:text>&#9;&#9;&#9;break;&#10;</xsl:text>
       </xsl:for-each>
       <xsl:text>&#9;&#9;}&#10;</xsl:text>
+      </xsl:variable>
+      <xsl:if test="not($unseen) or timers/timer/@sprite"><xsl:value-of select="$cases" /></xsl:if>
       <xsl:variable name="hangs"><xsl:apply-templates select="self::object" mode="hangs-on-size" /></xsl:variable>
       <xsl:if test="$hangs != '' and sprite/text"><xsl:apply-templates select="." mode="put-in-place" /></xsl:if>
       <!-- words of one of a group, in their place however long they are -->

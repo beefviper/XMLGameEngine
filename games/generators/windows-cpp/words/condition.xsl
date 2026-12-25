@@ -10,6 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:exsl="http://exslt.org/common"
+    xmlns:str="http://exslt.org/strings"
     exclude-result-prefixes="exsl">
 
   <xsl:template match="state/conditions | conditions/condition | condition/@object | condition/@class | condition/@variable | condition/@sprite | condition/@distance | condition/@touching
@@ -381,7 +382,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
       <xsl:when test="$then != ''">
         <xsl:value-of select="$indent" /><xsl:apply-templates select="$commands[1]" mode="made-one" />
         <xsl:value-of select="concat('&#10;', $indent, '{&#10;', $indent, '&#9;')" />
-        <xsl:variable name="puts"><xsl:apply-templates select="$commands[1]" mode="puts"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:variable><xsl:value-of select="normalize-space($puts)" /><xsl:text>&#10;</xsl:text>
+        <xsl:variable name="puts"><xsl:apply-templates select="$commands[1]" mode="puts"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:variable><xsl:value-of select="str:replace(normalize-space($puts), '; ', concat(';&#10;', $indent, '&#9;'))" /><xsl:text>&#10;</xsl:text>
         <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands[position() &gt; 1]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="concat($indent, '&#9;')" /></xsl:call-template>
         <xsl:value-of select="concat($indent, '}&#10;')" />
       </xsl:when>

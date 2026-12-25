@@ -237,8 +237,18 @@
   <xsl:template match="objects/group[member/variables][not(variables or group)]" mode="apart" priority="2">
     <group>
       <xsl:apply-templates select="@*" mode="apart" />
-      <variables><xsl:for-each select="member/variables/variable[not(@name = ../../preceding-sibling::member/variables/variable/@name)]"><variable name="{@name}">0</variable></xsl:for-each></variables>
+      <variables><xsl:for-each select="member/variables/variable[not(@name = ../../preceding-sibling::member/variables/variable/@name)][not(@name = //objects/*[@name = current()/@from]/variables/variable/@name)]"><variable name="{@name}">0</variable></xsl:for-each></variables>
       <xsl:apply-templates select="node()" mode="apart" />
+    </group>
+  </xsl:template>
+  <xsl:template match="objects/group[variables][member/variables/variable[not(@name = ../../../variables/variable/@name)]]" mode="apart" priority="1.5">
+    <group>
+      <xsl:apply-templates select="@*" mode="apart" />
+      <variables>
+        <xsl:apply-templates select="variables/node()" mode="apart" />
+        <xsl:for-each select="member/variables/variable[not(@name = ../../../variables/variable/@name)][not(@name = ../../preceding-sibling::member/variables/variable/@name)]"><variable name="{@name}">0</variable></xsl:for-each>
+      </variables>
+      <xsl:apply-templates select="node()[not(self::variables)]" mode="apart" />
     </group>
   </xsl:template>
   <!-- the pieces a player has still to put are a number of its own -->

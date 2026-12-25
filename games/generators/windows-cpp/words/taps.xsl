@@ -10,18 +10,18 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="tapping" select="$states/computer/condition[hold]" />
+  <xsl:variable name="tapping" select="$states[not(inputs//input[@on])]/computer/condition[hold]" />
   <xsl:key name="tapped" match="state/computer/condition/hold" use="concat(generate-id(ancestor::state), ' ', @button)" />
   <!-- the first of each key in each state -->
   <xsl:variable name="taps" select="$tapping/hold[generate-id() = generate-id(key('tapped', concat(generate-id(ancestor::state), ' ', @button))[1])]" />
 
-  <xsl:template match="state/computer[condition/hold]" mode="knows" priority="2">
+  <xsl:template match="state/computer[condition/hold][not(../inputs//input[@on])]" mode="knows" priority="2">
     <xsl:choose>
       <xsl:when test="not(@seat)">of no seat</xsl:when>
       <xsl:when test="$holds">beside keys that stay down</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="state/computer/condition/hold" mode="knows" priority="2"><xsl:if test="../*[self::condition or self::otherwise or self::first]">in a condition that has more to it</xsl:if></xsl:template>
+  <xsl:template match="state[not(inputs//input[@on])]/computer/condition/hold" mode="knows" priority="2"><xsl:if test="../*[self::condition or self::otherwise or self::first]">in a condition that has more to it</xsl:if></xsl:template>
   <xsl:template match="state/computer/condition/hold/@button" mode="knows" priority="2">
     <xsl:if test="not(ancestor::state/inputs//input[@button = current() or button = current()])">a key that does nothing there</xsl:if>
   </xsl:template>

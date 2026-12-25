@@ -90,13 +90,15 @@
   <xsl:template match="trigger/@object | trigger/@action" mode="knows" />
   <!-- only while it looks so -->
   <xsl:template match="trigger/@from" mode="knows">
-    <xsl:if test="not(../@object = $objects/@name) or $holds/../trigger[count(. | current()/..) = 1][@action = ($kinds | $outer-groups)/actions/action[move]/@name or $holds/../trigger[@object = current()/../@object][@action = current()/../@action][not(@from = current())]] or not($objects[@name = current()/../@object]/sprite[@name = current()])">of a move, or of a look that is not there</xsl:if>
+    <xsl:if test="not(../@object = ($objects | $players)/@name) or $holds/../trigger[count(. | current()/..) = 1][@action = ($kinds | $outer-groups)/actions/action[move]/@name or $holds/../trigger[@object = current()/../@object][@action = current()/../@action][not(@from = current())]] or not(($objects | $players)[@name = current()/../@object]/descendant-or-self::*/sprite[@name = current()])">of a move, or of a look that is not there</xsl:if>
   </xsl:template>
   <xsl:template match="trigger[@from]" mode="statement" priority="1">
     <xsl:variable name="from" select="@from" />
     <xsl:if test="preceding-sibling::*[1][self::trigger[otherwise][@from][@object = current()/@object]]">else </xsl:if>
     <xsl:text>if (</xsl:text>
     <xsl:for-each select="$objects[@name = current()/@object]"><xsl:apply-templates select="." mode="field" /><xsl:text>.look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template></xsl:for-each>
+    <!-- the one whose turn it is -->
+    <xsl:for-each select="$players[@name = current()/@object]"><xsl:text>onTurn-&gt;look == </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="$from" /></xsl:call-template></xsl:for-each>
     <xsl:text>) { </xsl:text><xsl:apply-templates select="." mode="does" /><xsl:text> }</xsl:text>
   </xsl:template>
   <xsl:template match="trigger" mode="does"><xsl:param name="thing" /><xsl:call-template name="act"><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:template>
@@ -153,8 +155,15 @@
         <xsl:value-of select="concat(&quot;each.letter == '&quot;, $letter, &quot;') { &quot;)" /><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template><xsl:text>(each); } }</xsl:text>
       </xsl:for-each>
     </xsl:for-each>
+    <!-- a key is heard by the one whose turn it is -->
+    <xsl:for-each select="$players[@name = current()/@object][current()/parent::input]">
+      <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template>
+      <xsl:text>(*onTurn</xsl:text>
+      <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="actions/action[@name = $does-of]" /><xsl:with-param name="says" select="', elapsed'" /></xsl:call-template>
+      <xsl:text>);</xsl:text>
+    </xsl:for-each>
     <!-- for (Gate* gate : northwestThings) { gateSwing(*gate); } -->
-    <xsl:for-each select="$whole-triggered[@name = current()/@object]">
+    <xsl:for-each select="$whole-triggered[@name = current()/@object][not(turns and current()/parent::input)]">
       <xsl:variable name="its-name"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:variable name="called"><xsl:choose><xsl:when test="parent::map and string($its-name) = string($thing)">each</xsl:when><xsl:otherwise><xsl:value-of select="$its-name" /></xsl:otherwise></xsl:choose></xsl:variable>
       <xsl:variable name="call">

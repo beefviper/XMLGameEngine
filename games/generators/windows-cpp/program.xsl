@@ -206,7 +206,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$lists">#include &lt;list&gt;&#10;</xsl:if>
     <xsl:if test="$looking-ahead">#include &lt;optional&gt;&#10;</xsl:if>
     <xsl:if test="$chances">#include &lt;random&gt;&#10;</xsl:if>
-    <xsl:if test="$holds or $thinking or $tapping or $loops or $moment-buttons">#include &lt;set&gt;&#10;</xsl:if>
+    <xsl:if test="$holds or $thinking or $tapping or $holding or $loops or $moment-buttons">#include &lt;set&gt;&#10;</xsl:if>
     <xsl:if test="$worded or $keeping and $demo">#include &lt;string&gt;&#10;</xsl:if><xsl:if test="$worded">#include &lt;string_view&gt;&#10;</xsl:if>
     <xsl:if test="$alternating">#include &lt;tuple&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;vector&gt;&#10;</xsl:text>
@@ -327,6 +327,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="think-names" />
     <xsl:call-template name="plan-names" />
     <xsl:call-template name="tap-names" />
+    <xsl:call-template name="holding-names" />
     <xsl:if test="$demo or $screens or //collision or $steppers"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:if test="$screens">
       <xsl:if test="$demo">&#9;&#9;void advance(float elapsed);&#10;</xsl:if>
@@ -349,6 +350,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$sticks">&#9;&#9;std::array&lt;sf::Vector2f, 2&gt; sticks{ sf::Vector2f{ windowWidth, windowHeight } / 2.0f, sf::Vector2f{ windowWidth, windowHeight } / 2.0f }; // where each pad's was&#10;</xsl:if>
     <xsl:if test="$thinking">&#9;&#9;std::set&lt;Key&gt; computerKeys;&#10;</xsl:if>
     <xsl:call-template name="tap-fields" />
+    <xsl:call-template name="holding-fields" />
     <xsl:if test="$loops-played">&#9;&#9;std::set&lt;Sound&gt; looping; // until they are silenced&#10;</xsl:if>
     <xsl:if test="$hushed">&#9;&#9;std::set&lt;Sound&gt; hushed; // until its key is let go&#10;</xsl:if>
     <xsl:if test="$screens">
@@ -511,6 +513,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="pose-functions" />
     <xsl:call-template name="think-functions" />
     <xsl:call-template name="tap-functions" />
+    <xsl:call-template name="holding-functions" />
     <xsl:call-template name="plan-functions" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="rules" />
     <xsl:apply-templates select="$steppers" mode="step" />
@@ -545,6 +548,7 @@ constexpr float slack = 0.0001f;
         <xsl:choose><xsl:when test="$demo">advance</xsl:when><xsl:otherwise>frame</xsl:otherwise></xsl:choose>
         <xsl:variable name="body">
         <xsl:if test="$tapping">&#9;&#9;computerTaps();&#10;</xsl:if>
+        <xsl:if test="$holding">&#9;&#9;computerHolds(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
         <xsl:if test="$looking-ahead">&#9;&#9;computerPlays(elapsed);&#10;</xsl:if>
         <xsl:if test="$keyed-comings">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
         <xsl:if test="$ongoing">&#9;&#9;holdKeys(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>

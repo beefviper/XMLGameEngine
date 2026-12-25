@@ -40,6 +40,8 @@
   <!-- <type>pixel</type>: touched where its picture is drawn, and so is what it
        touches. Where other pictures are touched by their boxes, each says which. -->
   <xsl:template match="collisions/type" mode="knows"><xsl:if test="normalize-space(.) != 'pixel'">of <xsl:value-of select="." /></xsl:if></xsl:template>
+  <!-- which way out of what is drawn is asked -->
+  <xsl:variable name="drawn-ways" select="$pixels and (//knock or $slanting)" />
   <xsl:variable name="pixels" select="$bitmaps and ($kinds | $outer-groups)/collisions/type" />
   <xsl:variable name="turned-pixels" select="$pixels and $headings[(.. | ../ancestor::group)/collisions]" />
   <xsl:variable name="pixels-or-boxes" select="$pixels and ($round or $kinds[.//bitmap or .//sprite/animation][(. | ancestor::group)/collisions][not((. | ancestor::group)/collisions/type)])" />
@@ -447,12 +449,12 @@ inline sf::Vector2f nearest(const Nearing&amp; near, sf::Vector2f point)
 	return { std::clamp(point.x, near.low.x, near.high.x), std::clamp(point.y, near.low.y, near.high.y) };
 }
 </xsl:if>
-<xsl:if test="$pixels">
+<xsl:if test="$drawn-ways">
 Way drawnWay(const Thing&amp; thing, const Thing&amp; other, Side side);
 
 </xsl:if>inline Way wayApart(const Thing&amp; thing, const Thing&amp; other, Side side)
 {
-<xsl:if test="$pixels and $round">	if (thing.byPixels || other.byPixels) { return drawnWay(thing, other, side); }
+<xsl:if test="$drawn-ways and $round">	if (thing.byPixels || other.byPixels) { return drawnWay(thing, other, side); }
 </xsl:if><xsl:if test="$round">	if (!thing.round &amp;&amp; other.round)
 	{
 		const Way way = wayApart(other, thing, opposite(side));
@@ -465,7 +467,7 @@ Way drawnWay(const Thing&amp; thing, const Thing&amp; other, Side side);
 		const float distance = std::hypot(away.x, away.y);
 		if (distance > 0.0001f) { return { away / distance, std::max(0.0f, near.reach - distance) }; }
 	}
-</xsl:if><xsl:if test="$pixels and not($round)">	if (<xsl:choose><xsl:when test="$pixels-or-boxes">thing.byPixels || other.byPixels</xsl:when><xsl:otherwise>thing.picture || other.picture</xsl:otherwise></xsl:choose>) { return drawnWay(thing, other, side); }
+</xsl:if><xsl:if test="$drawn-ways and not($round)">	if (<xsl:choose><xsl:when test="$pixels-or-boxes">thing.byPixels || other.byPixels</xsl:when><xsl:otherwise>thing.picture || other.picture</xsl:otherwise></xsl:choose>) { return drawnWay(thing, other, side); }
 </xsl:if>	switch (side)
 	{
 	case Side::Left: return { { 1, 0 }, std::max(0.0f, other.position.x + other.size.x - thing.position.x) };
@@ -656,7 +658,7 @@ inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&a
 	}
 	return first;
 }
-<xsl:if test="//knock or $slanting"><xsl:call-template name="drawn-way" /></xsl:if></xsl:if></xsl:if>
+<xsl:if test="$drawn-ways"><xsl:call-template name="drawn-way" /></xsl:if></xsl:if></xsl:if>
 <xsl:call-template name="unless-verbs" /><xsl:if test="$edge-rules">
 // When a moving thing reaches that side of the window in the next `seconds`;
 // one past it already, at once.

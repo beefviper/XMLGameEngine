@@ -137,8 +137,9 @@
     <xsl:apply-templates select="." mode="weights"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates>
     <xsl:if test="$pixels-or-boxes and (. | ancestor::group)/collisions/type"><xsl:value-of select="concat('&#9;&#9;', $field, '.byPixels = true;&#10;')" /></xsl:if>
     <!-- a number no rule changes, of its own among the members of its group -->
-    <xsl:for-each select="self::member[count(.. | $players) != count($players)]/variables/variable[normalize-space(.) != normalize-space(../../../variables/variable[@name = current()/@name])]">
-      <xsl:if test="not(.//random) and not(//*[self::inc or self::dec or self::set][@variable = current()/@name or substring-after(@variable, '.') = current()/@name])">
+    <xsl:for-each select="self::member/variables/variable[normalize-space(.) != normalize-space(../../../variables/variable[@name = current()/@name])]
+        | self::member/../variables/variable[@name = ../../member/variables/variable/@name][not(@name = current()/variables/variable/@name)]">
+      <xsl:if test="not(.//random or @update = 'live') and not(//count/@into[substring-after(., '.') = current()/@name] or //*[self::inc or self::dec or self::set][@variable = current()/@name or substring-after(@variable, '.') = current()/@name])">
         <xsl:value-of select="concat('&#9;&#9;', $field, '.')" /><xsl:call-template name="member-name" /><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
       </xsl:if>
     </xsl:for-each>

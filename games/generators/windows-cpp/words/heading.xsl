@@ -13,7 +13,7 @@
 
   <xsl:template match="object/heading | group/heading | member/heading" mode="knows">
     <xsl:choose>
-      <xsl:when test="@*">that follows something</xsl:when>
+      <xsl:when test="@*[name() != 'update']">that follows something</xsl:when>
       <xsl:when test="../sprite[not(bitmap or animation)] or ../member/sprite[not(bitmap or animation)]">of what is no picture</xsl:when>
     </xsl:choose>
   </xsl:template>

@@ -77,7 +77,7 @@
     <xsl:variable name="by" select="ancestor::*[self::object or self::group]" />
     <xsl:variable name="made"><xsl:apply-templates select="$copied[@name = current()/@object]" mode="one" /></xsl:variable>
     <xsl:if test="$by and not(position/x and position/y)"><xsl:value-of select="concat('spawn(', $made, ', ', $thing, '); ')" /></xsl:if>
-    <xsl:for-each select="position/* | velocity/*">
+    <xsl:for-each select="position/* | velocity/* | acceleration/*">
       <xsl:value-of select="concat($made, '->', name(..), '.', name(), ' = ')" />
       <xsl:choose>
         <xsl:when test="centered">

@@ -336,6 +336,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/hexagons.xsl"
 	"games/generators/windows-cpp/words/hitbox.xsl"
 	"games/generators/windows-cpp/words/holders.xsl"
+	"games/generators/windows-cpp/words/holding.xsl"
 	"games/generators/windows-cpp/words/hole.xsl"
 	"games/generators/windows-cpp/words/hop.xsl"
 	"games/generators/windows-cpp/words/inc.xsl"

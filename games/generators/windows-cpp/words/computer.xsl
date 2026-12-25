@@ -12,7 +12,7 @@
   <!-- One for the first seat plays only when nobody sits there. Somebody does
        until a <people> says fewer than 1: where none does, it and what it goes
        by are left out. -->
-  <xsl:variable name="thinking" select="$states/computer[not(condition/think[@object] or condition/hold)][not(number(@seat) = 1) or //people[not(number(.) &gt;= 1)]]" />
+  <xsl:variable name="thinking" select="$states/computer[not(condition/think[@object] or condition/hold or .//hold and ../inputs//input[@on])][not(number(@seat) = 1) or //people[not(number(.) &gt;= 1)]]" />
 
   <xsl:template match="computers | computers/computer | computers/computer/@name | computer/rules | condition/hold
       | state/computer/@seat | computer/think | think/@by | think/@computer" mode="knows" />
