@@ -106,6 +106,7 @@ static void name(Answers&lt;Opened&gt;&amp; it, Opened&amp; game)
         </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
+    <xsl:if test="not($dying)">	it.nothingLeaves();&#10;</xsl:if>
     <xsl:for-each select="$revealed[not(@each)]">
       <xsl:text>	it.reveals("</xsl:text><xsl:for-each select="ancestor::state | ancestor::scene"><xsl:value-of select="concat(@name, '.')" /></xsl:for-each><xsl:apply-templates select="." mode="asked-name" />
       <xsl:choose>
@@ -173,7 +174,7 @@ int main()
       <xsl:for-each select="ancestor-or-self::*[self::object or self::group][not(group)]/timers/timer[@name]">
         <xsl:value-of select="concat($indent, $it, '.timer(', $called, ', &quot;', @name, '&quot;, ', $field, '.')" /><xsl:apply-templates select="." mode="clock" /><xsl:text>);&#10;</xsl:text>
       </xsl:for-each>
-      <xsl:for-each select="$packs[@class = current()/holds/@class][1]/variables/variable">
+      <xsl:for-each select="$packs[@class = current()/holds/@class][1]/variables/variable | $tables[@class = current()/holds/@class][1]/item[1]/variables/variable">
         <xsl:value-of select="concat($indent, $it, '.top(', $called, ', &quot;', @name, '&quot;, ', $field, ', [](const auto&amp; one) { return one.')" /><xsl:call-template name="member-name" /><xsl:text>; });&#10;</xsl:text>
       </xsl:for-each>
       <xsl:for-each select="holds/score/onto">

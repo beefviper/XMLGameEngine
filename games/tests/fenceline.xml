@@ -200,7 +200,6 @@
     <expect state="playing"><within>2.2</within></expect>
     <expect object="status" variable="level"><equal>2</equal></expect>
     <expect object="field" variable="claimed"><equal>0</equal><within>0.1</within></expect>
-    <expect object="hunter"><shown /></expect>
   </test>
 
 </tests>

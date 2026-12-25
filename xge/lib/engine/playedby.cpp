@@ -17,6 +17,7 @@
 #include <optional>
 #include <sstream>
 #include <stdexcept>
+#include <unordered_map>
 
 namespace xge
 {
@@ -337,15 +338,29 @@ namespace xge
 			}
 
 			template <typename... Words>
-			std::string answer(const Words&... words) { return talk.ask(lineOf(words...)); }
+			std::string answer(const Words&... words) { return answerTo(lineOf(words...)); }
+
+			// Nothing has another answer until the program is told something.
+			std::string answerTo(const std::string& line)
+			{
+				static const std::set<std::string> asks{ "cell", "colors", "copies", "drawn", "holder", "look", "maps", "mirrored", "names", "number", "reads", "scene", "shown", "sounds", "state" };
+				if (!asks.contains(line.substr(0, line.find('\t'))))
+				{
+					answered.clear();
+					return talk.ask(line);
+				}
+				const auto [its, isNew] = answered.try_emplace(line);
+				if (isNew) { its->second = talk.ask(line); }
+				return its->second;
+			}
 
 			// As `answer`, of what it has to know.
 			template <typename... Words>
 			std::string said(const Words&... words)
 			{
-				std::string answered = answer(words...);
-				if (answered == "?") { throw std::runtime_error("the program has no answer to: " + lineOf(words...)); }
-				return answered;
+				std::string its = answer(words...);
+				if (its == "?") { throw std::runtime_error("the program has no answer to: " + lineOf(words...)); }
+				return its;
 			}
 
 			template <typename... Words>
@@ -363,6 +378,7 @@ namespace xge
 			std::map<std::string, std::set<std::string>> there; // by the list each is in
 			std::map<std::string, std::string> scenes; // by the state, that of now
 			bool knowsCopies{ false };
+			std::unordered_map<std::string, std::string> answered; // since it was last told something
 		};
 	}
 

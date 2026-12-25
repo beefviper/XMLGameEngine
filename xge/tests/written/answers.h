@@ -104,6 +104,10 @@ public:
 		parts[name].looks.push_back({ called, [&field, look] { return field == look; }, [&field, look, become = std::move(become)] { if (become) { become(look); } else { field = look; } } });
 	}
 
+	// The program itself never takes a thing out of play, so it does not look
+	// whether one is: what a test takes out is made too small to touch.
+	void nothingLeaves() { shrinks = true; }
+
 	// So many of those out of play in it again, as the program does it.
 	void reveals(const std::string& name, std::function<void(int)> does) { revealing[name] = std::move(does); }
 
@@ -384,9 +388,15 @@ private:
 		if constexpr (requires { own.word; own.begun; }) { live(name, "untyped", [&own] { return static_cast<float>(own.word.size()); }); }
 		if constexpr (requires { own.blink; }) { parts[name].numbers["blink"] = { [&own] { return own.blink; }, [&own](float value) { own.blink = value; } }; }
 		parts[name].thing = &own;
-		parts[name].leaves = [&own]
+		parts[name].leaves = [this, &own]
 		{
 			own.visible = false;
+			if (shrinks)
+			{
+				const sf::Vector2f nothing{ -4000, -4000 };
+				own.position += (own.size - nothing) / 2.0f;
+				own.size = nothing;
+			}
 			if constexpr (requires { own.gone; }) { own.gone = true; }
 		};
 		// a line's size is how far it goes, either way
@@ -412,12 +422,19 @@ private:
 			if constexpr (requires { game->boardNow(); })
 			{
 				live(name, "moves", [this, &own] { return movesOf(game->boardNow(), own.cell); });
-				if constexpr (requires { game->boardNow().at(own.cell) == decltype(game->boardNow().at(own.cell))::None; })
-				{
-					live(name, "covered", [this, &own] { return game->boardNow().at(own.cell) == decltype(game->boardNow().at(own.cell))::None ? 0.0f : 1.0f; });
-				}
+				if constexpr (requires { game->boardNow().isFree(own.cell); }) { live(name, "covered", [this, &own] { return game->boardNow().isFree(own.cell) ? 0.0f : 1.0f; }); }
+				if constexpr (requires { game->boardNow().arrived(1); }) { live(name, "arrived", [this, &own] { return hasArrived(own.cell); }); }
 			}
 		}
+	}
+
+	// Whether the piece in a cell is where its side is going, by a board with no other.
+	float hasArrived(auto cell) const
+	{
+		const auto now = game->boardNow();
+		std::remove_const_t<decltype(now)> alone;
+		alone.at(cell) = now.at(cell);
+		return static_cast<float>(alone.arrived(1) + alone.arrived(2));
 	}
 
 	// How many moves a piece has from its cell, and how many cells its side may put one in.
@@ -973,6 +990,7 @@ private:
 	std::map<std::string, std::vector<Called>> scenes; // by the state they are in
 	std::map<std::string, Part> parts;
 	std::vector<Holds> piles;
+	bool shrinks = false;
 	std::map<std::string, std::function<void(int)>> revealing;
 	std::vector<Several> lists;
 	std::vector<std::any> inShapes; // each goes through the lists of parts
