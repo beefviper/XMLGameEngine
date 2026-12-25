@@ -313,7 +313,7 @@
 	// walks the </xsl:text><xsl:value-of select="$it" /><xsl:text> there a cell at a time and presses, as a person would.
 	void Game::computerPlays(float elapsed)
 	{
-		if (screen() != </xsl:text><xsl:apply-templates select="ancestor::state" mode="screen" /><xsl:text> || seat() &lt;= people)
+		if (screen() != </xsl:text><xsl:apply-templates select="ancestor::state" mode="screen" /><xsl:text> || seat() &lt;= people</xsl:text><xsl:for-each select="$race-think[not(../@variable = 'turn')]"><xsl:value-of select="concat(' || (seat() == ', ancestor::computer/@seat, ' &amp;&amp; !(')" /><xsl:apply-templates select=".." mode="test" />))</xsl:for-each><xsl:text>)
 		{
 			plan.reset();
 			return;
@@ -329,6 +329,32 @@
 		{
 			plan-&gt;made = true;
 </xsl:text>
+      <xsl:if test="$racing"><xsl:value-of select="concat('&#9;&#9;&#9;const auto step = choose(boardNow(), seat());&#10;&#9;&#9;&#9;if (step) { plan-&gt;cells = { cellOf(seat(), step-&gt;from), cellOf(seat(), step-&gt;to) }; }&#10;&#9;&#9;&#9;else { plan-&gt;cells = { ', $it, '.cell }; } // the button alone&#10;')" /></xsl:if>
+      <xsl:if test="not($racing)"><xsl:call-template name="plan-chosen" /></xsl:if>
+      <xsl:text>		}
+		plan-&gt;wait = </xsl:text>
+<xsl:call-template name="manner"><xsl:with-param name="what" select="'pace'" /></xsl:call-template><xsl:text>;
+		if (plan-&gt;next == plan-&gt;cells.size()) // pressed, and still its turn
+		{
+			plan.reset();
+			return;
+		}
+		const Cell to = plan-&gt;cells[plan-&gt;next];
+</xsl:text>
+      <xsl:if test="$putting/moves/fall"><xsl:value-of select="concat('&#9;&#9;const Cell at{ to.column, ', $it, '.cell.row };&#10;')" /></xsl:if>
+      <xsl:variable name="to"><xsl:choose><xsl:when test="$putting/moves/fall">at</xsl:when><xsl:otherwise>to</xsl:otherwise></xsl:choose></xsl:variable>
+      <xsl:value-of select="concat('&#9;&#9;if (', $it, '.cell != ', $to, ')&#10;&#9;&#9;{&#10;&#9;&#9;&#9;putInCell(', $it, ', ', $map, ', stepToward(', $it, '.cell, ', $to, '));&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;&#9;if (', $it, '.cell == ', $to, ') { plan-&gt;wait = ')" /><xsl:call-template name="manner"><xsl:with-param name="what" select="'beat'" /></xsl:call-template><xsl:text>; }
+			return;
+		}
+		++plan-&gt;next;
+</xsl:text>
+      <xsl:for-each select="ancestor::state/inputs/seat[1]/input[button = current()/@button or @button = current()/@button]/*[not(self::button)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="statement" /><xsl:text>&#10;</xsl:text></xsl:for-each>
+      <xsl:text>	}
+</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+  <xsl:template name="plan-chosen">
       <xsl:choose>
         <xsl:when test="@by">
           <xsl:text>&#9;&#9;&#9;const Skill&amp; skill = </xsl:text>
@@ -362,27 +388,7 @@
         <xsl:otherwise>&#9;&#9;&#9;const auto&amp; moves = choices.best;&#10;</xsl:otherwise>
       </xsl:choose>
       <xsl:text>			if (!moves.empty()) { plan-&gt;cells</xsl:text><xsl:if test="$moving-pieces"> = </xsl:if><xsl:if test="not($moving-pieces)">.push_back(</xsl:if><xsl:text>moves[std::min(static_cast&lt;std::size_t&gt;(between(0, static_cast&lt;float&gt;(moves.size()))), moves.size() - 1)]</xsl:text><xsl:if test="not($moving-pieces)">)</xsl:if><xsl:text>; }
-		}
-		plan-&gt;wait = </xsl:text><xsl:call-template name="manner"><xsl:with-param name="what" select="'pace'" /></xsl:call-template><xsl:text>;
-		if (plan-&gt;next == plan-&gt;cells.size()) // pressed, and still its turn
-		{
-			plan.reset();
-			return;
-		}
-		const Cell to = plan-&gt;cells[plan-&gt;next];
 </xsl:text>
-      <xsl:if test="$putting/moves/fall"><xsl:value-of select="concat('&#9;&#9;const Cell at{ to.column, ', $it, '.cell.row };&#10;')" /></xsl:if>
-      <xsl:variable name="to"><xsl:choose><xsl:when test="$putting/moves/fall">at</xsl:when><xsl:otherwise>to</xsl:otherwise></xsl:choose></xsl:variable>
-      <xsl:value-of select="concat('&#9;&#9;if (', $it, '.cell != ', $to, ')&#10;&#9;&#9;{&#10;&#9;&#9;&#9;putInCell(', $it, ', ', $map, ', stepToward(', $it, '.cell, ', $to, '));&#10;')" />
-      <xsl:value-of select="concat('&#9;&#9;&#9;if (', $it, '.cell == ', $to, ') { plan-&gt;wait = ')" /><xsl:call-template name="manner"><xsl:with-param name="what" select="'beat'" /></xsl:call-template><xsl:text>; }
-			return;
-		}
-		++plan-&gt;next;
-</xsl:text>
-      <xsl:for-each select="ancestor::state/inputs/seat[1]/input[button = current()/@button or @button = current()/@button]/*[not(self::button)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="statement" /><xsl:text>&#10;</xsl:text></xsl:for-each>
-      <xsl:text>	}
-</xsl:text>
-    </xsl:for-each>
   </xsl:template>
   <!-- in verbs.h -->
   <xsl:template name="plan-verbs">

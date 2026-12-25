@@ -165,6 +165,7 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:call-template name="map-verbs" />
     <xsl:call-template name="plan-verbs" />
     <xsl:call-template name="mark-verbs" />
+    <xsl:call-template name="stack-verbs" />
     <xsl:call-template name="onto-verbs" />
     <xsl:call-template name="shape-verbs" />
     <xsl:call-template name="check-verbs" />
@@ -200,12 +201,12 @@ constexpr float slack = 0.0001f;
 #include &lt;SFML/Window/Keyboard.hpp&gt;
 </xsl:text><xsl:if test="$clicks">#include &lt;SFML/Window/Mouse.hpp&gt;&#10;</xsl:if><xsl:text>
 </xsl:text>
-    <xsl:if test="$grids or $maps/@in or $worded or $scenes/scene/variables or $sticks or ($pads and $holds) or $moment-pads">#include &lt;array&gt;&#10;</xsl:if>
+    <xsl:if test="$grids or $seen-holders or $maps/@in or $worded or $scenes/scene/variables or $sticks or ($pads and $holds) or $moment-pads">#include &lt;array&gt;&#10;</xsl:if>
     <xsl:if test="$keeping">#include &lt;iosfwd&gt;&#10;</xsl:if>
     <xsl:if test="$lists">#include &lt;list&gt;&#10;</xsl:if>
     <xsl:if test="$looking-ahead">#include &lt;optional&gt;&#10;</xsl:if>
     <xsl:if test="$chances">#include &lt;random&gt;&#10;</xsl:if>
-    <xsl:if test="$holds or $thinking or $loops or $moment-buttons">#include &lt;set&gt;&#10;</xsl:if>
+    <xsl:if test="$holds or $thinking or $tapping or $loops or $moment-buttons">#include &lt;set&gt;&#10;</xsl:if>
     <xsl:if test="$worded or $keeping and $demo">#include &lt;string&gt;&#10;</xsl:if><xsl:if test="$worded">#include &lt;string_view&gt;&#10;</xsl:if>
     <xsl:if test="$alternating">#include &lt;tuple&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;vector&gt;&#10;</xsl:text>
@@ -225,6 +226,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="sound-types" />
     <xsl:call-template name="scene-types" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="record" />
+    <xsl:call-template name="pile-record" />
     <xsl:apply-templates select="$maps | $tile-maps" mode="record" />
     <xsl:call-template name="shape-records" />
     <xsl:text>
@@ -324,6 +326,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="pose-names" />
     <xsl:call-template name="think-names" />
     <xsl:call-template name="plan-names" />
+    <xsl:call-template name="tap-names" />
     <xsl:if test="$demo or $screens or //collision or $steppers"><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:if test="$screens">
       <xsl:if test="$demo">&#9;&#9;void advance(float elapsed);&#10;</xsl:if>
@@ -345,6 +348,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$mouse"><xsl:if test="not($holds)">&#10;</xsl:if>&#9;&#9;sf::Vector2f pointer{ -1, -1 }; // where the mouse was last&#10;</xsl:if>
     <xsl:if test="$sticks">&#9;&#9;std::array&lt;sf::Vector2f, 2&gt; sticks{ sf::Vector2f{ windowWidth, windowHeight } / 2.0f, sf::Vector2f{ windowWidth, windowHeight } / 2.0f }; // where each pad's was&#10;</xsl:if>
     <xsl:if test="$thinking">&#9;&#9;std::set&lt;Key&gt; computerKeys;&#10;</xsl:if>
+    <xsl:call-template name="tap-fields" />
     <xsl:if test="$loops-played">&#9;&#9;std::set&lt;Sound&gt; looping; // until they are silenced&#10;</xsl:if>
     <xsl:if test="$hushed">&#9;&#9;std::set&lt;Sound&gt; hushed; // until its key is let go&#10;</xsl:if>
     <xsl:if test="$screens">
@@ -368,6 +372,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="beginning-fields" />
     <xsl:call-template name="undo-fields" />
     <xsl:call-template name="map-fields" />
+    <xsl:call-template name="pile-fields" />
     <xsl:call-template name="turn-fields" />
     <xsl:call-template name="maze-fields" />
     <xsl:call-template name="demo-fields" />
@@ -408,11 +413,11 @@ constexpr float slack = 0.0001f;
       <xsl:otherwise>&#9;Game::Game()&#10;</xsl:otherwise>
     </xsl:choose>
     <xsl:text>&#9;{&#10;</xsl:text>
-    <xsl:apply-templates select="$kinds[sprite][self::object or columns or rows] | $kinds[not(columns or rows)]/member" mode="create" />
+    <xsl:apply-templates select="$kinds[sprite or (holds and position)][self::object or columns or rows] | $kinds[not(columns or rows)]/member" mode="create" />
     <xsl:apply-templates select="$grids[not(sprite)]" mode="counted" />
     <xsl:if test="not($new-game)"><xsl:apply-templates select="$groups-restarted[descendant-or-self::group[count(. | $grids-started) = count($grids-started)]]" mode="new-game" /></xsl:if>
-    <xsl:if test="($screens or $grids) and not($maps or $copied or $rooms)"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /><xsl:call-template name="fill-lists" /></xsl:if>
-    <xsl:if test="($maps or $copied or $rooms) and $listed[not(.//group/@copies)]"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /></xsl:if>
+    <xsl:if test="($screens or $grids) and not($maps or $copied or $rooms or $seen-holders)"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /><xsl:call-template name="fill-lists" /></xsl:if>
+    <xsl:if test="($maps or $copied or $rooms or $seen-holders) and $listed[not(.//group/@copies)]"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /></xsl:if>
     <xsl:call-template name="fill-mazes" />
     <xsl:if test="($maps or $copied) and not($new-game)">
       <xsl:for-each select="$held-maps"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
@@ -445,8 +450,8 @@ constexpr float slack = 0.0001f;
       <xsl:call-template name="first-turn" />
       <xsl:call-template name="marks-again" />
       <xsl:call-template name="moves-again" />
-      <xsl:if test="$maps or $copied or $rooms">&#9;&#9;listThings();&#10;</xsl:if>
       <xsl:call-template name="deal" />
+      <xsl:if test="$maps or $copied or $rooms or $seen-holders">&#9;&#9;listThings();&#10;</xsl:if>
       <xsl:if test="$looking-ahead">&#9;&#9;plan.reset();&#10;</xsl:if>
       <xsl:for-each select="$states/timers/timer"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off" /><xsl:text>&#10;</xsl:text></xsl:for-each>
       <xsl:if test="$screens"><xsl:text>&#9;&#9;screens = { </xsl:text><xsl:apply-templates select="$states[1]" mode="screen" /><xsl:text> };&#10;</xsl:text><xsl:if test="$states[1]/music"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="$states[1]" mode="music-again" /><xsl:text>&#10;</xsl:text></xsl:if></xsl:if>
@@ -505,6 +510,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="drive-functions" />
     <xsl:call-template name="pose-functions" />
     <xsl:call-template name="think-functions" />
+    <xsl:call-template name="tap-functions" />
     <xsl:call-template name="plan-functions" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="rules" />
     <xsl:apply-templates select="$steppers" mode="step" />
@@ -517,7 +523,7 @@ constexpr float slack = 0.0001f;
   </xsl:template>
 
   <!-- a key makes something come or go -->
-  <xsl:variable name="keyed-comings" select="$comings and ($copied and ($states//input | ($kinds | $outer-groups)/actions)//*[self::fire or self::spawn] or $maps and ($states//input//undo or $maps/@in and $states//input//reset[@*] or //action[slide or spawn or put or pick or place or .//hop]))" />
+  <xsl:variable name="keyed-comings" select="$comings and ($seen-holders and //send[not(parent::starts)] or $copied and ($states//input | ($kinds | $outer-groups)/actions)//*[self::fire or self::spawn] or $maps and ($states//input//undo or $maps/@in and $states//input//reset[@*] or //action[slide or spawn or put or pick or place or .//hop]))" />
 
   <!-- frame(), and with several screens a function for each that does anything -->
   <xsl:template name="frames">
@@ -538,6 +544,7 @@ constexpr float slack = 0.0001f;
         <xsl:text>&#10;&#9;void Game::</xsl:text>
         <xsl:choose><xsl:when test="$demo">advance</xsl:when><xsl:otherwise>frame</xsl:otherwise></xsl:choose>
         <xsl:variable name="body">
+        <xsl:if test="$tapping">&#9;&#9;computerTaps();&#10;</xsl:if>
         <xsl:if test="$looking-ahead">&#9;&#9;computerPlays(elapsed);&#10;</xsl:if>
         <xsl:if test="$keyed-comings">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
         <xsl:if test="$ongoing">&#9;&#9;holdKeys(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>

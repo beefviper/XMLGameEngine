@@ -97,7 +97,7 @@
         <xsl:text>&#9;&#9;if (!turns[turn].begun) // it waits other times than the first player's&#10;&#9;&#9;{&#10;&#9;&#9;&#9;turns[turn].begun = true;&#10;&#9;&#9;&#9;</xsl:text>
         <xsl:apply-templates select="$scenes" mode="scene-enter" /><xsl:text>(</xsl:text><xsl:if test="$scenes/scene[2]"><xsl:apply-templates select="$scenes" mode="scene-now" /></xsl:if><xsl:text>);&#10;&#9;&#9;}&#10;</xsl:text>
       </xsl:if>
-      <xsl:if test="$maps or $copied or $rooms">&#9;&#9;listThings();&#10;</xsl:if>
+      <xsl:if test="$maps or $copied or $rooms or $seen-holders">&#9;&#9;listThings();&#10;</xsl:if>
       <xsl:text>		beginTurn();
 		return true;
 	}

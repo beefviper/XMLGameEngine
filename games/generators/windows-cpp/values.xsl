@@ -58,6 +58,9 @@
       <xsl:message terminate="yes">windows-cpp cannot write the number <xsl:value-of select="$name" /> yet</xsl:message>
     </xsl:if>
     <xsl:choose>
+      <!-- whether it is its turn, and how far its pieces have to go -->
+      <xsl:when test="$owner/parent::group/turns and $part = 'turn'">static_cast&lt;float&gt;(onTurn == &amp;<xsl:apply-templates select="$owner" mode="field" />)</xsl:when>
+      <xsl:when test="$owner/parent::group/turns and $part = 'pips' and $racing"><xsl:value-of select="concat('static_cast&lt;float&gt;(boardNow().stillToGo(', count($owner/preceding-sibling::member) + 1, '))')" /></xsl:when>
       <xsl:when test="$cell-row != ''">
         <xsl:for-each select="$grid">
           <xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat('[', (number($cell-row) - 1) * number(concat('0', columns) + not(columns)) + number($cell-column) - 1, ']')" />

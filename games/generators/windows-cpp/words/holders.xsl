@@ -12,7 +12,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="holders" select="$kinds[holds]" />
-  <xsl:variable name="packs" select="$grids[@class = $holders/holds/@class]" />
+  <xsl:variable name="packs" select="$kinds[self::group][@class = $holders/holds/@class]" />
   <xsl:variable name="dealt" select="$states/starts" />
 
   <xsl:template match="object/holds" mode="knows"><xsl:if test="../sprite">of what is seen</xsl:if></xsl:template>
@@ -73,12 +73,13 @@
 
   <xsl:variable name="shuffled" select="//order[random]" />
   <xsl:template name="deal-name">
-    <xsl:if test="$holders">&#9;&#9;void dealOut();&#10;</xsl:if>
+    <xsl:if test="$holders and not($seen-holders)">&#9;&#9;void dealOut();&#10;</xsl:if><xsl:call-template name="pile-names" />
     <xsl:if test="$shuffled and $demo">&#9;&#9;template &lt;typename Held&gt;&#10;&#9;&#9;void shuffle(Pile&lt;Held&gt;&amp; pile);&#10;</xsl:if>
   </xsl:template>
   <xsl:template name="deal"><xsl:if test="$holders">&#9;&#9;dealOut();&#10;</xsl:if></xsl:template>
   <xsl:template name="deal-function">
-    <xsl:if test="$holders">
+    <xsl:call-template name="pile-functions" />
+    <xsl:if test="$holders and not($seen-holders)">
       <xsl:text>&#10;&#9;// What each holds as a game begins.&#10;&#9;void Game::dealOut()&#10;&#9;{&#10;</xsl:text>
       <xsl:for-each select="$holders"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.has.clear();&#10;</xsl:text></xsl:for-each>
       <xsl:for-each select="$dealt/*"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="statement" /><xsl:text>&#10;</xsl:text></xsl:for-each>
@@ -100,6 +101,7 @@
     </xsl:if>
   </xsl:template>
 
+  <xsl:template match="holds[//object[holds][position]] | send[//object[holds][position]]" mode="verb" priority="1" />
   <xsl:template match="holds" mode="verb">
 // What a thing holds, the last on top. Of one that holds nothing, the top one's
 // numbers are all 0.

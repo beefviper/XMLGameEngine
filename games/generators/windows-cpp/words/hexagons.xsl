@@ -31,8 +31,10 @@
       <xsl:when test="cells/hex and $gap-maps">, '\0'</xsl:when>
     </xsl:choose>
     <xsl:if test="cells/hex">, true</xsl:if>
+    <xsl:if test="cells/height"><xsl:value-of select="concat(', ', normalize-space(cells/height))" /></xsl:if>
   </xsl:template>
   <xsl:template name="map-kind-fields">
+    <xsl:if test="$tall-maps">&#9;int tall = 1; // rows to a cell, what is in it stacked&#10;</xsl:if>
     <xsl:if test="$gap-maps">&#9;char gap = '\0'; // the letter of what is no cell&#10;</xsl:if>
     <xsl:if test="$slanted-maps">&#9;bool hexagons = false; // each row half a tile further right than the one above&#10;</xsl:if>
   </xsl:template>

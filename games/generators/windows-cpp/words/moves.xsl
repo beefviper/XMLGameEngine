@@ -562,6 +562,7 @@
 
   <!-- the game's own -->
   <xsl:template name="moves-names">
+    <xsl:call-template name="race-names" />
     <xsl:if test="$moving-pieces">
       <xsl:text>		std::vector&lt;Hop&gt; hopsHeld(const Board&amp; now) const;
 		bool pick(Cell spot);
@@ -580,7 +581,7 @@
     </xsl:if>
   </xsl:template>
   <xsl:template name="moves-fields">
-    <xsl:if test="$moving-pieces">
+    <xsl:if test="$moving-pieces or $racing">
       <xsl:text>
 		std::optional&lt;Cell&gt; held; // where the piece picked up stands
 </xsl:text>
@@ -599,7 +600,7 @@
   </xsl:template>
   <!-- in newGame() -->
   <xsl:template name="moves-again">
-    <xsl:if test="$moving-pieces">&#9;&#9;held.reset();&#10;<xsl:if test="$hop-kinds[jump or leap]">&#9;&#9;goingOn = false;&#10;</xsl:if></xsl:if>
+    <xsl:if test="$moving-pieces or $racing">&#9;&#9;held.reset();&#10;<xsl:if test="$hop-kinds[jump or leap]">&#9;&#9;goingOn = false;&#10;</xsl:if></xsl:if>
     <xsl:call-template name="supply-again" />
     <xsl:if test="$counts-turns">&#9;&#9;seen.clear();&#10;&#9;&#9;quiet = 0;&#10;</xsl:if>
   </xsl:template>
@@ -761,6 +762,6 @@
   <!-- marks -->
   <xsl:template match="map/object/marks/held | map/object/marks/moves | map/object/marks/movable" mode="knows" priority="4"><xsl:if test="not($moving-pieces) or @class or *">of what goes from no cell to another</xsl:if></xsl:template>
   <xsl:template match="marks/held" mode="marked-cells">held ? std::vector{ *held } : std::vector&lt;Cell&gt;{}</xsl:template>
-  <xsl:template match="marks/moves" mode="marked-cells">held ? endsOf(hopsHeld(now)) : std::vector&lt;Cell&gt;{}</xsl:template>
+  <xsl:template match="marks/moves" mode="marked-cells"><xsl:choose><xsl:when test="$racing">endsHeld()</xsl:when><xsl:otherwise>held ? endsOf(hopsHeld(now)) : std::vector&lt;Cell&gt;{}</xsl:otherwise></xsl:choose></xsl:template>
   <xsl:template match="marks/movable" mode="marked-cells">now.movable(seat())</xsl:template>
 </xsl:stylesheet>

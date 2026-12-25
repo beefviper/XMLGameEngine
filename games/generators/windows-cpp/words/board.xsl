@@ -80,7 +80,8 @@
   <xsl:template name="board-functions">
     <xsl:if test="$claiming"><xsl:call-template name="claims-now" /></xsl:if>
     <xsl:if test="$moving-pieces"><xsl:call-template name="moves-now" /><xsl:call-template name="moves-functions" /></xsl:if>
-    <xsl:if test="$pieces and not($claiming or $moving-pieces)">
+    <xsl:if test="$racing"><xsl:call-template name="race-functions" /></xsl:if>
+    <xsl:if test="$pieces and not($claiming or $moving-pieces or $racing)">
       <xsl:text>&#10;&#9;// Whose piece is in each cell.&#10;&#9;Board Game::boardNow() const&#10;&#9;{&#10;&#9;&#9;Board now;&#10;</xsl:text>
       <xsl:for-each select="$pieces">
         <xsl:text>&#9;&#9;for (const </xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text> : </xsl:text><xsl:apply-templates select="." mode="field" />
@@ -135,11 +136,18 @@
 #include "verbs.h"
 
 #include &lt;array&gt;
-#include &lt;vector&gt;
+</xsl:text><xsl:if test="$racing">#include &lt;compare&gt;&#10;#include &lt;optional&gt;&#10;</xsl:if><xsl:text>#include &lt;vector&gt;
 
 namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 {
-</xsl:text><xsl:if test="$claiming"><xsl:call-template name="claims-kinds" /></xsl:if><xsl:if test="$moving-pieces"><xsl:call-template name="moves-kinds" /></xsl:if><xsl:text>	struct Board
+</xsl:text>
+    <xsl:if test="$racing"><xsl:call-template name="race-header" /></xsl:if>
+    <xsl:if test="not($racing)"><xsl:call-template name="cells-header" /></xsl:if>
+    <xsl:text>}
+</xsl:text>
+  </xsl:template>
+  <xsl:template name="cells-header">
+    <xsl:if test="$claiming"><xsl:call-template name="claims-kinds" /></xsl:if><xsl:if test="$moving-pieces"><xsl:call-template name="moves-kinds" /></xsl:if><xsl:text>	struct Board
 	{
 		static constexpr int columns = </xsl:text><xsl:value-of select="string-length($board-map/row[1])" /><xsl:text>;
 		static constexpr int rows = </xsl:text><xsl:value-of select="count($board-map/row)" /><xsl:text>;
@@ -168,8 +176,6 @@ namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 </xsl:text>
     <xsl:if test="$moving-pieces"><xsl:call-template name="moves-after" /></xsl:if>
     <xsl:call-template name="skill-types" />
-    <xsl:text>}
-</xsl:text>
   </xsl:template>
 
   <!-- the ways a line of pieces runs, one of the two ways round -->
@@ -183,6 +189,10 @@ namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
   <!-- board.cpp -->
   <xsl:template name="board-file">
     <xsl:call-template name="file-header"><xsl:with-param name="file" select="'board.cpp'" /></xsl:call-template>
+    <xsl:if test="$racing"><xsl:call-template name="race-file" /></xsl:if>
+    <xsl:if test="not($racing)"><xsl:call-template name="cells-file" /></xsl:if>
+  </xsl:template>
+  <xsl:template name="cells-file">
     <xsl:text>
 #include "board.h"
 

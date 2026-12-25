@@ -40,12 +40,53 @@
         <xsl:apply-templates select="exsl:node-set($prepared)/node()" mode="alike" />
       </xsl:when>
       <xsl:otherwise>
-        <xsl:variable name="stated"><xsl:apply-templates select="node()" mode="states" /></xsl:variable>
+        <xsl:variable name="named"><xsl:if test="//object/holds"><xsl:apply-templates select="node()" mode="told-by-number" /></xsl:if></xsl:variable>
+        <xsl:variable name="stated"><xsl:apply-templates select="node()[not(//object/holds)] | exsl:node-set($named)/node()" mode="states" /></xsl:variable>
         <xsl:variable name="told"><xsl:apply-templates select="exsl:node-set($stated)/node()" mode="apart" /></xsl:variable>
         <xsl:apply-templates select="exsl:node-set($told)"><xsl:with-param name="apart" select="true()" /></xsl:apply-templates>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+
+  <!-- a few that are held, when one is told apart by its number: dice.3 is dice3, a
+       member with the number of its column -->
+  <xsl:key name="held-class" match="holds/@class" use="." />
+  <xsl:key name="numbered-of" match="@object[string(number(substring-after(., '.'))) != 'NaN']" use="substring-before(., '.')" />
+  <xsl:template match="@* | node()" mode="told-by-number"><xsl:copy><xsl:apply-templates select="@* | node()" mode="told-by-number" /></xsl:copy></xsl:template>
+  <xsl:template match="@object[contains(., '.')] | @variable[contains(., '.')] | @into[contains(., '.')] | text()[contains(., '.')]" mode="told-by-number">
+    <xsl:variable name="said" select="normalize-space(.)" />
+    <xsl:variable name="group" select="substring-before($said, '.')" />
+    <xsl:variable name="number" select="substring-before(concat(substring-after($said, '.'), '.'), '.')" />
+    <xsl:variable name="known" select="string(number($number)) != 'NaN' and //objects//group[@name = $group][columns][key('held-class', @class)]" />
+    <xsl:variable name="now"><xsl:choose>
+      <xsl:when test="$known"><xsl:value-of select="concat($group, $number, substring-after($said, concat($group, '.', $number)))" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="." /></xsl:otherwise>
+    </xsl:choose></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="self::text()"><xsl:value-of select="$now" /></xsl:when>
+      <xsl:otherwise><xsl:attribute name="{name()}"><xsl:value-of select="$now" /></xsl:attribute></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="objects//group[columns][not(rows)][key('held-class', @class)][key('numbered-of', @name)]" mode="told-by-number">
+    <group>
+      <xsl:apply-templates select="@* | *[not(self::columns or self::position)]" mode="told-by-number" />
+      <xsl:call-template name="numbered-members"><xsl:with-param name="many" select="number(columns)" /></xsl:call-template>
+    </group>
+  </xsl:template>
+  <xsl:template name="numbered-members">
+    <xsl:param name="many" />
+    <xsl:param name="number" select="1" />
+    <member name="{@name}{$number}">
+      <position><x>0</x><y>0</y></position>
+      <variables>
+        <xsl:if test="//order/by/@variable = 'column'"><variable name="column"><xsl:value-of select="$number" /></variable></xsl:if>
+        <xsl:if test="not(variables/variable/@name = 'worth')"><variable name="worth"><xsl:value-of select="$number" /></variable></xsl:if>
+      </variables>
+    </member>
+    <xsl:if test="$number &lt; $many"><xsl:call-template name="numbered-members"><xsl:with-param name="many" select="$many" /><xsl:with-param name="number" select="$number + 1" /></xsl:call-template></xsl:if>
+  </xsl:template>
+  <!-- the look of a holder that has none -->
+  <xsl:template match="object[holds]/sprite[not(*)]" mode="told-by-number" />
 
   <!-- the message of the state over, when another has one too, is over-message -->
   <!-- one of every state that does things is of the state whose keys have it do them -->
@@ -334,7 +375,7 @@
   </xsl:template>
   <!-- <copy variable="a.b" into="c.d" /> sets the one to the other -->
   <!-- a place, and nothing to see there -->
-  <xsl:template match="objects/object[position][not(sprite or animation)]" mode="alike">
+  <xsl:template match="objects/object[position][not(sprite or animation or holds)]" mode="alike">
     <object><xsl:copy-of select="@*" /><sprite><rectangle><width>0</width><height>0</height></rectangle></sprite><xsl:if test="not(hidden)"><hidden /></xsl:if><xsl:apply-templates select="node()" mode="alike" /></object>
   </xsl:template>
   <xsl:template match="copy[@into]" mode="alike"><set variable="{@into}"><xsl:value-of select="@variable" /></set></xsl:template>

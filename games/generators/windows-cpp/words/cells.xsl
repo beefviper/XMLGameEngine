@@ -27,7 +27,7 @@
   <!-- what leaves the game -->
   <xsl:variable name="leaving" select="//despawn | //merge | $cleared | $shaped | $marked | $checked//clear" />
   <!-- lists that change as the game is played -->
-  <xsl:variable name="comings" select="$copied or $maps and (//spawn or //despawn or //grow or //merge or //undo or //fill or //trail or $maps/@in or $landings or //action[put or place])" />
+  <xsl:variable name="comings" select="$copied or $seen-holders or $maps and (//spawn or //despawn or //grow or //merge or //undo or //fill or //trail or $maps/@in or $landings or //action[put or place])" />
   <!-- something is drawn at random -->
   <xsl:variable name="chances" select="//random | //spawn/free | $looking-ahead | //wander | //words" />
   <!-- rules of what one that steps comes at -->
@@ -91,7 +91,7 @@
     <xsl:call-template name="copy-names" />
     <xsl:if test="$leaving">&#9;&#9;void despawn(Thing&amp; thing);&#10;</xsl:if>
     <xsl:call-template name="room-names" />
-    <xsl:if test="$maps or $copied or $rooms">&#9;&#9;void listThings();&#10;</xsl:if>
+    <xsl:if test="$maps or $copied or $rooms or $seen-holders">&#9;&#9;void listThings();&#10;</xsl:if>
   </xsl:template>
   <xsl:template match="map" mode="taken-in"><xsl:apply-templates select="." mode="taken-name" />(spot)</xsl:template>
   <xsl:template match="map[group/shape]" mode="taken-in"><xsl:text>taken(</xsl:text><xsl:apply-templates select="." mode="field" />, spot)</xsl:template>
@@ -154,7 +154,7 @@
 	}
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$maps or $copied or $rooms">
+    <xsl:if test="$maps or $copied or $rooms or $seen-holders">
       <xsl:choose>
         <xsl:when test="$screens">
           <xsl:text>
@@ -176,6 +176,7 @@
         <xsl:value-of select="concat('&#9;&#9;', $field)" /><xsl:text>.remove_if([](const Thing&amp; thing) { return thing.gone; });&#10;</xsl:text>
         <xsl:if test="@copies"><xsl:value-of select="concat('&#9;&#9;', $field, '.splice(', $field, '.end(), ')" /><xsl:apply-templates select="." mode="coming" /><xsl:text>);&#10;</xsl:text></xsl:if>
       </xsl:for-each>
+      <xsl:call-template name="stack-calls" />
       <xsl:call-template name="who-is-here" />
       <xsl:for-each select="$states[not(shows/show/@state) and not(scenes/@rooms)]">
         <xsl:variable name="first" select="($kinds[not(ancestor::state)][ancestor-or-self::*/@name = current()/shows/show/@object] | objects/descendant::*[self::object or self::group])[sprite or member/sprite][not(ancestor::object)][1]" />
@@ -394,7 +395,7 @@ struct Map
 </xsl:text><xsl:call-template name="map-kind-fields" /><xsl:text>
 	bool </xsl:text><xsl:value-of select="concat(substring('has', 1, 3 * not($gap-maps)), substring('isInside', 1, 8 * boolean($gap-maps)))" /><xsl:text>(Cell cell) const
 	{
-		return cell.row &gt;= 1 &amp;&amp; cell.row &lt;= static_cast&lt;int&gt;(rows.size())
+		return cell.row &gt;= 1 &amp;&amp; cell.row &lt;= static_cast&lt;int&gt;(rows.size())</xsl:text><xsl:if test="$tall-maps"> / tall</xsl:if><xsl:text>
 			&amp;&amp; cell.column &gt;= 1 &amp;&amp; cell.column &lt;= static_cast&lt;int&gt;(rows.front().size());
 	}
 </xsl:text><xsl:call-template name="map-kind-functions" /><xsl:text>};
@@ -404,9 +405,9 @@ template &lt;typename Run&gt;
 void eachCell(const Map&amp; map, Run run)
 {
 	Cell cell{ 0, 0 };
-	for (const std::string_view row : map.rows)
+</xsl:text><xsl:if test="$tall-maps">&#9;int down = 0;&#10;</xsl:if><xsl:text>	for (const std::string_view row : map.rows)
 	{
-		++cell.row;
+		</xsl:text><xsl:if test="$tall-maps">cell.row = down++ / map.tall + 1</xsl:if><xsl:if test="not($tall-maps)">++cell.row</xsl:if><xsl:text>;
 		cell.column = 0;
 		for (const char letter : row)
 		{
@@ -419,10 +420,11 @@ void eachCell(const Map&amp; map, Run run)
 // Into a cell, its middle on the cell's.
 inline void putInCell(Thing&amp; thing, const Map&amp; map, Cell cell)
 {
-</xsl:text><xsl:if test="not($slanted-maps)">	const sf::Vector2f before{ static_cast&lt;float&gt;(cell.column) - 0.5f, static_cast&lt;float&gt;(cell.row) - 0.5f };
+</xsl:text><xsl:if test="not($slanted-maps)">	const sf::Vector2f before{ static_cast&lt;float&gt;(cell.column) - 0.5f, <xsl:if test="$tall-maps">(</xsl:if>static_cast&lt;float&gt;(cell.row) - 0.5f<xsl:if test="$tall-maps">) * static_cast&lt;float&gt;(map.tall)</xsl:if> };
 </xsl:if><xsl:text>	thing.cell = cell;
 	thing.position = </xsl:text><xsl:if test="$slanted-maps">map.middleOf(cell)</xsl:if><xsl:if test="not($slanted-maps)">map.corner + map.tile.componentWiseMul(before)</xsl:if><xsl:text> - thing.size / 2.0f;
-}
+</xsl:text><xsl:if test="$tall-maps">	thing.position.y = std::max(thing.position.y, map.corner.y + static_cast&lt;float&gt;((cell.row - 1) * map.tall) * map.tile.y); // never above the cell
+</xsl:if><xsl:text>}
 
 // Which of them is in that cell, if any.
 template &lt;typename Things&gt;

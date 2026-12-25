@@ -77,6 +77,7 @@
     <xsl:choose>
       <xsl:when test="$length &gt; 4 and substring($name, $length - 2) = 'ies'"><xsl:value-of select="concat(substring($name, 1, $length - 3), 'y')" /></xsl:when>
       <xsl:when test="$length &gt; 3 and substring($name, $length - 3) = 'mice'"><xsl:value-of select="concat(substring($name, 1, $length - 3), 'ouse')" /></xsl:when>
+      <xsl:when test="$name = 'dice'">die</xsl:when>
       <xsl:when test="substring($name, $length - 5) = 'halves'"><xsl:value-of select="concat(substring($name, 1, $length - 3), 'f')" /></xsl:when>
       <xsl:when test="$length &gt; 1 and substring($name, $length) = 's' and substring($name, $length - 1) != 'ss'"><xsl:value-of select="substring($name, 1, $length - 1)" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="$name" /></xsl:otherwise>

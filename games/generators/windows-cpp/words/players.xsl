@@ -28,10 +28,10 @@
   <xsl:template match="pass[@object = //group[turns]/@name][not(@member)]" mode="statement" priority="2">passTurn();</xsl:template>
 
   <!-- onTurn == &noughts -->
-  <xsl:template match="condition[@variable = 'turn'][@object = //group[turns]/member/@name][equal = 1 or equal = 0 or above[normalize-space(.) = concat(../@object, '.person')]]" mode="test" priority="3">
+  <xsl:template match="condition[@variable = 'turn'][@object = //group[turns]/member/@name][equal = 1 or equal = 0 or above[substring-after(normalize-space(.), '.') = 'person']]" mode="test" priority="3">
     <xsl:variable name="member" select="$players/member[@name = current()/@object]" />
     <xsl:text>onTurn </xsl:text><xsl:if test="equal = 0">!</xsl:if><xsl:if test="not(equal = 0)">=</xsl:if><xsl:text>= &amp;</xsl:text><xsl:apply-templates select="$member" mode="field" />
-    <xsl:if test="above"><xsl:value-of select="concat(' &amp;&amp; people &lt; ', count($member/preceding-sibling::member) + 1)" /></xsl:if>
+    <xsl:if test="above"><xsl:value-of select="concat(' &amp;&amp; people &lt; ', count($players/member[@name = substring-before(normalize-space(current()/above), '.')]/preceding-sibling::member) + 1)" /></xsl:if>
   </xsl:template>
 
   <!-- person: whether somebody has the seat; people >= 2 -->

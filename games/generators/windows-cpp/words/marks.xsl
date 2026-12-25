@@ -39,7 +39,7 @@
 	void Game::showMarks()
 	{
 </xsl:text>
-      <xsl:if test="$board-marks[not(self::last or self::held)]">&#9;&#9;const Board now = boardNow();&#10;</xsl:if>
+      <xsl:if test="$board-marks[not(self::last or self::held or $racing)]">&#9;&#9;const Board now = boardNow();&#10;</xsl:if>
       <xsl:for-each select="$board-marks">
         <xsl:variable name="mark" select="$map-groups[@name = current()/@object]" />
         <xsl:variable name="on">
