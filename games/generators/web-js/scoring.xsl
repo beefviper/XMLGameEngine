@@ -139,9 +139,11 @@ function tryOut(has) {
   const unseen = </xsl:text><xsl:apply-templates select="$seen-packs" mode="called" /><xsl:value-of select="concat('.filter(card =&gt; !has.includes(card) &amp;&amp; !', $shared-by, '.has.includes(card));&#10;')" />
         <xsl:value-of select="concat('  const missing = ', $score/with/full, ' - ', $shared-by, '.has.length;&#10;')" />
         <xsl:text>  let won = 0;
+  let chance = 1; // the same tries for the same cards, and so the same odds
   for (let i = 0; i &lt; tries; ++i) {
     for (let j = 0; j &lt; missing + has.length; ++j) {
-      const other = Math.min(Math.floor(between(j, unseen.length)), unseen.length - 1);
+      chance = chance * 16807 % 2147483647;
+      const other = j + chance % (unseen.length - j);
       [unseen[j], unseen[other]] = [unseen[other], unseen[j]];
     }
     const shared = [...</xsl:text><xsl:value-of select="$shared-by" /><xsl:text>.has, ...unseen.slice(0, missing)];

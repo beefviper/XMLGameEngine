@@ -245,7 +245,7 @@ namespace xge
 				{
 					// A group that has some from the start: any of those will do.
 					const std::vector<Object>& all = plan->getCurrentObjects();
-					const auto first = std::find_if(all.begin(), all.end(), [&](const Object& each) { return each.named(its) || each.name.str().compare(0, its.str().size() + 1, its.str() + ".") == 0; });
+					const auto first = std::find_if(all.begin(), all.end(), [&](const Object& each) { return each.named(its) || each.name.str().starts_with(its.str() + "."); });
 					if (first != all.end()) { original = &*first; }
 				}
 				if (!original) { throw std::runtime_error("the program has a '" + name + "', which the game has not"); }

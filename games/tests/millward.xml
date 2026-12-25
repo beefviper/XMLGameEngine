@@ -424,8 +424,6 @@
     <tap button="w" /> <tap button="space" />
     <tap button="d" /> <tap button="w" /> <tap button="space" />
     <tap button="s" /> <tap button="space" />
-    <tap button="a" /> <tap button="space" />
-    <tap button="s" /> <tap button="space" />
     <expect state="over"><within>0.1</within></expect>
     <expect object="winner" sprite="draw" />
   </test>
