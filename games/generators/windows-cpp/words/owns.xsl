@@ -94,6 +94,8 @@
       <xsl:value-of select="concat('&#9;&#9;bool layOnto(', $hand, substring(', Pile&amp; pile);&#10;', 1, 200 * not($trick)), substring(', Trick&amp; pile);&#10;', 1, 200 * boolean($trick)))" />
       <xsl:if test="$owners//call"><xsl:value-of select="concat('&#9;&#9;bool call(const ', $hand, ', Pile&amp; pile);&#10;')" /></xsl:if>
       <xsl:if test="$pickable/holds/picked/empty/send/leave">&#9;&#9;bool shuffleUnder(Pile&amp; from, Pile&amp; into, int leave);&#10;</xsl:if>
+      <xsl:call-template name="selecting-names" />
+      <xsl:call-template name="opener-names" />
       <xsl:value-of select="concat('&#9;&#9;void follow(', $hand, ');&#10;')" />
       <xsl:if test="$card-thinking"><xsl:value-of select="concat('&#10;&#9;&#9;void computerPlays(float elapsed);&#10;&#9;&#9;std::pair&lt;Pile*, int&gt; choose(const ', $hand, ');&#10;&#9;&#9;std::optional&lt;float&gt; untilStep; // of the computer, on a turn of its own&#10;')" /></xsl:if>
       <xsl:if test="$trick and $card-thinking"><xsl:call-template name="trick-think-names" /></xsl:if>
@@ -101,12 +103,18 @@
     </xsl:if>
   </xsl:template>
   <!-- in dealOut(): you.own = &mine; pointAt(you, mine); -->
+  <xsl:template name="owners-own">
+    <xsl:for-each select="$owners/member">
+      <xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.own = &amp;</xsl:text><xsl:apply-templates select="$seen-holders[@name = current()/owns/@object]" mode="field" /><xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
   <xsl:template name="owners-begin">
+    <xsl:call-template name="selecting-begins" />
     <xsl:call-template name="teams" />
     <xsl:for-each select="$owners/member">
       <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
       <xsl:variable name="own"><xsl:apply-templates select="$seen-holders[@name = current()/owns/@object]" mode="field" /></xsl:variable>
-      <xsl:value-of select="concat('&#9;&#9;', $field, '.own = &amp;', $own, ';&#10;&#9;&#9;pointAt(', $field, ', ', $own, ');&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;pointAt(', $field, ', ', $own, ');&#10;')" />
     </xsl:for-each>
     <xsl:for-each select="$laid-on[holds/accepts/wild]">
       <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
@@ -292,6 +300,8 @@
     <xsl:text>		hand.position = pointed.position + (pointed.size - hand.size) / 2.0f;
 	}
 </xsl:text>
+    <xsl:call-template name="selecting-functions" />
+    <xsl:call-template name="opener-function" />
     <xsl:if test="//distribute/@into = $owners/@name">
       <xsl:text>
 	// So many to each player's own, one a round.

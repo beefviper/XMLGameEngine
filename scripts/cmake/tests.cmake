@@ -357,6 +357,7 @@ set(windows_cpp_games
 	games/descriptions/fourinarow
 	games/descriptions/foxfold
 	games/descriptions/hailword
+	games/descriptions/hearts
 	games/descriptions/hedgehop
 	games/descriptions/hivebreaker
 	games/descriptions/homefold

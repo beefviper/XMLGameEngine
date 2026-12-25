@@ -30,7 +30,7 @@
       <xsl:when test="$part = 'held'">.held()</xsl:when>
       <xsl:when test="$part = 'hidden'">.hidden()</xsl:when>
       <xsl:when test="$part = 'cards'">.held()</xsl:when>
-      <xsl:when test="$part = 'tricks' or $part = 'winner'"><xsl:value-of select="concat('.', $part, '()')" /></xsl:when>
+      <xsl:when test="$part = 'tricks' or $part = 'winner' or $part = 'selected' or $part = 'points' and holds/counts"><xsl:value-of select="concat('.', $part, '()')" /></xsl:when>
       <xsl:when test="$part = 'called' or $part = 'calling'"><xsl:value-of select="concat('.', $part, substring('()', 1, 2 * ($part = 'calling')))" /></xsl:when>
       <xsl:when test="$part = 'worth' and holds/counts">.worth()</xsl:when>
       <xsl:when test="starts-with($part, 'top.')">

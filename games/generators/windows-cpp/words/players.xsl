@@ -8,7 +8,9 @@
      at, and <pass /> hands it on. A seat for whoever has it (<seat from="1"> made it
      one, in prepare.xsl) answers a person's keys while a person has that turn. -->
 <xsl:stylesheet version="1.0"
-    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:str="http://exslt.org/strings"
+    exclude-result-prefixes="str">
 
   <xsl:variable name="players" select="$kinds/self::group[turns]" />
   <xsl:variable name="player"><xsl:apply-templates select="$players[1]" mode="one" /></xsl:variable>
@@ -38,9 +40,95 @@
     <xsl:text>giveTurn(</xsl:text>
     <xsl:choose>
       <xsl:when test="@member = 0">nullptr</xsl:when>
+      <xsl:when test="@member = concat($trick/@name, '.opener')">opener()</xsl:when>
       <xsl:when test="number(@member) &gt; 0">&amp;<xsl:apply-templates select="$players/member[position() = number(current()/@member)]" mode="field" /></xsl:when>
       <xsl:otherwise><xsl:text>players[static_cast&lt;std::size_t&gt;(</xsl:text><xsl:call-template name="number-of-an-object"><xsl:with-param name="name" select="string(@member)" /></xsl:call-template><xsl:text> - 1)]</xsl:text></xsl:otherwise>
     </xsl:choose>
+    <xsl:text>);</xsl:text>
+  </xsl:template>
+
+  <!-- what is so of a player, or of each: done to it, to the others, and then once -->
+  <xsl:variable name="players-picked" select="$states/conditions//condition[@class][@class = $players/@class or @object = $players/@name][not(@total)][*[not(self::condition)][@who = 'self' or @who = 'others' or @as = 'self']]" />
+  <!-- one of them always is -->
+  <xsl:variable name="some-player" select="$players-picked[not(atleast or atmost or above or below or equal or unequal)]" />
+  <xsl:template match="condition[@class][*[not(self::condition)][@who = 'self' or @who = 'others' or @as = 'self']]" mode="knows" priority="6">
+    <xsl:choose>
+      <xsl:when test="not(count(. | $players-picked) = count($players-picked))"><xsl:apply-templates select="." mode="knows-picking" /></xsl:when>
+      <xsl:when test="@sprite or @distance or @touching or remaining or any or condition or *[@who = 'self'][@group or @object] or (lowest or highest) and *[@who = 'others']">of what else is so of a player</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="condition/lowest | condition/highest" mode="knows"><xsl:if test="not(count(.. | $players-picked) = count($players-picked))">of what is no player</xsl:if></xsl:template>
+  <xsl:template match="become/@as" mode="knows" priority="2"><xsl:if test=". != 'self' or not(count(../.. | $players-picked) = count($players-picked)) or $players/member[not(@name = $with-looks[@name = current()/../@object]/sprite/@name)]">of no player with a look of its name</xsl:if></xsl:template>
+  <xsl:template match="condition[@class]" mode="if" priority="2">
+    <xsl:param name="test" />
+    <xsl:param name="thing" />
+    <xsl:param name="indent" select="'&#9;&#9;'" />
+    <xsl:param name="word" select="''" />
+    <xsl:choose>
+      <xsl:when test="count(. | $players-picked) = count($players-picked)">
+        <xsl:variable name="in" select="concat($indent, substring('&#9;', 1, number($test != '' or $word != '')))" />
+        <xsl:if test="$test != '' or $word != ''"><xsl:value-of select="concat($indent, $word)" /><xsl:if test="$test != ''"><xsl:value-of select="concat('if (', $test, ')')" /></xsl:if><xsl:value-of select="concat('&#10;', $indent, '{&#10;')" /></xsl:if>
+        <xsl:call-template name="for-players"><xsl:with-param name="indent" select="$in" /></xsl:call-template>
+        <xsl:if test="$test != '' or $word != ''"><xsl:value-of select="concat($indent, '}&#10;')" /></xsl:if>
+      </xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="." mode="if-any"><xsl:with-param name="test" select="$test" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="word" select="$word" /></xsl:apply-templates></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="for-players">
+    <xsl:param name="indent" />
+    <xsl:variable name="commands" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::lowest or self::highest)]" />
+    <xsl:variable name="others" select="$commands[@who = 'others']" />
+    <xsl:variable name="own" select="$commands[@who = 'self' or @as = 'self']" />
+    <xsl:variable name="weigh" select="atleast | atmost | above | below | equal | unequal" />
+    <xsl:variable name="part"><xsl:if test="@variable"><xsl:apply-templates select="$players/member[1]" mode="part"><xsl:with-param name="part" select="@variable" /></xsl:apply-templates></xsl:if></xsl:variable>
+    <xsl:variable name="type"><xsl:apply-templates select="$players" mode="type" /></xsl:variable>
+    <xsl:variable name="one"><xsl:apply-templates select="$players" mode="one" /></xsl:variable>
+    <xsl:variable name="all" select="concat('for (', $type, '* ', $one, ' : players)')" />
+    <xsl:choose>
+      <xsl:when test="lowest | highest">
+        <xsl:value-of select="concat($indent, 'const ', $type, '* ', $one, ' = *std::ranges::', substring('min', 1, 3 * count(lowest)), substring('max', 1, 3 * count(highest)), '_element(players, {}, &amp;', $type, '::', substring($part, 2), ');&#10;')" />
+        <xsl:call-template name="to-players"><xsl:with-param name="commands" select="$own" /><xsl:with-param name="thing" select="$one" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="concat($indent, $all, '&#10;', $indent, '{&#10;')" />
+        <xsl:for-each select="$weigh">
+          <xsl:value-of select="concat($indent, '&#9;if (', $one, '-&gt;', substring($part, 2), ' ')" />
+          <!-- the other way round -->
+          <xsl:choose>
+            <xsl:when test="self::equal">!=</xsl:when><xsl:when test="self::unequal">==</xsl:when><xsl:when test="self::above">&lt;=</xsl:when>
+            <xsl:when test="self::below">&gt;=</xsl:when><xsl:when test="self::atleast">&lt;</xsl:when><xsl:otherwise>&gt;</xsl:otherwise>
+          </xsl:choose>
+          <xsl:text> </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>) { continue; }&#10;</xsl:text>
+        </xsl:for-each>
+        <xsl:call-template name="to-players"><xsl:with-param name="commands" select="$own" /><xsl:with-param name="thing" select="$one" /><xsl:with-param name="indent" select="concat($indent, '&#9;')" /></xsl:call-template>
+        <xsl:if test="$others">
+          <xsl:value-of select="concat($indent, '&#9;for (', $type, '* other : players)&#10;', $indent, '&#9;{&#10;', $indent, '&#9;&#9;if (other == ', $one, ') { continue; }&#10;')" />
+          <xsl:call-template name="to-players"><xsl:with-param name="commands" select="$others" /><xsl:with-param name="thing" select="'other'" /><xsl:with-param name="indent" select="concat($indent, '&#9;&#9;')" /></xsl:call-template>
+          <xsl:value-of select="concat($indent, '&#9;}&#10;')" />
+        </xsl:if>
+        <xsl:value-of select="concat($indent, '}&#10;')" />
+      </xsl:otherwise>
+    </xsl:choose>
+    <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands[count(. | $own | $others) != count($own | $others)]" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="to-players">
+    <xsl:param name="commands" />
+    <xsl:param name="thing" />
+    <xsl:param name="indent" />
+    <xsl:variable name="lines"><xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands" /><xsl:with-param name="thing" select="string($thing)" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="str:replace(string($lines), concat($thing, '.'), concat($thing, '-&gt;'))" />
+  </xsl:template>
+  <!-- becomeWinner(player == &you ? Winner::Look::You : ...); -->
+  <xsl:template match="become[@as = 'self']" mode="statement" priority="4">
+    <xsl:param name="thing" />
+    <xsl:variable name="object" select="$with-looks[@name = current()/@object]" />
+    <xsl:text>become</xsl:text><xsl:apply-templates select="$object" mode="become-title" /><xsl:text>(</xsl:text>
+    <xsl:for-each select="$players/member">
+      <xsl:if test="position() != last()"><xsl:value-of select="concat($thing, ' == &amp;')" /><xsl:apply-templates select="." mode="field" /><xsl:text> ? </xsl:text></xsl:if>
+      <xsl:variable name="sprite" select="@name" />
+      <xsl:for-each select="$object"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$sprite" /></xsl:call-template></xsl:for-each>
+      <xsl:if test="position() != last()"> : </xsl:if>
+    </xsl:for-each>
     <xsl:text>);</xsl:text>
   </xsl:template>
 

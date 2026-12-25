@@ -81,6 +81,7 @@
       <xsl:call-template name="hand-fields" />
       <xsl:call-template name="owner-fields" />
       <xsl:call-template name="trick-field" />
+      <xsl:call-template name="selected-field" />
       <xsl:if test="count(. | $told-by-letter) = count($told-by-letter)">&#9;&#9;char letter = 0; // of the map, that it started as&#10;</xsl:if>
       <xsl:variable name="numbers" select="variables/variable | self::group//group/variables/variable" />
       <xsl:for-each select="$numbers[not(ancestor::group[group]) or generate-id() = generate-id(key('shared-number', concat(@name, ' ', generate-id(ancestor::group[last()])))[1])]">
@@ -177,7 +178,7 @@
           <xsl:call-template name="facing-again"><xsl:with-param name="thing" select="$field" /></xsl:call-template>
         </xsl:if>
       </xsl:when>
-      <xsl:when test="parent::*[count(. | $owners) = count($owners)][turns/@sprite]" /> <!-- with the first turn -->
+      <xsl:when test="parent::*[count(. | $owners) = count($owners)][turns/@sprite]"><xsl:call-template name="numbers-again" /></xsl:when> <!-- its look with the first turn -->
       <!-- where a hand is comes of what it points at -->
       <xsl:when test="count(. | $hands) = count($hands)"><xsl:apply-templates select="." mode="variables-again" /></xsl:when>
       <xsl:otherwise>
@@ -209,18 +210,23 @@
     <!-- how long some wait hangs on a number of the game: those are set after it -->
     <xsl:variable name="hanging" select="$clocks[(after | every)/descendant-or-self::*[not(*)][contains(., '.') and string(number(.)) = 'NaN']]" />
     <xsl:for-each select="$clocks[count(. | $hanging) != count($hanging)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing"><xsl:apply-templates select="$here" mode="field" /></xsl:with-param></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
+    <xsl:call-template name="numbers-again" />
+    <xsl:for-each select="$hanging"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing"><xsl:apply-templates select="$here" mode="field" /></xsl:with-param></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
+  </xsl:template>
+  <xsl:template name="numbers-again">
+    <xsl:variable name="here" select="." />
     <xsl:variable name="names" select="@name | parent::group/@name" />
     <xsl:variable name="thing" select=". | parent::group" />
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
     <xsl:for-each select="$thing/variables/variable[not(.//random)][not(../parent::group and @name = $here[self::member]/variables/variable/@name)]">
       <xsl:variable name="name" select="@name" />
       <xsl:if test="//count/@into[. = concat($names[1], '.', $name) or . = concat($names[2], '.', $name)] or //*[self::inc or self::dec or self::set][(substring-after(@variable, '.') = $name and substring-before(@variable, '.') = $names)
+          or @variable = concat($players[count(. | $thing) = count($thing)]/@name, '.current.', $name) or @variable = $name and count(.. | $players-picked) = count($players-picked) and $here/parent::group[count(. | $players) = count($players)]
           or (@variable = $name and ancestor::*[generate-id() = generate-id($thing[self::object or self::group])])]">
         <xsl:value-of select="concat('&#9;&#9;', $field, '.')" /><xsl:call-template name="member-name" />
         <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
       </xsl:if>
     </xsl:for-each>
-    <xsl:for-each select="$hanging"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing"><xsl:apply-templates select="$here" mode="field" /></xsl:with-param></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
   </xsl:template>
 
   <!-- something when where it is hangs on how big it is: a place centred, or by

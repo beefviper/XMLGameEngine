@@ -79,7 +79,7 @@
     <xsl:variable name="asked" select="." />
     <xsl:variable name="tests" select="(atleast | atmost | above | below | equal | unequal)[current()/remaining]" />
     <xsl:variable name="whole" select="$outer-groups[count(. | $listed) = count($listed)][@name = current()/@object or @class = current()/@class][not(ancestor::group[@class = current()/@class])]" />
-    <xsl:variable name="rest" select="$kinds[(. | ancestor::group | member)[@name = current()/@object or @class = current()/@class]][not(ancestor::group[count(. | $whole) = count($whole)])]" />
+    <xsl:variable name="rest" select="$kinds[(. | ancestor::group | member)[@name = current()/@object or @class = current()/@class]][current()/@variable != 'selected' or not(current()/@variable) or holds/selecting][not(ancestor::group[count(. | $whole) = count($whole)])]" />
     <!-- as many as a number that need not be whole -->
     <xsl:variable name="against" select="(atleast | atmost | above | below | equal | unequal)[not(current()/@total = 'sum' or current()/remaining)][not(*)][string(number(.)) = 'NaN'][contains(., '.')]" />
     <xsl:variable name="against-count"><xsl:if test="$against"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space($against)" /></xsl:call-template></xsl:if></xsl:variable>

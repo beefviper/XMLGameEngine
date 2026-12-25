@@ -328,6 +328,7 @@ inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_
        what that is called there -->
   <xsl:template match="self" mode="knows">
     <xsl:choose>
+      <xsl:when test="ancestor::*[count(. | $players-picked) = count($players-picked)]"><xsl:if test="not(normalize-space(.) = $players/variables/variable/@name)">a number no player has</xsl:if></xsl:when>
       <xsl:when test="ancestor::*[count(. | $picking) = count($picking)]"><xsl:if test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')))">a number of its own</xsl:if></xsl:when>
       <xsl:when test="(ancestor::spawn/column or ancestor::spawn/row) and (normalize-space(.) = 'column' or normalize-space(.) = 'row') and ancestor::map" />
       <xsl:when test="ancestor::variable/@update = 'live' or ancestor::map//sprite/text/number[count(. | current()/..) = 1] or parent::*[parent::text]/ancestor::group[1][count(. | $written-rows | $written-looks) = count($written-rows | $written-looks)] or ancestor::variable/@own" />

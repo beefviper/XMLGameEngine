@@ -66,6 +66,8 @@
       <xsl:for-each select="trumps"><xsl:value-of select="concat('&#9;&#9;static constexpr int trumps = ', normalize-space(.), '; // a ', $trick-by, ' that beats the others&#10;')" /></xsl:for-each>
       <xsl:for-each select="breaks"><xsl:value-of select="concat('&#9;&#9;static constexpr int breaks = ', normalize-space(.), '; // one that leads only once one of it was laid&#10;')" /></xsl:for-each>
       <xsl:value-of select="concat('&#9;&#9;std::vector&lt;const ', $held-type, '*&gt; laid; // since they were dealt&#10;&#10;')" />
+      <xsl:if test="opens"><xsl:value-of select="concat('&#9;&#9;static bool opens(', $one, '); // what leads the first&#10;')" /></xsl:if>
+      <xsl:if test="first"><xsl:value-of select="concat('&#9;&#9;static bool goesFirst(', $one, '); // what goes on it&#10;')" /></xsl:if>
       <xsl:value-of select="concat('&#9;&#9;bool takes(', $one, ', const Pile&amp; own) const;&#10;&#9;&#9;static bool beats(', $one, ', const ', $held-type, '&amp; other);&#10;&#9;&#9;const ', $held-type, '* winning() const;&#10;&#9;&#9;int winner() const { return has.empty() ? 0 : winning()-&gt;by; } // the seat of who takes it, as it stands&#10;')" />
       <xsl:text>&#9;};&#10;</xsl:text>
     </xsl:for-each>
@@ -89,17 +91,18 @@
       </xsl:if>
       <xsl:if test="opens | first">&#9;&#9;if (laid.size() &gt; has.size()) { return true; } // not the first trick&#10;</xsl:if>
       <xsl:for-each select="opens">
-        <xsl:text>&#9;&#9;const auto opens = [](</xsl:text><xsl:value-of select="$one" /><xsl:text>) { return </xsl:text><xsl:for-each select="condition"><xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if><xsl:apply-templates select="." mode="accepting" /></xsl:for-each><xsl:text>; };&#10;</xsl:text>
-        <xsl:value-of select="concat('&#9;&#9;if (has.empty() &amp;&amp; !opens(', $held-one, ') &amp;&amp; holds(opens)) { return false; }&#10;')" />
+        <xsl:value-of select="concat('&#9;&#9;if (has.empty() &amp;&amp; !opens(', $held-one, ') &amp;&amp; holds(&amp;Trick::opens)) { return false; }&#10;')" />
       </xsl:for-each>
       <xsl:for-each select="first">
-        <xsl:text>&#9;&#9;const auto isFirst = [](</xsl:text><xsl:value-of select="$one" /><xsl:text>) { return </xsl:text><xsl:for-each select="condition"><xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if><xsl:apply-templates select="." mode="accepting" /></xsl:for-each><xsl:text>; };&#10;</xsl:text>
         <xsl:value-of select="concat('&#9;&#9;const bool canFollow = !has.empty() &amp;&amp; follows(', $held-one, ');&#10;')" />
-        <xsl:value-of select="concat('&#9;&#9;return isFirst(', $held-one, ') || !holds([&amp;](const ', $held-type, '&amp; other) { return isFirst(other) &amp;&amp; (!canFollow || follows(other)); });&#10;')" />
+        <xsl:value-of select="concat('&#9;&#9;return goesFirst(', $held-one, ') || !holds([&amp;](const ', $held-type, '&amp; other) { return goesFirst(other) &amp;&amp; (!canFollow || follows(other)); });&#10;')" />
       </xsl:for-each>
       <xsl:if test="not(first)">&#9;&#9;return true;&#10;</xsl:if>
-      <xsl:text>	}
-
+      <xsl:text>&#9;}&#10;</xsl:text>
+      <xsl:for-each select="opens | first">
+        <xsl:text>&#10;&#9;bool Trick::</xsl:text><xsl:if test="self::opens">opens</xsl:if><xsl:if test="self::first">goesFirst</xsl:if><xsl:text>(</xsl:text><xsl:value-of select="$one" /><xsl:text>) { return </xsl:text><xsl:for-each select="condition"><xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if><xsl:apply-templates select="." mode="accepting" /></xsl:for-each><xsl:text>; }&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:text>
 	bool Trick::beats(</xsl:text><xsl:value-of select="$one" /><xsl:text>, const </xsl:text><xsl:value-of select="$held-type" /><xsl:text>&amp; other)
 	{
 </xsl:text>
@@ -164,6 +167,28 @@
 </xsl:text>
   </xsl:template>
 
+  <xsl:variable name="trick-points"><xsl:for-each select="$trick/holds/counts[@variable != 'worth']"><xsl:call-template name="held-number"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:for-each></xsl:variable>
+  <xsl:template name="harms"><xsl:if test="$trick-points != ''">harm</xsl:if><xsl:if test="$trick-points = ''"><xsl:value-of select="concat('&amp;', $held-type, '::worth')" /></xsl:if></xsl:template>
+
+  <!-- the player who leads the first trick -->
+  <xsl:variable name="opening" select="//pass[@member = concat($trick/@name, '.opener')]" />
+  <xsl:template name="opener-names"><xsl:if test="$opening"><xsl:value-of select="concat('&#9;&#9;', $owner-type, '* opener() const;&#10;')" /></xsl:if></xsl:template>
+  <xsl:template name="opener-function">
+    <xsl:if test="$opening">
+      <xsl:text>
+	// Whoever holds what leads the first trick.
+	</xsl:text><xsl:value-of select="$owner-type" /><xsl:text>* Game::opener() const
+	{
+		const auto found = std::ranges::find_if(players, [](const </xsl:text><xsl:value-of select="concat($owner-type, '* ', $owner-one)" /><xsl:text>)
+		{
+			return std::ranges::any_of(</xsl:text><xsl:value-of select="$owner-one" /><xsl:text>-&gt;own-&gt;has, [](const </xsl:text><xsl:value-of select="concat($held-type, '* ', $held-one, ') { return Trick::opens(*', $held-one)" /><xsl:text>); });
+		});
+		return found == players.end() ? nullptr : *found;
+	}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
   <!-- how the computer chooses what to lay -->
   <xsl:template name="trick-think-names">
     <xsl:variable name="all" select="concat('(const std::vector&lt;', $held-type, '*&gt;&amp; fits')" />
@@ -176,12 +201,22 @@
     <xsl:variable name="all" select="concat('(const std::vector&lt;', $held-type, '*&gt;&amp; fits')" />
     <xsl:variable name="card" select="concat('const ', $held-type, '* ', $held-one)" />
     <xsl:variable name="last" select="concat($field, '.held() == ', count($owners/member) - 1)" />
+    <xsl:if test="$trick-points != ''"><xsl:value-of select="concat('&#10;&#9;// How much it wants to be rid of one.&#10;&#9;static float harm(', $card, ') { return 100 * ', $held-one, '-&gt;', $trick-points, ' + static_cast&lt;float&gt;(', $held-one, '-&gt;worth); }&#10;')" /></xsl:if>
     <xsl:text>
 	// What it goes to: of its own that may be laid, the one it finds best.
 	std::pair&lt;Pile*, int&gt; Game::choose(const Hand&amp; hand)
 	{
 		const auto&amp; own = hand.own-&gt;has;
-		std::vector&lt;</xsl:text><xsl:value-of select="$held-type" /><xsl:text>*&gt; fits;
+</xsl:text>
+    <xsl:if test="$selecting">
+      <xsl:value-of select="concat('&#9;&#9;std::vector&lt;', $held-type, '*&gt; left;&#10;&#9;&#9;std::ranges::copy_if(own, std::back_inserter(left), [](', $card, ') { return !', $held-one, '-&gt;selected; });&#10;')" />
+      <xsl:text>		if (hand.own-&gt;selecting &amp;&amp; hand.own-&gt;selected() &lt; Pile::mostSelected &amp;&amp; !left.empty())
+		{
+			return { hand.own, static_cast&lt;int&gt;(std::ranges::find(own, *std::ranges::max_element(left, {}, </xsl:text><xsl:call-template name="harms" /><xsl:text>)) - own.begin()) }; // to give away
+		}
+</xsl:text>
+    </xsl:if>
+    <xsl:text>		std::vector&lt;</xsl:text><xsl:value-of select="$held-type" /><xsl:text>*&gt; fits;
 		for (</xsl:text><xsl:value-of select="concat($held-type, '* ', $held-one)" /><xsl:text> : own)
 		{
 			if (</xsl:text><xsl:value-of select="concat($field, '.takes(*', $held-one, ', *hand.own)) { fits.push_back(', $held-one, '); }')" /><xsl:text>
@@ -258,18 +293,13 @@
 </xsl:text>
     </xsl:if>
     <xsl:if test="$ducking">
-      <xsl:variable name="points"><xsl:for-each select="$trick/holds/counts[@variable != 'worth']"><xsl:call-template name="held-number"><xsl:with-param name="name" select="@variable" /></xsl:call-template></xsl:for-each></xsl:variable>
       <xsl:text>
 	// To keep out of it: it leads its lowest, lays the highest that does not win, and where
-	// it need not follow gets rid of its </xsl:text><xsl:if test="$points != ''">worst</xsl:if><xsl:if test="$points = ''">highest</xsl:if><xsl:text>.
+	// it need not follow gets rid of its </xsl:text><xsl:if test="$trick-points != ''">worst</xsl:if><xsl:if test="$trick-points = ''">highest</xsl:if><xsl:text>.
 	</xsl:text><xsl:value-of select="concat($held-type, '* Game::toDuck', $all)" /><xsl:text>) const
 	{
 </xsl:text>
-      <xsl:variable name="harm"><xsl:choose>
-        <xsl:when test="$points != ''"><xsl:value-of select="concat('&#9;&#9;const auto harm = [](', $card, ') { return 100 * ', $held-one, '-&gt;', $points, ' + ', $held-one, '-&gt;worth; };&#10;')" /></xsl:when>
-      </xsl:choose></xsl:variable>
-      <xsl:variable name="harms"><xsl:if test="$points != ''">harm</xsl:if><xsl:if test="$points = ''"><xsl:value-of select="concat('&amp;', $held-type, '::worth')" /></xsl:if></xsl:variable>
-      <xsl:value-of select="$harm" />
+      <xsl:variable name="harms"><xsl:call-template name="harms" /></xsl:variable>
       <xsl:value-of select="concat('&#9;&#9;if (', $field, '.has.empty()) { return *std::ranges::min_element(fits, {}, ', $harms, '); }&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;if (fits.front()-&gt;', $trick-by, ' != ', $field, '.has.front()-&gt;', $trick-by, ') { return *std::ranges::max_element(fits, {}, ', $harms, '); }&#10;')" />
       <xsl:text>		</xsl:text><xsl:value-of select="$held-type" /><xsl:text>* best = nullptr;

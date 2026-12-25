@@ -42,6 +42,8 @@
   <xsl:template match="group[rows]/row[velocity][not(*[not(self::number or self::odd or self::even or self::velocity)])] | group[rows]/row[variables][not(*[not(self::number or self::odd or self::even or self::velocity or self::variables or self::sprite)])]
       | row/variables | row/variables/variable | row/sprite/cell | row/@number | row/number | row/odd | row/even | row/velocity" mode="knows" />
   <!-- and a <column>, by the name the columns have -->
+  <xsl:template match="group[columns]/cell[@row][@column][variables][not(*[not(self::variables)])]" mode="knows" priority="2"><xsl:if test="not(variables/variable/@name = ../variables/variable/@name) or contains(../columns, '.') or variables/variable[*]">with a number the others do not have</xsl:if></xsl:template>
+  <xsl:template match="cell/@row | cell/@column | cell/variables | cell/variables/variable" mode="knows" />
   <xsl:template match="group[columns/@name]/column[variables][not(*[not(self::number or self::odd or self::even or self::variables)])] | column/variables | column/variables/variable | column/@number | group/column/number | group/column/odd | group/column/even" mode="knows" />
   <!-- or says something of its own -->
   <xsl:template match="group[rows][@placed]/row[sprite/text]" mode="knows" priority="2"><xsl:if test="*[not(self::number or self::sprite or self::padding)] or not($worded-rows[count(. | current()/..) = 1])">of words that are not in every row</xsl:if></xsl:template>
@@ -291,6 +293,14 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
       </xsl:for-each>
       <xsl:text>&#9;&#9;}&#10;</xsl:text>
     </xsl:if>
+    <!-- cards[11].points = 13; -->
+    <xsl:variable name="across" select="number(columns)" />
+    <xsl:for-each select="cell[variables]">
+      <xsl:variable name="cell" select="." />
+      <xsl:for-each select="variables/variable">
+        <xsl:value-of select="concat('&#9;&#9;', $field, '[', (number($cell/@row) - 1) * $across + number($cell/@column) - 1, '].')" /><xsl:call-template name="member-name" /><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:value-of select="concat('; // in column ', $cell/@column, ' of row ', $cell/@row, '&#10;')" />
+      </xsl:for-each>
+    </xsl:for-each>
     <!-- what goes by its row alone -->
     <xsl:for-each select="variables/variable[@own]">
       <xsl:variable name="one"><xsl:apply-templates select="../.." mode="one" /></xsl:variable>

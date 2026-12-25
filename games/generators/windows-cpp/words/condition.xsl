@@ -42,7 +42,8 @@
   </xsl:template>
   <!-- one that only holds others: what of them has none of its own to do is asked at once -->
   <xsl:template match="condition[not(@*)][condition][not(*[not(self::condition or self::first or self::otherwise)])]" mode="knows" priority="2" />
-  <xsl:template match="condition" mode="knows" priority="1">
+  <xsl:template match="condition" mode="knows" priority="1"><xsl:apply-templates select="." mode="knows-picking" /></xsl:template>
+  <xsl:template match="condition" mode="knows-picking">
     <xsl:variable name="tests" select="atleast | atmost | above | below | equal | unequal" />
     <xsl:choose>
       <xsl:when test="any" />
@@ -117,7 +118,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
   </xsl:template>
 
   <!-- those that do something to each it holds for, or to the others of them -->
-  <xsl:variable name="picking" select="$states/conditions//condition[*[not(self::condition)][@who = 'self' or @who = 'others' or @as = 'self' or .//self or .//others]]" />
+  <xsl:variable name="picking" select="$states/conditions//condition[*[not(self::condition)][@who = 'self' or @who = 'others' or @as = 'self' or .//self or .//others]][not(@class) or not(@class = $players/@class) or @total]" />
 
   <!-- paddle1.score >= 11 || paddle2.score >= 11: any of the things it is about -->
   <xsl:template match="condition" mode="test">
@@ -318,14 +319,15 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
   <xsl:template name="tests-below">
     <xsl:param name="above" />
     <xsl:param name="thing" />
-    <xsl:variable name="tests" select="ancestor-or-self::condition[count(ancestor-or-self::condition) &gt; $above][@* or *[not(self::condition or self::first or self::otherwise)]]" />
+    <xsl:variable name="tests" select="ancestor-or-self::condition[count(ancestor-or-self::condition) &gt; $above][@* or *[not(self::condition or self::first or self::otherwise)]][count(. | $some-player) != count($some-player)]" />
     <xsl:for-each select="$tests">
       <xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if>
       <xsl:apply-templates select="." mode="test"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="wrap" select="last() &gt; 1" /></xsl:apply-templates>
     </xsl:for-each>
   </xsl:template>
   <!-- if ($test) and what it does, or what the others it holds do -->
-  <xsl:template match="condition" mode="if">
+  <xsl:template match="condition" mode="if"><xsl:param name="test" /><xsl:param name="thing" /><xsl:param name="indent" select="'&#9;&#9;'" /><xsl:param name="word" select="''" /><xsl:apply-templates select="." mode="if-any"><xsl:with-param name="test" select="$test" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="word" select="$word" /></xsl:apply-templates></xsl:template>
+  <xsl:template match="condition" mode="if-any">
     <xsl:param name="test" />
     <xsl:param name="thing" />
     <xsl:param name="indent" select="'&#9;&#9;'" />
@@ -510,7 +512,7 @@ auto which(Things&amp; things, Test test)
         <xsl:variable name="test">
           <xsl:variable name="where"><xsl:apply-templates select="ancestor::scene/conditions" mode="where" /></xsl:variable>
           <xsl:value-of select="$where" /><xsl:if test="$where != ''"> &amp;&amp; </xsl:if>
-          <xsl:for-each select="ancestor-or-self::condition[@* or *[not(self::condition or self::first or self::otherwise)]]">
+          <xsl:for-each select="ancestor-or-self::condition[@* or *[not(self::condition or self::first or self::otherwise)]][count(. | $some-player) != count($some-player)]">
             <xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if>
             <xsl:apply-templates select="." mode="test"><xsl:with-param name="wrap" select="last() &gt; 1 or $where != ''" /></xsl:apply-templates>
           </xsl:for-each>

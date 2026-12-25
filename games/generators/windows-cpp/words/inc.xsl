@@ -10,6 +10,7 @@
 
   <xsl:template match="inc | dec | set" mode="knows">
     <xsl:choose>
+      <xsl:when test="@who and count(.. | $players-picked) = count($players-picked) and @variable = $players/variables/variable/@name" />
       <xsl:when test="@who and count(.. | $picking) = count($picking) and contains(' x y velocity.x velocity.y ', concat(' ', @variable, ' '))" />
       <xsl:when test="@who = 'other' and ancestor::collision[not(@edge)]">
         <xsl:variable name="met"><xsl:apply-templates select="." mode="the-other" /></xsl:variable>

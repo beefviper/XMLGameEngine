@@ -254,6 +254,16 @@
     <seat turns="yes"><xsl:copy><xsl:apply-templates select="@* | button | trigger[@object = //objects/group[turns]/@name]" mode="apart" /></xsl:copy></seat>
     <xsl:copy><xsl:apply-templates select="@* | node()[not(self::trigger[@object = //objects/group[turns]/@name])]" mode="apart" /></xsl:copy>
   </xsl:template>
+  <!-- a holder with looks only to say when it is <selecting> -->
+  <xsl:template match="objects/object[holds/selecting/@from][not(sprite/*)]/sprite" mode="apart" />
+  <xsl:template match="objects/object[not(sprite/*)]/holds/selecting[@from]" mode="apart">
+    <selecting><xsl:copy-of select="@*" /><xsl:attribute name="now"><xsl:value-of select="substring('yes', 1, 3 * (@from = ../../sprite[1]/@name))" /></xsl:attribute><xsl:apply-templates select="node()" mode="apart" /></selecting>
+  </xsl:template>
+  <xsl:template match="become[@object = //objects/object[holds/selecting/@from][not(sprite/*)]/@name]" mode="apart">
+    <selects><xsl:copy-of select="@object" /><xsl:value-of select="@sprite = //objects/object[@name = current()/@object]/holds/selecting/@from" /></selects>
+  </xsl:template>
+  <!-- the highest is at least so much when any is -->
+  <xsl:template match="condition[@class = //objects/group[turns]/@class][@total = 'highest' and (atleast or above) or @total = 'lowest' and (atmost or below)]/@total" mode="apart" />
   <!-- in any order, and not a number drawn at random -->
   <xsl:template match="picked/empty/order/random" mode="apart"><shuffled /></xsl:template>
   <xsl:template match="input/people[not(//seat or //member/think or //people[not(parent::input)])]" mode="apart" />
