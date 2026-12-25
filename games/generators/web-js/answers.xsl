@@ -78,7 +78,7 @@ module.exports = {
       <xsl:if test="@told"><xsl:text>, kinds: true</xsl:text></xsl:if>
     </xsl:if>
     <xsl:for-each select="(holds/score | holds)/with[@object]"><xsl:text>, shares: '</xsl:text><xsl:value-of select="@object" /><xsl:text>'</xsl:text></xsl:for-each>
-    <xsl:for-each select="ancestor::map"><xsl:text>, map: '</xsl:text><xsl:value-of select="@name" />'</xsl:for-each>
+    <xsl:for-each select="ancestor::map/@name | @map"><xsl:text>, map: '</xsl:text><xsl:value-of select="." />'</xsl:for-each>
     <xsl:for-each select="(. | self::member/parent::group)[sprite[@name]][last()]"><xsl:text>, looks: [</xsl:text>
       <xsl:for-each select="sprite[@name]"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:value-of select="concat(&quot;'&quot;, @name, &quot;'&quot;)" /></xsl:for-each><xsl:text>]</xsl:text></xsl:for-each>
     <xsl:if test="ancestor-or-self::*/actions/action"><xsl:text>, actions: { </xsl:text>
