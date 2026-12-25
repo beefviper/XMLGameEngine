@@ -84,6 +84,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "embers", "Embers", "fire(makeEmber(), imp);" },
 		{ "coralkeep", "Coral Keep", "if (fire(makeHarpoon(leftharpoons), leftpost)) playSound('fire');" },
 		{ "fenceline", "Fenceline", "loose: () => [wisp]," },
+		{ "fivedice", "Five Dice", "9: made(cup, patterns.house) * 25," },
 		{ "flaklanes", "Flak Lanes", "gun.heading = 315;" },
 		{ "fourinarow", "Four in a Row", "  lastMove = [cell];" },
 		{ "foxfold", "Foxfold", "function mobilityOf(board, side) {" },

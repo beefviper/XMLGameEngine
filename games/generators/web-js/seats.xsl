@@ -40,8 +40,8 @@
       <xsl:when test="$thinks"><xsl:apply-templates select="." mode="looks-ahead" /></xsl:when>
       <xsl:when test="not(self::manner[../rules])">looking ahead</xsl:when>
       <xsl:when test="not($turn-takers)">where nobody takes turns</xsl:when>
-      <xsl:when test="not(pause and beat and pace = beat) or slip">with no pause, or a pace that is not its beat</xsl:when>
-      <xsl:when test="pause != $paced[1]/manner/pause or beat != $paced[1]/manner/beat or $playing//condition or $playing//think[not(@computer = $paced/@name)]">as another is not</xsl:when>
+      <xsl:when test="not(pause and beat and pace) or slip">with no pause or no pace</xsl:when>
+      <xsl:when test="pause != $paced[1]/manner/pause or pace != $paced[1]/manner/pace or beat != $paced[1]/manner/beat or $playing//condition or $playing//think[not(@computer = $paced/@name)]">as another is not</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="computer/strategy//* | computer/lookahead//* | computer/manner//* | computer/strategy//@* | computer/lookahead//@* | computer/manner//@*" mode="knows" />
@@ -156,6 +156,39 @@ function computerPlays() {
 
   <!-- One key at a time, as a person who thinks first. -->
   <xsl:template name="paced">
+    <xsl:choose>
+      <xsl:when test="$paced[1]/manner/pace = $paced[1]/manner/beat"><xsl:call-template name="paced-evenly" /></xsl:when>
+      <xsl:otherwise>
+    <xsl:text>
+// How the computer presses, in seconds: nothing until a moment after a turn came, then
+// one key after another, and the same one again sooner.
+let turnBefore;
+let sinceTurn = 0;
+let keyBefore;
+let sinceKey = 0;
+
+function computerPlays(seconds) {
+  if (!current().computer) {
+    turnBefore = undefined;
+    return;
+  }
+  if (onTurn() !== turnBefore) sinceTurn = 0;
+  turnBefore = onTurn();
+  sinceTurn += seconds;
+  sinceKey += seconds;
+  const key = current().computer();
+  if (!key</xsl:text><xsl:if test="$in-turn"><xsl:value-of select="concat(' || ', $players, '.indexOf(onTurn()) &lt; people')" /></xsl:if><xsl:text>) return;
+  const wait = key === keyBefore ? </xsl:text><xsl:value-of select="number($paced[1]/manner/pace)" /> : <xsl:value-of select="number($paced[1]/manner/beat)" /><xsl:text>;
+  if (sinceTurn &lt; </xsl:text><xsl:value-of select="number($paced[1]/manner/pause)" /><xsl:text> - 1e-4 || sinceKey &lt; wait - 1e-4) return;
+  current().press(key);
+  keyBefore = key;
+  sinceKey = 0;
+}
+</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="paced-evenly">
     <xsl:text>
 // How long until the computer presses again, in seconds: it takes a moment as a turn
 // comes, and after each key.

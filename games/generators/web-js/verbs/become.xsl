@@ -55,7 +55,35 @@
     </xsl:if>
     <!-- only one that shows that look -->
     <xsl:if test="@from"><xsl:value-of select="concat('if (', $who, &quot;.look === '&quot;, @from, &quot;') &quot;)" /></xsl:if>
-    <xsl:call-template name="show-look"><xsl:with-param name="it" select="$who" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template>
+    <xsl:variable name="both" select="@sprite and @style and (@from or $named/self::group)" />
+    <xsl:if test="$both">{ </xsl:if>
+    <xsl:if test="@sprite"><xsl:call-template name="show-look"><xsl:with-param name="it" select="$who" /><xsl:with-param name="look" select="@sprite" /></xsl:call-template></xsl:if>
+    <xsl:if test="@style"><xsl:value-of select="concat(substring(' ', 1, number(boolean(@sprite))), $who, '.palette = palettes.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@style" /></xsl:call-template>;</xsl:if>
+    <xsl:if test="$both"> }</xsl:if>
+  </xsl:template>
+
+  <!-- style="kept": the pictures' letters in the colors of that; a new look with it, or not -->
+  <xsl:variable name="palettes" select="/game/styles/style[@name = //become/@style]" />
+  <xsl:variable name="repainted" select="$kinds[(. | ancestor::group)//become[@style][not(@object)] or ancestor-or-self::*/@name = //become[@style]/@object]" />
+  <xsl:template match="become/@style" mode="knows">
+    <xsl:choose>
+      <xsl:when test="ancestor::map or $repainted/ancestor::map">of what is on a map</xsl:when>
+      <xsl:when test="$palettes/color/@char = $repainted//bitmap[@style]/color/@char">of a color that a picture says itself</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="palettes">
+    <xsl:if test="$palettes">
+      <xsl:text>
+// The colors that a thing may change to: those letters of its pictures, in these.
+const palettes = {
+</xsl:text>
+      <xsl:for-each select="$palettes">
+        <xsl:text>  </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>: { </xsl:text>
+        <xsl:for-each select="color"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:apply-templates select="." mode="letter-color" /></xsl:for-each>
+        <xsl:text> },&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:text>};&#10;</xsl:text>
+    </xsl:if>
   </xsl:template>
 
   <xsl:template name="show-look">

@@ -93,6 +93,15 @@
     </xsl:copy>
   </xsl:template>
 
+  <!-- What scores the cards of another by one pattern and holds none itself only says
+       whether they make that: <made object="cup" pattern="house" /> -->
+  <xsl:key name="judge" match="objects/object[holds/score[@patterns][with/@object][not(melds)]][holds/score/@patterns = /game/patterns[count(pattern) = 1]/@name]" use="@name" />
+  <xsl:template match="objects/object[key('judge', @name)][not(//@object = @name or //@into = @name or //objects//@from[not(parent::bitmap)] = @name)]" mode="placed" />
+  <xsl:template match="objects//*[not(*)][substring-after(normalize-space(.), '.') = 'pattern'][key('judge', substring-before(normalize-space(.), '.'))]" mode="placed">
+    <xsl:variable name="score" select="key('judge', substring-before(normalize-space(.), '.'))/holds/score" />
+    <xsl:copy><xsl:copy-of select="@*" /><made object="{$score/with/@object}" pattern="{$score/@patterns}" /></xsl:copy>
+  </xsl:template>
+
   <!-- it starts as it stands -->
   <xsl:template match="objects//*[poses][sprite[1]/@name != poses/standing/@sprite]" mode="placed">
     <xsl:copy>

@@ -377,6 +377,14 @@ function filled(corners) {
 }
 </xsl:text>
     </xsl:if>
+    <xsl:if test="$palettes"><xsl:text>
+// A picture painted once, and once more in each palette.
+function paintedIn(picture, palette) {
+  const all = picture.painted ??= new Map();
+  if (!all.has(palette)) all.set(palette, paint({ ...picture, colors: { ...picture.colors, ...palette } }));
+  return all.get(palette);
+}
+</xsl:text></xsl:if>
     <xsl:if test="$in-rows">
       <xsl:text>
 // A picture painted square by square, once: from then on it is drawn whole.

@@ -55,6 +55,7 @@
         <xsl:variable name="it"><xsl:apply-templates select="$owner" mode="called" /></xsl:variable>
         <xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="$field" /></xsl:call-template>
       </xsl:when>
+      <xsl:when test="$field = 'person' and $owner/parent::group/turns"><xsl:value-of select="concat('Number(people &gt;= ', count($owner/preceding-sibling::member) + 1, ')')" /></xsl:when>
       <xsl:when test="$field = 'speed' and $owner and not($owner[ancestor-or-self::*[count(. | $numbered-speed) = count($numbered-speed)]])">speedOf(<xsl:apply-templates select="$owner" mode="called" />)</xsl:when>
       <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /><xsl:if test="/game/variables/variable[@name = $text]/@update = 'live'">()</xsl:if></xsl:when>
       <!-- a scene's own number -->
@@ -86,9 +87,9 @@
   </xsl:template>
 
   <!-- <self>worth</self>: of the thing whose rule or action it is in -->
-  <xsl:template match="map/group/sprite/text/number/self | group[member]/sprite/text/number/self | group[member]/sprite/text/letter/self | collision/*//self | action/*//self | object/timers//self | group/timers//self | variables/variable[@update = 'live']//self | position/*[@update = 'live']//self | heading[@update = 'live']//self" mode="knows">
+  <xsl:template match="map/group/sprite/text/number/self | group[columns or rows]/sprite/text/number/self | row/variables/variable//self | group[member]/sprite/text/number/self | group[member]/sprite/text/letter/self | collision/*//self | action/*//self | object/timers//self | group/timers//self | variables/variable[@update = 'live']//self | position/*[@update = 'live']//self | heading[@update = 'live']//self" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
-    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')) or . = 'heading' and $its/heading or $its/parent::map and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
+    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')) or . = 'heading' and $its/heading or . = 'worth' and count($its | $seen-packs) = count($seen-packs) or ($its/parent::map or $its[columns or rows]) and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- <other>worth</other>: of what it touches -->
   <xsl:template match="collision//other[normalize-space(text()) != '']" mode="knows">

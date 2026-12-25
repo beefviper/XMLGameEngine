@@ -398,6 +398,7 @@ set(web_js_games
 	games/descriptions/doubles
 	games/descriptions/embers
 	games/descriptions/fenceline
+	games/descriptions/fivedice
 	games/descriptions/flaklanes
 	games/descriptions/fourinarow
 	games/descriptions/foxfold

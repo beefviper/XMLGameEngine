@@ -50,7 +50,7 @@
         <xsl:text>)';&#10;</xsl:text>
       </xsl:for-each>
     </xsl:if>
-    <xsl:variable name="writing" select="styles/style[@name = $texts/@style or not(@name = //bitmap/@style)]" />
+    <xsl:variable name="writing" select="styles/style[@name = $texts/@style or not(@name = //bitmap/@style or @name = $palettes/@name)]" />
     <xsl:if test="$writing">
       <xsl:text>&#10;// How words are written.&#10;</xsl:text>
       <xsl:for-each select="$writing">

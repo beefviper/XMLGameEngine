@@ -17,7 +17,7 @@
 
   <xsl:template match="game/patterns" mode="knows">
     <xsl:choose>
-      <xsl:when test="count(. | $melds | $ranking) != count($melds | $ranking)">that no pile goes by</xsl:when>
+      <xsl:when test="count(. | $melds | $ranking) != count($melds | $ranking) and not(@name = //made/@pattern)">that no pile goes by</xsl:when>
       <xsl:when test=".//run[@variable = 'worth'] and count(. | $melds) = count($melds) and $packs//variables/variable/@name = 'high'">of a run in which one counts high</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -34,6 +34,49 @@
   </xsl:template>
   <xsl:template match="score[melds]/@patterns | score/melds[not(node())] | score[melds]/best | score[melds]/onto" mode="knows" />
   <xsl:template match="score/onto/@object" mode="knows"><xsl:if test="not(. = $melding/@name)">of what has no melds</xsl:if></xsl:template>
+
+  <!-- made(cup, patterns.house): 1 or 0, so many alike of one number, so many of another -->
+  <xsl:variable name="making" select="/game/patterns[@name = //made/@pattern]" />
+  <xsl:template match="made" mode="knows">
+    <xsl:variable name="numbers" select="$making[@name = current()/@pattern]/pattern/*" />
+    <xsl:if test="$numbers[@variable != //made/ancestor::game/patterns[@name = //made/@pattern][1]/pattern/*[1]/@variable]">of more numbers than one</xsl:if>
+  </xsl:template>
+  <xsl:template match="made/@object | made/@pattern" mode="knows" />
+  <xsl:template match="made" mode="operation">
+    <xsl:text>made(</xsl:text><xsl:apply-templates select="$seen-holders[@name = current()/@object]" mode="called" /><xsl:text>, patterns.</xsl:text>
+    <xsl:call-template name="camel"><xsl:with-param name="name" select="@pattern" /></xsl:call-template><xsl:text>)</xsl:text>
+  </xsl:template>
+  <xsl:template name="made-function">
+    <xsl:if test="$making">
+      <xsl:variable name="by"><xsl:call-template name="field-name"><xsl:with-param name="name" select="$making[1]/pattern/*[1]/@variable" /></xsl:call-template></xsl:variable>
+      <xsl:text>
+// What can be made: so many alike, and so many of another; or so many in a row.
+const patterns = {
+</xsl:text>
+      <xsl:for-each select="$making">
+        <xsl:text>  </xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>: { </xsl:text>
+        <xsl:if test="pattern/alike">
+          <xsl:text>alike: [</xsl:text>
+          <xsl:for-each select="pattern/alike"><xsl:sort select="." data-type="number" order="descending" /><xsl:if test="position() &gt; 1">, </xsl:if><xsl:value-of select="number(.)" /></xsl:for-each>
+          <xsl:text>]</xsl:text><xsl:if test="pattern/run">, </xsl:if>
+        </xsl:if>
+        <xsl:for-each select="pattern/run">run: <xsl:value-of select="number(.)" /></xsl:for-each>
+        <xsl:text> },&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:text>};
+
+// 1 when what one holds makes that, else 0.
+function made({ has }, { alike = [], run = 0 }) {
+  const many = new Map();
+  for (const { </xsl:text><xsl:value-of select="$by" /><xsl:text> } of has) many.set(</xsl:text><xsl:value-of select="$by" /><xsl:text>, (many.get(</xsl:text><xsl:value-of select="$by" /><xsl:text>) ?? 0) + 1);
+  const counts = [...many.values()].sort((one, other) => other - one);
+  const inRow = [...many.keys()].some(first =>
+    Array.from({ length: run }, (_, i) => first + i).every(number => many.has(number)));
+  return Number(inRow &amp;&amp; alike.every((least, i) => counts[i] >= least));
+}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
 
   <!-- What melds: const rummy = [{ alike: ['rank'], least: 3 }, …]; -->
   <xsl:template name="patterns">

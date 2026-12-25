@@ -241,6 +241,8 @@ function play(now) {
     </xsl:choose>
     <xsl:choose>
       <xsl:when test="not($squared)" />
+      <xsl:when test="$palettes and $kinds/heading">drawPicture(thing, paintedIn(picture, thing.palette));</xsl:when>
+      <xsl:when test="$palettes">pen.drawImage(paintedIn(picture, thing.palette), thing.x, thing.y);</xsl:when>
       <xsl:when test="$kinds/heading">drawPicture(thing, picture.painted ??= paint(picture));</xsl:when>
       <xsl:otherwise>pen.drawImage(picture.painted ??= paint(picture), thing.x, thing.y);</xsl:otherwise>
     </xsl:choose>

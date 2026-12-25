@@ -11,7 +11,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="@update[. = 'once']" mode="knows" />
-  <xsl:template match="object/position/*/@update | group[@copies or @many]/position/*/@update | object/variables/variable/@update | group[member]/variables/variable/@update | group[member]/heading/@update | member/position/*/@update | member/variables/variable/@update | group[@copies]/variables/variable/@update | object/heading/@update" mode="knows">
+  <xsl:template match="object/position/*/@update | group[@copies or @many]/position/*/@update | object/variables/variable/@update | group[member or columns or rows]/variables/variable/@update | row/variables/variable/@update | group[member]/heading/@update | member/position/*/@update | member/variables/variable/@update | group[@copies]/variables/variable/@update | object/heading/@update" mode="knows">
     <xsl:if test=". != 'live' and . != 'once'"><xsl:value-of select="." /></xsl:if>
     <xsl:if test="ancestor::map">of a map's</xsl:if>
   </xsl:template>
@@ -32,7 +32,23 @@
           <xsl:when test="self::variable"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:when>
           <xsl:otherwise><xsl:value-of select="name()" /></xsl:otherwise>
         </xsl:choose>
-        <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="ancestor::*[self::object or self::group][1]" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
+        <xsl:text> = </xsl:text>
+        <!-- some rows have it another way: { 7: 15, 8: 8 }[box.row] ?? box.row * 3 -->
+        <xsl:variable name="by-row" select="self::variable/parent::variables/parent::group/row[@number | number]/variables/variable[@name = current()/@name]" />
+        <xsl:if test="$by-row">
+          <xsl:variable name="long" select="count($by-row[*]) &gt; 0" />
+          <xsl:text>{</xsl:text>
+          <xsl:for-each select="$by-row">
+            <xsl:if test="$long"><xsl:value-of select="concat('&#10;', $indent, '    ')" /></xsl:if>
+            <xsl:if test="not($long)"><xsl:value-of select="concat(substring(',', 1, number(position() &gt; 1)), ' ')" /></xsl:if>
+            <xsl:value-of select="concat(../../@number | ../../number, ': ')" /><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="ancestor::group[1]" /></xsl:apply-templates>
+            <xsl:if test="$long">,</xsl:if>
+          </xsl:for-each>
+          <xsl:if test="$long"><xsl:value-of select="concat('&#10;', $indent, '  ')" /></xsl:if>
+          <xsl:if test="not($long)"><xsl:text> </xsl:text></xsl:if>
+          <xsl:value-of select="concat('}[', $it, '.row] ?? ')" />
+        </xsl:if>
+        <xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="ancestor::*[self::object or self::group][1]" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
       <xsl:for-each select="shadow">
         <xsl:variable name="of"><xsl:apply-templates select="$objects[@name = current()/@object]" mode="called" /></xsl:variable>
