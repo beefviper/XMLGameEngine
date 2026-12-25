@@ -189,7 +189,7 @@ inline Thing&amp; itself(Thing* thing) { return *thing; }
 </xsl:if>
   </xsl:template>
   <xsl:template match="shift" mode="verb">
-    <xsl:if test="not(//follow)"><xsl:call-template name="itself" /></xsl:if>
+    <xsl:if test="not(//follow[@path])"><xsl:call-template name="itself" /></xsl:if>
 <xsl:if test="$kinds[self::object]/@name = //shift/@object">
 // Moves it by so much<xsl:if test="$homeward">; on its way somewhere, the place it goes home to</xsl:if>.
 inline void shift(Thing&amp; thing, sf::Vector2f by) { <xsl:if test="$homeward">(thing.path ? thing.home : thing.position)</xsl:if><xsl:if test="not($homeward)">thing.position</xsl:if> += by; }

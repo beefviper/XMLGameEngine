@@ -12,7 +12,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <!-- Each word of the game once, whichever use of it comes first. -->
-  <xsl:key name="word" match="*" use="name()" />
+  <xsl:key name="word" match="*[not(parent::pan)]" use="name()" />
   <xsl:variable name="words" select="//*[generate-id() = generate-id(key('word', name())[1])]" />
   <xsl:template match="*" mode="verb" />
   <xsl:template match="*" mode="window" />
