@@ -85,13 +85,19 @@ namespace xge
 			bool lay(const Object& item, const Object& holder, const std::string& look) override { return isSo("lay", nameOf(item), nameOf(holder), look); }
 			void takeOut(const Object& object) override { told("die", nameOf(object)); }
 
-			bool run(const WrittenCommand& verb, const ValueEvaluator&) override
+			bool run(const WrittenCommand& verb, const ValueEvaluator& worth) override
 			{
 				knowsCopies = false;
-				if (verb.verb == "become") { return isSo("become", verb.object, verb.sprite); }
+				if (verb.verb == "become") { return isSo("become", names->of(verb.object), verb.sprite); }
 				if (verb.verb == "push") { return isSo("push", verb.state); }
-				if (verb.verb == "trigger") { return isSo("trigger", verb.object, verb.action); }
+				if (verb.verb == "trigger") { return isSo("trigger", names->of(verb.object), verb.action); }
 				if (verb.verb == "enter") { return isSo("enter", verb.scene); }
+				if (const auto* spawn = std::get_if<WrittenSpawn>(&verb.own)) { return isSo(spawnLine(verb, *spawn, worth)); }
+				if (const auto* reveal = std::get_if<WrittenReveal>(&verb.own)) { return isSo(revealLine(verb.object, reveal->count ? worth(*reveal->count) : 1.0f)); }
+				if (const auto* send = std::get_if<WrittenSend>(&verb.own); send && verb.object.empty() && !send->selected && !send->fits)
+				{
+					return isSo("send", names->of(verb.from), names->of(verb.into), send->all ? std::string("all") : wholeNumber(send->count ? worth(*send->count) : 1.0f), verb.sprite);
+				}
 				throw std::runtime_error("another program is not told to <" + verb.verb + ">");
 			}
 
@@ -186,6 +192,24 @@ namespace xge
 					if (object.isCopy() && !here.contains(object.name.str())) { plan->despawn(object); }
 				}
 				plan->settleSpawns();
+				putOnMaps();
+			}
+
+			// What is on another map than its own, as the program has it.
+			void putOnMaps()
+			{
+				std::map<std::string, std::string> others;
+				const std::string all = answer("maps");
+				for (const std::string& each : all == "?" ? std::vector<std::string>{} : wordsOf(all)) { others[each.substr(0, each.find(' '))] = each.substr(each.find(' ') + 1); }
+				for (Object& object : plan->getCurrentObjects())
+				{
+					if (!object.onCells || (others.empty() && !plan->awayFromHome(object))) { continue; }
+					const auto other = others.find(nameOf(object));
+					const std::string home = plan->mapOf(object).home.str();
+					const std::size_t own = home.rfind('.');
+					const std::string wanted = other == others.end() ? home : (own == std::string::npos ? std::string{} : home.substr(0, own + 1)) + other->second;
+					if (plan->mapOf(object).name.str() != wanted) { plan->cellMaps().moveToMap(object, Name::of(wanted)); }
+				}
 			}
 
 			void copy(const std::string& name)
@@ -196,6 +220,37 @@ namespace xge
 				if (!original) { throw std::runtime_error("the program has a '" + name + "', which the game has not"); }
 				plan->spawnCopy(*original, Name::of(name));
 				plan->settleSpawns();
+			}
+
+			// What is said of it, a word and its number: x 100, or middle.x 100
+			// for where its middle goes.
+			std::string spawnLine(const WrittenCommand& verb, const WrittenSpawn& own, const ValueEvaluator& worth)
+			{
+				if (own.random || own.free) { throw std::runtime_error("another program is not told to <spawn> at random"); }
+				std::string line = lineOf("spawn", names->of(verb.object));
+				if (!verb.into.empty()) { line += "\tinto\t" + verb.into.substr(verb.into.rfind('.') + 1); }
+				const auto say = [&](const std::string& word, const std::optional<WrittenValue>& value)
+				{
+					if (!value) { return; }
+					const bool isMiddle = value->kind == WrittenValue::Kind::Centered;
+					line += "\t" + ((isMiddle ? "middle." : "") + word) + "\t" + wholeNumber(worth(isMiddle ? WrittenValue::expression(value->text) : *value));
+				};
+				say("count", own.count);
+				say("member", own.member);
+				say("x", own.positionX);
+				say("y", own.positionY);
+				say("velocity.x", own.velocityX);
+				say("velocity.y", own.velocityY);
+				say("column", own.column);
+				say("row", own.row);
+				return line;
+			}
+
+			std::string revealLine(const std::string& name, float count)
+			{
+				std::string line = lineOf("reveal", wholeNumber(count));
+				for (const Object& object : plan->getCurrentObjects()) { if (object.named(Name::of(name))) { line += "\t" + nameOf(object); } }
+				return line;
 			}
 
 			// "" when the state has no scenes.

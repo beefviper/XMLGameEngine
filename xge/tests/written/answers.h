@@ -43,18 +43,19 @@ public:
 
 	Answers(void (*mapsOfIt)(Answers&), Named namesOfIt) : names(namesOfIt) { mapsOfIt(*this); }
 
+	Game& program() { return *game; }
+
 	// What the game's file calls the parts of the program, said by answers.cpp.
 	template <typename Screen>
-	void state(const std::string& name, Screen screen) { states.push_back({ name, [this, screen] { return game->screen() == screen; } }); }
+	void state(const std::string& name, Screen screen) { states.push_back({ name, [this, screen] { return game->screen() == screen; }, {} }); }
 
 	// The only one there is.
-	void state(const std::string& name) { states.push_back({ name, [] { return true; } }); }
+	void state(const std::string& name) { states.push_back({ name, [] { return true; }, {} }); }
 
 	// Which scene of a state is the one now.
 	void scene(const std::string& state, const std::string& name, std::function<bool()> isNow, std::function<void()> enter = {})
 	{
-		scenes[state].push_back({ state + "." + name, std::move(isNow) });
-		if (enter) { ways[state + "." + name] = std::move(enter); }
+		scenes[state].push_back({ state + "." + name, std::move(isNow), std::move(enter) });
 	}
 
 	// What is never seen has numbers only, or not even those.
@@ -78,20 +79,23 @@ public:
 	void live(const std::string& name, const std::string& variable, std::function<float()> worth) { parts[name].numbers[variable] = { std::move(worth), {} }; }
 
 	template <typename Look>
-	void look(const std::string& name, const std::string& called, const Look& field, Look look) { parts[name].looks.push_back({ called, [&field, look] { return field == look; } }); }
+	void look(const std::string& name, const std::string& called, Look& field, Look look, std::type_identity_t<std::function<void(Look)>> become)
+	{
+		parts[name].looks.push_back({ called, [&field, look] { return field == look; }, [&field, look, become = std::move(become)] { if (become) { become(look); } else { field = look; } } });
+	}
 
 	// The only one it has.
-	void look(const std::string& name, const std::string& called) { parts[name].looks.push_back({ called, [] { return true; } }); }
+	void look(const std::string& name, const std::string& called) { parts[name].looks.push_back({ called, [] { return true; }, [] {} }); }
 
 	template <typename Sound>
 	void sound(const std::string& name, Sound sound)
 	{
-		sounds.push_back({ name, [this, sound] { return std::any_of(game->heard.begin(), game->heard.end(), [sound](const auto& one) { return soundOf(one) == sound; }); } });
+		sounds.push_back({ name, [this, sound] { return std::any_of(game->heard.begin(), game->heard.end(), [sound](const auto& one) { return soundOf(one) == sound; }); }, {} });
 	}
 
 	// The rows the map of that name starts with.
 	template <typename Map>
-	void map(const std::string& name, const Map& its) { maps[name] = { &its.rows, its.rows }; }
+	void map(const std::string& name, const Map& its) { maps[name] = { &its, &its.rows, its.rows, [&its](Thing& thing, int column, int row) { putOn(its, thing, column, row); } }; }
 
 	// How many of the cells of a map have that letter as the game starts.
 	template <typename Map>
@@ -102,15 +106,29 @@ public:
 		return many;
 	}
 
-	// Those that come and go: `first` of them in the file, the others made from
-	// these. `says` tells of one what is told of a thing.
+	// What those of a list are called: `first` of them are in the file, the others
+	// made from these. Where they are of several kinds, each looks so as it comes.
+	struct Kind
+	{
+		std::string name;
+		std::size_t first = 0;
+		int look = -1; // any
+		std::size_t made = 0; // from which of the first the next is made
+	};
+
+	// Those that come and go. `says` tells of one what is told of a thing; a kind
+	// has several looks one after the other when they have so many `sides`.
 	template <typename One>
-	void list(const std::string& name, std::list<One>& there, std::type_identity_t<std::list<One>*> coming, std::size_t first, std::type_identity_t<void (*)(Answers&, const std::string&, One&)> says)
+	void list(std::vector<Kind> kinds, std::list<One>& there, std::type_identity_t<std::list<One>*> coming, std::type_identity_t<void (*)(Answers&, const std::string&, One&)> says, std::type_identity_t<std::function<One*(int)>> makes, int sides = 1)
 	{
 		Several all;
-		all.name = name;
-		all.first = first;
-		all.now = [&there, coming]
+		all.kinds = std::move(kinds);
+		all.lookOf = [sides]([[maybe_unused]] void* one)
+		{
+			if constexpr (requires { static_cast<int>(static_cast<One*>(one)->look); }) { return static_cast<int>(static_cast<One*>(one)->look) / sides; }
+			else { return -1; }
+		};
+		all.now = [this, &there, coming]
 		{
 			std::vector<void*> now;
 			const auto add = [&](std::list<One>& these)
@@ -123,10 +141,27 @@ public:
 			};
 			add(there);
 			if (coming) { add(*coming); }
+			for (const auto& shapes : inShapes)
+			{
+				if (auto* const through = std::any_cast<std::function<void(const std::function<void(std::list<One>&)>&)>>(&shapes)) { (*through)(add); }
+			}
 			return now;
 		};
+		all.makes = [makes = std::move(makes)](int kind) -> void* { return makes(kind); };
 		all.says = [this, says](const std::string& called, void* one) { says(*this, called, *static_cast<One*>(one)); };
 		lists.push_back(std::move(all));
+	}
+
+	// The parts of what goes over a map as one are of the list of their kind too.
+	template <typename Shape>
+	void shapes(std::list<Shape>& all)
+	{
+		using Parts = decltype(Shape::parts);
+		shapesOn.push_back([&all](const std::function<void(void*, const void*)>& tell)
+		{
+			for (Shape& shape : all) { if (!shape.gone) { for (auto& part : shape.parts) { tell(&part, shape.map); } } }
+		});
+		inShapes.push_back(std::function<void(const std::function<void(Parts&)>&)>([&all](const std::function<void(Parts&)>& add) { for (Shape& shape : all) { if (!shape.gone) { add(shape.parts); } } }));
 	}
 
 	// Answers until there is nothing more asked.
@@ -139,7 +174,7 @@ public:
 			std::istringstream all(line);
 			for (std::string word; std::getline(all, word, '\t');) { words.push_back(word); }
 			words.resize(std::max<std::size_t>(words.size(), 4));
-			std::cout << (words[0] == "rows" ? startWith(words) : answer(words[0], words[1], words[2], words[3])) << '\n' << std::flush;
+			std::cout << (words[0] == "rows" ? startWith(words) : answer(words)) << '\n' << std::flush;
 		}
 	}
 
@@ -153,6 +188,7 @@ private:
 	{
 		std::string name;
 		std::function<bool()> isSo;
+		std::function<void()> make; // it so
 	};
 	struct Part
 	{
@@ -163,17 +199,20 @@ private:
 	};
 	struct Rows
 	{
+		const void* map;
 		const std::vector<std::string_view>* now;
 		std::vector<std::string_view> asWritten;
+		std::function<void(Thing&, int, int)> putIn;
 	};
 	struct Several
 	{
-		std::string name;
-		std::size_t first = 0;
+		std::vector<Kind> kinds;
 		std::function<std::vector<void*>()> now;
+		std::function<int(void*)> lookOf;
+		std::function<void*(int)> makes; // one more, of that kind, counted from 1
 		std::function<void(const std::string&, void*)> says;
 		std::map<void*, std::string> called;
-		std::size_t made = 0; // from which of the first the next is made
+		std::set<std::string> dead; // taken out of play by a test: their numbers are not free
 	};
 
 	void seen(const std::string& name, const auto& one)
@@ -218,8 +257,12 @@ private:
 
 	static std::string yes(bool so) { return so ? "yes" : "no"; }
 
-	std::string answer(const std::string& asked, const std::string& name, const std::string& second, const std::string& third)
+	std::string answer(const std::vector<std::string>& words)
 	{
+		const std::string& asked = words[0];
+		const std::string& name = words[1];
+		const std::string& second = words[2];
+		const std::string& third = words[3];
 		if (asked == "begin") { begin(static_cast<unsigned>(std::stoul(name))); return "yes"; }
 		if (asked == "restart") { restart(); return "yes"; }
 		if (asked == "press" || asked == "release") { return press(name, asked == "press"); }
@@ -230,13 +273,19 @@ private:
 		if (asked == "scene") { return scenes.contains(name) ? calledSo(scenes[name]) : "?"; }
 		if (asked == "enter")
 		{
-			if (!ways.contains(name)) { return "?"; }
-			ways[name]();
-			nameLists();
-			return "yes";
+			const auto its = scenes.find(name.substr(0, name.find('.')));
+			return its == scenes.end() ? "?" : makeSo(its->second, name);
 		}
 		if (asked == "sounds") { return allSo(sounds); }
 		if (asked == "names") { return joined(parts); }
+		if (asked == "maps") { return onMaps(); }
+		if (asked == "push")
+		{
+			if constexpr (requires { game->pushes(name); }) { if (!game->pushes(name)) { return "?"; } listAgain(); return "yes"; }
+			else { return "?"; }
+		}
+		if (asked == "spawn") { return spawn(words); }
+		if (asked == "reveal") { return reveal(words); }
 		if (asked == "copies") { return copies(); }
 		Part* const part = partOf(name);
 		if (asked == "shown") { return part ? yes(part->thing && isShown(*part->thing)) : isOfList(name) ? "no" : "?"; }
@@ -257,12 +306,14 @@ private:
 		{
 			if (!part->thing) { return "?"; }
 			part->leaves();
-			nameLists();
+			for (Several& all : lists) { for (const auto& [one, called] : all.called) { if (called == name) { all.dead.insert(name); } } }
+			listAgain();
 			return "yes";
 		}
 		if (asked == "cell") { return part->numbers.contains("column") ? numberOf(*part, "column") + " " + numberOf(*part, "row") : "?"; }
 		if (asked == "colors") { return part->thing ? colorsOf(*part->thing) : "?"; }
 		if (asked == "mirrored") { return part->thing ? mirrored(*part->thing) : "?"; }
+		if (asked == "become") { return makeSo(part->looks, second); }
 		if (asked == "look") { return part->looks.empty() ? "" : calledSo(part->looks); }
 		if (asked == "reads") { return part->thing ? textOf(*part->thing) : "?"; }
 		return "?";
@@ -331,7 +382,6 @@ private:
 		if (const auto found = parts.find(name); found != parts.end()) { return &found->second; }
 		for (const Several& all : lists)
 		{
-			if (name.compare(0, all.name.size() + 1, all.name + ".") != 0) { continue; }
 			for (const auto& [one, called] : all.called)
 			{
 				if (called != name) { continue; }
@@ -345,7 +395,10 @@ private:
 
 	bool isOfList(const std::string& name) const
 	{
-		return std::any_of(lists.begin(), lists.end(), [&](const Several& all) { return name == all.name || name.compare(0, all.name.size() + 1, all.name + ".") == 0; });
+		return std::any_of(lists.begin(), lists.end(), [&](const Several& all)
+		{
+			return std::any_of(all.kinds.begin(), all.kinds.end(), [&](const Kind& kind) { return name == kind.name || name.compare(0, kind.name.size() + 1, kind.name + ".") == 0; });
+		});
 	}
 
 	// Each that comes is called as the engine calls it: the file's own by their
@@ -367,16 +420,21 @@ private:
 					taken.insert(before->second);
 				}
 			}
-			const bool anew = called.empty() && now.size() >= all.first; // a new game
-			if (anew) { all.made = 0; }
-			std::size_t place = 0;
+			std::size_t first = 0;
+			for (const Kind& kind : all.kinds) { first += kind.first; }
+			const bool anew = called.empty() && (first > 0 || all.dead.empty()) && now.size() >= first; // a new game
+			if (anew) { all.dead.clear(); }
+			taken.insert(all.dead.begin(), all.dead.end());
+			std::map<std::string, std::size_t> place;
+			if (anew) { for (Kind& kind : all.kinds) { kind.made = 0; } }
 			for (void* one : now)
 			{
 				if (called.contains(one)) { continue; }
-				std::string from = all.name;
-				if (!anew && all.first > 0) { from += "." + std::to_string(all.made++ % all.first + 1); }
-				else if (anew && place >= all.first && all.first > 0) { from += "." + std::to_string(all.made++ % all.first + 1); }
-				++place;
+				const int look = all.lookOf(one);
+				const auto its = std::find_if(all.kinds.begin(), all.kinds.end(), [&](const Kind& kind) { return kind.look < 0 || kind.look == look; });
+				Kind& kind = its == all.kinds.end() ? all.kinds.front() : *its;
+				std::string from = kind.name;
+				if (kind.first > 0 && (!anew || place[from]++ >= kind.first)) { from += "." + std::to_string(kind.made++ % kind.first + 1); }
 				std::size_t number = 1;
 				while (taken.contains(from + "." + std::to_string(number))) { ++number; }
 				taken.insert(called[one] = from + "." + std::to_string(number));
@@ -392,15 +450,112 @@ private:
 		return names;
 	}
 
+	// The parts of shapes, and the map each is on.
+	std::string onMaps() const
+	{
+		std::string all;
+		for (const auto& through : shapesOn)
+		{
+			through([&](void* part, const void* map)
+			{
+				for (const Several& each : lists)
+				{
+					const auto called = each.called.find(part);
+					const auto on = std::find_if(maps.begin(), maps.end(), [&](const auto& one) { return one.second.map == map; });
+					if (called != each.called.end() && on != maps.end()) { all += (all.empty() ? "" : "\t") + called->second + " " + on->first; }
+				}
+			});
+		}
+		return all;
+	}
+
 	std::string copies() const
 	{
 		std::string all;
 		for (const Several& each : lists)
 		{
-			all += (all.empty() ? "" : "\t") + each.name;
-			for (const auto& [one, called] : each.called) { all += " " + called.substr(each.name.size() + 1); }
+			for (const Kind& kind : each.kinds)
+			{
+				all += (all.empty() ? "" : "\t") + kind.name;
+				for (const auto& [one, called] : each.called) { if (called.compare(0, kind.name.size() + 1, kind.name + ".") == 0) { all += " " + called.substr(kind.name.size() + 1); } }
+			}
 		}
 		return all;
+	}
+
+	std::string makeSo(const std::vector<Called>& all, const std::string& name)
+	{
+		const auto found = std::find_if(all.begin(), all.end(), [&](const Called& each) { return each.name == name; });
+		if (found == all.end() || !found->make) { return "?"; }
+		found->make();
+		listAgain();
+		return "yes";
+	}
+
+	// What was done from outside a frame is there at once.
+	void listAgain()
+	{
+		if constexpr (requires { game->listThings(); }) { game->listThings(); }
+		nameLists();
+	}
+
+	std::string spawn(const std::vector<std::string>& words)
+	{
+		std::map<std::string, std::string> said;
+		for (std::size_t i = 2; i + 1 < words.size(); i += 2) { said[words[i]] = words[i + 1]; }
+		for (Several& all : lists)
+		{
+			const auto kind = std::find_if(all.kinds.begin(), all.kinds.end(), [&](const Kind& each) { return each.name == words[1]; });
+			if (kind == all.kinds.end()) { continue; }
+			const int count = said.contains("count") ? std::stoi(said["count"]) : 1;
+			for (int i = 0; i < count; ++i)
+			{
+				void* const made = all.makes(static_cast<int>(kind - all.kinds.begin()) + 1);
+				if (!made) { return yes(i > 0); }
+				listAgain();
+				const std::string name = all.called[made];
+				if (kind->look >= 0 && all.lookOf(made) != kind->look) { makeSo(partOf(name)->looks, partOf(name)->looks.at(static_cast<std::size_t>(kind->look)).name); }
+				if (!put(*partOf(name), said)) { return "?"; }
+			}
+			return "yes";
+		}
+		return "?";
+	}
+
+	// Where a spawn says it goes, and how fast.
+	bool put(Part& made, const std::map<std::string, std::string>& said)
+	{
+		const auto number = [&](const std::string& word) { return std::stof(said.at(word)); };
+		for (const auto& [word, value] : said)
+		{
+			if (word == "x" || word == "y" || word == "velocity.x" || word == "velocity.y") { made.numbers.at(word).set(number(word)); }
+			else if (word == "middle.x") { made.thing->position.x = number(word) - made.thing->size.x / 2; }
+			else if (word == "middle.y") { made.thing->position.y = number(word) - made.thing->size.y / 2; }
+			else if (word == "column" || word == "row" || word == "into")
+			{
+				const auto map = maps.find(said.contains("into") ? said.at("into") : "");
+				if (map == maps.end()) { return false; }
+				map->second.putIn(*made.thing, said.contains("column") ? std::stoi(said.at("column")) : 1, said.contains("row") ? std::stoi(said.at("row")) : 1);
+			}
+			else if (!word.empty() && word != "count") { return false; }
+		}
+		return true;
+	}
+
+	// So many of those out of play are in it again.
+	std::string reveal(const std::vector<std::string>& words)
+	{
+		int left = static_cast<int>(std::stof(words[1]));
+		for (std::size_t i = 2; i < words.size() && left > 0; ++i)
+		{
+			Part* const part = partOf(words[i]);
+			if (!part || !part->thing || part->thing->visible) { continue; }
+			part->thing->visible = true;
+			if constexpr (requires { part->thing->touchable; }) { part->thing->touchable = true; }
+			--left;
+		}
+		listAgain();
+		return "yes";
 	}
 
 	static std::string calledSo(const std::vector<Called>& all)
@@ -468,28 +623,35 @@ private:
 		std::vector<std::string_view> now;
 		for (std::size_t i = 2; i < words.size(); ++i) { if (!words[i].empty()) { now.push_back(rowsGiven.emplace_back(words[i])); } }
 		if (now.size() != found->second.now->size()) { return "?"; }
-		put(found->second, now);
+		setRows(found->second, now);
 		rowsAreOthers = true;
 		return "yes";
 	}
 
-	static void put(const Rows& map, const std::vector<std::string_view>& rows)
+	template <typename Map, typename One>
+	static void putOn(const Map& map, One& thing, int column, int row)
+	{
+		if constexpr (requires { putInCell(thing, map, { column, row }); }) { putInCell(thing, map, { column, row }); }
+	}
+
+	static void setRows(const Rows& map, const std::vector<std::string_view>& rows)
 	{
 		for (std::size_t i = 0; i < rows.size(); ++i) { const_cast<std::string_view&>((*map.now)[i]) = rows[i]; }
 	}
 
 	void begin(unsigned seed)
 	{
-		if (!rowsAreOthers) { for (const auto& [name, map] : maps) { put(map, map.asWritten); } rowsGiven.clear(); }
+		if (!rowsAreOthers) { for (const auto& [name, map] : maps) { setRows(map, map.asWritten); } rowsGiven.clear(); }
 		rowsAreOthers = false;
 		if constexpr (std::is_constructible_v<Game, unsigned>) { game = std::make_unique<Game>(seed); }
 		else { game = std::make_unique<Game>(); }
 		states.clear();
 		sounds.clear();
 		scenes.clear();
-		ways.clear();
 		parts.clear();
 		lists.clear();
+		inShapes.clear();
+		shapesOn.clear();
 		passing.clear();
 		names(*this, *game);
 		nameLists();
@@ -508,9 +670,10 @@ private:
 	std::vector<Called> states;
 	std::vector<Called> sounds;
 	std::map<std::string, std::vector<Called>> scenes; // by the state they are in
-	std::map<std::string, std::function<void()>> ways; // to each of them
 	std::map<std::string, Part> parts;
 	std::vector<Several> lists;
+	std::vector<std::any> inShapes; // each goes through the lists of parts
+	std::vector<std::function<void(const std::function<void(void*, const void*)>&)>> shapesOn; // and tells which map each part is on
 	std::vector<std::string> passing; // of parts, those that come and go: until the next frame
 	std::set<std::string> moved; // by a test, since the last frame
 	std::map<std::string, Rows> maps;

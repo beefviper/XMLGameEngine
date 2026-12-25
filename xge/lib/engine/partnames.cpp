@@ -22,7 +22,8 @@ namespace xge
 			return all;
 		}
 
-		bool isNumber(const std::string& word) { return !word.empty() && std::all_of(word.begin(), word.end(), [](char digit) { return digit >= '0' && digit <= '9'; }); }
+		bool isDigit(char letter) { return letter >= '0' && letter <= '9'; }
+		bool isNumber(const std::string& word) { return !word.empty() && std::all_of(word.begin(), word.end(), isDigit); }
 
 		// playing.wave1.field.rocks.3 itself, then playing.wave1.rocks.3,
 		// playing.field.rocks.3, playing.rocks.3 and playing.rocks3.
@@ -70,27 +71,47 @@ namespace xge
 		return its->second;
 	}
 
+	std::string PartNames::of(const std::string& name)
+	{
+		for (const Object& object : plan.getCurrentObjects()) { if (object.name.str() == name) { return of(object); } }
+		if (const std::string its = firstKnown(name); !its.empty()) { return its; }
+		const std::vector<Object>& all = plan.getCurrentObjects();
+		const auto one = std::find_if(all.begin(), all.end(), [&](const Object& object) { return object.named(Name::of(name)); });
+		const std::string list = one == all.end() ? std::string{} : listOf(of(*one));
+		return list.empty() ? name : list;
+	}
+
+	// The first of the ways it may be called that the program knows, "" for none.
+	std::string PartNames::firstKnown(const std::string& name) const
+	{
+		const std::vector<std::string> names = shorter(name);
+		const auto its = std::find_if(names.begin(), names.end(), [&](const std::string& each) { return isKnown(each); });
+		return its == names.end() ? std::string{} : *its;
+	}
+
 	std::string PartNames::found(const Object& object) const
 	{
-		const auto first = [&](const std::string& name)
-		{
-			const std::vector<std::string> names = shorter(name);
-			const auto its = std::find_if(names.begin(), names.end(), [&](const std::string& each) { return isKnown(each); });
-			return its == names.end() ? std::string{} : *its;
-		};
-		if (const std::string name = first(object.name.str()); !name.empty()) { return name; }
+		if (const std::string name = firstKnown(object.name.str()); !name.empty()) { return name; }
 		std::vector<std::string> groups{ object.groupName.str() };
 		for (const Name group : object.outerGroups) { groups.push_back(group.str()); }
 		for (const std::string& group : groups)
 		{
 			if (group.empty()) { continue; }
+			// A list called after the group around: tiles.3 for fresh.3.
+			if (const std::string list = firstKnown(group); !list.empty() && lists.contains(list))
+			{
+				const std::string& name = object.name.str();
+				std::size_t own = name.size();
+				while (own > 0 && (isDigit(name[own - 1]) || name[own - 1] == '.')) { --own; }
+				return list + (own < name.size() && name[own] != '.' ? "." : "") + name.substr(own);
+			}
 			int place = 1;
 			for (const Object& other : plan.getCurrentObjects())
 			{
 				if (&other == &object || other.name == object.name) { break; }
 				if (other.inGroup(Name::of(group)) && other.copyOf.empty()) { ++place; }
 			}
-			if (const std::string name = first(group + "." + std::to_string(place)); !name.empty()) { return name; }
+			if (const std::string name = firstKnown(group + "." + std::to_string(place)); !name.empty()) { return name; }
 		}
 		return object.name.str();
 	}

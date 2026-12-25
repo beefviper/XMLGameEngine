@@ -26,6 +26,8 @@ namespace xge
 		PartNames(const Game& game, std::set<std::string> parts, std::set<std::string> lists);
 
 		const std::string& of(const Object& object);
+		// Of a group too, all of it.
+		std::string of(const std::string& name);
 		// The list a part of the program is in, "" when it is always there.
 		std::string listOf(const std::string& part) const;
 		// What the engine calls that list, of the scene that is played.
@@ -40,6 +42,7 @@ namespace xge
 
 		bool isKnown(const std::string& name) const { return parts.contains(name) || !listOf(name).empty(); }
 		std::string found(const Object& object) const;
+		std::string firstKnown(const std::string& name) const;
 
 		const Game& plan;
 		std::set<std::string> parts;

@@ -12,6 +12,7 @@
 #include <SFML/Graphics.hpp>
 
 #include <algorithm>
+#include <any>
 #include <array>
 #include <cmath>
 #include <cstdint>
