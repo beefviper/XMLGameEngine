@@ -492,11 +492,10 @@
     </expect>
   </test>
 
-  <test name="markoptions" from="twoplayers">
+  <test name="markoptions">
     <says>the options mark the pieces that can move, and leave the moves unmarked</says>
-    <set variable="options.moves">0</set>
-    <set variable="options.movable">1</set>
-    <wait>0.1</wait>
+    <tap button="m" /> <tap button="v" />
+    <tap button="num2" />
     <expect map="marks">
       <row>........</row>
       <row>........</row>

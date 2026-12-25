@@ -222,13 +222,10 @@
     <wait>0.02</wait>
     <expect object="pod" variable="fuel"><equal>800</equal></expect>
     <expect object="wrecked"><shown /></expect>
-    <expect object="scrap.1.1"><shown /></expect>
-    <expect object="scrap.2.1"><shown /></expect>
-    <expect object="scrap.3.1"><shown /></expect>
-    <expect object="scrap.4.1"><shown /></expect>
-    <remember name="was" object="scrap.1.1" />
+    <expect object="scrap" total="count"><equal>4</equal></expect>
+    <remember name="was" object="scrap" />
     <wait>0.33</wait>
-    <expect object="scrap.1.1" variable="y"><unequal>was.y</unequal></expect>
+    <expect object="scrap" variable="y"><unequal>was.y</unequal></expect>
   </test>
 
   <test name="after" from="wreck">
@@ -236,7 +233,7 @@
     <expect object="pod"><shown /><within>2.5</within></expect>
     <expect object="pod" variable="y"><below>45</below></expect>
     <expect object="wrecked"><hidden /></expect>
-    <expect object="scrap.1.1"><hidden /></expect>
+    <expect object="scrap"><hidden /></expect>
     <expect object="pod" variable="fuel"><equal>800</equal></expect>
   </test>
 

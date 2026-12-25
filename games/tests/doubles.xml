@@ -156,10 +156,9 @@
     <tap button="u" />
     <wait>0.02</wait>
     <expect object="tiles" total="count"><equal>2</equal></expect>
-    <expect object="fresh.3" variable="column"><equal>1</equal></expect> <expect object="fresh.3" variable="row"><equal>1</equal></expect>
-    <expect object="fresh.4" variable="column"><equal>3</equal></expect> <expect object="fresh.4" variable="row"><equal>1</equal></expect>
-    <expect object="fresh.3" variable="value"><equal>8</equal></expect>
-    <expect object="fresh.4" variable="value"><equal>8</equal></expect>
+    <expect object="tiles" variable="column" total="lowest"><equal>1</equal></expect> <expect object="tiles" variable="column" total="highest"><equal>3</equal></expect>
+    <expect object="tiles" variable="row"><equal>1</equal></expect>
+    <expect object="tiles" variable="value"><equal>8</equal></expect>
     <expect object="status" variable="score"><equal>0</equal></expect>
   </test>
 

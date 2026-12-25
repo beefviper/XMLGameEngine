@@ -20,7 +20,7 @@
   <xsl:variable name="new-game" select="//state/inputs//reset[not(@*)] | //state/conditions//reset[not(@*)] | //state/timers//reset[not(@*)] | //state//demo | $scenes" />
   <!-- and those a new game does -->
   <xsl:variable name="again" select="$restarted | $objects[$new-game][count(. | $dying) = count($dying) or velocity or parent::group/velocity or sprite/bitmap/@scene or @looks or (. | parent::group)/actions/action/*[not(self::fire or self::spawn or self::play)] or light or (. | parent::group)/dark[normalize-space(.) = 'unseen'] or count((. | parent::group) | $held-things) = count($held-things) + count(parent::group[count(. | $held-things) != count($held-things)]) or timers or ancestor::group/timers or (position | velocity | variables | parent::group/position | parent::group/velocity)/descendant::*[not(*)][key('scene-number', normalize-space(.))] or count(. | $untouching) = count($untouching)
-      or .//random or key('changed-by-name', @name) or key('become-by-name', @name) or .//become
+      or .//random or key('changed-by-name', @name) or key('counted-by-name', @name) or key('become-by-name', @name) or .//become
       or (. | parent::group)//*[self::inc or self::dec or self::set][not(contains(@variable, '.'))]][not(@name = /game/keeps/keep/@object)][not(parent::map)]" />
   <!-- of many that each have a place, those that nothing ever changes -->
   <xsl:variable name="standing" select="$starts-staying[count(. | $dying) != count($dying)] | $grids-staying[not(sprite[2] or sprite/bitmap/@scene or (. | ancestor::group)/*[self::timers or self::variables or self::heading or self::facing or self::altitude or self::actions]
@@ -30,6 +30,7 @@
   <xsl:variable name="groups-restarted" select="($kinds[self::group][not(@copies or parent::map)] | $outer-groups)[@name = //reset/@object] | $groups-again" />
   <!-- those whose look a rule changes -->
   <xsl:key name="changed-by-name" match="inc | dec | set" use="substring-before(@variable, '.')" />
+  <xsl:key name="counted-by-name" match="count[@into]" use="substring-before(@into, '.')" />
   <xsl:key name="become-by-name" match="become" use="@object" />
   <xsl:variable name="looked" select="$objects[(. | parent::group)/sprite[2]][key('become-by-name', @name) or @looks or (. | parent::group)//become[not(@object)]]" />
 
