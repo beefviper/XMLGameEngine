@@ -55,6 +55,7 @@ namespace xge
 		{
 			const std::string& name = object.name.str();
 			const std::string& part = of(object);
+			++times[part];
 			const std::string list = listOf(part);
 			const std::string number = part.substr(list.size());
 			if (list.empty() || name.size() < number.size() || name.compare(name.size() - number.size(), number.size(), number) != 0) { continue; }
@@ -62,6 +63,14 @@ namespace xge
 			const std::string inGame = name.substr(0, name.size() - number.size());
 			if (std::none_of(all.begin(), all.end(), [&](const OfGame& each) { return each.name == inGame; })) { all.push_back({ inGame, object.ownerScene.str() }); }
 		}
+	}
+
+	bool PartNames::isShared(const Object& object)
+	{
+		const std::string& part = of(object);
+		if (const auto its = named.find(listOf(part)); its != named.end()) { return its->second.size() > 1; }
+		const auto its = times.find(part);
+		return its != times.end() && its->second > 1;
 	}
 
 	const std::string& PartNames::of(const Object& object)

@@ -577,6 +577,8 @@ constexpr float slack = 0.0001f;
         <xsl:variable name="body">
         <xsl:if test="$asking and $screens">&#9;&#9;const Screen before = screen();&#10;</xsl:if>
         <xsl:if test="$card-thinking">&#9;&#9;computerPlays(elapsed);&#10;</xsl:if>
+        <!-- it goes by the numbers as they are now -->
+        <xsl:for-each select="$tapping/ancestor::state[count(. | $followings) = count($followings)]"><xsl:text>&#9;&#9;if (screen() == </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>) { </xsl:text><xsl:call-template name="follow-name" /><xsl:text>(); }&#10;</xsl:text></xsl:for-each>
         <xsl:if test="$tapping">&#9;&#9;computerTaps();&#10;</xsl:if>
         <xsl:if test="$holding">&#9;&#9;computerHolds(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
         <xsl:if test="$mannered">&#9;&#9;computerTaps(elapsed);&#10;</xsl:if>

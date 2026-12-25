@@ -77,7 +77,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - [x] **2. The author** reads Volley's and says whether to move the rest.
   - [x] **3. Homefold and Checkers (M).** Counts and totals, a whole group set, a map to begin from and one to expect, drawn as rows.
   - [x] **4. The other games (L).** Every shipped game has its file. A C++ test is taken out only when an XML one checks the same, and every test of a game moves: only a test of the engine that borrows a game stays in C++. That a game plays alike at every step length (`xge/tests/long/test_whole_games.cpp`) is the engine's to keep, and stays there. A word still found missing is said to the author and added.
-  - [ ] **5. A written-out game (M),** with [W1](#w1-writing-out-by-the-words): how a program answers the same few questions, so one file checks both. [The form](reference/tests.md#played-by-another-program) is settled; `windows-cpp` answers for every game, and holds all the tests of those in `played_by_tests` (`scripts/cmake/tests.cmake`). Left: what its other games cannot say or do otherwise, and all of it for `web-js`.
+  - [ ] **5. A written-out game (M),** with [W1](#w1-writing-out-by-the-words): how a program answers the same few questions, so one file checks both. [The form](reference/tests.md#played-by-another-program) is settled; both generators answer for every game with nothing written for it by hand. Left: the games in `not_held_by_windows_cpp` and `not_held_by_web_js` (`scripts/cmake/tests.cmake`), which hold most of their tests and not all.
 
 ### Retired
 

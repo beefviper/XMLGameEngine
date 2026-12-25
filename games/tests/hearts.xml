@@ -69,7 +69,7 @@
         <send object="cards.8.2" into="eastcards" /> <send object="cards.9.2" into="eastcards" /> <send object="cards.10.2" into="eastcards" />
         <send object="cards.11.2" into="eastcards" /> <send object="cards.12.2" into="eastcards" /> <send object="cards.13.2" into="eastcards" />
         <send object="cards.1.2" into="eastcards" />
-    <expect object="mine" sprite="passing" />
+    <expect object="table" sprite="passing" />
   </test>
 
   <test name="selects" from="dealt">
@@ -111,7 +111,7 @@
     <expect object="cards.13.2" holder="mine" />
     <expect object="cards.12.2" holder="mine" />
     <expect object="mine" variable="selected"><equal>0</equal></expect>
-    <expect object="westcards" sprite="playing" />
+    <expect object="table" sprite="playing" />
   </test>
 
   <test name="leads" from="left">
