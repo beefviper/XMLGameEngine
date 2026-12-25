@@ -12,6 +12,8 @@
     <xsl:choose>
       <xsl:when test="ancestor::map">of one in a map</xsl:when>
       <xsl:when test="not(ancestor::object or ancestor::group)">of nothing</xsl:when>
+      <!-- pushed by its keys no more: until they are looked at again, in the next state -->
+      <xsl:when test="ancestor::object[count(. | $drivers) = count($drivers)][not(actions/action[move or climb or jump])] and not(ancestor::condition) and ../set[$states/conditions/condition[push or pop][concat(@object, '.', @variable) = current()/../set/@variable]]" />
       <xsl:when test="ancestor::group/actions/action[move] or (ancestor::object | ancestor::group)/actions/action[thrust or turn or climb or jump or swing] or ancestor::object/actions/action/move and $states/computer">of one that its keys move</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -21,6 +23,7 @@
       <xsl:when test="ancestor::object[count(. | $stopped-steering) = count($stopped-steering)]"><xsl:for-each select="ancestor::object"><xsl:call-template name="stand-still" /></xsl:for-each><xsl:text>;</xsl:text></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($thing, '.velocity = {};')" /><xsl:if test="(ancestor::object | ancestor::group)[descendant-or-self::*[count(. | $walkers) = count($walkers)]]"><xsl:value-of select="concat(' ', $thing, '.walk.told = Walk::Told::Nothing;')" /></xsl:if></xsl:otherwise>
     </xsl:choose>
+    <xsl:for-each select="(ancestor::object | ancestor::group)/actions/action[count(. | $driving) = count($driving)]"><xsl:value-of select="concat(' ', $thing, '.')" /><xsl:call-template name="member-name" /><xsl:text> = false;</xsl:text></xsl:for-each>
     <xsl:if test="(ancestor::object | ancestor::group)/acceleration"><xsl:value-of select="concat(' ', $thing, '.acceleration = {};')" /></xsl:if>
   </xsl:template>
 

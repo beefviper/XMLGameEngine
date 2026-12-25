@@ -34,9 +34,11 @@
   <xsl:include href="words/animation.xsl" />
   <xsl:include href="words/become.xsl" />
   <xsl:include href="words/bitmap.xsl" />
+  <xsl:include href="words/board.xsl" />
   <xsl:include href="words/bounce.xsl" />
   <xsl:include href="words/cells.xsl" />
   <xsl:include href="words/chase.xsl" />
+  <xsl:include href="words/checks.xsl" />
   <xsl:include href="words/carry.xsl" />
   <xsl:include href="words/choose.xsl" />
   <xsl:include href="words/circle.xsl" />
@@ -50,6 +52,8 @@
   <xsl:include href="words/despawn.xsl" />
   <xsl:include href="words/die.xsl" />
   <xsl:include href="words/drag.xsl" />
+  <xsl:include href="words/drawing.xsl" />
+  <xsl:include href="words/field.xsl" />
   <xsl:include href="words/fire.xsl" />
   <xsl:include href="words/follow.xsl" />
   <xsl:include href="words/friction.xsl" />
@@ -61,17 +65,30 @@
   <xsl:include href="words/held.xsl" />
   <xsl:include href="words/hitbox.xsl" />
   <xsl:include href="words/live.xsl" />
+  <xsl:include href="words/holders.xsl" />
+  <xsl:include href="words/accepts.xsl" />
+  <xsl:include href="words/pick.xsl" />
+  <xsl:include href="words/lists.xsl" />
+  <xsl:include href="words/hole.xsl" />
   <xsl:include href="words/hop.xsl" />
   <xsl:include href="words/inc.xsl" />
+  <xsl:include href="words/joins.xsl" />
+  <xsl:include href="words/jump.xsl" />
   <xsl:include href="words/keep.xsl" />
   <xsl:include href="words/knock.xsl" />
   <xsl:include href="words/land.xsl" />
+  <xsl:include href="words/light.xsl" />
   <xsl:include href="words/line.xsl" />
+  <xsl:include href="words/march.xsl" />
+  <xsl:include href="words/match.xsl" />
   <xsl:include href="words/maze.xsl" />
   <xsl:include href="words/move.xsl" />
   <xsl:include href="words/pad.xsl" />
   <xsl:include href="words/parts.xsl" />
   <xsl:include href="words/play.xsl" />
+  <xsl:include href="words/players.xsl" />
+  <xsl:include href="words/polygon.xsl" />
+  <xsl:include href="words/poses.xsl" />
   <xsl:include href="words/rectangle.xsl" />
   <xsl:include href="words/reset.xsl" />
   <xsl:include href="words/reveal.xsl" />
@@ -82,19 +99,48 @@
   <xsl:include href="words/scenes.xsl" />
   <xsl:include href="words/screens.xsl" />
   <xsl:include href="words/seat.xsl" />
+  <xsl:include href="words/sees.xsl" />
   <xsl:include href="words/seek.xsl" />
+  <xsl:include href="words/shape.xsl" />
+  <xsl:include href="words/sheet.xsl" />
+  <xsl:include href="words/shove.xsl" />
   <xsl:include href="words/spawn.xsl" />
+  <xsl:include href="words/split.xsl" />
+  <xsl:include href="words/steps.xsl" />
   <xsl:include href="words/stick.xsl" />
   <xsl:include href="words/swing.xsl" />
   <xsl:include href="words/tether.xsl" />
+  <xsl:include href="words/marks.xsl" />
+  <xsl:include href="words/claims.xsl" />
+  <xsl:include href="words/hexagons.xsl" />
+  <xsl:include href="words/moves.xsl" />
+  <xsl:include href="words/supply.xsl" />
+  <xsl:include href="words/connects.xsl" />
+  <xsl:include href="words/piles.xsl" />
+  <xsl:include href="words/routes.xsl" />
+  <xsl:include href="words/stacks.xsl" />
+  <xsl:include href="words/taps.xsl" />
+  <xsl:include href="words/holding.xsl" />
+  <xsl:include href="words/manner.xsl" />
+  <xsl:include href="words/palette.xsl" />
+  <xsl:include href="words/blink.xsl" />
+  <xsl:include href="words/mirror.xsl" />
+  <xsl:include href="words/through.xsl" />
+  <xsl:include href="words/patterns.xsl" />
+  <xsl:include href="words/onto.xsl" />
+  <xsl:include href="words/think.xsl" />
   <xsl:include href="words/text.xsl" />
   <xsl:include href="words/stop.xsl" />
   <xsl:include href="words/thrust.xsl" />
   <xsl:include href="words/tiles.xsl" />
+  <xsl:include href="words/turns.xsl" />
   <xsl:include href="words/timer.xsl" />
+  <xsl:include href="words/total.xsl" />
   <xsl:include href="words/touchable.xsl" />
   <xsl:include href="words/track.xsl" />
   <xsl:include href="words/trigger.xsl" />
+  <xsl:include href="words/type.xsl" />
+  <xsl:include href="words/undo.xsl" />
   <xsl:include href="words/wrap.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
@@ -121,6 +167,10 @@
         <exsl:document href="source/sounds.h" method="text" encoding="UTF-8"><xsl:call-template name="sounds-header" /></exsl:document>
         <exsl:document href="source/sounds.cpp" method="text" encoding="UTF-8"><xsl:call-template name="sounds-file" /></exsl:document>
       </xsl:if>
+      <xsl:if test="$pieces">
+        <exsl:document href="source/board.h" method="text" encoding="UTF-8"><xsl:call-template name="board-header" /></exsl:document>
+        <exsl:document href="source/board.cpp" method="text" encoding="UTF-8"><xsl:call-template name="board-file" /></exsl:document>
+      </xsl:if>
       <xsl:if test="$demo">
         <exsl:document href="source/demo.h" method="text" encoding="UTF-8"><xsl:call-template name="demo-file" /></exsl:document>
       </xsl:if>
@@ -141,12 +191,17 @@ output/
         <file path="source/sounds.h" />
         <file path="source/sounds.cpp" />
       </xsl:if>
+      <xsl:if test="$pieces">
+        <file path="source/board.h" />
+        <file path="source/board.cpp" />
+      </xsl:if>
       <xsl:if test="$demo"><file path="source/demo.h" /></xsl:if>
       <file path="CMakeLists.txt" />
       <file path="README.md" />
       <file path=".gitignore" />
       <license path="LICENSE" from="LICENSE" />
       <xsl:for-each select="$fonts"><asset path="{.}" /></xsl:for-each>
+      <xsl:for-each select="$picture-files | $recordings/path"><asset path="{normalize-space(.)}" /></xsl:for-each>
     </generated>
   </xsl:template>
 </xsl:stylesheet>

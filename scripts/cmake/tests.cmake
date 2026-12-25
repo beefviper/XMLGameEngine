@@ -325,32 +325,78 @@ xge_ctest_folder(xgetest long
 #
 # A game that a generator can write gets a line in its list.
 set(windows_cpp_games
+	games/descriptions/backgammon
 	games/descriptions/baseline
+	games/descriptions/beaddrop
+	games/descriptions/belfry
+	games/descriptions/blackjack
 	games/descriptions/brickbat
+	games/descriptions/burrow
+	games/descriptions/cannonhill
+	games/descriptions/capsules
+	games/descriptions/cellarpests
+	games/descriptions/checkers
 	games/descriptions/cometrun
 	games/descriptions/coralkeep
+	games/descriptions/cornerhop
+	games/descriptions/crates
+	games/descriptions/crosswise
+	games/descriptions/crownfall
+	games/descriptions/crumbs
+	games/descriptions/cubehop
 	games/descriptions/cueball
+	games/descriptions/darkmanor
 	games/descriptions/dockside
+	games/descriptions/dotsandboxes
+	games/descriptions/doubles
 	games/descriptions/embers
+	games/descriptions/fenceline
+	games/descriptions/fivedice
 	games/descriptions/flaklanes
+	games/descriptions/fourinarow
+	games/descriptions/foxfold
+	games/descriptions/hailword
 	games/descriptions/hedgehop
 	games/descriptions/hivebreaker
 	games/descriptions/homefold
 	games/descriptions/junkstorm
+	games/descriptions/klondike
 	games/descriptions/lilyrun
+	games/descriptions/millward
+	games/descriptions/minefield
+	games/descriptions/mossworm
+	games/descriptions/mowline
 	games/descriptions/nightwings
 	games/descriptions/pinball
+	games/descriptions/prismfall
+	games/descriptions/prismfall2
 	games/descriptions/puttpark
+	games/descriptions/pyramid
+	games/descriptions/quadfall
+	games/descriptions/ravine
+	games/descriptions/reversi
+	games/descriptions/robothalls
 	games/descriptions/rockfall
 	games/descriptions/sapper
+	games/descriptions/scaffold
+	games/descriptions/shortorder
 	games/descriptions/skyshield
 	games/descriptions/snake
+	games/descriptions/snowhouse
 	games/descriptions/sparring
 	games/descriptions/speedway
+	games/descriptions/starleap
 	games/descriptions/subhunt
 	games/descriptions/sunwell
+	games/descriptions/swarmdive
 	games/descriptions/tankduel
 	games/descriptions/threekeys
+	games/descriptions/tictactoe
+	games/descriptions/tinrow
+	games/descriptions/touchdown
+	games/descriptions/tumblers
+	games/descriptions/vinerun
+	games/descriptions/voiddrift
 	games/descriptions/volley
 	games/descriptions/volley_min
 	games/descriptions/wicket
@@ -366,6 +412,7 @@ set(windows_cpp_games
 	xge/tests/written/marbles
 	xge/tests/written/marmots
 	xge/tests/written/owls
+	xge/tests/written/parcels
 	xge/tests/written/rearranged
 	xge/tests/written/screens
 	xge/tests/written/skiff

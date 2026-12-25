@@ -13,7 +13,7 @@
 
      A group of groups that have nothing of their own but a letter says so:
      letters="yes". In a scene, where another has other rows, how many is not said:
-     copies="any", made again from the rows of the scene that is entered. A map of <cells />, which things step about in, is left as it is. What starts
+     copies="any", made again from the rows of the scene that is entered (or, where the target enters each afresh, how many it has). A map of <cells />, which things step about in, is left as it is. What starts
      the map again starts what was in it.
 
      Mode "laid", before the scenes are put together (prepare.xsl). -->
@@ -26,22 +26,34 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="laid" /></xsl:copy>
   </xsl:template>
 
-  <xsl:template match="states/objects/map[row and not(cells)] | state/objects/map[row and not(cells)] | scene/objects/map[row and not(cells)]" mode="laid">
+  <xsl:template match="state/objects/map[row and not(cells)] | scene/objects/map[row and not(cells)]" mode="laid">
     <map><xsl:copy-of select="@* | *[not(self::group or self::object)]" /></map>
     <xsl:apply-templates select="group | object" mode="laid" />
+  </xsl:template>
+
+  <!-- One every state may show: as the target takes it, laid out too or left a map. -->
+  <xsl:variable name="shared-maps-laid" select="true()" />
+  <xsl:template match="states/objects/map[row and not(cells)]" mode="laid">
+    <xsl:choose>
+      <xsl:when test="$shared-maps-laid">
+        <map><xsl:copy-of select="@* | *[not(self::group or self::object)]" /></map>
+        <xsl:apply-templates select="group | object" mode="laid" />
+      </xsl:when>
+      <xsl:otherwise><xsl:copy><xsl:apply-templates select="@* | node()" mode="laid" /></xsl:copy></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="map[row and not(cells)]//group[@char] | map[row and not(cells)]/object[@char]" mode="laid">
     <xsl:variable name="map" select="ancestor::map" />
     <xsl:variable name="rows"><xsl:for-each select="$map/row"><xsl:value-of select="normalize-space(.)" /></xsl:for-each></xsl:variable>
     <!-- a group on one tile only is that one thing -->
-    <xsl:variable name="alone" select="self::group[@name][not(ancestor::scene)] and string-length($rows) - string-length(translate($rows, @char, '')) = 1" />
+    <xsl:variable name="alone" select="$one-on-a-map and self::group[@name][not(ancestor::scene)] and string-length($rows) - string-length(translate($rows, @char, '')) = 1" />
     <xsl:copy>
       <xsl:copy-of select="@name | @class" />
       <xsl:if test="$alone"><xsl:attribute name="single">yes</xsl:attribute></xsl:if>
       <xsl:if test="self::group and not($alone)">
         <xsl:choose>
-          <xsl:when test="ancestor::scene"><xsl:attribute name="copies">any</xsl:attribute></xsl:when>
+          <xsl:when test="ancestor::scene and not($enters-afresh)"><xsl:attribute name="copies">any</xsl:attribute></xsl:when>
           <xsl:otherwise><xsl:attribute name="many"><xsl:value-of select="string-length($rows) - string-length(translate($rows, @char, ''))" /></xsl:attribute></xsl:otherwise>
         </xsl:choose>
         <xsl:attribute name="map"><xsl:value-of select="$map/@name" /></xsl:attribute>
@@ -75,18 +87,21 @@
        the looks of one group: number="yes", for the number of its look is told as one
        is made. Of what a shape's cells are, told="yes": the letter of the cell tells
        which, or any="yes" when they share one, for it is any of them. -->
+  <xsl:variable name="told-by-cell" select="true()" />
+  <!-- whether the target writes a group on one tile only as the one thing it is -->
+  <xsl:variable name="one-on-a-map" select="true()" />
   <xsl:template match="map[cells][not(row)]/group[group[2]][not(group[not(@name and sprite) or sprite[2] or sprite/@name or *[not(self::sprite)] or @*[not(name() = 'name' or name() = 'char')]])]" mode="laid">
     <xsl:variable name="outer" select="." />
     <group>
       <xsl:choose>
-        <xsl:when test="..//shape and @char"><xsl:attribute name="any">yes</xsl:attribute><xsl:copy-of select="@char" /></xsl:when>
-        <xsl:when test="..//shape"><xsl:attribute name="told">yes</xsl:attribute></xsl:when>
+        <xsl:when test="$told-by-cell and ..//shape and @char"><xsl:attribute name="any">yes</xsl:attribute><xsl:copy-of select="@char" /></xsl:when>
+        <xsl:when test="$told-by-cell and ..//shape"><xsl:attribute name="told">yes</xsl:attribute></xsl:when>
         <xsl:otherwise><xsl:attribute name="number">yes</xsl:attribute></xsl:otherwise>
       </xsl:choose>
       <xsl:copy-of select="@*[not(name() = 'char')]" />
       <xsl:for-each select="group">
         <xsl:variable name="look"><xsl:call-template name="sprites"><xsl:with-param name="outer" select="$outer" /></xsl:call-template></xsl:variable>
-        <sprite name="{@name}"><xsl:if test="$outer/..//shape"><xsl:copy-of select="@char" /></xsl:if><xsl:copy-of select="exsl:node-set($look)/sprite/*" /></sprite>
+        <sprite name="{@name}"><xsl:if test="$told-by-cell and $outer/..//shape"><xsl:copy-of select="@char" /></xsl:if><xsl:copy-of select="exsl:node-set($look)/sprite/*" /></sprite>
       </xsl:for-each>
       <xsl:copy-of select="*[not(self::group or self::sprite)]" />
     </group>
@@ -123,7 +138,8 @@
 
   <!-- a map every state may show: what is in it is shown -->
   <xsl:template match="show[@object = /game/states/objects/map[row and not(cells)]/@name]" mode="laid">
-    <xsl:for-each select="/game/states/objects/map[@name = current()/@object]/*[self::group or self::object]">
+    <xsl:if test="not($shared-maps-laid)"><xsl:copy-of select="." /></xsl:if>
+    <xsl:for-each select="/game/states/objects/map[$shared-maps-laid][@name = current()/@object]/*[self::group or self::object]">
       <show object="{@name}" />
     </xsl:for-each>
   </xsl:template>

@@ -13,7 +13,7 @@
 
   <xsl:template match="object/actions | group/actions | action | action/move/@direction" mode="knows" />
   <xsl:template match="action/@name" mode="knows">
-    <xsl:if test="../../../variables/variable/@name = string(.)">an action and a variable both called <xsl:value-of select="." /></xsl:if>
+    <xsl:if test="../../../variables/variable/@name = string(.) and (../*[self::move or self::thrust or self::turn or self::swing or self::play] or $held-on[count(. | current()/..) = 1])">an action and a variable both called <xsl:value-of select="." /></xsl:if>
   </xsl:template>
   <xsl:template match="action/move" mode="knows">
     <xsl:if test="wait">a &lt;move&gt; from cell to cell</xsl:if>
@@ -26,31 +26,58 @@
   </xsl:template>
 
   <!-- void dotStop(); void paddleServe(Paddle& paddle); -->
-  <xsl:variable name="doing" select="($kinds | $outer-groups)/actions/action[*[not(self::move or self::track or self::thrust or self::turn or self::swing or self::play[@sound = $loops/@name])]]" />
+  <xsl:variable name="doing" select="($kinds | $outer-groups)/actions/action[*[not(self::move or self::climb[not(count(. | $climbs-once) = count($climbs-once))] or self::track or self::thrust or self::turn or self::swing or self::play[@sound = $loops/@name])]]" />
   <xsl:template name="action-head">
+    <xsl:param name="named" select="true()" />
     <xsl:variable name="does" select="@name" />
     <xsl:for-each select="../..">
       <xsl:call-template name="rule-name"><xsl:with-param name="what"><xsl:call-template name="capital"><xsl:with-param name="name" select="$does" /></xsl:call-template></xsl:with-param></xsl:call-template>
       <xsl:text>(</xsl:text>
-      <xsl:if test="self::group"><xsl:apply-templates select="." mode="type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="one" /></xsl:if>
+      <xsl:if test="self::group"><xsl:apply-templates select="." mode="type" /><xsl:text>&amp;</xsl:text><xsl:if test="$named"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="one" /></xsl:if></xsl:if>
       <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="actions/action[@name = $does]" /><xsl:with-param name="says" select="concat(substring(', ', 1, 2 * boolean(self::group)), 'float elapsed')" /></xsl:call-template>
       <xsl:text>)</xsl:text>
     </xsl:for-each>
   </xsl:template>
+  <!-- those that say whether they were done: <trigger ...><otherwise> -->
+  <xsl:variable name="answering" select="$doing[@name = //trigger[otherwise]/@action]" />
+  <xsl:template name="action-returns"><xsl:choose><xsl:when test="count(. | $answering) = count($answering)">bool </xsl:when><xsl:otherwise>void </xsl:otherwise></xsl:choose></xsl:template>
   <xsl:template name="action-names">
-    <xsl:for-each select="$doing"><xsl:text>&#9;&#9;void </xsl:text><xsl:call-template name="action-head" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
+    <xsl:for-each select="$doing"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="action-returns" /><xsl:call-template name="action-head" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
   </xsl:template>
   <xsl:template name="action-functions">
     <xsl:for-each select="$doing">
-      <xsl:text>&#10;&#9;void Game::</xsl:text><xsl:call-template name="action-head" /><xsl:text>&#10;&#9;{&#10;</xsl:text>
+      <xsl:variable name="one"><xsl:apply-templates select="../.." mode="one" /></xsl:variable>
+      <xsl:variable name="answers" select="count(. | $answering) = count($answering)" />
+      <xsl:variable name="body">
       <!-- what is out of the game answers no key -->
-      <xsl:for-each select="ancestor::*[2][descendant-or-self::*[count(. | $dying) = count($dying)]]"><xsl:text>&#9;&#9;if (!</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>.visible) { return; }&#10;</xsl:text></xsl:for-each>
+      <xsl:for-each select="ancestor::*[2][descendant-or-self::*[count(. | $dying) = count($dying)]]"><xsl:text>&#9;&#9;if (!</xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>.visible) { return</xsl:text><xsl:if test="$answers"> false</xsl:if><xsl:text>; }&#10;</xsl:text></xsl:for-each>
+      <xsl:if test="$answers"><xsl:call-template name="answered"><xsl:with-param name="commands" select="*" /><xsl:with-param name="thing" select="string($one)" /></xsl:call-template></xsl:if>
+      <xsl:if test="not($answers)">
       <xsl:call-template name="when">
-        <xsl:with-param name="test" select="''" /><xsl:with-param name="commands" select="*[not(self::move or self::thrust or self::turn or self::swing or self::play[@sound = $loops/@name])]" />
-        <xsl:with-param name="thing"><xsl:apply-templates select="../.." mode="one" /></xsl:with-param>
+        <xsl:with-param name="test" select="''" /><xsl:with-param name="commands" select="*[not(self::move or self::climb[not(count(. | $climbs-once) = count($climbs-once))] or self::thrust or self::turn or self::swing or self::play[@sound = $loops/@name])]" />
+        <xsl:with-param name="thing" select="string($one)" />
       </xsl:call-template>
+      </xsl:if>
+      </xsl:variable>
+      <!-- what it does may be the same whichever does it -->
+      <xsl:text>&#10;&#9;</xsl:text><xsl:call-template name="action-returns" /><xsl:text>Game::</xsl:text><xsl:call-template name="action-head"><xsl:with-param name="named" select="contains(translate($body, '.,()&amp;;*&#9;&#10;', '          '), concat(' ', $one, ' '))" /></xsl:call-template><xsl:text>&#10;&#9;{&#10;</xsl:text>
+      <xsl:value-of select="$body" />
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>
+  </xsl:template>
+
+  <!-- if (!type(...)) { return false; } play(...); return true; -->
+  <xsl:template name="answered">
+    <xsl:param name="commands" />
+    <xsl:param name="thing" />
+    <xsl:for-each select="$commands">
+      <xsl:variable name="refusable"><xsl:apply-templates select="." mode="refusable"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:variable>
+      <xsl:choose>
+        <xsl:when test="$refusable != ''"><xsl:value-of select="concat('&#9;&#9;if (!', $refusable, ') { return false; }&#10;')" /></xsl:when>
+        <xsl:otherwise><xsl:call-template name="lines"><xsl:with-param name="commands" select="." /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:call-template></xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
+    <xsl:text>&#9;&#9;return true;&#10;</xsl:text>
   </xsl:template>
 
   <!-- those of an axis, in the order of the file -->
@@ -89,7 +116,11 @@
       <xsl:for-each select="$steers">
         <xsl:value-of select="concat('&#9;&#9;', $one, '.')" /><xsl:call-template name="member-name" /><xsl:text> = </xsl:text><xsl:call-template name="held-name" /><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
-      <xsl:value-of select="concat('&#9;&#9;', $one, '.velocity.', $axis, ' = ')" />
+      <xsl:variable name="waits" select="$axis = 'x' and count(. | $footed) = count($footed)" />
+      <xsl:choose>
+        <xsl:when test="$waits"><xsl:value-of select="concat('&#9;&#9;', $one, '.across = ')" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;', $one, '.velocity.', $axis, ' = ')" /></xsl:otherwise>
+      </xsl:choose>
       <xsl:if test="$on"><xsl:apply-templates select="$on" mode="steer"><xsl:with-param name="alone" select="not($back)" /></xsl:apply-templates></xsl:if>
       <xsl:if test="$back">
         <xsl:choose>
@@ -98,7 +129,9 @@
         </xsl:choose>
         <xsl:apply-templates select="$back" mode="steer" />
       </xsl:if>
-      <xsl:text>;&#10;&#9;}&#10;</xsl:text>
+      <xsl:text>;&#10;</xsl:text>
+      <xsl:if test="$waits and count(. | $slithering) != count($slithering)"><xsl:text>&#9;&#9;</xsl:text><xsl:if test="$jumps"><xsl:value-of select="concat('if (!', $one, '.jumping) { ')" /></xsl:if><xsl:value-of select="concat($one, '.velocity.x = ', $one, '.across;')" /><xsl:if test="$jumps"> }</xsl:if><xsl:text>&#10;</xsl:text></xsl:if>
+      <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
   </xsl:template>
   <!-- up, as steerY is given it -->

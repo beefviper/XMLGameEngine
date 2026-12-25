@@ -108,15 +108,15 @@ TEST_CASE("windows-cpp lists each word it cannot write, once, and writes nothing
 	std::string said;
 	try
 	{
-		write("burrow", folder.path / "out");
+		write("spades", folder.path / "out");
 	}
 	catch (const GenerateError& error)
 	{
 		said = error.what();
 	}
-	CHECK(said.find("windows-cpp cannot write these parts of burrow.xml yet:") != std::string::npos);
-	const std::string maze = "\n  <maze> in <object>";
-	CHECK(said.find(maze) != std::string::npos);
-	CHECK(said.find(maze) == said.rfind(maze));
+	CHECK(said.find("windows-cpp cannot write these parts of spades.xml yet:") != std::string::npos);
+	const std::string team = "\n  <team> in <member>";
+	CHECK(said.find(team) != std::string::npos);
+	CHECK(said.find(team) == said.rfind(team));
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }

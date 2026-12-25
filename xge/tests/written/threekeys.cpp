@@ -136,6 +136,7 @@ TEST_CASE("a new game puts everything back in its own room", "[threekeys]")
 	CHECK(game.screen() == Screen::Title);
 	tap(game, Key::Num1);
 	CHECK(game.sword.here);
+	CHECK(game.sword.position == sf::Vector2f{ 100, 380 });
 	CHECK(game.hero.carries == nullptr);
 	CHECK_FALSE(game.lump.here);
 }

@@ -9,7 +9,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="map/object/actions/action/go | go/@direction" mode="knows" />
+  <xsl:template match="map/object/actions/action//go | map/group/actions/action//go | go/@direction" mode="knows" />
   <!-- a turn refused stops the action there -->
   <xsl:template match="action/go[following-sibling::*]" mode="knows" priority="2">with something after it</xsl:template>
 
@@ -50,18 +50,6 @@ struct Goer : Thing
 </xsl:if><xsl:if test="//grow">	int growing = 0; // links still to come
 </xsl:if>};
 
-// The next cell that way.
-inline Cell beside(Cell cell, Side way)
-{
-	switch (way)
-	{
-	case Side::Left: return { cell.column - 1, cell.row };
-	case Side::Right: return { cell.column + 1, cell.row };
-	case Side::Top: return { cell.column, cell.row - 1 };
-	default: return { cell.column, cell.row + 1 };
-	}
-}
-
 // Goes on that way, so many cells a second<xsl:if test="$chains">, but never straight back into what
 // follows it</xsl:if>.
 inline void go(Goer&amp; goer, Side way, float speed)
@@ -92,7 +80,7 @@ std::vector&lt;Thing*&gt; linksOf(const Thing&amp; thing, Things&amp; things)
 		const auto next = std::find_if(things.begin(), things.end(), [&amp;](const Thing&amp; each)
 		{
 			const int apart = std::abs(each.cell.column - end->cell.column) + std::abs(each.cell.row - end->cell.row);
-			return apart == 1 &amp;&amp; std::find(links.begin(), links.end(), &amp;each) == links.end();
+			return apart == 1<xsl:if test="$chains/../self::group"> &amp;&amp; &amp;each != &amp;thing</xsl:if> &amp;&amp; std::find(links.begin(), links.end(), &amp;each) == links.end();
 		});
 		if (next == things.end()) { break; }
 		links.push_back(&amp;*next);

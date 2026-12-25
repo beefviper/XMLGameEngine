@@ -21,10 +21,10 @@
   <xsl:key name="picture" match="pictures/bitmap" use="@name" />
   <!-- looks that change a picture the same way are one -->
   <!-- those of lines (line.xsl), and those in rows -->
-  <xsl:variable name="in-rows" select="$bitmaps[row or key('picture', @from)/row]" />
-  <xsl:key name="picture-made" match="objects//sprite/bitmap[not(@scene)] | look/bitmap" use="concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char)" />
+  <xsl:variable name="in-rows" select="$bitmaps[row or key('picture', @from)/row or $pixels and (polygon or key('picture', @from)/polygon)]" />
+  <xsl:key name="picture-made" match="objects//sprite/bitmap[not(@scene)] | look/bitmap" use="concat(@from, @drawing, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char)" />
   <xsl:variable name="bitmaps" select="//objects//sprite/bitmap[not(@scene)] | $scenes/scene/look/bitmap | $animated/frame/bitmap" />
-  <xsl:variable name="made-pictures" select="$bitmaps[not(@from) or @style or row or scale or color or flip][generate-id() = generate-id(key('picture-made', concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]) or parent::frame]" />
+  <xsl:variable name="made-pictures" select="$bitmaps[not(@from) or @style or row or scale or color or flip][generate-id() = generate-id(key('picture-made', concat(@from, @drawing, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]) or parent::frame]" />
   <xsl:variable name="flips" select="$made-pictures/flip | pictures/bitmap/flip" />
 
   <!-- rocketPicture; gateOpenPicture for one look of the gate -->
@@ -37,7 +37,7 @@
     <xsl:choose>
       <xsl:when test="@from and not(@style or row or scale or color or flip)"><xsl:apply-templates select="key('picture', @from)" mode="called" /></xsl:when>
       <xsl:otherwise>
-        <xsl:for-each select="key('picture-made', concat(@from, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]">
+        <xsl:for-each select="key('picture-made', concat(@from, @drawing, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]">
           <xsl:variable name="name">
             <xsl:value-of select="ancestor::*[self::object or self::member or self::group][1]/@name" />
             <xsl:if test="parent::look"><xsl:value-of select="concat(../@name, ' ', ancestor::scene/@name)" /></xsl:if>
@@ -65,6 +65,7 @@
 
   <xsl:template name="picture-constants">
     <xsl:if test="$bitmaps">
+      <xsl:call-template name="drawing-files" />
       <xsl:if test="$in-rows"><xsl:text>
 	// The pictures: a letter a square, how many pixels wide and high that is, and
 	// the color of each letter. A dot is clear.
@@ -111,7 +112,24 @@
       <xsl:with-param name="third" select="$style/color" />
       <xsl:with-param name="last" select="$its-style/color" />
     </xsl:call-template>
-    <xsl:text> } };&#10;</xsl:text>
+    <xsl:text> }</xsl:text>
+    <xsl:variable name="letters"><xsl:apply-templates select="." mode="solid-letters" /></xsl:variable>
+    <xsl:if test="$letters != ''"><xsl:value-of select="concat(substring(', {}', 1, 4 * boolean($drawn-with-lines)), ', &quot;', $letters, '&quot;')" /></xsl:if>
+    <xsl:text> };&#10;</xsl:text>
+  </xsl:template>
+
+  <!-- <solid char>: only those letters of its pictures touch others -->
+  <xsl:variable name="solids" select="($kinds | $outer-groups)/collisions/solid" />
+  <xsl:template match="collisions/solid | solid/@char" mode="knows" />
+  <xsl:template match="collisions/solid" mode="knows" priority="1">
+    <xsl:variable name="its" select="../.." />
+    <xsl:choose>
+      <xsl:when test="../type[normalize-space(.) != 'pixel'] or not(../type)">of what is touched by a box</xsl:when>
+      <xsl:when test="$kinds[not(count(. | $its | $its//group) = count($its | $its//group))][(. | ancestor::group)/collisions/type][.//bitmap/@from = $its//bitmap/@from]">of a picture another shows too</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="bitmap" mode="solid-letters">
+    <xsl:for-each select="(ancestor::*[self::object or self::group] | $kinds[current()/parent::pictures][.//bitmap/@from = current()/@name]/ancestor-or-self::*[self::object or self::group])/collisions/solid"><xsl:value-of select="@char" /></xsl:for-each>
   </xsl:template>
 
   <!-- { '*', red }, { 'w', sf::Color::White }: of each letter, what is said first.
@@ -145,23 +163,41 @@
 
   <!-- in verbs.h, before the things that show them -->
   <xsl:template name="picture-type">
+    <xsl:if test="$palettes">
+// The color of some of a picture's letters.
+using Palette = std::map&lt;char, sf::Color&gt;;
+</xsl:if>
     <xsl:call-template name="line-type" />
+    <xsl:call-template name="polygon-type" />
+    <xsl:call-template name="drawing-type" />
     <xsl:if test="$pixels and $in-rows">
       <xsl:text>
-// The squares drawn in the rows of a picture: a box for each run of them.
-inline std::vector&lt;Box&gt; solidParts(const std::vector&lt;std::string&gt;&amp; rows, float scale)
+</xsl:text><xsl:if test="$solids"><xsl:text>// Whether a square of a picture touches others: one of those letters, or any but a dot.
+inline bool isSolid(char square, const std::string&amp; letters)
+{
+	return letters.empty() ? square != '.' : letters.find(square) != std::string::npos;
+}
+
+</xsl:text></xsl:if><xsl:text>// The </xsl:text><xsl:choose><xsl:when test="$solids">solid squares</xsl:when><xsl:otherwise>squares drawn</xsl:otherwise></xsl:choose><xsl:text> in the rows of a picture: a box for each run of them.
+inline std::vector&lt;Box&gt; solidParts(const std::vector&lt;std::string&gt;&amp; rows, float scale</xsl:text><xsl:if test="$solids">, const std::string&amp; letters</xsl:if><xsl:text>)
 {
 	std::vector&lt;Box&gt; parts;
 	for (std::size_t down = 0; down &lt; rows.size(); ++down)
 	{
 		const std::string&amp; row = rows[down];
-		for (std::size_t from = row.find_first_not_of('.'); from != std::string::npos;)
+</xsl:text><xsl:choose><xsl:when test="$solids"><xsl:text>		for (std::size_t to = 0; to &lt; row.size(); ++to)
+		{
+			const std::size_t from = to;
+			while (to &lt; row.size() &amp;&amp; isSolid(row[to], letters)) { ++to; }
+			if (to > from) { parts.push_back({ sf::Vector2f(sf::Vector2{ from, down }) * scale, sf::Vector2f(sf::Vector2{ to - from, std::size_t{ 1 } }) * scale }); }
+		}
+</xsl:text></xsl:when><xsl:otherwise><xsl:text>		for (std::size_t from = row.find_first_not_of('.'); from != std::string::npos;)
 		{
 			const std::size_t to = std::min(row.find('.', from), row.size());
 			parts.push_back({ sf::Vector2f(sf::Vector2{ from, down }) * scale, sf::Vector2f(sf::Vector2{ to - from, std::size_t{ 1 } }) * scale });
 			from = row.find_first_not_of('.', to);
 		}
-	}
+</xsl:text></xsl:otherwise></xsl:choose><xsl:text>	}
 	return parts;
 }
 </xsl:text>
@@ -172,17 +208,23 @@ inline std::vector&lt;Box&gt; solidParts(const std::vector&lt;std::string&gt;&am
 // and high, and the color of each letter. A dot is clear.</xsl:text></xsl:if>
       <xsl:if test="$drawn-with-lines"><xsl:text>
 // A picture of lines</xsl:text><xsl:if test="$in-rows"> has no rows</xsl:if>.</xsl:if>
+      <xsl:if test="$with-polygons"><xsl:text>
+// A picture of filled shapes</xsl:text><xsl:if test="$in-rows or $drawn-with-lines"> has <xsl:if test="$in-rows">no rows</xsl:if><xsl:if test="$in-rows and $drawn-with-lines"> and </xsl:if><xsl:if test="$drawn-with-lines">no lines</xsl:if></xsl:if>.</xsl:if>
       <xsl:text>
 struct Picture
 {
 </xsl:text>
       <xsl:if test="$in-rows">&#9;std::vector&lt;std::string&gt; rows;&#10;&#9;float scale;&#10;&#9;std::map&lt;char, sf::Color&gt; colors;&#10;</xsl:if>
-      <xsl:if test="$drawn-with-lines">&#9;std::vector&lt;Line&gt; lines<xsl:if test="$in-rows">{}</xsl:if>;&#10;</xsl:if>
+      <xsl:if test="$drawn-with-lines">&#9;std::vector&lt;Line&gt; lines<xsl:if test="$painted">{}</xsl:if>;&#10;</xsl:if>
+      <xsl:if test="$with-polygons">&#9;std::vector&lt;Polygon&gt; polygons<xsl:if test="$in-rows or $drawn-with-lines">{}</xsl:if>;&#10;</xsl:if>
+      <xsl:if test="$with-drawings">&#9;Drawing drawing{};&#10;</xsl:if>
+      <xsl:if test="$solids">&#9;std::string letters{}; // the only ones that touch others, when not all do&#10;</xsl:if>
       <xsl:if test="$pixels">&#9;std::vector&lt;Box&gt; solid = <xsl:choose>
-        <xsl:when test="not($drawn-with-lines)">solidParts(rows, scale)</xsl:when>
+        <xsl:when test="not($drawn-with-lines)">solidParts(rows, scale<xsl:if test="$solids">, letters</xsl:if>)</xsl:when>
         <xsl:when test="not($in-rows)">pixelsOf(lines, sizeOf(lines))</xsl:when>
-        <xsl:otherwise>lines.empty() ? solidParts(rows, scale) : pixelsOf(lines, sizeOf(lines))</xsl:otherwise>
+        <xsl:otherwise>lines.empty() ? solidParts(rows, scale<xsl:if test="$solids">, letters</xsl:if>) : pixelsOf(lines, sizeOf(lines))</xsl:otherwise>
       </xsl:choose>;&#10;</xsl:if>
+      <xsl:if test="$holed">&#9;int holes = 0; // cut in it, and it is painted again with each&#10;</xsl:if>
       <xsl:text>};&#10;</xsl:text>
       <xsl:call-template name="picture-size" />
     </xsl:if>
@@ -213,7 +255,7 @@ inline std::vector&lt;std::string&gt; upsideDown(std::vector&lt;std::string&gt; 
 inline void show(Thing&amp; thing, const Picture&amp; picture)
 {
 	thing.picture = &amp;picture;
-&#9;thing.size = </xsl:text><xsl:choose><xsl:when test="$drawn-with-lines or $turned-pixels">sizeOf(picture)</xsl:when><xsl:otherwise>sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale</xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text>
+</xsl:text><xsl:if test="$cuts | $images">&#9;thing.sheet = nullptr;&#10;</xsl:if><xsl:text>&#9;thing.size = </xsl:text><xsl:choose><xsl:when test="$drawn-with-lines or $turned-pixels or $with-polygons or $with-drawings">sizeOf(picture)</xsl:when><xsl:otherwise>sf::Vector2f(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) * picture.scale</xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text>
       <xsl:if test="$moving-looks">&#9;thing.animation = nullptr;&#10;&#9;thing.at = 0;&#10;&#9;thing.shownFor = 0;&#10;</xsl:if>
       <xsl:text>}
 </xsl:text>
@@ -221,29 +263,50 @@ inline void show(Thing&amp; thing, const Picture&amp; picture)
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="bitmap" mode="window-prototype"><xsl:if test="$in-rows">const sf::Texture&amp; painted(const Picture&amp; picture);&#10;</xsl:if></xsl:template>
+  <xsl:template match="bitmap" mode="window-prototype"><xsl:if test="$painted">const sf::Texture&amp; painted(const Picture&amp; picture<xsl:if test="$palettes">, const Palette* wears</xsl:if>);&#10;</xsl:if></xsl:template>
   <xsl:template match="bitmap" mode="window">
-    <xsl:if test="$in-rows">
+    <xsl:if test="$painted">
       <xsl:text>
-// A picture painted square by square, once: from then on it is drawn whole.
-const sf::Texture&amp; painted(const Picture&amp; picture)
+// A picture painted </xsl:text><xsl:choose><xsl:when test="$in-rows">square by square</xsl:when><xsl:when test="not($with-polygons)">from its drawing</xsl:when><xsl:otherwise>row by row</xsl:otherwise></xsl:choose><xsl:text>, once: from then on it is drawn whole</xsl:text><xsl:if test="$holed">,
+// until a hole is cut in it</xsl:if><xsl:text>.
+const sf::Texture&amp; painted(const Picture&amp; picture</xsl:text><xsl:if test="$palettes">, const Palette* wears</xsl:if><xsl:text>)
 {
-	static std::map&lt;const Picture*, sf::Texture&gt; all;
+</xsl:text><xsl:choose><xsl:when test="$holed"><xsl:text>	struct Painting
+	{
+		sf::Texture texture;
+		int holes;
+	};
+	static std::map&lt;const Picture*, Painting&gt; all;
+	if (const auto done = all.find(&amp;picture); done != all.end() &amp;&amp; done->second.holes == picture.holes) { return done->second.texture; }
+</xsl:text></xsl:when><xsl:when test="$palettes"><xsl:text>	static std::map&lt;std::pair&lt;const Picture*, const Palette*&gt;, sf::Texture&gt; all;
+	const std::pair look{ &amp;picture, wears };
+	if (const auto done = all.find(look); done != all.end()) { return done->second; }
+</xsl:text></xsl:when><xsl:otherwise><xsl:text>	static std::map&lt;const Picture*, sf::Texture&gt; all;
 	if (const auto done = all.find(&amp;picture); done != all.end()) { return done->second; }
-
-	const sf::Vector2u size(sf::Vector2{ picture.rows.front().size(), picture.rows.size() });
+</xsl:text></xsl:otherwise></xsl:choose>
+      <xsl:if test="$with-drawings"><xsl:text>&#9;</xsl:text><xsl:if test="$in-rows or $with-polygons">if (!picture.drawing.file.empty()) { </xsl:if>return all.<xsl:choose><xsl:when test="$holed">insert_or_assign(&amp;picture, Painting{ sf::Texture(drawn(picture.drawing)), 0 }).first->second.texture;</xsl:when><xsl:otherwise>try_emplace(&amp;picture, drawn(picture.drawing)).first->second;</xsl:otherwise></xsl:choose><xsl:if test="$in-rows or $with-polygons"> }</xsl:if><xsl:text>&#10;</xsl:text></xsl:if>
+      <xsl:if test="$in-rows or $with-polygons">
+      <xsl:text>
+	const sf::Vector2u size(</xsl:text><xsl:choose><xsl:when test="$with-polygons and $in-rows">picture.polygons.empty() ? sf::Vector2u(sf::Vector2{ picture.rows.front().size(), picture.rows.size() }) : sf::Vector2u(sizeOf(picture))</xsl:when><xsl:when test="$with-polygons">sizeOf(picture)</xsl:when><xsl:otherwise>sf::Vector2{ picture.rows.front().size(), picture.rows.size() }</xsl:otherwise></xsl:choose><xsl:text>);
 	sf::Image image(size, sf::Color::Transparent);
-	for (unsigned y = 0; y &lt; size.y; ++y)
+</xsl:text>
+      <xsl:if test="$with-polygons"><xsl:call-template name="paint-polygons"><xsl:with-param name="indent" select="'&#9;'" /></xsl:call-template></xsl:if>
+      <xsl:if test="$in-rows"><xsl:text>	for (unsigned y = 0; y &lt; </xsl:text><xsl:choose><xsl:when test="$with-polygons">picture.rows.size()</xsl:when><xsl:otherwise>size.y</xsl:otherwise></xsl:choose><xsl:text>; ++y)
 	{
 		for (unsigned x = 0; x &lt; size.x; ++x)
 		{
 			const char letter = picture.rows[y][x];
-			if (letter != '.') { image.setPixel({ x, y }, picture.colors.at(letter)); }
+</xsl:text><xsl:if test="$palettes">			const auto&amp; colors = wears &amp;&amp; wears->contains(letter) ? *wears : picture.colors;
+</xsl:if><xsl:text>			if (letter != '.') { image.setPixel({ x, y }, </xsl:text><xsl:if test="not($palettes)">picture.</xsl:if><xsl:text>colors.at(letter)); }
 		}
 	}
-	return all.try_emplace(&amp;picture, image).first->second;
+</xsl:text></xsl:if><xsl:choose><xsl:when test="$holed"><xsl:text>	return all.insert_or_assign(&amp;picture, Painting{ sf::Texture(image), picture.holes }).first->second.texture;
 }
-</xsl:text>
+</xsl:text></xsl:when><xsl:otherwise><xsl:text>	return all.try_emplace(</xsl:text><xsl:choose><xsl:when test="$palettes">look</xsl:when><xsl:otherwise>&amp;picture</xsl:otherwise></xsl:choose><xsl:text>, image).first->second;
+}
+</xsl:text></xsl:otherwise></xsl:choose>
+      </xsl:if>
+      <xsl:if test="not($in-rows or $with-polygons)">}&#10;</xsl:if>
     </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

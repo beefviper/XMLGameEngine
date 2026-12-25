@@ -22,7 +22,7 @@
       <xsl:when test="not($its)">of nothing</xsl:when>
       <xsl:when test="$its/*[not(self::seconds or self::frame or self::width or self::height or self::once or self::then)]"><xsl:value-of select="concat('with &lt;', name($its/*[not(self::seconds or self::frame or self::width or self::height or self::once or self::then)][1]), '&gt;')" /></xsl:when>
       <xsl:when test="$its/frame[not(bitmap) or *[not(self::bitmap or self::seconds or self::hitbox)]]">of more than pictures</xsl:when>
-      <xsl:when test="($its/seconds | $its/frame/seconds)[string(number(.)) = 'NaN']">at a pace that changes</xsl:when>
+      <xsl:when test="($its/seconds | $its/frame/seconds)[string(number(.)) = 'NaN'][not(normalize-space(.) = /game/variables/variable/@name)]">at a pace that changes</xsl:when>
     </xsl:choose>
   </xsl:template>
 
@@ -55,7 +55,7 @@
       <xsl:text>&#9;inline const Animation </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>{ {</xsl:text>
       <xsl:for-each select="frame">
         <xsl:if test="position() &gt; 1">,</xsl:if>
-        <xsl:text> { &amp;</xsl:text><xsl:apply-templates select="bitmap" mode="called" /><xsl:text>, </xsl:text><xsl:apply-templates select="(seconds | $seconds[not(current()/seconds)])[1]" mode="value" /><xsl:if test="hitbox"><xsl:text>, { </xsl:text><xsl:for-each select="hitbox"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:apply-templates select="." mode="part"><xsl:with-param name="shape" select="../bitmap" /></xsl:apply-templates></xsl:for-each><xsl:text> }</xsl:text></xsl:if><xsl:text> }</xsl:text>
+        <xsl:text> { &amp;</xsl:text><xsl:apply-templates select="bitmap" mode="called" /><xsl:if test="count(.. | $marching) != count($marching)"><xsl:text>, </xsl:text><xsl:apply-templates select="(seconds | $seconds[not(current()/seconds)])[1]" mode="value" /></xsl:if><xsl:if test="hitbox"><xsl:text>, { </xsl:text><xsl:for-each select="hitbox"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:apply-templates select="." mode="part"><xsl:with-param name="shape" select="../bitmap" /></xsl:apply-templates></xsl:for-each><xsl:text> }</xsl:text></xsl:if><xsl:text> }</xsl:text>
       </xsl:for-each>
       <xsl:text> }</xsl:text><xsl:if test="$played-once"><xsl:value-of select="concat(', ', boolean(once))" /></xsl:if><xsl:text> };&#10;</xsl:text>
     </xsl:for-each>
@@ -69,7 +69,7 @@
 struct Frame
 {
 	const Picture* picture;
-	float seconds;
+	float seconds</xsl:text><xsl:if test="$marching"> = 0</xsl:if><xsl:text>;</xsl:text><xsl:if test="$marching"> // none: as long as its thing's beat</xsl:if><xsl:text>
 </xsl:text><xsl:if test="$parted[parent::frame]">&#9;std::vector&lt;Hitbox&gt; hitboxes{}; // what of it is there only while this shows&#10;</xsl:if><xsl:text>};
 struct Animation
 {
@@ -87,12 +87,13 @@ struct Animation
 
   <!-- before the waits: each thing of the screen on top on to its next picture -->
   <xsl:template name="animate">
-    <xsl:for-each select="$states[objects//sprite/animation]">
-      <xsl:variable name="its" select="$kinds[generate-id(ancestor::state) = generate-id(current())]" />
+    <xsl:variable name="shared" select="$kinds[not(ancestor::state)][.//sprite/animation]" />
+    <xsl:for-each select="$states[objects//sprite/animation or shows/show/@object = $shared/ancestor-or-self::*/@name]">
+      <xsl:variable name="its" select="$shared[ancestor-or-self::*/@name = current()/shows/show/@object] | $kinds[generate-id(ancestor::state) = generate-id(current())]" />
       <xsl:variable name="indent" select="concat('&#9;&#9;', substring('&#9;', 1, count($screens)))" />
       <xsl:if test="$screens"><xsl:text>&#9;&#9;if (screen() == </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>)&#10;&#9;&#9;{&#10;</xsl:text></xsl:if>
       <xsl:choose>
-        <xsl:when test="shows or $its[count(. | $ending) = count($ending)]"><xsl:apply-templates select="$its[.//sprite/animation]" mode="animate"><xsl:with-param name="indent" select="string($indent)" /></xsl:apply-templates></xsl:when>
+        <xsl:when test="shows/show/@state or $its[count(. | $marchers) = count($marchers)] or $its[count(. | $ending) = count($ending)]"><xsl:apply-templates select="$its[.//sprite/animation]" mode="animate"><xsl:with-param name="indent" select="string($indent)" /></xsl:apply-templates></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat($indent, 'for (Thing* thing : ')" /><xsl:apply-templates select="." mode="list" /><xsl:text>) { animate(*thing, elapsed); }&#10;</xsl:text></xsl:otherwise>
       </xsl:choose>
       <xsl:if test="$screens">&#9;&#9;}&#10;</xsl:if>
@@ -107,6 +108,7 @@ struct Animation
     </xsl:choose>
     <xsl:variable name="it"><xsl:apply-templates select="." mode="it" /></xsl:variable>
     <xsl:choose>
+      <xsl:when test="count(. | $marchers) = count($marchers)"><xsl:apply-templates select="." mode="march"><xsl:with-param name="it" select="string($it)" /></xsl:apply-templates></xsl:when>
       <xsl:when test="count(. | $ending) = count($ending)">
         <xsl:value-of select="concat('if (animate(', $it, ', elapsed)) { ')" /><xsl:call-template name="rule-name"><xsl:with-param name="what" select="'Shown'" /></xsl:call-template>
         <xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:value-of select="$it" /></xsl:if><xsl:text>); }</xsl:text>
@@ -142,7 +144,7 @@ struct Animation
             <xsl:variable name="after" select="animation/then/@sprite | ../sprite[not(animation/once)][1][not(current()/animation/then/@sprite)]/@name" />
             <xsl:variable name="before"><xsl:apply-templates select=".." mode="keeps-look-before" /></xsl:variable>
             <xsl:text>&#9;&#9;case </xsl:text><xsl:apply-templates select="$kind" mode="its-look"><xsl:with-param name="sprite" select="@name" /></xsl:apply-templates><xsl:text>:&#10;&#9;&#9;&#9;become</xsl:text>
-            <xsl:apply-templates select="$kind" mode="title" /><xsl:text>(</xsl:text><xsl:if test="$kind/self::group"><xsl:value-of select="concat($one, ', ')" /></xsl:if>
+            <xsl:apply-templates select="$kind" mode="become-title" /><xsl:text>(</xsl:text><xsl:if test="$kind/self::group"><xsl:value-of select="concat($one, ', ')" /></xsl:if>
             <xsl:choose>
               <xsl:when test="$before != '' and not(animation/then/@sprite)"><xsl:value-of select="concat($one, '.lookBefore')" /></xsl:when>
               <xsl:otherwise><xsl:apply-templates select="$kind" mode="its-look"><xsl:with-param name="sprite" select="$after" /></xsl:apply-templates></xsl:otherwise>
@@ -168,9 +170,10 @@ inline void show(Thing&amp; thing, const Animation&amp; animation)
 {
 	show(thing, *animation.frames.front().picture);
 	thing.animation = &amp;animation;
-}
+<xsl:if test="$striders">	thing.sinceStep = 0;
+</xsl:if>}
 
-// On to its next picture when this one's time is up<xsl:if test="$ending">; true when that was the last
+<xsl:if test="$moving-looks[count(. | $marching) != count($marching)]">// On to its next picture when this one's time is up<xsl:if test="$ending">; true when that was the last
 // of those shown once</xsl:if>.
 inline <xsl:choose><xsl:when test="$ending">bool</xsl:when><xsl:otherwise>void</xsl:otherwise></xsl:choose> animate(Thing&amp; thing, float elapsed)
 {
@@ -190,6 +193,6 @@ inline <xsl:choose><xsl:when test="$ending">bool</xsl:when><xsl:otherwise>void</
 	}
 <xsl:if test="$ending">	return false;
 </xsl:if>}
-</xsl:if>
+</xsl:if><xsl:call-template name="march-verb" /></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

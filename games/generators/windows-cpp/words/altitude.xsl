@@ -12,7 +12,7 @@
 
   <xsl:variable name="flying" select="($kinds | $outer-groups | $kinds/member)/altitude" />
   <!-- where draw() draws a thing -->
-  <xsl:variable name="drawn-at"><xsl:if test="not($flying)">thing.</xsl:if>position</xsl:variable>
+  <xsl:variable name="drawn-at"><xsl:if test="not($flying or $arcs)">thing.</xsl:if>position</xsl:variable>
   <xsl:variable name="shadows" select="$objects[shadow]" />
 
   <xsl:template match="object/altitude | group/altitude | member/altitude | altitude/start | altitude/rise | altitude/fall | altitude/bounce" mode="knows" />
@@ -21,8 +21,9 @@
   <xsl:template match="shadow" mode="knows" priority="1"><xsl:if test="ancestor::map or not($objects[not(ancestor::map)]/@name = @object)">of what is not there, or in a map</xsl:if></xsl:template>
 
   <xsl:template name="altitude-fields">
+    <xsl:if test="$flying or $arcs">&#9;float altitude = 0; // how high it is, and so how much higher it is drawn&#10;</xsl:if>
     <xsl:if test="$flying">
-      <xsl:text>&#9;float altitude = 0; // how high it is, and so how much higher it is drawn&#10;&#9;float rise = 0; // how fast it goes up&#10;&#9;float fall = 0; // how much slower each second&#10;</xsl:text>
+      <xsl:text>&#9;float rise = 0; // how fast it goes up&#10;&#9;float fall = 0; // how much slower each second&#10;</xsl:text>
       <xsl:if test="$flying/bounce">&#9;float springs = 0; // the share of its speed it goes up again with&#10;</xsl:if>
     </xsl:if>
   </xsl:template>

@@ -45,21 +45,27 @@
     <xsl:choose>
       <xsl:when test="@way and not($ways)">by no way</xsl:when>
       <xsl:when test="@scene and not($scenes/scene/@name = @scene)">of no scene</xsl:when>
+      <!-- where it leads is in the table of the scenes -->
+      <xsl:when test="key('scene-number', concat('way-', @way)) and (preceding-sibling::reset[1]/@way = @way or preceding-sibling::reset[1]/@scene = @scene)" />
       <xsl:when test="@way and $ways[count(. | $stays) != count($stays) or not($stays)][not(@scene = ../../following-sibling::scene/@name)] or @scene and not(ancestor::scene/following-sibling::scene/@name = @scene)">of one that was there before</xsl:when>
       <xsl:when test="$ways[count(. | $onward | $stays) != count($onward | $stays)]">that skips some</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="enter" mode="statement">
-    <xsl:variable name="to-the-last" select="@way = $stays/@name" />
+    <xsl:variable name="in-table" select="boolean(key('scene-number', concat('way-', @way)))" />
+    <xsl:variable name="to-the-last" select="@way = $stays/@name and not($in-table)" />
     <xsl:if test="$to-the-last"><xsl:text>if (</xsl:text><xsl:apply-templates select="$scenes" mode="scene-now" /><xsl:value-of select="concat(' &lt; ', count($scenes/scene), ') { ')" /></xsl:if>
     <xsl:text>enter</xsl:text><xsl:apply-templates select="$scenes" mode="scene-title" /><xsl:text>(</xsl:text>
     <xsl:choose>
+      <xsl:when test="$in-table"><xsl:call-template name="number-of-the-scene"><xsl:with-param name="name" select="concat('way-', @way)" /></xsl:call-template></xsl:when>
       <xsl:when test="@way"><xsl:apply-templates select="$scenes" mode="scene-now" /> + 1</xsl:when>
       <xsl:otherwise><xsl:apply-templates select="$scenes/scene[@name = current()/@scene]" mode="place-of" /></xsl:otherwise>
     </xsl:choose>
     <xsl:text>);</xsl:text><xsl:if test="$to-the-last"> }</xsl:if>
   </xsl:template>
 
+  <!-- enterWave, or startHive where there is no other to enter -->
+  <xsl:template match="scenes" mode="scene-enter"><xsl:choose><xsl:when test="scene[2]">enter</xsl:when><xsl:otherwise>start</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="scene-title" /></xsl:template>
   <!-- Wave, waves, wave(), waveNow -->
   <xsl:template match="scenes" mode="scene-title"><xsl:call-template name="capital"><xsl:with-param name="name" select="@one" /></xsl:call-template></xsl:template>
   <xsl:template match="scenes" mode="scene-type"><xsl:call-template name="free-name"><xsl:with-param name="name"><xsl:apply-templates select="." mode="scene-title" /></xsl:with-param></xsl:call-template></xsl:template>
@@ -87,7 +93,7 @@
       <xsl:when test="count($all | $asked) = count($asked)">yes</xsl:when>
       <xsl:when test="key('lead', $name)" />
       <xsl:when test="$all[* or contains(., '.') or string(number(.)) = 'NaN']
-          or $read[not(self::number[parent::text] or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::inc or self::dec or self::set)]" />
+          or $read[not(self::number[parent::text] or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::inc or self::dec or self::set or self::value[ancestor::*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal][1][not(.//*[not(self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)])]])]" />
       <xsl:otherwise>
         <xsl:variable name="broken">
           <xsl:for-each select="$read[self::inc or self::dec or self::set]">
@@ -99,7 +105,7 @@
             </xsl:variable>
             <xsl:if test="$other = ''">no</xsl:if>
           </xsl:for-each>
-          <xsl:for-each select="$read[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal]/..">
+          <xsl:for-each select="$read/ancestor-or-self::*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal][1]/..">
             <xsl:variable name="other"><xsl:apply-templates select="(($kinds | $kinds/member | $outer-groups)[@name = current()/@object or @class = current()/@class] | ancestor::*[self::object or self::group][1][not(current()/@object or current()/@class)])/descendant-or-self::*/ancestor-or-self::*/variables/variable[@name = current()/@variable][1]" mode="is-count"><xsl:with-param name="asked" select="$asked | $all" /></xsl:apply-templates></xsl:variable>
             <xsl:if test="$other = ''">no</xsl:if>
           </xsl:for-each>
@@ -153,11 +159,12 @@
   <xsl:template name="scene-names">
     <xsl:for-each select="$scenes">
       <xsl:if test="scene/variables/variable or scene/look"><xsl:text>&#9;&#9;const </xsl:text><xsl:apply-templates select="." mode="scene-type" /><xsl:text>&amp; </xsl:text><xsl:apply-templates select="." mode="scene-one" /><xsl:text>() const { return </xsl:text><xsl:apply-templates select="." mode="scene-all" /><xsl:text>.at(static_cast&lt;std::size_t&gt;(</xsl:text><xsl:apply-templates select="." mode="scene-now" /><xsl:text> - 1)); }&#10;</xsl:text></xsl:if>
-      <xsl:text>&#9;&#9;void enter</xsl:text><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(int number);&#10;</xsl:text>
+      <xsl:text>&#9;&#9;void </xsl:text><xsl:apply-templates select="." mode="scene-enter" /><xsl:text>(</xsl:text><xsl:if test="scene[2]">int number</xsl:if><xsl:text>);&#10;</xsl:text>
+      <xsl:for-each select="$rooms-of-maps"><xsl:text>&#9;&#9;const Map&amp; </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text> const { return </xsl:text><xsl:apply-templates select="." mode="of-rooms" /><xsl:text>.at(static_cast&lt;std::size_t&gt;(</xsl:text><xsl:apply-templates select="$scenes" mode="scene-now" /><xsl:text> - 1)); }&#10;</xsl:text></xsl:for-each>
     </xsl:for-each>
   </xsl:template>
   <xsl:template name="scene-fields">
-    <xsl:for-each select="$scenes"><xsl:text>&#9;&#9;int </xsl:text><xsl:apply-templates select="." mode="scene-now" /><xsl:value-of select="concat(' = 1; // of the ', @many, ', counted from 1&#10;')" /></xsl:for-each>
+    <xsl:for-each select="$scenes[scene[2]]"><xsl:text>&#9;&#9;int </xsl:text><xsl:apply-templates select="." mode="scene-now" /><xsl:value-of select="concat(' = 1; // of the ', @many, ', counted from 1&#10;')" /></xsl:for-each>
     <xsl:call-template name="room-fields" />
     <xsl:for-each select="$scene-timers"><xsl:text>&#9;&#9;float </xsl:text><xsl:apply-templates select="." mode="clock" /><xsl:text> = 0;&#10;</xsl:text></xsl:for-each>
   </xsl:template>
@@ -190,7 +197,8 @@
     <xsl:for-each select="key('scene-timer', concat(@name, ' ', (count(preceding-sibling::timer) + 1) * not(@name)))">
       <xsl:variable name="alike"><xsl:apply-templates select="." mode="scenes-alike"><xsl:with-param name="part" select="$part" /></xsl:apply-templates></xsl:variable>
       <xsl:if test="starts-with($alike, concat(' ', generate-id(../..), ' '))">
-        <xsl:variable name="where"><xsl:call-template name="where"><xsl:with-param name="its" select="$scenes/scene[contains($alike, concat(' ', generate-id(), ' '))]" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="there"><xsl:call-template name="where"><xsl:with-param name="its" select="$scenes/scene[contains($alike, concat(' ', generate-id(), ' '))]" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="where" select="substring($there, 1 + starts-with($there, '('), string-length($there) - 2 * starts-with($there, '('))" />
         <xsl:variable name="inner" select="concat($indent, substring('&#9;', 1, $where != ''))" />
         <xsl:choose>
           <xsl:when test="$part = 'all'">
@@ -214,11 +222,18 @@
   <xsl:template name="scene-functions">
     <xsl:call-template name="room-functions" />
     <xsl:for-each select="$scenes[not(@rooms)]">
-      <xsl:value-of select="concat('&#10;&#9;// What every ', @one, ' has, as it starts in that one.&#10;&#9;void Game::enter')" /><xsl:apply-templates select="." mode="scene-title" /><xsl:text>(int number)&#10;&#9;{&#10;&#9;&#9;</xsl:text>
-      <xsl:apply-templates select="." mode="scene-now" /><xsl:text> = number;&#10;</xsl:text>
+      <xsl:choose>
+        <xsl:when test="scene[2]"><xsl:value-of select="concat('&#10;&#9;// What every ', @one, ' has, as it starts in that one.&#10;')" /></xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('&#10;&#9;// The ', @one, ', as it starts.&#10;')" /></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>&#9;void Game::</xsl:text><xsl:apply-templates select="." mode="scene-enter" /><xsl:text>(</xsl:text><xsl:if test="scene[2]">int number</xsl:if><xsl:text>)&#10;&#9;{&#10;</xsl:text><xsl:call-template name="undo-forgotten"><xsl:with-param name="entering" select="true()" /></xsl:call-template>
+      <xsl:if test="scene[2]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="scene-now" /><xsl:text> = number;&#10;</xsl:text></xsl:if>
+      <xsl:call-template name="lay-again" />
+      <xsl:call-template name="beginnings-again"><xsl:with-param name="of" select="$beginnings[ancestor::scene]" /></xsl:call-template>
       <xsl:if test="scene/conditions[count(. | $begun) = count($begun)]"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="new-name" /><xsl:text> = true;&#10;</xsl:text></xsl:if>
       <xsl:apply-templates select="$scene-timers" mode="in-scenes"><xsl:with-param name="indent" select="'&#9;&#9;'" /><xsl:with-param name="part" select="'wait'" /></xsl:apply-templates>
       <xsl:apply-templates select="($again | $groups-again)[ancestor-or-self::*/@in]" mode="new-game" />
+      <xsl:for-each select="$rooms-of-maps"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
       <xsl:for-each select="$cleared[ancestor-or-self::*/@in]"><xsl:text>&#9;&#9;despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
       <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:for-each>
@@ -238,6 +253,9 @@
       <xsl:when test="$first = $last"><xsl:value-of select="concat($now, ' == ', $first)" /></xsl:when>
       <xsl:when test="$last - $first + 1 = count($its) and $first = 1"><xsl:value-of select="concat($now, ' &lt;= ', $last)" /></xsl:when>
       <xsl:when test="$last - $first + 1 = count($its) and $last = $all"><xsl:value-of select="concat($now, ' &gt;= ', $first)" /></xsl:when>
+      <xsl:when test="count($its) = $all - 1">
+        <xsl:value-of select="concat($now, ' != ')" /><xsl:for-each select="$scenes/scene[count(. | $its) != count($its)]"><xsl:value-of select="count(preceding-sibling::scene) + 1" /></xsl:for-each>
+      </xsl:when>
       <xsl:otherwise>
         <xsl:text>(</xsl:text>
         <xsl:for-each select="$its"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:value-of select="concat($now, ' == ')" /><xsl:apply-templates select="." mode="place-of" /></xsl:for-each>

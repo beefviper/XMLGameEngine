@@ -24,8 +24,8 @@
       ' keys steer pads pad held seat button number people screens screen newGame writeNumbers write measured arrange play heard sound follows',
       ' think computerKeys keep recall in out look demoPlaying demoTime beforeDemo nextKey startDemo endDemo playDemo press advance slack runsOut secondsLeft runTimers',
       ' motion letGo pickUp putDown takeAlong holdCarried overlapping chosen wayTo touches touchesAny Line sizeOf middleOf linesTurned pixelsOf discParts startAll layBlocks here inRooms fillRooms looping goingRound follow touched hitbox many aim fireAimed tie tieLines numbered freeNumber turnTo among turnedParts sizeOf towards mouse pointer trackX trackY remaining beside inCell eachCell putInCell stepInto linksOf go due next letter spot spots changed listThings steppingInto',
-      ' add which chase nearest distance hop shown moving bounce stick deflect wrap show painted mirrored upsideDown touching solidParts solidOf row bounceOff knock slowDown speedUp turn nearing nearest wayApart along shallowest sideFacing roundMeeting halfway sign sine cosine howMany despawn fire fireAhead ahead turned spawn animate font sticks stickOver number moved before meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
-      ' Game Thing Starting StillBlock Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey Cell Map Goer Box Picture Way Nearing Envelope Part Animation Frame Font ', substring(' walk hunt wander tileUnder nextTile ways setOff Walk Hunt Maze ', 1, 200 * boolean(//maze)), substring(' leap leapOn Leap ', 1, 200 * boolean(//hop/seconds)))" />
+      ' add which chase nearest distance hop shown moving bounce stick deflect wrap show painted mirrored upsideDown touching solidParts solidOf row bounceOff knock slowDown speedUp turn nearing nearest wayApart along shallowest sideFacing roundMeeting halfway sign sine cosine howMany countOf sumOf despawn fire fireAhead ahead turned spawn animate font sticks stickOver number moved before meeting reaching overlap opposite steerX steerY windowWidth windowHeight',
+      ' Game Thing Starting StillBlock Side Meeting Span Touches Key Pad Screen Sound Heard Style Look DemoKey Cell Map Goer Picture Way Nearing Envelope Part Animation Frame Font ', substring(' Box ', 1, 200 * boolean($pixels or $boxed or $parted)), substring(' Sheet loaded ', 1, 200 * boolean($picture-files)), substring(' Button click ', 1, 200 * boolean(//button[starts-with(., 'mouse.')])), substring(' Pile Piles pile piles deal lay layOut shuffle send sendFitting pick place placeOn putBack pointAt pointFrom pointWith isCovered turnTop takerOf allOf isUp under home most nearest least apart off found on top spread ', 1, 300 * boolean($hands)), substring(' Before begun Beginning before now steps stepping remember forget undo ', 1, 200 * boolean(//undo)), substring(' walk hunt wander tileUnder nextTile ways setOff Walk Hunt Maze ', 1, 200 * boolean(//maze)), substring(' leap leapOn Leap ', 1, 200 * boolean(//hop/seconds)), substring(' Field Rider Rail Corners Patch crossings toward rounded farApart paint layOut stopDrawing standStill hunt wander ', 1, 200 * boolean(//rides)), substring(' burn ', 1, 200 * boolean(//thrust/@burn)), substring(' hushed ', 1, 200 * boolean($hushed)), substring(' jump climb floorAt isAt offFeet ', 1, 200 * boolean($footed)))" />
 
   <xsl:template name="free-name">
     <xsl:param name="name" />
@@ -56,7 +56,7 @@
   <xsl:template name="member-name">
     <xsl:call-template name="free-name">
       <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:with-param>
-      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color round text textSize look Look picture riding acceleration byPixels was timer touchable drag mass cell gone animation at shownFor lookBefore start hitbox hitboxes heading aim thickness number hidden going way every wait links growing carries carriedAt carrier dropped ', substring('altitude rise fall springs ', 1, 27 * boolean($flying)), substring('facing ', 1, 7 * boolean($lookers)))" />
+      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color round text textSize look Look picture riding acceleration byPixels was timer touchable drag mass cell gone animation at shownFor lookBefore start hitbox hitboxes heading aim thickness number hidden going way every wait links growing carries carriedAt carrier dropped ', substring('altitude rise fall springs ', 1, 27 * boolean($flying)), substring('spin stroke swayed pivot ', 1, 200 * boolean(//sway | //pivot)), substring('light dark lit opaque lights ', 1, 29 * boolean($darks)), substring('patches ', 1, 8 * boolean(//rides)), substring('facing ', 1, 7 * boolean($lookers)), substring('grounded jumping climbing climb ladder floor across ', 1, 60 * boolean($footed)))" />
     </xsl:call-template>
   </xsl:template>
 
@@ -67,12 +67,18 @@
     <xsl:call-template name="cpp-name"><xsl:with-param name="name" select="concat(../@name, count(preceding-sibling::member) + 1)" /></xsl:call-template>
   </xsl:template>
 
+  <!-- all there is of a group in a group -->
+  <xsl:template match="group/group[not(columns or rows)]/member[not(@name) and count(../member) = 1]" mode="field" priority="2"><xsl:call-template name="cpp-name"><xsl:with-param name="name" select="../@name" /></xsl:call-template></xsl:template>
+
   <!-- one of paddles: paddle, of flies: fly -->
   <xsl:template name="singular">
     <xsl:param name="name" />
     <xsl:variable name="length" select="string-length($name)" />
     <xsl:choose>
       <xsl:when test="$length &gt; 4 and substring($name, $length - 2) = 'ies'"><xsl:value-of select="concat(substring($name, 1, $length - 3), 'y')" /></xsl:when>
+      <xsl:when test="$length &gt; 3 and substring($name, $length - 3) = 'mice'"><xsl:value-of select="concat(substring($name, 1, $length - 3), 'ouse')" /></xsl:when>
+      <xsl:when test="$name = 'dice'">die</xsl:when>
+      <xsl:when test="substring($name, $length - 5) = 'halves'"><xsl:value-of select="concat(substring($name, 1, $length - 3), 'f')" /></xsl:when>
       <xsl:when test="$length &gt; 1 and substring($name, $length) = 's' and substring($name, $length - 1) != 'ss'"><xsl:value-of select="substring($name, 1, $length - 1)" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="$name" /></xsl:otherwise>
     </xsl:choose>
@@ -83,10 +89,15 @@
   <xsl:template match="group" mode="one-of-them">
     <xsl:choose>
       <!-- wolves are of the class wolf -->
-      <xsl:when test="string-length(@class) &gt; 2 and substring(@name, string-length(@name)) = 's' and starts-with(@name, substring(@class, 1, string-length(@class) - 1))"><xsl:value-of select="@class" /></xsl:when>
-      <xsl:otherwise><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:otherwise>
+      <xsl:when test="string-length(@class) &gt; 2 and count(../group[@class = current()/@class]) = 1 and @class != @name and substring(@name, string-length(@name)) = 's' and starts-with(@name, substring(@class, 1, string-length(@class) - 1))"><xsl:value-of select="@class" /></xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="one"><xsl:call-template name="singular"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
+        <!-- coins put out at the start, beside a coin that is made while the game runs -->
+        <xsl:if test="$one != @name and not(@copies) and key('copied-name', $one)">placed-</xsl:if><xsl:value-of select="$one" />
+      </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <xsl:key name="copied-name" match="group[@copies]" use="@name" />
   <xsl:template match="group[group][@class]" mode="one-of-them"><xsl:value-of select="@class" /></xsl:template>
 
   <!-- One of a group in a loop, or a rule's own object: paddle, or eachPaddle
@@ -132,7 +143,7 @@
   <!-- what its record is made on -->
   <xsl:template match="object | group" mode="base">
     <xsl:choose>
-      <xsl:when test="actions/action/go and $goers">Goer</xsl:when>
+      <xsl:when test="actions/action//go and $goers">Goer</xsl:when>
       <xsl:when test="sprite | descendant::group/sprite | descendant::member/sprite">Thing</xsl:when>
     </xsl:choose>
   </xsl:template>

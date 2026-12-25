@@ -12,7 +12,9 @@
      one goes. A group piece whose members are made by their names is a group of
      such groups (alike="yes" when the members have nothing of their own). One whose
      members have no names, and only a place or a speed of their own, is made by its
-     own name, each in turn: <x><each><value>-96</value><value>84</value></each></x>.
+     own name, each in turn: <x><each><value>-96</value><value>84</value></each></x>,
+     or for a target that writes it so ($made-by-turns) has a <turn> for each member,
+     what is that member's own.
      What cannot be said so is left, for the list of gaps.
 
      A thing of a map that no letter stands for, and that something there leaves or
@@ -21,6 +23,10 @@
      Mode "copied" is done after the scenes are laid together (prepare.xsl). -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <!-- whether the target writes the members made in turn as a <turn> each: its own
+       stylesheet says true() -->
+  <xsl:variable name="made-by-turns" select="false()" />
 
   <xsl:template match="@* | node()" mode="copied">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="copied" /></xsl:copy>
@@ -82,7 +88,8 @@
     </group>
   </xsl:template>
 
-  <xsl:template match="group" mode="copies">
+  <xsl:template match="group" mode="copies"><xsl:param name="in" /><xsl:apply-templates select="." mode="named-members"><xsl:with-param name="in" select="$in" /></xsl:apply-templates></xsl:template>
+  <xsl:template match="group" mode="named-members">
     <xsl:param name="in" />
     <xsl:variable name="most"><xsl:choose><xsl:when test="most"><xsl:value-of select="normalize-space(most)" /></xsl:when><xsl:otherwise>any</xsl:otherwise></xsl:choose></xsl:variable>
     <group>
@@ -94,7 +101,36 @@
     </group>
   </xsl:template>
 
-  <xsl:template match="group[member[not(@name)]]" mode="copies" priority="2">
+  <!-- One made by its own name, a member each time: as the target writes it. -->
+  <xsl:key name="made" match="spawn | fire" use="@object" />
+  <xsl:template match="group[key('made', @name)] | group[member[not(@name)]]" mode="copies" priority="1">
+    <xsl:param name="in" />
+    <xsl:choose>
+      <xsl:when test="$made-by-turns"><xsl:apply-templates select="." mode="by-turns"><xsl:with-param name="in" select="$in" /></xsl:apply-templates></xsl:when>
+      <xsl:when test="member[not(@name)]"><xsl:apply-templates select="." mode="with-each"><xsl:with-param name="in" select="$in" /></xsl:apply-templates></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="." mode="named-members"><xsl:with-param name="in" select="$in" /></xsl:apply-templates></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="group" mode="by-turns">
+    <xsl:param name="in" />
+    <group>
+      <xsl:copy-of select="@*" />
+      <xsl:attribute name="copies">any</xsl:attribute>
+      <xsl:if test="$in != ''"><xsl:attribute name="in"><xsl:value-of select="$in" /></xsl:attribute></xsl:if>
+      <xsl:if test="not(sprite)"><xsl:copy-of select="member[1]/sprite" /></xsl:if>
+      <xsl:copy-of select="*[not(self::member)][not((self::position or self::velocity) and ../member/*[name() = name(current())])]" />
+      <xsl:for-each select="member">
+        <xsl:variable name="all" select=".." />
+        <turn>
+          <xsl:copy-of select="@*" />
+          <xsl:if test="../member/sprite"><xsl:copy-of select="sprite | ../sprite[not(current()/sprite)]" /></xsl:if>
+          <xsl:if test="../member/position"><position><xsl:copy-of select="position/x | ../position/x[not(current()/position/x)] | position/y | ../position/y[not(current()/position/y)]" /></position></xsl:if>
+          <xsl:if test="../member/velocity"><velocity><xsl:copy-of select="velocity/x | ../velocity/x[not(current()/velocity/x)] | velocity/y | ../velocity/y[not(current()/velocity/y)]" /></velocity></xsl:if>
+        </turn>
+      </xsl:for-each>
+    </group>
+  </xsl:template>
+  <xsl:template match="group" mode="with-each">
     <xsl:param name="in" />
     <xsl:variable name="group" select="." />
     <group>
@@ -127,8 +163,12 @@
   <!-- The state a piece's copies are in, and "scenes" when they are a scene's;
        nothing for a group with more to it than named members, or one made in more states than one. -->
   <xsl:template match="*" mode="home" />
-  <xsl:template match="object[not(most/*)] | group[member][not(most/* | member/most | member[not(@name)][../member[@name] or *[not(self::position or self::velocity)]] | self::group[most][member[not(@name)]] | columns | rows | group)]" mode="home">
+  <xsl:template match="object[not(most/*)] | group[member][not(most/* | member/most | columns | rows | group)]" mode="home">
     <xsl:param name="asked" select="' '" />
+    <xsl:variable name="by-turns" select="self::group and (not(member[not(@name)]) or key('made', @name))
+        and (not(key('made', @name)) or not(most or key('made', member/@name) or member/*[not(self::sprite or self::position or self::velocity)] or member[count(sprite) &gt; 1]))" />
+    <xsl:variable name="with-each" select="self::group and not(member[not(@name)][../member[@name] or *[not(self::position or self::velocity)]] | self::group[most][member[not(@name)]])" />
+    <xsl:if test="self::object or $made-by-turns and $by-turns or not($made-by-turns) and $with-each">
     <xsl:variable name="makers" select="(//spawn | //fire)[@object = current()/descendant-or-self::*[self::object or self::group or self::member]/@name]" />
     <!-- made on a path: where it is flown -->
     <xsl:variable name="flying" select="//follow[@path = $makers/ancestor::path/@name]" />
@@ -144,5 +184,6 @@
         <xsl:apply-templates select="($makers/ancestor::*[self::object or self::group][parent::objects/parent::game][@name != current()/@name])[1]" mode="home"><xsl:with-param name="asked" select="concat($asked, @name, ' ')" /></xsl:apply-templates>
       </xsl:when>
     </xsl:choose>
+    </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

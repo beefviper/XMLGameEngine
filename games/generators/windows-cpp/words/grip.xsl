@@ -5,14 +5,19 @@
 <!-- date: Dec 23, 2026 -->
 
 <!-- <grip>: a thing turned some way goes where it points, more or less. A <surface>
-     is ground with a drag and a grip of its own, for what is over it. -->
+     is ground with a drag and a grip of its own, for what is over it. One that lands
+     and is turned no way slides into a walk and out of it. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="gripping" select="$kinds[grip or ancestor::group/grip]" />
+  <xsl:variable name="slithering" select="$gripping[not(heading or ancestor::group/heading)]" />
   <xsl:variable name="surfaces" select="$kinds[surface or ancestor::group/surface]" />
 
-  <xsl:template match="object/grip | group/grip" mode="knows"><xsl:if test="not(../heading or ancestor::group/heading)">of what is turned no way</xsl:if></xsl:template>
+  <xsl:template match="object/grip | group/grip" mode="knows"><xsl:if test="not(../heading or ancestor::group/heading)"><xsl:choose>
+    <xsl:when test="not(..//land and ../acceleration/y)">of what is turned no way</xsl:when>
+    <xsl:when test="$gripping[heading or ancestor::group/heading]">of what walks, beside what is turned</xsl:when>
+  </xsl:choose></xsl:if></xsl:template>
   <xsl:template match="object/surface | group/surface | surface/drag | surface/grip" mode="knows" />
   <xsl:template match="surface" mode="knows" priority="1"><xsl:if test="not(drag and grip)">that leaves one as it is</xsl:if></xsl:template>
 
@@ -28,7 +33,7 @@ struct Ground
 </xsl:if>
   </xsl:template>
   <xsl:template name="ground-fields">
-    <xsl:if test="$gripping">&#9;float grip = 0; // the seconds it takes to lose half its speed across the way it is turned&#10;</xsl:if>
+    <xsl:if test="$gripping">&#9;float grip = 0; // the seconds it takes to <xsl:choose><xsl:when test="$slithering">come halfway to the speed its keys ask for</xsl:when><xsl:otherwise>lose half its speed across the way it is turned</xsl:otherwise></xsl:choose><xsl:text>&#10;</xsl:text></xsl:if>
     <xsl:if test="$surfaces">&#9;std::optional&lt;Ground&gt; ground; // it is that&#10;&#9;Ground under{}; // what it is over: that ground, or its own drag and grip&#10;</xsl:if>
   </xsl:template>
 
@@ -50,7 +55,19 @@ inline void findGround(const std::vector&lt;Thing*&gt;&amp; things)
 	}
 }
 </xsl:if>
-<xsl:variable name="its"><xsl:choose><xsl:when test="$surfaces">thing->under.grip</xsl:when><xsl:otherwise>thing->grip</xsl:otherwise></xsl:choose></xsl:variable>
+<xsl:if test="$slithering">
+// On its feet it slides into a walk, and out of one: part of the way to the speed
+// its keys ask for, and there once it is near. In a jump it goes on as it went.
+inline void grip(const std::vector&lt;Thing*&gt;&amp; things, float seconds)
+{
+	for (Thing* thing : things)
+	{
+		if (thing->grip &lt;= 0<xsl:if test="$jumps"> || thing->jumping</xsl:if><xsl:if test="$climbs"> || thing->climbing</xsl:if>) { continue; }
+		thing->velocity.x = thing->across + (thing->velocity.x - thing->across) * std::pow(0.5f, seconds / thing->grip);
+		if (std::abs(thing->velocity.x - thing->across) &lt; 3) { thing->velocity.x = thing->across; }
+	}
+}
+</xsl:if><xsl:if test="not($slithering)"><xsl:variable name="its"><xsl:choose><xsl:when test="$surfaces">thing->under.grip</xsl:when><xsl:otherwise>thing->grip</xsl:otherwise></xsl:choose></xsl:variable>
 // What grips the ground goes the way it is turned, and slides when it grips little.
 inline void grip(const std::vector&lt;Thing*&gt;&amp; things, float seconds)
 {
@@ -62,5 +79,5 @@ inline void grip(const std::vector&lt;Thing*&gt;&amp; things, float seconds)
 		thing->velocity -= across * (1 - std::pow(0.5f, seconds / <xsl:value-of select="$its" />));
 	}
 }
-</xsl:template>
+</xsl:if></xsl:template>
 </xsl:stylesheet>

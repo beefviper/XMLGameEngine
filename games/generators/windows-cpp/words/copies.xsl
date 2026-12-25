@@ -20,7 +20,7 @@
   <xsl:template match="group/@alike" mode="knows" />
   <xsl:template match="group[@copies]" mode="knows" priority="2">
     <xsl:choose>
-      <xsl:when test="sprite/text">words that come and go</xsl:when>
+      <xsl:when test="sprite/text[not(word)]">words that come and go</xsl:when>
       <xsl:when test="actions/action/move">that a key moves</xsl:when>
       <xsl:when test="not(sprite)">that nobody sees</xsl:when>
     </xsl:choose>
@@ -55,6 +55,34 @@
   <!-- those that a rule, a new game or another scene takes away all at once -->
   <xsl:variable name="cleared" select="$copied[$new-game or ancestor-or-self::group/@name = (//despawn | //reset)/@object]" />
 
+  <!-- <turn>: how each of them differs, one after the other -->
+  <xsl:template match="group[@copies]/turn | group[@copies]/turn/*[self::sprite or self::position or self::velocity]" mode="knows" />
+  <xsl:template match="turn/@name" mode="knows"><xsl:if test=". = //@object">that a rule is about</xsl:if></xsl:template>
+  <xsl:template name="turn-fields">
+    <xsl:for-each select="$copied[turn]"><xsl:text>&#9;&#9;int </xsl:text><xsl:apply-templates select="." mode="turns" /><xsl:text> = 0; // so far: which kind is next&#10;</xsl:text></xsl:for-each>
+  </xsl:template>
+  <xsl:template match="group" mode="turns"><xsl:apply-templates select="." mode="field" />Made</xsl:template>
+  <xsl:template match="turn" mode="made">
+    <xsl:param name="one" />
+    <xsl:value-of select="concat('&#9;&#9;case ', count(preceding-sibling::turn), ':')" />
+    <xsl:variable name="body"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$one" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates><xsl:call-template name="starting"><xsl:with-param name="one" select="$one" /><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:call-template></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="contains(substring-after($body, '&#10;'), '&#10;')"><xsl:value-of select="concat('&#10;', $body, '&#9;&#9;&#9;break;&#10;')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat(' ', substring-before(substring-after($body, '&#9;&#9;&#9;'), '&#10;'), ' break;&#10;')" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- ember.velocity = { 0, 60 }; -->
+  <xsl:template name="starting">
+    <xsl:param name="one" />
+    <xsl:param name="indent" select="'&#9;&#9;'" />
+    <xsl:for-each select="position | velocity">
+      <xsl:variable name="part" select="name()" />
+      <xsl:for-each select="..">
+        <xsl:value-of select="concat($indent, $one, '.', $part, ' = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="$part" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+      </xsl:for-each>
+    </xsl:for-each>
+  </xsl:template>
+
   <xsl:template name="copy-names">
     <xsl:for-each select="$copied"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="type" /><xsl:text>* make</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
     <xsl:for-each select="$cleared"><xsl:text>&#9;&#9;void despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
@@ -84,10 +112,13 @@
   <!-- how it looks and what it starts with, where its record does not say so -->
   <xsl:template match="group" mode="made">
     <xsl:param name="one" />
+    <xsl:apply-templates select="self::group[words]" mode="word-made"><xsl:with-param name="one" select="$one" /></xsl:apply-templates>
     <xsl:choose>
-      <xsl:when test="sprite[2]"><xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="title" /><xsl:value-of select="concat('(', $one, ', ', $one, '.look);&#10;')" /></xsl:when>
+      <xsl:when test="sprite[2]"><xsl:text>&#9;&#9;become</xsl:text><xsl:apply-templates select="." mode="become-title" /><xsl:value-of select="concat('(', $one, ', ')" /><xsl:choose><xsl:when test="@number">static_cast&lt;<xsl:apply-templates select="." mode="type" />::Look&gt;(<xsl:choose><xsl:when test="@sides"><xsl:value-of select="concat('(kind - 1) * ', @sides)" /></xsl:when><xsl:otherwise>kind - 1</xsl:otherwise></xsl:choose>)</xsl:when><xsl:otherwise><xsl:value-of select="concat($one, '.look')" /></xsl:otherwise></xsl:choose><xsl:text>);&#10;</xsl:text></xsl:when>
+      <xsl:when test="turn/sprite or count(. | $written-cells) = count($written-cells)" />
       <xsl:otherwise><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$one" /></xsl:apply-templates></xsl:otherwise>
     </xsl:choose>
+    <xsl:call-template name="kinds-made"><xsl:with-param name="one" select="$one" /></xsl:call-template>
     <xsl:apply-templates select="." mode="weights"><xsl:with-param name="thing" select="$one" /></xsl:apply-templates>
     <xsl:if test="count(. | $numbered) = count($numbered)"><xsl:value-of select="concat('&#9;&#9;', $one, '.number = freeNumber(')" /><xsl:apply-templates select="." mode="field" /><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="coming" /><xsl:text>);&#10;</xsl:text></xsl:if>
     <xsl:if test="$pixels-or-boxes and (. | ancestor::group)/collisions/type"><xsl:value-of select="concat('&#9;&#9;', $one, '.byPixels = true;&#10;')" /></xsl:if>
@@ -96,12 +127,12 @@
       <xsl:value-of select="concat('&#9;&#9;', $one, '.')" /><xsl:call-template name="member-name" /><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
     <xsl:for-each select="timers/timer[not(@sprite)][.//random or (after | every)/descendant-or-self::*[not(*)][string(number(.)) = 'NaN'][contains(., '.') or key('scene-number', normalize-space(.))]]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing" select="$one" /></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:for-each>
-    <xsl:for-each select="position | velocity">
-      <xsl:variable name="part" select="name()" />
-      <xsl:for-each select="..">
-        <xsl:value-of select="concat('&#9;&#9;', $one, '.', $part, ' = ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="$part" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
-      </xsl:for-each>
-    </xsl:for-each>
+    <xsl:call-template name="starting"><xsl:with-param name="one" select="$one" /></xsl:call-template>
+    <xsl:if test="turn">
+      <xsl:text>&#9;&#9;switch (</xsl:text><xsl:apply-templates select="." mode="turns" /><xsl:value-of select="concat('++ % ', count(turn), ')&#10;&#9;&#9;{&#10;')" />
+      <xsl:apply-templates select="turn" mode="made"><xsl:with-param name="one" select="$one" /></xsl:apply-templates>
+      <xsl:text>&#9;&#9;default: break;&#10;&#9;&#9;}&#10;</xsl:text>
+    </xsl:if>
     <xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$one" /></xsl:call-template>
   </xsl:template>
 

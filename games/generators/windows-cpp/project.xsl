@@ -36,7 +36,7 @@ if (NOT SFML_FOUND)
 	FetchContent_MakeAvailable(SFML)
 endif()
 
-add_executable(</xsl:text>
+</xsl:text><xsl:call-template name="drawing-library" /><xsl:text>add_executable(</xsl:text>
     <xsl:value-of select="$name" />
     <xsl:text>
 	source/main.cpp
@@ -44,9 +44,11 @@ add_executable(</xsl:text>
 	source/</xsl:text>
     <xsl:value-of select="concat($name, '.h&#10;&#9;source/', $name, '.cpp&#10;')" />
     <xsl:if test="$sounds">&#9;source/sounds.h&#10;&#9;source/sounds.cpp&#10;</xsl:if>
+    <xsl:if test="$pieces">&#9;source/board.h&#10;&#9;source/board.cpp&#10;</xsl:if>
     <xsl:if test="$demo">&#9;source/demo.h&#10;</xsl:if>
     <xsl:value-of select="concat(')&#10;target_compile_features(', $name, ' PRIVATE cxx_std_20)&#10;target_link_libraries(', $name, ' PRIVATE SFML::Graphics')" />
     <xsl:if test="$sounds"> SFML::Audio</xsl:if>
+    <xsl:if test="$with-drawings"> lunasvg::lunasvg</xsl:if>
     <xsl:text>)&#10;</xsl:text>
     <xsl:text>
 # Every warning worth having, kept at zero.
@@ -105,15 +107,18 @@ endif()
 | `source/main.cpp` | the window: keys in, a frame of the time since the last one, the picture out |
 </xsl:text>
     <xsl:if test="$sounds">| `source/sounds.h`, `source/sounds.cpp` | the sounds, made from their notes as it starts |&#10;</xsl:if>
+    <xsl:if test="$pieces">| `source/board.h`, `source/board.cpp` | what each side can do on the board<xsl:if test="$looking-ahead">, and the computer looking ahead</xsl:if> |&#10;</xsl:if>
     <xsl:if test="$demo">| `source/demo.h` | the recorded game the title plays when it is left alone |&#10;</xsl:if>
     <xsl:for-each select="$fonts"><xsl:value-of select="concat('| `', ., '` | ')" /><xsl:choose><xsl:when test="$fonts[2]">a font |&#10;</xsl:when><xsl:otherwise>the font |&#10;</xsl:otherwise></xsl:choose></xsl:for-each>
+    <xsl:for-each select="$recordings"><xsl:value-of select="concat('| `', normalize-space(path), '` | the sound of the ', @name, ' |&#10;')" /></xsl:for-each>
+    <xsl:for-each select="$picture-files"><xsl:value-of select="concat('| `', normalize-space(.), '` | ', substring('a picture', 1, 9 * boolean(parent::image)), substring('its pictures', 1, 12 * boolean(parent::sheet or parent::bitmap)), ' |&#10;')" /></xsl:for-each>
     <xsl:text>| `LICENSE` | the licence (MIT) |
-| `CMakeLists.txt` | the build; it uses installed SFML 3, or downloads and builds it |
+| `CMakeLists.txt` | the build; it uses installed SFML 3</xsl:text><xsl:if test="$with-drawings"> and LunaSVG</xsl:if><xsl:text>, or downloads and builds </xsl:text><xsl:choose><xsl:when test="$with-drawings">them</xsl:when><xsl:otherwise>it</xsl:otherwise></xsl:choose><xsl:text> |
 | `.gitignore` | leaves out `build/` and `output/` |
 
 ## Build and play
 
-On Windows with Visual Studio and vcpkg (`vcpkg install sfml`), from this folder:
+On Windows with Visual Studio and vcpkg (`vcpkg install sfml</xsl:text><xsl:if test="$with-drawings"> lunasvg</xsl:if><xsl:text>`), from this folder:
 
 ```
 cmake -B build -DCMAKE_TOOLCHAIN_FILE=%VCPKG_ROOT%/scripts/buildsystems/vcpkg.cmake
@@ -123,7 +128,7 @@ output\Release\</xsl:text>
     <xsl:text>.exe
 ```
 
-Without vcpkg, leave out the toolchain file: SFML is downloaded and built with the game.
+Without vcpkg, leave out the toolchain file: SFML </xsl:text><xsl:choose><xsl:when test="$with-drawings">and LunaSVG are</xsl:when><xsl:otherwise>is</xsl:otherwise></xsl:choose><xsl:text> downloaded and built with the game.
 </xsl:text>
   </xsl:template>
 </xsl:stylesheet>

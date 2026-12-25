@@ -36,6 +36,8 @@
     <xsl:param name="action" />
     <xsl:param name="says" />
     <xsl:if test="$action[count(. | $by-time) = count($by-time)]"><xsl:value-of select="$says" /></xsl:if>
+    <!-- and a letter to type -->
+    <xsl:if test="$action[type]"><xsl:value-of select="concat(substring(', ', 1, 2 * starts-with($says, ', ')), substring('char ', 1, 5 * contains($says, 'float ')), 'letter')" /></xsl:if>
   </xsl:template>
 
   <xsl:template name="moment-names">

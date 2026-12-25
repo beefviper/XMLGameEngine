@@ -10,17 +10,19 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <!-- what a rule takes out: things, and rows of them -->
-  <xsl:variable name="dying" select="$kinds[(. | ancestor::group)/*[self::collisions or self::actions or self::timers]//die] | $objects[ancestor::group/*[self::collisions or self::actions or self::timers]//die] | $copied | $waiting" />
+  <xsl:variable name="dying" select="$kinds[(. | ancestor::group)/*[self::collisions or self::actions or self::timers or self::sprite]//die] | $objects[ancestor::group/*[self::collisions or self::actions or self::timers or self::sprite]//die] | $objects[@name = //die/@object] | $copied | $waiting | $kinds[@most]" />
   <!-- where things leave, what is in the game but not drawn says so -->
   <xsl:variable name="secret" select="$dying and $kinds[hidden or member/hidden]" />
   <xsl:template name="unseen"><xsl:choose><xsl:when test="$secret">.hidden = true;</xsl:when><xsl:otherwise>.visible = false;</xsl:otherwise></xsl:choose></xsl:template>
 
-  <xsl:template match="collision/die[not(@* or node())] | action/die[not(@* or node())] | object/timers//die[not(@* or node())] | group/timers//die[not(@* or node())]" mode="knows">
+  <xsl:template match="collision/die[not(@* or node())] | action/die[not(@* or node())] | object/timers//die[not(@* or node())] | group/timers//die[not(@* or node())] | animation/then/die[not(@* or node())]" mode="knows">
     <xsl:choose>
       <xsl:when test="ancestor::map">of one of a map's</xsl:when>
     </xsl:choose>
   </xsl:template>
 
+  <xsl:template match="die[@object] | die/@object" mode="knows"><xsl:if test="self::die and not(@object = $objects/@name)">of what is not one thing</xsl:if></xsl:template>
+  <xsl:template match="die[@object]" mode="statement" priority="1"><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" />.visible = false;</xsl:template>
   <xsl:template match="die" mode="statement">
     <xsl:param name="thing" />
     <xsl:value-of select="concat($thing, '.visible = false;')" />
@@ -41,8 +43,9 @@ int remaining(const Things&amp; things)
   <xsl:template name="remaining">
     <xsl:variable name="about" select="($kinds | $outer-groups)[@name = current()/@object or @class = current()/@class][not(ancestor::group[@class = current()/@class])]" />
     <xsl:choose>
+      <xsl:when test="not($about[2]) and count($about | $moving-pieces) = count($moving-pieces) and number(remaining) = 0"><xsl:apply-templates select="$about" mode="field" />.empty()</xsl:when>
       <xsl:when test="not($about[2]) and $about[self::object] and number(remaining) = 0">!<xsl:apply-templates select="$about" mode="field" />.visible</xsl:when>
-      <xsl:when test="not($about[group or columns or rows or @copies]) and number(remaining) = 0">
+      <xsl:when test="not($about[group or columns or rows or @copies or self::group/parent::map]) and number(remaining) = 0">
         <xsl:text>!(</xsl:text>
         <xsl:for-each select="$about/self::object | $about/member"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:apply-templates select="." mode="field" />.visible</xsl:for-each>
         <xsl:text>)</xsl:text>
@@ -64,7 +67,8 @@ int remaining(const Things&amp; things)
   </xsl:template>
   <xsl:template name="how-many-remain">
     <xsl:choose>
-      <xsl:when test="columns | rows | @copies"><xsl:text>remaining(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>)</xsl:text><xsl:if test="@copies"> + remaining(<xsl:apply-templates select="." mode="coming" />)</xsl:if></xsl:when>
+      <xsl:when test="count(. | $moving-pieces) = count($moving-pieces)"><xsl:apply-templates select="." mode="field" />.size()</xsl:when>
+      <xsl:when test="columns | rows | @copies | self::group/parent::map"><xsl:text>remaining(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>)</xsl:text><xsl:if test="@copies"> + remaining(<xsl:apply-templates select="." mode="coming" />)</xsl:if></xsl:when>
       <xsl:otherwise>
         <xsl:for-each select="self::object | member"><xsl:if test="position() &gt; 1"> + </xsl:if><xsl:text>(</xsl:text><xsl:apply-templates select="." mode="field" />.visible ? 1 : 0)</xsl:for-each>
       </xsl:otherwise>

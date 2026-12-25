@@ -20,7 +20,7 @@
 
   <!-- asked for only by what fires -->
   <xsl:template match="object/facing | group/facing" mode="knows">
-    <xsl:if test="..//fire and (../actions/action[hop or go] or ..//chase or ..//aim)">that changes as it goes</xsl:if>
+    <xsl:if test="..//fire and not(../heading) and (../actions/action[hop or go] or ..//chase or ..//aim)">that changes as it goes</xsl:if>
   </xsl:template>
   <!-- what looks where its keys take it -->
   <xsl:variable name="lookers" select="$kinds[facing][.//fire][actions/action/move]" />

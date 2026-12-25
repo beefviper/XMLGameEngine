@@ -62,7 +62,7 @@ struct DemoKey
 		double demoTime = 0;
 		std::size_t nextKey = 0;
 </xsl:text>
-      <xsl:if test="$kept">&#9;&#9;std::string beforeDemo;&#10;</xsl:if>
+      <xsl:if test="$keeping">&#9;&#9;std::string beforeDemo;&#10;</xsl:if>
     </xsl:if>
   </xsl:template>
 
@@ -73,7 +73,7 @@ struct DemoKey
 	{
 		if (demoPlaying) { return; }
 </xsl:text>
-      <xsl:if test="$kept">
+      <xsl:if test="$keeping">
         <xsl:text>		std::ostringstream kept;
 		keep(kept);
 		beforeDemo = kept.str();
@@ -83,10 +83,10 @@ struct DemoKey
 		demoTime = 0;
 		nextKey = 0;
 </xsl:text>
-      <xsl:if test="$holds">&#9;&#9;keys.clear();&#10;</xsl:if>
+      <xsl:if test="$kept-down">&#9;&#9;keys.clear();&#10;</xsl:if>
       <xsl:if test="$stopped-steering">&#9;&#9;standing.clear();&#10;</xsl:if>
-      <xsl:if test="$stopped-by-pads">&#9;&#9;for (std::set&lt;Pad&gt;&amp; down : standingPads) { down.clear(); }&#10;</xsl:if>
-      <xsl:if test="$pads and $holds">&#9;&#9;for (std::set&lt;Pad&gt;&amp; down : pads) { down.clear(); }&#10;</xsl:if>
+      <xsl:if test="$stopped-by-pads">&#9;&#9;for (std::set&lt;Pad&gt;&amp; held : standingPads) { held.clear(); }&#10;</xsl:if>
+      <xsl:if test="$pads and $kept-down">&#9;&#9;for (std::set&lt;Pad&gt;&amp; held : pads) { held.clear(); }&#10;</xsl:if>
       <xsl:if test="$chances">&#9;&#9;random.seed(demoSeed);&#10;</xsl:if>
       <xsl:text>		newGame();
 	}
@@ -95,12 +95,12 @@ struct DemoKey
 	{
 		demoPlaying = false;
 </xsl:text>
-      <xsl:if test="$holds">&#9;&#9;keys.clear();&#10;</xsl:if>
+      <xsl:if test="$kept-down">&#9;&#9;keys.clear();&#10;</xsl:if>
       <xsl:if test="$stopped-steering">&#9;&#9;standing.clear();&#10;</xsl:if>
-      <xsl:if test="$stopped-by-pads">&#9;&#9;for (std::set&lt;Pad&gt;&amp; down : standingPads) { down.clear(); }&#10;</xsl:if>
+      <xsl:if test="$stopped-by-pads">&#9;&#9;for (std::set&lt;Pad&gt;&amp; held : standingPads) { held.clear(); }&#10;</xsl:if>
       <xsl:if test="$chances">&#9;&#9;random.seed(std::random_device{}());&#10;</xsl:if>
       <xsl:text>&#9;&#9;newGame();&#10;</xsl:text>
-      <xsl:if test="$kept">
+      <xsl:if test="$keeping">
         <xsl:text>		std::istringstream kept(beforeDemo);
 		recall(kept);
 </xsl:text>

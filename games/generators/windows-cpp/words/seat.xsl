@@ -22,11 +22,11 @@
   <xsl:template match="people" mode="statement"><xsl:value-of select="concat('people = ', normalize-space(.), ';')" /></xsl:template>
 
   <xsl:template name="held-names">
-    <xsl:if test="$seats and $holds">&#9;&#9;bool held(int seat, Key key) const;&#10;</xsl:if>
-    <xsl:if test="$holds and $seats//*[starts-with(., 'pad.') or starts-with(@button, 'pad.')]">&#9;&#9;bool held(int seat, Pad button) const;&#10;</xsl:if>
+    <xsl:if test="$seats and $kept-down">&#9;&#9;bool held(int seat, Key key) const;&#10;</xsl:if>
+    <xsl:if test="$kept-down and $seats//*[starts-with(., 'pad.') or starts-with(@button, 'pad.')]">&#9;&#9;bool held(int seat, Pad button) const;&#10;</xsl:if>
   </xsl:template>
   <xsl:template name="held-functions">
-    <xsl:if test="$seats and $holds">
+    <xsl:if test="$seats and $kept-down">
       <xsl:text>
 	// Whether a seat has the key down: </xsl:text>
       <xsl:choose>
@@ -45,7 +45,7 @@
 </xsl:otherwise>
       </xsl:choose>
     </xsl:if>
-    <xsl:if test="$holds and $seats//*[starts-with(., 'pad.') or starts-with(@button, 'pad.')]">
+    <xsl:if test="$kept-down and $seats//*[starts-with(., 'pad.') or starts-with(@button, 'pad.')]">
       <xsl:text>
 	bool Game::held(int seat, Pad button) const
 	{

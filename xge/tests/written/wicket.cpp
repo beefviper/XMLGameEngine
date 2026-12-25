@@ -103,7 +103,7 @@ TEST_CASE("a fox hunts the rabbit down, and it costs a life but no clover", "[wi
 	begin(game);
 	game.carrots[0].visible = false;
 	put(game.rabbit, firstOf('v'));
-	Fox& fox = game.tod[0];
+	Fox& fox = game.tod;
 	put(fox, firstOf('@'));
 	hunt(fox, 96, { .quarry = &game.rabbit, .search = true });
 	pass(game, 2);
@@ -132,8 +132,8 @@ TEST_CASE("the foxes leave their earth, and none walks through what is shut", "[
 		}
 	}
 	CHECK_FALSE(through);
-	CHECK(game.cub[0].velocity != sf::Vector2f{});
-	CHECK(game.vixen[0].velocity != sf::Vector2f{});
+	CHECK(game.cub.velocity != sf::Vector2f{});
+	CHECK(game.vixen.velocity != sf::Vector2f{});
 }
 
 TEST_CASE("with all the clover gone it is another garden, and it can be lost", "[wicket]")

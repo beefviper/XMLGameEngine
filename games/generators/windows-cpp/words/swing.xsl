@@ -6,19 +6,30 @@
 
 <!-- <swing>: a stroke round a hinge while a key is held, and back when it is let go; what
      it meets on the way is met as it turns, and goes off at the speed it has there.
+     <sway>: there and back round the hinge by itself, so many degrees either side.
      <pivot>: that hinge, the point of its picture a thing turns about, and whose place
      its <position> is. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="swinging" select="$kinds[actions/action/swing]" />
+  <xsl:variable name="swinging" select="$kinds[actions/action/swing or sway]" />
+  <xsl:variable name="swaying" select="$kinds[sway]" />
   <xsl:variable name="hinged" select="$kinds[pivot]" />
 
-  <xsl:template match="object/pivot | pivot/x | pivot/y" mode="knows" />
+  <xsl:template match="object/pivot | group/pivot | pivot/x | pivot/y" mode="knows" />
   <xsl:template match="pivot" mode="knows" priority="1">
     <xsl:choose>
-      <xsl:when test="not(parent::object) or ancestor::map">of one of several</xsl:when>
-      <xsl:when test="not(../heading) or ../sprite[2] or not(../sprite/bitmap)">of what is no one picture that turns</xsl:when>
+      <xsl:when test="ancestor::map or parent::group[$kinds[generate-id() = generate-id(current()/..)]][not(member) or columns or rows or @copies]">of a list</xsl:when>
+      <xsl:when test="not(../heading) or ../sprite[2] or not(../sprite/bitmap) or ../member/sprite">of what is no one picture that turns</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="object/sway | group/sway | sway/degrees | sway/seconds" mode="knows" />
+  <xsl:template match="sway" mode="knows" priority="1">
+    <xsl:choose>
+      <xsl:when test="not($kinds[generate-id() = generate-id(current()/..)][heading]) or ancestor::map or ../@copies">of what is not turned, or of copies</xsl:when>
+      <xsl:when test="(../actions | ../ancestor::group/actions)/action[swing or turn]">beside another way to turn</xsl:when>
+      <xsl:when test="//ride">where things ride others</xsl:when>
+      <xsl:when test="(../collisions | ../ancestor::group/collisions)[*] and not((../collisions | ../ancestor::group/collisions)/type) or $boxed or $parted">of what is touched by a box</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="action/swing | swing/@direction | swing/degrees | swing/seconds" mode="knows" />
@@ -26,25 +37,27 @@
     <xsl:choose>
       <xsl:when test="not(ancestor::object[heading]) or ancestor::group or ancestor::map">of what is not turned, or one of several</xsl:when>
       <xsl:when test="ancestor::actions/action[not(count(. | current()/..) = 1)][swing or turn]">beside another way to turn</xsl:when>
-      <xsl:when test="$riders">where things ride others</xsl:when>
+      <xsl:when test="//ride">where things ride others</xsl:when>
       <xsl:when test="ancestor::object/collisions[not(type)] or $boxed or $parted">of what is touched by a box</xsl:when>
     </xsl:choose>
   </xsl:template>
 
   <xsl:template name="swing-fields">
     <xsl:if test="$hinged">&#9;sf::Vector2f pivot; // the point it turns about, from the middle of its picture&#10;</xsl:if>
-    <xsl:if test="$swinging">&#9;float stroke = 0; // how much of its swing is done, up to 1&#10;&#9;float spin = 0; // how many degrees a second it turns in this frame&#10;</xsl:if>
+    <xsl:if test="//swing">&#9;float stroke = 0; // how much of its swing is done, up to 1&#10;</xsl:if>
+    <xsl:if test="$swaying">&#9;float swayed = 0; // for so many seconds&#10;</xsl:if>
+    <xsl:if test="$swinging">&#9;float spin = 0; // how many degrees a second it turns in this frame&#10;</xsl:if>
   </xsl:template>
 
   <!-- leftflipper.pivot = sf::Vector2f{ 0, 0 } - middleOf(flipperPicture.lines); -->
   <xsl:template name="pivot-weight">
     <xsl:param name="thing" />
     <xsl:param name="indent" />
-    <xsl:for-each select="self::object[pivot]">
-      <xsl:variable name="picture"><xsl:apply-templates select="sprite/bitmap" mode="called" /></xsl:variable>
+    <xsl:for-each select="self::object[pivot] | self::member[parent::group/pivot]">
+      <xsl:variable name="picture"><xsl:apply-templates select="(sprite | parent::group/sprite)/bitmap" mode="called" /></xsl:variable>
       <xsl:value-of select="concat($indent, $thing, '.pivot = sf::Vector2f')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'pivot'" /></xsl:call-template>
       <xsl:choose>
-        <xsl:when test="sprite/bitmap[count(. | $drawn-with-lines) = count($drawn-with-lines)]"><xsl:value-of select="concat(' - middleOf(', $picture, '.lines);&#10;')" /></xsl:when>
+        <xsl:when test="(sprite | parent::group/sprite)/bitmap[count(. | $drawn-with-lines) = count($drawn-with-lines)]"><xsl:value-of select="concat(' - middleOf(', $picture, '.lines);&#10;')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat(' - sizeOf(', $picture, ') / 2.0f;&#10;')" /></xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
@@ -54,8 +67,9 @@
   <xsl:template name="hang-again">
     <xsl:param name="thing" />
     <xsl:param name="indent" />
-    <xsl:for-each select="self::object[count(. | $swinging) = count($swinging)]"><xsl:value-of select="concat($indent, $thing, '.stroke = 0;&#10;')" /></xsl:for-each>
-    <xsl:for-each select="self::object[pivot]">
+    <xsl:for-each select="(. | parent::group)[sway]"><xsl:value-of select="concat($indent, $thing, '.swayed = 0;&#10;')" /></xsl:for-each>
+    <xsl:for-each select="self::object[actions/action/swing]"><xsl:value-of select="concat($indent, $thing, '.stroke = 0;&#10;')" /></xsl:for-each>
+    <xsl:for-each select="self::object[pivot] | self::member[parent::group/pivot]">
       <xsl:value-of select="concat($indent, 'hang(', $thing, ', ')" /><xsl:call-template name="pair"><xsl:with-param name="part" select="'position'" /></xsl:call-template><xsl:text>);&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>
@@ -84,7 +98,7 @@ inline void hang(Thing&amp; thing, sf::Vector2f there) { thing.position += there
 // On for so many seconds: along the way it goes, and round.
 inline void moveOn(Thing&amp; thing, float seconds)
 {
-	thing.position += thing.velocity * seconds;
+	thing.position += <xsl:choose><xsl:when test="$riders">(thing.velocity + thing.riding)</xsl:when><xsl:otherwise>thing.velocity</xsl:otherwise></xsl:choose> * seconds;
 	if (thing.spin == 0) { return; }
 	const sf::Vector2f hinge = hingeOf(thing);
 	thing.heading += thing.spin * seconds;
@@ -114,7 +128,7 @@ inline std::optional&lt;Meeting&gt; turningMeeting(const Thing&amp; one, const T
 	const auto degrees = [](const Thing&amp; thing, float time) { return thing.heading + thing.spin * time; };
 	const auto place = [&amp;](const Thing&amp; thing, float time)
 	{
-		return thing.position + thing.velocity * time<xsl:if test="$hinged"> + turnedBy(thing.pivot, thing.heading) - turnedBy(thing.pivot, degrees(thing, time))</xsl:if>;
+		return thing.position + <xsl:choose><xsl:when test="$riders">motion(thing)</xsl:when><xsl:otherwise>thing.velocity</xsl:otherwise></xsl:choose> * time<xsl:if test="$hinged"> + turnedBy(thing.pivot, thing.heading) - turnedBy(thing.pivot, degrees(thing, time))</xsl:if>;
 	};
 	const auto parts = [&amp;](const Thing&amp; thing, const Box&amp; all, float time)
 	{
@@ -178,6 +192,29 @@ inline void swing(Thing&amp; thing, bool held, float from, float degrees, float 
 	thing.stroke = done;
 	const float eased = (1 - std::cos(std::numbers::pi_v&lt;float&gt; * done)) / 2;
 	thing.spin = (from + degrees * eased - thing.heading) / elapsed;
+}
+</xsl:template>
+
+  <!-- sway(first, 0, 35, 2.4f, elapsed); in a frame -->
+  <xsl:template match="object | group" mode="sway-call">
+    <xsl:variable name="loop"><xsl:if test="self::group"><xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:apply-templates></xsl:if></xsl:variable>
+    <xsl:variable name="line">
+      <xsl:text>sway(</xsl:text><xsl:choose><xsl:when test="self::group"><xsl:apply-templates select="." mode="it" /></xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="field" /></xsl:otherwise></xsl:choose>
+      <xsl:for-each select="heading | sway/degrees | sway/seconds"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each>
+      <xsl:text>, elapsed);</xsl:text>
+    </xsl:variable>
+    <xsl:choose>
+      <xsl:when test="$loop != ''"><xsl:value-of select="concat(substring-before($loop, '&#10;'), ' { ', $line, ' }&#10;')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;', $line, '&#10;')" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="sway" mode="verb">
+// There and back by itself, so many degrees either side of `from` every `seconds`: still
+// at both ends and fastest half way.
+inline void sway(Thing&amp; thing, float from, float degrees, float seconds, float elapsed)
+{
+	thing.swayed += elapsed;
+	thing.spin = (from + degrees * std::sin(2 * std::numbers::pi_v&lt;float&gt; * thing.swayed / seconds) - thing.heading) / elapsed;
 }
 </xsl:template>
 </xsl:stylesheet>
