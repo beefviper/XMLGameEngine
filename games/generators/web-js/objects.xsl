@@ -743,7 +743,7 @@
       <xsl:when test="count(. | $started) = count($started)"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="start-name" /><xsl:text>();&#10;</xsl:text></xsl:when>
       <xsl:when test="count(. | $still) != count($still)"><xsl:apply-templates select="." mode="back" /></xsl:when>
       <xsl:otherwise>
-        <xsl:for-each select="variables/variable[.//random]">
+        <xsl:for-each select="(variables/variable | self::member/parent::group/variables/variable[not(@name = current()/variables/variable/@name)])[.//random]">
           <xsl:sort select="@name" />
           <xsl:value-of select="concat('  ', $it, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
           <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
@@ -890,7 +890,7 @@
 
   <xsl:template match="object | member" mode="back">
     <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
-    <xsl:for-each select="variables/variable[.//random]">
+    <xsl:for-each select="(variables/variable | self::member/parent::group/variables/variable[not(@name = current()/variables/variable/@name)])[.//random]">
       <xsl:sort select="@name" />
       <xsl:value-of select="concat('  ', $it, '.')" />
       <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>

@@ -36,6 +36,14 @@ const frames = (page, count) => { for (let i = 0; i < count; ++i) page.frame(1 /
   near(assert, ball.rise, -0.7 * (before - 15), 0.01);
 }
 
+// each computer misjudges the ball, by another number each game
+{
+  const page = start();
+  const [cpu, player] = ['cpu', 'player'].map(page.at);
+  assert.ok(cpu.misjudged !== 0 && Math.abs(cpu.misjudged) <= 30, `${cpu.misjudged}`);
+  assert.notStrictEqual(cpu.misjudged, player.misjudged);
+}
+
 // it is drawn as high above its place as it is up
 {
   const page = start();
