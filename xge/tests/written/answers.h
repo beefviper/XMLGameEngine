@@ -61,8 +61,26 @@ public:
 	// What is never seen has numbers only, or not even those.
 	void thing(const std::string& name, const auto& one)
 	{
-		parts[name];
-		if constexpr (requires { one.position; one.size; one.velocity; }) { seen(name, one); }
+		auto& own = const_cast<std::remove_cvref_t<decltype(one)>&>(one);
+		parts[name].itself = &own;
+		if constexpr (requires { own.position; own.size; own.velocity; }) { seen(name, own); }
+		if constexpr (requires { own.has; own.held(); }) { pile(name, own); }
+	}
+
+	// One of those that take turns, the first at seat 1.
+	void player(const std::string& name, int seat)
+	{
+		if constexpr (requires { game->people; }) { live(name, "person", [this, seat] { return game->people >= seat ? 1.0f : 0.0f; }); }
+		if constexpr (requires { game->repeats(); }) { live(name, "repeats", [this] { return static_cast<float>(game->repeats()); }); }
+		if constexpr (requires { game->quiet; }) { live(name, "quiet", [this] { return static_cast<float>(game->quiet); }); }
+		if constexpr (requires { game->boardNow().supply; }) { live(name, "supply", [this, seat] { return static_cast<float>(game->boardNow().supply.at(static_cast<std::size_t>(seat - 1))); }); }
+		if constexpr (requires { game->seat(); }) { live(name, "turn", [this, seat] { return game->seat() == seat ? 1.0f : 0.0f; }); }
+	}
+
+	// What is left of a timer that has a name, in whole seconds.
+	void timer(const std::string& name, const std::string& called, float& left)
+	{
+		parts[name].numbers[called] = { [&left] { return std::ceil(left); }, [&left](float value) { left = value; } };
 	}
 
 	template <typename Number>
@@ -193,6 +211,7 @@ private:
 	struct Part
 	{
 		Thing* thing = nullptr; // none: it is never seen
+		void* itself = nullptr;
 		std::map<std::string, Number> numbers;
 		std::vector<Called> looks;
 		std::function<void()> leaves;
@@ -215,9 +234,77 @@ private:
 		std::set<std::string> dead; // taken out of play by a test: their numbers are not free
 	};
 
-	void seen(const std::string& name, const auto& one)
+	struct Holds
 	{
-		auto& own = const_cast<std::remove_cvref_t<decltype(one)>&>(one);
+		std::string name;
+		std::function<bool(const void*)> has;
+		std::function<void*()> top; // nullptr for none
+		std::function<void(void*)> take;
+		std::function<void(void*, const std::string&)> lay;
+	};
+
+	// What holds others: cards, dice, the shapes to come.
+	template <typename Pile>
+	void pile(const std::string& name, Pile& own)
+	{
+		using Item = std::remove_pointer_t<typename decltype(own.has)::value_type>;
+		live(name, "held", [&own] { return static_cast<float>(own.held()); });
+		if constexpr (requires { own.hidden(); }) { live(name, "hidden", [&own] { return static_cast<float>(own.hidden()); }); }
+		else if constexpr (requires(Item item) { isUp(item); })
+		{
+			live(name, "hidden", [&own] { return static_cast<float>(std::count_if(own.has.begin(), own.has.end(), [](const Item* item) { return !isUp(*item); })); });
+		}
+		if constexpr (requires { own.worth(); }) { live(name, "worth", [&own] { return static_cast<float>(own.worth()); }); }
+		if constexpr (requires { own.tricks(); }) { live(name, "tricks", [&own] { return static_cast<float>(own.tricks()); }); }
+		if constexpr (requires { own.deadwood; }) { live(name, "deadwood", [&own] { return static_cast<float>(own.deadwood); }); }
+		piles.push_back({ name,
+			[&own](const void* item) { return std::any_of(own.has.begin(), own.has.end(), [item](const Item* each) { return each == item; }); },
+			[&own]() -> void* { return own.has.empty() ? nullptr : own.has.back(); },
+			[this, &own](void* item)
+			{
+				std::erase(own.has, static_cast<Item*>(item));
+				if constexpr (requires { game->layOut(own); }) { game->layOut(own); }
+			},
+			[this, &own](void* item, const std::string& look)
+			{
+				const std::vector<Item*> one{ static_cast<Item*>(item) };
+				if constexpr (requires { game->lay(one, own); }) { game->lay(one, own); }
+				else { own.has.push_back(one.front()); }
+				if (!look.empty()) { makeSo(partOf(nameOf(item))->looks, look); }
+			} });
+	}
+
+	// "" for what has none.
+	std::string nameOf(const void* itself) const
+	{
+		const auto found = std::find_if(parts.begin(), parts.end(), [&](const auto& each) { return each.second.itself == itself; });
+		return found == parts.end() ? std::string{} : found->first;
+	}
+
+	std::string lay(const std::string& item, const std::string& into, const std::string& look)
+	{
+		Part* const laid = partOf(item);
+		const auto pile = std::find_if(piles.begin(), piles.end(), [&](const Holds& each) { return each.name == into; });
+		if (!laid || pile == piles.end()) { return "?"; }
+		for (const Holds& each : piles) { if (each.has(laid->itself)) { each.take(laid->itself); } }
+		pile->lay(laid->itself, look);
+		return "yes";
+	}
+
+	// One at a time from the top, or all that lie there.
+	std::string send(const std::string& from, const std::string& into, const std::string& count, const std::string& look)
+	{
+		const auto pile = std::find_if(piles.begin(), piles.end(), [&](const Holds& each) { return each.name == from; });
+		if (pile == piles.end()) { return "?"; }
+		for (int left = count == "all" ? 1000 : static_cast<int>(std::stof(count)); left > 0 && pile->top(); --left)
+		{
+			if (lay(nameOf(pile->top()), into, look) != "yes") { return "?"; }
+		}
+		return "yes";
+	}
+
+	void seen(const std::string& name, auto& own)
+	{
 		parts[name].thing = &own;
 		parts[name].leaves = [&own]
 		{
@@ -238,7 +325,22 @@ private:
 		{
 			live(name, "column", [&own] { return static_cast<float>(own.cell.column); });
 			live(name, "row", [&own] { return static_cast<float>(own.cell.row); });
+			if constexpr (requires { game->boardNow(); })
+			{
+				live(name, "moves", [this, &own] { return movesOf(game->boardNow(), own.cell); });
+			}
 		}
+	}
+
+	// How many moves a piece has from its cell, and how many cells its side may put one in.
+	template <typename Board, typename Cell>
+	static float movesOf(const Board& now, Cell cell)
+	{
+		std::size_t many = 0;
+		if constexpr (requires { now.allowed(cell); }) { many = now.allowed(cell).size(); }
+		else if constexpr (requires { now.hops(cell); }) { many = now.hops(cell).size(); }
+		if constexpr (requires { now.puts(now.at(cell)); }) { many += now.puts(now.at(cell)).size(); }
+		return static_cast<float>(many);
 	}
 
 	template <typename Heard>
@@ -286,12 +388,27 @@ private:
 		}
 		if (asked == "spawn") { return spawn(words); }
 		if (asked == "reveal") { return reveal(words); }
+		if (asked == "lay") { return lay(name, second, third); }
+		if (asked == "send") { return send(name, second, third, words.size() > 4 ? words[4] : ""); }
+		if (asked == "holder")
+		{
+			const Part* const item = partOf(name);
+			const auto pile = std::find_if(piles.begin(), piles.end(), [&](const Holds& each) { return item && each.has(item->itself); });
+			return pile == piles.end() ? "" : pile->name;
+		}
 		if (asked == "copies") { return copies(); }
 		Part* const part = partOf(name);
 		if (asked == "shown") { return part ? yes(part->thing && isShown(*part->thing)) : isOfList(name) ? "no" : "?"; }
 		if (!part) { return "?"; }
 		if (asked == "number" || asked == "set")
 		{
+			// of the one on top of what holds it: top.rank
+			if (second.compare(0, 4, "top.") == 0 && !part->numbers.contains(second))
+			{
+				const auto pile = std::find_if(piles.begin(), piles.end(), [&](const Holds& each) { return each.name == name; });
+				const std::string top = pile == piles.end() || !pile->top() ? std::string{} : nameOf(pile->top());
+				return top.empty() ? "?" : answer({ asked, top, second.substr(4), third });
+			}
 			const auto found = part->numbers.find(second);
 			if (found == part->numbers.end() || (asked == "set" && !found->second.set)) { return "?"; }
 			if (asked == "set") 
@@ -650,6 +767,7 @@ private:
 		scenes.clear();
 		parts.clear();
 		lists.clear();
+		piles.clear();
 		inShapes.clear();
 		shapesOn.clear();
 		passing.clear();
@@ -671,6 +789,7 @@ private:
 	std::vector<Called> sounds;
 	std::map<std::string, std::vector<Called>> scenes; // by the state they are in
 	std::map<std::string, Part> parts;
+	std::vector<Holds> piles;
 	std::vector<Several> lists;
 	std::vector<std::any> inShapes; // each goes through the lists of parts
 	std::vector<std::function<void(const std::function<void(void*, const void*)>&)>> shapesOn; // and tells which map each part is on
