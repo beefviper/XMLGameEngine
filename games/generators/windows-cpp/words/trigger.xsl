@@ -174,8 +174,8 @@
         <xsl:value-of select="concat(&quot;each.letter == '&quot;, $letter, &quot;') { &quot;)" /><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template><xsl:text>(each); } }</xsl:text>
       </xsl:for-each>
     </xsl:for-each>
-    <!-- a key is heard by the one whose turn it is -->
-    <xsl:for-each select="$players[@name = current()/@object][current()/ancestor::input]">
+    <!-- a key is heard by the one whose turn it is, and only that one looks unlike those who wait -->
+    <xsl:for-each select="$players[@name = current()/@object][current()/ancestor::input or turns/@sprite != current()/@from]">
       <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template>
       <xsl:text>(*onTurn</xsl:text>
       <xsl:call-template name="by-elapsed"><xsl:with-param name="action" select="actions/action[@name = $does-of]" /><xsl:with-param name="says" select="', elapsed'" /></xsl:call-template>
@@ -183,7 +183,7 @@
     </xsl:for-each>
     <!-- for (Gate* gate : northwestThings) { gateSwing(*gate); } -->
     <xsl:variable name="from" select="@from[not(current()/@object = ($objects | $players)/@name)]" />
-    <xsl:for-each select="$whole-triggered[@name = current()/@object][not(turns and current()/ancestor::input)]">
+    <xsl:for-each select="$whole-triggered[@name = current()/@object][not(turns and (current()/ancestor::input or turns/@sprite != current()/@from))]">
       <xsl:variable name="its-name"><xsl:apply-templates select="." mode="one" /></xsl:variable>
       <xsl:variable name="called"><xsl:choose><xsl:when test="parent::map and string($its-name) = string($thing)">each</xsl:when><xsl:otherwise><xsl:value-of select="$its-name" /></xsl:otherwise></xsl:choose></xsl:variable>
       <xsl:variable name="call">

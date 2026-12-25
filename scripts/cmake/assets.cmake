@@ -356,6 +356,7 @@ set(data_generators
 	"games/generators/windows-cpp/words/marks.xsl"
 	"games/generators/windows-cpp/words/match.xsl"
 	"games/generators/windows-cpp/words/maze.xsl"
+	"games/generators/windows-cpp/words/melds.xsl"
 	"games/generators/windows-cpp/words/mirror.xsl"
 	"games/generators/windows-cpp/words/move.xsl"
 	"games/generators/windows-cpp/words/moves.xsl"

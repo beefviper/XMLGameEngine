@@ -40,7 +40,7 @@
     <xsl:choose>
       <xsl:when test="$holders[not(position)]">of what is seen, beside those no one sees</xsl:when>
       <xsl:when test="count($seen-pack) != 1 or $holders/holds/@class != $seen-pack/@class">of no pack, or of several</xsl:when>
-      <xsl:when test="*[not(self::spread or self::order or self::counts[not(*) or atmost and not(*[2])] or self::accepts or self::carry or self::top or self::picked or self::lift or self::trick or self::selecting)] or parent::group[not(columns or rows)]">of more than what lies there</xsl:when>
+      <xsl:when test="*[not(self::spread or self::order or self::counts[not(*) or atmost and not(*[2])] or self::accepts or self::carry or self::top or self::picked or self::lift or self::trick or self::selecting or self::score[melds])] or parent::group[not(columns or rows)]">of more than what lies there</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="objects/*[position]/holds/@class | objects/*[position]/holds/spread | holds/lift | holds/spread/@sprite | holds/spread/most | holds/spread/width | holds/counts/atmost | objects/*[position]/holds/@sprite | holds/spread/x | holds/spread/y | holds/order | holds/order/by | holds/order/by/@variable | holds/counts | holds/counts/@variable" mode="knows" priority="2" />
@@ -70,6 +70,7 @@
       <xsl:if test="$narrowed">&#9;&#9;float room = 0; // they are nearer to each other than that where it would be wider, if it is not 0&#10;</xsl:if>
       <xsl:if test="$holders/holds/lift">&#9;&#9;float lift = 0; // the one pointed at is so much higher&#10;</xsl:if>
       <xsl:call-template name="selecting-fields" />
+      <xsl:call-template name="meld-fields" />
       <xsl:call-template name="accepts-fields" />
       <xsl:if test="$holders/holds/order"><xsl:value-of select="concat('&#9;&#9;bool (*before)(const ', $held-type, '&amp;, const ', $held-type, '&amp;) = nullptr; // the order it keeps them in&#10;')" /></xsl:if>
       <xsl:text>
@@ -77,6 +78,7 @@
 </xsl:text>
       <xsl:if test="$reckoned">&#9;&#9;float tricks() const;&#10;</xsl:if>
       <xsl:call-template name="selecting-parts" />
+      <xsl:call-template name="meld-parts" />
       <xsl:call-template name="accepts-parts" />
       <xsl:choose>
         <xsl:when test="$counting/atmost">
@@ -126,6 +128,7 @@
       <xsl:text>&#9;&#9;void dealOut();&#10;</xsl:text>
       <xsl:value-of select="concat('&#9;&#9;void lay(const std::vector&lt;', $held-type, '*&gt;&amp; sent, Pile&amp; into', substring(concat(', std::optional&lt;', $held-type, '::Look&gt; look = {}'), 1, 200 * boolean($sent-as)), ');&#10;&#9;&#9;void layOut(Pile&amp; pile);&#10;')" />
       <xsl:call-template name="pattern-names" />
+      <xsl:call-template name="meld-names" />
       <xsl:if test="//send[not(parent::starts)] or $owners">&#9;&#9;bool send(Pile&amp; from, Pile&amp; into, int number<xsl:if test="$sent-as">, std::optional&lt;<xsl:value-of select="$held-type" />::Look&gt; look = {}</xsl:if>);&#10;</xsl:if>
       <xsl:if test="$collected">&#9;&#9;void collect(Pile&amp; into);&#10;</xsl:if>
       <xsl:if test="$turned-over"><xsl:value-of select="concat('&#9;&#9;void turn(Pile&amp; pile, ', $held-type, '::Look look);&#10;')" /></xsl:if>
@@ -240,7 +243,7 @@
 	// What lies where as a game begins.
 	void Game::dealOut()
 	{
-		for (Pile* pile : piles) { pile-&gt;has.clear(); }
+		for (Pile* pile : piles) { pile-&gt;has.clear();</xsl:text><xsl:call-template name="no-deadwood" /><xsl:text> }
 </xsl:text>
       <xsl:if test="$hands"><xsl:for-each select="$hands"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.held.clear();&#10;</xsl:text></xsl:for-each></xsl:if>
       <xsl:for-each select="$trick"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.laid.clear();&#10;</xsl:text></xsl:for-each>
@@ -275,6 +278,7 @@
       </xsl:if>
       <xsl:if test="$selecting"><xsl:value-of select="concat('&#9;&#9;for (', $held-type, '* ', $held-one, ' : sent) { ', $held-one, '-&gt;selected = false; }&#10;')" /></xsl:if>
       <xsl:if test="$wild">&#9;&#9;into.called = 0;&#10;</xsl:if>
+      <xsl:call-template name="melds-again"><xsl:with-param name="pile" select="'into'" /></xsl:call-template>
       <xsl:text>		layOut(into);
 		changed = true;
 	}
@@ -313,6 +317,7 @@
 	}
 </xsl:text>
       <xsl:call-template name="pattern-functions" />
+      <xsl:call-template name="meld-functions" />
       <xsl:if test="//send[not(parent::starts)] or $owners"><xsl:text>
 	// So many from one pile onto another, the top one first; false when there are none.
 	bool Game::send(Pile&amp; from, Pile&amp; into, int number</xsl:text><xsl:if test="$sent-as">, std::optional&lt;<xsl:value-of select="$held-type" />::Look&gt; look</xsl:if><xsl:text>)
@@ -321,7 +326,7 @@
 		const auto many = from.has.rbegin() + std::min(number, from.held());
 		const std::vector&lt;</xsl:text><xsl:value-of select="$held-type" /><xsl:text>*&gt; sent(from.has.rbegin(), many);
 		from.has.erase(many.base(), from.has.end());
-</xsl:text><xsl:if test="$holders/holds/top">&#9;&#9;turnTop(from);&#10;</xsl:if><xsl:text>		layOut(from);
+</xsl:text><xsl:if test="$holders/holds/top">&#9;&#9;turnTop(from);&#10;</xsl:if><xsl:call-template name="melds-again"><xsl:with-param name="pile" select="'from'" /></xsl:call-template><xsl:text>		layOut(from);
 		lay(sent, into</xsl:text><xsl:if test="$sent-as">, look</xsl:if><xsl:text>);
 		return true;
 	}
@@ -331,10 +336,11 @@
 	// All there are, wherever they lie, onto a pile.
 	void Game::collect(Pile&amp; into)
 	{
-		for (Pile* pile : piles) { pile-&gt;has.clear(); }
+		for (Pile* pile : piles) { pile-&gt;has.clear();</xsl:text><xsl:call-template name="no-deadwood" /><xsl:text> }
 </xsl:text>
         <xsl:for-each select="$trick"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.laid.clear();&#10;</xsl:text></xsl:for-each>
         <xsl:for-each select="$hands"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.held.clear();&#10;</xsl:text></xsl:for-each>
+        <xsl:if test="$owners"><xsl:value-of select="concat('&#9;&#9;for (', $owner-type, '* ', $owner-one, ' : players) { ', $owner-one, '-&gt;at = ', $owner-one, '-&gt;on == ', $owner-one, '-&gt;own ? 0 : -1; } // at the first of its own that comes&#10;')" /></xsl:if>
         <xsl:text>		lay(allOf(</xsl:text><xsl:apply-templates select="$seen-pack" mode="field" /><xsl:text>), into);
 	}
 </xsl:text>

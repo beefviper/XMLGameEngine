@@ -43,7 +43,7 @@
     <xsl:choose>
       <xsl:when test="not($owners) or $owners/member[not(think)]">of players without cards of their own, or of some of them</xsl:when>
       <xsl:when test="* or @depth or not(@computer) or $card-thinking[@computer != current()/@computer or @button != current()/@button]">unlike the other players'</xsl:when>
-      <xsl:when test="count($laid-on) != 1 or $pickable[2]">over several piles</xsl:when>
+      <xsl:when test="count($laid-on) != 1 or $pickable[2] and not($melded and count($face-up) = 1 and count($face-down) = 1)">over several piles</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="member/think/@button" mode="knows" />
@@ -248,7 +248,9 @@
       <xsl:otherwise>&#9;&#9;if (!pile.takes(laid)) { return false; }&#10;</xsl:otherwise>
     </xsl:choose>
     <xsl:text>		own.has.erase(own.has.begin() + hand.at);
-		lay(laid, pile);
+</xsl:text>
+    <xsl:call-template name="melds-again"><xsl:with-param name="pile" select="'own'" /></xsl:call-template>
+    <xsl:text>		lay(laid, pile);
 		return true;
 	}
 </xsl:text>
@@ -281,7 +283,7 @@
 </xsl:text>
     </xsl:if>
     <xsl:text>
-	// It is around what it points at</xsl:text><xsl:if test="$owned/holds/lift">, that lifted out of the others when it is face up</xsl:if><xsl:text>.
+	// It is around what it points at</xsl:text><xsl:if test="$owned/holds/lift">, that lifted out of its own when it is face up</xsl:if><xsl:text>.
 	void Game::follow(Hand&amp; hand)
 	{
 		const Pile&amp; on = *hand.on;
@@ -292,7 +294,7 @@
       <xsl:when test="$owned/holds/lift">
         <xsl:text>		layOut(*hand.own);
 		Thing&amp; pointed = hand.at &lt; 0 ? static_cast&lt;Thing&amp;&gt;(*hand.on) : *on.has[static_cast&lt;std::size_t&gt;(hand.at)];
-		if (hand.at &gt;= 0 &amp;&amp; isUp(*on.has[static_cast&lt;std::size_t&gt;(hand.at)])) { pointed.position.y -= on.lift; }
+		if (hand.on == hand.own &amp;&amp; hand.at &gt;= 0 &amp;&amp; isUp(*on.has[static_cast&lt;std::size_t&gt;(hand.at)])) { pointed.position.y -= on.lift; }
 </xsl:text>
       </xsl:when>
       <xsl:otherwise>&#9;&#9;const Thing&amp; pointed = hand.at &lt; 0 ? static_cast&lt;const Thing&amp;&gt;(on) : *on.has[static_cast&lt;std::size_t&gt;(hand.at)];&#10;</xsl:otherwise>
@@ -357,6 +359,7 @@
 </xsl:text>
     <xsl:choose>
       <xsl:when test="$trick"><xsl:call-template name="trick-thinking" /></xsl:when>
+      <xsl:when test="$melded"><xsl:call-template name="meld-thinking" /></xsl:when>
       <xsl:otherwise><xsl:call-template name="fitting" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>

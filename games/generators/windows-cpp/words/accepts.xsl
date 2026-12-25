@@ -122,6 +122,7 @@
         <xsl:call-template name="kept-by"><xsl:with-param name="of" select="$held-one" /></xsl:call-template><xsl:text> &lt; </xsl:text><xsl:call-template name="kept-by"><xsl:with-param name="of" select="'next'" /></xsl:call-template>
         <xsl:text>; };&#10;</xsl:text>
       </xsl:for-each>
+      <xsl:if test="score/melds"><xsl:value-of select="concat($start, 'inMelds = true;&#10;')" /></xsl:if>
       <xsl:if test="carry"><xsl:value-of select="concat($start, 'carry = true;&#10;')" /></xsl:if>
       <xsl:for-each select="accepts">
         <xsl:choose>
