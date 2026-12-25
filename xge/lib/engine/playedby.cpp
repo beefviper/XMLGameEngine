@@ -182,7 +182,11 @@ namespace xge
 
 			std::vector<std::string> drawn() override
 			{
-				return wordsOf(said("drawn"));
+				std::map<std::string, std::string> inGame;
+				for (const Object& object : game().getCurrentObjects()) { if (isInScene(object)) { inGame.emplace(nameOf(object), object.name.str()); } }
+				std::vector<std::string> all;
+				for (const std::string& part : wordsOf(said("drawn"))) { if (const auto its = inGame.find(part); its != inGame.end()) { all.push_back(its->second); } }
+				return all;
 			}
 
 		private:

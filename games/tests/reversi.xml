@@ -112,10 +112,10 @@
     <expect object="score" variable="black"><equal>2</equal></expect>
   </test>
 
-  <test name="hidemarks" from="twoplayers">
+  <test name="hidemarks">
     <says>the option hides where a disc can go</says>
-    <set variable="options.moves">0</set>
-    <wait>0.1</wait>
+    <tap button="m" />
+    <tap button="num2" />
     <expect map="marks">
       <row>........</row>
       <row>........</row>

@@ -302,8 +302,15 @@
       <xsl:otherwise><xsl:apply-templates select="$one | $other" mode="captured" /></xsl:otherwise>
     </xsl:choose>
     <xsl:text>](Side side) {</xsl:text>
+    <!-- a way out is gone through once the other's own rules are done -->
+    <xsl:variable name="leaves" select="$one/ancestor-or-self::*/collisions/collision//enter" />
+    <xsl:if test="not($leaves)">
     <xsl:call-template name="meets"><xsl:with-param name="thing" select="$one" /><xsl:with-param name="met" select="$other" /><xsl:with-param name="its" select="$its" /><xsl:with-param name="others" select="$others" /><xsl:with-param name="side" select="'side'" /></xsl:call-template>
+    </xsl:if>
     <xsl:call-template name="meets"><xsl:with-param name="thing" select="$other" /><xsl:with-param name="met" select="$one" /><xsl:with-param name="its" select="$others" /><xsl:with-param name="others" select="$its" /><xsl:with-param name="side" select="'opposite(side)'" /></xsl:call-template>
+    <xsl:if test="$leaves">
+    <xsl:call-template name="meets"><xsl:with-param name="thing" select="$one" /><xsl:with-param name="met" select="$other" /><xsl:with-param name="its" select="$its" /><xsl:with-param name="others" select="$others" /><xsl:with-param name="side" select="'side'" /></xsl:call-template>
+    </xsl:if>
     <xsl:text> });&#10;</xsl:text>
   </xsl:template>
   <xsl:template name="meets">

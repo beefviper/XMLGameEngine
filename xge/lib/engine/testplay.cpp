@@ -400,7 +400,7 @@ namespace xge
 					return;
 				}
 				const float value = valueOf(each.value);
-				for (const Object* member : objectsNamed(each.object)) { setNumber(*member, each.variable, value); }
+				for (const Object* member : objectsNamed(each.object)) { if (it.exists(*member)) { setNumber(*member, each.variable, value); } }
 			}
 
 			void setNumber(const Object& object, const std::string& variable, float value)

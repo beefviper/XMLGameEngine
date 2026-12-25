@@ -657,7 +657,7 @@
 	bool Game::pick(Cell spot)
 	{
 		const Board now = boardNow();
-		if (</xsl:text><xsl:if test="$on">goingOn || </xsl:if><xsl:value-of select="concat('!now.isOf(seat(), spot) || now.', $allowed, '(spot).empty()) { return false; }')" /><xsl:text>
+		if (</xsl:text><xsl:if test="$on">goingOn || </xsl:if><xsl:if test="$supplied">onTurn->supply &gt; 0 || </xsl:if><xsl:value-of select="concat('!now.isOf(seat(), spot) || now.', $allowed, '(spot).empty()) { return false; }')" /><xsl:text>
 		held = spot;
 		changed = true;
 		return true;
