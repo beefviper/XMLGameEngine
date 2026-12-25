@@ -48,8 +48,8 @@ The programs make `games/` their working directory, so paths in a game file (`as
 
 | New | Also goes in |
 |---|---|
-| a game | `games/descriptions/`, `data_xml` in `scripts/cmake/assets.cmake`, a test in `xge/tests/games/`, a row in `docs/reference/games.md` |
-| a game's [tests](docs/reference/tests.md) | `games/tests/`, `data_tests` in `scripts/cmake/assets.cmake` |
+| a game | `games/descriptions/`, its tests of the same name, and a row in `docs/reference/games.md`. CMake finds the games, their tests, their assets and the stylesheets in their folders: the engine and both generators build and test a new game with nothing more |
+| a game's [tests](docs/reference/tests.md) | `games/tests/` |
 | a C++ test file | `scripts/cmake/tests.cmake` |
 | an engine source | `ENGINE_SOURCES` in the top `CMakeLists.txt` |
 | a verb | a file in `xge/lib/verbs/`, and a line in its `all.cpp` |

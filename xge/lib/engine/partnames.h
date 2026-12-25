@@ -33,6 +33,9 @@ namespace xge
 		// What the engine calls that list, of the scene that is played.
 		std::string inGame(const std::string& list, const std::string& scene) const;
 
+		// Whether the program calls it as it does another, of another scene.
+		bool isShared(const Object& object);
+
 	private:
 		struct OfGame
 		{
@@ -48,6 +51,7 @@ namespace xge
 		std::set<std::string> parts;
 		std::set<std::string> lists;
 		std::map<std::string, std::vector<OfGame>> named; // by the list
+		std::map<std::string, int> times; // that a part is one of the game's
 		std::map<std::string, std::string> known; // by the engine's name
 	};
 }

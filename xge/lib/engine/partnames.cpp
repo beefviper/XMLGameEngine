@@ -40,6 +40,10 @@ namespace xge
 				begin.insert(begin.end(), words.begin() + static_cast<std::ptrdiff_t>(own), words.end());
 				names.push_back(joined(begin));
 			};
+			// playing.fox.1, one of its group alone; landed.landed-message, of a
+			// name that two states have.
+			if (numbers == 0) { names.push_back(name + ".1"); }
+			if (words.size() > 1) { names.push_back(words.front() + "." + words.front() + "-" + name.substr(words.front().size() + 1)); }
 			if (own < 2) { return names; }
 			for (std::size_t between = 1; own > 3 && between + 1 < own; ++between) { add({ words.front(), words[between], words[own - 1] }); }
 			add({ words.front(), words[own - 1] });
@@ -55,6 +59,7 @@ namespace xge
 		{
 			const std::string& name = object.name.str();
 			const std::string& part = of(object);
+			++times[part];
 			const std::string list = listOf(part);
 			const std::string number = part.substr(list.size());
 			if (list.empty() || name.size() < number.size() || name.compare(name.size() - number.size(), number.size(), number) != 0) { continue; }
@@ -62,6 +67,14 @@ namespace xge
 			const std::string inGame = name.substr(0, name.size() - number.size());
 			if (std::none_of(all.begin(), all.end(), [&](const OfGame& each) { return each.name == inGame; })) { all.push_back({ inGame, object.ownerScene.str() }); }
 		}
+	}
+
+	bool PartNames::isShared(const Object& object)
+	{
+		const std::string& part = of(object);
+		if (const auto its = named.find(listOf(part)); its != named.end()) { return its->second.size() > 1; }
+		const auto its = times.find(part);
+		return its != times.end() && its->second > 1;
 	}
 
 	const std::string& PartNames::of(const Object& object)

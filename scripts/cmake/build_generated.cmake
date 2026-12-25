@@ -11,7 +11,7 @@
 #     cmake -DGENERATE=<windows-cpp | web-js> -DGAME=<game.xml> -DXGECLI=<xgecli>
 #           -DOUTPUT=<folder> -DCHECKS=<xge/tests/written>
 #           [-DNODE=<node>]                                       for web-js
-#           [-DPLAYED=ON]                                         its own tests played in it too, for windows-cpp
+#           [-DPLAYED=ON]                                         its own tests played in it too
 #           -DLIBRARIES=<folder> and as build_libraries.cmake     for windows-cpp
 #           -P build_generated.cmake
 
@@ -33,7 +33,16 @@ if (GENERATE STREQUAL "web-js")
 		message(STATUS "${name} is written, and not checked: there is no Node.js here")
 		return()
 	endif()
-	set(check "${NODE}" "${CHECKS}/${name}.js" "${OUTPUT}/${name}.html")
+	if (PLAYED)
+		execute_process(
+			COMMAND "${XGECLI}" "${GAME}" --generate ${GENERATE} --answers -o "${OUTPUT}"
+			WORKING_DIRECTORY "${xgecli_dir}"
+			COMMAND_ERROR_IS_FATAL ANY OUTPUT_QUIET)
+		set(player "\"${NODE}\" \"${CHECKS}/player.js\" \"${OUTPUT}/${name}.html\" \"${OUTPUT}/tests/answers.js\"")
+	endif()
+	if (EXISTS "${CHECKS}/${name}.js")
+		set(check "${NODE}" "${CHECKS}/${name}.js" "${OUTPUT}/${name}.html")
+	endif()
 else()
 	set(build "${OUTPUT}/build")
 	if (PLAYED)
@@ -50,17 +59,23 @@ else()
 		list(JOIN warnings "\n" lines)
 		message(FATAL_ERROR "${name} built with warnings:\n${lines}")
 	endif()
-	set(check "${build}/checks/check_${name}")
+	set(player "\"${build}/checks/play_${name}\"")
+	if (EXISTS "${CHECKS}/${name}.cpp")
+		set(check "${build}/checks/check_${name}")
+	endif()
 endif()
 
-execute_process(COMMAND ${check} RESULT_VARIABLE result)
-if (NOT result EQUAL 0)
-	message(FATAL_ERROR "${name} does not play as its file says")
+# A check of its own is something more; most games need none.
+if (check)
+	execute_process(COMMAND ${check} RESULT_VARIABLE result)
+	if (NOT result EQUAL 0)
+		message(FATAL_ERROR "${name} does not play as its file says")
+	endif()
 endif()
 
 if (PLAYED)
 	execute_process(
-		COMMAND "${XGECLI}" "${GAME}" --test --by "\"${build}/checks/play_${name}\""
+		COMMAND "${XGECLI}" "${GAME}" --test --by "${player}"
 		WORKING_DIRECTORY "${xgecli_dir}"
 		RESULT_VARIABLE result OUTPUT_VARIABLE said ERROR_VARIABLE said)
 	if (NOT result EQUAL 0)
@@ -68,6 +83,7 @@ if (PLAYED)
 	endif()
 endif()
 
+file(REMOVE_RECURSE "${OUTPUT}/tests")
 # The program stays, in OUTPUT/output; the folder it was built in is large.
 if (build)
 	file(REMOVE_RECURSE "${build}")

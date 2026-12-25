@@ -87,10 +87,17 @@ namespace xge
 
 			bool run(const WrittenCommand& verb, const ValueEvaluator& worth) override
 			{
+				const bool did = tellOf(verb, worth);
 				knowsCopies = false;
-				if (verb.verb == "become") { return isSo("become", names->of(verb.object), verb.sprite); }
+				return did;
+			}
+
+			bool tellOf(const WrittenCommand& verb, const ValueEvaluator& worth)
+			{
+				if (verb.verb == "become") { return each(verb.object, [&](const std::string& part) { return isSo("become", part, verb.sprite); }); }
 				if (verb.verb == "push") { return isSo("push", verb.state); }
-				if (verb.verb == "trigger") { return isSo("trigger", names->of(verb.object), verb.action); }
+				if (verb.verb == "trigger") { return each(verb.object, [&](const std::string& part) { return isSo("trigger", part, verb.action); }); }
+				if (verb.verb == "pass") { return isSo("pass", names->of(verb.object)); }
 				if (verb.verb == "enter") { return isSo("enter", verb.scene); }
 				if (const auto* spawn = std::get_if<WrittenSpawn>(&verb.own)) { return isSo(spawnLine(verb, *spawn, worth)); }
 				if (const auto* reveal = std::get_if<WrittenReveal>(&verb.own)) { return isSo(revealLine(verb.object, reveal->count ? worth(*reveal->count) : 1.0f)); }
@@ -125,7 +132,7 @@ namespace xge
 				return known == there.end() ? object.exists : known->second.contains(part);
 			}
 
-			bool isShown(const Object& object) override { return isInScene(object) && isSo("shown", nameOf(object)); }
+			bool isShown(const Object& object) override { return isSo("shown", nameOf(object)) && (isInScene(object) || !names->isShared(object)); }
 
 			std::optional<float> number(const Object& object, const std::string& variable) override
 			{
@@ -228,7 +235,15 @@ namespace xge
 			{
 				const Object* const known = plan->find(Name::of(name));
 				if (known && known->name.str() == name) { return; }
-				const Object* const original = plan->find(Name::of(name.substr(0, name.rfind('.'))));
+				const Name its = Name::of(name.substr(0, name.rfind('.')));
+				const Object* original = plan->find(its);
+				if (!original)
+				{
+					// A group that has some from the start: any of those will do.
+					const std::vector<Object>& all = plan->getCurrentObjects();
+					const auto first = std::find_if(all.begin(), all.end(), [&](const Object& each) { return each.named(its); });
+					if (first != all.end()) { original = &*first; }
+				}
 				if (!original) { throw std::runtime_error("the program has a '" + name + "', which the game has not"); }
 				plan->spawnCopy(*original, Name::of(name));
 				plan->settleSpawns();
@@ -273,6 +288,18 @@ namespace xge
 				return its->second;
 			}
 
+			// Of a group, every one that is there; "" is no name, and stays one.
+			template <typename Does>
+			bool each(const std::string& name, Does does)
+			{
+				const Name wanted = Name::of(name);
+				std::vector<std::string> all;
+				for (const Object& object : plan->getCurrentObjects()) { if (object.named(wanted) && exists(object)) { all.push_back(nameOf(object)); } }
+				if (all.empty()) { return does(names->of(name)); }
+				return std::count_if(all.begin(), all.end(), does) == static_cast<std::ptrdiff_t>(all.size());
+			}
+
+			// By its place in the file: what is carried may be elsewhere by now.
 			bool isInScene(const Object& object)
 			{
 				const std::string& scene = object.ownerScene.str();

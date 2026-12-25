@@ -62,9 +62,10 @@ public:
 	void thing(const std::string& name, const auto& one)
 	{
 		auto& own = const_cast<std::remove_cvref_t<decltype(one)>&>(one);
-		parts[name].itself = &own;
+		parts[name].itself = const_cast<void*>(static_cast<const void*>(&own));
 		if constexpr (requires { own.position; own.size; own.velocity; }) { seen(name, own); }
 		if constexpr (requires { own.has; own.held(); }) { pile(name, own); }
+		if constexpr (requires { own.held.back()->look; }) { hand(name, own.held); }
 	}
 
 	// One of those that take turns, the first at seat 1.
@@ -72,6 +73,7 @@ public:
 	{
 		if constexpr (requires { game->people; }) { live(name, "person", [this, seat] { return game->people >= seat ? 1.0f : 0.0f; }); }
 		if constexpr (requires { game->repeats(); }) { live(name, "repeats", [this] { return static_cast<float>(game->repeats()); }); }
+		if constexpr (requires { game->boardNow().stillToGo(seat); }) { live(name, "pips", [this, seat] { return static_cast<float>(game->boardNow().stillToGo(seat)); }); }
 		if constexpr (requires { game->quiet; }) { live(name, "quiet", [this] { return static_cast<float>(game->quiet); }); }
 		if constexpr (requires { game->boardNow().supply; }) { live(name, "supply", [this, seat] { return static_cast<float>(game->boardNow().supply.at(static_cast<std::size_t>(seat - 1))); }); }
 		if constexpr (requires { game->seat(); }) { live(name, "turn", [this, seat] { return game->seat() == seat ? 1.0f : 0.0f; }); }
@@ -113,12 +115,17 @@ public:
 
 	// The rows the map of that name starts with.
 	template <typename Map>
-	void map(const std::string& name, const Map& its) { maps[name] = { &its, &its.rows, its.rows, [&its](Thing& thing, int column, int row) { putOn(its, thing, column, row); } }; }
+	void map(const std::string& name, const Map& its)
+	{
+		maps[name] = { &its, &its.rows, its.rows, [&its](Thing& thing, int column, int row) { putOn(its, thing, column, row); }, {} };
+		if constexpr (requires { its.corner; its.tile; }) { maps[name].top = [&its](std::size_t row) { return its.corner.y + its.tile.y * static_cast<float>(row); }; }
+	}
 
 	// How many of the cells of a map have that letter as the game starts.
 	template <typename Map>
-	static std::size_t startsWith(const Map& its, char letter)
+	std::size_t startsWith(const Map& its, char letter)
 	{
+		listed.insert(letter);
 		std::size_t many = 0;
 		for (const std::string_view row : its.rows) { many += static_cast<std::size_t>(std::count(row.begin(), row.end(), letter)); }
 		return many;
@@ -212,9 +219,11 @@ private:
 	{
 		Thing* thing = nullptr; // none: it is never seen
 		void* itself = nullptr;
+		std::map<std::string, std::function<void()>> does;
 		std::map<std::string, Number> numbers;
 		std::vector<Called> looks;
 		std::function<void()> leaves;
+		std::function<void(const std::string&)> word; // gives it that one to type
 	};
 	struct Rows
 	{
@@ -222,6 +231,7 @@ private:
 		const std::vector<std::string_view>* now;
 		std::vector<std::string_view> asWritten;
 		std::function<void(Thing&, int, int)> putIn;
+		std::function<float(std::size_t)> top; // of a row
 	};
 	struct Several
 	{
@@ -247,19 +257,45 @@ private:
 	template <typename Pile>
 	void pile(const std::string& name, Pile& own)
 	{
-		using Item = std::remove_pointer_t<typename decltype(own.has)::value_type>;
+		using Item = std::remove_const_t<std::remove_pointer_t<typename decltype(own.has)::value_type>>;
 		live(name, "held", [&own] { return static_cast<float>(own.held()); });
+		live(name, "cards", [&own] { return static_cast<float>(own.held()); });
 		if constexpr (requires { own.hidden(); }) { live(name, "hidden", [&own] { return static_cast<float>(own.hidden()); }); }
 		else if constexpr (requires(Item item) { isUp(item); })
 		{
 			live(name, "hidden", [&own] { return static_cast<float>(std::count_if(own.has.begin(), own.has.end(), [](const Item* item) { return !isUp(*item); })); });
 		}
+		else if constexpr (requires(Item item) { item.look == Item::Look::Back; })
+		{
+			live(name, "hidden", [&own] { return static_cast<float>(std::count_if(own.has.begin(), own.has.end(), [](const Item* item) { return item->look == Item::Look::Back; })); });
+		}
+		if constexpr (requires { own.calling(); }) { live(name, "calling", [&own] { return own.calling() ? 1.0f : 0.0f; }); }
+		if constexpr (requires { own.called; }) { live(name, "called", [&own] { return static_cast<float>(own.called); }); }
+		if constexpr (requires { own.winner(); own.has.front()->suit; })
+		{
+			live(name, "winner", [&own] { return static_cast<float>(own.winner()); });
+			live(name, "lead", [&own] { return own.has.empty() ? 0.0f : static_cast<float>(own.has.front()->suit); });
+		}
+		if constexpr (requires { own.odds(); }) { live(name, "odds", [&own] { return own.odds(); }); }
+		if constexpr (requires { own.best().worths; })
+		{
+			live(name, "pattern", [&own] { return static_cast<float>(own.best().pattern); });
+			live(name, "strength", [&own]
+			{
+				const auto best = own.best();
+				int all = best.pattern;
+				for (std::size_t i = 0; i < 5; ++i) { all = all * 15 + (i < best.worths.size() ? best.worths[i] : 0); }
+				return static_cast<float>(all);
+			});
+		}
 		if constexpr (requires { own.worth(); }) { live(name, "worth", [&own] { return static_cast<float>(own.worth()); }); }
+		if constexpr (requires { own.points(); }) { live(name, "points", [&own] { return static_cast<float>(own.points()); }); }
+		if constexpr (requires(Item item) { item.selected; }) { live(name, "selected", [&own] { return static_cast<float>(std::count_if(own.has.begin(), own.has.end(), [](const Item* item) { return item->selected; })); }); }
 		if constexpr (requires { own.tricks(); }) { live(name, "tricks", [&own] { return static_cast<float>(own.tricks()); }); }
 		if constexpr (requires { own.deadwood; }) { live(name, "deadwood", [&own] { return static_cast<float>(own.deadwood); }); }
 		piles.push_back({ name,
 			[&own](const void* item) { return std::any_of(own.has.begin(), own.has.end(), [item](const Item* each) { return each == item; }); },
-			[&own]() -> void* { return own.has.empty() ? nullptr : own.has.back(); },
+			[&own]() -> void* { return own.has.empty() ? nullptr : const_cast<void*>(static_cast<const void*>(own.has.back())); },
 			[this, &own](void* item)
 			{
 				std::erase(own.has, static_cast<Item*>(item));
@@ -274,6 +310,31 @@ private:
 			} });
 	}
 
+	// A hand that has taken some up.
+	template <typename Item>
+	void hand(const std::string& name, std::vector<Item*>& held)
+	{
+		piles.push_back({ name,
+			[&held](const void* item) { return std::any_of(held.begin(), held.end(), [item](const Item* each) { return each == item; }); },
+			[&held]() -> void* { return held.empty() ? nullptr : held.back(); },
+			[&held](void* item) { std::erase(held, static_cast<Item*>(item)); },
+			{} });
+	}
+
+	// A number of the one on top of what it holds.
+	template <typename Pile, typename Worth>
+	void top(const std::string& name, const std::string& variable, const Pile& own, Worth worth)
+	{
+		live(name, "top." + variable, [&own, worth] { return own.has.empty() ? 0.0f : static_cast<float>(worth(*own.has.back())); });
+	}
+
+	// What it does when it is told to, where the program has it apart.
+	template <typename Does>
+	void action(const std::string& name, const std::string& called, Does does)
+	{
+		if constexpr (std::is_invocable_v<Does, Game&>) { parts[name].does[called] = [this, does] { does(*game); }; }
+	}
+
 	// "" for what has none.
 	std::string nameOf(const void* itself) const
 	{
@@ -285,7 +346,7 @@ private:
 	{
 		Part* const laid = partOf(item);
 		const auto pile = std::find_if(piles.begin(), piles.end(), [&](const Holds& each) { return each.name == into; });
-		if (!laid || pile == piles.end()) { return "?"; }
+		if (!laid || pile == piles.end() || !pile->lay) { return "?"; }
 		for (const Holds& each : piles) { if (each.has(laid->itself)) { each.take(laid->itself); } }
 		pile->lay(laid->itself, look);
 		return "yes";
@@ -305,6 +366,17 @@ private:
 
 	void seen(const std::string& name, auto& own)
 	{
+		if constexpr (requires { own.word; own.begun; })
+		{
+			parts[name].word = [&own](const std::string& word)
+			{
+				own.word = word;
+				own.text = word;
+				own.size = measured(word, own.textSize);
+			};
+		}
+		if constexpr (requires { own.word; own.begun; }) { live(name, "untyped", [&own] { return static_cast<float>(own.word.size()); }); }
+		if constexpr (requires { own.blink; }) { parts[name].numbers["blink"] = { [&own] { return own.blink; }, [&own](float value) { own.blink = value; } }; }
 		parts[name].thing = &own;
 		parts[name].leaves = [&own]
 		{
@@ -318,8 +390,13 @@ private:
 		number(name, "velocity.x", own.velocity.x);
 		number(name, "velocity.y", own.velocity.y);
 		live(name, "speed", [&own] { return std::hypot(own.velocity.x, own.velocity.y); });
-		if constexpr (requires { own.heading; }) { number(name, "heading", own.heading); }
-		if constexpr (requires { own.altitude; own.rise; }) { number(name, "altitude", own.altitude); number(name, "rise", own.rise); }
+		if constexpr (requires { own.heading; })
+		{
+			// whole turns aside, from 0
+			parts[name].numbers["heading"] = { [&own] { return own.heading - 360 * std::floor(own.heading / 360); }, [&own](float value) { own.heading = value; } };
+		}
+		if constexpr (requires { own.altitude; }) { number(name, "altitude", own.altitude); }
+		if constexpr (requires { own.rise; }) { number(name, "rise", own.rise); }
 		if constexpr (requires { own.light; }) { number(name, "light", own.light); }
 		if constexpr (requires { own.cell.column; own.cell.row; })
 		{
@@ -328,6 +405,10 @@ private:
 			if constexpr (requires { game->boardNow(); })
 			{
 				live(name, "moves", [this, &own] { return movesOf(game->boardNow(), own.cell); });
+				if constexpr (requires { game->boardNow().at(own.cell) == decltype(game->boardNow().at(own.cell))::None; })
+				{
+					live(name, "covered", [this, &own] { return game->boardNow().at(own.cell) == decltype(game->boardNow().at(own.cell))::None ? 0.0f : 1.0f; });
+				}
 			}
 		}
 	}
@@ -386,6 +467,11 @@ private:
 			if constexpr (requires { game->pushes(name); }) { if (!game->pushes(name)) { return "?"; } listAgain(); return "yes"; }
 			else { return "?"; }
 		}
+		if (asked == "pass")
+		{
+			if constexpr (requires { game->passTurn(); }) { game->passTurn(); return "yes"; }
+			else { return "?"; }
+		}
 		if (asked == "spawn") { return spawn(words); }
 		if (asked == "reveal") { return reveal(words); }
 		if (asked == "lay") { return lay(name, second, third); }
@@ -430,6 +516,20 @@ private:
 		if (asked == "cell") { return part->numbers.contains("column") ? numberOf(*part, "column") + " " + numberOf(*part, "row") : "?"; }
 		if (asked == "colors") { return part->thing ? colorsOf(*part->thing) : "?"; }
 		if (asked == "mirrored") { return part->thing ? mirrored(*part->thing) : "?"; }
+		if (asked == "trigger")
+		{
+			const auto does = part->does.find(second);
+			if (does == part->does.end()) { return "?"; }
+			does->second();
+			listAgain();
+			return "yes";
+		}
+		if (asked == "word")
+		{
+			if (!part->word) { return "?"; }
+			part->word(second);
+			return "yes";
+		}
 		if (asked == "become") { return makeSo(part->looks, second); }
 		if (asked == "look") { return part->looks.empty() ? "" : calledSo(part->looks); }
 		if (asked == "reads") { return part->thing ? textOf(*part->thing) : "?"; }
@@ -462,6 +562,7 @@ private:
 		}
 		moved.clear();
 		nameLists();
+		takeOutSurplus();
 	}
 
 	// Every color it is drawn in, each its red, green and blue.
@@ -470,6 +571,17 @@ private:
 	{
 		std::string all;
 		const auto add = [&](sf::Color color) { all += (all.empty() ? "" : "\t") + std::to_string(color.r) + " " + std::to_string(color.g) + " " + std::to_string(color.b); };
+		if constexpr (requires { one.wears; })
+		{
+			if (one.wears && one.picture)
+			{
+				for (const auto& [letter, color] : *one.wears)
+				{
+					if (std::any_of(one.picture->rows.begin(), one.picture->rows.end(), [letter = letter](const auto& row) { return row.find(letter) != row.npos; })) { add(color); }
+				}
+				return all;
+			}
+		}
 		if constexpr (requires { one.picture->colors; })
 		{
 			if (one.picture)
@@ -481,7 +593,8 @@ private:
 				return all;
 			}
 		}
-		add(one.color);
+		if constexpr (requires { one.color; }) { add(one.color); }
+		else { return "?"; }
 		return all;
 	}
 
@@ -489,6 +602,7 @@ private:
 	static std::string mirrored(const One& one)
 	{
 		if constexpr (requires { one.mirrored; }) { return yes(one.mirrored); }
+		else if constexpr (requires { one.mirror == one.toward; }) { return yes(one.mirror == one.toward); }
 		else if constexpr (requires { one.flipped; }) { return yes(one.flipped); }
 		else { return "no"; }
 	}
@@ -723,6 +837,7 @@ private:
 			game->key(key->second, pressed);
 		}
 		nameLists();
+		takeOutSurplus();
 		return "yes";
 	}
 
@@ -737,9 +852,18 @@ private:
 	{
 		const auto found = maps.find(words[1]);
 		if (found == maps.end()) { return "?"; }
+		if (!game) { begin(1); }
 		std::vector<std::string_view> now;
 		for (std::size_t i = 2; i < words.size(); ++i) { if (!words[i].empty()) { now.push_back(rowsGiven.emplace_back(words[i])); } }
-		if (now.size() != found->second.now->size()) { return "?"; }
+		if (now.size() != found->second.asWritten.size()) { return "?"; }
+		if (const std::string left = leftOut(found->second.asWritten, now); !left.empty())
+		{
+			// The program has a place for each of these, so they start below the
+			// map, and are taken out of the game there.
+			if (!found->second.top) { return "?"; }
+			surplusBelow = found->second.top(now.size());
+			for (std::size_t i = 0; i < left.size(); i += now.front().size()) { now.push_back(rowsGiven.emplace_back((left + std::string(now.front().size(), '\n')).substr(i, now.front().size()))); }
+		}
 		setRows(found->second, now);
 		rowsAreOthers = true;
 		return "yes";
@@ -751,14 +875,31 @@ private:
 		if constexpr (requires { putInCell(thing, map, { column, row }); }) { putInCell(thing, map, { column, row }); }
 	}
 
-	static void setRows(const Rows& map, const std::vector<std::string_view>& rows)
+	static void setRows(const Rows& map, const std::vector<std::string_view>& rows) { const_cast<std::vector<std::string_view>&>(*map.now) = rows; }
+
+	// The letters there are fewer of now, but for those of what comes and goes.
+	std::string leftOut(const std::vector<std::string_view>& before, const std::vector<std::string_view>& now) const
 	{
-		for (std::size_t i = 0; i < rows.size(); ++i) { const_cast<std::string_view&>((*map.now)[i]) = rows[i]; }
+		std::map<char, int> fewer;
+		for (const std::string_view row : before) { for (const char letter : row) { ++fewer[letter]; } }
+		for (const std::string_view row : now) { for (const char letter : row) { --fewer[letter]; } }
+		std::string all;
+		for (const auto& [letter, many] : fewer) { if (many > 0 && !listed.contains(letter) && letter != ' ') { all.append(static_cast<std::size_t>(many), letter); } }
+		return all;
+	}
+
+	void takeOutSurplus()
+	{
+		if (!surplusBelow) { return; }
+		for (auto& [name, part] : parts)
+		{
+			if (part.thing && part.leaves && part.thing->position.y >= *surplusBelow && isShown(*part.thing)) { part.leaves(); }
+		}
 	}
 
 	void begin(unsigned seed)
 	{
-		if (!rowsAreOthers) { for (const auto& [name, map] : maps) { setRows(map, map.asWritten); } rowsGiven.clear(); }
+		if (!rowsAreOthers) { for (const auto& [name, map] : maps) { setRows(map, map.asWritten); } rowsGiven.clear(); surplusBelow.reset(); }
 		rowsAreOthers = false;
 		if constexpr (std::is_constructible_v<Game, unsigned>) { game = std::make_unique<Game>(seed); }
 		else { game = std::make_unique<Game>(); }
@@ -773,6 +914,7 @@ private:
 		passing.clear();
 		names(*this, *game);
 		nameLists();
+		takeOutSurplus();
 	}
 
 	void restart()
@@ -798,4 +940,6 @@ private:
 	std::map<std::string, Rows> maps;
 	std::list<std::string> rowsGiven;
 	bool rowsAreOthers = false;
+	std::set<char> listed; // letters of the maps
+	std::optional<float> surplusBelow; // the map a test gave
 };

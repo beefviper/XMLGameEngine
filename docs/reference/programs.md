@@ -44,6 +44,7 @@ xgecli crumbs --frames 600 --keys start.xml --picture crumbs.png  # draw the las
 | `--dump-every <n>` | with `--dump`: also every n frames on the way |
 | `--picture <file>` | with `--frames`: draw the last frame into the file as a PNG, the game's size times its `<scale>`, with no window (`window/picture.h` draws it from the engine's own pictures) |
 | `--generate <target>` | write the game out as a program instead of playing it ([below](#generating-a-program)) |
+| `--answers` | with `--generate`: write only what lets the game's tests be [played in the written game](tests.md#played-by-another-program) |
 | `--pack` | pack the games given (several allowed, at least one) into a `<game>.xge` each ([below](#packed-games)). Exits 1 if any was not packed. Takes `-o` and `-x` only |
 | `-o`, `--output <dir>` | where `--generate` writes (default `<game>-<target>`), or the folder `--pack` writes in (default the working directory); an error without one of them |
 | `-h`, `--help` | usage, listing the libraries this build has |

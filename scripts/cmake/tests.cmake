@@ -323,214 +323,83 @@ xge_ctest_folder(xgetest long
 #     ctest --test-dir build/generated -C <config> -R "^windows-cpp" -j16
 #     ctest --test-dir build/generated -C <config> -R "^web-js" -j16
 #
-# A game that a generator can write gets a line in its list.
-set(windows_cpp_games
-	games/descriptions/backgammon
-	games/descriptions/baseline
-	games/descriptions/beaddrop
-	games/descriptions/belfry
-	games/descriptions/blackjack
-	games/descriptions/brickbat
-	games/descriptions/burrow
-	games/descriptions/cannonhill
-	games/descriptions/capsules
-	games/descriptions/cellarpests
-	games/descriptions/checkers
-	games/descriptions/cometrun
-	games/descriptions/coralkeep
-	games/descriptions/cornerhop
-	games/descriptions/crates
-	games/descriptions/crazyeights
-	games/descriptions/crosswise
-	games/descriptions/crownfall
-	games/descriptions/crumbs
-	games/descriptions/cubehop
-	games/descriptions/cueball
-	games/descriptions/darkmanor
-	games/descriptions/dockside
-	games/descriptions/dotsandboxes
-	games/descriptions/doubles
-	games/descriptions/embers
-	games/descriptions/fenceline
-	games/descriptions/fivedice
-	games/descriptions/flaklanes
-	games/descriptions/fourinarow
-	games/descriptions/foxfold
-	games/descriptions/gin
-	games/descriptions/hailword
-	games/descriptions/hearts
-	games/descriptions/hedgehop
-	games/descriptions/hivebreaker
-	games/descriptions/holdem
-	games/descriptions/homefold
-	games/descriptions/junkstorm
-	games/descriptions/klondike
-	games/descriptions/lilyrun
-	games/descriptions/millward
-	games/descriptions/minefield
-	games/descriptions/mossworm
-	games/descriptions/mowline
-	games/descriptions/nightwings
-	games/descriptions/pinball
-	games/descriptions/prismfall
-	games/descriptions/prismfall2
-	games/descriptions/puttpark
-	games/descriptions/pyramid
-	games/descriptions/quadfall
-	games/descriptions/ravine
-	games/descriptions/reversi
-	games/descriptions/robothalls
-	games/descriptions/rockfall
-	games/descriptions/sapper
-	games/descriptions/scaffold
-	games/descriptions/shortorder
-	games/descriptions/skyshield
-	games/descriptions/snake
-	games/descriptions/snowhouse
-	games/descriptions/spades
-	games/descriptions/sparring
-	games/descriptions/speedway
-	games/descriptions/starleap
-	games/descriptions/subhunt
-	games/descriptions/sunwell
-	games/descriptions/swarmdive
-	games/descriptions/tankduel
-	games/descriptions/threekeys
-	games/descriptions/tictactoe
-	games/descriptions/tinrow
-	games/descriptions/touchdown
-	games/descriptions/tumblers
-	games/descriptions/vinerun
-	games/descriptions/voiddrift
-	games/descriptions/volley
-	games/descriptions/volley_min
-	games/descriptions/wicket
-	xge/tests/written/bubbles
-	xge/tests/written/cells
-	xge/tests/written/crossways
-	xge/tests/written/drift
-	xge/tests/written/geese
-	xge/tests/written/hose
-	xge/tests/written/hounds
-	xge/tests/written/jingles
-	xge/tests/written/kettles
-	xge/tests/written/marbles
-	xge/tests/written/marmots
-	xge/tests/written/owls
-	xge/tests/written/parcels
-	xge/tests/written/rearranged
-	xge/tests/written/screens
-	xge/tests/written/skiff
-	xge/tests/written/tiers)
+# Every game is one, and each small game in xge/tests/written/. Those with tests
+# of their own (games/tests/) hold them written out too
+# (docs/reference/tests.md, "Played by another program"), and a check there of
+# the same name is played besides.
+file(GLOB written_games RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS "xge/tests/written/*.xml")
 
-set(web_js_games
-	games/descriptions/backgammon
-	games/descriptions/baseline
-	games/descriptions/beaddrop
-	games/descriptions/belfry
-	games/descriptions/blackjack
-	games/descriptions/brickbat
-	games/descriptions/burrow
-	games/descriptions/cannonhill
-	games/descriptions/capsules
-	games/descriptions/cellarpests
-	games/descriptions/checkers
-	games/descriptions/cometrun
-	games/descriptions/coralkeep
-	games/descriptions/cornerhop
-	games/descriptions/crates
-	games/descriptions/crazyeights
-	games/descriptions/crosswise
-	games/descriptions/crownfall
-	games/descriptions/crumbs
-	games/descriptions/cubehop
-	games/descriptions/cueball
-	games/descriptions/darkmanor
-	games/descriptions/dockside
-	games/descriptions/dotsandboxes
-	games/descriptions/doubles
-	games/descriptions/embers
-	games/descriptions/fenceline
-	games/descriptions/fivedice
-	games/descriptions/flaklanes
-	games/descriptions/fourinarow
-	games/descriptions/foxfold
-	games/descriptions/gin
-	games/descriptions/hailword
-	games/descriptions/hearts
-	games/descriptions/hedgehop
-	games/descriptions/hivebreaker
-	games/descriptions/holdem
-	games/descriptions/homefold
-	games/descriptions/junkstorm
-	games/descriptions/klondike
-	games/descriptions/lilyrun
-	games/descriptions/millward
-	games/descriptions/minefield
-	games/descriptions/mossworm
-	games/descriptions/mowline
-	games/descriptions/nightwings
-	games/descriptions/pinball
-	games/descriptions/prismfall
-	games/descriptions/prismfall2
-	games/descriptions/puttpark
-	games/descriptions/pyramid
-	games/descriptions/quadfall
-	games/descriptions/ravine
-	games/descriptions/reversi
-	games/descriptions/robothalls
-	games/descriptions/rockfall
-	games/descriptions/sapper
-	games/descriptions/scaffold
-	games/descriptions/shortorder
-	games/descriptions/skyshield
-	games/descriptions/snake
-	games/descriptions/snowhouse
-	games/descriptions/spades
-	games/descriptions/sparring
-	games/descriptions/speedway
-	games/descriptions/starleap
-	games/descriptions/subhunt
-	games/descriptions/sunwell
-	games/descriptions/swarmdive
-	games/descriptions/tankduel
-	games/descriptions/threekeys
-	games/descriptions/tictactoe
-	games/descriptions/tinrow
-	games/descriptions/touchdown
-	games/descriptions/tumblers
-	games/descriptions/vinerun
-	games/descriptions/voiddrift
-	games/descriptions/volley
-	games/descriptions/volley_min
-	games/descriptions/wicket
-	xge/tests/written/bubbles
-	xge/tests/written/cells
-	xge/tests/written/crossways
-	xge/tests/written/drift
-	xge/tests/written/geese
-	xge/tests/written/hose
-	xge/tests/written/hounds
-	xge/tests/written/jingles
-	xge/tests/written/kettles
-	xge/tests/written/marbles
-	xge/tests/written/marmots
-	xge/tests/written/owls
-	xge/tests/written/parcels
-	xge/tests/written/rearranged
-	xge/tests/written/screens
-	xge/tests/written/skiff
-	xge/tests/written/tiers)
-
-# Those of windows-cpp's that hold every one of the game's own tests (games/tests/),
-# played in them too: docs/reference/tests.md, "Played by another program".
-set(played_by_tests
-	cometrun
-	dockside
-	lilyrun
-	sparring
-	sunwell
-	volley)
+# Those whose own tests each generator's do not all hold yet.
+set(not_held_by_web_js
+	backgammon
+	beaddrop
+	capsules
+	cellarpests
+	checkers
+	crazyeights
+	crosswise
+	crumbs
+	cubehop
+	darkmanor
+	dotsandboxes
+	doubles
+	fenceline
+	fivedice
+	fourinarow
+	gin
+	hearts
+	holdem
+	homefold
+	klondike
+	millward
+	mowline
+	pinball
+	pyramid
+	quadfall
+	ravine
+	reversi
+	robothalls
+	shortorder
+	skyshield
+	snake
+	spades
+	starleap
+	subhunt
+	swarmdive
+	tankduel
+	threekeys
+	tictactoe
+	tinrow
+	touchdown
+	tumblers
+	wicket)
+set(not_held_by_windows_cpp
+	checkers
+	coralkeep
+	cornerhop
+	crates
+	crumbs
+	cubehop
+	cueball
+	dotsandboxes
+	doubles
+	fenceline
+	hailword
+	millward
+	mowline
+	pinball
+	quadfall
+	ravine
+	reversi
+	robothalls
+	sapper
+	shortorder
+	skyshield
+	starleap
+	swarmdive
+	touchdown
+	voiddrift
+	wicket)
 
 find_program(XGE_NODE node DOC "Node.js, which plays the pages web-js writes in the tests")
 if (NOT XGE_NODE)
@@ -549,21 +418,21 @@ function(xge_generated_folder)
 		"add_test(\"build libraries\" \"${CMAKE_COMMAND}\"${builds} -P \"${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/build_libraries.cmake\")\n"
 		"set_tests_properties(\"build libraries\" PROPERTIES FIXTURES_SETUP libraries PROCESSORS 4)\n")
 	foreach(generator windows-cpp web-js)
-		string(REPLACE "-" "_" list "${generator}_games")
 		set(needs "xgecli PROCESSORS 1")
 		set(how " \"-DNODE=$<$<BOOL:${XGE_NODE}>:${XGE_NODE}>\"")
 		if (generator STREQUAL "windows-cpp")
 			set(needs "\"xgecli;libraries\" PROCESSORS 2")
 			set(how "${builds}")
 		endif()
-		foreach(file IN LISTS ${list})
-			get_filename_component(game "${file}" NAME)
+		foreach(file IN LISTS data_xml written_games)
+			get_filename_component(game "${file}" NAME_WE)
 			set(played "")
-			if (generator STREQUAL "windows-cpp" AND game IN_LIST played_by_tests)
+			string(REPLACE "-" "_" by "${generator}")
+			if ("games/tests/${game}.xml" IN_LIST data_tests AND NOT game IN_LIST not_held_by_${by})
 				set(played " \"-DPLAYED=ON\"")
 			endif()
 			string(APPEND lines
-				"add_test(\"${generator}: ${game}\" \"${CMAKE_COMMAND}\" \"-DGENERATE=${generator}\" \"-DGAME=${CMAKE_CURRENT_SOURCE_DIR}/${file}.xml\""
+				"add_test(\"${generator}: ${game}\" \"${CMAKE_COMMAND}\" \"-DGENERATE=${generator}\" \"-DGAME=${CMAKE_CURRENT_SOURCE_DIR}/${file}\""
 				" \"-DXGECLI=$<TARGET_FILE:xgecli>\" \"-DOUTPUT=${XGE_OUTPUT_DIR}/generated/${generator}/${game}\""
 				" \"-DCHECKS=${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written\"${how}${played} -P \"${script}\")\n"
 				"set_tests_properties(\"${generator}: ${game}\" PROPERTIES FIXTURES_REQUIRED ${needs})\n")

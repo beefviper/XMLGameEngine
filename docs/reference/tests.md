@@ -191,6 +191,7 @@ What comes and goes (a shot, the pieces of a map) is in lists, each thing after 
 |---|---|
 | `begin 1` | a new game, its random numbers from that seed |
 | `rows board .x. ...` | before `begin`: that map starts with these rows |
+| `pass playing.players` | the turn goes on to the next |
 | `restart` | closed and started again: only what is kept is left |
 | `press num1`, `release num1`, `point 430 330` | a key down, a key up, the mouse there |
 | `frame 0.0166667` | plays on for so many seconds |
@@ -217,4 +218,6 @@ What comes and goes (a shot, the pieces of a map) is in lists, each thing after 
 | `mirrored playing.pip` | whether it is turned round |
 | `sounds`, `drawn` | all that sounded since `quiet`, all that is drawn, from the back: a tab between each |
 
-A written game says none of this itself. `xgecli volley --generate windows-cpp --answers` writes what goes beside it, `tests/answers.cpp`: which part of the program is which name in the game's file. `xge/tests/written/answers.h` does the talking.
+A written game says none of this itself. `xgecli volley --generate windows-cpp --answers` writes what goes beside it, `tests/answers.cpp`: which part of the program is which name in the game's file. `xge/tests/written/answers.h` does the talking. For a page it is `--generate web-js --answers`, `tests/answers.js` and `xge/tests/written/player.js`.
+
+None of it is written by hand for a game, or names one: a new game needs its file and its tests, and `ctest --test-dir build/generated` writes it out and plays them.
