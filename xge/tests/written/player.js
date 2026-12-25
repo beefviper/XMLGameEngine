@@ -76,8 +76,18 @@ function withRows(script) {
   let changed = script;
   for (const [map, lines] of Object.entries(rows)) {
     const name = maps[map.split('.').at(-1)];
-    const written = new RegExp(`(\\nconst ${name} = \\{(?:\\n  .*)*?\\n  rows: \\[)[^\\]]*\\]`);
-    changed = changed.replace(written, (_, before) => `${before}\n${lines.map(line => `    '${line}',\n`).join('')}  ]`);
+    const written = new RegExp(`(\\nconst ${name} = \\{(?:\\n  .*)*?\\n  rows: )(?:\\[[^\\]]*\\]|Array\\(\\d+\\)\\.fill\\('[^']*'\\))`);
+    changed = changed.replace(written, (_, before) => `${before}[\n${lines.map(line => `    '${line}',\n`).join('')}  ]`);
+    // a map that is empty as it starts, where the page has no way to lay it
+    if (!/\.letters\[letter\]\?\./.test(script)) {
+      const start = new RegExp(`(\\nfunction start${name[0].toUpperCase()}${name.slice(1)}\\(\\) \\{(?:\\n  .*)*)\\n\\}`);
+      changed = changed.replace(start, (_, before) => `${before}
+  ${name}.rows.forEach((letters, row) => [...letters].forEach((letter, column) => {
+    const thing = ${name}.letters?.[letter]?.();
+    if (thing) putInCell(thing, ${name}, column + 1, row + 1);
+  }));
+}`);
+    }
   }
   return changed;
 }
@@ -85,14 +95,15 @@ function withRows(script) {
 // What a test takes out of play comes back as it is started again, though the game
 // itself never takes it out. Until then it meets nothing.
 function withTakenOut(script) {
-  return things.filter(({ is }) => is).reduce((changed, { is }) => (
-    changed.replace(`\nfunction start${is[0].toUpperCase()}${is.slice(1)}() {\n`, `$&  if (${is}.takenOut) ${is}.takenOut();\n`)
+  return things.filter(({ make }) => !make).reduce((changed, { is, list }) => (
+    changed.replace(new RegExp(`\\nfunction start${(is ?? list)[0].toUpperCase()}${(is ?? list).slice(1)}\\(\\) \\{\\n`), `$&  for (const each of [${is ?? list}].flat()) if (each.takenOut) each.takenOut();\n`)
   ), script.replace('    if (met.has(pair)) continue;\n', '$&    if (pair.thing.takenOut || pair.other?.takenOut) continue;\n'));
 }
 
 function takeOut(thing) {
   const { visible } = thing;
   thing.visible = false;
+  if (thing.carried) page.at('letDrop')(thing);
   thing.takenOut = () => {
     delete thing.takenOut;
     if (visible === undefined) delete thing.visible;
@@ -115,13 +126,38 @@ const isThere = name => said(`typeof ${name}`) !== 'undefined';
 // The lists of what comes and goes, one for each look where those are the kinds:
 // { called: 'playing.ember', its, look, numbers: [{ thing, isThere }] }.
 const listed = [];
-for (const its of things.filter(({ make }) => make)) {
-  for (const look of its.kinds ? its.looks : [undefined]) {
+for (const its of things.filter(({ make, shapes }) => make || shapes)) {
+  for (let turn = 0; turn < its.turns; ++turn) listed.push({ called: `${its.state}.${its.name}.${turn + 1}`, its, turn, numbers: [] });
+  if (its.turns) continue;
+  for (const look of its.shapes ?? (its.kinds ? its.looks : [undefined])) {
     listed.push({ called: [its.state, its.scene, look ?? its.name].filter(Boolean).join('.'), its, look, numbers: [] });
   }
 }
 
-const inList = ({ its, look }) => page.at(its.list).filter(thing => !look || thing.look === camel(look));
+const inList = ({ its, look, turn }) => (turn === undefined ? ofLook(its, look) : page.at(its.list).filter(thing => turnOf(its, thing) === turn));
+
+// Which of those made in turn one is: all that nobody asked about yet were made last.
+const turnsKnown = new WeakMap();
+function turnOf(its, thing) {
+  if (!turnsKnown.has(thing)) {
+    const fresh = page.at(its.list).filter(each => !turnsKnown.has(each));
+    fresh.forEach((each, i) => turnsKnown.set(each, (page.at(its.made) - fresh.length + i) % its.turns));
+  }
+  return turnsKnown.get(thing);
+}
+
+const ofLook = (its, look) => page.at(its.list).filter(thing => !look || (its.shapes ? shapeOf(thing) : thing.look) === camel(look));
+
+// Which of the shapes a piece is: the one of the same places, before it has turned.
+const shapesKnown = new WeakMap();
+function shapeOf(piece) {
+  if (!shapesKnown.has(piece)) {
+    const places = rows => rows.flatMap((letters, down) => [...letters].map((letter, across) => (letter === '.' ? '' : `${across} ${down} ${letter}`))).filter(Boolean).join();
+    const its = piece.places.map(({ across, down, letter }) => `${across} ${down} ${letter}`).join();
+    shapesKnown.set(piece, Object.entries(page.at('shapes')).find(([, rows]) => places(rows) === its)?.[0]);
+  }
+  return shapesKnown.get(piece);
+}
 
 // What came takes the lowest number free. What went leaves its own once a frame has
 // passed, as in the engine.
@@ -211,6 +247,7 @@ const ofHolders = {
 
 function numberOf({ its, thing }, variable) {
   if (its.columns && variable === 'column') return page.at(its.list).indexOf(thing) % its.columns + 1;
+  if (thing.ends) return boxOf(thing.ends())[variable];
   if (variable === 'untyped') return thing.word?.length;
   if (variable === 'moves' && thing.map) return movesOf(thing);
   if (variable === 'covered' && thing.map) return Number(piecesOnMaps().some(other => other !== thing && other.column === thing.column && other.row === thing.row));
@@ -234,6 +271,14 @@ function numberOf({ its, thing }, variable) {
   return number === undefined ? undefined : Number(number);
 }
 
+// What is drawn from the middle of one thing to another's.
+function boxOf([one, other]) {
+  if (!one || !other) return {};
+  const xs = [one, other].map(({ x, width }) => x + width / 2);
+  const ys = [one, other].map(({ y, height }) => y + height / 2);
+  return { x: Math.min(...xs), y: Math.min(...ys), width: Math.abs(xs[0] - xs[1]), height: Math.abs(ys[0] - ys[1]) };
+}
+
 // How many ways a piece can go: a piece that is only put, how many its side can.
 function movesOf(piece) {
   if (isThere('movesFrom')) return page.at('movesFrom')(piece).length;
@@ -253,8 +298,11 @@ const lookOf = thing => thing.looks?.[thing.look] ?? thing;
 function drawn() {
   const state = page.at('typeof current === "undefined" ? { things } : current()');
   const behind = (state.behind ?? []).map(name => page.at(`states[${JSON.stringify(name)}]`));
-  return [...behind, state].flatMap(each => [...each.things].flat(Infinity)).filter(thing => thing.visible !== false && !(thing.dark && !thing.lit));
+  return [...behind, state].flatMap(each => [...each.things].flat(Infinity)).filter(isDrawn);
 }
+
+// What is dark is not, nor a line with nothing at one of its ends.
+const isDrawn = thing => thing.visible !== false && !(thing.dark && !thing.lit) && (!thing.ends || thing.ends().every(end => end && end.visible !== false));
 
 function memberName(its, at) {
   const front = [its.state, its.scene].filter(Boolean);
@@ -350,6 +398,7 @@ const told = {
     for (let i = 0; i < Number(at.count ?? 1); ++i) {
       const thing = page.at(list.its.make)(list.look && camel(list.look));
       if (!thing) return yes(i > 0);
+      if (list.its.kinds) thing.look = camel(list.look);
       for (const word of ['x', 'y', 'velocity.x', 'velocity.y']) if (word in at) thing[fields[word] ?? word] = Number(at[word]);
       if ('middle.x' in at) thing.x = Number(at['middle.x']) - thing.width / 2;
       if ('middle.y' in at) thing.y = Number(at['middle.y']) - thing.height / 2;
@@ -379,6 +428,7 @@ const told = {
     if (!does || !isThere(does)) return '?';
     return yes(page.at(does)(thing) !== false);
   },
+  pass() { return isThere('pass') ? yes(page.at('pass')(page.at('players').find(({ turn }) => turn)) !== false) : '?'; },
   push(state) { page.at(`push(states.${camel(state)})`); },
   enter(scene) { page.at(scenes.enter)(scene.split('.').at(-1)); },
   quiet() { page.takeSounds(); heard = new Set(); },

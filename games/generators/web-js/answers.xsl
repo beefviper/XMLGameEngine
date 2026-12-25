@@ -75,15 +75,17 @@ module.exports = {
     </xsl:if>
     <xsl:if test="self::group and not(shape) and (@copies or ancestor::map)">
       <xsl:text>, make: '</xsl:text><xsl:apply-templates select="." mode="maker-name" /><xsl:text>'</xsl:text>
-      <xsl:if test="@told"><xsl:text>, kinds: true</xsl:text></xsl:if>
+      <xsl:if test="@told or @any or @number"><xsl:text>, kinds: true</xsl:text></xsl:if>
     </xsl:if>
+    <xsl:if test="@turns &gt; 1"><xsl:value-of select="concat(', turns: ', @turns, &quot;, made: '&quot;)" /><xsl:apply-templates select="." mode="turn-name" /><xsl:text>'</xsl:text></xsl:if>
+    <xsl:if test="shape"><xsl:text>, shapes: [</xsl:text>
+      <xsl:for-each select="shape"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:value-of select="concat(&quot;'&quot;, @name, &quot;'&quot;)" /></xsl:for-each><xsl:text>]</xsl:text></xsl:if>
     <xsl:for-each select="(holds/score | holds)/with[@object]"><xsl:text>, shares: '</xsl:text><xsl:value-of select="@object" /><xsl:text>'</xsl:text></xsl:for-each>
     <xsl:for-each select="ancestor::map/@name | @map"><xsl:text>, map: '</xsl:text><xsl:value-of select="." />'</xsl:for-each>
     <xsl:for-each select="(. | self::member/parent::group)[sprite[@name]][last()]"><xsl:text>, looks: [</xsl:text>
       <xsl:for-each select="sprite[@name]"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:value-of select="concat(&quot;'&quot;, @name, &quot;'&quot;)" /></xsl:for-each><xsl:text>]</xsl:text></xsl:for-each>
     <xsl:if test="ancestor-or-self::*/actions/action"><xsl:text>, actions: { </xsl:text>
       <xsl:for-each select="ancestor-or-self::*[actions/action]">
-        <xsl:sort select="position()" data-type="number" order="descending" />
         <xsl:for-each select="actions/action"><xsl:value-of select="concat(&quot;'&quot;, @name, &quot;': '&quot;)" /><xsl:apply-templates select="../.." mode="function-name"><xsl:with-param name="does" select="@name" /></xsl:apply-templates><xsl:text>', </xsl:text></xsl:for-each>
       </xsl:for-each>}</xsl:if>
     <xsl:text> },&#10;</xsl:text>

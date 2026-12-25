@@ -87,6 +87,7 @@ function beginTurn() {
 function passTurn() {
   const next = turns.map((_, i) =&gt; (turn + 1 + i) % turns.length).find(i =&gt; !turns[i].out);
   if (next === undefined || next === turn) return;
+  change([...stack, turns[next].state]); // what its keys were moving stops before it is put away
   turns[turn].game = putAway();
   turn = next;
   takeUp(turns[turn].game);

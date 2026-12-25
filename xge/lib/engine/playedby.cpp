@@ -182,7 +182,11 @@ namespace xge
 
 			std::vector<std::string> drawn() override
 			{
-				return wordsOf(said("drawn"));
+				std::map<std::string, std::string> inGame;
+				for (const Object& object : plan->getCurrentObjects()) { inGame.emplace(nameOf(object), object.name.str()); }
+				std::vector<std::string> all = wordsOf(said("drawn"));
+				for (std::string& name : all) { if (const auto its = inGame.find(name); its != inGame.end()) { name = its->second; } }
+				return all;
 			}
 
 		private:
@@ -241,7 +245,7 @@ namespace xge
 				{
 					// A group that has some from the start: any of those will do.
 					const std::vector<Object>& all = plan->getCurrentObjects();
-					const auto first = std::find_if(all.begin(), all.end(), [&](const Object& each) { return each.named(its); });
+					const auto first = std::find_if(all.begin(), all.end(), [&](const Object& each) { return each.named(its) || each.name.str().starts_with(its.str() + "."); });
 					if (first != all.end()) { original = &*first; }
 				}
 				if (!original) { throw std::runtime_error("the program has a '" + name + "', which the game has not"); }
