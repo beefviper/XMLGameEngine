@@ -66,27 +66,31 @@
   </xsl:template>
   <xsl:template match="objects//bitmap/width | objects//bitmap/height | sprite/animation/width | sprite/animation/height" mode="sized" />
   <xsl:template match="objects//bitmap[@from or @drawing or row or polygon]" mode="sized">
-    <xsl:variable name="size"><xsl:apply-templates select="." mode="size" /></xsl:variable>
     <xsl:copy>
       <xsl:apply-templates select="@* | node()" mode="sized" />
-      <xsl:choose>
-        <xsl:when test="ancestor::sprite/../heading">
-          <xsl:variable name="width" select="exsl:node-set($size)/width" />
-          <xsl:variable name="height" select="exsl:node-set($size)/height" />
-          <xsl:variable name="side">
-            <xsl:call-template name="root-above">
-              <xsl:with-param name="square" select="$width * $width + $height * $height" />
-              <xsl:with-param name="from" select="ceiling(($width + $height) div 2)" />
-            </xsl:call-template>
-          </xsl:variable>
-          <width><xsl:value-of select="$side" /></width>
-          <height><xsl:value-of select="$side" /></height>
-        </xsl:when>
-        <xsl:otherwise><xsl:copy-of select="$size" /></xsl:otherwise>
-      </xsl:choose>
+      <xsl:apply-templates select="." mode="room" />
     </xsl:copy>
   </xsl:template>
-  <!-- a circle beside other looks says how wide it is, as they do -->
+  <!-- One that turns has a square of the picture's diagonal for its room. -->
+  <xsl:template match="bitmap" mode="room">
+    <xsl:param name="turns" select="ancestor::sprite/../heading" />
+    <xsl:variable name="size"><xsl:apply-templates select="." mode="size" /></xsl:variable>
+    <xsl:choose>
+      <xsl:when test="$turns">
+        <xsl:variable name="width" select="exsl:node-set($size)/width" />
+        <xsl:variable name="height" select="exsl:node-set($size)/height" />
+        <xsl:variable name="side">
+          <xsl:call-template name="root-above">
+            <xsl:with-param name="square" select="$width * $width + $height * $height" />
+            <xsl:with-param name="from" select="ceiling(($width + $height) div 2)" />
+          </xsl:call-template>
+        </xsl:variable>
+        <width><xsl:value-of select="$side" /></width>
+        <height><xsl:value-of select="$side" /></height>
+      </xsl:when>
+      <xsl:otherwise><xsl:copy-of select="$size" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template match="objects//sprite[../sprite[2]]/circle[not(width)]" mode="sized">
     <xsl:copy>
       <xsl:apply-templates select="@* | node()" mode="sized" />
@@ -109,7 +113,7 @@
   <xsl:template match="objects//sprite/animation" mode="sized">
     <xsl:copy>
       <xsl:apply-templates select="@* | node()" mode="sized" />
-      <xsl:apply-templates select="(. | /game/pictures/animation[@name = current()/@from])/frame[1]/bitmap" mode="size" />
+      <xsl:apply-templates select="(. | /game/pictures/animation[@name = current()/@from])/frame[1]/bitmap" mode="room"><xsl:with-param name="turns" select="ancestor::sprite/../heading" /></xsl:apply-templates>
     </xsl:copy>
   </xsl:template>
   <xsl:template match="bitmap" mode="size">

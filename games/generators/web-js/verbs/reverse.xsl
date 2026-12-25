@@ -25,7 +25,10 @@ function reverse(thing) {
 function reverse(thing) {
   thing.velocityX = -thing.velocityX;
   thing.velocityY = -thing.velocityY;
-}
+</xsl:text>
+    <xsl:variable name="its" select="$walkers[(. | ancestor::group)//reverse]" />
+    <xsl:if test="$its"><xsl:value-of select="concat('  ', substring('if (thing.walk) ', 1, 99 * boolean($movable[count(. | $walkers) != count($walkers)][(. | ancestor::group)//reverse])), 'thing.facing = back[thing.facing];&#10;')" /></xsl:if>
+    <xsl:text>}
 </xsl:text></xsl:otherwise></xsl:choose>
   </xsl:template>
 </xsl:stylesheet>

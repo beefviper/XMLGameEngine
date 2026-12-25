@@ -51,11 +51,28 @@
   <!-- An action a touch or a timer of its own runs, of the thing itself. -->
   <xsl:template match="collision/trigger[not(@object)] | timer/trigger[not(@object)] | action/trigger[not(@object)] | condition/trigger[not(@object)] | otherwise/trigger[not(@object)]" mode="knows">
     <xsl:variable name="doer" select="ancestor::*[self::object or self::group][not(current()/@who = 'other')] | $kinds[current()/@who = 'other'][ancestor-or-self::*[@class][1]/@class = current()/ancestor::collision/@class or ancestor-or-self::*/@name = current()/ancestor::collision/@object]/ancestor-or-self::*" />
-    <xsl:if test="not($doer/actions/action[@name = current()/@action][not(move or track)])">of an action it cannot find, or one held</xsl:if>
+    <xsl:if test="not($doer/actions/action[@name = current()/@action][not(move or track)]) and not(count(. | $each-its-own) = count($each-its-own))">of an action it cannot find, or one held</xsl:if>
+    <xsl:variable name="lacks"><xsl:if test="count(. | $each-its-own) = count($each-its-own)"><xsl:apply-templates select="." mode="each-lacks" /></xsl:if></xsl:variable>
+    <xsl:if test="$lacks = 'true'">of an action that some of them do not have</xsl:if>
+  </xsl:template>
+
+  <!-- An action that each kind in a family has of its own: every record says which
+       function that is (scatter: gingerScatter). -->
+  <xsl:variable name="one-each" select="$families/*[self::group or self::object][not(group or object)]/actions/action[@name = (../../preceding-sibling::* | ../../following-sibling::*)/actions/action/@name]" />
+  <xsl:variable name="each-its-own" select="//trigger[@object = $families/@name][@action = $one-each/@name] | $families/*[self::actions or self::collisions]//trigger[not(@object or @who or @class)][@action = $one-each/@name]" />
+  <xsl:template match="trigger[@object]" mode="each-lacks"><xsl:value-of select="boolean(//objects//group[@name = current()/@object]//*[self::group or self::object][not(group or object)][not(actions/action/@name = current()/@action)])" /></xsl:template>
+  <xsl:template match="trigger" mode="each-lacks"><xsl:value-of select="boolean(ancestor::group[1]//*[self::group or self::object][not(group or object)][not(actions/action/@name = current()/@action)])" /></xsl:template>
+  <xsl:template match="object | group" mode="own-actions">
+    <xsl:param name="indent" />
+    <xsl:variable name="kind" select="." />
+    <xsl:for-each select="actions/action[@name = $each-its-own/@action]">
+      <xsl:value-of select="$indent" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
+      <xsl:text>: </xsl:text><xsl:apply-templates select="$kind" mode="function-name"><xsl:with-param name="does" select="@name" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text>
+    </xsl:for-each>
   </xsl:template>
 
   <xsl:template match="input/trigger | timer/trigger[@object] | collision/trigger[@object] | action/trigger[@object] | condition/trigger[@object] | otherwise/trigger[@object]" mode="knows">
-    <xsl:if test="not(//objects//*[@name = current()/@object]/ancestor-or-self::*[self::object or self::group]/actions/action[@name = current()/@action])">of an action or an object it cannot find</xsl:if>
+    <xsl:if test="not(//objects//*[@name = current()/@object]/ancestor-or-self::*[self::object or self::group]/actions/action[@name = current()/@action]) and not(count(. | $each-its-own) = count($each-its-own))">of an action or an object it cannot find</xsl:if>
     <xsl:if test="//action[@name = current()/@action][move] and //action[@name = current()/@action][not(move)]">of an action held for one object and not for another</xsl:if>
     <xsl:if test="not(parent::input) and //action[@name = current()/@action][move]">of a &lt;move&gt;, which goes on while a key is held</xsl:if>
   </xsl:template>
@@ -73,7 +90,7 @@
   <xsl:template match="trigger[@object]/@from" mode="knows">
     <xsl:if test="count(.. | $held | $going-on) = count($held | $going-on) or ../@action = //action[thrust]/@name">of what goes on while a key is held</xsl:if>
     <xsl:if test="$driven[@object = current()/../@object][not(@from = current())] and ../@action = $driving/@name">for some of what the keys that are held do to it</xsl:if>
-    <xsl:if test="not(//objects//*[@name = current()/../@object][sprite[2] or member/sprite[2]])">of what has one look only</xsl:if>
+    <xsl:if test="not(//objects//*[@name = current()/../@object][sprite[2] or .//sprite[2]])">of what has one look only</xsl:if>
   </xsl:template>
   <!-- who="other": the action of what is touched, one of a single kind -->
   <xsl:template match="trigger/@who[. = 'group']" mode="knows" priority="2">
@@ -195,7 +212,10 @@
   </xsl:template>
   <xsl:template match="trigger[not(@object)]" mode="do" priority="2">
     <xsl:param name="it" />
-    <xsl:apply-templates select="ancestor::*[self::object or self::group][actions/action[@name = current()/@action]][1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
+    <xsl:choose>
+      <xsl:when test="count(. | $each-its-own) = count($each-its-own)"><xsl:value-of select="concat($it, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="ancestor::*[self::object or self::group][actions/action[@name = current()/@action]][1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates></xsl:otherwise>
+    </xsl:choose>
     <xsl:value-of select="concat('(', $it, ');')" />
   </xsl:template>
 
@@ -242,7 +262,8 @@
       <xsl:value-of select="concat(&quot; === '&quot;, @from, &quot;'&quot;, substring(') ', 1, 2 * (not(otherwise) or $another-look)), substring('{ if (!', 1, 7 * $another-look))" />
     </xsl:if>
     <xsl:if test="otherwise and not($another-look)"><xsl:choose><xsl:when test="$joined or $answers or @from and not($look-asked)"> &amp;&amp; !</xsl:when><xsl:otherwise>if (!</xsl:otherwise></xsl:choose></xsl:if>
-    <xsl:apply-templates select="$object/ancestor-or-self::*[self::object or self::group][actions/action[@name = current()/@action]][1]" mode="function-name"><xsl:with-param name="does" select="concat(@action, substring(' pressed', 1, 8 * (not($steering) and @action = $held-and-more/@name)))" /></xsl:apply-templates>
+    <xsl:if test="count(. | $each-its-own) = count($each-its-own)"><xsl:value-of select="concat($one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:if>
+    <xsl:apply-templates select="$object[count(current() | $each-its-own) != count($each-its-own)]/ancestor-or-self::*[self::object or self::group][actions/action[@name = current()/@action]][1]" mode="function-name"><xsl:with-param name="does" select="concat(@action, substring(' pressed', 1, 8 * (not($steering) and @action = $held-and-more/@name)))" /></xsl:apply-templates>
     <xsl:text>(</xsl:text>
     <xsl:choose>
       <xsl:when test="$one != ''"><xsl:value-of select="$one" /></xsl:when>

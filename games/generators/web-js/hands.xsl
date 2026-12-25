@@ -90,7 +90,7 @@
   <!-- kept in order, by one number and then another -->
   <xsl:template match="holds/order | holds/order/by" mode="knows" />
   <xsl:template match="holds/order/by/@variable" mode="knows">
-    <xsl:variable name="packs" select="$seen-packs[@class = current()/ancestor::holds/@class]" />
+    <xsl:variable name="packs" select="$packs[@class = current()/ancestor::holds/@class]" />
     <xsl:if test="not(. = $packs//variables/variable/@name or . = $packs/*/@name or . = 'column')">that they do not have</xsl:if>
   </xsl:template>
   <xsl:template match="holds/top | holds/top/@sprite" mode="knows" />

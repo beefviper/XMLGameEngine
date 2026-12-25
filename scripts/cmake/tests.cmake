@@ -388,6 +388,7 @@ set(web_js_games
 	games/descriptions/crazyeights
 	games/descriptions/crosswise
 	games/descriptions/crownfall
+	games/descriptions/crumbs
 	games/descriptions/cubehop
 	games/descriptions/cueball
 	games/descriptions/darkmanor

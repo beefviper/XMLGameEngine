@@ -363,6 +363,7 @@
   <!-- One with nothing to see has only its numbers, unless it is somewhere. -->
   <xsl:template match="object[not(sprite or position)]" mode="fields" priority="2">
     <xsl:if test="holds"><xsl:text>  has: [],&#10;</xsl:text></xsl:if>
+    <xsl:apply-templates select="holds" mode="accept-fields"><xsl:with-param name="indent" select="'  '" /></xsl:apply-templates>
     <xsl:apply-templates select="variables/variable" mode="number-field" />
     <xsl:variable name="self"><xsl:apply-templates select="." mode="called" /></xsl:variable>
     <xsl:apply-templates select="timers" mode="record"><xsl:with-param name="indent" select="'  '" /><xsl:with-param name="self" select="$self" /></xsl:apply-templates>
@@ -444,6 +445,7 @@
     <xsl:apply-templates select="$kind" mode="light-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="$kind/heading"><xsl:value-of select="concat($indent, 'heading: ')" /><xsl:apply-templates select="$kind/heading" mode="value" /><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:apply-templates select="$kind" mode="walk-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="$kind" mode="own-actions"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="line-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="$kind/facing and not($kind/maze) and $kind//fire"><xsl:value-of select="concat($indent, &quot;facing: '&quot;, normalize-space($kind/facing), &quot;',&#10;&quot;)" /></xsl:if>
     <xsl:if test="count(. | $placed-by-size) = count($placed-by-size)"><xsl:apply-templates select="." mode="place-function"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:if>
@@ -564,7 +566,7 @@
   <!-- A variable named as one of a record's own fields. -->
   <xsl:template match="variables/variable[@name = 'under']" mode="knows" priority="2"><xsl:if test="//surface">named as a field of its own</xsl:if></xsl:template>
   <xsl:template match="object[maze]/variables/variable[contains(' map walls walk ladders stands falling ', concat(' ', @name, ' '))] | group[maze]/variables/variable[contains(' map walls walk ladders stands falling ', concat(' ', @name, ' '))]" mode="knows" priority="3">named as a field of its own</xsl:template>
-  <xsl:template match="object[not(sprite)]/variables/variable[@name = 'place']" mode="knows" priority="3" />
+  <xsl:template match="object[not(sprite)]/variables/variable[@name = 'place' or @name = 'round']" mode="knows" priority="3" />
   <xsl:template match="object/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round mirror toward lift solid place atEdge touches meets drawn reset links growing animation shown waited sinceStep stride steppedFrom facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile onPath grip ground pivot stroke spin sway swayed held carried dropped friction settled rest ', concat(' ', @name, ' '))] | group/variables/variable[contains(' x y width height velocityX velocityY visible look looks words style color picture mass drag round place atEdge touches meets drawn reset links growing animation shown waited sinceStep stride steppedFrom facing timers gone kind heading then list reset aim ends thickness number hitbox follow unseen touchable leap mates tile onPath grip ground pivot stroke spin sway swayed held carried dropped friction settled rest ', concat(' ', @name, ' '))]" mode="knows" priority="2">named as a field of its own</xsl:template>
 
   <!-- a card's color is its suit's: what it is drawn in is its looks' -->

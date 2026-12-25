@@ -162,6 +162,7 @@ function headingOf(x, y) {
     <xsl:if test="count($kind | $leaping) = count($leaping) and $arched"><xsl:value-of select="concat($indent, $it, '.lift = 0;&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="light-back"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="count($kind | $followers) = count($followers)"><xsl:value-of select="concat($indent, $it, '.onPath = undefined;&#10;')" /></xsl:if>
+    <xsl:if test="count($kind | $going-home) = count($going-home)"><xsl:value-of select="concat($indent, $it, '.home = { x: ', $it, '.x, y: ', $it, '.y };&#10;')" /></xsl:if>
   </xsl:template>
   <!-- Started whole, one faces as it did, one that walks a map stands still too, and one
        in the air is as high up as at first. -->

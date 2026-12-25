@@ -18,6 +18,7 @@
   <xsl:variable name="dealt" select="$states/starts" />
   <!-- those that are seen, and the packs in them -->
   <xsl:variable name="seen-holders" select="$holders[sprite or position]" />
+  <xsl:variable name="unseen-packs" select="$packs[not(sprite)][not(@class = $seen-holders/holds/@class)]" />
   <xsl:variable name="seen-packs" select="$packs[sprite][@class = $seen-holders/holds/@class]" />
 
   <xsl:template match="object/holds | group[columns or rows]/holds" mode="knows">
@@ -73,12 +74,13 @@
     </xsl:for-each>
   </xsl:template>
 
+  <xsl:variable name="numbered-packs" select="$seen-packs | $unseen-packs" />
   <!-- A card's own numbers, those of some rows, columns or cells told apart:
        worth: [10, 11, 12].includes(column) ? 10 : column + 1. The worth of one is its
        column if nothing says otherwise. -->
   <xsl:template match="group[columns and rows]/column[variables][not(*[not(self::number or self::variables)])] | group[columns and rows]/column/@number | group/column/number | group/column/variables | group/column/variables/variable
       | group[columns and rows]/cell[variables][not(*[not(self::variables)])] | group/cell/@row | group/cell/@column | group/cell/variables | group/cell/variables/variable" mode="knows">
-    <xsl:if test="self::column and not(count(.. | $seen-packs) = count($seen-packs)) or self::cell and not(count(.. | $seen-packs) = count($seen-packs))">of what is no pack</xsl:if>
+    <xsl:if test="self::column and not(count(.. | $numbered-packs) = count($numbered-packs)) or self::cell and not(count(.. | $numbered-packs) = count($numbered-packs))">of what is no pack</xsl:if>
   </xsl:template>
   <!-- what is thrown, not dealt: each <set>s a worth of its own -->
   <xsl:variable name="thrown" select="$seen-packs[actions/action//set[@who = 'self'][@variable = 'worth']]" />
@@ -94,6 +96,18 @@
     <xsl:for-each select="$own[not(@name = (../../preceding-sibling::*/variables | ../../../variables[current()/../parent::*[not(self::group)]])/variable/@name)]">
       <xsl:variable name="name" select="@name" />
       <xsl:value-of select="$indent" /><xsl:call-template name="camel"><xsl:with-param name="name" select="$name" /></xsl:call-template><xsl:text>: </xsl:text>
+      <xsl:variable name="numbered" select="$pack/column[count(number) = 1][variables/variable/@name = $name]" />
+      <xsl:choose>
+        <!-- each column its own: [7, 20, 5][column] -->
+        <xsl:when test="$pack/columns &gt; 2 and count($numbered) = $pack/columns and count($pack/*[self::row or self::cell][variables/variable/@name = $name]) = 0">
+          <xsl:text>[</xsl:text>
+          <xsl:for-each select="$numbered">
+            <xsl:sort select="number" data-type="number" />
+            <xsl:if test="position() &gt; 1">, </xsl:if><xsl:apply-templates select="variables/variable[@name = $name]" mode="value" />
+          </xsl:for-each>
+          <xsl:text>][column],&#10;</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
       <xsl:for-each select="$pack/cell[variables/variable/@name = $name] | $pack/row[variables/variable/@name = $name] | $pack/column[variables/variable/@name = $name]">
         <xsl:sort select="not(self::cell)" />
         <xsl:choose>
@@ -113,6 +127,8 @@
         <xsl:otherwise>0</xsl:otherwise>
       </xsl:choose>
       <xsl:text>,&#10;</xsl:text>
+        </xsl:otherwise>
+      </xsl:choose>
     </xsl:for-each>
   </xsl:template>
   <xsl:template match="group[columns or rows]/columns/@name | group[columns or rows]/rows/@name" mode="knows" />
@@ -122,7 +138,10 @@
   <xsl:template match="group[not(sprite)][columns or rows]" mode="fields" priority="2">
     <xsl:param name="indent" select="'  '" />
     <xsl:apply-templates select="." mode="pack-numbers"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
-    <xsl:apply-templates select="variables/variable" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:choose>
+      <xsl:when test="*[self::column or self::cell]/variables"><xsl:apply-templates select="." mode="card-numbers"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="variables/variable" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <xsl:template match="group" mode="pack-numbers">
     <xsl:param name="indent" />
@@ -186,7 +205,10 @@
         <xsl:value-of select="concat('  ', $it, '.has = [')" />
         <xsl:for-each select="$sent"><xsl:if test="position() &gt; 1">, </xsl:if>...<xsl:apply-templates select="$packs[@name = current()/@from]" mode="called" /></xsl:for-each>
         <xsl:text>]</xsl:text>
-        <xsl:if test="$sent and not($shuffled)">.reverse()</xsl:if>
+        <xsl:choose>
+          <xsl:when test="$sent and holds/order"><xsl:value-of select="concat('.sort(', $it, '.order)')" /></xsl:when>
+          <xsl:when test="$sent and not($shuffled)">.reverse()</xsl:when>
+        </xsl:choose>
         <xsl:text>;&#10;</xsl:text>
         <xsl:if test="$shuffled"><xsl:value-of select="concat('  shuffle(', $it, '.has);&#10;')" /></xsl:if>
       </xsl:for-each>
@@ -200,6 +222,18 @@ function shuffle(list) {
     [list[i - 1], list[other]] = [list[other], list[i - 1]];
   }
 }
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="//*[self::condition or self::action or self::timer]//send[@from = $unseen-packs/@name]">
+        <xsl:text>
+// All of a pack into one, wherever they are.
+function gather(pack, into) {
+  for (const holder of [</xsl:text><xsl:call-template name="listed"><xsl:with-param name="things" select="$holders" /></xsl:call-template><xsl:text>]) {
+    holder.has = holder.has.filter(one =&gt; !pack.includes(one));
+  }
+  into.has.push(...pack);
+</xsl:text><xsl:if test="$holders/holds/order"><xsl:text>  if (into.order) into.has.sort(into.order);
+</xsl:text></xsl:if><xsl:text>}
 </xsl:text>
       </xsl:if>
       <xsl:call-template name="top-of" />

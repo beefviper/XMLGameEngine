@@ -34,9 +34,12 @@
   <xsl:template match="map[row and not(cells)]//group[@char] | map[row and not(cells)]/object[@char]" mode="laid">
     <xsl:variable name="map" select="ancestor::map" />
     <xsl:variable name="rows"><xsl:for-each select="$map/row"><xsl:value-of select="normalize-space(.)" /></xsl:for-each></xsl:variable>
+    <!-- a group on one tile only is that one thing -->
+    <xsl:variable name="alone" select="self::group[@name][not(ancestor::scene)] and string-length($rows) - string-length(translate($rows, @char, '')) = 1" />
     <xsl:copy>
       <xsl:copy-of select="@name | @class" />
-      <xsl:if test="self::group">
+      <xsl:if test="$alone"><xsl:attribute name="single">yes</xsl:attribute></xsl:if>
+      <xsl:if test="self::group and not($alone)">
         <xsl:choose>
           <xsl:when test="ancestor::scene"><xsl:attribute name="copies">any</xsl:attribute></xsl:when>
           <xsl:otherwise><xsl:attribute name="many"><xsl:value-of select="string-length($rows) - string-length(translate($rows, @char, ''))" /></xsl:attribute></xsl:otherwise>
@@ -46,8 +49,8 @@
       </xsl:if>
       <xsl:apply-templates select="@*[not(name() = 'name' or name() = 'class' or name() = 'char' or name() = 'between')] | node()[not(self::position)]" mode="laid" />
       <position>
-        <x><centered><on-tile axis="x"><xsl:call-template name="which-tile"><xsl:with-param name="map" select="$map" /></xsl:call-template></on-tile></centered></x>
-        <y><centered><on-tile axis="y"><xsl:call-template name="which-tile"><xsl:with-param name="map" select="$map" /></xsl:call-template></on-tile></centered></y>
+        <x><centered><on-tile axis="x"><xsl:call-template name="which-tile"><xsl:with-param name="map" select="$map" /><xsl:with-param name="alone" select="$alone" /></xsl:call-template></on-tile></centered></x>
+        <y><centered><on-tile axis="y"><xsl:call-template name="which-tile"><xsl:with-param name="map" select="$map" /><xsl:with-param name="alone" select="$alone" /></xsl:call-template></on-tile></centered></y>
       </position>
     </xsl:copy>
   </xsl:template>
@@ -111,7 +114,8 @@
   <!-- one thing says the letter; of a group each has one of its own -->
   <xsl:template name="which-tile">
     <xsl:param name="map" />
-    <xsl:if test="self::object">
+    <xsl:param name="alone" />
+    <xsl:if test="self::object or $alone">
       <xsl:attribute name="map"><xsl:value-of select="$map/@name" /></xsl:attribute>
       <xsl:copy-of select="@char | @between" />
     </xsl:if>
