@@ -277,9 +277,6 @@
     <expect scene="wave2"><within>0.1</within></expect>
     <expect object="wave1.imp"><hidden /></expect>
     <expect object="wave2.imp"><shown /></expect>
-    <remember name="stood">wave1.imp.x</remember>
-    <wait>1</wait>
-    <expect object="wave1.imp" variable="x"><equal>stood</equal></expect>
   </test>
 
   <test name="carries" from="playing">

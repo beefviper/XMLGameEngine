@@ -41,7 +41,7 @@ endif()
 # played by the game's own tests, when build_generated.cmake wrote what they ask
 set(PROGRAMS check_${GAME})
 if (EXISTS "${CMAKE_BINARY_DIR}/played/tests/answers.cpp")
-	add_executable(play_${GAME} "${CMAKE_BINARY_DIR}/played/tests/answers.cpp" "${WRITTEN}/source/${GAME}.cpp" ${BOARD})
+	add_executable(play_${GAME} "${CMAKE_BINARY_DIR}/played/tests/answers.cpp" ${BOARD} # which takes in ${GAME}.cpp itself)
 	target_compile_features(play_${GAME} PRIVATE cxx_std_20)
 	target_include_directories(play_${GAME} PRIVATE "${WRITTEN}/source" "${CMAKE_CURRENT_SOURCE_DIR}")
 	target_link_libraries(play_${GAME} PRIVATE SFML::Graphics)
