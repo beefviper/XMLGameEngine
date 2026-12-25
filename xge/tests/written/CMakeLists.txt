@@ -37,5 +37,16 @@ if (WIN32)
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_RUNTIME_DLLS:check_${GAME}>" "$<TARGET_FILE_DIR:check_${GAME}>"
 		COMMAND_EXPAND_LISTS)
 endif()
-# one place in every configuration, where build_generated.cmake looks for it
-set_target_properties(check_${GAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/checks$<0:>")
+
+# played by the game's own tests, when build_generated.cmake wrote what they ask
+set(PROGRAMS check_${GAME})
+if (EXISTS "${CMAKE_BINARY_DIR}/played/tests/answers.cpp")
+	add_executable(play_${GAME} "${CMAKE_BINARY_DIR}/played/tests/answers.cpp" "${WRITTEN}/source/${GAME}.cpp" ${BOARD})
+	target_compile_features(play_${GAME} PRIVATE cxx_std_20)
+	target_include_directories(play_${GAME} PRIVATE "${WRITTEN}/source" "${CMAKE_CURRENT_SOURCE_DIR}")
+	target_link_libraries(play_${GAME} PRIVATE SFML::Graphics)
+	add_dependencies(play_${GAME} check_${GAME}) # which brings the libraries beside it
+	list(APPEND PROGRAMS play_${GAME})
+endif()
+# one place in every configuration, where build_generated.cmake looks for them
+set_target_properties(${PROGRAMS} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/checks$<0:>")

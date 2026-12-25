@@ -41,6 +41,13 @@ A game is one XML file, but what it should do was written in C++, against the en
 - **Sums are long,** as they are in a game.
 - An object's number hides the engine's of the same name: Volley's ball had a `speed` of its own, the one it is served at, so a test could not read how fast it went. It is `serve` now.
 
+## The same tests for a written-out game
+
+- **One player, not one for each target.** The tests' language (waits, repeats, tries, what a group is) is played by `xgecli` alone. Another program only does and says plain things, one line each ([the lines](../reference/tests.md#played-by-another-program)). Looked at and left: a stylesheet for each target that turns a tests file into C++ or JavaScript. It would say the whole tests' language again for every platform, and each could be wrong its own way.
+- **Lines on a pipe** need no library and no shared language: a page in Node answers as well as a C++ program, and so would one on a platform nobody has written for yet.
+- **Beside the game, never in it.** A written game stands alone. What the tests need to know of it is a file of names, written by the same stylesheets that named its parts.
+- **`?` is an answer.** What a program cannot say fails the test with the question it was asked, so a gap is never taken for a pass.
+
 ## Open
 
 What comes next is in [the plan](../plan.md#p1-a-games-tests-written-in-xml).

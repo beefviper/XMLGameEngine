@@ -11,6 +11,7 @@
 #     cmake -DGENERATE=<windows-cpp | web-js> -DGAME=<game.xml> -DXGECLI=<xgecli>
 #           -DOUTPUT=<folder> -DCHECKS=<xge/tests/written>
 #           [-DNODE=<node>]                                       for web-js
+#           [-DPLAYED=ON]                                         its own tests played in it too, for windows-cpp
 #           -DLIBRARIES=<folder> and as build_libraries.cmake     for windows-cpp
 #           -P build_generated.cmake
 
@@ -35,6 +36,12 @@ if (GENERATE STREQUAL "web-js")
 	set(check "${NODE}" "${CHECKS}/${name}.js" "${OUTPUT}/${name}.html")
 else()
 	set(build "${OUTPUT}/build")
+	if (PLAYED)
+		execute_process(
+			COMMAND "${XGECLI}" "${GAME}" --generate ${GENERATE} --answers -o "${build}/played"
+			WORKING_DIRECTORY "${xgecli_dir}"
+			COMMAND_ERROR_IS_FATAL ANY OUTPUT_QUIET)
+	endif()
 	run_configure("${CHECKS}" "${build}" "-DGAME=${name}" "-DWRITTEN=${OUTPUT}" "-DCMAKE_PREFIX_PATH=${LIBRARIES}")
 	run_build("${build}")
 	string(REGEX MATCHALL "[^\n]*(warning C[0-9]+|warning:)[^\n]*" warnings "${build_said}")
@@ -49,6 +56,16 @@ endif()
 execute_process(COMMAND ${check} RESULT_VARIABLE result)
 if (NOT result EQUAL 0)
 	message(FATAL_ERROR "${name} does not play as its file says")
+endif()
+
+if (PLAYED)
+	execute_process(
+		COMMAND "${XGECLI}" "${GAME}" --test --by "\"${build}/checks/play_${name}\""
+		WORKING_DIRECTORY "${xgecli_dir}"
+		RESULT_VARIABLE result OUTPUT_VARIABLE said ERROR_VARIABLE said)
+	if (NOT result EQUAL 0)
+		message(FATAL_ERROR "${name} does not hold its own tests:\n${said}")
+	endif()
 endif()
 
 # The program stays, in OUTPUT/output; the folder it was built in is large.

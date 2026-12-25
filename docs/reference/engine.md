@@ -136,6 +136,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `load/pictures.cpp` | pictures (`buildPicture`, `drawPicture`), animations, styles and palettes, cell layout |
 | | `load/calc.cpp` | a value's text: one number or one name, bound once |
 | | `load/tests.cpp`, `engine/testplay.cpp`, `engine/tests.cpp` | a game's [tests](tests.md) read, one played, and a file of them |
+| | `engine/played.h`, `playedhere.cpp`, `playedby.cpp`, `talk.cpp` | the game those tests are played in: the engine's, or [another program](tests.md#played-by-another-program) and the talk with it |
 | | `load/check.cpp` | load-time checks of names, and of where commands may go (each verb's places) |
 | | `load/xsd.cpp`, `load/spelling.cpp` | the weak validator, and `SchemaGuide` (the schema read as answers for an editor: what an element may hold, the kind of each value); "did you mean" (`didYouMean`, `listOf`) |
 | the game | `game/game.cpp` | the interpreter: objects, the state stack, scenes, conditions, resets, paths, spawns, the answers to `FrameRules` |

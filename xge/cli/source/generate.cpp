@@ -328,7 +328,7 @@ namespace xge
 				game = std::move(prepared);
 			}
 
-			const std::filesystem::path stylesheetFile = std::filesystem::absolute(targetFolder / "generate.xsl");
+			const std::filesystem::path stylesheetFile = std::filesystem::absolute(targetFolder / (request.answers ? "answers.xsl" : "generate.xsl"));
 			const Stylesheet style(xsltParseStylesheetFile(xml(stylesheetFile.string())));
 			if (!style)
 			{
@@ -355,6 +355,7 @@ namespace xge
 			// A program is laid out in source/ and engine/, which exsl:document
 			// does not make for the files it writes there.
 			std::filesystem::create_directories(output / "source");
+			if (request.answers) { std::filesystem::create_directories(output / "tests"); }
 
 			Document manifest;
 			{

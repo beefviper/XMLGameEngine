@@ -5,8 +5,8 @@
 
 #pragma once
 
+#include "engine/played.h"
 #include "load/tests.h"
-#include "xml/document.h"
 
 #include <map>
 #include <string>
@@ -27,12 +27,13 @@ namespace xge
 
 	struct PlaySetup
 	{
-		const std::string& gameFile;
-		XmlBackend backend;
+		Played& played;
 		MapRows begin;
+		unsigned int seed;
 		float step;
 		const std::vector<std::string>& lines;             // of the tests file, to show a step that did not hold
 		const std::map<std::string, SeenThings>& ends;     // how the tests played before ended
+		bool compared;                                     // whether a later one is compared with how it ends
 	};
 
 	struct PlayEnd
@@ -41,8 +42,8 @@ namespace xge
 		SeenThings seen;
 	};
 
-	// One play of a new game, with no window and no sound: the steps done in
-	// it in order, up to the first that does not hold.
+	// One play of a new game, with the steps done in it in
+	// order, up to the first that does not hold.
 	PlayEnd playSteps(const PlaySetup& setup, const std::vector<TestStep>& steps, std::map<const TestStep*, Tally>& tallies);
 
 	// Whether a number of a test compares so, equal being to a hundredth:

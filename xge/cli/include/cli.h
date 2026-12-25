@@ -71,6 +71,8 @@ namespace xge
 		// that has some in games/tests/) with no window and no sound, in steps
 		// of `step` and from `seed` (testGames).
 		bool test = false;
+		bool answers = false; // --answers, with --generate: what the tests ask of the program
+		std::string testedBy; // --by: the program that plays them, in place of the engine
 		std::vector<std::string> games;
 
 		// --frames N: play that many frames as fast as they go, with no window
@@ -129,6 +131,7 @@ namespace xge
 	//   --make-demo            make the games' <demo>s by playing them, no window
 	//   --computer             the computer plays the first seat
 	//   --test                 play the games' tests, no window
+	//   --by program           played by that one in place of the engine
 	//   --frames 600           play that many frames with no window and no
 	//                          sound, then stop
 	//   --seed 1               the random numbers start from this seed

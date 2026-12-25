@@ -175,6 +175,8 @@ namespace xge
 			if (arg == "--computer") return 'C';
 			if (arg == "--check")  return 'c';
 			if (arg == "--test")   return 't';
+			if (arg == "--by")     return 'b';
+			if (arg == "--answers") return 'A';
 			if (arg == "--pack")   return 'P';
 			if (arg == "--frames") return 'f';
 			if (arg == "--framerate") return 'F';
@@ -206,6 +208,7 @@ namespace xge
 			case 'f': return "number of frames";
 			case 'F': return "frames a second";
 			case 'S': return "seconds";
+			case 'b': return "program";
 			case 's': return "seed";
 			case 'k': return "file";
 			case 'd': return "file";
@@ -313,6 +316,13 @@ namespace xge
 				}
 				options.framerate = static_cast<int>(wholeNumber(value, "--framerate", 1));
 				break;
+			case 'b':
+				if (!options.testedBy.empty())
+				{
+					throw CliError("--by was given more than once");
+				}
+				options.testedBy = value;
+				break;
 			case 'S':
 				if (options.step)
 				{
@@ -413,6 +423,11 @@ namespace xge
 					throw CliError("--check was given more than once");
 				}
 				options.check = true;
+				continue;
+			}
+			if (match.key == 'A')
+			{
+				options.answers = true;
 				continue;
 			}
 			if (match.key == 't')
@@ -552,6 +567,14 @@ namespace xge
 		{
 			throw CliError("--dump-every says how often --dump writes; give --dump too");
 		}
+		if (options.answers && !haveGenerate)
+		{
+			throw CliError("--answers is of a program --generate writes; name the target too");
+		}
+		if (!options.testedBy.empty() && (!options.test || options.games.size() != 1))
+		{
+			throw CliError("--by names the program one game's --test is played by; give the game and --test too");
+		}
 		if (options.step && !haveFrames && !options.test)
 		{
 			throw CliError("--step is the length of each step --frames or --test plays; give one of them too");
@@ -654,6 +677,8 @@ namespace xge
 			"                       with a generator in games/generators/ (windows-cpp, web-js)\n"
 			"  --pack               pack the games given into a .xge file each, holding the\n"
 			"                       game and every picture, sound and font it uses\n"
+			"  --answers            with --generate: not the program, but what the game's\n"
+			"                       tests ask of it (tests/answers.cpp), for --by\n"
 			"  -o, --output <dir>   where --generate writes it (default <game>-<target>), or\n"
 			"                       the folder --pack writes in (default the working one)\n"
 			"  --record             play, and write what was played into the game file as\n"
@@ -669,6 +694,8 @@ namespace xge
 			"  --test               play the tests of the games given (several, or none for\n"
 			"                       every game with a file in games/tests/) with no window,\n"
 			"                       and print what did not hold; exits 1 if any did not\n"
+			"  --by <program>       with --test and one game: played by that program, written\n"
+			"                       from the same game, in place of the engine\n"
 			"  --frames <n>         play n steps as fast as they go, with no window and no\n"
 			"                       sound, then stop\n"
 			"  --step <seconds>     with --frames or --test, how long each step is (default 1/60)\n"
@@ -777,6 +804,7 @@ namespace xge
 		TestPace pace;
 		if (options.step) { pace.step = *options.step; }
 		if (options.seed) { pace.seed = *options.seed; }
+		pace.program = options.testedBy;
 
 		int failed = 0;
 		for (const std::string& file : files)

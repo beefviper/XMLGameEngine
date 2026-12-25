@@ -5,6 +5,7 @@ What a game should do, written in XML beside it: `games/tests/volley.xml` for `g
 ```
 xgecli volley --test         # play Volley's tests
 xgecli --test                # every game that has tests
+xgecli volley --test --by <program>   # by a program written from the same game
 ```
 
 ```xml
@@ -179,3 +180,32 @@ A tests file names only what the game file names and what a player presses and s
 
 - Time is in seconds, never frames. Give an `<expect>` a `<within>` rather than counting to the moment.
 - Do not count on chance: set the numbers that matter, or play many `<tries>`. `xgecli volley --test --seed 7` plays from other random numbers, and `--step 0.02` on steps of another length; a good test holds on both.
+
+## Played by another program
+
+`--by` starts a program and plays the tests in it, in place of the engine. It is told and asked a line at a time on its input, and answers each with a line on its output: `yes` to what it did, `no`, a value, or `?` for what it cannot say. The words of a line have a tab between them. A thing is called what the engine calls it: its state (or scene), then its name, `playing.ball`, `playing.net.1.4`.
+
+| Told | Does |
+|---|---|
+| `begin 1` | a new game, its random numbers from that seed |
+| `rows playing.board .x. ...` | before `begin`: that map starts with these rows |
+| `restart` | closed and started again: only what is kept is left |
+| `press num1`, `release num1`, `point 430 330` | a key down, a key up, the mouse there |
+| `frame 0.0166667` | plays on for so many seconds |
+| `set playing.ball hits 3`, `word playing.stone.1 BASIL` | gives it that number, that word |
+| `die playing.fox`, `lay cards.9.2 playing.waste face` | takes it out of play, lays it on a holder |
+| `become table moving`, `trigger queen dive`, `push over`, `enter playing.wave3` | [those verbs](#the-games-own-verbs) |
+| `quiet` | forgets which sounds began |
+
+| Asked | Answers |
+|---|---|
+| `state`, `scene playing` | `playing`, `playing.wave2` |
+| `number playing.ball hits` | the number, `?` when it has none called that |
+| `shown playing.ball` | whether it is on the screen |
+| `look playing.table` | `moving` |
+| `reads playing.offer` | what the text says, `?` when it is none |
+| `holder playing.cards.9.2`, `cell playing.men.3` | the holder it lies in; its column and row, a space between |
+| `color playing.meteor orange`, `mirrored playing.pip` | whether it has that color, is turned round |
+| `sounds`, `drawn` | all that sounded since `quiet`, all that is drawn, from the back: a tab between each |
+
+A written game says none of this itself. `xgecli volley --generate windows-cpp --answers` writes what goes beside it, `tests/answers.cpp`: which part of the program is which name in the game's file. `xge/tests/written/answers.h` does the talking.

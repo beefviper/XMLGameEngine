@@ -30,6 +30,7 @@ namespace xge
 		std::filesystem::path dataFolder;    // where the game's assets/ are looked for (games/)
 		std::filesystem::path engineFolder;  // where the engine's lib/ is looked for (xge/ in the repository)
 		std::filesystem::path output;      // the folder the program is written to
+		bool answers{ false };             // not the program: what the game's tests ask of it (tests/answers.cpp)
 	};
 
 	// What was written to the output folder, as paths relative to it: the

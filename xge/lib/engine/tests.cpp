@@ -5,10 +5,12 @@
 
 #include "engine/tests.h"
 
+#include "engine/played.h"
 #include "engine/testplay.h"
 #include "game/random.h"
 
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <sstream>
@@ -40,6 +42,16 @@ namespace xge
 			return begin;
 		}
 
+		// The tests a same= names, in these steps and those within them.
+		void addCompared(const std::vector<TestStep>& steps, std::set<std::string>& names)
+		{
+			for (const TestStep& step : steps)
+			{
+				if (step.kind == TestStep::Kind::Same) { names.insert(step.name); }
+				for (const std::vector<TestStep>* const inner : { &step.asked, &step.steps, &step.otherwise }) { addCompared(*inner, names); }
+			}
+		}
+
 		// A test's steps after those of the test it is from.
 		std::vector<TestStep> stepsOf(const GameTest& test, const std::map<std::string, const GameTest*>& byName)
 		{
@@ -65,14 +77,15 @@ namespace xge
 		}
 
 		// Played as many times as its <tries>, each with other random numbers.
-		PlayEnd playTest(const GameTest& test, const PlaySetup& setup, const std::vector<TestStep>& steps, unsigned int seed)
+		PlayEnd playTest(const GameTest& test, PlaySetup setup, const std::vector<TestStep>& steps)
 		{
 			std::map<const TestStep*, Tally> tallies;
 			PlayEnd end;
 			for (int time = 0; time < test.tries; ++time)
 			{
-				const SeedFor each(seed + static_cast<unsigned int>(time));
+				const SeedFor each(setup.seed);
 				PlayEnd played = playSteps(setup, steps, tallies);
+				++setup.seed;
 				if (time == 0) { end.seen = std::move(played.seen); }
 				if (played.problem.empty()) { continue; }
 				end.problem = (test.tries > 1 ? "try " + std::to_string(time + 1) + " of " + std::to_string(test.tries) + ", " : "") + played.problem;
@@ -86,8 +99,14 @@ namespace xge
 	std::vector<TestResult> playTests(const GameTests& tests, const std::string& gameFile, XmlBackend backend, const TestPace& pace)
 	{
 		std::map<std::string, const GameTest*> byName;
-		for (const GameTest& test : tests.tests) { byName[test.name] = &test; }
+		std::set<std::string> compared;
+		for (const GameTest& test : tests.tests)
+		{
+			byName[test.name] = &test;
+			addCompared(test.steps, compared);
+		}
 
+		const std::unique_ptr<Played> played = pace.program.empty() ? playedHere(gameFile, backend) : playedBy(pace.program, gameFile, backend);
 		std::set<std::string> failed;
 		std::map<std::string, SeenThings> ends;
 		std::vector<TestResult> results;
@@ -100,8 +119,8 @@ namespace xge
 			}
 			else
 			{
-				const PlaySetup setup{ gameFile, backend, beginOf(test, byName), pace.step, tests.lines, ends };
-				PlayEnd end = playTest(test, setup, stepsOf(test, byName), pace.seed);
+				const PlaySetup setup{ *played, beginOf(test, byName), pace.seed, pace.step, tests.lines, ends, compared.contains(test.name) };
+				PlayEnd end = playTest(test, setup, stepsOf(test, byName));
 				result.problem = std::move(end.problem);
 				ends[test.name] = std::move(end.seen);
 			}

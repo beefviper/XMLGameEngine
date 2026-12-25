@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- answers.xsl -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 25, 2026 -->
+
+<!-- What a game's own tests ask of the program generate.xsl writes: tests/answers.cpp,
+     which says what the game's file calls each screen, thing, number, look and sound of
+     the program (xgecli generate with answers). It is no part of the program, which
+     stands without it; xge/tests/written/answers.h does the talking. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
+    extension-element-prefixes="exsl">
+
+  <xsl:import href="generate.xsl" />
+
+  <xsl:template match="/">
+    <xsl:for-each select="game">
+      <exsl:document href="tests/answers.cpp" method="text" encoding="UTF-8"><xsl:call-template name="answers-file" /></exsl:document>
+    </xsl:for-each>
+    <generated target="windows-cpp" name="{$name}"><file path="tests/answers.cpp" /></generated>
+  </xsl:template>
+
+  <xsl:template name="answers-file">
+    <xsl:variable name="space"><xsl:call-template name="namespace" /></xsl:variable>
+    <xsl:text>// answers.cpp
+// </xsl:text><xsl:value-of select="$title" /><xsl:text>
+//
+// What </xsl:text><xsl:value-of select="$source" /><xsl:text> calls the parts of the program, for its tests to ask about them.
+
+#include "</xsl:text><xsl:value-of select="$name" /><xsl:text>.h"
+
+#include "answers.h"
+
+using namespace </xsl:text><xsl:value-of select="$space" /><xsl:text>;
+
+sf::Vector2f measured(const std::string&amp; text, unsigned size) { return lettersOf(text, size); }
+
+static void name(Answers&lt;Game&gt;&amp; it, Game&amp; game)
+{
+</xsl:text>
+    <xsl:for-each select="$states[$screens]">
+      <xsl:value-of select="concat('&#9;it.state(&quot;', @name, '&quot;, ')" /><xsl:apply-templates select="." mode="screen" /><xsl:text>);&#10;</xsl:text>
+    </xsl:for-each>
+    <!-- one that is never left -->
+    <xsl:if test="not($screens)"><xsl:value-of select="concat('&#9;it.state(&quot;', $states/@name, '&quot;);&#10;')" /></xsl:if>
+    <xsl:for-each select="$sounds">
+      <xsl:value-of select="concat('&#9;it.sound(&quot;', @name, '&quot;, ')" />Sound::<xsl:call-template name="look-name"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>);&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$objects | $kinds[columns or rows]">
+      <xsl:variable name="called"><xsl:for-each select="ancestor::state | ancestor::scene"><xsl:value-of select="concat(@name, '.')" /></xsl:for-each><xsl:apply-templates select="." mode="asked-name" /></xsl:variable>
+      <xsl:variable name="field"><xsl:text>game.</xsl:text><xsl:apply-templates select="." mode="field" /></xsl:variable>
+      <xsl:choose>
+        <xsl:when test="columns or rows">
+          <xsl:text>	for (std::size_t i = 0; i &lt; </xsl:text><xsl:value-of select="concat($field, '.size(); ++i)&#10;')" />
+          <xsl:text>	{
+		const std::string one = "</xsl:text><xsl:value-of select="concat($called, substring('.1', 1, 2 * boolean(rows and columns = 1)))" /><xsl:text>." + </xsl:text>
+          <xsl:choose>
+            <xsl:when test="not(rows)">std::to_string(i + 1)</xsl:when>
+            <xsl:when test="not(columns) or columns = 1">std::to_string(i + 1)</xsl:when>
+            <xsl:otherwise><xsl:value-of select="concat('std::to_string(i % ', number(columns), ' + 1) + &quot;.&quot; + std::to_string(i / ', number(columns), ' + 1)')" /></xsl:otherwise>
+          </xsl:choose>
+          <xsl:text>;&#10;</xsl:text>
+          <xsl:call-template name="answers-of"><xsl:with-param name="called" select="'one'" /><xsl:with-param name="field" select="concat($field, '[i]')" /><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:call-template>
+          <xsl:text>	}&#10;</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:call-template name="answers-of"><xsl:with-param name="called" select="concat('&quot;', $called, '&quot;')" /><xsl:with-param name="field" select="$field" /><xsl:with-param name="indent" select="'&#9;'" /></xsl:call-template>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
+    <xsl:text>}
+
+int main()
+{
+	Answers&lt;Game&gt;(name).run();
+}
+</xsl:text>
+  </xsl:template>
+
+  <!-- a thing, its numbers and its looks -->
+  <xsl:template name="answers-of">
+    <xsl:param name="called" />
+    <xsl:param name="field" />
+    <xsl:param name="indent" />
+      <xsl:value-of select="concat($indent, 'it.thing(', $called, ', ', $field, ');&#10;')" />
+      <xsl:for-each select="ancestor-or-self::*[self::object or self::member or self::group]/variables/variable">
+        <xsl:value-of select="concat($indent, 'it.number(', $called, ', &quot;', @name, '&quot;, ', $field, '.')" /><xsl:call-template name="member-name" /><xsl:text>);&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:for-each select="((. | parent::group)[sprite[@name]])[last()]/sprite[@name]">
+        <xsl:choose>
+          <xsl:when test="count(../sprite[@name]) = 1"><xsl:value-of select="concat($indent, 'it.look(', $called, ', &quot;', @name, '&quot;);&#10;')" /></xsl:when>
+          <xsl:otherwise><xsl:value-of select="concat($indent, 'it.look(', $called, ', &quot;', @name, '&quot;, ', $field, '.look, decltype(', $field, '.look)::')" /><xsl:call-template name="look-name"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>);&#10;</xsl:text></xsl:otherwise>
+        </xsl:choose>
+      </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template match="object | group | member[@name]" mode="asked-name"><xsl:value-of select="@name" /></xsl:template>
+  <xsl:template match="member" mode="asked-name"><xsl:value-of select="concat(../@name, '.', count(preceding-sibling::member) + 1)" /></xsl:template>
+</xsl:stylesheet>

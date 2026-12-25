@@ -522,6 +522,16 @@ set(web_js_games
 	xge/tests/written/skiff
 	xge/tests/written/tiers)
 
+# Those of windows-cpp's that hold every one of the game's own tests (games/tests/),
+# played in them too: docs/reference/tests.md, "Played by another program".
+set(played_by_tests
+	cometrun
+	dockside
+	lilyrun
+	sparring
+	sunwell
+	volley)
+
 find_program(XGE_NODE node DOC "Node.js, which plays the pages web-js writes in the tests")
 if (NOT XGE_NODE)
 	message(STATUS "no Node.js: the pages web-js writes are written in the tests, not played")
@@ -548,10 +558,14 @@ function(xge_generated_folder)
 		endif()
 		foreach(file IN LISTS ${list})
 			get_filename_component(game "${file}" NAME)
+			set(played "")
+			if (generator STREQUAL "windows-cpp" AND game IN_LIST played_by_tests)
+				set(played " \"-DPLAYED=ON\"")
+			endif()
 			string(APPEND lines
 				"add_test(\"${generator}: ${game}\" \"${CMAKE_COMMAND}\" \"-DGENERATE=${generator}\" \"-DGAME=${CMAKE_CURRENT_SOURCE_DIR}/${file}.xml\""
 				" \"-DXGECLI=$<TARGET_FILE:xgecli>\" \"-DOUTPUT=${XGE_OUTPUT_DIR}/generated/${generator}/${game}\""
-				" \"-DCHECKS=${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written\"${how} -P \"${script}\")\n"
+				" \"-DCHECKS=${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written\"${how}${played} -P \"${script}\")\n"
 				"set_tests_properties(\"${generator}: ${game}\" PROPERTIES FIXTURES_REQUIRED ${needs})\n")
 		endforeach()
 	endforeach()

@@ -162,6 +162,7 @@ int main(int argc, char* argv[])
 		xge::GenerateRequest request;
 		request.gameFile = filename;
 		request.target = options.generate;
+		request.answers = options.answers;
 		request.generators = base / "generators";
 		request.dataFolder = base;
 		request.engineFolder = XGE_ENGINE_FOLDER;
