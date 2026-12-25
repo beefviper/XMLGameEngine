@@ -58,7 +58,7 @@
     <xsl:if test="$maps"><xsl:text>#include &lt;string_view&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$onto-hops"><xsl:text>#include &lt;tuple&gt;&#10;</xsl:text></xsl:if>
     <xsl:if test="$beginning"><xsl:text>#include &lt;utility&gt;&#10;</xsl:text></xsl:if>
-    <xsl:if test="$touches or $maps or $bitmaps or $picking or $listed or //drag or $gaining or $flying or $followers or $walkers or $leaps"><xsl:text>#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
+    <xsl:if test="$touches or $maps or $bitmaps or $picking or $listed or //drag or $gaining or $flying or $followers or $walkers or $leaps or $seen-holders"><xsl:text>#include &lt;vector&gt;&#10;</xsl:text></xsl:if>
     <xsl:text>
 constexpr float windowWidth = </xsl:text><xsl:apply-templates select="window/width" mode="value" /><xsl:text>;
 constexpr float windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode="value" /><xsl:text>;

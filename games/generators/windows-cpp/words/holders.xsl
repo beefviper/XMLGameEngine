@@ -41,12 +41,12 @@
   <xsl:template match="state/starts | starts/send | starts/order | order | order/@group | order/random" mode="knows" />
   <xsl:template match="send" mode="knows">
     <xsl:choose>
-      <xsl:when test="@object or @sprite or *[not(self::all or self::fits)]">of some of what one holds, or of a piece</xsl:when>
-      <xsl:when test="not(@from = $holders/@name or parent::starts and all and @from = $packs/@name)">from what holds nothing</xsl:when>
+      <xsl:when test="@object or @sprite and not($seen-pack/sprite/@name = @sprite) or *[not(self::all or self::fits)]">of some of what one holds, or of a piece</xsl:when>
+      <xsl:when test="not(@from = $holders/@name or (parent::starts or @from = $seen-pack/@name) and all and @from = $packs/@name)">from what holds nothing</xsl:when>
       <xsl:when test="not(@into = $holders/@name)">into what holds nothing</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="send/@from | send/@into | send/all" mode="knows" />
+  <xsl:template match="send/@from | send/@into | send/@sprite | send/all" mode="knows" />
 
   <!-- send(tune, heard, 1), and sendAll(tune, heard) -->
   <xsl:template match="send" mode="refusable">

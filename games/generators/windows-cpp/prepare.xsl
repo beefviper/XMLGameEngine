@@ -382,6 +382,10 @@
         <xsl:apply-templates select="variables/node()" mode="apart" />
         <xsl:variable name="group" select="." />
         <xsl:for-each select="(columns | rows)[@name][key('held', $group/@class) or @name = $group//@variable or @name = $group//self or key('told', concat($group/@name, '.', @name))]"><variable name="{@name}" counts="{name()}">0</variable></xsl:for-each>
+        <!-- what is held is worth its column, but where one says something else -->
+        <xsl:for-each select="(column | row)/variables/variable[not(@name = ../../../variables/variable/@name)][not(@name = ../../preceding-sibling::*[self::column or self::row]/variables/variable/@name)]">
+          <variable name="{@name}"><xsl:if test="@name = 'worth' and key('held', $group/@class)"><xsl:attribute name="counts">columns</xsl:attribute></xsl:if>0</variable>
+        </xsl:for-each>
       </variables>
     </group>
   </xsl:template>

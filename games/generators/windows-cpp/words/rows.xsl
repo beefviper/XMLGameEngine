@@ -41,6 +41,8 @@
   <xsl:template match="group/columns/@name | group/rows/@name | variables/variable/@counts" mode="knows" />
   <xsl:template match="group[rows]/row[velocity][not(*[not(self::number or self::odd or self::even or self::velocity)])] | group[rows]/row[variables][not(*[not(self::number or self::odd or self::even or self::velocity or self::variables or self::sprite)])]
       | row/variables | row/variables/variable | row/sprite/cell | row/@number | row/number | row/odd | row/even | row/velocity" mode="knows" />
+  <!-- and a <column>, by the name the columns have -->
+  <xsl:template match="group[columns/@name]/column[variables][not(*[not(self::number or self::odd or self::even or self::variables)])] | column/variables | column/variables/variable | column/@number | group/column/number | group/column/odd | group/column/even" mode="knows" />
   <!-- or says something of its own -->
   <xsl:template match="group[rows][@placed]/row[sprite/text]" mode="knows" priority="2"><xsl:if test="*[not(self::number or self::sprite or self::padding)] or not($worded-rows[count(. | current()/..) = 1])">of words that are not in every row</xsl:if></xsl:template>
   <xsl:template match="variable/@own" mode="knows" />
@@ -244,6 +246,7 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
   </xsl:template>
   <xsl:template match="group" mode="arrange">
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
+    <xsl:variable name="type"><xsl:apply-templates select="." mode="type" /></xsl:variable>
     <!-- writeEach(labels, { "ones", ... }, box); -->
     <xsl:if test="count(. | $worded-rows) = count($worded-rows)">
       <xsl:value-of select="concat('&#9;&#9;writeEach(', $field, ', { ')" />
@@ -265,6 +268,29 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
       <xsl:apply-templates select="y" mode="value" /><xsl:text> - </xsl:text><xsl:apply-templates select="../../padding/y" mode="value"><xsl:with-param name="wrap" select="2" /></xsl:apply-templates><xsl:if test="not(../../padding/y)">0</xsl:if><xsl:text>; }&#10;</xsl:text>
     </xsl:for-each>
     <xsl:apply-templates select="." mode="counted" />
+    <!-- for (Card& card : cards) { if (card.rank == 1) { card.high = 11; } ... } -->
+    <xsl:if test="column/variables">
+      <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
+      <xsl:variable name="column"><xsl:value-of select="concat($one, '.')" /><xsl:for-each select="variables/variable[@name = ../../columns/@name]"><xsl:call-template name="member-name" /></xsl:for-each></xsl:variable>
+      <xsl:value-of select="concat('&#9;&#9;for (', $type, '&amp; ', $one, ' : ', $field, ')&#10;&#9;&#9;{&#10;')" />
+      <xsl:for-each select="column[variables]">
+        <xsl:text>&#9;&#9;&#9;if (</xsl:text>
+        <xsl:for-each select="@number | number | odd | even">
+          <xsl:if test="position() &gt; 1"> || </xsl:if>
+          <xsl:choose>
+            <xsl:when test="self::odd"><xsl:value-of select="concat($column, ' % 2 == 1')" /></xsl:when>
+            <xsl:when test="self::even"><xsl:value-of select="concat($column, ' % 2 == 0')" /></xsl:when>
+            <xsl:otherwise><xsl:value-of select="concat($column, ' == ', number(.))" /></xsl:otherwise>
+          </xsl:choose>
+        </xsl:for-each>
+        <xsl:text>) {</xsl:text>
+        <xsl:for-each select="variables/variable">
+          <xsl:value-of select="concat(' ', $one, '.')" /><xsl:call-template name="member-name" /><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;</xsl:text>
+        </xsl:for-each>
+        <xsl:text> }&#10;</xsl:text>
+      </xsl:for-each>
+      <xsl:text>&#9;&#9;}&#10;</xsl:text>
+    </xsl:if>
     <!-- what goes by its row alone -->
     <xsl:for-each select="variables/variable[@own]">
       <xsl:variable name="one"><xsl:apply-templates select="../.." mode="one" /></xsl:variable>

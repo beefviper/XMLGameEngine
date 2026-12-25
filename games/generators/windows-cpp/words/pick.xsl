@@ -26,7 +26,7 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="objects/object//place" mode="knows" priority="4"><xsl:if test="not($seen-holders) or not(parent::action) or *">of more than what is held</xsl:if></xsl:template>
-  <xsl:template match="objects/object//drop" mode="knows" priority="4"><xsl:if test="not($hands and parent::action)">by one that carries nothing</xsl:if></xsl:template>
+  <xsl:template match="objects/object[.//pick]//drop" mode="knows" priority="4"><xsl:if test="not($hands and parent::action)">by one that carries nothing</xsl:if></xsl:template>
   <xsl:template match="pick/@class | pick/most | place/@into" mode="knows" />
   <xsl:template match="holds/picked" mode="knows"><xsl:if test="send/@from or *[not(self::send or self::empty or self::play)] or empty/*[not(self::send[all][@from])]">of more than sending on</xsl:if></xsl:template>
   <xsl:template match="picked/empty | picked/send | picked/empty/send | picked/play" mode="knows" priority="4" />
@@ -48,8 +48,8 @@
       <xsl:otherwise><xsl:value-of select="'place()'" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="objects/object//drop" mode="refusable" priority="1"><xsl:param name="thing" /><xsl:value-of select="'putBack()'" /></xsl:template>
-  <xsl:template match="objects/object//drop" mode="statement" priority="1"><xsl:param name="thing" /><xsl:value-of select="'putBack();'" /></xsl:template>
+  <xsl:template match="objects/object[.//pick]//drop" mode="refusable" priority="1"><xsl:param name="thing" /><xsl:value-of select="'putBack()'" /></xsl:template>
+  <xsl:template match="objects/object[.//pick]//drop" mode="statement" priority="1"><xsl:param name="thing" /><xsl:value-of select="'putBack();'" /></xsl:template>
   <xsl:template match="objects/object[.//pick]//hop" mode="refusable" priority="2">
     <xsl:param name="thing" />
     <xsl:value-of select="'pointFrom(Side::'" />
@@ -57,7 +57,7 @@
     <xsl:text>)</xsl:text>
   </xsl:template>
 
-  <xsl:template match="holds/carry | objects/object//drop | objects/object//place | objects/object//pick | objects/object[.//pick]//hop" mode="verb" priority="5" />
+  <xsl:template match="holds/carry | objects/object[.//pick]//drop | objects/object//place | objects/object//pick | objects/object[.//pick]//hop" mode="verb" priority="5" />
 
   <!-- in its record -->
   <xsl:template name="hand-fields">

@@ -329,6 +329,7 @@ set(windows_cpp_games
 	games/descriptions/baseline
 	games/descriptions/beaddrop
 	games/descriptions/belfry
+	games/descriptions/blackjack
 	games/descriptions/brickbat
 	games/descriptions/burrow
 	games/descriptions/cannonhill

@@ -94,6 +94,9 @@
       <xsl:for-each select="spread[not(@*)][x or y]">
         <xsl:value-of select="concat($start, 'spread = { ')" /><xsl:call-template name="spread-pair" /><xsl:text> };&#10;</xsl:text>
       </xsl:for-each>
+      <xsl:for-each select="spread/width">
+        <xsl:value-of select="concat($start, 'room = ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
+      </xsl:for-each>
       <xsl:for-each select="spread[@sprite]">
         <xsl:value-of select="concat($start, 'closer = { ')" /><xsl:call-template name="spread-pair" /><xsl:text> };&#10;</xsl:text>
       </xsl:for-each>
