@@ -166,16 +166,17 @@ int main()
       <xsl:for-each select="ancestor-or-self::*[self::object or self::group][not(group)]/timers/timer[@name]">
         <xsl:value-of select="concat($indent, $it, '.timer(', $called, ', &quot;', @name, '&quot;, ', $field, '.')" /><xsl:apply-templates select="." mode="clock" /><xsl:text>);&#10;</xsl:text>
       </xsl:for-each>
+      <xsl:for-each select="$packs[@class = current()/holds/@class][1]/variables/variable">
+        <xsl:value-of select="concat($indent, $it, '.top(', $called, ', &quot;', @name, '&quot;, ', $field, ', [](const auto&amp; one) { return one.')" /><xsl:call-template name="member-name" /><xsl:text>; });&#10;</xsl:text>
+      </xsl:for-each>
       <xsl:for-each select="holds/score/onto">
         <xsl:value-of select="concat($indent, $it, '.live(', $called, ', &quot;laidoff&quot;, [&amp;game] { return ', $field, '.laidOff(game.')" /><xsl:apply-templates select="$seen-holders[@name = current()/@object]" mode="field" /><xsl:text>); });&#10;</xsl:text>
       </xsl:for-each>
       <xsl:for-each select="ancestor-or-self::*[self::object or self::group]/actions/action[@name]">
-        <xsl:if test="not(ancestor::group[1]/group//actions/action[@name = current()/@name])">
           <xsl:value-of select="concat($indent, $it, '.action(', $called, ', &quot;', @name, '&quot;, [&amp;](auto&amp; its_) -&gt; decltype(its_.')" />
           <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
           <xsl:variable name="call"><xsl:for-each select="../.."><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template><xsl:value-of select="concat('(', substring($field, 1, 99 * boolean(self::group)), ')')" /></xsl:for-each></xsl:variable>
           <xsl:value-of select="concat($call, ') { return its_.', $call, '; });&#10;')" />
-        </xsl:if>
       </xsl:for-each>
       <xsl:for-each select="ancestor-or-self::*[self::object or self::member or self::group]/variables/variable">
         <xsl:value-of select="concat($indent, $it, '.number(', $called, ', &quot;', @name, '&quot;, ', $field, '.')" /><xsl:call-template name="member-name" /><xsl:text>);&#10;</xsl:text>

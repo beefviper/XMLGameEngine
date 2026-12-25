@@ -40,6 +40,10 @@ namespace xge
 				begin.insert(begin.end(), words.begin() + static_cast<std::ptrdiff_t>(own), words.end());
 				names.push_back(joined(begin));
 			};
+			// playing.fox.1, one of its group alone; landed.landed-message, of a
+			// name that two states have.
+			if (numbers == 0) { names.push_back(name + ".1"); }
+			if (words.size() > 1) { names.push_back(words.front() + "." + words.front() + "-" + name.substr(words.front().size() + 1)); }
 			if (own < 2) { return names; }
 			for (std::size_t between = 1; own > 3 && between + 1 < own; ++between) { add({ words.front(), words[between], words[own - 1] }); }
 			add({ words.front(), words[own - 1] });

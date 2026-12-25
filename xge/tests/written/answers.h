@@ -115,12 +115,17 @@ public:
 
 	// The rows the map of that name starts with.
 	template <typename Map>
-	void map(const std::string& name, const Map& its) { maps[name] = { &its, &its.rows, its.rows, [&its](Thing& thing, int column, int row) { putOn(its, thing, column, row); } }; }
+	void map(const std::string& name, const Map& its)
+	{
+		maps[name] = { &its, &its.rows, its.rows, [&its](Thing& thing, int column, int row) { putOn(its, thing, column, row); }, {} };
+		if constexpr (requires { its.corner; its.tile; }) { maps[name].top = [&its](std::size_t row) { return its.corner.y + its.tile.y * static_cast<float>(row); }; }
+	}
 
 	// How many of the cells of a map have that letter as the game starts.
 	template <typename Map>
-	static std::size_t startsWith(const Map& its, char letter)
+	std::size_t startsWith(const Map& its, char letter)
 	{
+		listed.insert(letter);
 		std::size_t many = 0;
 		for (const std::string_view row : its.rows) { many += static_cast<std::size_t>(std::count(row.begin(), row.end(), letter)); }
 		return many;
@@ -218,6 +223,7 @@ private:
 		std::map<std::string, Number> numbers;
 		std::vector<Called> looks;
 		std::function<void()> leaves;
+		std::function<void(const std::string&)> word; // gives it that one to type
 	};
 	struct Rows
 	{
@@ -225,6 +231,7 @@ private:
 		const std::vector<std::string_view>* now;
 		std::vector<std::string_view> asWritten;
 		std::function<void(Thing&, int, int)> putIn;
+		std::function<float(std::size_t)> top; // of a row
 	};
 	struct Several
 	{
@@ -314,6 +321,13 @@ private:
 			{} });
 	}
 
+	// A number of the one on top of what it holds.
+	template <typename Pile, typename Worth>
+	void top(const std::string& name, const std::string& variable, const Pile& own, Worth worth)
+	{
+		live(name, "top." + variable, [&own, worth] { return own.has.empty() ? 0.0f : static_cast<float>(worth(*own.has.back())); });
+	}
+
 	// What it does when it is told to, where the program has it apart.
 	template <typename Does>
 	void action(const std::string& name, const std::string& called, Does does)
@@ -352,6 +366,15 @@ private:
 
 	void seen(const std::string& name, auto& own)
 	{
+		if constexpr (requires { own.word; own.begun; })
+		{
+			parts[name].word = [&own](const std::string& word)
+			{
+				own.word = word;
+				own.text = word;
+				own.size = measured(word, own.textSize);
+			};
+		}
 		if constexpr (requires { own.word; own.begun; }) { live(name, "untyped", [&own] { return static_cast<float>(own.word.size()); }); }
 		if constexpr (requires { own.blink; }) { parts[name].numbers["blink"] = { [&own] { return own.blink; }, [&own](float value) { own.blink = value; } }; }
 		parts[name].thing = &own;
@@ -367,8 +390,13 @@ private:
 		number(name, "velocity.x", own.velocity.x);
 		number(name, "velocity.y", own.velocity.y);
 		live(name, "speed", [&own] { return std::hypot(own.velocity.x, own.velocity.y); });
-		if constexpr (requires { own.heading; }) { number(name, "heading", own.heading); }
-		if constexpr (requires { own.altitude; own.rise; }) { number(name, "altitude", own.altitude); number(name, "rise", own.rise); }
+		if constexpr (requires { own.heading; })
+		{
+			// whole turns aside, from 0
+			parts[name].numbers["heading"] = { [&own] { return own.heading - 360 * std::floor(own.heading / 360); }, [&own](float value) { own.heading = value; } };
+		}
+		if constexpr (requires { own.altitude; }) { number(name, "altitude", own.altitude); }
+		if constexpr (requires { own.rise; }) { number(name, "rise", own.rise); }
 		if constexpr (requires { own.light; }) { number(name, "light", own.light); }
 		if constexpr (requires { own.cell.column; own.cell.row; })
 		{
@@ -496,6 +524,12 @@ private:
 			listAgain();
 			return "yes";
 		}
+		if (asked == "word")
+		{
+			if (!part->word) { return "?"; }
+			part->word(second);
+			return "yes";
+		}
 		if (asked == "become") { return makeSo(part->looks, second); }
 		if (asked == "look") { return part->looks.empty() ? "" : calledSo(part->looks); }
 		if (asked == "reads") { return part->thing ? textOf(*part->thing) : "?"; }
@@ -528,6 +562,7 @@ private:
 		}
 		moved.clear();
 		nameLists();
+		takeOutSurplus();
 	}
 
 	// Every color it is drawn in, each its red, green and blue.
@@ -567,6 +602,7 @@ private:
 	static std::string mirrored(const One& one)
 	{
 		if constexpr (requires { one.mirrored; }) { return yes(one.mirrored); }
+		else if constexpr (requires { one.mirror == one.toward; }) { return yes(one.mirror == one.toward); }
 		else if constexpr (requires { one.flipped; }) { return yes(one.flipped); }
 		else { return "no"; }
 	}
@@ -801,6 +837,7 @@ private:
 			game->key(key->second, pressed);
 		}
 		nameLists();
+		takeOutSurplus();
 		return "yes";
 	}
 
@@ -815,9 +852,18 @@ private:
 	{
 		const auto found = maps.find(words[1]);
 		if (found == maps.end()) { return "?"; }
+		if (!game) { begin(1); }
 		std::vector<std::string_view> now;
 		for (std::size_t i = 2; i < words.size(); ++i) { if (!words[i].empty()) { now.push_back(rowsGiven.emplace_back(words[i])); } }
-		if (now.size() != found->second.now->size()) { return "?"; }
+		if (now.size() != found->second.asWritten.size()) { return "?"; }
+		if (const std::string left = leftOut(found->second.asWritten, now); !left.empty())
+		{
+			// The program has a place for each of these, so they start below the
+			// map, and are taken out of the game there.
+			if (!found->second.top) { return "?"; }
+			surplusBelow = found->second.top(now.size());
+			for (std::size_t i = 0; i < left.size(); i += now.front().size()) { now.push_back(rowsGiven.emplace_back((left + std::string(now.front().size(), '\n')).substr(i, now.front().size()))); }
+		}
 		setRows(found->second, now);
 		rowsAreOthers = true;
 		return "yes";
@@ -829,14 +875,31 @@ private:
 		if constexpr (requires { putInCell(thing, map, { column, row }); }) { putInCell(thing, map, { column, row }); }
 	}
 
-	static void setRows(const Rows& map, const std::vector<std::string_view>& rows)
+	static void setRows(const Rows& map, const std::vector<std::string_view>& rows) { const_cast<std::vector<std::string_view>&>(*map.now) = rows; }
+
+	// The letters there are fewer of now, but for those of what comes and goes.
+	std::string leftOut(const std::vector<std::string_view>& before, const std::vector<std::string_view>& now) const
 	{
-		for (std::size_t i = 0; i < rows.size(); ++i) { const_cast<std::string_view&>((*map.now)[i]) = rows[i]; }
+		std::map<char, int> fewer;
+		for (const std::string_view row : before) { for (const char letter : row) { ++fewer[letter]; } }
+		for (const std::string_view row : now) { for (const char letter : row) { --fewer[letter]; } }
+		std::string all;
+		for (const auto& [letter, many] : fewer) { if (many > 0 && !listed.contains(letter) && letter != ' ') { all.append(static_cast<std::size_t>(many), letter); } }
+		return all;
+	}
+
+	void takeOutSurplus()
+	{
+		if (!surplusBelow) { return; }
+		for (auto& [name, part] : parts)
+		{
+			if (part.thing && part.leaves && part.thing->position.y >= *surplusBelow && isShown(*part.thing)) { part.leaves(); }
+		}
 	}
 
 	void begin(unsigned seed)
 	{
-		if (!rowsAreOthers) { for (const auto& [name, map] : maps) { setRows(map, map.asWritten); } rowsGiven.clear(); }
+		if (!rowsAreOthers) { for (const auto& [name, map] : maps) { setRows(map, map.asWritten); } rowsGiven.clear(); surplusBelow.reset(); }
 		rowsAreOthers = false;
 		if constexpr (std::is_constructible_v<Game, unsigned>) { game = std::make_unique<Game>(seed); }
 		else { game = std::make_unique<Game>(); }
@@ -851,6 +914,7 @@ private:
 		passing.clear();
 		names(*this, *game);
 		nameLists();
+		takeOutSurplus();
 	}
 
 	void restart()
@@ -876,4 +940,6 @@ private:
 	std::map<std::string, Rows> maps;
 	std::list<std::string> rowsGiven;
 	bool rowsAreOthers = false;
+	std::set<char> listed; // letters of the maps
+	std::optional<float> surplusBelow; // the map a test gave
 };
