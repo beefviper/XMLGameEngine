@@ -285,4 +285,95 @@
     <expect object="player" variable="points"><equal>0</equal></expect>
     <expect object="cpu" variable="points"><equal>0</equal></expect>
   </test>
+
+  <test name="serve" from="playing">
+    <says>the ball is served from 60 up, still rising, at 180 down the court</says>
+    <expect object="ball" variable="altitude"><atleast>60</atleast></expect> <expect object="ball" variable="altitude"><atmost>75</atmost></expect>
+    <expect object="ball" variable="rise"><atmost>180</atmost></expect> <expect object="ball" variable="rise"><above>60</above></expect>
+    <expect object="ball" variable="velocity.y"><equal>180</equal></expect>
+    <wait>0.2</wait>
+    <expect object="ball" variable="altitude"><above>70</above></expect> <expect object="ball" variable="altitude"><below>90</below></expect>
+    <expect object="ball" variable="rise"><below>30</below></expect>
+    <expect object="shadow" variable="x"><equal>ball.x</equal></expect> <expect object="shadow" variable="y"><equal>ball.y</equal></expect>
+  </test>
+
+  <test name="springs" from="playing">
+    <says>it springs up at seven tenths of what it came down at</says>
+    <set variable="ball.x">100</set> <set variable="ball.y">250</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set> <set variable="ball.altitude">50</set> <set variable="ball.rise">0</set>
+    <expect object="ball" variable="rise"><above>0</above><within>1</within></expect>
+    <expect object="ball" variable="rise"><atmost>232</atmost></expect> <expect object="ball" variable="rise"><atleast>150</atleast></expect>
+  </test>
+
+  <test name="reach" from="playing">
+    <says>a racket meets a ball under 50 up, and lifts it at 360, no higher</says>
+    <set variable="ball.x"><add><value>player.x</value><value>19</value></add></set> <set variable="ball.y"><subtract><value>player.y</value><value>14</value></subtract></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">180</set> <set variable="ball.altitude">60</set> <set variable="ball.rise">30</set>
+    <wait>0.05</wait>
+    <expect object="ball" variable="velocity.y"><equal>180</equal></expect>
+    <set variable="ball.y"><subtract><value>player.y</value><value>14</value></subtract></set> <set variable="ball.altitude">40</set> <set variable="ball.rise">0</set>
+    <expect object="ball" variable="velocity.y"><equal>-270</equal><within>0.1</within></expect>
+    <expect object="ball" variable="velocity.x"><equal>72</equal></expect>
+    <expect object="ball" variable="rise"><atmost>360</atmost></expect> <expect object="ball" variable="rise"><above>300</above></expect>
+  </test>
+
+  <test name="fifth" from="playing">
+    <says>a game won, both begin the next at love</says>
+    <set variable="player.points">5</set> <set variable="cpu.points">3</set>
+    <expect object="player" variable="games"><equal>1</equal><within>0.1</within></expect>
+    <expect object="player" variable="points"><equal>0</equal></expect> <expect object="cpu" variable="points"><equal>0</equal></expect>
+    <set variable="player.points">3</set> <set variable="cpu.points">5</set>
+    <expect object="cpu" variable="games"><equal>1</equal><within>0.1</within></expect>
+    <expect object="player" variable="points"><equal>0</equal></expect> <expect object="cpu" variable="points"><equal>0</equal></expect>
+    <set variable="player.points">2</set> <set variable="cpu.points">4</set>
+    <expect object="cpu" variable="games"><equal>2</equal><within>0.1</within></expect>
+    <expect object="player" variable="points"><equal>0</equal></expect> <expect object="cpu" variable="points"><equal>0</equal></expect>
+    <set variable="player.points">4</set> <set variable="cpu.points">2</set>
+    <expect object="player" variable="games"><equal>2</equal><within>0.1</within></expect>
+    <expect object="player" variable="points"><equal>0</equal></expect> <expect object="cpu" variable="points"><equal>0</equal></expect>
+    <set variable="player.points">4</set> <set variable="cpu.points">3</set>
+    <wait>0.1</wait>
+    <expect object="player" variable="games"><equal>2</equal></expect> <expect object="player" variable="points"><equal>4</equal></expect>
+    <set variable="player.points">3</set> <set variable="cpu.points">4</set>
+    <wait>0.1</wait>
+    <expect object="cpu" variable="games"><equal>2</equal></expect> <expect object="cpu" variable="points"><equal>4</equal></expect>
+  </test>
+
+  <test name="walks" from="playing">
+    <says>each key walks its racket its own way, at 180 a second</says>
+    <set variable="ball.x">100</set> <set variable="ball.y">300</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <set variable="player.x">300</set> <set variable="player.y">480</set> <set variable="cpu.x">300</set> <set variable="cpu.y">100</set>
+    <wait>0.05</wait>
+    <press button="s" /> <press button="d" /> <press button="up" /> <press button="left" /> <wait>0.3</wait> <release button="s" /> <release button="d" /> <release button="up" /> <release button="left" />
+    <expect object="player" variable="x"><atleast>345</atleast></expect> <expect object="player" variable="x"><atmost>372</atmost></expect>
+    <expect object="player" variable="y"><atleast>525</atleast></expect> <expect object="player" variable="y"><atmost>552</atmost></expect>
+    <expect object="cpu" variable="x"><atleast>228</atleast></expect> <expect object="cpu" variable="x"><atmost>255</atmost></expect>
+    <expect object="cpu" variable="y"><atleast>28</atleast></expect> <expect object="cpu" variable="y"><atmost>55</atmost></expect>
+  </test>
+
+  <test name="theirreach" from="playing">
+    <says>the other racket too meets only a low ball, slants it and lifts it, with the sound</says>
+    <set variable="ball.x"><add><value>cpu.x</value><value>19</value></add></set> <set variable="ball.y"><add><value>cpu.y</value><value>14</value></add></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-180</set> <set variable="ball.altitude">60</set> <set variable="ball.rise">30</set>
+    <wait>0.05</wait>
+    <expect object="ball" variable="velocity.y"><equal>-180</equal></expect>
+    <set variable="ball.y"><add><value>cpu.y</value><value>14</value></add></set> <set variable="ball.altitude">40</set> <set variable="ball.rise">0</set>
+    <expect sound="hit"><within>0.1</within></expect>
+    <expect object="ball" variable="velocity.y"><equal>270</equal></expect>
+    <expect object="ball" variable="velocity.x"><equal>72</equal></expect>
+    <expect object="ball" variable="rise"><atmost>360</atmost></expect> <expect object="ball" variable="rise"><above>300</above></expect>
+  </test>
+
+  <test name="servedacross" from="playing">
+    <says>it is served up to 90 to either side</says>
+    <tries>30</tries>
+    <trigger object="players" action="judge" />
+    <set variable="ball.x">700</set> <set variable="ball.y">585</set> <set variable="ball.velocity.y">300</set> <set variable="ball.altitude">70</set>
+    <expect object="cpu" variable="points"><equal>1</equal><within>0.5</within></expect>
+    <expect object="ball" variable="velocity.x"><atleast>-90</atleast></expect> <expect object="ball" variable="velocity.x"><atmost>90</atmost></expect>
+    <expect object="cpu" variable="misjudged"><atleast>-35</atleast></expect> <expect object="cpu" variable="misjudged"><atmost>17</atmost></expect>
+  </test>
+
+  <test name="deuceall" from="playing">
+    <says>four all is three all again</says>
+    <set variable="player.points">4</set> <set variable="cpu.points">4</set>
+    <expect object="player" variable="points"><equal>3</equal><within>0.1</within></expect> <expect object="cpu" variable="points"><equal>3</equal></expect>
+  </test>
 </tests>

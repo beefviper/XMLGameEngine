@@ -178,4 +178,26 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="hand_moves" from="laid">
+    <says>the keys move the hand from card to card</says>
+    <point><x><add><value>cards.6.3.x</value><value>20</value></add></x><y><add><value>cards.6.3.y</value><value>30</value></add></y></point>
+    <wait>0.02</wait>
+    <remember name="was" object="hand" />
+    <tap button="a" />
+    <expect object="hand" variable="x"><below>was.x</below></expect>
+    <tap button="d" />
+    <expect object="hand" variable="x"><equal>was.x</equal></expect>
+    <tap button="w" />
+    <expect object="hand" variable="y"><below>was.y</below></expect>
+    <tap button="s" />
+    <expect object="hand" variable="y"><equal>was.y</equal></expect>
+  </test>
+
+  <test name="anew" from="playing">
+    <says>n while it is paused starts anew</says>
+    <tap button="pause" />
+    <tap button="n" />
+    <expect state="title" />
+  </test>
 </tests>

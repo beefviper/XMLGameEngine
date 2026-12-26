@@ -200,4 +200,63 @@
     <expect object="status" variable="lives"><equal>3</equal></expect>
     <expect object="status" variable="score"><equal>0</equal></expect>
   </test>
+
+  <test name="onepuff" from="tunnel">
+    <says>one puff at a time</says>
+    <set variable="beetles.1.velocity.x">0</set> <set variable="beetles.1.velocity.y">0</set>
+    <tap button="space" /> <wait>0.02</wait> <tap button="space" />
+    <expect class="puff" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="popworth" from="puff">
+    <says>a bug puffed away is worth 200</says>
+    <remember name="was" object="status" />
+    <tap button="space" /> <wait>0.33</wait>
+    <tap button="space" />
+    <expect object="beetles.1"><hidden /><within>0.4</within></expect>
+    <expect object="status" variable="score"><equal><add><value>was.score</value><value>200</value></add></equal></expect>
+  </test>
+
+  <test name="crushworth" from="rocks">
+    <says>and one crushed 1000</says>
+    <set variable="mole.x">385.5</set> <set variable="mole.y">65.5</set>
+    <expect object="stones.1" sprite="falling"><within>1</within></expect>
+    <remember name="was" object="status" />
+    <set variable="beetles.1.x">102</set> <set variable="beetles.1.y">166</set>
+    <expect object="beetles.1"><hidden /><within>0.5</within></expect>
+    <expect object="status" variable="score"><equal><add><value>was.score</value><value>1000</value></add></equal></expect>
+  </test>
+
+  <test name="lets" from="playing">
+    <says>each way it walks while its key is held, and stops when it is let go</says>
+    <press button="d" /> <wait>0.3</wait> <release button="d" />
+    <expect object="mole" variable="x"><above>240</above></expect>
+    <remember name="r" object="mole" /> <wait>0.3</wait>
+    <expect object="mole" variable="x"><equal>r.x</equal></expect>
+    <press button="a" /> <wait>0.3</wait> <release button="a" />
+    <expect object="mole" variable="x"><below>r.x</below></expect>
+    <remember name="l" object="mole" /> <wait>0.3</wait>
+    <expect object="mole" variable="x"><equal>l.x</equal></expect>
+  </test>
+
+  <test name="puffed" from="playing">
+    <says>a puff goes at 240, for a quarter of a second and no longer</says>
+    <press button="d" /> <wait>0.1</wait> <release button="d" />
+    <tap button="space" /> <wait>0.02</wait>
+    <expect object="puff.1" variable="velocity.x"><equal>240</equal></expect>
+    <expect class="puff" total="count"><equal>1</equal><for>0.1</for></expect>
+    <expect class="puff" total="count"><equal>0</equal><within>0.15</within></expect>
+  </test>
+
+  <test name="upanddown" from="tunnel">
+    <says>up and down it stops as well when let go</says>
+    <die object="beetles" />
+    <press button="s" /> <wait>0.2</wait> <release button="s" />
+    <remember name="d" object="mole" /> <wait>0.3</wait>
+    <expect object="mole" variable="y"><equal>d.y</equal></expect>
+    <press button="w" /> <wait>0.15</wait> <release button="w" />
+    <expect object="mole" variable="y"><below>d.y</below></expect>
+    <remember name="u" object="mole" /> <wait>0.3</wait>
+    <expect object="mole" variable="y"><equal>u.y</equal></expect>
+  </test>
 </tests>

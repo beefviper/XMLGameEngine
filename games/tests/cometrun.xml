@@ -311,4 +311,56 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="everyrow" from="playing">
+    <says>eight comets to a row, each row at its own speed, one way and the next the other</says>
+    <expect class="comet" total="count"><equal>96</equal></expect>
+    <expect object="comets.2.1" variable="x"><equal><add><value>comets.1.1.x</value><value>101</value></add></equal></expect>
+    <expect object="comets.1.1" variable="velocity.x"><equal>90</equal></expect>
+    <expect object="comets.5.2" variable="velocity.x"><equal>-150</equal></expect>
+    <expect object="comets.8.3" variable="velocity.x"><equal>120</equal></expect>
+    <expect object="comets.1.4" variable="velocity.x"><equal>-60</equal></expect>
+    <expect object="comets.5.5" variable="velocity.x"><equal>90</equal></expect>
+    <expect object="comets.8.6" variable="velocity.x"><equal>-150</equal></expect>
+    <expect object="comets.1.7" variable="velocity.x"><equal>120</equal></expect>
+    <expect object="comets.5.8" variable="velocity.x"><equal>-60</equal></expect>
+    <expect object="comets.8.9" variable="velocity.x"><equal>90</equal></expect>
+    <expect object="comets.1.10" variable="velocity.x"><equal>-150</equal></expect>
+    <expect object="comets.5.11" variable="velocity.x"><equal>120</equal></expect>
+    <expect object="comets.8.12" variable="velocity.x"><equal>-60</equal></expect>
+  </test>
+
+  <test name="turns" from="playing">
+    <says>one off a side comes back in at the other, and keeps its place in the row</says>
+    <wait>9</wait>
+    <expect class="comet" variable="x" total="highest"><atmost>812</atmost></expect> <expect class="comet" variable="x" total="lowest"><atleast>-20</atleast></expect>
+    <condition object="comets.2.1" variable="x"><above>comets.1.1.x</above>
+      <expect object="comets.2.1" variable="x"><atleast><add><value>comets.1.1.x</value><value>100.4</value></add></atleast></expect> <expect object="comets.2.1" variable="x"><atmost><add><value>comets.1.1.x</value><value>101.6</value></add></atmost></expect>
+      <otherwise>
+        <expect object="comets.2.1" variable="x"><atleast><subtract><value>comets.1.1.x</value><value>707.6</value></subtract></atleast></expect> <expect object="comets.2.1" variable="x"><atmost><subtract><value>comets.1.1.x</value><value>706.4</value></subtract></atmost></expect>
+      </otherwise>
+    </condition>
+  </test>
+
+  <test name="down2" from="playing">
+    <says>and down flies the second rocket back down</says>
+    <die object="comets" />
+    <press button="up" /> <wait>0.6</wait> <release button="up" />
+    <remember name="top" object="rocket2" />
+    <press button="down" /> <wait>0.3</wait> <release button="down" />
+    <expect object="rocket2" variable="y"><above>top.y</above></expect>
+  </test>
+
+  <test name="shoulder" from="playing">
+    <says>a comet touches a rocket where it is drawn: not over the shoulder, beside the nose</says>
+    <set group="comets" variable="velocity.x">0</set>
+    <set group="comets" variable="x">5</set>
+    <set variable="rocket2.y">450</set>
+    <remember name="was" object="rocket2" />
+    <set variable="comets.4.5.y">448</set> <set variable="comets.4.5.x"><subtract><value>rocket2.x</value><value>3.5</value></subtract></set>
+    <wait>0.05</wait>
+    <expect object="rocket2" variable="y"><equal>450</equal></expect>
+    <set variable="comets.4.5.x"><add><value>rocket2.x</value><value>2</value></add></set>
+    <expect object="rocket2" variable="y"><above>500</above><within>0.05</within></expect>
+  </test>
 </tests>

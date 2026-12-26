@@ -1,0 +1,83 @@
+<!-- tiers.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Tiers should do. -->
+<tests game="tiers" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="laid">
+    <says>a group in a group in a group takes what it does not say from those around it</says>
+    <expect object="red" total="count"><equal>4</equal></expect> <expect object="blue" total="count"><equal>4</equal></expect> <expect object="plain" total="count"><equal>2</equal></expect> <expect object="deep" total="count"><equal>6</equal></expect> <expect object="tiers" total="count"><equal>10</equal></expect>
+    <expect object="red.4" variable="x"><equal>105</equal></expect> <expect object="red.4" variable="y"><equal>20</equal></expect> <expect object="red.4" variable="height"><equal>8</equal></expect> <expect object="red.4" variable="worth"><equal>1</equal></expect>
+    <expect object="blue.2.2" variable="x"><equal>225</equal></expect> <expect object="blue.2.2" variable="y"><equal>48</equal></expect> <expect object="blue.2.2" variable="width"><equal>20</equal></expect> <expect object="blue.2.2" variable="height"><equal>6</equal></expect> <expect object="blue.2.2" variable="worth"><equal>20</equal></expect>
+    <expect object="plain.2" variable="x"><equal>225</equal></expect> <expect object="plain.2" variable="y"><equal>80</equal></expect> <expect object="plain.2"><color>grey</color></expect>
+    <expect object="steps.1" variable="x"><equal>265</equal></expect> <expect object="steps.1" variable="y"><equal>120</equal></expect> <expect object="steps.3" variable="x"><equal>265</equal></expect> <expect object="steps.3" variable="y"><equal>150</equal></expect> <expect object="steps.2"><color>orange</color></expect>
+    <expect object="bat" variable="y"><equal>182</equal></expect>
+  </test>
+
+  <test name="plain">
+    <says>the rules of the group around it run, then its own</says>
+    <set variable="dart.x">5</set> <set variable="dart.y">190</set> <set variable="dart.velocity.x">0</set> <set variable="dart.velocity.y">0</set>
+    <set variable="ball.x">205</set> <set variable="ball.y">90</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-70</set>
+    <expect object="tally" variable="hits"><equal>1</equal><within>0.2</within></expect> <expect object="tally" variable="worth"><equal>1</equal><within>0.2</within></expect>
+    <expect object="plain.1"><hidden /></expect>
+  </test>
+
+  <test name="blue">
+    <says>the innermost group adds its hundred to its worth of twenty</says>
+    <set variable="dart.x">5</set> <set variable="dart.y">190</set> <set variable="dart.velocity.x">0</set> <set variable="dart.velocity.y">0</set>
+    <set variable="ball.x">230</set> <set variable="ball.y">58</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-70</set>
+    <expect object="tally" variable="hits"><equal>1</equal><within>0.2</within></expect> <expect object="tally" variable="worth"><equal>120</equal><within>0.2</within></expect>
+    <expect object="blue" total="count"><equal>3</equal></expect>
+  </test>
+
+  <test name="refill">
+    <says>the dart gone and few enough left, all of it is back, the dart where it starts</says>
+    <set variable="ball.x">150</set> <set variable="ball.y">100</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <die object="plain" /> <die object="blue.1.1" />
+    <set variable="dart.x">60</set> <set variable="dart.y">32</set> <set variable="dart.velocity.x">0</set> <set variable="dart.velocity.y">-90</set>
+    <expect object="tally" variable="refills"><equal>1</equal><within>0.2</within></expect>
+    <expect object="tiers" total="count"><equal>10</equal></expect> <expect object="dart"><shown /></expect> <expect object="dart" variable="y"><atleast>144</atleast></expect> <expect object="dart" variable="y"><atmost>156</atmost></expect> <expect object="tally" variable="worth"><equal>0</equal></expect>
+  </test>
+
+  <test name="sides">
+    <says>every side turns the ball, and the turns are counted</says>
+    <set variable="dart.x">5</set> <set variable="dart.y">190</set> <set variable="dart.velocity.x">0</set> <set variable="dart.velocity.y">0</set>
+    <set variable="ball.x">150</set> <set variable="ball.y">3</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-70</set>
+    <expect object="ball" variable="turns"><equal>1</equal><within>0.1</within></expect> <expect object="ball" variable="velocity.y"><equal>70</equal></expect>
+    <set variable="ball.x">2</set> <set variable="ball.y">100</set> <set variable="ball.velocity.x">-50</set> <set variable="ball.velocity.y">0</set>
+    <expect object="ball" variable="turns"><equal>2</equal><within>0.1</within></expect> <expect object="ball" variable="velocity.x"><equal>50</equal></expect>
+  </test>
+
+  <test name="smaller">
+    <says>a step that is hit is smaller, and is touched where it now is</says>
+    <set variable="dart.x">5</set> <set variable="dart.y">190</set> <set variable="dart.velocity.x">0</set> <set variable="dart.velocity.y">0</set>
+    <set variable="ball.x">257</set> <set variable="ball.y">137</set> <set variable="ball.velocity.x">50</set> <set variable="ball.velocity.y">0</set>
+    <expect object="steps.2" sprite="down"><within>0.2</within></expect>
+    <expect object="steps.2" variable="x"><equal>265</equal></expect> <expect object="steps.2" variable="width"><equal>12</equal></expect> <expect object="steps.2" variable="height"><equal>4</equal></expect> <expect object="steps.1" sprite="up" /> <expect object="ball" variable="velocity.x"><equal>-50</equal></expect>
+    <set variable="ball.x">280</set> <set variable="ball.y">142</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <wait>0.1</wait>
+    <expect object="ball" variable="velocity.x"><equal>0</equal></expect> <expect object="ball" variable="velocity.y"><equal>0</equal></expect>
+  </test>
+
+  <test name="middle">
+    <says>R starts a group in the middle again, and nothing around it</says>
+    <set variable="dart.x">5</set> <set variable="dart.y">190</set> <set variable="dart.velocity.x">0</set> <set variable="dart.velocity.y">0</set>
+    <set variable="ball.x">150</set> <set variable="ball.y">100</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <die object="tiers" />
+    <tap button="r" />
+    <expect object="deep" total="count"><equal>6</equal></expect> <expect object="red" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="mouse">
+    <says>the bat follows the mouse both ways, inside the window</says>
+    <point><x>100</x><y>50</y></point>
+    <wait>0.05</wait>
+    <expect object="bat" variable="x"><equal>80</equal></expect> <expect object="bat" variable="y"><equal>47</equal></expect>
+    <point><x>0</x><y>199</y></point>
+    <wait>0.05</wait>
+    <expect object="bat" variable="x"><equal>0</equal></expect> <expect object="bat" variable="y"><equal>194</equal></expect>
+  </test>
+
+</tests>

@@ -78,7 +78,7 @@ The rules for any change are in [AGENTS.md](../AGENTS.md), and what a language c
   - [x] **3. Homefold and Checkers (M).** Counts and totals, a whole group set, a map to begin from and one to expect, drawn as rows.
   - [x] **4. The other games (L).** Every shipped game has its file. A C++ test is taken out only when an XML one checks the same, and every test of a game moves: only a test of the engine that borrows a game stays in C++. That a game plays alike at every step length (`xge/tests/long/test_whole_games.cpp`) is the engine's to keep, and stays there. A word still found missing is said to the author and added.
   - [x] **5. A written-out game (M),** with [W1](#w1-writing-out-by-the-words): how a program answers the same few questions, so one file checks both. [The form](reference/tests.md#played-by-another-program) is settled; both generators answer for every game with nothing written for it by hand. Every game written by either holds all its tests.
-  - [ ] **6. Parity with the written checks (M).** Each game's XML tests now cover its pause, its demo and what `xge/tests/written/` checks of its play. The written checks all stay until parity is certain. What a page or a program looks like inside, and a frame far too long, stay written checks.
+  - [x] **6. Parity with the written checks and the old C++ tests (M).** Every rule and number of every game was broken, one at a time, and played by the XML tests, by the C++ tests they replaced and by the written checks; what only an older test noticed was given an XML test ([how](designs/42-game-tests.md#whether-the-tests-check-enough)). The written checks stay until the author says otherwise: what a page or a program looks like inside, and a frame far too long, are only theirs.
 
 ### Retired
 

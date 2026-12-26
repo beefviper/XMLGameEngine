@@ -483,4 +483,140 @@
     <set variable="tam.x"><add><value>phase1.beetles.3.x</value><value><subtract><value>phase1.beetles.3.width</value><value>6</value></subtract></value></add></set> <set variable="tam.y">142</set> <set variable="tam.velocity.x">0</set> <set variable="tam.velocity.y">0</set>
     <expect state="playing"><for>0.5</for></expect>
   </test>
+
+  <test name="walks" from="playing">
+    <says>Tam stands where left, skids into a walk of 75 a second and out of it, turned the way it goes</says>
+    <remember name="s" object="tam" /> <wait>0.5</wait>
+    <expect object="tam" variable="x"><equal>s.x</equal></expect> <expect object="tam" variable="y"><equal>s.y</equal></expect>
+    <press button="a" /> <wait>0.05</wait>
+    <expect object="tam" variable="velocity.x"><below>-15</below></expect> <expect object="tam" variable="velocity.x"><above>-65</above></expect>
+    <expect object="tam"><mirrored /></expect>
+    <expect object="tam" variable="velocity.x"><atmost>-74</atmost><within>1</within></expect>
+    <expect object="tam" variable="velocity.x"><atleast>-75.1</atleast><for>0.3</for></expect>
+    <release button="a" /> <wait>0.02</wait>
+    <expect object="tam" variable="velocity.x"><below>-10</below></expect>
+    <expect object="tam" variable="velocity.x"><atleast>-1</atleast><within>1</within></expect>
+    <press button="d" /> <expect object="tam" variable="velocity.x"><atleast>74</atleast><within>1</within></expect>
+    <expect object="tam"><mirrored>false</mirrored></expect>
+    <release button="d" />
+  </test>
+
+  <test name="round" from="playing">
+    <says>Tam and the pests go off one side and come in at the other</says>
+    <set variable="tam.x">2</set> <press button="a" />
+    <expect object="tam" variable="x"><above>200</above><within>1.5</within></expect> <release button="a" />
+    <reveal object="phase1.beetles.3" />
+    <set variable="phase1.beetles.3.x">2</set> <set variable="phase1.beetles.3.y"><subtract><value>160</value><value>phase1.beetles.3.height</value></subtract></set> <set variable="phase1.beetles.3.velocity.x">-30</set>
+    <expect object="phase1.beetles.3" variable="x"><above>200</above><within>2</within></expect>
+  </test>
+
+  <test name="overhead" from="playing">
+    <says>a pest a pixel over Tam's head costs nothing</says>
+    <reveal object="phase1.beetles.3" />
+    <set variable="tam.x">40</set>
+    <repeat>
+      <for>0.3</for>
+      <set variable="phase1.beetles.3.x">40</set> <set variable="phase1.beetles.3.y"><subtract><value><add><value>tam.y</value><value>1</value></add></value><value>phase1.beetles.3.height</value></subtract></set> <set variable="phase1.beetles.3.velocity.x">0</set> <set variable="phase1.beetles.3.velocity.y">-20</set>
+    </repeat>
+    <expect state="playing" />
+    <expect object="tam" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="leftpipe" from="playing">
+    <says>one that walks the ground into the pipe at the left comes out at the top as well</says>
+    <set variable="tam.blink">100</set> <set variable="tam.x">120</set>
+    <reveal object="phase1.beetles.3" />
+    <set variable="phase1.beetles.3.x">14</set> <set variable="phase1.beetles.3.y"><subtract><value>tam.y</value><value>4</value></subtract></set> <set variable="phase1.beetles.3.velocity.x">-30</set>
+    <expect object="phase1.beetles.3" variable="y"><below>64</below><within>3</within></expect>
+    <set variable="phase1.beetles.3.x">226</set> <set variable="phase1.beetles.3.y"><subtract><value>tam.y</value><value>4</value></subtract></set> <set variable="phase1.beetles.3.velocity.x">30</set>
+    <wait>0.2</wait>
+    <expect object="phase1.beetles.3" variable="y"><below>64</below><within>3</within></expect>
+  </test>
+
+  <test name="hopping" from="playing">
+    <says>a frog hops every second</says>
+    <enter scene="phase6" /> <wait>0.02</wait>
+    <reveal object="phase6.frogs.3" />
+    <set variable="phase6.frogs.3.x">40</set> <set variable="phase6.frogs.3.y"><subtract><value>160</value><value>phase6.frogs.3.height</value></subtract></set> <set variable="phase6.frogs.3.velocity.x">0</set>
+    <wait>0.08</wait>
+    <remember name="low" object="phase6.frogs.3" />
+    <expect object="phase6.frogs.3" variable="y"><below><subtract><value>low.y</value><value>8</value></subtract></below><within>1.3</within></expect>
+    <expect object="phase6.frogs.3" variable="y"><atleast><subtract><value>low.y</value><value>0.5</value></subtract></atleast><within>0.7</within></expect>
+    <expect object="phase6.frogs.3" variable="y"><below><subtract><value>low.y</value><value>8</value></subtract></below><within>1.1</within></expect>
+  </test>
+
+  <test name="bangrat" from="playing">
+    <says>the BANG jolts a rat up and makes it mad</says>
+    <enter scene="phase4" /> <wait>0.02</wait>
+    <reveal object="phase4.rats.3" />
+    <set variable="phase4.rats.3.x">40</set> <set variable="phase4.rats.3.y"><subtract><value>160</value><value>phase4.rats.3.height</value></subtract></set> <set variable="phase4.rats.3.velocity.x">0</set>
+    <wait>0.08</wait>
+    <remember name="floor">phase4.rats.3.y</remember>
+    <set variable="tam.x"><add><value>bang.x</value><value>2</value></add></set> <set variable="tam.y">192</set> <set variable="tam.velocity.x">0</set> <set variable="tam.velocity.y">0</set> <wait>0.05</wait> <tap button="space" />
+    <expect object="phase4.rats.3" sprite="mad"><within>0.7</within></expect>
+    <expect object="phase4.rats.3" variable="y"><below><subtract><value>floor</value><value>5</value></subtract></below><within>0.3</within></expect>
+  </test>
+
+  <test name="arrival" from="playing">
+    <says>four beetles come in the first phase, the last after nine seconds, on their feet even after a BANG</says>
+    <set variable="tam.blink">100</set>
+    <set variable="tam.x"><add><value>bang.x</value><value>2</value></add></set> <set variable="tam.y">192</set> <set variable="tam.velocity.x">0</set> <set variable="tam.velocity.y">0</set> <wait>0.05</wait> <tap button="space" />
+    <expect object="phase1.beetles.3"><shown /><within>8</within></expect>
+    <expect object="phase1.beetles.3" sprite="walking" />
+    <expect object="phase1.beetles.4"><shown /><within>3</within></expect>
+  </test>
+
+  <test name="besslost" from="twoplayers">
+    <says>Bess is lost and comes back the same way, by her own lives</says>
+    <reveal object="phase1.beetles.3" />
+    <set variable="tam.x">200</set>
+    <set variable="bess.x">60</set>
+    <set variable="phase1.beetles.3.x">60</set> <set variable="phase1.beetles.3.y"><add><value>bess.y</value><value>2</value></add></set> <set variable="phase1.beetles.3.velocity.x">0</set>
+    <expect state="down"><within>0.5</within></expect>
+    <expect state="playing"><within>6</within></expect>
+    <expect object="bess" variable="lives"><equal>2</equal></expect> <expect object="tam" variable="lives"><equal>3</equal></expect>
+    <expect object="bess"><shown /></expect>
+    <expect object="bess" variable="blink"><above>0</above></expect>
+  </test>
+
+  <test name="title_again" from="playing">
+    <says>space after the end goes to the title</says>
+    <push state="over" />
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+  <test name="ground" from="playing">
+    <says>along the ground a pest walks on, until it is in a pipe</says>
+    <set variable="tam.blink">100</set>
+    <reveal object="phase1.beetles.3" />
+    <set variable="phase1.beetles.3.x">120</set> <set variable="phase1.beetles.3.y"><subtract><value>tam.y</value><value>4</value></subtract></set> <set variable="phase1.beetles.3.velocity.x">30</set>
+    <wait>0.5</wait>
+    <expect object="phase1.beetles.3" variable="y"><above>180</above><for>0.5</for></expect>
+  </test>
+
+  <test name="bothsides" from="playing">
+    <says>in every phase the first pest comes after a second, from the left, and the second from the right</says>
+    <set variable="tam.blink">100</set>
+    <enter scene="phase2" />
+    <expect object="phase2.beetles.1"><shown /><within>1.2</within></expect>
+    <expect object="phase2.beetles.1" variable="x"><below>60</below></expect>
+    <expect object="phase2.beetles.2"><shown /><within>2.2</within></expect>
+    <expect object="phase2.beetles.2" variable="velocity.x"><below>0</below></expect>
+    <enter scene="phase4" />
+    <expect object="phase4.rats.1"><shown /><within>1.2</within></expect>
+    <expect object="phase4.rats.1" variable="x"><below>60</below></expect>
+    <expect object="phase4.rats.2"><shown /><within>2.2</within></expect>
+    <expect object="phase4.rats.2" variable="velocity.x"><below>0</below></expect>
+    <enter scene="phase5" />
+    <expect object="phase5.rats.1"><shown /><within>1.2</within></expect>
+    <expect object="phase5.rats.1" variable="x"><below>60</below></expect>
+    <expect object="phase5.rats.2"><shown /><within>2.2</within></expect>
+    <expect object="phase5.rats.2" variable="velocity.x"><below>0</below></expect>
+    <enter scene="phase6" />
+    <expect object="phase6.frogs.1"><shown /><within>1.2</within></expect>
+    <expect object="phase6.frogs.1" variable="x"><below>60</below></expect>
+    <expect object="phase6.frogs.2"><shown /><within>2.2</within></expect>
+    <expect object="phase6.frogs.2" variable="velocity.x"><below>0</below></expect>
+  </test>
 </tests>

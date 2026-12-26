@@ -308,4 +308,29 @@
     <set variable="shade.x">200</set> <set variable="shade.y">215</set>
     <expect object="shade" variable="y"><below>165</below><within>3</within></expect>
   </test>
+
+  <test name="atonce" from="playing">
+    <says>the rat is off at once</says>
+    <remember name="was" object="rat" />
+    <wait>0.2</wait>
+    <expect object="rat" variable="speed"><above>50</above></expect>
+  </test>
+
+  <test name="flare" from="caught">
+    <says>the flare lasts nine tenths of a second</says>
+    <expect object="player" sprite="scared"><for>0.7</for></expect>
+    <expect object="player" sprite="open"><within>0.27</within></expect>
+  </test>
+
+  <test name="fourways" from="playing">
+    <says>each key walks the candle its own way</says>
+    <die object="rat" />
+    <press button="d" /> <wait>0.6</wait> <release button="d" /> <wait>0.05</wait>
+    <remember name="was" object="player" />
+    <press button="w" /> <wait>0.1</wait> <release button="w" />
+    <expect object="player" variable="y"><below>was.y</below></expect>
+    <wait>0.05</wait> <remember name="up" object="player" />
+    <press button="s" /> <wait>0.1</wait> <release button="s" />
+    <expect object="player" variable="y"><above>up.y</above></expect>
+  </test>
 </tests>

@@ -364,4 +364,66 @@
     <expect object="cpu" variable="chips"><equal>930</equal></expect>
     <expect object="table" variable="pot"><equal>0</equal></expect>
   </test>
+
+  <test name="streets" from="dealt">
+    <says>on every street the raises start over, whoever did not have the button goes first, and from the turn on a bet is 20</says>
+    <set variable="table.raises">3</set>
+    <tap button="space" />
+    <repeat>
+      <until object="street" sprite="flop"><within>20</within></until>
+      <wait>0.01</wait>
+    </repeat>
+    <expect object="table" variable="raises"><equal>0</equal></expect>
+    <expect object="table" variable="bet"><equal>10</equal></expect>
+    <expect object="you" variable="turn"><equal>1</equal><within>20</within></expect> <wait>0.05</wait>
+    <set variable="table.raises">3</set>
+    <tap button="space" />
+    <expect object="street" sprite="turn"><within>1</within></expect>
+    <expect object="table" variable="raises"><equal>0</equal></expect>
+    <expect object="table" variable="bet"><equal>20</equal></expect>
+    <expect object="cpu" variable="turn"><equal>1</equal></expect>
+    <expect object="you" variable="turn"><equal>1</equal><within>20</within></expect> <wait>0.05</wait>
+    <set variable="table.raises">3</set>
+    <tap button="space" />
+    <expect object="street" sprite="river"><within>1</within></expect>
+    <expect object="table" variable="raises"><equal>0</equal></expect>
+    <expect object="table" variable="bet"><equal>20</equal></expect>
+    <expect object="cpu" variable="turn"><equal>1</equal></expect>
+  </test>
+
+  <test name="fresh" from="folds">
+    <says>the next hand starts with no raise, a bet of 10 and nothing said of the last</says>
+    <set variable="table.raises">3</set> <set variable="table.bet">20</set>
+    <tap button="space" />
+    <expect object="hand" sprite="betting"><within>1</within></expect>
+    <expect object="table" variable="raises"><equal>0</equal></expect>
+    <expect object="table" variable="bet"><equal>10</equal></expect>
+    <expect object="result" sprite="none" />
+  </test>
+
+  <test name="itshort" from="playing">
+    <says>the computer short of what is owed calls with all it has, when its cards are good</says>
+    <tap button="space" />
+        <send object="cards.4.3" into="stock" /> <send object="cards.3.1" into="stock" /> <send object="cards.10.2" into="stock" />
+        <send object="cards.11.2" into="stock" /> <send object="cards.12.2" into="stock" /> <send object="cards.13.2" into="stock" />
+        <send object="cards.7.4" into="stock" /> <send object="cards.1.2" into="stock" /> <send object="cards.2.3" into="stock" />
+        <expect object="hand" sprite="betting"><within>1</within></expect>
+        <expect object="street" sprite="preflop" />
+    <expect object="you" variable="turn"><equal>1</equal><within>1</within></expect> <wait>0.05</wait>
+    <set variable="cpu.chips">5</set> <set variable="table.raises">2</set>
+    <tap button="w" />
+    <expect object="hand" sprite="done"><within>20</within></expect>
+    <expect object="board" variable="held"><equal>5</equal></expect>
+    <expect object="cpu" variable="chips"><above>5</above></expect>
+    <expect object="table" variable="pot"><equal>0</equal></expect>
+  </test>
+
+  <test name="shuffled" from="playing">
+    <says>the cards are shuffled</says>
+    <tries>30</tries>
+    <tap button="space" />
+    <expect object="hand" sprite="betting"><within>1</within></expect>
+    <expect object="yours" variable="top.rank"><above>7</above><often><atleast>5</atleast></often></expect>
+    <expect object="yours" variable="top.rank"><atmost>7</atmost><often><atleast>5</atleast></often></expect>
+  </test>
 </tests>

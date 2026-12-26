@@ -260,4 +260,12 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="thrown">
+    <says>a capsule comes in at the neck of the bottle, in its first row</says>
+    <tap button="num1" />
+    <wait>0.05</wait>
+    <expect class="pill" total="count"><equal>4</equal></expect>
+    <expect class="pill" variable="row" total="highest"><equal>1</equal></expect>
+  </test>
 </tests>

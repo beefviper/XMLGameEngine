@@ -147,4 +147,45 @@
     <wait>0.3</wait>
     <expect object="boxer1" variable="points"><equal>0</equal></expect>
   </test>
+
+  <test name="both" from="playing">
+    <says>each steps both ways with keys of its own</says>
+    <remember name="one" object="boxer1" /> <remember name="two" object="boxer2" />
+    <press button="d" /> <press button="left" /> <wait>0.2</wait> <release button="d" /> <release button="left" />
+    <expect object="boxer1" variable="x"><above>one.x</above></expect>
+    <expect object="boxer2" variable="x"><below>two.x</below></expect>
+    <remember name="one" object="boxer1" /> <remember name="two" object="boxer2" />
+    <press button="a" /> <press button="right" /> <wait>0.1</wait> <release button="a" /> <release button="right" />
+    <expect object="boxer1" variable="x"><below>one.x</below></expect>
+    <expect object="boxer2" variable="x"><above>two.x</above></expect>
+  </test>
+
+  <test name="firstguards" from="playing">
+    <says>the first boxer guards too: a jab on it thuds, and is no point</says>
+    <set variable="boxer1.x">200</set> <set variable="boxer2.x">230</set> <wait>0.02</wait>
+    <tap button="s" />
+    <expect object="boxer1" sprite="guarding" />
+    <tap button="up" />
+    <expect sound="thud"><within>0.3</within></expect>
+    <wait>0.4</wait>
+    <expect object="boxer2" variable="points"><equal>0</equal></expect>
+  </test>
+
+  <test name="shoves" from="playing">
+    <says>boxers walking into each other never pass, and are shoved apart</says>
+    <set variable="boxer1.x">200</set> <set variable="boxer2.x">260</set>
+    <press button="d" /> <press button="left" />
+    <expect object="boxer2" variable="x"><above>boxer1.x</above><for>2</for></expect>
+    <release button="d" /> <release button="left" />
+  </test>
+
+  <test name="firstwins" from="playing">
+    <says>ten points win it for the first boxer, at the bell, and space goes back to the title</says>
+    <set variable="boxer1.points">10</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.winner" sprite="player1" />
+    <expect sound="bell" />
+    <tap button="space" />
+    <expect state="title" />
+  </test>
 </tests>

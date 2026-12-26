@@ -167,4 +167,34 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="colours" from="playing">
+    <says>w goes through all six colours and round to the first</says>
+    <tap button="w" /> <expect object="dials.1.1" sprite="green" />
+    <tap button="w" /> <expect object="dials.1.1" sprite="cyan" />
+    <tap button="w" /> <expect object="dials.1.1" sprite="yellow" />
+    <tap button="w" /> <expect object="dials.1.1" sprite="magenta" />
+    <tap button="w" /> <expect object="dials.1.1" sprite="orange" />
+    <tap button="w" /> <expect object="dials.1.1" sprite="red" />
+  </test>
+
+  <test name="pickback" from="pick">
+    <says>a picks the dial before, the mark with it, and d never goes past the last</says>
+    <tap button="a" />
+    <expect object="cursor" variable="at"><equal>1</equal></expect>
+    <expect object="cursor" variable="x"><equal>dials.1.1.x</equal></expect>
+    <tap button="d">5</tap>
+    <expect object="cursor" variable="at"><equal>4</equal></expect>
+    <expect object="cursor" variable="x"><equal>dials.4.1.x</equal></expect>
+  </test>
+
+  <test name="drawn">
+    <says>the setting is drawn anew for each game, of all six colours</says>
+    <tries>40</tries>
+    <tap button="num1" />
+    <expect object="setting.1.1" variable="hue"><atleast>1</atleast></expect>
+    <expect object="setting.1.1" variable="hue"><atmost>6</atmost></expect>
+    <expect object="setting.4.1" variable="hue"><equal>1</equal><often><atleast>3</atleast></often></expect>
+    <expect object="setting.4.1" variable="hue"><equal>6</equal><often><atleast>3</atleast></often></expect>
+  </test>
 </tests>

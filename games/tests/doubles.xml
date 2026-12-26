@@ -254,4 +254,16 @@
     <expect object="fresh.3" variable="column"><equal>1</equal></expect> <expect object="fresh.3" variable="row"><equal>1</equal></expect>
   </test>
 
+  <test name="afterloss" from="lost">
+    <says>a win after a game lost says so, with its sound</says>
+    <tap button="space" /> <tap button="num1" />
+    <wait>0.02</wait>
+    <die object="tiles" />
+    <spawn object="fresh" into="board"><column>1</column><row>1</row></spawn>
+    <wait>0.02</wait>
+    <set group="tiles" variable="value">2048</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect sound="won" />
+    <expect object="message" sprite="won" />
+  </test>
 </tests>

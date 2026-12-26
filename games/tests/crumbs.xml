@@ -292,9 +292,14 @@
   </test>
 
   <test name="second" from="alone">
-    <says>again after 170, and goes by itself</says>
-    <!-- only 110 crumbs left -->
-    <die object="crumbs" /> <reveal object="crumbs">110</reveal>
+    <says>and again after 190, by itself gone as before</says>
+    <die object="crumbs" /> <reveal object="crumbs">195</reveal>
+    <expect object="treat" sprite="cookie"><within>0.1</within></expect>
+    <expect object="treat" sprite="none"><within>10</within></expect>
+    <die object="crumbs" /> <reveal object="crumbs">95</reveal>
+    <expect object="treat" sprite="none"><for>0.2</for></expect>
+    <!-- 90 crumbs and the four cheeses -->
+    <die object="crumbs" /> <reveal object="crumbs">90</reveal>
     <expect object="treat" sprite="cookie"><within>0.1</within></expect>
     <wait>9</wait>
     <expect object="treat" sprite="cookie" />
@@ -476,5 +481,51 @@
     <tap button="pause" />
     <wait>0.1</wait>
     <expect sound="patter" />
+  </test>
+
+  <test name="onebyone" from="playing">
+    <says>Smoke's way out is up to the tile above the flap, at 60, and only then does Smoke walk the maze</says>
+    <die object="ginger.1" /> <die object="socks.1" />
+    <expect object="smoke.1" variable="y"><below>245</below><within>2.4</within></expect>
+    <remember name="at" object="smoke.1" /> <wait>0.2</wait>
+    <expect object="smoke.1" variable="y"><atleast><subtract><value>at.y</value><value>15.5</value></subtract></atleast></expect> <expect object="smoke.1" variable="y"><atmost><subtract><value>at.y</value><value>8.5</value></subtract></atmost></expect>
+    <expect object="smoke.1" variable="y"><atleast><subtract><value>231</value><value><divide><value>smoke.1.height</value><value>2</value></divide></value></subtract></atleast><for>0.6</for></expect>
+    <expect object="smoke.1" variable="y"><atmost><subtract><value>233</value><value><divide><value>smoke.1.height</value><value>2</value></divide></value></subtract></atmost></expect>
+    <expect object="patch.1" variable="y"><atleast><subtract><value>262</value><value><divide><value>patch.1.height</value><value>2</value></divide></value></subtract></atleast></expect>
+  </test>
+
+  <test name="turnsagain" from="playing">
+    <says>and when the chase ends they turn round as well</says>
+    <die object="smoke.1" /> <die object="patch.1" /> <die object="socks.1" />
+    <set variable="mouse.y">2000</set>
+    <expect object="mode" sprite="chase"><within>7.2</within></expect>
+    <repeat>
+      <until object="mode" sprite="scatter"><within>21</within></until>
+      <remember name="before" object="ginger.1" />
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="ginger.1" variable="velocity.x"><equal><subtract><value>0</value><value>before.velocity.x</value></subtract></equal></expect>
+    <expect object="ginger.1" variable="velocity.y"><equal><subtract><value>0</value><value>before.velocity.y</value></subtract></equal></expect>
+  </test>
+
+  <test name="startsagain" from="alone">
+    <says>the maze eaten bare, the mouse and the cats begin the next round from where they began the first</says>
+    <remember name="start" object="mouse" />
+    <press button="a" /> <wait>0.5</wait> <release button="a" />
+    <expect object="mouse" variable="x"><below><subtract><value>start.x</value><value>30</value></subtract></below></expect>
+    <set variable="status.eaten">90</set> <set variable="status.released">3</set>
+    <die object="food" />
+    <expect state="caught"><within>0.1</within></expect>
+    <expect object="mouse" variable="x"><equal>start.x</equal></expect> <expect object="mouse" variable="y"><equal>start.y</equal></expect>
+    <expect object="status" variable="eaten"><equal>0</equal></expect> <expect object="status" variable="released"><equal>1</equal></expect>
+  </test>
+
+  <test name="countagain" from="scatter">
+    <says>after a life lost the crumbs that let the cats out are counted from none again</says>
+    <set variable="status.eaten">9</set>
+    <set variable="mouse.x">ginger.1.x</set> <set variable="mouse.y">ginger.1.y</set>
+    <expect state="dying"><within>0.5</within></expect>
+    <expect state="caught"><within>3</within></expect>
+    <expect object="status" variable="eaten"><equal>0</equal></expect>
   </test>
 </tests>

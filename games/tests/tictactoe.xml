@@ -207,4 +207,12 @@
     <tap button="pad2.a" />
     <expect map="grid"><row>.o.</row><row>.x.</row><row>...</row></expect>
   </test>
+
+  <test name="choice">
+    <says>the title says which it is, A for easy and D for smart</says>
+    <tap button="a" />
+    <expect object="options" sprite="easy" />
+    <tap button="d" />
+    <expect object="options" sprite="smart" />
+  </test>
 </tests>

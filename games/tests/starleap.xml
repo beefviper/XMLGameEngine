@@ -429,4 +429,33 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="greenpoint" from="twoplayers">
+    <says>green wins the same way, in the point it goes for</says>
+    <map name="board">
+      <row>------------g----</row>
+      <row>-----------gg----</row>
+      <row>----------ggg----</row>
+      <row>---------.ggg----</row>
+      <row>----.....g.......</row>
+      <row>----............-</row>
+      <row>----...........--</row>
+      <row>----..........---</row>
+      <row>----....r....----</row>
+      <row>---..........----</row>
+      <row>--...........----</row>
+      <row>-............----</row>
+      <row>.............----</row>
+      <row>----....---------</row>
+      <row>----...----------</row>
+      <row>----..-----------</row>
+      <row>----.------------</row>
+    </map>
+    <tap button="space" /> <tap button="s" /> <tap button="space" />
+    <expect state="playing" />
+    <tap button="d" /> <tap button="w">5</tap> <tap button="space" />
+    <tap button="w" /> <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="green" />
+  </test>
 </tests>

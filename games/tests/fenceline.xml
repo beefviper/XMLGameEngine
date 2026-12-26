@@ -254,4 +254,26 @@
     <expect object="status" variable="speed"><equal>95</equal></expect>
     <expect object="hunter" variable="speed"><equal>95</equal><within>0.2</within></expect>
   </test>
+
+  <test name="twosparks" from="playing">
+    <says>both sparks ride the fence at once, and either catches the marker</says>
+    <expect object="hunter" variable="speed"><above>20</above><within>0.2</within></expect>
+    <expect object="rover" variable="speed"><above>20</above><within>0.2</within></expect>
+    <die object="wisp" />
+    <set variable="marker.x">rover.x</set> <set variable="marker.y">rover.y</set>
+    <expect state="caught"><within>0.3</within></expect>
+    <expect state="playing"><within>1.8</within></expect>
+    <expect object="hunter" variable="speed"><above>20</above><within>0.2</within></expect>
+    <expect object="rover" variable="speed"><above>20</above><within>0.2</within></expect>
+    <expect object="rover" variable="y"><atmost>90</atmost></expect>
+  </test>
+
+  <test name="secondclaim" from="claims">
+    <says>a second claim scores only what is new</says>
+    <set variable="field.claimed">15</set>
+    <remember name="was" object="status" />
+    <trigger object="marker" action="claimed" />
+    <wait>0.05</wait>
+    <expect object="status" variable="score"><equal>was.score</equal></expect>
+  </test>
 </tests>

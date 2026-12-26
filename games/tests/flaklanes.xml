@@ -188,4 +188,41 @@
     <wait>0.1</wait>
     <expect sound="hum" />
   </test>
+
+  <test name="whitegun" from="playing">
+    <says>the white gun turns left and up again with its own keys</says>
+    <tap button="left" />
+    <expect object="gun2" variable="heading"><equal>315</equal></expect>
+    <tap button="down" />
+    <expect object="gun2" variable="heading"><equal>0</equal></expect>
+  </test>
+
+  <test name="orangehit" from="playing">
+    <says>orange shoots one down: a point for orange, and the shell is spent</says>
+    <die object="biplanes" /> <die object="gliders" /> <die object="gyros" />
+    <set variable="balloons.1.1.x"><subtract><value>gun1.x</value><value>32</value></subtract></set> <set variable="balloons.1.1.y">200</set>
+    <tap button="w" />
+    <expect object="balloons.1.1"><hidden /><within>1</within></expect>
+    <expect object="gun1" variable="score"><equal>1</equal></expect>
+    <expect object="gun2" variable="score"><equal>0</equal></expect>
+    <expect object="shell1.1"><hidden /><within>0.1</within></expect>
+  </test>
+
+  <test name="spent" from="playing">
+    <says>a shell that leaves the sky is gone, and the gun has it back</says>
+    <die object="biplanes" /> <die object="gliders" /> <die object="balloons" /> <die object="gyros" />
+    <tap button="w" />
+    <wait>0.1</wait>
+    <expect object="shell1" total="count"><equal>1</equal></expect>
+    <expect object="shell1" total="count"><equal>0</equal><within>1.3</within></expect>
+  </test>
+
+  <test name="allback" from="playing">
+    <says>one shot down comes back in every lane</says>
+    <die object="biplanes.1.1" /> <die object="gliders.1.1" /> <die object="balloons.1.1" /> <die object="gyros.1.1" />
+    <expect object="biplanes.1.1"><shown /><within>1.6</within></expect>
+    <expect object="gliders.1.1"><shown /><within>0.1</within></expect>
+    <expect object="balloons.1.1"><shown /><within>0.1</within></expect>
+    <expect object="gyros.1.1"><shown /><within>0.1</within></expect>
+  </test>
 </tests>

@@ -1,0 +1,61 @@
+<!-- bubbles.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Bubbles should do. -->
+<tests game="bubbles" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="places">
+    <says>two rows of three, each going up by itself at any speed</says>
+    <expect object="bubbles.1.1" variable="x"><equal>60</equal></expect> <expect object="bubbles.1.2" variable="x"><equal>60</equal></expect> <expect object="bubbles.2.1" variable="x"><equal>160</equal></expect> <expect object="bubbles.2.2" variable="x"><equal>160</equal></expect> <expect object="bubbles.3.1" variable="x"><equal>260</equal></expect> <expect object="bubbles.3.2" variable="x"><equal>260</equal></expect>
+    <expect object="bubbles" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="bubbles" variable="velocity.y" total="highest"><atmost>-30</atmost></expect> <expect object="bubbles" variable="velocity.y" total="lowest"><atleast>-90</atleast></expect>
+  </test>
+
+  <test name="top">
+    <says>one at the top starts over at its own place</says>
+    <set variable="bubbles.3.2.x">260</set> <set variable="bubbles.3.2.y">1</set> <set variable="bubbles.3.2.velocity.x">0</set> <set variable="bubbles.3.2.velocity.y">-60</set>
+    <expect object="bubbles.3.2" variable="y"><above>220</above><within>0.1</within></expect>
+    <expect object="bubbles.3.2" variable="x"><equal>260</equal></expect>
+    <expect object="bubbles.3.2" variable="velocity.y"><below>-29</below></expect>
+    <expect object="bubbles" total="count"><equal>6</equal></expect>
+  </test>
+
+  <test name="popped">
+    <says>one the fish has is out of play, and the crab steps aside</says>
+    <set group="bubbles" variable="velocity.y">0</set>
+    <set variable="bubbles.2.1.x">185</set> <set variable="bubbles.2.1.y">113</set> <set variable="bubbles.2.1.velocity.x">0</set> <set variable="bubbles.2.1.velocity.y">-60</set>
+    <expect object="bubbles.2.1"><hidden /><within>0.2</within></expect>
+    <expect object="fish" variable="popped"><equal>3</equal></expect> <expect object="crab" variable="x"><equal>35</equal></expect>
+    <expect object="bubbles" total="count"><equal>5</equal></expect>
+  </test>
+
+  <test name="back" from="popped">
+    <says>the first of those popped is back within two seconds, at its place</says>
+    <expect object="bubbles.2.1"><shown /><within>2.1</within></expect>
+    <expect object="bubbles.2.1" variable="x"><equal>160</equal></expect>
+    <expect object="bubbles.2.1" variable="y"><above>150</above></expect>
+    <expect object="crab" variable="x"><equal>35</equal></expect>
+  </test>
+
+  <test name="swims">
+    <says>the arrows take the fish across, and the window holds it</says>
+    <press button="left" /> <wait>0.5</wait> <release button="left" />
+    <expect object="fish" variable="x"><atleast>79</atleast></expect> <expect object="fish" variable="x"><atmost>81</atmost></expect>
+    <wait>0.2</wait>
+    <expect object="fish" variable="x"><atleast>79</atleast></expect> <expect object="fish" variable="x"><atmost>81</atmost></expect>
+    <press button="left" /> <wait>0.6</wait> <release button="left" />
+    <expect object="fish" variable="x"><equal>0</equal></expect>
+    <press button="right" /> <wait>2.5</wait> <release button="right" />
+    <expect object="fish" variable="x"><equal>376</equal></expect>
+  </test>
+
+  <test name="over" from="popped">
+    <says>R starts it all over</says>
+    <tap button="r" />
+    <expect object="fish" variable="popped"><equal>0</equal></expect> <expect object="crab" variable="x"><equal>20</equal></expect>
+    <expect object="bubbles" total="count"><equal>6</equal></expect>
+  </test>
+
+</tests>

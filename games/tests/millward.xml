@@ -586,4 +586,71 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="bluewins" from="twoplayers">
+    <says>red down to two stones loses as well</says>
+    <set variable="reds.lost">7</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="blue" />
+  </test>
+
+  <test name="redstuck" from="twoplayers">
+    <says>every stone down, red with no move on its turn has lost</says>
+    <map name="board">
+      <row>r-----b-----r</row>
+      <row>|_____|_____|</row>
+      <row>|_.---.---._|</row>
+      <row>|_|___|___|_|</row>
+      <row>|_|_.-.-._|_|</row>
+      <row>|_|_|___|_|_|</row>
+      <row>r-b-.___.-.-b</row>
+      <row>|_|_|___|_|_|</row>
+      <row>|_|_.-.-._|_|</row>
+      <row>|_|___|___|_|</row>
+      <row>|_.---.---._|</row>
+      <row>|_____|_____|</row>
+      <row>.-----b-----r</row>
+    </map>
+    <set variable="reds.supply">0</set> <set variable="blues.supply">0</set>
+    <expect object="cursor" sprite="free"><within>0.1</within></expect>
+    <tap button="a" /> <tap button="s" /> <tap button="a" /> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <expect state="playing" />
+    <tap button="w" /> <tap button="d" /> <tap button="space" />
+    <tap button="a" /> <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="blue" />
+  </test>
+
+  <test name="bluestuck" from="twoplayers">
+    <says>and so has blue</says>
+    <map name="board">
+      <row>b-----r-----b</row>
+      <row>|_____|_____|</row>
+      <row>|_.---.---._|</row>
+      <row>|_|___|___|_|</row>
+      <row>|_|_.-.-._|_|</row>
+      <row>|_|_|___|_|_|</row>
+      <row>.-r-.___.-.-r</row>
+      <row>|_|_|___|_|_|</row>
+      <row>|_|_.-.-._|_|</row>
+      <row>|_|___|___|_|</row>
+      <row>|_.---.---._|</row>
+      <row>|_____|_____|</row>
+      <row>b-----r-----b</row>
+    </map>
+    <set variable="reds.supply">0</set> <set variable="blues.supply">0</set>
+    <expect object="cursor" sprite="free"><within>0.1</within></expect>
+    <tap button="a" /> <tap button="s" /> <tap button="space" />
+    <tap button="a" /> <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="red" />
+  </test>
+
+  <test name="quietdraw" from="alldown">
+    <says>fifty moves each with nothing taken is a draw</says>
+    <set variable="reds.quiet">100</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="draw" />
+  </test>
 </tests>

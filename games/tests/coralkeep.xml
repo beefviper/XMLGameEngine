@@ -187,4 +187,53 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="lanes" from="playing">
+    <says>and so from the second lane to the third, and the third to the lowest</says>
+    <reveal object="wave1.lane2.1" />
+    <set variable="wave1.lane2.1.x"><subtract><value>639</value><value>wave1.lane2.1.width</value></subtract></set>
+    <expect object="wave1.lane3.1"><shown /><within>0.1</within></expect>
+    <expect object="wave1.lane2.1"><hidden /></expect>
+    <expect class="raider" total="count"><equal>1</equal></expect>
+    <set variable="wave1.lane3.1.x"><subtract><value>639</value><value>wave1.lane3.1.width</value></subtract></set>
+    <expect object="wave1.lane4.1"><shown /><within>0.1</within></expect>
+    <expect object="wave1.lane3.1"><hidden /></expect>
+    <expect class="raider" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="twoeach" from="playing">
+    <says>a post has two harpoons in the water at most, and another once one is out of it</says>
+    <tap button="w" /> <wait>0.05</wait> <tap button="w" /> <wait>0.05</wait> <tap button="w" /> <wait>0.05</wait>
+    <expect class="harpoon" total="count"><equal>2</equal></expect>
+    <expect class="harpoon" total="count"><equal>0</equal><within>2</within></expect>
+    <tap button="w" /> <wait>0.02</wait>
+    <expect class="harpoon" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="spent" from="bolt">
+    <says>a bolt is spent on the building or the sea floor it meets</says>
+    <set variable="bolt.1.x"><add><value>domes.1.1.x</value><value>10</value></add></set> <set variable="bolt.1.y"><subtract><value>domes.1.1.y</value><value><add><value>bolt.1.height</value><value>2</value></add></value></subtract></set>
+    <expect object="bolt.1"><hidden /><within>0.1</within></expect>
+  </test>
+
+  <test name="clean" from="fires">
+    <says>the next wave begins with clear water, and a sound; its raiders are worth 200, and the third's 300</says>
+    <set variable="tally.downed">12</set>
+    <expect sound="wave"><within>0.1</within></expect>
+    <expect scene="wave2" />
+    <expect class="harpoon" total="count"><equal>0</equal></expect>
+    <tap button="w" /> <wait>0.02</wait>
+    <reveal object="wave2.lane3.1" />
+    <set variable="wave2.lane3.1.x"><subtract><value>middleharpoon.1.x</value><value><divide><value>wave2.lane3.1.width</value><value>2</value></divide></value></subtract></set> <set variable="wave2.lane3.1.y"><subtract><value>middleharpoon.1.y</value><value><add><value>wave2.lane3.1.height</value><value>4</value></add></value></subtract></set>
+    <expect object="status" variable="score"><equal>200</equal><within>0.1</within></expect>
+    <set variable="tally.downed">16</set>
+    <expect scene="wave3"><within>0.1</within></expect>
+    <tap button="w" /> <wait>0.02</wait>
+    <reveal object="wave3.lane3.1" />
+    <set variable="wave3.lane3.1.x"><subtract><value>middleharpoon.1.x</value><value><divide><value>wave3.lane3.1.width</value><value>2</value></divide></value></subtract></set> <set variable="wave3.lane3.1.y"><subtract><value>middleharpoon.1.y</value><value><add><value>wave3.lane3.1.height</value><value>4</value></add></value></subtract></set>
+    <expect object="status" variable="score"><equal>500</equal><within>0.1</within></expect>
+    <set variable="tally.downed">20</set>
+    <expect sound="wave"><within>0.1</within></expect>
+    <expect state="over" />
+  </test>
 </tests>

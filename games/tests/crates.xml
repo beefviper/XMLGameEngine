@@ -290,4 +290,27 @@
     <tap button="d" /> <expect object="worker" variable="x"><unequal>was.x</unequal></expect>
   </test>
 
+  <test name="ownbest" from="kept">
+    <says>each room shows a best of its own, once it has one</says>
+    <enter scene="room2" /> <wait>0.05</wait>
+    <expect object="room2.bestlabel" sprite="none" />
+    <enter scene="room3" /> <wait>0.05</wait>
+    <expect object="room3.bestlabel" sprite="none" />
+    <enter scene="room4" /> <wait>0.05</wait>
+    <expect object="room4.bestlabel" sprite="none" />
+    <enter scene="room5" /> <wait>0.05</wait>
+    <expect object="room5.bestlabel" sprite="none" />
+    <enter scene="room6" /> <wait>0.05</wait>
+    <expect object="room6.bestlabel" sprite="none" />
+    <set variable="bests.room2">22</set> <enter scene="room2" /> <wait>0.05</wait>
+    <expect object="room2.bestlabel" sprite="shown" />
+    <set variable="bests.room3">23</set> <enter scene="room3" /> <wait>0.05</wait>
+    <expect object="room3.bestlabel" sprite="shown" />
+    <set variable="bests.room4">24</set> <enter scene="room4" /> <wait>0.05</wait>
+    <expect object="room4.bestlabel" sprite="shown" />
+    <set variable="bests.room5">25</set> <enter scene="room5" /> <wait>0.05</wait>
+    <expect object="room5.bestlabel" sprite="shown" />
+    <set variable="bests.room6">26</set> <enter scene="room6" /> <wait>0.05</wait>
+    <expect object="room6.bestlabel" sprite="shown" />
+  </test>
 </tests>

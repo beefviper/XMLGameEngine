@@ -305,4 +305,36 @@
     <wait>0.1</wait>
     <expect sound="thrust"><silent /><for>0.5</for></expect>
   </test>
+
+  <test name="turnsleft" from="playing">
+    <says>it turns left too</says>
+    <set variable="pod.x">400</set> <set variable="pod.y">100</set>
+    <press button="a" /> <wait>0.5</wait> <release button="a" />
+    <expect object="pod" variable="heading"><atleast>269</atleast></expect> <expect object="pod" variable="heading"><atmost>271</atmost></expect>
+  </test>
+
+  <test name="runsdry" from="playing">
+    <says>the tank run dry, the engine goes quiet with its key still held</says>
+    <set variable="pod.x">400</set> <set variable="pod.y">60</set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">0</set>
+    <set variable="pod.fuel">20</set>
+    <press button="up" />
+    <wait>0.15</wait>
+    <expect sound="thrust" />
+    <wait>0.5</wait>
+    <expect object="pod" variable="fuel"><equal>0</equal></expect>
+    <expect sound="thrust"><silent /></expect>
+    <release button="up" />
+  </test>
+
+  <test name="quietdown" from="playing">
+    <says>a landing with the engine used till the last is a quiet one</says>
+    <set variable="pod.x"><subtract><value><add><value>pad2.x</value><value><divide><value>pad2.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set>
+    <set variable="pod.y"><subtract><value>pad2.y</value><value>50</value></subtract></set>
+    <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">10</set>
+    <repeat>
+      <until state="landed"><within>4</within></until>
+      <press button="up" /> <wait>0.05</wait> <release button="up" /> <wait>0.1</wait>
+    </repeat>
+        <expect sound="thrust"><silent /></expect>
+  </test>
 </tests>

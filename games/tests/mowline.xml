@@ -191,4 +191,21 @@
     <expect object="status" variable="lives"><equal>3</equal></expect>
     <expect object="status" variable="score"><equal>0</equal></expect>
   </test>
+
+  <test name="pace" from="playing">
+    <says>the snakes go six cells a second to begin with</says>
+    <expect object="status" variable="speed"><equal>6</equal></expect>
+  </test>
+
+  <test name="tallagain" from="claims">
+    <says>what was mown is tall again in the next meadow, and any line is gone</says>
+    <tap button="d">3</tap> <tap button="w">3</tap>
+    <expect class="cut" total="count"><above>0</above></expect>
+    <set variable="status.percent">75</set>
+    <expect state="cleared"><within>0.1</within></expect>
+    <expect state="playing"><within>2.2</within></expect>
+    <wait>0.1</wait>
+    <expect class="cut" total="count"><equal>0</equal></expect>
+    <expect class="mown" total="count"><equal>108</equal></expect>
+  </test>
 </tests>

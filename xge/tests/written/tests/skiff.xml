@@ -1,0 +1,68 @@
+<!-- skiff.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Skiff should do. -->
+<tests game="skiff" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="drawn">
+    <says>the current alone draws the skiff down, faster and faster</says>
+    <wait>1</wait>
+    <expect object="skiff" variable="velocity.y"><atleast>19</atleast></expect> <expect object="skiff" variable="velocity.y"><atmost>21</atmost></expect> <expect object="skiff" variable="y"><atleast>108.5</atleast></expect> <expect object="skiff" variable="y"><atmost>111.5</atmost></expect> <expect object="skiff" variable="velocity.x"><equal>0</equal></expect> <expect object="skiff" variable="x"><equal>100</equal></expect>
+  </test>
+
+  <test name="rowed">
+    <says>turned to the right it is rowed that way; its side pushes are the window's</says>
+    <press button="right" /> <wait>1</wait> <release button="right" />
+    <expect object="skiff" variable="heading"><atleast>85</atleast></expect> <expect object="skiff" variable="heading"><atmost>95</atmost></expect>
+    <set variable="skiff.heading">90</set>
+    <set variable="skiff.x">100</set> <set variable="skiff.y">100</set> <set variable="skiff.velocity.x">0</set> <set variable="skiff.velocity.y">0</set>
+    <press button="up" /> <wait>0.5</wait> <release button="up" />
+    <expect object="skiff" variable="velocity.x"><atleast>53.5</atleast></expect> <expect object="skiff" variable="velocity.x"><atmost>66.5</atmost></expect> <expect object="skiff" variable="velocity.y"><atleast>8.5</atleast></expect> <expect object="skiff" variable="velocity.y"><atmost>11.5</atmost></expect>
+    <remember name="was" object="skiff" />
+    <press button="a" /> <wait>0.5</wait> <release button="a" />
+    <expect object="skiff" variable="velocity.x"><atmost><subtract><value>was.velocity.x</value><value>24</value></subtract></atmost></expect>
+    <press button="d" /> <wait>1</wait> <release button="d" />
+    <expect object="skiff" variable="velocity.x"><above>was.velocity.x</above></expect>
+    <press button="left" /> <wait>0.5</wait> <release button="left" />
+    <expect object="skiff" variable="heading"><below>50</below></expect>
+  </test>
+
+  <test name="vanes">
+    <says>one key turns both the vanes</says>
+    <press button="v" /> <wait>0.5</wait> <release button="v" />
+    <expect object="near" variable="heading"><atleast>326.5</atleast></expect> <expect object="near" variable="heading"><atmost>333.5</atmost></expect> <expect object="far" variable="heading"><equal>near.heading</equal></expect>
+  </test>
+
+  <test name="reef">
+    <says>down onto the slanted reef it goes off to the left, with less speed</says>
+    <set variable="skiff.x">280</set> <set variable="skiff.y">130</set> <set variable="skiff.velocity.x">0</set> <set variable="skiff.velocity.y">60</set>
+    <expect object="log" variable="scrapes"><equal>1</equal><within>1</within></expect>
+    <expect object="skiff" variable="velocity.x"><below>-20</below></expect> <expect object="skiff" variable="speed"><below>75</below></expect>
+  </test>
+
+  <test name="beside">
+    <says>where nothing of the reef is drawn it goes by</says>
+    <set variable="skiff.x">252</set> <set variable="skiff.y">160</set> <set variable="skiff.velocity.x">0</set> <set variable="skiff.velocity.y">0</set>
+    <wait>0.05</wait>
+    <expect object="log" variable="scrapes"><equal>0</equal></expect>
+  </test>
+
+  <test name="buoy">
+    <says>a buoy a third of its weight goes off faster than the skiff then goes, and between them they carry the same</says>
+    <set variable="buoy.x">200</set> <set variable="buoy.y">60</set> <set variable="buoy.velocity.x">0</set> <set variable="buoy.velocity.y">0</set> <set variable="skiff.x">160</set> <set variable="skiff.y">50</set> <set variable="skiff.velocity.x">60</set> <set variable="skiff.velocity.y">0</set>
+    <expect object="buoy" variable="velocity.x"><above>0</above><within>1</within></expect>
+    <expect object="skiff" variable="velocity.x"><below>60</below></expect> <expect object="skiff" variable="velocity.x"><above>0</above></expect> <expect object="buoy" variable="velocity.x"><above>skiff.velocity.x</above></expect>
+    <expect object="buoy" variable="velocity.x"><atleast><subtract><value>179.9</value><value><multiply><value>skiff.velocity.x</value><value>3</value></multiply></value></subtract></atleast></expect> <expect object="buoy" variable="velocity.x"><atmost><subtract><value>180.1</value><value><multiply><value>skiff.velocity.x</value><value>3</value></multiply></value></subtract></atmost></expect>
+  </test>
+
+  <test name="edge">
+    <says>the side of the window gives back half its speed</says>
+    <die object="reef" />
+    <set variable="skiff.x">378</set> <set variable="skiff.y">100</set> <set variable="skiff.velocity.x">60</set> <set variable="skiff.velocity.y">0</set>
+    <expect object="skiff" variable="velocity.x"><below>0</below><within>0.3</within></expect>
+    <expect object="skiff" variable="velocity.x"><equal>-30</equal></expect>
+  </test>
+
+</tests>

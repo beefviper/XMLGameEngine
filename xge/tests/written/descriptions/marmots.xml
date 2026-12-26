@@ -12,7 +12,7 @@
   all flat are gone, and a bell under them falls onto the lowest ledge.
 -->
 
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
   <window name="Marmots">
     <width>200</width>
     <height>160</height>

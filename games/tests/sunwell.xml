@@ -164,4 +164,106 @@
     <wait>0.1</wait>
     <expect sound="engine"><silent /><for>0.5</for></expect>
   </test>
+
+  <test name="steers" from="playing">
+    <says>each ship turns both ways and thrusts, with keys of its own</says>
+    <press button="a" /> <press button="left" /> <wait>0.2</wait> <release button="a" /> <release button="left" />
+    <expect object="ship1" variable="heading"><above>180</above></expect>
+    <expect object="ship2" variable="heading"><below>180</below></expect>
+    <press button="d" /> <press button="right" /> <wait>0.4</wait> <release button="d" /> <release button="right" />
+    <expect object="ship1" variable="heading"><below>180</below></expect>
+    <expect object="ship2" variable="heading"><above>180</above></expect>
+  </test>
+
+  <test name="magentathrusts" from="playing">
+    <says>magenta's thrust speeds it along the way it points</says>
+    <remember name="was" object="ship2" />
+    <press button="up" /> <wait>0.5</wait> <release button="up" />
+    <expect object="ship2" variable="velocity.y"><above><add><value>was.velocity.y</value><value>20</value></add></above></expect>
+  </test>
+
+  <test name="shotcyan" from="playing">
+    <says>a torpedo on cyan is magenta's point: a boom, the torpedo gone, and cyan back at its start, phased out</says>
+    <remember name="start" object="ship1" />
+    <wait>1.7</wait>
+    <expect object="ship1" sprite="ship" />
+    <set variable="ship1.x">200</set> <set variable="ship1.y">400</set> <set variable="ship1.velocity.x">0</set> <set variable="ship1.velocity.y">0</set>
+    <set variable="ship2.x">205</set> <set variable="ship2.y">320</set> <set variable="ship2.velocity.x">0</set> <set variable="ship2.velocity.y">0</set> <set variable="ship2.heading">180</set>
+    <wait>0.02</wait>
+    <tap button="rshift" />
+    <expect object="ship2" variable="hits"><equal>1</equal><within>1</within></expect>
+    <expect sound="boom" />
+    <expect object="ship1" variable="hits"><equal>0</equal></expect>
+    <expect object="ship1" sprite="phased" />
+    <expect object="ship1" variable="y"><atleast><subtract><value>start.y</value><value>10</value></subtract></atleast></expect> <expect object="ship1" variable="y"><atmost><add><value>start.y</value><value>10</value></add></atmost></expect>
+    <expect class="magentashot" total="count"><equal>0</equal><within>0.1</within></expect>
+    <tap button="pause" />
+  </test>
+
+  <test name="notyet" from="shotcyan">
+    <says>and nothing touches it till it is there again</says>
+    <tap button="pause" />
+    <set variable="ship1.x">star.x</set> <set variable="ship1.y">star.y</set> <set variable="ship1.velocity.x">0</set> <set variable="ship1.velocity.y">0</set>
+    <wait>0.3</wait>
+    <expect object="ship2" variable="hits"><equal>1</equal></expect>
+  </test>
+
+  <test name="shotmagenta" from="playing">
+    <says>a torpedo on magenta is cyan's point, and spends the torpedo</says>
+    <wait>1.7</wait>
+    <set variable="ship2.x">200</set> <set variable="ship2.y">400</set> <set variable="ship2.velocity.x">0</set> <set variable="ship2.velocity.y">0</set>
+    <set variable="ship1.x">205</set> <set variable="ship1.y">320</set> <set variable="ship1.velocity.x">0</set> <set variable="ship1.velocity.y">0</set> <set variable="ship1.heading">180</set>
+    <wait>0.02</wait>
+    <tap button="f" />
+    <expect object="ship1" variable="hits"><equal>1</equal><within>1</within></expect>
+    <expect sound="boom" />
+    <expect object="ship2" sprite="phased" />
+    <expect class="cyanshot" total="count"><equal>0</equal><within>0.1</within></expect>
+    <remember name="was" object="ship2" />
+    <set variable="ship2.x">star.x</set> <set variable="ship2.y">star.y</set> <set variable="ship2.velocity.x">0</set> <set variable="ship2.velocity.y">0</set>
+    <wait>0.3</wait>
+    <expect object="ship1" variable="hits"><equal>1</equal></expect>
+  </test>
+
+  <test name="magentastar" from="playing">
+    <says>magenta in the star is cyan's point, and it comes back at its start, phased out</says>
+    <remember name="start" object="ship2" />
+    <wait>1.7</wait>
+    <set variable="ship2.x">star.x</set> <set variable="ship2.y">star.y</set>
+    <expect object="ship1" variable="hits"><equal>1</equal><within>0.1</within></expect>
+    <expect sound="boom" />
+    <expect object="ship2" sprite="phased" />
+    <expect object="ship2" variable="x"><above>star.x</above></expect>
+    <expect object="ship2" variable="x"><atleast><subtract><value>start.x</value><value>10</value></subtract></atleast></expect>
+    <set variable="ship2.x">star.x</set> <set variable="ship2.y">star.y</set>
+    <wait>0.3</wait>
+    <expect object="ship1" variable="hits"><equal>1</equal></expect>
+  </test>
+
+  <test name="bump" from="playing">
+    <says>two ships that meet bump, and neither is hit</says>
+    <wait>1.7</wait>
+    <set variable="ship1.x">100</set> <set variable="ship1.y">400</set> <set variable="ship1.velocity.x">100</set> <set variable="ship1.velocity.y">0</set>
+    <set variable="ship2.x">160</set> <set variable="ship2.y">400</set> <set variable="ship2.velocity.x">-100</set> <set variable="ship2.velocity.y">0</set>
+    <expect sound="bump"><within>0.5</within></expect>
+    <expect object="ship1" variable="velocity.x"><below>0</below></expect>
+    <expect object="ship1" variable="hits"><equal>0</equal></expect>
+    <expect object="ship2" variable="hits"><equal>0</equal></expect>
+  </test>
+
+  <test name="shotwraps" from="playing">
+    <says>a torpedo goes round the edge of the sky, and the star swallows one</says>
+    <set variable="ship1.x">20</set> <set variable="ship1.y">8</set> <set variable="ship1.velocity.x">0</set> <set variable="ship1.velocity.y">0</set>
+    <wait>0.01</wait>
+    <tap button="f" />
+    <expect object="torpedo1.1" variable="y"><above>300</above><within>0.4</within></expect>
+    <set variable="torpedo1.1.x"><add><value>star.x</value><value>14</value></add></set> <set variable="torpedo1.1.y"><add><value>star.y</value><value>14</value></add></set>
+    <expect class="cyanshot" total="count"><equal>0</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="again" from="cyan">
+    <says>space goes back to the title</says>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
 </tests>

@@ -266,4 +266,75 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="hensstuck" from="twoplayers">
+    <says>hens that cannot move on their turn have lost</says>
+    <map name="board">
+      <row>____.-f-.____</row>
+      <row>____|\|/|____</row>
+      <row>____.-.-.____</row>
+      <row>____|/|\|____</row>
+      <row>.-.-.-.-.-.-.</row>
+      <row>|\|/|\|/|\|/|</row>
+      <row>h-.-.-.-.-.-.</row>
+      <row>|/|\|/|\|/|\|</row>
+      <row>.-h-h-h-h-h-h</row>
+      <row>____|\|/|____</row>
+      <row>____h-h-h____</row>
+      <row>____|/|\|____</row>
+      <row>____h-h-h____</row>
+    </map>
+    <tap button="a">3</tap> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <expect state="playing" />
+    <tap button="w">2</tap> <tap button="d">3</tap> <tap button="w">2</tap> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.winner" sprite="fox" />
+  </test>
+
+  <test name="mouse" from="twoplayers">
+    <says>the cursor follows the mouse, up, down and across, and a click does what space does</says>
+    <remember name="home" object="cursor" />
+    <tap button="a" /> <tap button="a" /> <tap button="a" /> <tap button="w" /> <wait>0.02</wait> <remember name="p0" object="cursor" />
+    <tap button="s" /> <wait>0.02</wait> <remember name="p1" object="cursor" />
+    <point><x><add><value>home.x</value><value><divide><value>cursor.width</value><value>2</value></divide></value></add></x><y><add><value>home.y</value><value><divide><value>cursor.height</value><value>2</value></divide></value></add></y></point> <wait>0.05</wait>
+    <expect object="cursor" variable="x"><equal>home.x</equal></expect> <expect object="cursor" variable="y"><equal>home.y</equal></expect>
+    <point><x><add><value>p0.x</value><value><divide><value>cursor.width</value><value>2</value></divide></value></add></x><y><add><value>p0.y</value><value><divide><value>cursor.height</value><value>2</value></divide></value></add></y></point> <wait>0.05</wait>
+    <expect object="cursor" variable="x"><equal>p0.x</equal></expect> <expect object="cursor" variable="y"><equal>p0.y</equal></expect>
+    <tap button="mouse.left" />
+    <point><x><add><value>p1.x</value><value><divide><value>cursor.width</value><value>2</value></divide></value></add></x><y><add><value>p1.y</value><value><divide><value>cursor.height</value><value>2</value></divide></value></add></y></point> <wait>0.05</wait>
+    <expect object="cursor" variable="x"><equal>p1.x</equal></expect> <expect object="cursor" variable="y"><equal>p1.y</equal></expect>
+    <tap button="mouse.left" />
+    <expect object="foxes" sprite="moving" />
+  </test>
+
+  <test name="sevenhens" from="twoplayers">
+    <says>seven hens are still enough to play on</says>
+    <map name="board">
+      <row>____h-h-.____</row>
+      <row>____|\|/|____</row>
+      <row>____h-h-h____</row>
+      <row>____|/|\|____</row>
+      <row>.-.-.-h-.-.-h</row>
+      <row>|\|/|\|/|\|/|</row>
+      <row>.-.-.-.-.-.-.</row>
+      <row>|/|\|/|\|/|\|</row>
+      <row>.-.-.-f-.-.-.</row>
+      <row>____|\|/|____</row>
+      <row>____.-.-.____</row>
+      <row>____|/|\|____</row>
+      <row>____.-.-.____</row>
+    </map>
+    <tap button="w" /> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="foxes" variable="turn"><equal>1</equal></expect>
+  </test>
+
+  <test name="thirteen" from="twoplayers">
+    <says>thirteen hens to start with</says>
+    <expect object="hens" variable="left"><equal>13</equal></expect>
+  </test>
 </tests>

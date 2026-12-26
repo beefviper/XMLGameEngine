@@ -208,4 +208,50 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="heard" from="playing">
+    <says>every hop is heard, and shows Pip's face going down and Pip's back going up</says>
+    <die object="pebble" /> <die object="hornet" />
+    <tap button="d" /> <expect sound="hop" /> <expect object="pip" sprite="front" /> <wait>0.4</wait>
+    <tap button="s" /> <expect sound="hop" /> <expect object="pip" sprite="front" /> <wait>0.4</wait>
+    <tap button="w" /> <expect sound="hop" /> <expect object="pip" sprite="back" /> <wait>0.4</wait>
+    <tap button="d" /> <expect sound="hop" /> <expect object="pip" sprite="front" /> <wait>0.4</wait>
+    <tap button="a" /> <expect sound="hop" /> <expect object="pip" sprite="back" /> <wait>0.4</wait>
+    <expect state="playing" />
+  </test>
+
+  <test name="huntsdown" from="hunts">
+    <says>and down again when Pip is below it, to either side</says>
+    <expect object="hornet" variable="y"><equal>102</equal><within>1.5</within></expect>
+    <set variable="pip.x">24</set> <set variable="pip.y">158</set>
+    <remember name="there" object="hornet" />
+    <expect object="hornet" variable="y"><equal>126</equal><within>1.5</within></expect>
+    <expect object="hornet" variable="x"><below>there.x</below></expect>
+  </test>
+
+  <test name="pebble" from="playing">
+    <says>the pebble hops down the stack, off it, and starts again at the top</says>
+    <die object="hornet" />
+    <set variable="pip.x">8</set> <set variable="pip.y">158</set>
+    <expect object="pebble" variable="y"><above>150</above><within>12</within></expect>
+    <set variable="pip.x">120</set> <set variable="pip.y">14</set>
+    <expect object="pebble" variable="y"><equal>70</equal><within>4</within></expect>
+  </test>
+
+  <test name="eggfalls">
+    <says>the egg comes down to either side</says>
+    <tries>30</tries>
+    <tap button="num1" />
+    <die object="pebble" />
+    <remember name="was" object="hornet" />
+    <expect object="hornet" variable="y"><above><add><value>was.y</value><value>23</value></add></above><within>2</within></expect>
+    <expect object="hornet" variable="x"><below>was.x</below><often><atleast>15</atleast></often></expect>
+    <expect object="hornet" variable="x"><above>was.x</above><often><atleast>15</atleast></often></expect>
+  </test>
+
+  <test name="again" from="won">
+    <says>space goes back to the title</says>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
 </tests>

@@ -189,6 +189,19 @@ foreach(tests_file IN LISTS data_tests)
 		"  set_tests_properties(\"own tests: ${game}\" PROPERTIES WORKING_DIRECTORY \"$<TARGET_FILE_DIR:xgetest>/games\")\n")
 endforeach()
 
+# The small games made for the generators (xge/tests/written/), the same way: what
+# they are written out from has to play as their tests say too.
+file(GLOB written_games RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS "xge/tests/written/descriptions/*.xml")
+foreach(game_file IN LISTS written_games)
+	get_filename_component(game "${game_file}" NAME_WE)
+	set(game_path "${CMAKE_CURRENT_SOURCE_DIR}/${game_file}")
+	add_test(NAME "${game}.xml: the small game's own tests" COMMAND xgecli "${game_path}" --test)
+	foreach(step 0.05 0.00694)
+		string(APPEND own_tests_long
+			"  add_test(\"own tests: ${game}, steps of ${step}\" \"$<TARGET_FILE:xgecli>\" \"${game_path}\" --test --step ${step} --seed 2)\n")
+	endforeach()
+endforeach()
+
 # A test program kept out of the ordinary ctest, given to ctest in a folder
 # of its own, build/<folder>, so its cases are counted and timed as
 # xgetest's are and run side by side:
@@ -324,11 +337,10 @@ xge_ctest_folder(xgetest long
 #     ctest --test-dir build/generated -C <config> -R "^windows-cpp" -j16
 #     ctest --test-dir build/generated -C <config> -R "^web-js" -j16
 #
-# Every game is one, and each small game in xge/tests/written/. Those with tests
-# of their own (games/tests/) hold them written out too
+# Every game is one, and each small game in xge/tests/written/descriptions/. Those with
+# tests of their own (games/tests/, xge/tests/written/tests/) hold them written out too
 # (docs/reference/tests.md, "Played by another program"), and a check there of
 # the same name is played besides.
-file(GLOB written_games RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS "xge/tests/written/*.xml")
 
 find_program(XGE_NODE node DOC "Node.js, which plays the pages web-js writes in the tests")
 if (NOT XGE_NODE)
@@ -356,7 +368,7 @@ function(xge_generated_folder)
 		foreach(file IN LISTS data_xml written_games)
 			get_filename_component(game "${file}" NAME_WE)
 			set(played "")
-			if ("games/tests/${game}.xml" IN_LIST data_tests)
+			if ("games/tests/${game}.xml" IN_LIST data_tests OR EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/tests/${game}.xml")
 				set(played " \"-DPLAYED=ON\"")
 			endif()
 			string(APPEND lines

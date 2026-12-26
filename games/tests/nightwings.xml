@@ -192,4 +192,131 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="spent" from="playing">
+    <says>a beam or a spore that meets nothing is gone at the edge, and the next beam can be lit</says>
+    <set group="wave1.moths" variable="velocity.x">0</set>
+    <set variable="player.x">20</set>
+    <tap button="space" />
+    <wait>0.05</wait>
+    <expect class="beam" total="count"><equal>1</equal></expect>
+    <expect class="beam" total="count"><equal>0</equal><within>1.2</within></expect>
+    <tap button="space" />
+    <wait>0.05</wait>
+    <expect class="beam" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="sporegone" from="playing">
+    <says>a spore that misses is gone at the ground</says>
+    <spawn object="spore"><position><x>5</x><y>400</y></position></spawn>
+    <wait>0.05</wait>
+    <expect object="spore.1"><shown /></expect>
+    <expect object="spore.1"><hidden /><within>1</within></expect>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="kept" from="playing">
+    <says>the lantern stops at both sides</says>
+    <set variable="player.x">10</set>
+    <press button="a" /> <wait>0.5</wait> <release button="a" />
+    <expect object="player" variable="x"><atleast>-1</atleast></expect>
+    <set variable="player.x"><subtract><value>640</value><value><add><value>player.width</value><value>10</value></add></value></subtract></set>
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="player" variable="x"><atmost><subtract><value>641</value><value>player.width</value></subtract></atmost></expect>
+  </test>
+
+  <test name="flutter" from="playing">
+    <says>the moths of each wave turn at the sides, and stay in sight</says>
+    <set variable="player.lives">100</set>
+    <repeat>
+      <for>8</for>
+      <expect class="moth" variable="x" total="lowest"><atleast>-5</atleast></expect>
+      <expect class="moth" variable="x" total="highest"><atmost>640</atmost></expect>
+      <wait>0.1</wait>
+    </repeat>
+    <enter scene="wave2" />
+    <repeat>
+      <for>8</for>
+      <expect class="moth" variable="x" total="lowest"><atleast>-5</atleast></expect>
+      <expect class="moth" variable="x" total="highest"><atmost>640</atmost></expect>
+      <wait>0.1</wait>
+    </repeat>
+    <enter scene="wave3" />
+    <repeat>
+      <for>8</for>
+      <expect class="moth" variable="x" total="lowest"><atleast>-5</atleast></expect>
+      <expect class="moth" variable="x" total="highest"><atmost>640</atmost></expect>
+      <wait>0.1</wait>
+    </repeat>
+  </test>
+
+  <test name="mothlingshot" from="second">
+    <says>a mothling lit is 25, with a puff, and it is gone</says>
+    <set variable="player.score">0</set>
+    <spawn object="mothling"><position><x>300</x><y>300</y></position></spawn>
+    <wait>0.02</wait>
+    <expect class="moth" total="count"><equal>5</equal></expect>
+    <set variable="mothling.1.velocity.x">0</set> <set variable="mothling.1.velocity.y">0</set>
+    <set variable="player.x"><add><value>mothling.1.x</value><value>-10</value></add></set>
+    <tap button="space" />
+    <expect object="mothling.1"><hidden /><within>0.6</within></expect>
+    <expect sound="hit" />
+    <expect object="boom" total="count"><atleast>1</atleast><within>0.05</within></expect>
+    <expect object="player" variable="score"><equal>25</equal></expect>
+  </test>
+
+  <test name="swept" from="playing">
+    <says>a wave gone takes its spores with it, and a lantern more is never a seventh</says>
+    <set variable="player.lives">6</set>
+    <spawn object="spore"><position><x>5</x><y>100</y></position></spawn>
+    <die object="wave1.moths" />
+    <expect scene="wave2"><within>0.1</within></expect>
+    <expect sound="wave" />
+    <expect object="spore.1"><hidden /></expect>
+    <expect object="player" variable="lives"><equal>6</equal></expect>
+  </test>
+
+  <test name="sweptagain" from="second">
+    <says>and so does the second</says>
+    <spawn object="spore"><position><x>5</x><y>100</y></position></spawn>
+    <die object="wave2.moths" />
+    <expect scene="wave3"><within>0.1</within></expect>
+    <expect sound="wave" />
+    <expect object="spore.1"><hidden /></expect>
+    <expect object="player" variable="lives"><equal>5</equal></expect>
+  </test>
+
+  <test name="paces" from="playing">
+    <says>every moth has a pace and a way of its own</says>
+    <expect object="wave1.moths.2" variable="velocity.x"><equal>-150</equal></expect>
+    <expect object="wave1.moths.3" variable="velocity.x"><equal>90</equal></expect>
+    <expect object="wave1.moths.4" variable="velocity.x"><equal>-120</equal></expect>
+    <expect object="wave1.moths.5" variable="velocity.x"><equal>150</equal></expect>
+    <expect object="wave1.moths.6" variable="velocity.x"><equal>-90</equal></expect>
+    <enter scene="wave2" />
+    <expect object="wave2.moths.2" variable="velocity.x"><equal>-150</equal></expect>
+    <expect object="wave2.moths.3" variable="velocity.x"><equal>-120</equal></expect>
+    <expect object="wave2.moths.4" variable="velocity.x"><equal>120</equal></expect>
+  </test>
+
+  <test name="lastmoth" from="playing">
+    <says>one moth left is not a wave gone, in the first wave and the second</says>
+    <die object="wave1.moths.1" /> <die object="wave1.moths.2" /> <die object="wave1.moths.3" /> <die object="wave1.moths.4" /> <die object="wave1.moths.5" />
+    <wait>0.1</wait>
+    <expect scene="wave1" />
+    <die object="wave1.moths.6" />
+    <expect scene="wave2"><within>0.1</within></expect>
+    <die object="wave2.moths.1" /> <die object="wave2.moths.2" /> <die object="wave2.moths.3" />
+    <wait>0.1</wait>
+    <expect scene="wave2" />
+    <die object="wave2.moths.4" />
+    <expect scene="wave3"><within>0.1</within></expect>
+  </test>
+
+  <test name="sporespent" from="playing">
+    <says>the spore that puts the lantern out is gone with it</says>
+    <spawn object="spore"><position><x><add><value>player.x</value><value>15</value></add></x><y><subtract><value>player.y</value><value>50</value></subtract></y></position></spawn>
+    <expect object="player"><hidden /><within>0.4</within></expect>
+    <expect object="spore.1"><hidden /></expect>
+  </test>
 </tests>

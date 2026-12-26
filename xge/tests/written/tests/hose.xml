@@ -1,0 +1,85 @@
+<!-- hose.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Hose should do. -->
+<tests game="hose" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="three">
+    <says>drops go up from the top of the hose, three at a time at most, the fourth unheard</says>
+    <set variable="bee.y">-100</set>
+    <tap button="space" />
+    <expect sound="squirt" />
+    <expect object="drop.1" variable="x"><atleast>197.99</atleast></expect> <expect object="drop.1" variable="x"><atmost>198.01</atmost></expect> <expect object="drop.1" variable="velocity.y"><equal>-300</equal></expect>
+    <tap button="space" /> <tap button="space" />
+    <expect object="drop" total="count"><equal>3</equal></expect>
+    <tap button="space" />
+    <expect object="drop" total="count"><equal>3</equal></expect>
+    <expect sound="squirt"><silent /></expect>
+    <expect object="drop" total="count"><equal>0</equal><within>1.2</within></expect>
+  </test>
+
+  <test name="moved">
+    <says>the arrows move the hose, and the window holds it</says>
+    <press button="left" /> <wait>0.25</wait> <release button="left" />
+    <expect object="hose" variable="x"><atleast>120</atleast></expect> <expect object="hose" variable="x"><atmost>144</atmost></expect>
+    <press button="left" /> <wait>1.2</wait> <release button="left" />
+    <expect object="hose" variable="x"><equal>0</equal></expect>
+    <press button="right" /> <wait>2</wait> <release button="right" />
+    <expect object="hose" variable="x"><equal>384</equal></expect>
+  </test>
+
+  <test name="seeds">
+    <says>the bee lets a seed go each second, and one that lands takes the rest with it</says>
+    <wait>1.1</wait>
+    <expect object="seed" total="count"><equal>1</equal></expect>
+    <expect object="seed.1" variable="velocity.y"><equal>60</equal></expect>
+    <wait>1</wait>
+    <expect object="seed" total="count"><equal>2</equal></expect>
+    <set variable="seed.1.y">291</set>
+    <expect object="seed" total="count"><equal>0</equal><within>0.2</within></expect>
+  </test>
+
+  <test name="turns">
+    <says>the bee turns round every two and a half seconds, and at the sides</says>
+    <wait>2.4</wait>
+    <expect object="bee" variable="velocity.x"><equal>50</equal></expect>
+    <wait>0.2</wait>
+    <expect object="bee" variable="velocity.x"><equal>-50</equal></expect>
+    <set variable="bee.x">1</set>
+    <expect object="bee" variable="velocity.x"><equal>50</equal><within>0.2</within></expect>
+  </test>
+
+  <test name="puff">
+    <says>a drop that hits a seed takes it and leaves a puff there, which flickers and is gone</says>
+    <set variable="bee.y">-100</set>
+    <wait>1.1</wait>
+    <set variable="seed.1.x">196</set> <set variable="seed.1.y">200</set> <set variable="seed.1.velocity.x">0</set> <set variable="seed.1.velocity.y">0</set>
+    <tap button="space" />
+    <expect object="hose" variable="hits"><equal>1</equal><within>0.5</within></expect>
+    <expect object="drop" total="count"><equal>0</equal></expect> <expect object="seed" total="count"><equal>0</equal></expect> <expect object="puff" total="count"><equal>1</equal></expect>
+    <expect object="puff.1"><color>cyan</color></expect> <expect object="puff.1"><color>white</color><within>0.2</within></expect> <expect object="puff.1"><color>cyan</color><within>0.2</within></expect>
+    <expect object="puff" total="count"><equal>0</equal><within>0.5</within></expect>
+  </test>
+
+  <test name="cloud">
+    <says>one cloud comes by, half way up, at any speed</says>
+    <expect object="cloud" total="count"><equal>0</equal></expect>
+    <wait>3.1</wait>
+    <expect object="cloud" total="count"><equal>1</equal></expect>
+    <expect object="cloud.1" variable="y"><equal>140</equal></expect>
+    <expect object="cloud.1" variable="velocity.x"><atleast>20</atleast></expect> <expect object="cloud.1" variable="velocity.x"><atmost>90</atmost></expect>
+    <wait>3</wait>
+    <expect object="cloud" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="over" from="puff">
+    <says>started over, nothing made is left</says>
+    <wait>2</wait>
+    <tap button="r" />
+    <expect object="seed" total="count"><equal>0</equal></expect> <expect object="cloud" total="count"><equal>0</equal></expect>
+    <expect object="hose" variable="hits"><equal>0</equal></expect>
+  </test>
+
+</tests>

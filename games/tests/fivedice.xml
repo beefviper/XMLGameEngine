@@ -347,4 +347,98 @@
     <expect state="playing" />
   </test>
 
+  <test name="faces" from="playing">
+    <says>each die shows the number it is worth</says>
+    <tries>12</tries>
+    <tap button="space" /> <wait>0.12</wait>
+    <condition object="dice.1" variable="worth"><equal>1</equal><expect object="dice.1" sprite="one" /></condition>
+    <condition object="dice.1" variable="worth"><equal>2</equal><expect object="dice.1" sprite="two" /></condition>
+    <condition object="dice.1" variable="worth"><equal>3</equal><expect object="dice.1" sprite="three" /></condition>
+    <condition object="dice.1" variable="worth"><equal>4</equal><expect object="dice.1" sprite="four" /></condition>
+    <condition object="dice.1" variable="worth"><equal>5</equal><expect object="dice.1" sprite="five" /></condition>
+    <condition object="dice.1" variable="worth"><equal>6</equal><expect object="dice.1" sprite="six" /></condition>
+    <condition object="dice.3" variable="worth"><equal>1</equal><expect object="dice.3" sprite="one" /></condition>
+    <condition object="dice.3" variable="worth"><equal>2</equal><expect object="dice.3" sprite="two" /></condition>
+    <condition object="dice.3" variable="worth"><equal>3</equal><expect object="dice.3" sprite="three" /></condition>
+    <condition object="dice.3" variable="worth"><equal>4</equal><expect object="dice.3" sprite="four" /></condition>
+    <condition object="dice.3" variable="worth"><equal>5</equal><expect object="dice.3" sprite="five" /></condition>
+    <condition object="dice.3" variable="worth"><equal>6</equal><expect object="dice.3" sprite="six" /></condition>
+  </test>
+
+  <test name="chooses" from="playing">
+    <says>w and s choose a box, round from the last to the first</says>
+    <set variable="card.at">2</set>
+    <tap button="w" />
+    <expect object="card" variable="at"><equal>1</equal></expect>
+    <tap button="w" />
+    <expect object="card" variable="at"><equal>13</equal></expect>
+    <tap button="s" />
+    <expect object="card" variable="at"><equal>1</equal></expect>
+  </test>
+
+  <test name="otheropen" from="turns">
+    <says>it is the one on turn whose open boxes show the roll</says>
+    <tap button="space" /> <wait>0.12</wait>
+    <expect object="one.13" sprite="open" />
+    <expect object="two.13" sprite="waiting" />
+    <tap button="s" />
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <expect object="two.13" sprite="open" />
+    <expect object="one.13" sprite="waiting" />
+  </test>
+
+  <test name="firstwins" from="playing">
+    <says>the words at the end say who won</says>
+    <set variable="card.at">1</set>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">1</set> <set variable="dice.2.worth">1</set> <set variable="dice.3.worth">1</set> <set variable="dice.4.worth">1</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">6</set> <set variable="dice.2.worth">6</set> <set variable="dice.3.worth">6</set> <set variable="dice.4.worth">6</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <set variable="card.turn">14</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.over"><reads>player 1 wins</reads></expect>
+  </test>
+
+  <test name="secondwins" from="playing">
+    <says>whichever it is</says>
+    <set variable="card.at">1</set>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">6</set> <set variable="dice.2.worth">6</set> <set variable="dice.3.worth">6</set> <set variable="dice.4.worth">6</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">1</set> <set variable="dice.2.worth">1</set> <set variable="dice.3.worth">1</set> <set variable="dice.4.worth">1</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <set variable="card.turn">14</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.over"><reads>player 2 wins</reads></expect>
+  </test>
+
+  <test name="youwin">
+    <says>and against the computer that it is you</says>
+    <tap button="num1" />
+    <set variable="card.at">1</set>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">1</set> <set variable="dice.2.worth">1</set> <set variable="dice.3.worth">1</set> <set variable="dice.4.worth">1</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <set variable="card.turn">14</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.over"><reads>you win</reads></expect>
+  </test>
+
+  <test name="itwins">
+    <says>or the computer</says>
+    <tap button="num1" />
+    <set variable="card.at">1</set>
+    <tap button="space" /> <wait>0.12</wait>
+    <set variable="dice.1.worth">6</set> <set variable="dice.2.worth">6</set> <set variable="dice.3.worth">6</set> <set variable="dice.4.worth">6</set> <set variable="dice.5.worth">6</set> <wait>0.12</wait>
+    <tap button="e" /> <wait>0.12</wait>
+    <expect object="card" variable="turn"><equal>2</equal><within>30</within></expect>
+    <set variable="two.13.score">9</set> <wait>0.12</wait>
+    <set variable="card.turn">14</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.over"><reads>the computer wins</reads></expect>
+  </test>
 </tests>

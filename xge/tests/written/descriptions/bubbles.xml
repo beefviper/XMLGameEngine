@@ -10,7 +10,7 @@
   crab step aside; every two seconds the first of those popped comes back.
 -->
 
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
   <window name="Bubbles">
     <width>400</width>
     <height>300</height>

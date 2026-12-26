@@ -181,4 +181,38 @@
     <wait>0.1</wait>
     <expect sound="sonar" />
   </test>
+
+  <test name="rightward" from="playing">
+    <says>d slides it right, as far as the side</says>
+    <remember name="was" object="boat" />
+    <press button="d" /> <wait>0.2</wait> <release button="d" />
+    <expect object="boat" variable="x"><above><add><value>was.x</value><value>20</value></add></above></expect>
+    <press button="d" /> <wait>3.4</wait> <release button="d" />
+    <expect object="boat" variable="x"><atmost><subtract><value>800</value><value>boat.width</value></subtract></atmost></expect>
+  </test>
+
+  <test name="missed" from="drops">
+    <says>barrels that hit nothing are gone at the bottom, and more can be dropped</says>
+    <die object="subs" />
+    <expect class="barrel" total="count"><equal>0</equal><within>6</within></expect>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect class="barrel" total="count"><equal>2</equal></expect>
+  </test>
+
+  <test name="goround" from="playing">
+    <says>the submarines go round: out at one side and in at the other</says>
+    <set variable="lane2.1.1.x">-100</set>
+    <expect object="lane2.1.1" variable="x"><above>300</above><within>1</within></expect>
+    <set variable="lane3.1.1.x">700</set>
+    <expect object="lane3.1.1" variable="x"><below>100</below><within>1</within></expect>
+  </test>
+
+  <test name="lanes" from="playing">
+    <says>each lane goes its own way, the deeper the faster</says>
+    <expect object="lane1.1.1" variable="velocity.x"><equal>90</equal></expect>
+    <expect object="lane2.1.1" variable="velocity.x"><equal>-120</equal></expect>
+    <expect object="lane3.1.1" variable="velocity.x"><equal>150</equal></expect>
+    <expect object="lane4.1.1" variable="velocity.x"><equal>-180</equal></expect>
+  </test>
 </tests>

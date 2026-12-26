@@ -144,4 +144,19 @@
     <expect object="stone.1"><reads>BASIL</reads></expect>
     <expect object="status" variable="score"><equal>0</equal></expect>
   </test>
+
+  <test name="crash" from="stone">
+    <says>the stone that broke a pane crashes, and is gone</says>
+    <set variable="stone.1.y">400</set>
+    <expect object="status" variable="panes"><equal>4</equal><within>0.5</within></expect>
+    <expect sound="crash" />
+    <expect object="stone.1"><hidden /></expect>
+    <expect object="status" variable="panes"><equal>4</equal><for>0.5</for></expect>
+  </test>
+
+  <test name="count" from="heavier">
+    <says>and the next ten are counted from nothing, so it is no heavier till then</says>
+    <expect object="status" variable="melted"><equal>0</equal></expect>
+    <expect object="status" variable="storm"><equal>2</equal><for>0.3</for></expect>
+  </test>
 </tests>

@@ -380,4 +380,69 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="moondoor" from="alone">
+    <says>the moon key opens the moon tower's door, with a sound</says>
+    <enter scene="marsh" />
+    <set variable="hero.x"><add><value>moonkey.x</value><value>3</value></add></set> <set variable="hero.y"><add><value>moonkey.y</value><value>20</value></add></set>
+    <press button="up" /> <wait>0.1</wait> <release button="up" />
+    <enter scene="moontower" />
+    <set variable="hero.x">315</set> <set variable="hero.y">300</set>
+    <press button="up" />
+    <expect sound="open"><within>1.5</within></expect>
+    <expect object="moondoor"><hidden /></expect>
+    <release button="up" />
+  </test>
+
+  <test name="gruff" from="playing">
+    <says>the troll of the crypt wakes when the hero comes near, with a grunt, and is after the hero</says>
+    <enter scene="crypt" />
+    <set variable="hero.x">315</set> <set variable="hero.y">440</set>
+    <set variable="gruff.x">315</set> <set variable="gruff.y">200</set>
+    <wait>0.1</wait>
+    <expect object="gruff" sprite="asleep" />
+    <set variable="hero.y">380</set>
+    <expect object="gruff" sprite="awake"><within>0.1</within></expect>
+    <expect object="gruff" variable="y"><above>220</above><within>1</within></expect>
+    <expect object="gruff" variable="awake"><equal>1</equal></expect>
+  </test>
+
+  <test name="mossfar" from="playing">
+    <says>Moss hears nothing from further than 180 away</says>
+    <enter scene="ford" />
+    <set variable="moss.x">500</set> <set variable="moss.y">200</set>
+    <set variable="hero.x">290</set> <set variable="hero.y">200</set>
+    <wait>0.2</wait>
+    <expect object="moss" sprite="asleep" />
+    <set variable="hero.x">350</set>
+    <expect object="moss" sprite="awake"><within>0.1</within></expect>
+  </test>
+
+  <test name="trollturns" from="wakes">
+    <says>it turns after the hero wherever the hero goes, three times a second</says>
+    <set variable="lump.x">400</set> <set variable="lump.y">240</set>
+    <set variable="hero.x">500</set> <set variable="hero.y">240</set>
+    <expect object="lump" variable="velocity.x"><above>0</above><within>0.36</within></expect>
+  </test>
+
+  <test name="heroedge" from="alone">
+    <says>the hero stays in sight at the edge of a room with no way out there</says>
+    <enter scene="marsh" />
+    <set variable="hero.x">300</set> <set variable="hero.y">460</set>
+    <press button="down" /> <wait>1</wait> <release button="down" />
+    <expect object="hero" variable="y"><atmost>480</atmost></expect>
+  </test>
+
+  <test name="magpieflits" from="playing">
+    <says>the magpie flits about, and stays in the meadow's sight</says>
+    <die object="lump" /> <die object="gruff" /> <die object="moss" />
+    <enter scene="meadow" />
+    <set variable="hero.x">20</set> <set variable="hero.y">20</set>
+    <repeat>
+      <for>15</for>
+      <expect object="magpie" variable="x"><atleast>-1</atleast></expect> <expect object="magpie" variable="x"><atmost>640</atmost></expect>
+      <expect object="magpie" variable="y"><atleast>-1</atleast></expect> <expect object="magpie" variable="y"><atmost>480</atmost></expect>
+      <wait>0.1</wait>
+    </repeat>
+  </test>
 </tests>

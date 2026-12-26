@@ -1,0 +1,53 @@
+<!-- crossways.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Crossways should do. -->
+<tests game="crossways" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="bat">
+    <says>either key of an action moves the bat, and two ways at once</says>
+    <expect object="bat" variable="x"><equal>170</equal></expect> <expect object="bat" variable="y"><equal>560</equal></expect>
+    <press button="left" /> <press button="space" />
+    <wait>0.1</wait>
+    <release button="left" /> <release button="space" />
+    <expect object="bat" variable="x"><atleast>140</atleast></expect> <expect object="bat" variable="x"><atmost>160</atmost></expect> <expect object="bat" variable="y"><atleast>545</atleast></expect> <expect object="bat" variable="y"><atmost>555</atmost></expect>
+    <press button="a" /> <wait>2</wait> <release button="a" />
+    <expect object="bat" variable="x"><equal>0</equal></expect>
+    <press button="d" /> <wait>2.5</wait> <release button="d" />
+    <expect object="bat" variable="x"><equal>340</equal></expect>
+  </test>
+
+  <test name="wall">
+    <says>a puck comes off the under side of the wall, which stays where it is</says>
+    <set variable="puck1.x">195</set> <set variable="puck1.y">218</set> <set variable="puck1.velocity.x">0</set> <set variable="puck1.velocity.y">-100</set> <set variable="puck2.x">20</set> <set variable="puck2.y">20</set> <set variable="puck2.velocity.x">0</set> <set variable="puck2.velocity.y">0</set>
+    <wait>0.2</wait>
+    <expect object="puck1" variable="velocity.x"><equal>0</equal></expect> <expect object="puck1" variable="velocity.y"><equal>100</equal></expect> <expect object="wall" variable="x"><equal>150</equal></expect> <expect object="wall" variable="y"><equal>200</equal></expect>
+  </test>
+
+  <test name="line">
+    <says>the painted line has no collisions, so nothing meets it</says>
+    <set variable="puck1.x">50</set> <set variable="puck1.y">280</set> <set variable="puck1.velocity.x">0</set> <set variable="puck1.velocity.y">100</set> <set variable="puck2.x">20</set> <set variable="puck2.y">20</set> <set variable="puck2.velocity.x">0</set> <set variable="puck2.velocity.y">0</set>
+    <wait>0.5</wait>
+    <expect object="puck1" variable="y"><atleast>329.9</atleast></expect> <expect object="puck1" variable="y"><atmost>330.1</atmost></expect> <expect object="puck1" variable="velocity.y"><equal>100</equal></expect>
+  </test>
+
+  <test name="meet">
+    <says>two of a group that meet both turn round</says>
+    <set variable="puck1.x">100</set> <set variable="puck1.y">300</set> <set variable="puck1.velocity.x">50</set> <set variable="puck1.velocity.y">0</set> <set variable="puck2.x">120</set> <set variable="puck2.y">300</set> <set variable="puck2.velocity.x">-50</set> <set variable="puck2.velocity.y">0</set>
+    <wait>0.2</wait>
+    <expect object="puck1" variable="velocity.x"><equal>-50</equal></expect> <expect object="puck2" variable="velocity.x"><equal>50</equal></expect>
+  </test>
+
+  <test name="sides">
+    <says>a puck comes off all four sides of the window</says>
+    <set variable="puck1.x">2</set> <set variable="puck1.y">100</set> <set variable="puck1.velocity.x">-90</set> <set variable="puck1.velocity.y">0</set> <set variable="puck2.x">388</set> <set variable="puck2.y">100</set> <set variable="puck2.velocity.x">90</set> <set variable="puck2.velocity.y">0</set>
+    <wait>0.1</wait>
+    <expect object="puck1" variable="velocity.x"><equal>90</equal></expect> <expect object="puck2" variable="velocity.x"><equal>-90</equal></expect>
+    <set variable="puck1.x">50</set> <set variable="puck1.y">2</set> <set variable="puck1.velocity.x">0</set> <set variable="puck1.velocity.y">-120</set> <set variable="puck2.x">300</set> <set variable="puck2.y">588</set> <set variable="puck2.velocity.x">0</set> <set variable="puck2.velocity.y">120</set>
+    <wait>0.1</wait>
+    <expect object="puck1" variable="velocity.y"><equal>120</equal></expect> <expect object="puck2" variable="velocity.y"><equal>-120</equal></expect>
+  </test>
+
+</tests>

@@ -538,4 +538,139 @@
     <wait>0.1</wait>
     <expect sound="pulse" />
   </test>
+
+  <test name="mediumhunter" from="calm">
+    <says>a medium shard that meets a hunter breaks, and so does the hunter</says>
+    <set variable="ship.x">60</set> <set variable="ship.y">520</set>
+    <spawn object="mediumshards" />
+    <wait>0.02</wait>
+    <set group="mediumshards" variable="x">400</set> <set group="mediumshards" variable="y">200</set> <set group="mediumshards" variable="velocity.x">0</set> <set group="mediumshards" variable="velocity.y">0</set>
+    <reveal object="hunter" />
+    <set variable="hunter.x">410</set> <set variable="hunter.y">210</set>
+    <expect object="mediumshards" total="count"><equal>0</equal><within>0.6</within></expect>
+    <expect object="hunter"><hidden /></expect>
+    <expect object="smallshards" total="count"><equal>2</equal><within>0.05</within></expect>
+    <expect sound="bangmedium" />
+    <expect object="ship" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="mediumtheirs" from="calm">
+    <says>a hunter's shot breaks a medium one in two</says>
+    <set variable="ship.x">60</set> <set variable="ship.y">520</set>
+    <spawn object="mediumshards" />
+    <wait>0.02</wait>
+    <set group="mediumshards" variable="x">400</set> <set group="mediumshards" variable="y">200</set> <set group="mediumshards" variable="velocity.x">0</set> <set group="mediumshards" variable="velocity.y">0</set>
+    <spawn object="huntershot" />
+    <wait>0.01</wait>
+    <set variable="huntershot.1.x">408</set> <set variable="huntershot.1.y">160</set> <set variable="huntershot.1.velocity.x">0</set> <set variable="huntershot.1.velocity.y">300</set>
+    <expect object="mediumshards" total="count"><equal>0</equal><within>0.6</within></expect>
+    <expect object="huntershot" total="count"><equal>0</equal></expect>
+    <expect object="smallshards" total="count"><equal>2</equal><within>0.05</within></expect>
+    <expect sound="bangmedium" />
+    <expect object="ship" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="mediumwild" from="calm">
+    <says>whichever hunter shot it</says>
+    <set variable="ship.x">60</set> <set variable="ship.y">520</set>
+    <spawn object="mediumshards" />
+    <wait>0.02</wait>
+    <set group="mediumshards" variable="x">400</set> <set group="mediumshards" variable="y">200</set> <set group="mediumshards" variable="velocity.x">0</set> <set group="mediumshards" variable="velocity.y">0</set>
+    <spawn object="wildshot" />
+    <wait>0.01</wait>
+    <set variable="wildshot.1.x">408</set> <set variable="wildshot.1.y">160</set> <set variable="wildshot.1.velocity.x">0</set> <set variable="wildshot.1.velocity.y">300</set>
+    <expect object="mediumshards" total="count"><equal>0</equal><within>0.6</within></expect>
+    <expect object="wildshot" total="count"><equal>0</equal></expect>
+    <expect object="smallshards" total="count"><equal>2</equal><within>0.05</within></expect>
+    <expect sound="bangmedium" />
+    <expect object="ship" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="smallmeets" from="calm">
+    <says>a small one breaks on a hunter too, with nothing left of either</says>
+    <set variable="ship.x">60</set> <set variable="ship.y">520</set>
+    <spawn object="smallshards" />
+    <wait>0.02</wait>
+    <set group="smallshards" variable="x">400</set> <set group="smallshards" variable="y">200</set> <set group="smallshards" variable="velocity.x">0</set> <set group="smallshards" variable="velocity.y">0</set>
+    <reveal object="hunter" />
+    <set variable="hunter.x">410</set> <set variable="hunter.y">210</set>
+    <expect object="smallshards" total="count"><equal>0</equal><within>0.6</within></expect>
+    <expect object="hunter"><hidden /></expect>
+    <expect sound="bangsmall" />
+    <expect object="ship" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="smalltheirs" from="calm">
+    <says>and on a hunter's shot</says>
+    <set variable="ship.x">60</set> <set variable="ship.y">520</set>
+    <spawn object="smallshards" />
+    <wait>0.02</wait>
+    <set group="smallshards" variable="x">400</set> <set group="smallshards" variable="y">200</set> <set group="smallshards" variable="velocity.x">0</set> <set group="smallshards" variable="velocity.y">0</set>
+    <spawn object="huntershot" />
+    <wait>0.01</wait>
+    <set variable="huntershot.1.x">408</set> <set variable="huntershot.1.y">160</set> <set variable="huntershot.1.velocity.x">0</set> <set variable="huntershot.1.velocity.y">300</set>
+    <expect object="smallshards" total="count"><equal>0</equal><within>0.6</within></expect>
+    <expect object="huntershot" total="count"><equal>0</equal></expect>
+    <expect sound="bangsmall" />
+    <expect object="ship" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="smallwild" from="calm">
+    <says>of either kind</says>
+    <set variable="ship.x">60</set> <set variable="ship.y">520</set>
+    <spawn object="smallshards" />
+    <wait>0.02</wait>
+    <set group="smallshards" variable="x">400</set> <set group="smallshards" variable="y">200</set> <set group="smallshards" variable="velocity.x">0</set> <set group="smallshards" variable="velocity.y">0</set>
+    <spawn object="wildshot" />
+    <wait>0.01</wait>
+    <set variable="wildshot.1.x">408</set> <set variable="wildshot.1.y">160</set> <set variable="wildshot.1.velocity.x">0</set> <set variable="wildshot.1.velocity.y">300</set>
+    <expect object="smallshards" total="count"><equal>0</equal><within>0.6</within></expect>
+    <expect object="wildshot" total="count"><equal>0</equal></expect>
+    <expect sound="bangsmall" />
+    <expect object="ship" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="bigwild" from="calm">
+    <says>and a big one breaks in two medium ones on the big hunter's shot</says>
+    <set variable="ship.x">60</set> <set variable="ship.y">520</set>
+    <set variable="bigshards.1.x">400</set> <set variable="bigshards.1.y">200</set>
+    <spawn object="wildshot" />
+    <wait>0.01</wait>
+    <set variable="wildshot.1.x">420</set> <set variable="wildshot.1.y">150</set> <set variable="wildshot.1.velocity.x">0</set> <set variable="wildshot.1.velocity.y">300</set>
+    <expect object="mediumshards" total="count"><equal>2</equal><within>0.5</within></expect>
+    <expect sound="bangbig" />
+    <expect object="bigshards.1"><hidden /></expect>
+  </test>
+
+  <test name="shotround" from="calm">
+    <says>a hunter's shot goes round the screen, as the ship's do</says>
+    <set variable="ship.x">60</set> <set variable="ship.y">300</set>
+    <spawn object="huntershot"><position><x>400</x><y>590</y></position></spawn>
+    <expect object="huntershot.1" variable="y"><below>200</below><within>0.3</within></expect>
+  </test>
+
+  <test name="crosses" from="calm">
+    <says>a hunter crosses the screen with a hum, weaving, and is gone at the far side</says>
+    <set variable="ship.lives">100</set>
+    <set variable="ship.x">600</set> <set variable="ship.y">300</set>
+    <reveal object="hunter" />
+    <expect sound="hunter"><within>0.4</within></expect>
+    <set variable="hunter.y">5</set> <set variable="hunter.velocity.y">-90</set>
+    <expect object="hunter" variable="y"><above>300</above><within>1.2</within></expect>
+    <remember name="was">hunter.velocity.y</remember>
+    <expect object="hunter" variable="velocity.y"><unequal>was</unequal><within>1.6</within></expect>
+    <set variable="hunter.x">750</set> <set variable="hunter.y">100</set>
+    <expect object="hunter"><hidden /><within>2</within></expect>
+  </test>
+
+  <test name="hums" from="calm">
+    <says>the small one hums too</says>
+    <reveal object="smallhunter" />
+    <expect sound="hunter"><within>0.3</within></expect>
+  </test>
+
+  <test name="warpsy" from="warp">
+    <says>up or down as well as across</says>
+    <expect object="ship" variable="y"><unequal>was.y</unequal></expect>
+  </test>
 </tests>

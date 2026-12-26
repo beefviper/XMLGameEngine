@@ -166,4 +166,40 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="rightflips" from="playing">
+    <says>the right one swings up the other way, and sends a ball up too</says>
+    <set variable="ball.x">252</set> <set variable="ball.y">514</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">180</set>
+    <press button="d" />
+    <expect object="rightflipper" variable="heading"><equal>30</equal><within>0.12</within></expect>
+    <expect object="ball" variable="velocity.y"><below>-360</below></expect>
+    <release button="d" />
+    <expect object="rightflipper" variable="heading"><equal>330</equal><within>0.3</within></expect>
+  </test>
+
+  <test name="plungerback" from="shoots">
+    <says>the plunger shot is back at the top, with no pull left in it</says>
+    <expect object="plunger" variable="power"><equal>0</equal></expect>
+    <expect object="plunger" variable="y"><equal>600</equal></expect>
+  </test>
+
+  <test name="sling" from="playing">
+    <says>a slingshot is 10, and throws the ball back faster</says>
+    <set variable="ball.x">105</set> <set variable="ball.y">370</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set>
+    <expect object="table" variable="score"><equal>10</equal><within>0.4</within></expect>
+    <expect sound="sling" />
+    <expect object="ball" variable="speed"><above>350</above></expect>
+    <expect object="ball" variable="velocity.x"><above>200</above></expect>
+  </test>
+
+  <test name="nextstill" from="playing">
+    <says>down the drain at a slant, and the next ball stands still in the middle of the plunger</says>
+    <set variable="ball.x">219</set> <set variable="ball.y">604</set> <set variable="ball.velocity.x">200</set> <set variable="ball.velocity.y">360</set>
+    <expect object="table" variable="balls"><equal>2</equal><within>0.2</within></expect>
+    <expect object="ball" variable="x"><equal>439</equal></expect>
+    <expect object="ball" variable="y"><atleast>587</atleast></expect> <expect object="ball" variable="y"><atmost>589</atmost></expect>
+    <expect object="ball" variable="x"><equal>439</equal><for>0.5</for></expect>
+    <expect object="ball" variable="y"><atleast>587</atleast><for>0.5</for></expect>
+    <expect object="ball" variable="y"><atmost>589</atmost></expect>
+  </test>
 </tests>

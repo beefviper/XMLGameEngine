@@ -204,4 +204,14 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="nextlevel" from="playing">
+    <says>the first level takes eight lines, the next eight more</says>
+    <expect object="status" variable="next"><equal>8</equal></expect>
+    <set variable="status.lines">7</set> <wait>0.05</wait>
+    <expect object="status" variable="level"><equal>1</equal></expect>
+    <set variable="status.lines">8</set>
+    <expect object="status" variable="level"><equal>2</equal><within>0.1</within></expect>
+    <expect object="status" variable="next"><equal>16</equal></expect>
+  </test>
 </tests>

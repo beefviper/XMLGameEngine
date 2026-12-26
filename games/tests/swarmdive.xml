@@ -389,4 +389,123 @@
     <wait>0.1</wait>
     <expect sound="swarm" />
   </test>
+
+  <test name="shotgone" from="playing">
+    <says>a shot that meets nothing is gone at the top, and the next can be fired</says>
+    <tap button="space" />
+    <wait>0.05</wait>
+    <expect object="shot" total="count"><equal>1</equal></expect>
+    <die object="swarm" />
+    <expect object="shot" total="count"><equal>0</equal><within>1.2</within></expect>
+  </test>
+
+  <test name="shotspent" from="settled">
+    <says>and one that hits is spent</says>
+    <set variable="dragonfly.x"><add><value>drones3.5.1.x</value><value>-2</value></add></set>
+    <tap button="space" />
+    <expect object="dragonfly" variable="score"><equal>30</equal><within>1</within></expect>
+    <expect object="shot" total="count"><equal>0</equal><within>0.05</within></expect>
+    <expect object="swarm" total="count"><equal>45</equal></expect>
+  </test>
+
+  <test name="stinggone" from="settled">
+    <says>a sting that misses is gone at the bottom</says>
+    <spawn object="sting" />
+    <wait>0.02</wait>
+    <set variable="sting.1.x">5</set> <set variable="sting.1.y">600</set>
+    <expect object="sting.1"><hidden /><within>0.3</within></expect>
+    <expect object="dragonfly" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="oneafter" from="playing">
+    <says>they come in from off the side, a seventh of a second behind one another</says>
+    <expect object="drones1.10.1" variable="x"><equal>-40</equal></expect>
+    <wait>0.7</wait>
+    <expect object="drones1.1.1" variable="x"><atleast><add><value>drones1.3.1.x</value><value>67</value></add></atleast></expect>
+    <expect object="drones1.1.1" variable="x"><atmost><add><value>drones1.3.1.x</value><value>77</value></add></atmost></expect>
+    <expect object="drones1.1.1" variable="height"><equal>24</equal></expect>
+  </test>
+
+  <test name="peels" from="settled">
+    <says>a diver peels off up and to the left first</says>
+    <remember name="was" object="guards.1.1" />
+    <trigger object="guards.1.1" action="dive" />
+    <expect object="guards.1.1" variable="y"><atmost><subtract><value>was.y</value><value>19</value></subtract></atmost><within>0.25</within></expect>
+    <expect object="guards.1.1" variable="y"><atleast><subtract><value>was.y</value><value>25</value></subtract></atleast><for>0.4</for></expect>
+  </test>
+
+  <test name="rammed" from="settled">
+    <says>a hornet that meets the dragonfly takes it, and is gone itself</says>
+    <set variable="drones3.5.1.x">dragonfly.x</set> <set variable="drones3.5.1.y">dragonfly.y</set>
+    <expect object="dragonfly"><hidden /><within>0.1</within></expect>
+    <expect object="drones3.5.1"><hidden /></expect>
+    <expect object="dragonfly"><hidden /><for>1</for></expect>
+    <expect object="dragonfly"><shown /><within>0.3</within></expect>
+  </test>
+
+  <test name="payback" from="returns">
+    <says>back in its place a guard is worth 50 again</says>
+    <expect object="guards.1.1" variable="pays"><equal>50</equal></expect>
+  </test>
+
+  <test name="everyletter">
+    <says>each letter goes down and up</says>
+    <tap button="num1" />
+    <set variable="dragonfly.score">240</set> <wait>0.02</wait> <set variable="dragonfly.lives">0</set> <expect state="initial1"><within>0.2</within></expect>
+    <tap button="space" />
+    <tap button="s" />
+    <tap button="space" />
+    <tap button="w">3</tap> <tap button="s" />
+    <tap button="space" />
+    <expect state="title" />
+    <expect object="table.1"><reads>AZC 240</reads></expect>
+  </test>
+
+  <test name="onlytwo" from="settled">
+    <says>two guards and no more, though the one right under it is gone</says>
+    <die object="guards.2.1" />
+    <trigger object="queens.1.1" action="dive" />
+    <wait>0.6</wait>
+    <expect object="guards.1.1" variable="y"><unequal>100</unequal></expect>
+    <expect object="guards.3.1" variable="y"><unequal>100</unequal></expect>
+    <expect object="guards.4.1" variable="y"><equal>100</equal></expect>
+  </test>
+
+  <test name="queenworth" from="settled">
+    <says>a queen shot in her place is 60</says>
+    <spawn object="shot"><position><x>300</x><y>500</y></position></spawn>
+    <wait>0.02</wait>
+    <set variable="shot.1.x"><add><value>queens.2.1.x</value><value>15</value></add></set> <set variable="shot.1.y">80</set>
+    <expect object="dragonfly" variable="score"><equal>60</equal><within>0.1</within></expect>
+    <expect object="queens.2.1"><hidden /></expect>
+  </test>
+
+  <test name="queendiving" from="settled">
+    <says>and diving 150</says>
+    <trigger object="queens.1.1" action="dive" />
+    <spawn object="shot"><position><x>300</x><y>500</y></position></spawn>
+    <wait>0.1</wait>
+    <set variable="shot.1.x"><add><value>queens.1.1.x</value><value><divide><value>queens.1.1.width</value><value>2</value></divide></value></add></set> <set variable="shot.1.y"><add><value>queens.1.1.y</value><value><divide><value>queens.1.1.height</value><value>2</value></divide></value></add></set> <set variable="shot.1.velocity.y">0</set>
+    <expect object="dragonfly" variable="score"><equal>150</equal><within>0.1</within></expect>
+    <expect object="queens.1.1"><hidden /></expect>
+  </test>
+
+  <test name="stungover" from="two">
+    <says>stung in a game for two, once the wreck is gone it is the other's turn</says>
+    <set variable="dragonfly.x">100</set>
+    <spawn object="sting" />
+    <wait>0.02</wait>
+    <set variable="sting.1.x">110</set> <set variable="sting.1.y"><subtract><value>dragonfly.y</value><value>12</value></subtract></set>
+    <expect object="dragonfly"><hidden /><within>0.2</within></expect>
+    <expect state="player2"><within>1.7</within></expect>
+  </test>
+
+  <test name="queenback" from="settled">
+    <says>back in her place the queen is worth 60 again</says>
+    <set variable="dragonfly.x">20</set>
+    <die object="dragonfly" />
+    <trigger object="queens.1.1" action="dive" />
+    <expect object="queens.1.1" variable="pays"><equal>150</equal><within>0.2</within></expect>
+    <expect object="queens.1.1" variable="pays"><equal>60</equal><within>9</within></expect>
+  </test>
 </tests>

@@ -1,0 +1,69 @@
+<!-- parcels.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Parcels should do. -->
+<tests game="parcels" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="step">
+    <says>a step counts only if it is made, and so does its sound</says>
+    <tap button="left" />
+    <expect sound="roll" />
+    <expect object="tally" variable="steps"><equal>1</equal></expect>
+    <tap button="left" />
+    <expect object="tally" variable="steps"><equal>1</equal></expect> <expect sound="roll"><silent /></expect>
+  </test>
+
+  <test name="late">
+    <says>the fifth step is late already, and says so</says>
+    <tap button="left" /> <tap button="right" /> <tap button="up" /> <tap button="down" />
+    <expect object="count" sprite="calm" />
+    <tap button="up" />
+    <expect object="count" sprite="hurry"><within>0.1</within></expect> <expect object="tally" variable="steps"><equal>5</equal></expect>
+  </test>
+
+  <test name="back" from="late">
+    <says>Z takes back the steps, but not where the lamp has swung to</says>
+    <remember name="was" object="cellar.lamp" />
+    <tap button="z" /> <tap button="z" /> <tap button="z" /> <tap button="z" /> <tap button="z" />
+    <expect object="tally" variable="steps"><equal>0</equal></expect>
+    <expect object="cellar.lamp" variable="x"><above>was.x</above></expect>
+  </test>
+
+  <test name="shoves">
+    <says>a parcel is pushed along, with a bump</says>
+    <tap button="right" />
+    <expect sound="bump" />
+    <expect object="tally" variable="steps"><equal>1</equal></expect> <expect object="tally" variable="pushes"><equal>1</equal></expect>
+    <expect map="cellar.hold"><row>......</row><row>..cp..</row><row>...#..</row></expect>
+  </test>
+
+  <test name="attic">
+    <says>two pushes end the cellar; nothing is taken back into it</says>
+    <tap button="right" /> <tap button="right" />
+    <expect scene="attic"><within>0.1</within></expect>
+    <expect object="tally" variable="steps"><equal>0</equal></expect> <expect object="tally" variable="pushes"><equal>2</equal></expect> <expect object="attic.parcels" total="count"><equal>2</equal></expect> <expect object="attic.lamp" variable="x"><atleast>84</atleast></expect> <expect object="attic.lamp" variable="x"><atmost>116</atmost></expect>
+    <tap button="z" />
+    <expect scene="attic" />
+  </test>
+
+  <test name="stays" from="attic">
+    <says>a parcel against the end of the floor stays, and so does the cart</says>
+    <tap button="up" />
+    <expect object="tally" variable="steps"><equal>0</equal></expect>
+    <expect map="attic.hold"><row>.p...</row><row>.c.#.</row><row>.p...</row><row>.....</row></expect>
+  </test>
+
+  <test name="over" from="attic">
+    <says>more steps than the floor allows is the end, and Space starts again below</says>
+    <tap button="left" /> <tap button="right" /> <tap button="left" /> <tap button="right" /> <tap button="left" /> <tap button="right" /> <tap button="left" /> <tap button="right" /> <tap button="left" /> <tap button="right" /> <tap button="left" /> <tap button="right" />
+    <expect state="working" />
+    <tap button="left" />
+    <expect state="done"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect scene="cellar" />
+    <expect object="tally" variable="steps"><equal>0</equal></expect> <expect object="count" sprite="calm" />
+  </test>
+
+</tests>

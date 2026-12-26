@@ -160,7 +160,8 @@ function leapAll(seconds) {
   <xsl:template name="all-there">
     <xsl:choose>
       <xsl:when test="$gathered">current().movers</xsl:when>
-      <xsl:when test="$staged"><xsl:text>current().</xsl:text><xsl:if test="$some-still">moving</xsl:if><xsl:if test="not($some-still)">things</xsl:if><xsl:value-of select="$flat" /></xsl:when>
+      <xsl:when test="$staged and $some-still"><xsl:value-of select="concat(substring('(', 1, string-length($flat)), 'current().moving ?? current().things', substring(')', 1, string-length($flat)), $flat)" /></xsl:when>
+      <xsl:when test="$staged"><xsl:value-of select="concat('current().things', $flat)" /></xsl:when>
       <xsl:otherwise>things</xsl:otherwise>
     </xsl:choose>
   </xsl:template>

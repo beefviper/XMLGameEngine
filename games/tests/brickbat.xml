@@ -225,4 +225,66 @@
     <wait>0.05</wait>
     <expect object="ball" variable="velocity.x"><equal>0</equal></expect>
   </test>
+
+  <test name="slidespeed" from="playing">
+    <says>the paddle slides at 480 a second</says>
+    <set variable="ball.x">300</set> <set variable="ball.y">300</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <set variable="player.x">100</set>
+    <remember name="was" object="player" />
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="player" variable="x"><atleast>315</atleast></expect> <expect object="player" variable="x"><atmost>366</atmost></expect>
+  </test>
+
+  <test name="bounces" from="playing">
+    <says>a brick sends the ball back the way it came</says>
+    <set variable="ball.x"><add><value>peach.5.2.x</value><value>14</value></add></set> <set variable="ball.y"><add><value>peach.5.2.y</value><value>20</value></add></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">-240</set>
+    <expect object="peach.5.2"><hidden /><within>0.1</within></expect>
+    <expect object="ball" variable="velocity.y"><equal>240</equal></expect>
+  </test>
+
+  <test name="counts" from="playing">
+    <says>the ball's hits are counted from none</says>
+    <expect object="ball" variable="hits"><equal>0</equal></expect>
+  </test>
+
+  <test name="thirdwall" from="won">
+    <says>a new game after a win has its first wall whole</says>
+    <tap button="space" />
+    <tap button="num1" />
+    <expect object="status" variable="walls"><equal>0</equal></expect>
+    <expect class="brick" total="count"><equal>112</equal></expect>
+  </test>
+
+  <test name="serve">
+    <says>the ball is served down at 240, up to 180 to either side</says>
+    <tries>30</tries>
+    <tap button="num1" />
+    <expect object="ball" variable="velocity.y"><equal>240</equal></expect>
+    <expect object="ball" variable="velocity.x"><atleast>-180</atleast></expect> <expect object="ball" variable="velocity.x"><atmost>180</atmost></expect>
+    <expect object="ball" variable="velocity.x"><unequal>0</unequal><often><atleast>80</atleast></often></expect>
+  </test>
+
+  <test name="sides" from="playing">
+    <says>the ball comes back off the sides, with a sound</says>
+    <set variable="ball.x">4</set> <set variable="ball.y">400</set> <set variable="ball.velocity.x">-240</set> <set variable="ball.velocity.y">0</set>
+    <expect sound="wall"><within>0.1</within></expect>
+    <expect object="ball" variable="velocity.x"><equal>240</equal></expect>
+    <set variable="ball.x"><subtract><value>636</value><value>ball.width</value></subtract></set>
+    <expect sound="wall"><within>0.1</within></expect>
+    <expect object="ball" variable="velocity.x"><equal>-240</equal></expect>
+  </test>
+
+  <test name="faster" from="playing">
+    <says>faster is by a quarter, both ways</says>
+    <set variable="ball.x"><add><value>gold.3.2.x</value><value>14</value></add></set> <set variable="ball.y"><add><value>gold.3.2.y</value><value>2</value></add></set> <set variable="ball.velocity.x">30</set> <set variable="ball.velocity.y">-240</set> <wait>0.02</wait>
+    <expect object="ball" variable="velocity.x"><equal>37.5</equal></expect>
+    <expect object="ball" variable="speed"><above>300</above></expect>
+  </test>
+
+  <test name="watch">
+    <says>left to the computer, it brings the ball back and breaks bricks</says>
+    <wait>10</wait>
+    <expect state="playing"><within>4</within></expect>
+    <expect class="brick" total="count"><atmost>109</atmost><within>30</within></expect>
+  </test>
 </tests>

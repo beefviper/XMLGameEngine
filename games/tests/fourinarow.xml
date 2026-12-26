@@ -229,4 +229,33 @@
     <expect object="lastmark" variable="column"><equal>4</equal></expect>
     <expect object="lastmark" variable="row"><equal>6</equal></expect>
   </test>
+
+  <test name="draw" from="twoplayers">
+    <says>the forty-second disc and no line is a draw</says>
+    <set variable="match.made">41</set>
+    <tap button="space" />
+    <expect state="over"><within>1.5</within></expect>
+    <expect object="over.winner" sprite="draw" />
+  </test>
+
+  <test name="colours" from="twoplayers">
+    <says>the disc to drop is the colour of whoever is on turn</says>
+    <expect object="cursor" sprite="red"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect object="cursor" sprite="yellow"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect object="cursor" sprite="red"><within>0.1</within></expect>
+  </test>
+
+  <test name="mouse" from="twoplayers">
+    <says>the cursor follows the mouse, up, down and across, and a click does what space does</says>
+    <remember name="home" object="cursor" />
+    <tap button="a" /> <tap button="a" /> <wait>0.02</wait> <remember name="p0" object="cursor" />
+    <point><x><add><value>home.x</value><value><divide><value>cursor.width</value><value>2</value></divide></value></add></x><y><add><value>home.y</value><value><divide><value>cursor.height</value><value>2</value></divide></value></add></y></point> <wait>0.05</wait>
+    <expect object="cursor" variable="x"><equal>home.x</equal></expect> <expect object="cursor" variable="y"><equal>home.y</equal></expect>
+    <point><x><add><value>p0.x</value><value><divide><value>cursor.width</value><value>2</value></divide></value></add></x><y><add><value>p0.y</value><value><divide><value>cursor.height</value><value>2</value></divide></value></add></y></point> <wait>0.05</wait>
+    <expect object="cursor" variable="x"><equal>p0.x</equal></expect> <expect object="cursor" variable="y"><equal>p0.y</equal></expect>
+    <tap button="mouse.left" />
+    <expect object="yellows" sprite="moving" />
+  </test>
 </tests>

@@ -37,7 +37,7 @@ The format was chosen partly so a game could be transformed with XML's own tools
 - **Work is done when something changes,** not each frame: words are measured only when they are other words, and a key moves a thing only when what is held changes.
 - **The demo is a recorded game played again,** so the written game draws its random numbers as the engine does, from the recording's seed and in the file's order.
 - **The verbs are in a file of their own** (`verbs.h`), so the game's file reads as objects and rules, and a verb's own locals never meet the game's names.
-- **Proved by games made for it.** `xge/tests/written/` holds games of the same words put together another way. They must write out with nothing added, and play as `xgecli` does.
+- **Proved by games made for it.** `xge/tests/written/descriptions/` holds small games of the same words put together another way. They must write out with nothing added, and hold their own tests as `xgecli` does.
 - **A computer player only holds keys.** In the page it presses the same keys a person's hands would, so its rules are plain `if`s and the paddle knows nothing of it.
 - **The demo needs the engine's own random numbers,** since its keys were pressed at a ball served by them: the page draws from the same seeded generator while the demo plays, and from the browser's own otherwise. The picture is the engine's, but the play drifts apart: one paddle answering a frame later is another rally.
 - **What goes on while a key is held is told to the thing every frame.** `tankDrive(tank, { forward: true })` gets which of its keys are down and turns it, pushes it and hums; nothing is started or stopped, so nothing can be left running. With `from=`, a key's turn goes on only while that look shows.

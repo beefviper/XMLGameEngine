@@ -10,7 +10,7 @@
   number of their own (limit) and a lamp that swings in each.
 -->
 
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
   <window name="Parcels">
     <width>400</width>
     <height>300</height>

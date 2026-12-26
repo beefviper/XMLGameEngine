@@ -286,4 +286,38 @@
     <expect object="boulders.1.1" variable="velocity.x"><equal>-60</equal><within>0.5</within></expect>
     <expect object="boulders.1.1" variable="y"><equal>200</equal></expect>
   </test>
+
+  <test name="chipfalls" from="boulder">
+    <says>a chip that lands takes 10 off the score, and is gone with a thud</says>
+    <set variable="cart.score">50</set>
+    <set variable="chip.2.velocity.x">0</set> <set variable="chip.2.velocity.y">0</set> <set variable="chip.2.x">20</set> <set variable="chip.2.y">20</set>
+    <set variable="chip.1.velocity.x">0</set> <set variable="chip.1.x">20</set> <set variable="chip.1.y">480</set>
+    <expect object="chip.1"><hidden /><within>2</within></expect>
+    <expect sound="thud" />
+    <expect object="cart" variable="score"><equal>40</equal></expect>
+  </test>
+
+  <test name="chipturns" from="boulder">
+    <says>and it turns back at the sides as the stones do</says>
+    <set variable="chip.1.x">5</set> <set variable="chip.1.y">50</set> <set variable="chip.1.velocity.x">-100</set> <set variable="chip.1.velocity.y">20</set>
+    <expect object="chip.1" variable="velocity.x"><above>0</above><within>0.3</within></expect>
+  </test>
+
+  <test name="burrshot" from="calm">
+    <says>a burr shot goes with a pop, the shot with it, and starts over; the peak goes up with the score</says>
+    <set variable="burrs.1.1.x"><add><value>cart.x</value><value>10</value></add></set> <set variable="burrs.1.1.y">300</set>
+    <tap button="space" />
+    <expect sound="pop"><within>0.6</within></expect>
+    <expect object="cart" variable="score"><equal>40</equal></expect>
+    <expect object="cart" variable="peak"><equal>40</equal></expect>
+    <expect object="burrs.1.1" variable="y"><below>-500</below></expect>
+    <expect object="shot" total="count"><equal>0</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="burron" from="calm">
+    <says>a burr on the cart wrecks it</says>
+    <set variable="burrs.1.1.x"><add><value>cart.x</value><value>10</value></add></set> <set variable="burrs.1.1.y">cart.y</set>
+    <expect object="cart"><hidden /><within>0.1</within></expect>
+    <expect sound="boom" />
+  </test>
 </tests>

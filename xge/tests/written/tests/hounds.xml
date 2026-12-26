@@ -1,0 +1,82 @@
+<!-- hounds.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Hounds should do. -->
+<tests game="hounds" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="noon">
+    <says>at noon two hounds run, the kite is up on its string, and the far ones wait</says>
+    <expect scene="noon" />
+    <expect object="closer" total="count"><equal>2</equal></expect> <expect object="farther" total="count"><equal>0</equal></expect> <expect object="kite"><shown /></expect> <expect object="string"><shown /></expect>
+    <wait>0.1</wait>
+    <expect object="closer.1" variable="speed"><equal>60</equal></expect>
+    <expect object="closer.1" variable="heading"><above>90</above></expect> <expect object="closer.1" variable="heading"><below>180</below></expect>
+  </test>
+
+  <test name="near">
+    <says>a hound near enough to the fox stops there</says>
+    <set variable="closer.1.x">230</set> <set variable="closer.1.y">245</set>
+    <wait>0.6</wait>
+    <expect object="closer.1" distance="fox"><atleast>38</atleast></expect> <expect object="closer.1" distance="fox"><atmost>41</atmost></expect>
+    <expect object="closer.1" variable="velocity.y"><equal>0</equal></expect>
+  </test>
+
+  <test name="walks">
+    <says>the keys walk the fox, and the window holds it</says>
+    <press button="a" /> <wait>0.5</wait> <release button="a" />
+    <expect object="fox" variable="x"><atleast>150</atleast></expect> <expect object="fox" variable="x"><atmost>160</atmost></expect>
+    <press button="w" /> <wait>0.5</wait> <release button="w" />
+    <expect object="fox" variable="y"><atleast>150</atleast></expect> <expect object="fox" variable="y"><atmost>160</atmost></expect>
+    <press button="s" /> <wait>2.5</wait> <release button="s" />
+    <expect object="fox" variable="y"><equal>290</equal></expect>
+    <press button="d" /> <wait>3</wait> <release button="d" />
+    <expect object="fox" variable="x"><equal>384</equal></expect>
+    <press button="a" /> <wait>5</wait> <release button="a" />
+    <expect object="fox" variable="x"><equal>0</equal></expect>
+  </test>
+
+  <test name="shoots">
+    <says>the gun turns to the nearest hound and shoots at it, two darts at most, the second on a wire</says>
+    <set variable="closer.1.x">380</set> <set variable="closer.2.x">60</set> <set variable="closer.2.y">120</set>
+    <expect object="dart" total="count"><equal>1</equal><within>0.9</within></expect>
+    <expect object="gun" variable="heading"><atleast>240</atleast></expect> <expect object="gun" variable="heading"><atmost>300</atmost></expect>
+    <expect object="dart.1" variable="speed"><equal>150</equal></expect> <expect object="dart.1" variable="velocity.x"><below>-100</below></expect>
+  </test>
+
+  <test name="wire">
+    <says>two darts are up at once, and no more</says>
+    <die object="hounds" />
+    <spawn object="dart"><position><x>20</x><y>290</y></position></spawn>
+    <spawn object="dart"><position><x>380</x><y>290</y></position></spawn>
+    <expect object="dart.2"><shown /></expect> <expect object="dart" total="count"><equal>2</equal></expect>
+  </test>
+
+  <test name="hit">
+    <says>a hound that is hit runs from its kennel again, and the dart is gone</says>
+    <die object="gun" /> <die object="closer.2" />
+    <set variable="closer.1.x">300</set> <set variable="closer.1.y">60</set>
+    <spawn object="dart"><position><x>306</x><y>110</y></position></spawn>
+    <expect object="tally" variable="hit"><equal>1</equal><within>0.6</within></expect>
+    <expect object="closer.1" variable="x"><below>30</below></expect>
+    <expect object="dart" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="dusk">
+    <says>at dusk the others come out, all faster, and the kite is down</says>
+    <die object="gun" />
+    <expect scene="dusk"><within>8.2</within></expect>
+    <expect object="closer" total="count"><equal>2</equal></expect> <expect object="farther" total="count"><equal>3</equal></expect> <expect object="kite"><hidden /></expect> <expect object="string"><hidden /></expect>
+    <wait>0.1</wait>
+    <expect object="farther.1" variable="speed"><equal>80</equal></expect>
+  </test>
+
+  <test name="over" from="dusk">
+    <says>R is noon again</says>
+    <tap button="r" />
+    <expect scene="noon" />
+    <expect object="farther" total="count"><equal>0</equal></expect> <expect object="kite"><shown /></expect> <expect object="tally" variable="hit"><equal>0</equal></expect>
+  </test>
+
+</tests>

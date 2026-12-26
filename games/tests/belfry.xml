@@ -149,4 +149,68 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="everybell" from="longer">
+    <says>whichever bell the peal starts with, it sounds and swings as its key rings it, and one stroke of the peal is done</says>
+    <tries>24</tries>
+    <condition object="tune" variable="top.bell"><equal>1</equal>
+      <tap button="w" /> <expect sound="north" /> <expect object="north" sprite="ringing" />
+      <otherwise>
+        <condition object="tune" variable="top.bell"><equal>2</equal>
+          <tap button="a" /> <expect sound="west" /> <expect object="west" sprite="ringing" />
+          <otherwise>
+            <condition object="tune" variable="top.bell"><equal>3</equal>
+              <tap button="d" /> <expect sound="east" /> <expect object="east" sprite="ringing" />
+              <otherwise>
+                <tap button="s" /> <expect sound="south" /> <expect object="south" sprite="ringing" />
+              </otherwise>
+            </condition>
+          </otherwise>
+        </condition>
+      </otherwise>
+    </condition>
+    <expect object="tune" variable="held"><equal>1</equal></expect>
+    <expect object="heard" variable="held"><equal>1</equal></expect>
+    <expect object="status" variable="turn"><equal>1</equal></expect>
+  </test>
+
+  <test name="wrongbell" from="first">
+    <says>each bell breaks the peal when it is another's stroke</says>
+    <tries>24</tries>
+    <condition object="tune" variable="top.bell"><equal>1</equal>
+      <tap button="a" />
+      <otherwise>
+        <condition object="tune" variable="top.bell"><equal>2</equal>
+          <tap button="d" />
+          <otherwise>
+            <condition object="tune" variable="top.bell"><equal>3</equal>
+              <tap button="s" />
+              <otherwise><tap button="w" /></otherwise>
+            </condition>
+          </otherwise>
+        </condition>
+      </otherwise>
+    </condition>
+    <expect state="over"><within>0.1</within></expect>
+  </test>
+
+  <test name="strokes" from="rungback">
+    <says>the ringer's strokes are 0.6 seconds apart, one of the peal each, whichever bell it is</says>
+    <tries>16</tries>
+    <expect object="tune" variable="held"><equal>2</equal><within>2</within></expect>
+    <expect object="tune" variable="held"><equal>1</equal><within>0.7</within></expect>
+    <expect object="tune" variable="held"><equal>1</equal><for>0.5</for></expect>
+    <expect object="status" variable="turn"><equal>1</equal><within>0.7</within></expect>
+  </test>
+
+  <test name="newgame" from="broken">
+    <says>space starts over, every stroke back in the pool</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="pool" variable="held"><equal>128</equal></expect>
+    <expect object="tune" variable="held"><equal>0</equal></expect>
+    <expect object="heard" variable="held"><equal>0</equal></expect>
+  </test>
 </tests>

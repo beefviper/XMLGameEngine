@@ -306,4 +306,67 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="fewer" from="playing">
+    <says>with nothing left to draw you may pass; both passing, the fewer cards win</says>
+    <send from="cards" into="stock"><all /></send>
+    <send from="stock" into="theirs"><all /></send>
+    <send object="cards.2.1" into="mine" /> <send object="cards.7.2" into="discard" />
+    <set variable="count.passes">2</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="you" />
+    <expect sound="win" />
+  </test>
+
+  <test name="fewertoo" from="playing">
+    <says>the computer's too</says>
+    <send from="cards" into="stock"><all /></send>
+    <send from="stock" into="mine"><all /></send>
+    <send object="cards.2.1" into="theirs" /> <send object="cards.7.2" into="discard" />
+    <set variable="count.passes">2</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="computer" />
+  </test>
+
+  <test name="notstuck" from="playing">
+    <says>a stock that can be filled again is one to draw from: no pass is offered</says>
+    <send from="cards" into="stock"><all /></send>
+    <send from="stock" into="theirs"><all /></send>
+    <send object="cards.2.1" into="mine" /> <send object="cards.7.2" into="discard" /> <send object="cards.6.3" into="discard" />
+    <point><x><add><value>stock.x</value><value>20</value></add></x><y><add><value>stock.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="count" variable="stuck"><equal>0</equal></expect>
+    <expect object="you" variable="turn"><equal>1</equal></expect>
+    <expect object="count" variable="passes"><equal>0</equal></expect>
+  </test>
+
+  <test name="playedon" from="playing">
+    <says>a card played, the passes are counted from none again</says>
+    <send from="cards" into="stock"><all /></send>
+    <send object="cards.9.2" into="mine" /> <send object="cards.13.1" into="mine" /> <send object="cards.13.3" into="theirs" /> <send object="cards.5.2" into="discard" />
+    <set variable="count.passes">1</set>
+    <point><x><add><value>cards.9.2.x</value><value>20</value></add></x><y><add><value>cards.9.2.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="cards.9.2" holder="discard" />
+    <expect object="count" variable="passes"><equal>0</equal></expect>
+  </test>
+
+  <test name="fromcard" from="playing">
+    <says>w goes from your cards to the stock and s back down to them, and a goes the other way than d</says>
+    <point><x><add><value>mine.x</value><value>20</value></add></x><y><add><value>mine.y</value><value>30</value></add></y></point>
+    <wait>0.02</wait>
+    <remember name="was" object="you" />
+    <tap button="d" />
+    <expect object="you" variable="x"><above>was.x</above></expect>
+    <tap button="a" />
+    <expect object="you" variable="x"><equal>was.x</equal></expect>
+    <tap button="w" />
+    <expect object="you" variable="y"><below>was.y</below></expect>
+    <tap button="s" />
+    <expect object="you" variable="y"><equal>was.y</equal></expect>
+  </test>
+
+  <test name="anew" from="paused">
+    <says>n while it is paused starts anew</says>
+    <tap button="n" />
+    <expect state="title" />
+  </test>
 </tests>

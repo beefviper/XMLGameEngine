@@ -8,7 +8,7 @@
      JavaScript has other uses for, the map's edge touched, a thing taken by
      either, and a ball bouncing over it all. A target that knows the words
      writes it with nothing new. -->
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
   <window name="Cells">
     <width>200</width>
     <height>120</height>

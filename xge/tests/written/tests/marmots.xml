@@ -1,0 +1,74 @@
+<!-- marmots.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Marmots should do. -->
+<tests game="marmots" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="wander">
+    <says>those that wander never leave the hill, nor stand in a ledge</says>
+    <repeat>
+      <for>10</for>
+      <expect object="wanderers.1" variable="y"><atleast>20</atleast></expect> <expect object="wanderers.2" variable="y"><atleast>20</atleast></expect> <expect object="wanderers.1" variable="y"><below>110</below></expect> <expect object="wanderers.2" variable="y"><below>110</below></expect>
+    </repeat>
+  </test>
+
+  <test name="climbs">
+    <says>the marmot walks to the vine and up it, but no higher than it goes</says>
+    <press button="left" />
+    <expect object="marmot" variable="x"><atmost>46</atmost><within>0.6</within></expect>
+    <release button="left" />
+    <press button="up" /> <wait>3</wait> <release button="up" />
+    <expect object="marmot" variable="x"><equal>44</equal></expect> <expect object="marmot" variable="y"><equal>24</equal></expect>
+    <press button="down" /> <wait>0.5</wait> <release button="down" />
+    <expect object="marmot" variable="y"><above>30</above></expect>
+  </test>
+
+  <test name="springs">
+    <says>a spring goes two tiles over anything, is not turned on the way, and comes down on a thistle</says>
+    <set variable="marmot.x">84</set> <set variable="marmot.y">24</set>
+    <tap button="t" />
+    <tap button="x" />
+    <tap button="z" />
+    <wait>0.2</wait>
+    <expect object="tally" variable="stung"><equal>0</equal></expect> <expect object="marmot" variable="x"><above>90</above></expect>
+    <expect object="marmot" variable="x"><equal>124</equal><within>0.5</within></expect>
+    <expect object="tally" variable="stung"><equal>1</equal><within>0.1</within></expect> <expect object="thistles.1" sprite="up" /> <expect object="thistles.2" sprite="flat" />
+  </test>
+
+  <test name="falls">
+    <says>off the end of a ledge it falls to the next below</says>
+    <set variable="marmot.x">144</set> <set variable="marmot.y">44</set> <set variable="marmot.velocity.x">0</set> <set variable="marmot.velocity.y">0</set>
+    <wait>0.1</wait>
+    <expect object="marmot" variable="velocity.y"><above>70</above></expect>
+    <expect object="marmot" variable="y"><equal>104</equal><within>2</within></expect> <expect object="marmot" variable="velocity.y"><equal>0</equal><within>0.1</within></expect> <expect object="marmot" variable="x"><equal>144</equal></expect>
+  </test>
+
+  <test name="flat">
+    <says>it flattens each boulder it touches; the last one flat, the bell falls onto the lowest ledge</says>
+    <expect object="bell" variable="velocity.y"><equal>0</equal></expect>
+    <set variable="marmot.x">104</set>
+    <press button="right" /> <wait>0.9</wait> <release button="right" />
+    <expect object="bell" variable="velocity.y"><equal>0</equal></expect>
+    <set variable="marmot.x">124</set> <set variable="marmot.y">84</set>
+    <wait>0.05</wait>
+    <set variable="marmot.x">144</set> <set variable="marmot.y">84</set>
+    <expect object="boulders.1" sprite="flat"><within>0.1</within></expect> <expect object="boulders.2" sprite="flat"><within>0.1</within></expect> <expect object="boulders.3" sprite="flat"><within>0.1</within></expect> <expect object="boulders.4" sprite="flat"><within>0.1</within></expect>
+    <expect object="bell" variable="y"><equal>110</equal><within>2</within></expect> <expect object="bell" variable="velocity.y"><equal>0</equal><within>0.1</within></expect>
+    <expect object="tally" variable="landed"><atleast>1</atleast></expect>
+  </test>
+
+  <test name="nap" from="flat">
+    <says>asleep all stands still; R starts the hill over</says>
+    <tap button="n" />
+    <expect state="nap" />
+    <remember name="was" object="wanderers.1" />
+    <wait>0.5</wait>
+    <expect object="wanderers.1" variable="x"><equal>was.x</equal></expect> <expect object="wanderers.1" variable="y"><equal>was.y</equal></expect>
+    <tap button="r" />
+    <expect state="hill" />
+    <expect object="marmot" variable="x"><atleast>63</atleast></expect> <expect object="marmot" variable="x"><atmost>65</atmost></expect> <expect object="boulders" sprite="round" />
+  </test>
+
+</tests>

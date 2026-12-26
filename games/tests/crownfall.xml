@@ -252,4 +252,55 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="silverwins" from="twoplayers">
+    <says>silver wins by taking the gold crown</says>
+    <map name="board">
+      <row>t..k..</row>
+      <row>......</row>
+      <row>......</row>
+      <row>......</row>
+      <row>...F..</row>
+      <row>K.....</row>
+    </map>
+    <tap button="space" /> <tap button="w" /> <tap button="space" />
+    <tap button="a">3</tap> <tap button="w">3</tap> <tap button="space" />
+    <tap button="s">5</tap> <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="silver" />
+  </test>
+
+  <test name="silverstuck" from="twoplayers">
+    <says>silver with no move on its turn has lost</says>
+    <map name="board">
+      <row>.....K</row>
+      <row>......</row>
+      <row>......</row>
+      <row>......</row>
+      <row>ff.F..</row>
+      <row>kff...</row>
+    </map>
+    <tap button="space" /> <tap button="w" /> <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="gold" />
+  </test>
+
+  <test name="goldstuck" from="twoplayers">
+    <says>and so has gold</says>
+    <map name="board">
+      <row>KFF...</row>
+      <row>F.....</row>
+      <row>.F...f</row>
+      <row>......</row>
+      <row>......</row>
+      <row>.....k</row>
+    </map>
+    <tap button="a">2</tap> <tap button="w">2</tap> <tap button="space" />
+    <tap button="w" /> <tap button="space" />
+    <expect state="playing" />
+    <tap button="d">4</tap> <tap button="s" /> <tap button="space" />
+    <tap button="s" /> <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="silver" />
+  </test>
 </tests>

@@ -176,4 +176,81 @@
     <expect state="over"><within>14</within></expect>
     <expect object="winner" sprite="cpu" />
   </test>
+
+  <test name="controls" from="playing">
+    <says>each car turns both ways, brakes and drives with keys of its own</says>
+    <press button="d" /> <press button="left" /> <wait>0.2</wait> <release button="d" /> <release button="left" />
+    <expect object="p1" variable="heading"><above>90</above></expect>
+    <expect object="p2" variable="heading"><below>90</below></expect>
+    <press button="a" /> <press button="right" /> <wait>0.4</wait> <release button="a" /> <release button="right" />
+    <expect object="p1" variable="heading"><below>90</below></expect>
+    <expect object="p2" variable="heading"><above>90</above></expect>
+    <set variable="p1.heading">90</set> <set variable="p2.heading">90</set>
+    <press button="s" /> <press button="down" /> <wait>0.3</wait> <release button="s" /> <release button="down" />
+    <expect object="p1" variable="velocity.x"><below>-5</below></expect>
+    <expect object="p2" variable="velocity.x"><below>-5</below></expect>
+    <press button="up" /> <wait>1</wait> <release button="up" />
+    <expect object="p2" variable="velocity.x"><above>60</above></expect>
+  </test>
+
+  <test name="skipped" from="playing">
+    <says>a gate passed out of its turn counts for nothing</says>
+    <set variable="p1.x">385</set> <set variable="p1.y">440</set> <set variable="p1.heading">270</set> <set variable="p1.velocity.x">200</set> <set variable="p1.velocity.y">0</set>
+    <wait>0.3</wait>
+    <expect object="p1" variable="next"><equal>2</equal></expect>
+    <set variable="p1.x">120</set> <set variable="p1.y">340</set> <set variable="p1.heading">0</set> <set variable="p1.velocity.x">0</set> <set variable="p1.velocity.y">-200</set>
+    <wait>0.3</wait>
+    <expect object="p1" variable="next"><equal>2</equal></expect>
+    <expect object="p1" variable="lap"><equal>1</equal></expect>
+  </test>
+
+  <test name="secondbarrier" from="playing">
+    <says>the second car bounces off the barriers too, with a bump</says>
+    <set variable="p2.x">430</set> <set variable="p2.y">82</set> <set variable="p2.heading">0</set> <set variable="p2.velocity.x">0</set> <set variable="p2.velocity.y">-240</set>
+    <expect sound="bump"><within>0.3</within></expect>
+    <expect object="p2" variable="velocity.y"><above>0</above></expect>
+  </test>
+
+  <test name="knocksback" from="playing">
+    <says>and knocks the first one on</says>
+    <set variable="p2.x">200</set> <set variable="p2.y">440</set> <set variable="p2.heading">90</set> <set variable="p2.velocity.x">200</set> <set variable="p2.velocity.y">0</set>
+    <set variable="p1.x">250</set> <set variable="p1.y">440</set> <set variable="p1.heading">90</set> <set variable="p1.velocity.x">0</set> <set variable="p1.velocity.y">0</set>
+    <expect object="p1" variable="velocity.x"><above>50</above><within>0.5</within></expect>
+    <expect sound="bump" />
+    <expect object="p2" variable="velocity.x"><below>150</below></expect>
+  </test>
+
+  <test name="offcomputer" from="playing">
+    <says>a car that runs into a computer's bounces off it, and the computer's goes on</says>
+    <wait>0.2</wait>
+    <set variable="p1.x"><subtract><value>cpu1.x</value><value>50</value></subtract></set> <set variable="p1.y">cpu1.y</set> <set variable="p1.velocity.x">500</set>
+    <expect sound="bump"><within>0.5</within></expect>
+    <expect object="p1" variable="velocity.x"><below>204</below></expect>
+    <expect object="cpu1" variable="speed"><above>150</above></expect>
+  </test>
+
+  <test name="secondoff" from="playing">
+    <says>and so is the other</says>
+    <wait>0.2</wait>
+    <set variable="p2.x"><subtract><value>cpu1.x</value><value>50</value></subtract></set> <set variable="p2.y">cpu1.y</set> <set variable="p2.velocity.x">500</set>
+    <expect sound="bump"><within>0.5</within></expect>
+    <expect object="p2" variable="velocity.x"><below>204</below></expect>
+  </test>
+
+  <test name="firstwins" from="playing">
+    <says>the first car wins it the same way</says>
+    <set variable="p1.lap">3</set>
+    <set variable="p1.next">1</set>
+    <set variable="p1.x">350</set> <set variable="p1.y">150</set> <set variable="p1.heading">90</set> <set variable="p1.velocity.x">240</set> <set variable="p1.velocity.y">0</set>
+    <expect state="over"><within>0.4</within></expect>
+    <expect object="winner" sprite="p1" />
+    <expect sound="win" />
+  </test>
+
+  <test name="innerwins" from="playing">
+    <says>and so can the computer's car on the inner lane</says>
+    <set variable="cpu2.lap">3</set>
+    <expect state="over"><within>16</within></expect>
+    <expect object="winner" sprite="cpu" />
+  </test>
 </tests>

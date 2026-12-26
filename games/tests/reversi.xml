@@ -322,4 +322,68 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="whitewins">
+    <says>white wins with more of them</says>
+    <map name="board">
+      <row>bw.....b</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>wwwwwwww</row>
+    </map>
+    <tap button="num2" />
+    <tap button="a">2</tap> <tap button="w">5</tap> <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="white" />
+  </test>
+
+  <test name="even">
+    <says>and as many each is a draw</says>
+    <map name="board">
+      <row>bw.....b</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>wwww....</row>
+    </map>
+    <tap button="num2" />
+    <tap button="a">2</tap> <tap button="w">5</tap> <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="draw" />
+  </test>
+
+  <test name="blackpasses">
+    <says>black passes as white does, with a sound, and white moves</says>
+    <map name="board">
+      <row>w.......</row>
+      <row>.b......</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+    </map>
+    <tap button="num2" />
+    <expect object="whites" sprite="again"><within>0.1</within></expect>
+    <expect object="whites" variable="turn"><equal>1</equal></expect>
+    <tap button="a">2</tap> <tap button="w">3</tap> <tap button="space" />
+    <expect map="board">
+      <row>w.......</row>
+      <row>.w......</row>
+      <row>..w.....</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+    </expect>
+  </test>
 </tests>

@@ -1,0 +1,61 @@
+<!-- cells.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Cells should do. -->
+<tests game="cells" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="laid">
+    <says>cells wider than they are high, and a letter for each thing in them</says>
+    <expect map="yard"><row>........</row><row>.'.\....</row><row>.tt.....</row><row>.t@..$..</row><row>........</row><row>.......%</row></expect>
+    <expect object="worm" variable="x"><atleast>63.99</atleast></expect> <expect object="worm" variable="x"><atmost>64.01</atmost></expect> <expect object="worm" variable="y"><atleast>60.99</atleast></expect> <expect object="worm" variable="y"><atmost>61.01</atmost></expect>
+  </test>
+
+  <test name="still">
+    <says>nothing goes until told, but the ball, which comes off every side</says>
+    <wait>0.5</wait>
+    <expect object="worm" variable="x"><equal>64</equal></expect> <expect object="worm" variable="y"><equal>61</equal></expect>
+    <expect object="ball" variable="x"><atleast>119.5</atleast></expect> <expect object="ball" variable="x"><atmost>120.5</atmost></expect>
+    <wait>1.5</wait>
+    <expect object="ball" variable="x"><atleast>177</atleast></expect> <expect object="ball" variable="x"><atmost>179</atmost></expect>
+  </test>
+
+  <test name="grows">
+    <says>told to go, the worm eats the coin in its way, and there is another; its tail follows, one longer</says>
+    <tap button="g" />
+    <tap button="d" />
+    <expect object="tally" variable="taken"><equal>1</equal><within>1</within></expect>
+    <expect object="coins" total="count"><equal>1</equal></expect>
+    <expect object="tail" total="count"><equal>4</equal></expect>
+  </test>
+
+  <test name="edge">
+    <says>the map's right edge is touched and goes no further</says>
+    <die object="coins" />
+    <tap button="d" />
+    <expect object="tally" variable="edges"><equal>1</equal><within>2</within></expect>
+    <expect object="worm" variable="x"><atleast>163.99</atleast></expect> <expect object="worm" variable="x"><atmost>164.01</atmost></expect>
+    <expect object="worm" variable="y"><equal>61</equal></expect>
+  </test>
+
+  <test name="top">
+    <says>the top of the map counts ten</says>
+    <die object="coins" />
+    <tap button="d" />
+    <expect object="worm" variable="x"><atleast>104</atleast><within>1</within></expect>
+    <tap button="w" />
+    <expect object="tally" variable="edges"><equal>10</equal><within>1</within></expect>
+  </test>
+
+  <test name="mole">
+    <says>the mole goes on its own, until a post stops it and makes it quicker</says>
+    <tap button="left" />
+    <wait>1.2</wait>
+    <expect object="mole" variable="x"><atleast>44.99</atleast></expect> <expect object="mole" variable="x"><atmost>45.01</atmost></expect>
+    <die object="worm" /> <die object="tail" />
+    <tap button="up" />
+    <expect object="mole" variable="speed"><atleast>6</atleast><within>2</within></expect>
+  </test>
+
+</tests>

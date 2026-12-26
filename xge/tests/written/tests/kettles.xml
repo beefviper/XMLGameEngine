@@ -1,0 +1,62 @@
+<!-- kettles.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Kettles should do. -->
+<tests game="kettles" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="kitchen">
+    <says>the cup and the flies of the kitchen</says>
+    <expect scene="kitchen" />
+    <expect object="kitchen.cup" variable="x"><equal>30</equal></expect> <expect object="kitchen.cup" variable="y"><equal>200</equal></expect>
+    <expect object="kitchen.flies.1" variable="x"><equal>20</equal></expect> <expect object="kitchen.flies.1" variable="y"><equal>40</equal></expect> <expect object="kitchen.flies.1" variable="velocity.x"><equal>60</equal></expect> <expect object="kitchen.flies.1" variable="width"><equal>8</equal></expect> <expect object="kitchen.flies.2" variable="x"><equal>150</equal></expect> <expect object="kitchen.flies.2" variable="y"><equal>60</equal></expect> <expect object="kitchen.flies.2" variable="velocity.x"><equal>60</equal></expect> <expect object="kitchen.flies.2" variable="width"><equal>8</equal></expect> <expect object="kitchen.flies.3" variable="x"><equal>300</equal></expect> <expect object="kitchen.flies.3" variable="y"><equal>80</equal></expect> <expect object="kitchen.flies.3" variable="velocity.x"><equal>60</equal></expect> <expect object="kitchen.flies.3" variable="width"><equal>8</equal></expect>
+  </test>
+
+  <test name="boils">
+    <says>the clock counts down to the boiling, again and again, and steam goes up</says>
+    <expect object="kettle" variable="boil"><equal>3</equal></expect> <expect object="clock"><reads>3</reads></expect>
+    <wait>1.1</wait>
+    <expect object="kettle" variable="boil"><equal>2</equal></expect>
+    <wait>1.5</wait>
+    <expect object="kettle" variable="boil"><equal>1</equal></expect> <expect object="tally" variable="boiled"><equal>0</equal></expect> <expect object="flame" variable="y"><equal>269</equal></expect>
+    <expect object="tally" variable="boiled"><equal>1</equal><within>0.6</within></expect>
+    <wait>0.05</wait>
+    <expect object="kettle" variable="boil"><equal>3</equal></expect> <expect object="steam" total="count"><equal>1</equal></expect> <expect object="steam.1" variable="velocity.y"><equal>-100</equal></expect>
+  </test>
+
+  <test name="again">
+    <says>started again the kettle takes its whole time</says>
+    <wait>2</wait>
+    <tap button="k" />
+    <expect object="kettle" variable="boil"><equal>3</equal></expect>
+    <wait>2.7</wait>
+    <expect object="tally" variable="boiled"><equal>0</equal></expect>
+    <expect object="tally" variable="boiled"><equal>1</equal><within>0.4</within></expect>
+  </test>
+
+  <test name="turn">
+    <says>the flies turn round every five seconds and at the sides</says>
+    <set variable="kitchen.flies.1.x">150</set> <set variable="kitchen.flies.1.y">10</set> <set variable="kitchen.flies.3.x">391</set>
+    <expect object="kitchen.flies.3" variable="velocity.x"><equal>-60</equal><within>0.1</within></expect>
+    <wait>3</wait>
+    <expect object="kitchen.flies.1" variable="velocity.x"><equal>60</equal></expect>
+    <expect object="kitchen.flies.1" variable="velocity.x"><equal>-60</equal><within>2.5</within></expect>
+  </test>
+
+  <test name="steamed">
+    <says>a puff takes the flies it meets; with none left it is the pantry, its cup and flies elsewhere</says>
+    <set variable="kitchen.flies.1.x">196</set> <set variable="kitchen.flies.1.y">110</set> <set variable="kitchen.flies.1.velocity.x">0</set> <set variable="kitchen.flies.1.velocity.y">0</set> <set variable="kitchen.flies.2.x">196</set> <set variable="kitchen.flies.2.y">120</set> <set variable="kitchen.flies.2.velocity.x">0</set> <set variable="kitchen.flies.2.velocity.y">0</set> <set variable="kitchen.flies.3.x">196</set> <set variable="kitchen.flies.3.y">130</set> <set variable="kitchen.flies.3.velocity.x">0</set> <set variable="kitchen.flies.3.velocity.y">0</set>
+    <expect object="tally" variable="steamed"><equal>3</equal><within>5</within></expect>
+    <expect scene="pantry"><within>0.1</within></expect>
+    <expect object="pantry.cup" variable="x"><equal>340</equal></expect> <expect object="pantry.cup" variable="y"><equal>220</equal></expect> <expect object="pantry.flies" total="count"><equal>3</equal></expect> <expect object="pantry.flies.1" variable="width"><equal>12</equal></expect> <expect object="pantry.flies.1" variable="velocity.x"><equal>-40</equal></expect> <expect object="pantry.flies.1" variable="velocity.y"><equal>30</equal></expect>
+  </test>
+
+  <test name="over" from="steamed">
+    <says>R is the kitchen, and nothing counted</says>
+    <tap button="r" />
+    <expect scene="kitchen" />
+    <expect object="tally" variable="steamed"><equal>0</equal></expect> <expect object="tally" variable="boiled"><equal>0</equal></expect> <expect object="kettle" variable="boil"><equal>3</equal></expect> <expect object="flame" variable="y"><equal>270</equal></expect> <expect object="kitchen.cup" variable="x"><equal>30</equal></expect>
+  </test>
+
+</tests>

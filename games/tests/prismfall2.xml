@@ -163,4 +163,121 @@
     <wait>0.1</wait>
     <expect sound="march" />
   </test>
+
+  <test name="spent" from="playing">
+    <says>a beam that meets nothing is gone at the top, and the next can be sent</says>
+    <set variable="lens.x">2</set>
+    <tap button="space" />
+    <wait>0.05</wait>
+    <expect class="beam" total="count"><equal>1</equal></expect>
+    <expect class="beam" total="count"><equal>0</equal><within>1</within></expect>
+  </test>
+
+  <test name="slides" from="playing">
+    <says>the lens slides both ways, and stops at the sides</says>
+    <remember name="was" object="lens" />
+    <press button="a" /> <wait>0.2</wait> <release button="a" />
+    <expect object="lens" variable="x"><below>was.x</below></expect>
+    <remember name="was" object="lens" />
+    <press button="d" /> <wait>0.2</wait> <release button="d" />
+    <expect object="lens" variable="x"><above>was.x</above></expect>
+    <set variable="lens.x">10</set>
+    <press button="a" /> <wait>0.5</wait> <release button="a" />
+    <expect object="lens" variable="x"><atleast>-1</atleast></expect>
+  </test>
+
+  <test name="pylons" from="playing">
+    <says>a pylon stops a beam and a spark</says>
+    <set group="shards" variable="velocity.x">0</set>
+    <set variable="lens.x"><add><value>pylons.1.1.x</value><value><subtract><value><divide><value>pylons.1.1.width</value><value>2</value></divide></value><value><divide><value>lens.width</value><value>2</value></divide></value></subtract></value></add></set>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <expect class="beam" total="count"><equal>0</equal><within>0.3</within></expect>
+    <expect class="shards" total="count"><equal>36</equal></expect>
+    <spawn object="spark"><position><x><add><value>pylons.2.1.x</value><value><divide><value>pylons.2.1.width</value><value>2</value></divide></value></add></x><y><subtract><value>pylons.2.1.y</value><value>60</value></subtract></y></position></spawn>
+    <expect class="spark" total="count"><equal>0</equal><within>0.6</within></expect>
+    <expect object="lens" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="meets" from="playing">
+    <says>a beam and a spark that meet put each other out</says>
+    <set variable="lens.x">2</set>
+    <wait>0.02</wait>
+    <spawn object="spark"><position><x>lens.x</x><y>250</y></position></spawn>
+    <tap button="space" />
+    <wait>0.02</wait>
+    <set variable="spark.1.x">beam.1.x</set>
+    <expect object="beam.1"><hidden /><within>0.5</within></expect>
+    <expect object="spark.1"><hidden /></expect>
+    <expect object="lens" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="comet" from="playing">
+    <says>a comet crosses now and then; shot, it pays by the sixty</says>
+    <set group="shards" variable="velocity.x">0</set>
+    <set variable="lens.lives">100</set>
+    <set group="shards" variable="x">2</set>
+    <expect object="comet"><hidden /></expect>
+    <expect object="comet"><shown /><within>30</within></expect>
+    <expect sound="comet" />
+    <wait>1</wait>
+    <remember name="was" object="lens" />
+    <spawn object="beam"><position><x><add><value>comet.x</value><value>12</value></add></x><y><add><value>comet.y</value><value>40</value></add></y></position></spawn>
+    <set group="shards" variable="x">2</set>
+    <expect object="comet"><hidden /><within>0.3</within></expect>
+    <expect sound="shatter" />
+    <expect object="lens" variable="score"><atleast><add><value>was.score</value><value>60</value></add></atleast></expect>
+  </test>
+
+  <test name="faster" from="playing">
+    <says>half the shards broken, the rest go a quarter faster</says>
+    <remember name="was">shards.1.1.speed</remember>
+    <die object="shards.1.2" /> <die object="shards.2.2" /> <die object="shards.3.2" /> <die object="shards.4.2" /> <die object="shards.5.2" /> <die object="shards.6.2" />
+    <die object="shards.7.2" /> <die object="shards.8.2" /> <die object="shards.9.2" /> <die object="shards.1.3" /> <die object="shards.2.3" /> <die object="shards.3.3" />
+    <wait>0.05</wait>
+    <expect object="shards.1.1" variable="speed"><equal>was</equal></expect>
+    <die object="shards.4.3" /> <die object="shards.5.3" /> <die object="shards.6.3" /> <die object="shards.7.3" /> <die object="shards.8.3" /> <die object="shards.9.3" />
+    <wait>0.05</wait>
+    <expect object="shards.1.1" variable="speed"><above><multiply><value>was</value><value>1.24</value></multiply></above></expect>
+    <expect object="shards.1.1" variable="speed"><below><multiply><value>was</value><value>1.26</value></multiply></below></expect>
+  </test>
+
+  <test name="landed" from="playing">
+    <says>the shards down on the pylons is the end, whatever lenses are left</says>
+    <set variable="shards.9.4.y">pylons.1.1.y</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message" sprite="lost" />
+  </test>
+
+  <test name="oneatatime" from="playing">
+    <says>a second beam waits till the first is gone</says>
+    <set variable="lens.x">2</set>
+    <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect class="beam" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="flashes" from="beam">
+    <says>a shard broken leaves a flash, for a moment</says>
+    <expect object="flash" total="count"><equal>1</equal></expect>
+    <expect object="flash" total="count"><equal>0</equal><within>0.5</within></expect>
+  </test>
+
+  <test name="worths" from="playing">
+    <says>the top row is worth 40, the second 25, the two below 15</says>
+    <expect object="shards.4.1" variable="worth"><equal>40</equal></expect>
+    <expect object="shards.4.2" variable="worth"><equal>25</equal></expect>
+    <expect object="shards.4.3" variable="worth"><equal>15</equal></expect>
+    <expect object="shards.4.4" variable="worth"><equal>15</equal></expect>
+  </test>
+
+  <test name="wears" from="playing">
+    <says>beams wear a hole in a pylon, until they pass through it</says>
+    <set variable="lens.score">0</set>
+    <repeat>
+      <until object="lens" variable="score"><above>0</above><within>60</within></until>
+      <set variable="lens.lives">100</set> <set variable="lens.x"><add><value>pylons.2.1.x</value><value><subtract><value><divide><value>pylons.2.1.width</value><value>2</value></divide></value><value><divide><value>lens.width</value><value>2</value></divide></value></subtract></value></add></set>
+      <tap button="space" />
+      <wait>0.1</wait>
+    </repeat>
+  </test>
 </tests>

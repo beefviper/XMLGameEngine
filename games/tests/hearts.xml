@@ -424,4 +424,53 @@
     <tap button="space" />
     <expect object="mine" variable="selected"><atmost>3</atmost></expect>
   </test>
+
+  <test name="hand_moves" from="dealt">
+    <says>the keys move the hand from card to card</says>
+    <point><x><add><value>cards.7.3.x</value><value>20</value></add></x><y><add><value>cards.7.3.y</value><value>30</value></add></y></point>
+    <wait>0.02</wait>
+    <remember name="was" object="you" />
+    <tap button="a" />
+    <expect object="you" variable="x"><below>was.x</below></expect>
+    <tap button="d" />
+    <expect object="you" variable="x"><equal>was.x</equal></expect>
+  </test>
+
+  <test name="shuffled">
+    <says>the cards are shuffled: the ace of spades comes to you at times, and at times not</says>
+    <tries>40</tries>
+    <tap button="num1" />
+    <expect object="stock" variable="held"><equal>0</equal><within>2</within></expect>
+    <expect object="cards.1.1" holder="mine"><often><atleast>1</atleast></often></expect>
+    <expect object="cards.1.1" holder="northcards"><often><atleast>1</atleast></often></expect>
+  </test>
+
+  <test name="fresh" from="scores">
+    <says>the next hand starts with no points taken, and is passed left again after one that was not</says>
+    <set variable="east.got">5</set>
+    <tap button="space" />
+    <expect object="message" sprite="dealing"><within>0.05</within></expect>
+    <expect object="table" sprite="passing"><within>2</within></expect>
+    <expect object="table" variable="way"><equal>1</equal></expect>
+    <expect object="table" variable="tricks"><equal>0</equal></expect>
+    <expect object="you" variable="got"><equal>0</equal></expect>
+    <expect object="west" variable="got"><equal>0</equal></expect>
+    <expect object="north" variable="got"><equal>0</equal></expect>
+    <expect object="east" variable="got"><equal>0</equal></expect>
+  </test>
+
+  <test name="shown" from="follows">
+    <says>a full trick is shown for a moment, and it is nobody's turn</says>
+    <expect object="table" sprite="full"><within>0.1</within></expect>
+    <expect object="trick" variable="held"><equal>4</equal></expect>
+    <expect class="player" variable="turn" total="sum"><equal>0</equal></expect>
+    <expect object="table" sprite="full"><for>1</for></expect>
+    <expect object="table" sprite="playing"><within>0.4</within></expect>
+  </test>
+
+  <test name="anew" from="paused">
+    <says>n while it is paused starts anew</says>
+    <tap button="n" />
+    <expect state="title" />
+  </test>
 </tests>

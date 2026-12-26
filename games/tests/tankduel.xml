@@ -187,4 +187,54 @@
     <wait>0.1</wait>
     <expect sound="engine"><silent /><for>0.5</for></expect>
   </test>
+
+  <test name="whitedrives" from="playing">
+    <says>the white tank drives, backs up and turns both ways with keys of its own</says>
+    <set variable="tank2.y">235</set>
+    <remember name="was" object="tank2" />
+    <press button="up" /> <wait>0.5</wait> <release button="up" /> <wait>1</wait>
+    <expect object="tank2" variable="x"><below><subtract><value>was.x</value><value>30</value></subtract></below></expect>
+    <remember name="was" object="tank2" />
+    <press button="down" /> <wait>0.5</wait> <release button="down" /> <wait>1</wait>
+    <expect object="tank2" variable="x"><above><add><value>was.x</value><value>10</value></add></above></expect>
+    <press button="left" /> <wait>0.5</wait> <release button="left" />
+    <expect object="tank2" variable="heading"><atleast>179.9</atleast></expect> <expect object="tank2" variable="heading"><atmost>180.1</atmost></expect>
+    <press button="right" /> <wait>0.25</wait> <release button="right" />
+    <expect object="tank2" variable="heading"><atleast>224.9</atleast></expect> <expect object="tank2" variable="heading"><atmost>225.1</atmost></expect>
+  </test>
+
+  <test name="turnsleft" from="playing">
+    <says>the orange tank turns left too</says>
+    <press button="a" /> <wait>0.25</wait> <release button="a" />
+    <expect object="tank1" variable="heading"><atleast>44.9</atleast></expect> <expect object="tank1" variable="heading"><atmost>45.1</atmost></expect>
+  </test>
+
+  <test name="whitehits" from="nologs">
+    <says>a hit by white is white's point, and spends the shell</says>
+    <tap button="rshift" />
+    <expect object="tank2" variable="hits"><equal>1</equal><within>3</within></expect>
+    <expect object="tank1" variable="hits"><equal>0</equal></expect>
+    <expect object="shell2.1"><hidden /><within>0.1</within></expect>
+  </test>
+
+  <test name="spent" from="playing">
+    <says>a shell that leaves the yard is gone, and the next can be fired</says>
+    <set variable="tank1.heading">0</set>
+    <wait>0.05</wait>
+    <tap button="f" />
+    <wait>0.05</wait>
+    <expect class="shell" total="count"><equal>1</equal></expect>
+    <expect class="shell" total="count"><equal>0</equal><within>1.5</within></expect>
+    <tap button="f" />
+    <wait>0.05</wait>
+    <expect class="shell" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="tanksmeet" from="nologs">
+    <says>two tanks driven at each other never pass</says>
+    <set variable="tank1.x">260</set>
+    <press button="w" /> <press button="up" />
+    <expect object="tank2" variable="x"><above>tank1.x</above><for>4</for></expect>
+    <release button="w" /> <release button="up" />
+  </test>
 </tests>

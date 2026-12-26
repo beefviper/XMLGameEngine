@@ -207,4 +207,74 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="climbs" from="nomice">
+    <says>the cook climbs up and down a ladder, and stops where the key is let go</says>
+    <remember name="was" object="cook" />
+    <press button="a" /> <wait>0.3</wait> <release button="a" />
+    <expect object="cook" variable="x"><below>was.x</below></expect>
+    <remember name="stood" object="cook" />
+    <wait>0.4</wait>
+    <expect object="cook" variable="x"><atleast><subtract><value>stood.x</value><value>32</value></subtract></atleast></expect>
+  </test>
+
+  <test name="throwsleft" from="onemouse">
+    <says>q throws to the left, and the flour is gone in a quarter of a second</says>
+    <set variable="mice.1.x">192</set> <set variable="mice.1.y">352</set>
+    <tap button="q" />
+    <expect object="mice.1" sprite="dazed"><within>0.1</within></expect>
+    <expect object="flour.1"><shown /></expect>
+    <expect object="flour.1"><hidden /><within>0.31</within></expect>
+    <expect object="status" variable="flour"><equal>4</equal></expect>
+  </test>
+
+  <test name="undazed" from="dazed">
+    <says>a cook caught, every mouse is up and about again</says>
+    <set variable="mice.1.x">cook.x</set> <set variable="mice.1.y">cook.y</set>
+    <expect state="caught"><within>0.5</within></expect>
+    <expect state="playing"><within>1.6</within></expect>
+    <expect object="mice.1" sprite="run" />
+  </test>
+
+  <test name="quicker" from="order">
+    <says>the mice of the next order are quicker, though never past 96</says>
+    <remember name="was" object="status" />
+    <expect object="mice" sprite="run" />
+    <become object="slices" sprite="served" />
+    <expect state="served"><within>0.1</within></expect>
+    <expect state="playing"><within>2.1</within></expect>
+    <expect object="status" variable="pace"><equal><add><value>was.pace</value><value>8</value></add></equal></expect>
+    <set variable="status.pace">94</set>
+    <become object="slices" sprite="served" />
+    <expect state="served"><within>0.1</within></expect>
+    <expect state="playing"><within>2.1</within></expect>
+    <expect object="status" variable="pace"><equal>96</equal></expect>
+  </test>
+
+  <test name="onepinch" from="playing">
+    <says>while one pinch is in the air, no other is thrown, and none is lost for it</says>
+    <tap button="e" /> <tap button="e" />
+    <expect object="flour" total="count"><equal>1</equal></expect>
+    <expect object="status" variable="flour"><equal>4</equal></expect>
+  </test>
+
+  <test name="ladders" from="nomice">
+    <says>w climbs a ladder and s goes down it, and the cook stops a rung on once the key is let go</says>
+    <set variable="cook.x">320</set> <set variable="cook.y">352</set>
+    <press button="w" /> <wait>0.2</wait> <release button="w" /> <wait>0.6</wait>
+    <expect object="cook" variable="y"><below>350</below></expect>
+    <expect object="cook" variable="y"><atleast>287</atleast></expect>
+    <set variable="cook.y">224</set>
+    <press button="s" /> <wait>0.2</wait> <release button="s" /> <wait>0.6</wait>
+    <expect object="cook" variable="y"><above>226</above></expect>
+    <expect object="cook" variable="y"><atmost>289</atmost></expect>
+  </test>
+
+  <test name="haltsright" from="nomice">
+    <says>and on a shelf, going right</says>
+    <remember name="was" object="cook" />
+    <press button="d" /> <wait>0.1</wait> <release button="d" /> <wait>0.6</wait>
+    <expect object="cook" variable="x"><above>was.x</above></expect>
+    <expect object="cook" variable="x"><atmost><add><value>was.x</value><value>34</value></add></atmost></expect>
+  </test>
 </tests>

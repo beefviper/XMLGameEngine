@@ -262,4 +262,62 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="walks" from="calm">
+    <says>Pim walks both ways, and stops at the side</says>
+    <remember name="was" object="pim" />
+    <press button="d" /> <wait>0.3</wait> <release button="d" />
+    <expect object="pim" variable="x"><above>was.x</above></expect>
+    <remember name="was" object="pim" />
+    <press button="a" /> <wait>0.2</wait> <release button="a" />
+    <expect object="pim" variable="x"><below>was.x</below></expect>
+    <press button="a" /> <wait>3</wait> <release button="a" />
+    <expect object="pim" variable="x"><atleast>-1</atleast></expect>
+  </test>
+
+  <test name="round" from="playing">
+    <says>the floes, the gulls and the fish go round</says>
+    <set variable="night1.row1.3.1.x">790</set> <set variable="gull1.x">790</set> <set variable="gull1.velocity.x">90</set>
+    <set variable="night1.row2.1.1.x">-110</set> <set variable="fish.x">-20</set>
+    <expect object="fish" variable="velocity.x"><equal>-60</equal></expect>
+    <expect object="night1.row1.3.1" variable="x"><below>300</below><within>2.5</within></expect>
+    <expect object="gull1" variable="x"><below>300</below><within>2.5</within></expect>
+    <expect object="night1.row2.1.1" variable="x"><above>300</above><within>2.5</within></expect>
+    <expect object="fish" variable="x"><above>300</above><within>2.5</within></expect>
+  </test>
+
+  <test name="sinkstime" from="calm">
+    <says>it takes a second and a fifth to sink</says>
+    <set variable="pim.x">200</set>
+    <tap button="s" />
+    <expect object="pim"><hidden /><within>0.5</within></expect>
+    <expect object="pim"><hidden /><for>1</for></expect>
+    <expect object="pim"><shown /><within>0.35</within></expect>
+  </test>
+
+  <test name="warmagain" from="door">
+    <says>the next night begins warm</says>
+    <expect object="thermometer" variable="degrees"><atleast>44</atleast></expect>
+  </test>
+
+  <test name="fishworth" from="calm">
+    <says>two hundred, no more</says>
+    <set variable="night1.row3.1.1.x"><subtract><value>fish.x</value><value>40</value></subtract></set>
+    <set variable="pim.score">0</set>
+    <set variable="pim.x">fish.x</set> <set variable="pim.y"><subtract><value>night1.row3.1.1.y</value><value>2</value></subtract></set>
+    <expect object="fish"><hidden /><within>0.1</within></expect>
+    <expect object="pim" variable="score"><below>300</below></expect>
+  </test>
+
+  <test name="warmth" from="calm">
+    <says>ten for each degree left at the door</says>
+    <set variable="pim.blocks">15</set>
+    <expect object="night1.door"><shown /><within>0.1</within></expect>
+    <set variable="pim.score">0</set> <set variable="thermometer.degrees">30</set>
+    <press button="d" />
+    <expect object="pim" variable="nights"><equal>1</equal><within>6.7</within></expect>
+    <release button="d" />
+    <expect object="pim" variable="score"><atmost>300</atmost></expect>
+    <expect object="pim" variable="score"><atleast>230</atleast></expect>
+  </test>
 </tests>

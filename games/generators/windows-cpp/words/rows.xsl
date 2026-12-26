@@ -368,23 +368,10 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
     <xsl:value-of select="concat($indent, 'for (')" /><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('* ', $called, ' : ')" /><xsl:apply-templates select="." mode="list" /><xsl:value-of select="concat(')', $end)" />
   </xsl:template>
 
-  <!-- how wide or high the whole block is, for <centered /> -->
+  <!-- how wide or high one of them is: <centered /> puts the first one's middle there -->
   <xsl:template match="group[columns | rows]" mode="extent">
     <xsl:param name="axis" />
-    <xsl:variable name="count"><xsl:choose>
-      <xsl:when test="$axis = 'x' and columns"><xsl:value-of select="number(columns)" /></xsl:when>
-      <xsl:when test="$axis = 'y' and rows"><xsl:value-of select="number(rows)" /></xsl:when>
-      <xsl:otherwise>1</xsl:otherwise>
-    </xsl:choose></xsl:variable>
-    <xsl:variable name="one" select="(sprite/*/width[$axis = 'x'] | sprite/*/height[$axis = 'y'])" />
-    <xsl:variable name="gap" select="padding/*[name() = $axis]" />
-    <xsl:choose>
-      <xsl:when test="$count = 1"><xsl:apply-templates select="$one" mode="value"><xsl:with-param name="wrap" select="2" /></xsl:apply-templates></xsl:when>
-      <xsl:otherwise>
-        <xsl:value-of select="$count" /><xsl:text> * </xsl:text><xsl:apply-templates select="$one" mode="value"><xsl:with-param name="wrap" select="3" /></xsl:apply-templates>
-        <xsl:if test="$gap"><xsl:value-of select="concat(' - ', $count - 1, ' * ')" /><xsl:apply-templates select="$gap" mode="value"><xsl:with-param name="wrap" select="3" /></xsl:apply-templates></xsl:if>
-      </xsl:otherwise>
-    </xsl:choose>
+    <xsl:apply-templates select="(sprite/*/width[$axis = 'x'] | sprite/*/height[$axis = 'y'])" mode="value"><xsl:with-param name="wrap" select="2" /></xsl:apply-templates>
   </xsl:template>
 
   <xsl:template name="arrange">

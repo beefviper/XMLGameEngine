@@ -279,4 +279,13 @@
     <expect object="squares.41" variable="open"><equal>1</equal></expect>
   </test>
 
+  <test name="afterboom" from="boom">
+    <says>a win after a game lost says so, with its sound</says>
+    <tap button="space" /> <tap button="num1" />
+    <wait>0.02</wait>
+    <set variable="status.opened">71</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect sound="won" />
+    <expect object="message" sprite="won" />
+  </test>
 </tests>

@@ -249,4 +249,93 @@
     <wait>0.1</wait>
     <expect sound="hum" />
   </test>
+
+  <test name="everyway" from="playing">
+    <says>down and left too, and it stops at the left side</says>
+    <remember name="was" object="wasp" />
+    <press button="s" /> <wait>0.2</wait> <release button="s" />
+    <expect object="wasp" variable="y"><above>was.y</above></expect>
+    <press button="a" /> <wait>0.1</wait> <release button="a" />
+    <expect object="wasp" variable="x"><below>was.x</below></expect>
+    <press button="a" /> <wait>1</wait> <release button="a" />
+    <expect object="wasp" variable="x"><atleast>-1</atleast></expect>
+  </test>
+
+  <test name="dartspent" from="playing">
+    <says>a dart is spent on the comb, and one that misses is gone at the edge</says>
+    <die object="guard" />
+    <set variable="wasp.x">200</set> <set variable="wasp.y">30</set>
+    <press button="a" /> <wait>0.05</wait> <release button="a" />
+    <tap button="space" />
+    <wait>0.05</wait>
+    <expect object="dart" total="count"><equal>1</equal></expect>
+    <expect object="dart" total="count"><equal>0</equal><within>1</within></expect>
+    <press button="d" /> <wait>0.05</wait> <release button="d" />
+    <set variable="wasp.x">520</set> <set variable="wasp.y"><add><value>queen.y</value><value>8</value></add></set>
+    <tap button="space" />
+    <expect object="dart" total="count"><equal>0</equal><within>0.35</within></expect>
+  </test>
+
+  <test name="blastgone" from="playing">
+    <says>a stinger that misses is gone at the right side</says>
+    <die object="guard" />
+    <reveal object="stinger" />
+    <wait>0.02</wait>
+    <tap button="space" />
+    <set variable="blast.1.x">700</set> <set variable="blast.1.y">2</set>
+    <wait>0.02</wait>
+    <expect object="blast" total="count"><equal>0</equal><within>1</within></expect>
+    <expect object="queen"><shown /></expect>
+  </test>
+
+  <test name="touchqueen" from="playing">
+    <says>the wasp that touches the queen has its stinger</says>
+    <die object="guard" />
+    <die object="cells" />
+    <expect object="stinger"><hidden /></expect>
+    <set variable="wasp.x">queen.x</set> <set variable="wasp.y">queen.y</set>
+    <expect object="stinger"><shown /><within>0.1</within></expect>
+  </test>
+
+  <test name="backaway" from="stung">
+    <says>and the guard, the fury and the wasp are back where they start</says>
+    <expect object="wasp" variable="x"><equal>60</equal></expect>
+    <expect object="wasp" variable="y"><equal>288</equal></expect>
+    <expect object="guard" distance="wasp"><above>300</above></expect>
+    <expect object="fury"><hidden /></expect>
+  </test>
+
+  <test name="freshhive" from="playing">
+    <says>for a new hive all three are back where they start</says>
+    <set variable="wasp.x">200</set> <set variable="wasp.y">30</set>
+    <set variable="guard.x">640</set> <set variable="guard.y">30</set>
+    <spawn object="blast"><position><x><subtract><value>queen.x</value><value>10</value></subtract></x><y><add><value>queen.y</value><value>8</value></add></y></position></spawn>
+    <expect state="destroyed"><within>0.5</within></expect>
+    <expect state="playing"><within>2.5</within></expect>
+    <expect object="wasp" variable="x"><equal>60</equal></expect>
+    <expect object="wasp" variable="y"><equal>288</equal></expect>
+    <expect object="guard" variable="y"><above>250</above></expect>
+    <expect object="guard" distance="wasp"><above>300</above></expect>
+    <expect object="fury"><hidden /></expect>
+  </test>
+
+  <test name="furyhome" from="playing">
+    <says>a wasp lost to the guard sends the fury home too</says>
+    <spawn object="fury"><position><x>700</x><y>500</y></position></spawn>
+    <expect object="fury" total="count"><equal>1</equal></expect>
+    <set variable="guard.x"><add><value>wasp.x</value><value>20</value></add></set> <set variable="guard.y"><add><value>wasp.y</value><value>10</value></add></set>
+    <expect state="hit"><within>0.5</within></expect>
+    <expect state="playing"><within>2</within></expect>
+    <expect object="fury" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="furygone" from="playing">
+    <says>a queen shot down leaves no fury behind for the new hive</says>
+    <spawn object="fury"><position><x>700</x><y>560</y></position></spawn>
+    <expect object="fury" total="count"><equal>1</equal></expect>
+    <spawn object="blast"><position><x><subtract><value>queen.x</value><value>10</value></subtract></x><y><add><value>queen.y</value><value>8</value></add></y></position></spawn>
+    <expect state="destroyed"><within>0.5</within></expect>
+    <expect state="playing"><within>2.5</within></expect>
+    <expect object="fury" total="count"><equal>0</equal></expect>
+  </test>
 </tests>

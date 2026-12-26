@@ -354,4 +354,62 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="backwards" from="hops">
+    <says>it hops back and to the left too</says>
+    <tap button="a" /> <wait>0.02</wait>
+    <expect object="duckling" variable="x"><equal>292</equal></expect>
+    <tap button="s" /> <wait>0.02</wait>
+    <expect object="duckling" variable="y"><equal>632</equal></expect>
+  </test>
+
+  <test name="paces" from="playing">
+    <says>every row of the road and the river has a pace and a way of its own</says>
+    <expect object="logrow2.1.1" variable="velocity.x"><equal>84</equal></expect>
+    <expect object="lilyrow3.1.1" variable="velocity.x"><equal>-96</equal></expect>
+    <expect object="logrow4.1.1" variable="velocity.x"><equal>120</equal></expect>
+    <expect object="logrow5.1.1" variable="velocity.x"><equal>60</equal></expect>
+    <expect object="lilyrow6.1.1" variable="velocity.x"><equal>-72</equal></expect>
+    <expect object="truckrow8.1.1" variable="velocity.x"><equal>-78</equal></expect>
+    <expect object="carrow9.1.1" variable="velocity.x"><equal>192</equal></expect>
+    <expect object="carrow11.1.1" variable="velocity.x"><equal>72</equal></expect>
+    <expect object="carrow10.1.1" variable="velocity.x"><equal>-96</equal></expect>
+    <expect object="carrow12.1.1" variable="velocity.x"><equal>-60</equal></expect>
+  </test>
+
+  <test name="logs" from="playing">
+    <says>the three logs of the row by the bank are evenly spread</says>
+    <expect object="logrow5.2.1" variable="x"><atleast><add><value>logrow5.1.1.x</value><value>251.9</value></add></atleast></expect>
+    <expect object="logrow5.2.1" variable="x"><atmost><add><value>logrow5.1.1.x</value><value>252.1</value></add></atmost></expect>
+  </test>
+
+  <test name="surfaces" from="sinks">
+    <says>the pad is back up a second and a half later</says>
+    <expect object="lilyrow3.1.1" sprite="up"><within>1.7</within></expect>
+  </test>
+
+  <test name="splashtime" from="drowns">
+    <says>and the clock starts again for the next duckling</says>
+    <expect object="clock" variable="time"><atleast>39</atleast></expect>
+  </test>
+
+  <test name="inthewater" from="playing">
+    <says>a duckling is gone a second and three fifths before the next is there, with a clock of its own</says>
+    <set variable="clock.time">20</set>
+    <set variable="duckling.x">190</set> <set variable="duckling.y">344</set>
+    <tap button="w" />
+    <expect object="duckling"><hidden /><within>0.1</within></expect>
+    <expect object="duckling"><hidden /><for>1.4</for></expect>
+    <expect object="duckling"><shown /><within>0.35</within></expect>
+    <expect object="clock" variable="time"><atleast>39</atleast></expect>
+  </test>
+
+  <test name="freshclock" from="playing">
+    <says>a duckling home, the clock starts again</says>
+    <set variable="clock.time">20</set>
+    <set variable="duckling.x">100</set> <set variable="duckling.y">104</set> <tap button="w" />
+    <expect sound="home"><within>0.05</within></expect>
+    <expect object="duckling" variable="homes"><equal>1</equal></expect>
+    <expect object="clock" variable="time"><atleast>39</atleast></expect>
+  </test>
 </tests>

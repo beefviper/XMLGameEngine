@@ -177,6 +177,7 @@ int main()
       <xsl:for-each select="ancestor-or-self::*[self::object or self::group][not(group)]/timers/timer[@name]">
         <xsl:value-of select="concat($indent, $it, '.timer(', $called, ', &quot;', @name, '&quot;, ', $field, '.')" /><xsl:apply-templates select="." mode="clock" /><xsl:text>);&#10;</xsl:text>
       </xsl:for-each>
+      <xsl:if test="$counts-turns and count(. | $players/member) = count($players/member)"><xsl:value-of select="concat($indent, $it, '.number(', $called, ', &quot;quiet&quot;, game.quiet);&#10;')" /></xsl:if>
       <xsl:for-each select="$packs[@class = current()/holds/@class][1]/variables/variable | $tables[@class = current()/holds/@class][1]/item[1]/variables/variable">
         <xsl:value-of select="concat($indent, $it, '.top(', $called, ', &quot;', @name, '&quot;, ', $field, ', [](const auto&amp; one) { return one.')" /><xsl:call-template name="member-name" /><xsl:text>; });&#10;</xsl:text>
       </xsl:for-each>

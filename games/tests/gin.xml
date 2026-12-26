@@ -342,4 +342,77 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="hand_moves" from="hand">
+    <says>the keys move the hand from card to card, and up to the piles</says>
+    <point><x><add><value>cards.13.4.x</value><value>20</value></add></x><y><add><value>cards.13.4.y</value><value>30</value></add></y></point>
+    <wait>0.02</wait>
+    <remember name="was" object="you" />
+    <tap button="a" />
+    <expect object="you" variable="x"><below>was.x</below></expect>
+    <tap button="d" />
+    <expect object="you" variable="x"><equal>was.x</equal></expect>
+    <tap button="w" />
+    <expect object="you" variable="y"><below>was.y</below></expect>
+    <tap button="s" />
+    <expect object="you" variable="y"><equal>was.y</equal></expect>
+  </test>
+
+  <test name="words" from="knocks">
+    <says>the message says when the cards are dealt, and goes when they are</says>
+    <tap button="space" />
+    <expect object="message" sprite="dealing"><within>0.05</within></expect>
+    <expect object="table" sprite="drawing"><within>2</within></expect>
+    <expect object="message" sprite="none"><within>0.05</within></expect>
+  </test>
+
+  <test name="northgin" from="playing">
+    <says>north scores 25 more for gin as well, and nothing is laid off</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.2.2" into="mine" /> <send object="cards.4.2" into="mine" /> <send object="cards.6.2" into="mine" />
+        <send object="cards.8.2" into="mine" /> <send object="cards.10.2" into="mine" /> <send object="cards.12.2" into="mine" />
+        <send object="cards.2.3" into="mine" /> <send object="cards.4.3" into="mine" /> <send object="cards.6.3" into="mine" />
+        <send object="cards.8.3" into="mine" />
+        <send object="cards.1.1" into="northcards" /> <send object="cards.2.1" into="northcards" /> <send object="cards.3.1" into="northcards" />
+        <send object="cards.4.4" into="northcards" /> <send object="cards.5.4" into="northcards" /> <send object="cards.6.4" into="northcards" />
+        <send object="cards.9.3" into="northcards" /> <send object="cards.9.2" into="northcards" /> <send object="cards.9.1" into="northcards" />
+        <send object="cards.9.4" into="northcards" />
+        <send object="cards.12.4" into="discard" />
+    <send object="cards.13.2" into="stock" />
+    <point><x><add><value>discard.x</value><value>20</value></add></x><y><add><value>discard.y</value><value>30</value></add></y></point> <tap button="space" />
+    <wait>0.05</wait>
+    <point><x><add><value>cards.12.4.x</value><value>20</value></add></x><y><add><value>cards.12.4.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="table" sprite="done"><within>20</within></expect>
+    <expect object="message" sprite="northgin" />
+    <expect object="north" variable="score"><equal>85</equal></expect>
+    <expect object="you" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="northcut" from="playing">
+    <says>and against no more than its own you score the difference and 25</says>
+    <send from="cards" into="stock"><all /></send>
+        <send object="cards.2.2" into="mine" /> <send object="cards.3.2" into="mine" /> <send object="cards.4.2" into="mine" />
+        <send object="cards.11.1" into="mine" /> <send object="cards.11.2" into="mine" /> <send object="cards.11.3" into="mine" />
+        <send object="cards.5.3" into="mine" /> <send object="cards.6.3" into="mine" /> <send object="cards.7.3" into="mine" />
+        <send object="cards.1.3" into="mine" />
+        <send object="cards.1.1" into="northcards" /> <send object="cards.2.1" into="northcards" /> <send object="cards.3.1" into="northcards" />
+        <send object="cards.4.4" into="northcards" /> <send object="cards.5.4" into="northcards" /> <send object="cards.6.4" into="northcards" />
+        <send object="cards.9.3" into="northcards" /> <send object="cards.9.2" into="northcards" /> <send object="cards.9.1" into="northcards" />
+        <send object="cards.13.1" into="northcards" />
+        <send object="cards.12.4" into="discard" />
+    <send object="cards.13.2" into="stock" />
+    <point><x><add><value>discard.x</value><value>20</value></add></x><y><add><value>discard.y</value><value>30</value></add></y></point> <tap button="space" />
+    <wait>0.05</wait>
+    <point><x><add><value>cards.12.4.x</value><value>20</value></add></x><y><add><value>cards.12.4.y</value><value>30</value></add></y></point> <tap button="space" />
+    <expect object="table" sprite="done"><within>20</within></expect>
+    <expect object="message" sprite="northcut" />
+    <expect object="you" variable="score"><equal>34</equal></expect>
+    <expect object="north" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="anew" from="paused">
+    <says>n while it is paused starts anew</says>
+    <tap button="n" />
+    <expect state="title" />
+  </test>
 </tests>

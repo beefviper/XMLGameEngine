@@ -115,7 +115,7 @@
     <expect object="shield.1" variable="x"><atleast><subtract><value><subtract><value><add><value>sight.x</value><value><divide><value>sight.width</value><value>2</value></divide></value></add></value><value><divide><value>shield.1.width</value><value>2</value></divide></value></subtract></value><value>12</value></subtract></atleast></expect> <expect object="shield.1" variable="x"><atmost><add><value><subtract><value><add><value>sight.x</value><value><divide><value>sight.width</value><value>2</value></divide></value></add></value><value><divide><value>shield.1.width</value><value>2</value></divide></value></subtract></value><value>12</value></add></atmost></expect>
     <expect object="shield.1" variable="y"><atleast><subtract><value><subtract><value><add><value>sight.y</value><value><divide><value>sight.height</value><value>2</value></divide></value></add></value><value><divide><value>shield.1.height</value><value>2</value></divide></value></subtract></value><value>12</value></subtract></atleast></expect> <expect object="shield.1" variable="y"><atmost><add><value><subtract><value><add><value>sight.y</value><value><divide><value>sight.height</value><value>2</value></divide></value></add></value><value><divide><value>shield.1.height</value><value>2</value></divide></value></subtract></value><value>12</value></add></atmost></expect>
     <expect object="shield.1"><shown /><for>0.6</for></expect>
-    <expect object="shield.1"><hidden /><within>0.3</within></expect>
+    <expect object="shield.1"><hidden /><within>0.2</within></expect>
   </test>
 
   <test name="stops" from="nosky">
@@ -196,5 +196,29 @@
     <says>any key ends it, and the title is back</says>
     <tap button="x" />
     <expect state="title" />
+  </test>
+
+  <test name="everyway" from="nosky">
+    <says>the sight is steered every way, and stops at the edges</says>
+    <remember name="was" object="sight" />
+    <press button="d" /> <wait>0.2</wait> <release button="d" />
+    <expect object="sight" variable="x"><above><add><value>was.x</value><value>10</value></add></above></expect>
+    <press button="w" /> <wait>0.2</wait> <release button="w" />
+    <expect object="sight" variable="y"><below><subtract><value>was.y</value><value>10</value></subtract></below></expect>
+    <remember name="was" object="sight" />
+    <press button="s" /> <wait>0.2</wait> <release button="s" />
+    <expect object="sight" variable="y"><above><add><value>was.y</value><value>10</value></add></above></expect>
+    <press button="d" /> <press button="w" /> <wait>3</wait> <release button="d" /> <release button="w" />
+    <expect object="sight"><shown /></expect>
+    <expect object="sight" variable="y"><atleast>-1</atleast></expect>
+  </test>
+
+  <test name="threeflares" from="sight">
+    <says>three flares in the air at once, and no more, each trailing its own line</says>
+    <tap button="space" /> <tap button="space" /> <tap button="space" /> <tap button="space" />
+    <expect class="flare" total="count"><equal>3</equal></expect>
+    <wait>0.05</wait>
+    <expect object="trail2" variable="height"><above>10</above></expect>
+    <expect object="trail3" variable="height"><above>10</above></expect>
   </test>
 </tests>

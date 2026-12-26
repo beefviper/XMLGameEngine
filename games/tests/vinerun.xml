@@ -302,4 +302,35 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="wheelsround" from="playing">
+    <says>the wheels go round: off at the left, in at the right</says>
+    <set variable="ivy.x">2</set> <set variable="wheels.1.x">-15</set>
+    <expect object="wheels.1" variable="x"><above>400</above><within>1</within></expect>
+  </test>
+
+  <test name="bites" from="playing">
+    <says>a hippo's mouth opens after three seconds, for one</says>
+    <enter scene="screen3" />
+    <wait>0.02</wait>
+    <expect object="hippos.1" sprite="shut"><for>2.8</for></expect>
+    <expect object="hippos.1" sprite="open"><within>0.4</within></expect>
+    <expect object="hippos.1" sprite="open"><for>0.8</for></expect>
+    <expect object="hippos.1" sprite="shut"><within>0.4</within></expect>
+  </test>
+
+  <test name="spider" from="playing">
+    <says>the spider in the crypt paces from side to side</says>
+    <enter scene="screen4" />
+    <wait>0.02</wait>
+    <set variable="spider.x">600</set>
+    <repeat>
+      <for>6</for>
+      <expect object="spider" variable="x"><atleast>-1</atleast></expect>
+      <expect object="spider" variable="x"><atmost>640</atmost></expect>
+      <wait>0.1</wait>
+    </repeat>
+    <set variable="spider.x">10</set>
+    <expect object="spider" variable="velocity.x"><above>0</above><within>4</within></expect>
+  </test>
 </tests>

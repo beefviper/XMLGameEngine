@@ -11,7 +11,7 @@
   a tune in two parts that goes round, the second one that is played once.
 -->
 
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
   <window name="Jingles">
     <width>400</width>
     <height>300</height>

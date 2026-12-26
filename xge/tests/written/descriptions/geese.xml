@@ -12,7 +12,7 @@
   goose at the boat, but for its bow and its stern, sinks it for a while.
 -->
 
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
   <window name="Geese">
     <width>400</width>
     <height>300</height>

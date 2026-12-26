@@ -299,4 +299,38 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="stakeback" from="both">
+    <says>the second hand's bet is gone with the hand</says>
+    <tap button="space" />
+    <send object="cards.13.1" into="stock" /> <send object="cards.10.2" into="stock" /> <send object="cards.9.3" into="stock" /> <send object="cards.8.1" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <expect object="table" variable="stake2"><equal>0</equal></expect>
+  </test>
+
+  <test name="insuredonce" from="insures">
+    <says>insurance is for that hand alone</says>
+    <tap button="space" />
+    <send object="cards.13.1" into="stock" /> <send object="cards.10.2" into="stock" /> <send object="cards.9.3" into="stock" /> <send object="cards.8.1" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <expect object="table" variable="insured"><equal>0</equal></expect>
+  </test>
+
+  <test name="dealerace" from="playing">
+    <says>the dealer's ace is 1 too when 11 is too many, and he draws a card at a time, with a sound</says>
+    <send object="cards.10.4" into="stock" /> <send object="cards.1.1" into="stock" /> <send object="cards.7.3" into="stock" /> <send object="cards.10.3" into="stock" /> <send object="cards.5.4" into="stock" /> <send object="cards.9.3" into="stock" /> <tap button="space" />
+    <expect object="table" sprite="playing"><within>0.5</within></expect>
+    <tap button="s" />
+    <expect object="dealer" variable="held"><equal>3</equal><within>1</within></expect>
+    <expect sound="deal" />
+    <expect object="table" sprite="done"><within>5</within></expect>
+    <expect object="dealer" variable="held"><equal>4</equal></expect>
+    <expect object="dealer" variable="worth"><equal>23</equal></expect>
+  </test>
+
+  <test name="fanned" from="points">
+    <says>your cards lie beside each other, 48 apart</says>
+    <expect object="cards.1.2" variable="x"><equal>player.x</equal></expect>
+    <expect object="cards.6.3" variable="x"><equal><add><value>player.x</value><value>48</value></add></equal></expect>
+  </test>
 </tests>

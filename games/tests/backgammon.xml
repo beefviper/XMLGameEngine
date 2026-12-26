@@ -652,4 +652,95 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="tiles" from="twoplayers">
+    <says>a point is 40 wide and holds a checker each 40, the first at 60 across and 90 down</says>
+    <expect object="whites.1" variable="x"><atleast>60</atleast></expect> <expect object="whites.1" variable="x"><atmost>62</atmost></expect> <expect object="whites.1" variable="y"><atleast>90</atleast></expect> <expect object="whites.1" variable="y"><atmost>92</atmost></expect>
+    <expect object="reds.15" variable="x"><atleast>540</atleast></expect> <expect object="reds.15" variable="x"><atmost>542</atmost></expect> <expect object="reds.15" variable="y"><atleast>490</atleast></expect> <expect object="reds.15" variable="y"><atmost>492</atmost></expect>
+  </test>
+
+  <test name="whitestuck">
+    <says>so for the other side</says>
+    <map name="board">
+      <row>......wrrrrrr.</row>
+      <row>.......rrrrrr.</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>............r.</row>
+      <row>.......w....r.</row>
+      <row>.......w....r.</row>
+    </map>
+    <tap button="num2" />
+    <pass object="players" /> <wait>0.05</wait>
+    <tap button="space" />
+    <expect object="table" sprite="stuck"><within>0.2</within></expect>
+    <tap button="space" />
+    <expect object="redside" sprite="playing" />
+    <expect object="table" sprite="rolling" />
+  </test>
+
+  <test name="ahead">
+    <says>the computer doubles once the other side has a tenth more to go than it has</says>
+    <map name="board">
+      <row>w...r..r......</row>
+      <row>w...r..r......</row>
+      <row>w...r..r......</row>
+      <row>w......r......</row>
+      <row>w......r......</row>
+      <row>..............</row>
+      <row>..............</row>
+      <row>r...w..w......</row>
+      <row>r...w..w......</row>
+      <row>r...w..w......</row>
+      <row>r...w..w....r.</row>
+      <row>r...w..w....r.</row>
+    </map>
+    <tap button="num1" />
+    <expect object="whiteside" variable="pips"><equal>135</equal></expect> <expect object="redside" variable="pips"><equal>167</equal></expect>
+    <pass object="players" />
+    <expect state="offered"><within>2</within></expect>
+  </test>
+
+  <test name="alike" from="twoplayers">
+    <says>a throw is two dice, or four of the same when they are alike, and what was left of the last is gone</says>
+    <tries>30</tries>
+    <expect object="rolled" variable="held"><equal>0</equal></expect>
+    <repeat>
+      <for>0.1</for>
+      <tap button="space" />
+      <expect object="table" sprite="moving" />
+      <condition object="dice.3" variable="worth"><equal>dice.4.worth</equal>
+        <expect object="rolled" variable="held"><equal>4</equal></expect>
+        <expect object="dice.1" variable="worth"><equal>dice.3.worth</equal></expect> <expect object="dice.2" variable="worth"><equal>dice.3.worth</equal></expect>
+        <otherwise><expect object="rolled" variable="held"><equal>2</equal></expect></otherwise>
+      </condition>
+      <become object="table" sprite="rolling" />
+    </repeat>
+  </test>
+
+  <test name="theirs" from="taken">
+    <says>a cube you were given is yours to double again, and dropped it is worth what it said</says>
+    <pass object="players" />
+    <wait>0.1</wait>
+    <expect object="whiteside" sprite="playing" />
+    <tap button="c" />
+    <expect state="offered"><within>0.1</within></expect>
+    <tap button="n" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="match" variable="winner"><equal>1</equal></expect>
+    <expect object="match" variable="won"><equal>2</equal></expect>
+    <expect object="score" variable="white"><equal>2</equal></expect>
+    <expect object="score" variable="red"><equal>0</equal></expect>
+  </test>
+
+  <test name="newgame" from="theirs">
+    <says>space starts the next</says>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
 </tests>

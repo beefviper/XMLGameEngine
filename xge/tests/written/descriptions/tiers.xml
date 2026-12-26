@@ -8,7 +8,7 @@
      shapes, a thing that goes out of play and comes back, looks of different
      sizes for a whole group, two mouse ways, and what remains counted above
      none. A target that knows the words writes it with nothing new. -->
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
   <window name="Tiers">
     <width>300</width>
     <height>200</height>

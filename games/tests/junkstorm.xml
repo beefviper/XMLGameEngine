@@ -222,4 +222,75 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="dripgone" from="playing">
+    <says>a drip that misses is gone at the ground, and one that hits is spent on the tug</says>
+    <spawn object="drip"><position><x>5</x><y>420</y></position></spawn>
+    <wait>0.05</wait>
+    <expect object="drip.1"><shown /></expect>
+    <expect object="drip.1"><hidden /><within>1</within></expect>
+    <expect object="player" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="kept" from="playing">
+    <says>the tug slides right as well as left, and stops at both sides</says>
+    <remember name="was" object="player" />
+    <press button="d" /> <wait>0.2</wait> <release button="d" />
+    <expect object="player" variable="x"><above>was.x</above></expect>
+    <set variable="player.x">10</set>
+    <press button="a" /> <wait>0.5</wait> <release button="a" />
+    <expect object="player" variable="x"><atleast>-1</atleast></expect>
+  </test>
+
+  <test name="rammed" from="playing">
+    <says>junk that comes down on the tug costs one too</says>
+    <enter scene="wave2" />
+    <set variable="wave2.junk.1.x">player.x</set> <set variable="wave2.junk.1.y">player.y</set>
+    <expect object="player"><hidden /><within>0.1</within></expect>
+    <expect sound="lost" />
+    <expect object="player" variable="lives"><equal>2</equal><within>2</within></expect>
+  </test>
+
+  <test name="wrecktime" from="playing">
+    <says>the wreck bursts for nine tenths of a second</says>
+    <spawn object="drip" />
+    <wait>0.02</wait>
+    <set variable="drip.1.x"><add><value>player.x</value><value>16</value></add></set> <set variable="drip.1.y"><subtract><value>player.y</value><value>10</value></subtract></set>
+    <expect object="player"><hidden /><within>0.3</within></expect>
+    <expect object="player"><hidden /><for>0.6</for></expect>
+    <expect object="player"><shown /><within>1</within></expect>
+  </test>
+
+  <test name="fuelbonus" from="playing">
+    <says>a wave cleared pays ten for each second of fuel left, the last one too, and sweeps the sky</says>
+    <wait>5.2</wait>
+    <tap button="space" />
+    <die object="wave1.junk" />
+    <expect scene="wave2"><within>0.1</within></expect>
+    <expect object="player" variable="score"><equal>400</equal></expect>
+    <expect class="drip" total="count"><equal>0</equal></expect>
+    <expect class="zap" total="count"><equal>0</equal></expect>
+    <enter scene="wave8" />
+    <wait>1.2</wait>
+    <set variable="player.score">0</set> <set variable="player.lives">3</set>
+    <die object="wave8.junk" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="player" variable="score"><equal>440</equal></expect>
+  </test>
+
+  <test name="dripspent" from="playing">
+    <says>the drip that bursts the tug is gone with it</says>
+    <spawn object="drip"><position><x><add><value>player.x</value><value>10</value></add></x><y><subtract><value>player.y</value><value>30</value></subtract></y></position></spawn>
+    <expect object="player"><hidden /><within>0.3</within></expect>
+    <expect object="drip.1"><hidden /></expect>
+  </test>
+
+  <test name="lasttug" from="playing">
+    <says>one tug left is enough to go on with</says>
+    <set variable="player.lives">2</set>
+    <spawn object="drip"><position><x><add><value>player.x</value><value>10</value></add></x><y><subtract><value>player.y</value><value>30</value></subtract></y></position></spawn>
+    <expect object="player" variable="lives"><equal>1</equal><within>1.7</within></expect>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

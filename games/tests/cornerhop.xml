@@ -234,4 +234,42 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="greencorner" from="twoplayers">
+    <says>green wins the same way, in the corner it goes for</says>
+    <map name="board">
+      <row>gggg....</row>
+      <row>ggg.....</row>
+      <row>gg......</row>
+      <row>.g......</row>
+      <row>...r....</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+    </map>
+    <tap button="space" /> <tap button="d" /> <tap button="space" />
+    <expect state="playing" />
+    <tap button="w" /> <tap button="a">3</tap> <tap button="space" />
+    <tap button="a" /> <tap button="space" />
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="green" />
+  </test>
+
+  <test name="mouse" from="twoplayers">
+    <says>the cursor follows the mouse, and a click picks up and puts down</says>
+    <tap button="w">4</tap> <wait>0.02</wait>
+    <remember name="at" object="cursor" />
+    <point><x>400</x><y>400</y></point> <wait>0.05</wait>
+    <expect object="cursor" variable="x"><atleast>336</atleast></expect> <expect object="cursor" variable="x"><atmost>404</atmost></expect>
+    <expect object="cursor" variable="y"><atleast>336</atleast></expect> <expect object="cursor" variable="y"><atmost>404</atmost></expect>
+    <remember name="mid" object="cursor" />
+    <point><x>460</x><y>400</y></point> <wait>0.05</wait>
+    <expect object="cursor" variable="x"><equal><add><value>mid.x</value><value>60</value></add></equal></expect> <expect object="cursor" variable="y"><equal>mid.y</equal></expect>
+    <point><x><add><value>at.x</value><value>30</value></add></x><y><add><value>at.y</value><value>30</value></add></y></point> <wait>0.05</wait>
+    <tap button="mouse.left" />
+    <expect object="cursor" sprite="held" />
+    <point><x><add><value>at.x</value><value>90</value></add></x><y><add><value>at.y</value><value>90</value></add></y></point> <wait>0.05</wait>
+    <tap button="mouse.left" />
+    <expect object="greens" sprite="moving" />
+  </test>
 </tests>

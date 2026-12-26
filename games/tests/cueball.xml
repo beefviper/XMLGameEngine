@@ -191,4 +191,15 @@
     <expect object="cueball" variable="velocity.y"><atleast><multiply><value>0.95</value><value><divide><value><multiply><value>cueball.velocity.x</value><value>rack.1.velocity.x</value></multiply></value><value><subtract><value>0</value><value>rack.1.velocity.y</value></subtract></value></divide></value></multiply></atleast></expect>
     <expect object="cueball" variable="velocity.y"><atmost><multiply><value>1.05</value><value><divide><value><multiply><value>cueball.velocity.x</value><value>rack.1.velocity.x</value></multiply></value><value><subtract><value>0</value><value>rack.1.velocity.y</value></subtract></value></divide></value></multiply></atmost></expect>
   </test>
+
+  <test name="cueback" from="playing">
+    <says>s and a move the cue down and left</says>
+    <press button="d" /> <press button="w" /> <wait>0.1</wait> <release button="d" /> <release button="w" />
+    <remember name="was" object="cue" />
+    <press button="s" /> <wait>0.2</wait> <release button="s" />
+    <expect object="cue" variable="y"><above><add><value>was.y</value><value>10</value></add></above></expect>
+    <remember name="was" object="cue" />
+    <press button="a" /> <wait>0.1</wait> <release button="a" />
+    <expect object="cue" variable="x"><below><subtract><value>was.x</value><value>5</value></subtract></below></expect>
+  </test>
 </tests>

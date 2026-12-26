@@ -163,4 +163,56 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="everyway" from="field">
+    <says>the shepherd walks up, down and left too, and stops at the edges of the field</says>
+    <remember name="before" object="shepherd" />
+    <press button="w" /> <wait>0.3</wait> <release button="w" />
+    <expect object="shepherd" variable="y"><below><subtract><value>before.y</value><value>30</value></subtract></below></expect>
+    <remember name="before" object="shepherd" />
+    <press button="s" /> <wait>0.3</wait> <release button="s" />
+    <expect object="shepherd" variable="y"><above><add><value>before.y</value><value>30</value></add></above></expect>
+    <remember name="before" object="shepherd" />
+    <press button="a" /> <wait>0.3</wait> <release button="a" />
+    <expect object="shepherd" variable="x"><below><subtract><value>before.x</value><value>30</value></subtract></below></expect>
+    <set variable="shepherd.x">20</set>
+    <press button="a" /> <wait>1</wait> <release button="a" />
+    <expect object="shepherd" variable="x"><atleast>-1</atleast></expect>
+  </test>
+
+  <test name="heels" from="field">
+    <says>a lamb that follows stands a step away from the shepherd, and no nearer</says>
+    <die object="wolf1" /> <die object="wolf2" />
+    <set variable="lamb1.x">300</set> <set variable="lamb1.y">300</set>
+    <wait>2.5</wait>
+    <expect object="lamb1" variable="speed"><atmost>1</atmost></expect>
+    <expect object="lamb1" variable="x"><atleast>348</atleast></expect> <expect object="lamb1" variable="x"><atmost>365</atmost></expect>
+  </test>
+
+  <test name="hunts" from="field">
+    <says>the wolves go for the lambs</says>
+    <set group="lambs" variable="x">400</set>
+    <set group="lambs" variable="y">40</set>
+    <set variable="wolf1.x">200</set> <set variable="wolf1.y">80</set>
+    <set variable="wolf2.x">200</set> <set variable="wolf2.y">500</set>
+    <wait>1</wait>
+    <expect object="wolf1" variable="x"><above>240</above></expect>
+    <expect object="wolf2" variable="x"><above>210</above></expect>
+    <expect object="wolf2" variable="y"><below>470</below></expect>
+  </test>
+
+  <test name="boltsup" from="field">
+    <says>a lamb taken cries out, and those above and below it bolt up and down</says>
+    <set variable="shepherd.x">700</set> <set variable="shepherd.y">550</set>
+    <set variable="lamb1.x">400</set> <set variable="lamb1.y">300</set>
+    <set variable="lamb2.x">400</set> <set variable="lamb2.y">240</set>
+    <set variable="lamb3.x">400</set> <set variable="lamb3.y">360</set>
+    <set variable="wolf1.x">390</set> <set variable="wolf1.y">296</set>
+    <expect object="lamb1" sprite="taken"><within>0.1</within></expect>
+    <expect sound="taken" />
+    <expect object="lamb2" variable="velocity.y"><below>-50</below><within>0.1</within></expect>
+    <expect object="lamb3" variable="velocity.y"><above>50</above></expect>
+    <expect object="lamb1" sprite="taken"><for>0.1</for></expect>
+    <expect object="lamb1"><hidden /><within>0.2</within></expect>
+  </test>
 </tests>

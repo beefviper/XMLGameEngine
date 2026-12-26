@@ -1,0 +1,108 @@
+<!-- geese.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Geese should do. -->
+<tests game="geese" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="morning">
+    <says>in the morning three geese swim up and down, and the flag is on the boat</says>
+    <expect scene="morning" />
+    <expect object="morning.geese" total="count"><equal>3</equal></expect>
+    <expect object="morning.geese.1" variable="velocity.y"><equal>50</equal></expect> <expect object="morning.geese.2" variable="velocity.y"><equal>-50</equal></expect>
+    <press button="s" /> <wait>0.25</wait> <release button="s" />
+    <expect object="boat" variable="y"><atleast>164</atleast></expect> <expect object="boat" variable="y"><atmost>176</atmost></expect>
+    <expect object="flag" variable="x"><equal><add><value>boat.x</value><value>4</value></add></equal></expect> <expect object="flag" variable="y"><equal><subtract><value>boat.y</value><value>4</value></subtract></equal></expect>
+    <press button="w" /> <wait>2</wait> <release button="w" />
+    <expect object="boat" variable="y"><equal>0</equal></expect>
+  </test>
+
+  <test name="one">
+    <says>one crumb at a time, thrown from the boat</says>
+    <tap button="space" />
+    <tap button="space" />
+    <expect object="crumb" total="count"><equal>1</equal></expect>
+    <expect object="crumb.1" variable="velocity.x"><equal>300</equal></expect>
+    <expect object="crumb.1"><hidden /><within>1.5</within></expect>
+  </test>
+
+  <test name="fed">
+    <says>a goose that is fed leaves three goslings</says>
+    <set variable="morning.geese.1.x">100</set> <set variable="morning.geese.1.y">142</set> <set variable="morning.geese.1.velocity.x">0</set> <set variable="morning.geese.1.velocity.y">0</set>
+    <set variable="morning.geese.2.x">340</set> <set variable="morning.geese.2.y">20</set> <set variable="morning.geese.2.velocity.x">0</set> <set variable="morning.geese.2.velocity.y">0</set>
+    <set variable="morning.geese.3.x">340</set> <set variable="morning.geese.3.y">280</set> <set variable="morning.geese.3.velocity.x">0</set> <set variable="morning.geese.3.velocity.y">0</set>
+    <tap button="space" />
+    <expect object="tally" variable="fed"><equal>1</equal><within>0.5</within></expect>
+    <expect object="morning.geese.1"><hidden /></expect>
+    <expect object="gosling" total="count"><equal>3</equal></expect>
+    <expect object="crumb.1"><hidden /></expect>
+  </test>
+
+  <test name="five" from="fed">
+    <says>five goslings are the most there are</says>
+    <set group="gosling" variable="x">250</set>
+    <set variable="morning.geese.2.x">60</set> <set variable="morning.geese.2.y">142</set> <set variable="morning.geese.2.velocity.x">0</set> <set variable="morning.geese.2.velocity.y">0</set>
+    <tap button="space" />
+    <expect object="tally" variable="fed"><equal>2</equal><within>0.5</within></expect>
+    <expect object="gosling" total="count"><equal>5</equal></expect>
+  </test>
+
+  <test name="sunk">
+    <says>a gosling at the middle of the boat sinks it for a second; by the bow it does no harm</says>
+    <set variable="morning.geese.1.x">340</set> <set variable="morning.geese.1.y">20</set> <set variable="morning.geese.1.velocity.x">0</set> <set variable="morning.geese.1.velocity.y">0</set>
+    <spawn object="gosling"><position><x>45</x><y>135</y></position></spawn>
+    <set variable="gosling.1.velocity.y">0</set>
+    <wait>0.3</wait>
+    <expect object="boat"><shown /></expect>
+    <spawn object="gosling"><position><x>45</x><y>148</y></position></spawn>
+    <set variable="gosling.2.velocity.y">0</set>
+    <expect object="boat"><hidden /><within>0.4</within></expect>
+    <expect object="splash" total="count"><equal>1</equal></expect>
+    <tap button="space" />
+    <expect object="crumb" total="count"><equal>0</equal></expect>
+    <expect object="boat"><shown /><within>1.1</within></expect>
+    <expect object="splash" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="evening">
+    <says>once the geese and goslings are gone it is evening: six asleep, and a swan</says>
+    <die object="morning.geese" />
+    <expect scene="evening"><within>0.2</within></expect>
+    <expect object="evening.geese" total="count"><equal>6</equal></expect>
+    <expect object="evening.geese" sprite="asleep" />
+    <expect object="swan"><shown /></expect>
+    <expect object="swan" variable="velocity.y"><equal>80</equal></expect>
+    <expect object="evening.geese.1.1" variable="x"><equal>330</equal></expect> <expect object="evening.geese.1.1" variable="y"><equal>60</equal></expect> <expect object="evening.geese.2.3" variable="x"><equal>356</equal></expect> <expect object="evening.geese.2.3" variable="y"><equal>164</equal></expect>
+  </test>
+
+  <test name="wakes" from="evening">
+    <says>the first crumb wakes a goose, the second is its supper; the swan has ten</says>
+    <die object="swan" />
+    <set variable="evening.geese.1.1.x">100</set> <set variable="evening.geese.1.1.y">142</set> <set variable="evening.geese.1.1.velocity.x">0</set> <set variable="evening.geese.1.1.velocity.y">0</set>
+    <tap button="space" />
+    <expect object="evening.geese.1.1" sprite="awake"><within>0.5</within></expect>
+    <expect object="tally" variable="fed"><equal>0</equal></expect>
+    <wait>0.1</wait>
+    <tap button="space" />
+    <expect object="tally" variable="fed"><equal>1</equal><within>0.5</within></expect>
+    <expect object="evening.geese.1.1"><hidden /></expect>
+  </test>
+
+  <test name="swan" from="evening">
+    <says>the swan is worth ten, and stays</says>
+    <set variable="swan.x">100</set> <set variable="swan.y">140</set> <set variable="swan.velocity.y">0</set>
+    <tap button="space" />
+    <expect object="tally" variable="fed"><equal>10</equal><within>0.5</within></expect>
+    <expect object="swan"><shown /></expect>
+  </test>
+
+  <test name="again" from="wakes">
+    <says>all six gone, it is morning again</says>
+    <die object="evening.geese" />
+    <expect scene="morning"><within>0.2</within></expect>
+    <expect object="morning.geese" total="count"><equal>3</equal></expect>
+    <expect object="tally" variable="fed"><equal>0</equal></expect>
+  </test>
+
+</tests>

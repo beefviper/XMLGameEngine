@@ -8,7 +8,7 @@
      the top only, one bat that goes both across and up and down, a wall that
      stands still, a line that is only painted, numbers named as words of a language, and two keys for one
      action. -->
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
   <window name="Cross &amp; ways">
     <width>400</width>
     <height>600</height>

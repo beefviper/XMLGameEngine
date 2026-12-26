@@ -205,4 +205,68 @@
     <expect object="status" variable="lives"><equal>3</equal></expect>
     <expect object="status" variable="score"><equal>0</equal></expect>
   </test>
+
+  <test name="downagain" from="ladder">
+    <says>and down it again</says>
+    <press button="s" /> <wait>1.3</wait> <release button="s" />
+    <wait>0.2</wait>
+    <expect object="sapper" variable="y"><equal>416</equal></expect>
+  </test>
+
+  <test name="halts" from="alone">
+    <says>on a ladder the sapper stops where the key is let go, up or down</says>
+    <press button="d" /> <wait>1.08</wait> <release button="d" />
+    <press button="w" /> <wait>0.4</wait> <release button="w" />
+    <wait>0.3</wait>
+    <remember name="was" object="sapper" />
+    <expect object="sapper" variable="y"><below>410</below></expect>
+    <wait>0.4</wait>
+    <expect object="sapper" variable="y"><equal>was.y</equal></expect>
+    <press button="s" /> <wait>0.1</wait> <release button="s" />
+    <wait>0.3</wait>
+    <remember name="was" object="sapper" />
+    <wait>0.4</wait>
+    <expect object="sapper" variable="y"><equal>was.y</equal></expect>
+  </test>
+
+  <test name="digsright" from="alone">
+    <says>e digs one to the right</says>
+    <tap button="e" />
+    <expect object="earth" sprite="dug"><within>0.1</within></expect>
+    <press button="d" /> <wait>0.25</wait> <release button="d" />
+    <wait>0.5</wait>
+    <expect object="sapper" variable="x"><above>224</above></expect>
+    <expect object="sapper" variable="y"><atleast>432</atleast></expect>
+  </test>
+
+  <test name="faster" from="door">
+    <says>where the guards are faster, though never past 96</says>
+    <expect object="status" variable="pace"><above>40</above></expect>
+    <remember name="was" object="status" />
+    <set variable="status.pace">94</set>
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="door" sprite="open"><within>0.1</within></expect>
+    <press button="a" />
+    <expect state="cleared"><within>3</within></expect>
+    <release button="a" />
+    <expect state="playing"><within>2.2</within></expect>
+    <expect object="status" variable="pace"><equal>96</equal></expect>
+  </test>
+
+  <test name="guardsback" from="hunt">
+    <says>and once the sapper is caught they are back where they came from</says>
+    <expect state="playing"><within>1.7</within></expect>
+    <expect object="guards.1" distance="sapper"><above>60</above></expect>
+    <expect object="guards.2" distance="sapper"><above>60</above></expect>
+  </test>
+
+  <test name="haltsdown" from="ladder">
+    <says>and on the way down too</says>
+    <press button="s" /> <wait>0.1</wait> <release button="s" />
+    <wait>0.3</wait>
+    <remember name="was" object="sapper" />
+    <expect object="sapper" variable="y"><below>400</below></expect>
+    <wait>0.4</wait>
+    <expect object="sapper" variable="y"><equal>was.y</equal></expect>
+  </test>
 </tests>

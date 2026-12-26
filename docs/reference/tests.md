@@ -224,4 +224,4 @@ What comes and goes (a shot, the pieces of a map) is in lists, each thing after 
 
 A written game says none of this itself. `xgecli volley --generate windows-cpp --answers` writes what goes beside it, `tests/answers.cpp`: which part of the program is which name in the game's file. `xge/tests/written/answers.h` does the talking. For a page it is `--generate web-js --answers`, `tests/answers.js` and `xge/tests/written/player.js`.
 
-None of it is written by hand for a game, or names one: a new game needs its file and its tests, and `ctest --test-dir build/generated` writes it out and plays them.
+None of it is written by hand for a game, or names one: a new game needs its file and its tests, and `ctest --test-dir build/generated` writes it out and plays them. The small games made only for the generators are the same: `xge/tests/written/descriptions/` and `xge/tests/written/tests/`.

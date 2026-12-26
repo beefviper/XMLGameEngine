@@ -81,7 +81,7 @@ function withRows(script) {
   for (const [map, lines] of Object.entries(rows)) {
     const name = maps[map.split('.').at(-1)];
     const written = new RegExp(`(\\nconst ${name} = \\{(?:\\n  .*)*?\\n  rows: )(?:\\[[^\\]]*\\]|Array\\(\\d+\\)\\.fill\\('[^']*'\\))`);
-    changed = changed.replace(written, (_, before) => `${before}[\n${lines.map(line => `    '${line}',\n`).join('')}  ]`);
+    changed = changed.replace(written, (_, before) => `${before}[\n${lines.map(line => `    '${line.replaceAll('\\', '\\\\')}',\n`).join('')}  ]`);
     // a map that is empty as it starts, where the page has no way to lay it
     if (!/\.letters\[letter\]\?\./.test(script)) {
       const start = new RegExp(`(\\nfunction start${name[0].toUpperCase()}${name.slice(1)}\\(\\) \\{(?:\\n  .*)*)\\n\\}`);
@@ -363,6 +363,10 @@ const told = {
     const found = find(name);
     const field = fields[variable] ?? camel(variable);
     if (found && !found.isThere && found.its.list) return 'yes';
+    if (found && variable === 'quiet' && isThere('quiet')) {
+      page.at(`quiet = ${Number(number)}`);
+      return 'yes';
+    }
     if (!found || typeof found.thing[field] === 'function' || numberOf(found, variable) === undefined) return '?';
     found.thing[field] = Number(number);
     if (field === 'x' || field === 'y') placed.add(found.thing);

@@ -84,7 +84,9 @@
       </xsl:for-each>
       <xsl:for-each select="$its/play[not(@sound = ../preceding-sibling::action[count(. | $driving) = count($driving)]/play/@sound)]">
         <xsl:text>  if (</xsl:text>
-        <xsl:for-each select="$its/play[@sound = current()/@sound]"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:text>down.</xsl:text><xsl:call-template name="drive-key" /></xsl:for-each>
+        <xsl:for-each select="$its/play[@sound = current()/@sound]"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:text>down.</xsl:text><xsl:call-template name="drive-key" />
+          <xsl:for-each select="../thrust/@burn"><xsl:value-of select="concat(' &amp;&amp; ', $one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="." /></xsl:call-template> &gt; 0</xsl:for-each>
+        </xsl:for-each>
         <xsl:value-of select="concat(&quot;) humming.add('&quot;, @sound, &quot;');&#10;&quot;)" />
       </xsl:for-each>
       <xsl:text>}&#10;</xsl:text>

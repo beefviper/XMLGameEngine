@@ -185,4 +185,13 @@
     <expect object="status" variable="lives"><equal>3</equal></expect>
     <expect object="status" variable="score"><equal>0</equal></expect>
   </test>
+
+  <test name="downwards" from="alone">
+    <says>the rabbit hops up, and down again</says>
+    <set variable="rabbit.x">224</set> <set variable="rabbit.y">352</set>
+    <tap button="s" />
+    <expect object="rabbit" variable="y"><above>380</above><within>1</within></expect>
+    <tap button="w" />
+    <expect object="rabbit" variable="y"><below>380</below><within>1</within></expect>
+  </test>
 </tests>

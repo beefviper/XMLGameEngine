@@ -719,4 +719,38 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="redwins" from="twoplayers">
+    <says>white with no piece left has lost, and red with none has too</says>
+    <map name="board">
+      <row>........</row>
+      <row>........</row>
+      <row>...w....</row>
+      <row>..r.....</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+    </map>
+    <tap button="w">2</tap> <tap button="space" />
+    <tap button="w">2</tap> <tap button="d" /> <tap button="space" />
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="winner" sprite="red" />
+  </test>
+
+  <test name="quietdraw" from="twoplayers">
+    <says>forty moves each with nothing taken is a draw</says>
+    <set variable="reds.quiet">80</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="winner" sprite="draw" />
+  </test>
+
+  <test name="jumperkey">
+    <says>J on the title turns that option on and off</says>
+    <expect object="options" variable="jumper"><equal>0</equal></expect>
+    <tap button="j" />
+    <expect object="options" variable="jumper"><equal>1</equal></expect>
+    <tap button="j" />
+    <expect object="options" variable="jumper"><equal>0</equal></expect>
+  </test>
 </tests>

@@ -1,0 +1,67 @@
+<!-- owls.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Owls should do. -->
+<tests game="owls" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="shoots">
+    <says>each gun shoots its own, the way it is turned, one at a time</says>
+    <tap button="a" /> <tap button="a" /> <tap button="b" />
+    <expect object="stone" total="count"><equal>1</equal></expect> <expect object="pebble" total="count"><equal>1</equal></expect>
+    <expect object="stone.1" variable="velocity.x"><equal>200</equal></expect> <expect object="stone.1" variable="velocity.y"><equal>0</equal></expect> <expect object="pebble.1" variable="velocity.x"><equal>0</equal></expect> <expect object="pebble.1" variable="velocity.y"><equal>200</equal></expect> <expect object="stone.1" variable="y"><equal>103</equal></expect> <expect object="pebble.1" variable="x"><atleast>202</atleast></expect> <expect object="pebble.1" variable="x"><atmost>210</atmost></expect>
+    <expect object="stone" total="count"><equal>0</equal><within>2</within></expect> <expect object="pebble" total="count"><equal>0</equal><within>2</within></expect>
+  </test>
+
+  <test name="calls">
+    <says>one owl comes each second, across to the lamp</says>
+    <expect object="night1.owls" total="count"><equal>0</equal></expect>
+    <wait>1.1</wait>
+    <expect object="night1.owls" total="count"><equal>1</equal></expect> <expect object="night1.owls" variable="velocity.x"><equal>-100</equal></expect>
+    <wait>1</wait>
+    <expect object="night1.owls" total="count"><equal>2</equal></expect>
+  </test>
+
+  <test name="lamp">
+    <says>an owl at the lamp puts it out, until the smoke has gone up</says>
+    <wait>1.1</wait>
+    <set variable="night1.owls.1.x">51</set>
+    <expect object="lamp"><hidden /><within>0.1</within></expect>
+    <expect object="night1.owls.1"><hidden /></expect>
+    <expect object="smoke" total="count"><equal>1</equal></expect>
+    <wait>0.55</wait>
+    <expect object="lamp"><hidden /></expect>
+    <expect object="lamp"><shown /><within>0.3</within></expect>
+    <expect object="smoke" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="hit">
+    <says>a stone takes one owl and is gone</says>
+    <wait>1.1</wait>
+    <set variable="night1.owls.1.x">120</set>
+    <tap button="a" />
+    <expect object="count" variable="hit"><equal>1</equal><within>0.5</within></expect>
+    <expect object="night1.owls.1"><hidden /></expect>
+    <expect object="stone" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="night">
+    <says>three down: the next night, a higher sky, no shot left, and two owls at once, quicker</says>
+    <expect object="night1.sky" variable="height"><equal>40</equal></expect>
+    <set variable="count.hit">3</set>
+    <press button="b" /> <release button="b" />
+    <expect scene="night2"><within>0.1</within></expect>
+    <expect object="night2.sky" variable="height"><equal>60</equal></expect> <expect object="count" variable="hit"><equal>0</equal></expect> <expect object="pebble" total="count"><equal>0</equal></expect> <expect object="night2.owls" total="count"><equal>0</equal></expect>
+    <wait>1.6</wait>
+    <expect object="night2.owls" total="count"><equal>2</equal></expect> <expect object="night2.owls" variable="velocity.x"><equal>-200</equal></expect>
+  </test>
+
+  <test name="over" from="night">
+    <says>R is the first night again</says>
+    <tap button="r" />
+    <expect scene="night1" />
+    <expect object="night1.owls" total="count"><equal>0</equal></expect> <expect object="count" variable="hit"><equal>0</equal></expect>
+  </test>
+
+</tests>

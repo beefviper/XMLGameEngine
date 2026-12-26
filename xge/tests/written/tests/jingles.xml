@@ -1,0 +1,70 @@
+<!-- jingles.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Jingles should do. -->
+<tests game="jingles" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="carol">
+    <says>the yard has its tune, going round</says>
+    <expect sound="carol" />
+    <wait>0.6</wait>
+    <expect sound="carol" />
+    <expect sound="drone"><silent /></expect>
+  </test>
+
+  <test name="points">
+    <says>what the group of all the vanes does is done by one of them</says>
+    <expect object="brass1" variable="heading"><equal>90</equal></expect> <expect object="brass2" variable="heading"><equal>90</equal></expect> <expect object="tin1" variable="heading"><equal>90</equal></expect>
+    <tap button="up" />
+    <expect object="brass1" variable="heading"><equal>90</equal></expect> <expect object="brass2" variable="heading"><equal>0</equal></expect> <expect object="tin1" variable="heading"><equal>90</equal></expect>
+  </test>
+
+  <test name="rings">
+    <says>each pair rings its own way</says>
+    <tap button="b" />
+    <expect sound="bell" />
+    <expect object="brass1" variable="rung"><equal>1</equal></expect> <expect object="brass2" variable="rung"><equal>0</equal></expect>
+    <tap button="t" />
+    <expect sound="bell" />
+    <expect object="tin1" variable="rung"><equal>2</equal></expect> <expect object="tin2" variable="rung"><equal>0</equal></expect>
+  </test>
+
+  <test name="drone">
+    <says>the right side starts the drone, and the left one ends it</says>
+    <set variable="sleigh.x">359</set>
+    <expect object="sleigh" variable="velocity.x"><equal>-200</equal><within>0.1</within></expect>
+    <expect sound="drone" />
+    <wait>1</wait>
+    <expect sound="drone" />
+    <set variable="sleigh.x">1</set>
+    <expect object="sleigh" variable="velocity.x"><equal>200</equal><within>0.1</within></expect>
+    <wait>0.05</wait>
+    <expect sound="drone"><silent /></expect>
+  </test>
+
+  <test name="stage">
+    <says>the stage has its own tune, played once, and the yard its own again after it</says>
+    <tap button="space" />
+    <expect state="stage" />
+    <expect object="bow"><shown /></expect>
+    <expect sound="fanfare" /> <expect sound="carol"><silent /></expect>
+    <wait>1</wait>
+    <expect sound="fanfare"><silent /></expect>
+    <tap button="space" />
+    <expect state="yard" /> <expect sound="carol" />
+  </test>
+
+  <test name="over">
+    <says>R turns and rings them back, and ends the drone</says>
+    <tap button="up" /> <tap button="b" /> <tap button="t" />
+    <set variable="sleigh.x">359</set>
+    <expect object="sleigh" variable="velocity.x"><equal>-200</equal><within>0.1</within></expect>
+    <tap button="r" />
+    <expect object="brass2" variable="heading"><equal>90</equal></expect> <expect object="brass1" variable="rung"><equal>0</equal></expect> <expect object="tin1" variable="rung"><equal>0</equal></expect>
+    <wait>0.05</wait>
+    <expect sound="drone"><silent /></expect>
+  </test>
+
+</tests>

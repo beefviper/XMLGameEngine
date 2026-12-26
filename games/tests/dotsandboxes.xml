@@ -391,4 +391,25 @@
     <tap button="pause" />
     <expect state="playing" />
   </test>
+
+  <test name="noboxes" from="twoplayers">
+    <says>no one has a box yet; up goes back up</says>
+    <expect object="score" variable="red"><equal>0</equal></expect> <expect object="score" variable="blue"><equal>0</equal></expect>
+    <tap button="s">2</tap> <expect object="cursor" variable="row"><equal>3</equal></expect>
+    <tap button="w" /> <expect object="cursor" variable="row"><equal>2</equal></expect>
+  </test>
+
+  <test name="bluewins" from="twoplayers">
+    <says>more boxes for blue, and blue wins</says>
+    <set variable="score.red">12</set> <set variable="score.blue">13</set> <set variable="score.open">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.winner" sprite="blue" /> <expect sound="win" />
+  </test>
+
+  <test name="redwins" from="twoplayers">
+    <says>more for red, and red does</says>
+    <set variable="score.red">13</set> <set variable="score.blue">12</set> <set variable="score.open">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.winner" sprite="red" /> <expect sound="win" />
+  </test>
 </tests>

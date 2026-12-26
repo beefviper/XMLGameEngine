@@ -1,0 +1,90 @@
+<!-- drift.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Drift should do. -->
+<tests game="drift" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="sizes">
+    <says>a picture is as big as its rows and its scale say, its own or its style's</says>
+    <expect object="gate" variable="x"><equal>140</equal></expect> <expect object="gate" variable="y"><equal>90</equal></expect> <expect object="gate" variable="width"><equal>20</equal></expect> <expect object="gate" variable="height"><equal>20</equal></expect> <expect object="left" variable="width"><equal>8</equal></expect> <expect object="left" variable="height"><equal>6</equal></expect> <expect object="dart" variable="width"><equal>3</equal></expect> <expect object="dart" variable="height"><equal>1</equal></expect>
+    <expect object="left"><color>orange</color></expect> <expect object="right"><color>cyan</color></expect> <expect object="gate"><color>gold</color></expect>
+  </test>
+
+  <test name="rows">
+    <says>odd rows go one way and even ones the other, but for the fifth, by its number</says>
+    <expect object="flakes.1.1" variable="velocity.x"><equal>60</equal></expect> <expect object="flakes.1.2" variable="velocity.x"><equal>-30</equal></expect> <expect object="flakes.1.3" variable="velocity.x"><equal>60</equal></expect> <expect object="flakes.1.4" variable="velocity.x"><equal>-30</equal></expect> <expect object="flakes.1.5" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="flakes" variable="velocity.y"><equal>20</equal></expect>
+  </test>
+
+  <test name="round">
+    <says>a flake goes round once it is wholly out</says>
+    <set variable="flakes.1.1.x">297</set>
+    <expect object="flakes.1.1" variable="x"><below>0</below><within>0.2</within></expect>
+    <set variable="flakes.1.5.y">197</set>
+    <expect object="flakes.1.5" variable="y"><below>0</below><within>0.3</within></expect>
+  </test>
+
+  <test name="again" from="round">
+    <says>R starts the flakes again: where they were, how they went</says>
+    <press button="r" /> <release button="r" />
+    <expect object="flakes.1.1" variable="x"><atleast>10</atleast></expect> <expect object="flakes.1.1" variable="x"><atmost>14</atmost></expect>
+    <expect object="flakes.2.2" variable="velocity.x"><equal>-30</equal></expect>
+  </test>
+
+  <test name="struck">
+    <says>the ring stops a dart on its outside, however fast</says>
+    <set variable="dart.x">5</set> <set variable="dart.y">99</set> <set variable="dart.velocity.x">6000</set> <set variable="dart.velocity.y">0</set>
+    <expect object="dart" variable="struck"><equal>1</equal><within>0.1</within></expect>
+    <expect object="dart" variable="x"><atleast>136.4</atleast></expect> <expect object="dart" variable="x"><atmost>137.6</atmost></expect>
+    <expect object="dart" variable="velocity.x"><equal>0</equal></expect>
+  </test>
+
+  <test name="inside">
+    <says>flying inside the ring it meets nothing until the far side</says>
+    <set variable="dart.x">146</set> <set variable="dart.y">99</set> <set variable="dart.velocity.x">40</set> <set variable="dart.velocity.y">0</set>
+    <wait>0.1</wait>
+    <expect object="dart" variable="struck"><equal>0</equal></expect>
+    <expect object="dart" variable="struck"><equal>1</equal><within>0.4</within></expect>
+    <expect object="dart" variable="x"><atleast>152.4</atleast></expect> <expect object="dart" variable="x"><atmost>153.6</atmost></expect>
+  </test>
+
+  <test name="open">
+    <says>O makes the ring small, and it is no longer in the way there</says>
+    <tap button="o" />
+    <expect object="gate" sprite="open" />
+    <expect object="gate" variable="width"><equal>5</equal></expect> <expect object="gate" variable="height"><equal>5</equal></expect> <expect object="gate"><color>red</color></expect>
+    <set variable="dart.x">150</set> <set variable="dart.y">99</set> <set variable="dart.velocity.x">60</set> <set variable="dart.velocity.y">0</set>
+    <wait>0.3</wait>
+    <expect object="dart" variable="struck"><equal>0</equal></expect> <expect object="dart" variable="velocity.x"><equal>60</equal></expect>
+  </test>
+
+  <test name="hook">
+    <says>a hook is met where it is drawn, each turned its own way round</says>
+    <set variable="dart.x">23</set> <set variable="dart.y">151</set> <set variable="dart.velocity.x">0</set> <set variable="dart.velocity.y">0</set>
+    <wait>0.1</wait>
+    <set variable="dart.x">61</set> <set variable="dart.y">151</set> <set variable="dart.velocity.x">0</set> <set variable="dart.velocity.y">0</set>
+    <wait>0.1</wait>
+    <expect object="dart" variable="struck"><equal>0</equal></expect> <expect object="left" variable="hits"><equal>0</equal></expect> <expect object="right" variable="hits"><equal>0</equal></expect>
+    <set variable="dart.x">66</set> <set variable="dart.y">140</set> <set variable="dart.velocity.x">0</set> <set variable="dart.velocity.y">60</set>
+    <expect object="right" variable="hits"><equal>1</equal><within>0.3</within></expect>
+    <expect sound="knock" />
+    <expect object="left" variable="hits"><equal>0</equal></expect>
+  </test>
+
+  <test name="home" from="hook">
+    <says>a hook that leaves goes back to its own place, its number kept</says>
+    <set variable="dart.y">20</set> <remember name="was" object="right" />
+    <set variable="right.velocity.x">6000</set>
+    <wait>0.2</wait>
+    <expect object="right" variable="x"><equal>60</equal></expect> <expect object="right" variable="y"><equal>150</equal></expect> <expect object="right" variable="velocity.x"><equal>0</equal></expect> <expect object="right" variable="hits"><equal>was.hits</equal></expect>
+  </test>
+
+  <test name="wraps">
+    <says>the dart goes round from one side to the other</says>
+    <set variable="dart.x">298</set> <set variable="dart.y">60</set> <set variable="dart.velocity.x">60</set> <set variable="dart.velocity.y">0</set>
+    <expect object="dart" variable="x"><below>10</below><within>0.3</within></expect>
+  </test>
+
+</tests>

@@ -36,6 +36,10 @@ A game is one XML file, but what it should do was written in C++, against the en
 
 `load/tests` reads the file into steps, checked by the schema and for names no schema can check. `engine/testplay` plays them on the null window, and `engine/tests` runs a file of them. The words are worked out there and not by the game's `Evaluator`: a test's numbers are few and are read as it runs. `xgecli --test` prints them (`testGames`), and `xgetest "[tests]"` plays every file in `games/tests/`, so a new one needs no C++.
 
+## Whether the tests check enough
+
+A test's name says little of what it would notice, so two sets are compared by breaking the game: each of its rules taken out and each of its numbers made another, one at a time, and both sets played on every broken game. What one notices and the other does not is a missing test. That is how the C++ tests and the written checks were held against the XML ones. It found tests that passed for the wrong reason, which no reading had: Crumbs' second treat was "tested" by a maze that brought the first.
+
 ## What it does not say
 
 - **The engine's own ways:** a computer thinking on another thread, one XML library or another, how a map is refused. Those tests stay in C++, whatever game they borrow.

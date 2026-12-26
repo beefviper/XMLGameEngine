@@ -1,0 +1,67 @@
+<!-- rearranged.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Rearranged should do. -->
+<tests game="rearranged" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="laid">
+    <says>a place and a speed from the group, a line of it the member's own</says>
+    <expect object="top" variable="x"><equal>240</equal></expect> <expect object="top" variable="y"><equal>10</equal></expect> <expect object="bottom" variable="y"><equal>780</equal></expect> <expect object="sparks.1" variable="velocity.x"><equal>60</equal></expect> <expect object="sparks.2" variable="velocity.x"><equal>-60</equal></expect> <expect object="puck" variable="velocity.y"><equal>-300</equal></expect>
+  </test>
+
+  <test name="bats">
+    <says>one key moves both bats, to the window's side</says>
+    <press button="a" /> <wait>0.5</wait> <release button="a" />
+    <expect object="top" variable="x"><atleast>108</atleast></expect> <expect object="top" variable="x"><atmost>132</atmost></expect> <expect object="bottom" variable="x"><equal>top.x</equal></expect>
+    <press button="left" /> <wait>2</wait> <release button="left" />
+    <expect object="top" variable="x"><equal>0</equal></expect> <expect object="bottom" variable="x"><equal>0</equal></expect>
+    <press button="d" /> <wait>3</wait> <release button="d" />
+    <expect object="top" variable="x"><equal>480</equal></expect> <expect object="bottom" variable="x"><equal>480</equal></expect>
+  </test>
+
+  <test name="nudge">
+    <says>Space gives the puck a speed across, and takes it away</says>
+    <set variable="puck.x">300</set> <set variable="puck.y">600</set> <set variable="puck.velocity.x">0</set> <set variable="puck.velocity.y">-10</set>
+    <press button="space" /> <wait>0.1</wait> <release button="space" />
+    <expect object="puck" variable="x"><atleast>315</atleast></expect> <expect object="puck" variable="x"><atmost>345</atmost></expect>
+    <remember name="was" object="puck" />
+    <wait>0.1</wait>
+    <expect object="puck" variable="x"><equal>was.x</equal></expect> <expect object="puck" variable="y"><below>was.y</below></expect>
+  </test>
+
+  <test name="past">
+    <says>past the top the puck starts again, still going where the held key says</says>
+    <press button="space" />
+    <set variable="puck.x">400</set> <set variable="puck.y">2</set> <set variable="puck.velocity.x">0</set> <set variable="puck.velocity.y">-100</set>
+    <set variable="puck.velocity.x">300</set>
+    <expect object="puck" variable="y"><above>300</above><within>0.1</within></expect>
+    <expect object="puck" variable="velocity.x"><equal>300</equal></expect>
+  </test>
+
+  <test name="sides">
+    <says>a spark comes off every side</says>
+    <set variable="puck.x">1000</set>
+    <set variable="sparks.1.x">2</set> <set variable="sparks.1.y">400</set> <set variable="sparks.1.velocity.x">-100</set> <set variable="sparks.1.velocity.y">0</set>
+    <wait>0.05</wait>
+    <expect object="sparks.1" variable="velocity.x"><equal>100</equal></expect>
+    <set variable="sparks.1.x">588</set> <set variable="sparks.1.y">400</set> <set variable="sparks.1.velocity.x">100</set> <set variable="sparks.1.velocity.y">0</set>
+    <wait>0.05</wait>
+    <expect object="sparks.1" variable="velocity.x"><equal>-100</equal></expect>
+    <set variable="sparks.1.x">200</set> <set variable="sparks.1.y">2</set> <set variable="sparks.1.velocity.x">0</set> <set variable="sparks.1.velocity.y">-100</set>
+    <wait>0.05</wait>
+    <expect object="sparks.1" variable="velocity.y"><equal>100</equal></expect>
+    <set variable="sparks.1.x">200</set> <set variable="sparks.1.y">788</set> <set variable="sparks.1.velocity.x">0</set> <set variable="sparks.1.velocity.y">100</set>
+    <wait>0.05</wait>
+    <expect object="sparks.1" variable="velocity.y"><equal>-100</equal></expect>
+  </test>
+
+  <test name="wall">
+    <says>the wall is not seen, and a spark comes off it all the same</says>
+    <set variable="sparks.1.x">60</set> <set variable="sparks.1.y">280</set> <set variable="sparks.1.velocity.x">0</set> <set variable="sparks.1.velocity.y">-100</set>
+    <wait>0.1</wait>
+    <expect object="sparks.1" variable="velocity.y"><equal>100</equal></expect>
+  </test>
+
+</tests>

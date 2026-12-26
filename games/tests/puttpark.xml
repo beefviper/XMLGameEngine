@@ -191,4 +191,64 @@
     <expect object="card" variable="strokes"><equal>0</equal></expect>
     <expect object="ball" variable="velocity.x"><equal>0</equal></expect>
   </test>
+
+  <test name="aims" from="playing">
+    <says>a and d turn the arrow a third of the way round in a second, each its own way</says>
+    <expect object="arrow" sprite="ready"><within>0.1</within></expect>
+    <remember name="was" object="arrow" />
+    <press button="d" /> <wait>0.25</wait> <release button="d" />
+    <expect object="arrow" variable="heading"><atleast><add><value>was.heading</value><value>29</value></add></atleast></expect>
+    <expect object="arrow" variable="heading"><atmost><add><value>was.heading</value><value>37</value></add></atmost></expect>
+    <remember name="was" object="arrow" />
+    <press button="a" /> <wait>0.25</wait> <release button="a" />
+    <expect object="arrow" variable="heading"><atmost><subtract><value>was.heading</value><value>29</value></subtract></atmost></expect>
+    <expect object="arrow" variable="heading"><atleast><subtract><value>was.heading</value><value>37</value></subtract></atleast></expect>
+  </test>
+
+  <test name="slant" from="playing">
+    <says>a putt goes the way the arrow points, up and down the green too</says>
+    <expect object="arrow" sprite="ready"><within>0.1</within></expect>
+    <set variable="arrow.heading">45</set>
+    <set variable="arrow.power">50</set> <press button="space" /> <release button="space" />
+    <expect object="ball" variable="velocity.x"><above>50</above></expect>
+    <expect object="ball" variable="velocity.y"><below>-50</below></expect>
+  </test>
+
+  <test name="tee" from="sunk">
+    <says>on the next tee the ball lies still</says>
+    <expect object="ball" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="ball" variable="velocity.y"><equal>0</equal></expect>
+    <remember name="was" object="ball" />
+    <wait>0.5</wait>
+    <expect object="ball" variable="x"><equal>was.x</equal></expect>
+    <expect object="ball" variable="y"><equal>was.y</equal></expect>
+  </test>
+
+  <test name="deadstill" from="playing">
+    <says>all but stopped, the ball lies dead still</says>
+    <set variable="ball.x">400</set> <set variable="ball.y">300</set>
+    <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">12</set>
+    <set variable="arrow.rolling">1</set>
+    <expect object="arrow" variable="rolling"><equal>0</equal><within>5</within></expect>
+    <expect object="arrow" sprite="ready" />
+    <expect object="ball" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="ball" variable="velocity.y"><equal>0</equal></expect>
+  </test>
+
+  <test name="numbers" from="playing">
+    <says>every hole says its number</says>
+    <expect object="card" variable="hole"><equal>1</equal></expect>
+    <enter scene="hole4" /> <expect object="card" variable="hole"><equal>4</equal><within>0.2</within></expect>
+    <enter scene="hole5" /> <expect object="card" variable="hole"><equal>5</equal><within>0.2</within></expect>
+    <enter scene="hole6" /> <expect object="card" variable="hole"><equal>6</equal><within>0.2</within></expect>
+  </test>
+
+  <test name="lowside" from="playing">
+    <says>the wooden sides turn the ball back at the bottom too</says>
+    <set variable="ball.x">400</set> <set variable="ball.y">370</set>
+    <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">200</set>
+    <wait>0.4</wait>
+    <expect object="ball" variable="y"><below>400</below></expect>
+    <expect object="ball" variable="velocity.y"><below>0</below></expect>
+  </test>
 </tests>

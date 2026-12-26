@@ -1,0 +1,77 @@
+<!-- marbles.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Marbles should do. -->
+<tests game="marbles" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="heavy">
+    <says>a light marble bounces back off a heavy one, by what they weigh</says>
+    <set variable="light.x">5</set> <set variable="light.y">270</set> <set variable="light.velocity.x">0</set> <set variable="light.velocity.y">0</set> <set variable="still.x">55</set> <set variable="still.y">270</set> <set variable="still.velocity.x">0</set> <set variable="still.velocity.y">0</set> <set variable="boulder.x">105</set> <set variable="boulder.y">270</set> <set variable="boulder.velocity.x">0</set> <set variable="boulder.velocity.y">0</set> <set variable="crate1.x">155</set> <set variable="crate1.y">270</set> <set variable="crate1.velocity.x">0</set> <set variable="crate1.velocity.y">0</set> <set variable="crate2.x">205</set> <set variable="crate2.y">270</set> <set variable="crate2.velocity.x">0</set> <set variable="crate2.velocity.y">0</set>
+    <set variable="light.x">100</set> <set variable="light.y">100</set> <set variable="light.velocity.x">200</set> <set variable="light.velocity.y">0</set> <set variable="boulder.x">125</set> <set variable="boulder.y">90</set> <set variable="boulder.velocity.x">0</set> <set variable="boulder.velocity.y">0</set>
+    <expect object="light" variable="knocks"><equal>1</equal><within>0.3</within></expect>
+    <expect object="light" variable="velocity.x"><atleast>-108</atleast></expect> <expect object="light" variable="velocity.x"><atmost>-92</atmost></expect> <expect object="boulder" variable="velocity.x"><atleast>92</atleast></expect> <expect object="boulder" variable="velocity.x"><atmost>108</atmost></expect>
+  </test>
+
+  <test name="drags">
+    <says>a drag of its own in place of the group's: the boulder rolls on for less, the marble for more</says>
+    <set variable="light.x">5</set> <set variable="light.y">270</set> <set variable="light.velocity.x">0</set> <set variable="light.velocity.y">0</set> <set variable="still.x">55</set> <set variable="still.y">270</set> <set variable="still.velocity.x">0</set> <set variable="still.velocity.y">0</set> <set variable="boulder.x">105</set> <set variable="boulder.y">270</set> <set variable="boulder.velocity.x">0</set> <set variable="boulder.velocity.y">0</set> <set variable="crate1.x">155</set> <set variable="crate1.y">270</set> <set variable="crate1.velocity.x">0</set> <set variable="crate1.velocity.y">0</set> <set variable="crate2.x">205</set> <set variable="crate2.y">270</set> <set variable="crate2.velocity.x">0</set> <set variable="crate2.velocity.y">0</set>
+    <set variable="light.x">20</set> <set variable="light.y">20</set> <set variable="light.velocity.x">40</set> <set variable="light.velocity.y">0</set> <set variable="boulder.x">20</set> <set variable="boulder.y">100</set> <set variable="boulder.velocity.x">40</set> <set variable="boulder.velocity.y">0</set>
+    <wait>1</wait>
+    <expect object="light" variable="velocity.x"><atleast>33.54</atleast></expect> <expect object="light" variable="velocity.x"><atmost>33.74</atmost></expect> <expect object="boulder" variable="velocity.x"><atleast>19.9</atleast></expect> <expect object="boulder" variable="velocity.x"><atmost>20.1</atmost></expect>
+  </test>
+
+  <test name="crates">
+    <says>two square ones keep half the bounce, and what they carry is the same after</says>
+    <set variable="light.x">5</set> <set variable="light.y">270</set> <set variable="light.velocity.x">0</set> <set variable="light.velocity.y">0</set> <set variable="still.x">55</set> <set variable="still.y">270</set> <set variable="still.velocity.x">0</set> <set variable="still.velocity.y">0</set> <set variable="boulder.x">105</set> <set variable="boulder.y">270</set> <set variable="boulder.velocity.x">0</set> <set variable="boulder.velocity.y">0</set> <set variable="crate1.x">155</set> <set variable="crate1.y">270</set> <set variable="crate1.velocity.x">0</set> <set variable="crate1.velocity.y">0</set> <set variable="crate2.x">205</set> <set variable="crate2.y">270</set> <set variable="crate2.velocity.x">0</set> <set variable="crate2.velocity.y">0</set>
+    <set variable="crate1.x">40</set> <set variable="crate1.y">150</set> <set variable="crate1.velocity.x">120</set> <set variable="crate1.velocity.y">0</set> <set variable="crate2.x">70</set> <set variable="crate2.y">156</set> <set variable="crate2.velocity.x">0</set> <set variable="crate2.velocity.y">0</set>
+    <expect object="crate2" variable="velocity.x"><above>50</above><within>0.3</within></expect>
+    <expect object="crate1" variable="velocity.x"><atleast>27</atleast></expect> <expect object="crate1" variable="velocity.x"><atmost>33</atmost></expect> <expect object="crate2" variable="velocity.x"><atleast>86</atleast></expect> <expect object="crate2" variable="velocity.x"><atmost>94</atmost></expect>
+  </test>
+
+  <test name="post">
+    <says>against the side of the post a marble goes straight back, against its corner aside, and past it not at all</says>
+    <set variable="light.x">5</set> <set variable="light.y">270</set> <set variable="light.velocity.x">0</set> <set variable="light.velocity.y">0</set> <set variable="still.x">55</set> <set variable="still.y">270</set> <set variable="still.velocity.x">0</set> <set variable="still.velocity.y">0</set> <set variable="boulder.x">105</set> <set variable="boulder.y">270</set> <set variable="boulder.velocity.x">0</set> <set variable="boulder.velocity.y">0</set> <set variable="crate1.x">155</set> <set variable="crate1.y">270</set> <set variable="crate1.velocity.x">0</set> <set variable="crate1.velocity.y">0</set> <set variable="crate2.x">205</set> <set variable="crate2.y">270</set> <set variable="crate2.velocity.x">0</set> <set variable="crate2.velocity.y">0</set>
+    <set variable="light.x">150</set> <set variable="light.y">145</set> <set variable="light.velocity.x">120</set> <set variable="light.velocity.y">0</set>
+    <wait>0.2</wait>
+    <expect object="light" variable="velocity.x"><below>-110</below></expect> <expect object="light" variable="velocity.y"><equal>0</equal></expect>
+    <set variable="light.x">140</set> <set variable="light.y">113</set> <set variable="light.velocity.x">200</set> <set variable="light.velocity.y">0</set>
+    <wait>0.2</wait>
+    <expect object="light" variable="velocity.y"><below>-50</below></expect>
+    <set variable="light.x">162</set> <set variable="light.y">112</set> <set variable="light.velocity.x">10</set> <set variable="light.velocity.y">-10</set>
+    <wait>0.05</wait>
+    <expect object="light" variable="velocity.x"><atleast>9.7</atleast></expect> <expect object="light" variable="velocity.x"><atmost>10.3</atmost></expect> <expect object="light" variable="velocity.y"><atleast>-10.3</atleast></expect> <expect object="light" variable="velocity.y"><atmost>-9.7</atmost></expect>
+  </test>
+
+  <test name="peg">
+    <says>a round post turns a marble straight back too</says>
+    <set variable="light.x">5</set> <set variable="light.y">270</set> <set variable="light.velocity.x">0</set> <set variable="light.velocity.y">0</set> <set variable="still.x">55</set> <set variable="still.y">270</set> <set variable="still.velocity.x">0</set> <set variable="still.velocity.y">0</set> <set variable="boulder.x">105</set> <set variable="boulder.y">270</set> <set variable="boulder.velocity.x">0</set> <set variable="boulder.velocity.y">0</set> <set variable="crate1.x">155</set> <set variable="crate1.y">270</set> <set variable="crate1.velocity.x">0</set> <set variable="crate1.velocity.y">0</set> <set variable="crate2.x">205</set> <set variable="crate2.y">270</set> <set variable="crate2.velocity.x">0</set> <set variable="crate2.velocity.y">0</set>
+    <set variable="light.x">260</set> <set variable="light.y">45</set> <set variable="light.velocity.x">100</set> <set variable="light.velocity.y">0</set>
+    <expect object="light" variable="velocity.x"><below>-90</below><within>0.4</within></expect>
+  </test>
+
+  <test name="inside">
+    <says>two that lie one in the other are put apart, the light one further</says>
+    <set variable="light.x">5</set> <set variable="light.y">270</set> <set variable="light.velocity.x">0</set> <set variable="light.velocity.y">0</set> <set variable="still.x">55</set> <set variable="still.y">270</set> <set variable="still.velocity.x">0</set> <set variable="still.velocity.y">0</set> <set variable="boulder.x">105</set> <set variable="boulder.y">270</set> <set variable="boulder.velocity.x">0</set> <set variable="boulder.velocity.y">0</set> <set variable="crate1.x">155</set> <set variable="crate1.y">270</set> <set variable="crate1.velocity.x">0</set> <set variable="crate1.velocity.y">0</set> <set variable="crate2.x">205</set> <set variable="crate2.y">270</set> <set variable="crate2.velocity.x">0</set> <set variable="crate2.velocity.y">0</set>
+    <set variable="light.x">100</set> <set variable="light.y">100</set> <set variable="light.velocity.x">10</set> <set variable="light.velocity.y">0</set> <set variable="boulder.x">110</set> <set variable="boulder.y">90</set> <set variable="boulder.velocity.x">0</set> <set variable="boulder.velocity.y">0</set>
+    <wait>0.05</wait>
+    <expect object="light" variable="x"><below>98</below></expect> <expect object="light" distance="boulder"><atleast>29.5</atleast></expect> <expect object="boulder" variable="x"><below>113</below></expect>
+  </test>
+
+  <test name="sides">
+    <says>a marble comes off the side of the window</says>
+    <set variable="light.x">5</set> <set variable="light.y">270</set> <set variable="light.velocity.x">0</set> <set variable="light.velocity.y">0</set> <set variable="still.x">55</set> <set variable="still.y">270</set> <set variable="still.velocity.x">0</set> <set variable="still.velocity.y">0</set> <set variable="boulder.x">105</set> <set variable="boulder.y">270</set> <set variable="boulder.velocity.x">0</set> <set variable="boulder.velocity.y">0</set> <set variable="crate1.x">155</set> <set variable="crate1.y">270</set> <set variable="crate1.velocity.x">0</set> <set variable="crate1.velocity.y">0</set> <set variable="crate2.x">205</set> <set variable="crate2.y">270</set> <set variable="crate2.velocity.x">0</set> <set variable="crate2.velocity.y">0</set>
+    <set variable="still.x">375</set> <set variable="still.y">100</set> <set variable="still.velocity.x">120</set> <set variable="still.velocity.y">30</set>
+    <wait>0.1</wait>
+    <expect object="still" variable="velocity.x"><below>-110</below></expect> <expect object="still" variable="velocity.y"><above>25</above></expect>
+  </test>
+
+  <test name="again">
+    <says>R puts back the first marble and no other</says>
+    <set variable="light.x">5</set> <set variable="light.y">270</set> <set variable="light.velocity.x">0</set> <set variable="light.velocity.y">0</set> <set variable="still.x">55</set> <set variable="still.y">270</set> <set variable="still.velocity.x">0</set> <set variable="still.velocity.y">0</set> <set variable="boulder.x">105</set> <set variable="boulder.y">270</set> <set variable="boulder.velocity.x">0</set> <set variable="boulder.velocity.y">0</set> <set variable="crate1.x">155</set> <set variable="crate1.y">270</set> <set variable="crate1.velocity.x">0</set> <set variable="crate1.velocity.y">0</set> <set variable="crate2.x">205</set> <set variable="crate2.y">270</set> <set variable="crate2.velocity.x">0</set> <set variable="crate2.velocity.y">0</set>
+    <tap button="r" />
+    <expect object="light" variable="x"><atleast>39</atleast></expect> <expect object="light" variable="x"><atmost>63</atmost></expect> <expect object="light" variable="knocks"><equal>0</equal></expect> <expect object="still" variable="x"><atleast>54.5</atleast></expect> <expect object="still" variable="x"><atmost>55.5</atmost></expect>
+  </test>
+
+</tests>

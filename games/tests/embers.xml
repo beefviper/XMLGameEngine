@@ -395,4 +395,9 @@
     <wait>0.1</wait>
     <expect object="pail" variable="x"><atleast>444</atleast></expect> <expect object="pail" variable="x"><atmost>446</atmost></expect>
   </test>
+
+  <test name="wave1pace" from="playing">
+    <says>the first wave's imp paces the ridge at 150</says>
+    <expect object="wave1.imp" variable="speed"><equal>150</equal></expect>
+  </test>
 </tests>

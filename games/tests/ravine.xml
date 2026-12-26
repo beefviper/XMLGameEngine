@@ -182,4 +182,53 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="walks" from="playing">
+    <says>the explorer walks both ways, and stops at the side</says>
+    <remember name="was" object="explorer" />
+    <press button="d" /> <wait>0.2</wait> <release button="d" />
+    <expect object="explorer" variable="x"><above>was.x</above></expect>
+    <remember name="was" object="explorer" />
+    <press button="a" /> <wait>0.1</wait> <release button="a" />
+    <expect object="explorer" variable="x"><below>was.x</below></expect>
+    <press button="a" /> <wait>1.5</wait> <release button="a" />
+    <expect object="explorer" variable="x"><atleast>-1</atleast></expect>
+  </test>
+
+  <test name="height" from="playing">
+    <says>a jump goes up 70, and comes down again</says>
+    <remember name="was" object="explorer" />
+    <tap button="space" />
+    <expect object="explorer" variable="y"><atmost><subtract><value>was.y</value><value>62</value></subtract></atmost><within>0.8</within></expect>
+    <expect object="explorer" variable="y"><atleast><subtract><value>was.y</value><value>75</value></subtract></atleast><for>0.5</for></expect>
+    <expect object="explorer" variable="y"><atleast><subtract><value>was.y</value><value>1</value></subtract></atleast><within>1</within></expect>
+  </test>
+
+  <test name="face" from="playing">
+    <says>into the far cliff's face the explorer goes no further, but down it into the river</says>
+    <set variable="explorer.x">480</set> <set variable="explorer.y">330</set> <set variable="explorer.velocity.x">200</set> <set variable="explorer.velocity.y">0</set>
+    <repeat>
+      <until state="fallen"><within>3</within></until>
+      <expect object="explorer" variable="x"><atmost>497</atmost></expect>
+      <wait>0.01</wait>
+    </repeat>
+  </test>
+
+  <test name="bonusfalls" from="playing">
+    <says>the bonus goes down by ten each half second</says>
+    <repeat>
+      <until object="status" variable="bonus"><below>1000</below><within>0.6</within></until>
+      <wait>0.01</wait>
+    </repeat>
+    <expect object="status" variable="bonus"><equal>990</equal></expect>
+    <wait>0.4</wait>
+    <expect object="status" variable="bonus"><equal>990</equal></expect>
+    <wait>0.2</wait>
+    <expect object="status" variable="bonus"><equal>980</equal></expect>
+  </test>
+
+  <test name="freshbonus" from="across">
+    <says>and the next crossing starts with a thousand again</says>
+    <expect object="status" variable="bonus"><atmost>1000</atmost></expect>
+  </test>
 </tests>

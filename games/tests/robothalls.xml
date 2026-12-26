@@ -547,4 +547,173 @@
     <expect object="y2"><hidden /></expect>
     <expect object="player" variable="score"><equal>100</equal></expect>
   </test>
+
+  <test name="pace" from="playing">
+    <says>the scout walks 120 a second</says>
+    <set variable="player.x">120</set> <set variable="player.y">233</set>
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="player" variable="x"><atleast>174</atleast></expect> <expect object="player" variable="x"><atmost>187</atmost></expect>
+  </test>
+
+  <test name="wallstops" from="playing">
+    <says>the nearest wall stops the scout's shot</says>
+    <set variable="player.x">165</set> <set variable="player.y">233</set>
+    <tap button="d" /> <wait>0.02</wait> <tap button="space" />
+    <expect class="bullet" total="count"><equal>0</equal><within>0.25</within></expect>
+  </test>
+
+  <test name="outshot" from="second">
+    <says>and one that goes out by an exit is gone too</says>
+    <spawn object="robotshot"><position><x>277</x><y>410</y></position></spawn>
+    <expect class="robotshot" total="count"><equal>0</equal><within>0.3</within></expect>
+  </test>
+
+  <test name="robotwall" from="second">
+    <says>a robot's shot does not go through a wall</says>
+    <spawn object="robotshot"><position><x>165</x><y>380</y></position></spawn>
+    <expect class="robotshot" total="count"><equal>0</equal><within>0.28</within></expect>
+  </test>
+
+  <test name="spent" from="second">
+    <says>nor through the scout</says>
+    <spawn object="robotshot"><position><x><add><value>player.x</value><value>8</value></add></x><y><subtract><value>player.y</value><value>12</value></subtract></y></position></spawn>
+    <expect state="zapped"><within>0.3</within></expect>
+    <expect class="robotshot" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="cleared" from="second">
+    <says>the shots in the air are gone when the scout is back</says>
+    <set variable="player.x">165</set> <set variable="player.y">233</set>
+    <spawn object="robotshot"><position><x>450</x><y>60</y></position></spawn>
+    <spawn object="bullet"><position><x>425</x><y>410</y></position></spawn>
+    <set variable="r1.x">165</set> <set variable="r1.y">235</set>
+    <expect state="zapped"><within>0.05</within></expect>
+    <expect class="robotshot" total="count"><equal>1</equal></expect>
+    <expect class="bullet" total="count"><equal>1</equal></expect>
+    <expect state="playing"><within>1.5</within></expect>
+    <expect class="robotshot" total="count"><equal>0</equal></expect>
+    <expect class="bullet" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="leftshots" from="second">
+    <says>and when it leaves the room</says>
+    <set variable="player.x">10</set> <set variable="player.y">233</set>
+    <spawn object="robotshot"><position><x>450</x><y>60</y></position></spawn>
+    <spawn object="bullet"><position><x>425</x><y>410</y></position></spawn>
+    <press button="a" /> <expect scene="room1"><within>0.1</within></expect> <release button="a" />
+    <expect class="robotshot" total="count"><equal>0</equal></expect>
+    <expect class="bullet" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="turnback" from="playing">
+    <says>a robot at an exit turns back, whichever way it is</says>
+    <set variable="player.x">53</set> <set variable="player.y">100</set>
+    <set variable="y1.x">277</set> <set variable="y1.y">70</set> <set variable="y1.velocity.x">0</set> <set variable="y1.velocity.y">-60</set>
+    <expect object="y1" variable="velocity.y"><above>0</above><within>0.6</within></expect>
+    <set variable="y1.x">277</set> <set variable="y1.y">388</set> <set variable="y1.velocity.x">0</set> <set variable="y1.velocity.y">60</set>
+    <expect object="y1" variable="velocity.y"><below>0</below><within>0.6</within></expect>
+    <set variable="y1.x">20</set> <set variable="y1.y">235</set> <set variable="y1.velocity.x">-60</set> <set variable="y1.velocity.y">0</set>
+    <expect object="y1" variable="velocity.x"><above>0</above><within>0.6</within></expect>
+    <set variable="y1.x">530</set> <set variable="y1.y">235</set> <set variable="y1.velocity.x">60</set> <set variable="y1.velocity.y">0</set>
+    <expect object="y1" variable="velocity.x"><below>0</below><within>0.6</within></expect>
+    <expect object="y1"><shown /></expect>
+  </test>
+
+  <test name="comesin" from="playing">
+    <says>the scout comes in in the middle of the opposite doorway</says>
+    <set variable="player.x">10</set> <set variable="player.y">233</set> <press button="a" /> <expect scene="room2"><within>0.3</within></expect> <release button="a" />
+    <expect object="player" variable="x"><above>520</above></expect> <expect object="player" variable="x"><atmost>533</atmost></expect>
+    <set variable="player.x">290</set> <set variable="player.y">58</set> <press button="w" /> <expect scene="room4"><within>0.3</within></expect> <release button="w" />
+    <expect object="player" variable="x"><equal>277</equal></expect>
+    <expect object="player" variable="y"><above>380</above></expect> <expect object="player" variable="y"><atmost>395</atmost></expect>
+  </test>
+
+  <test name="comesdown" from="playing">
+    <says>at the top too</says>
+    <set variable="player.x">290</set> <set variable="player.y">404</set> <press button="s" /> <expect scene="room3"><within>0.3</within></expect> <release button="s" />
+    <expect object="player" variable="x"><equal>277</equal></expect>
+    <expect object="player" variable="y"><atleast>66</atleast></expect> <expect object="player" variable="y"><below>80</below></expect>
+  </test>
+
+  <test name="bonuslife" from="playing">
+    <says>the bonus counts for an extra life as well</says>
+    <set variable="player.kills">3</set>
+    <set variable="player.lifepoints">1980</set>
+    <die object="y1" /> <die object="y2" /> <die object="y3" />
+    <expect object="player" variable="score"><equal>30</equal><within>0.1</within></expect>
+    <expect object="player" variable="lives"><equal>4</equal><within>0.1</within></expect>
+    <expect object="player" variable="lifepoints"><equal>10</equal></expect>
+  </test>
+
+  <test name="follows" from="playing">
+    <says>the warden comes all the way to the scout, over the walls</says>
+    <die object="y1" /> <die object="y3" />
+    <reveal object="warden" />
+    <repeat>
+      <until state="zapped"><within>10</within></until>
+      <set variable="y2.x">501</set> <set variable="y2.y">363</set>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="warden"><hidden /></expect>
+  </test>
+
+  <test name="warden1">
+    <says>it comes sooner the deeper the scout has gone in room 1 too, never sooner than six seconds</says>
+    <expect state="title" />
+    <set variable="player.depth">20</set>
+    <tap button="num1" />
+    <enter scene="room3" /> <wait>0.02</wait>
+    <enter scene="room1" /> <wait>0.02</wait>
+    <die object="y1" /> <die object="y3" />
+    <repeat>
+      <for>5.6</for>
+      <set variable="y2.x">501</set> <set variable="y2.y">363</set>
+      <set variable="player.x">53</set> <set variable="player.y">233</set>
+      <expect class="robotshot" total="count"><equal>0</equal></expect>
+      <expect object="warden"><hidden /></expect>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="warden"><shown /><within>0.7</within></expect>
+    <expect sound="warden" />
+  </test>
+
+  <test name="warden3">
+    <says>it comes sooner the deeper the scout has gone in room 3 too, never sooner than six seconds</says>
+    <expect state="title" />
+    <set variable="player.depth">20</set>
+    <tap button="num1" />
+    <enter scene="room3" />
+    <wait>0.02</wait>
+    <die object="c2" /> <die object="c3" /> <die object="c4" /> <die object="c5" />
+    <repeat>
+      <for>5.6</for>
+      <set variable="c1.x">165</set> <set variable="c1.y">107</set>
+      <set variable="player.x">53</set> <set variable="player.y">263</set>
+      <expect class="robotshot" total="count"><equal>0</equal></expect>
+      <expect object="warden"><hidden /></expect>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="warden"><shown /><within>0.7</within></expect>
+    <expect sound="warden" />
+  </test>
+
+  <test name="warden4">
+    <says>it comes sooner the deeper the scout has gone in room 4 too, never sooner than six seconds</says>
+    <expect state="title" />
+    <set variable="player.depth">20</set>
+    <tap button="num1" />
+    <enter scene="room4" />
+    <wait>0.02</wait>
+    <die object="g2" /> <die object="g3" /> <die object="g4" /> <die object="g5" /> <die object="g6" />
+    <repeat>
+      <for>5.6</for>
+      <set variable="g1.x">165</set> <set variable="g1.y">107</set>
+      <set variable="player.x">53</set> <set variable="player.y">263</set>
+      <expect class="robotshot" total="count"><equal>0</equal></expect>
+      <expect object="warden"><hidden /></expect>
+      <wait>0.02</wait>
+    </repeat>
+    <expect object="warden"><shown /><within>0.7</within></expect>
+    <expect sound="warden" />
+  </test>
 </tests>

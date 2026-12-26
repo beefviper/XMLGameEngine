@@ -134,12 +134,12 @@ TEST_CASE("a game's tests hold on steps of another length and from other random 
 TEST_CASE("a rule broken on purpose fails the tests about it and no others", "[tests]")
 {
 	// The speed-up at the fourth hit; the fifth is from the fourth.
-	CHECK(failWith("volley", "<value>ball.velocity.x</value><value>1.3</value>", "<value>ball.velocity.x</value><value>1.2</value>") == "fourthhit fifthhit twelfthhit point");
+	CHECK(failWith("volley", "<value>ball.velocity.x</value><value>1.3</value>", "<value>ball.velocity.x</value><value>1.2</value>") == "fourthhit fifthhit twelfthhit point slantfaster");
 	CHECK(failWith("volley", "<atleast>11</atleast>", "<atleast>12</atleast>") == "over choicekept");
 	CHECK(failWith("volley", "<keep object=\"computer\" />", "<keep object=\"title\" />") == "choicekept kept");
 
 	CHECK(failWith("homefold", "<inc variable=\"status.pace\">15</inc>", "<inc variable=\"status.pace\">10</inc>") == "cleared");
-	CHECK(failWith("homefold", "heel</near>", "20</near>") == "follows");
+	CHECK(failWith("homefold", "heel</near>", "20</near>") == "follows heels");
 	CHECK(failWith("checkers", "variable=\"repeats\"><atleast>3</atleast>", "variable=\"repeats\"><atleast>4</atleast>") == "draw");
 	CHECK(failWith("checkers", "<action name=\"only\"><pick><only /></pick>", "<action name=\"only\"><pick />") == "jumper");
 	CHECK(failWith("crownfall", "<promote sprite=\"sage\"><row>1</row></promote>", "<promote sprite=\"sage\"><row>6</row></promote>") == "sage");

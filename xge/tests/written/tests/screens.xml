@@ -1,0 +1,103 @@
+<!-- screens.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 26, 2026 -->
+
+<!-- What Screens should do. -->
+<tests game="screens" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="ready">
+    <says>the first screen says what is best so far</says>
+    <expect state="ready" />
+    <expect object="best"><reads>it's 0 `so far`</reads></expect>
+  </test>
+
+  <test name="counts">
+    <says>after two seconds the next one counts, from eight, twice a second</says>
+    <wait>1.9</wait>
+    <expect state="ready" />
+    <wait>0.2</wait>
+    <expect state="counting" />
+    <expect object="counting.tally" variable="count"><equal>8</equal></expect>
+    <wait>1</wait>
+    <expect object="counting.tally" variable="count"><equal>10</equal></expect>
+  </test>
+
+  <test name="wall">
+    <says>the wall is three across and two down</says>
+    <tap button="left" />
+    <expect object="wall" total="count"><equal>6</equal></expect>
+    <expect object="wall.1.1" variable="x"><atleast>166</atleast></expect> <expect object="wall.1.1" variable="x"><atmost>198</atmost></expect> <expect object="wall.1.1" variable="y"><equal>200</equal></expect> <expect object="wall.3.2" variable="y"><equal>220</equal></expect>
+  </test>
+
+  <test name="lamp">
+    <says>the dot lights the lamp and comes off it, its number up by two</says>
+    <tap button="left" />
+    <expect object="lamp" sprite="off" />
+    <expect object="lamp" sprite="on"><within>1.9</within></expect>
+    <expect object="dot" variable="touched"><equal>2</equal></expect> <expect object="dot" variable="velocity.x"><equal>100</equal></expect>
+  </test>
+
+  <test name="stop" from="lamp">
+    <says>Down stops the dot, and its number is one less</says>
+    <tap button="down" />
+    <expect object="dot" variable="velocity.x"><equal>0</equal></expect> <expect object="dot" variable="touched"><equal>1</equal></expect>
+  </test>
+
+  <test name="over" from="stop">
+    <says>at twelve with the lamp on the game starts over, but for what is kept</says>
+    <expect state="ready"><within>1</within></expect>
+    <expect sound="done" />
+    <expect object="best" variable="count"><equal>12</equal></expect>
+    <tap button="left" />
+    <expect object="counting.tally" variable="count"><equal>8</equal></expect> <expect object="lamp" sprite="off" /> <expect object="dot" variable="touched"><equal>0</equal></expect>
+  </test>
+
+  <test name="kept" from="over">
+    <says>the best is there the next time too</says>
+    <restart />
+    <expect object="best" variable="count"><equal>12</equal></expect>
+  </test>
+
+  <test name="dark">
+    <says>with the lamp off it counts on past twelve, and starts over after twenty</says>
+    <tap button="left" />
+    <set variable="dot.y">20</set> <set variable="dot.velocity.x">0</set>
+    <wait>2.6</wait>
+    <expect object="counting.tally" variable="count"><equal>13</equal></expect>
+    <expect state="ready"><within>5</within></expect>
+    <expect object="best" variable="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="edge">
+    <says>an edge gives the dot back only once it has touched something</says>
+    <tap button="left" />
+    <set variable="dot.x">380</set> <set variable="dot.velocity.x">100</set>
+    <wait>0.15</wait>
+    <expect object="dot" variable="velocity.x"><equal>100</equal></expect>
+    <set variable="dot.x">380</set> <set variable="dot.touched">1</set>
+    <expect object="dot" variable="velocity.x"><equal>-100</equal><within>0.2</within></expect>
+    <expect sound="tick" />
+  </test>
+
+  <test name="back">
+    <says>Escape goes back to the state under this one; put in its place, there is none</says>
+    <tap button="left" /> <tap button="escape" />
+    <expect state="ready" />
+    <tap button="enter" />
+    <expect state="counting" />
+    <tap button="escape" />
+    <expect state="counting" />
+  </test>
+
+  <test name="again">
+    <says>R puts the dot back alone</says>
+    <tap button="left" />
+    <wait>0.6</wait>
+    <tap button="r" />
+    <expect object="dot" variable="x"><atleast>180</atleast></expect> <expect object="dot" variable="x"><atmost>196</atmost></expect> <expect object="counting.tally" variable="count"><equal>9</equal></expect>
+    <press button="up" /> <wait>0.5</wait> <release button="up" />
+    <expect object="dot" variable="y"><atleast>117</atleast></expect> <expect object="dot" variable="y"><atmost>123</atmost></expect>
+  </test>
+
+</tests>

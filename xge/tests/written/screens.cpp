@@ -54,9 +54,9 @@ TEST_CASE("columns and rows, each the same way on from the one before")
 {
 	const Game game;
 	CHECK(game.wall.size() == 6);
-	CHECK(game.wall[0].position == sf::Vector2f(142, 200));
-	CHECK(game.wall[1].position == sf::Vector2f(182, 200));
-	CHECK(game.wall[5].position == sf::Vector2f(222, 220));
+	CHECK(game.wall[0].position == sf::Vector2f(182, 200));
+	CHECK(game.wall[1].position == sf::Vector2f(222, 200));
+	CHECK(game.wall[5].position == sf::Vector2f(262, 220));
 }
 
 TEST_CASE("the timers go on to the next screen and count there, and at twelve with the lamp on it starts over")

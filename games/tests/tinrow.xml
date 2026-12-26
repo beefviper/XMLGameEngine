@@ -134,4 +134,39 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="goround" from="playing">
+    <says>a tin that slides off one end of its shelf comes in at the other</says>
+    <set variable="targets.6.1.x">795</set>
+    <expect object="targets.6.1" variable="x"><below>100</below><within>1</within></expect>
+    <set variable="targets.1.2.x">-45</set>
+    <expect object="targets.1.2" variable="x"><above>500</above><within>1</within></expect>
+  </test>
+
+  <test name="bellgone" from="playing">
+    <says>a bell not shot goes off at the far side, until the next</says>
+    <expect object="bell"><shown /><within>9.5</within></expect>
+    <expect object="bell"><hidden /><within>6</within></expect>
+    <expect object="bell"><shown /><within>9.5</within></expect>
+  </test>
+
+  <test name="lastpellet" from="playing">
+    <says>a rack is up again only once every tin is down</says>
+    <die object="targets.1.1" />
+    <wait>0.2</wait>
+    <expect object="status" variable="racks"><equal>0</equal></expect>
+    <expect object="targets.1.1"><hidden /></expect>
+  </test>
+
+  <test name="mouse" from="playing">
+    <says>the sight follows the mouse, and a click shoots</says>
+    <point><x>300</x><y>200</y></point> <wait>0.05</wait>
+    <remember name="was" object="sight" />
+    <point><x>420</x><y>200</y></point> <wait>0.05</wait>
+    <expect object="sight" variable="x"><equal><add><value>was.x</value><value>120</value></add></equal></expect> <expect object="sight" variable="y"><equal>was.y</equal></expect>
+    <point><x>420</x><y>260</y></point> <wait>0.05</wait>
+    <expect object="sight" variable="y"><equal><add><value>was.y</value><value>60</value></add></equal></expect>
+    <tap button="mouse.left" />
+    <expect object="status" variable="shells"><equal>5</equal></expect>
+  </test>
 </tests>

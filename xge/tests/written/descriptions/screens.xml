@@ -7,7 +7,7 @@
      rows, a lamp whose looks are colors, a count that a timer adds to and that
      ends the game, a state put in another's place, names two things share, and
      one seat only. A target that knows the words writes it with nothing new. -->
-<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../games/xgedef.xsd">
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
   <window name="Screens">
     <width>400</width>
     <height>300</height>

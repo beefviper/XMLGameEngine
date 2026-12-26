@@ -354,4 +354,69 @@
     <tap button="pad1.start" />
     <expect state="title" />
   </test>
+
+  <test name="places" from="playing">
+    <says>each paddle stands 30 from its side, in the middle of it</says>
+    <expect object="paddle1" variable="x"><equal>30</equal></expect>
+    <expect object="score1" variable="y"><equal>30</equal></expect>
+    <expect object="paddle1" variable="y"><atleast><subtract><value>359</value><value><divide><value>paddle1.height</value><value>2</value></divide></value></subtract></atleast></expect>
+    <expect object="paddle1" variable="y"><atmost><subtract><value>361</value><value><divide><value>paddle1.height</value><value>2</value></divide></value></subtract></atmost></expect>
+  </test>
+
+  <test name="stays" from="twopeople">
+    <says>both paddles stop at the top and the bottom</says>
+    <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <press button="w" /> <press button="up" /> <wait>2</wait> <release button="w" /> <release button="up" />
+    <expect object="paddle1" variable="y"><equal>0</equal></expect> <expect object="paddle2" variable="y"><equal>0</equal></expect>
+    <press button="s" /> <press button="down" /> <wait>3</wait> <release button="s" /> <release button="down" />
+    <expect object="paddle1" variable="y"><equal><subtract><value>720</value><value>paddle1.height</value></subtract></equal></expect>
+    <expect object="paddle2" variable="y"><equal><subtract><value>720</value><value>paddle2.height</value></subtract></equal></expect>
+  </test>
+
+  <test name="outright" from="twopeople">
+    <says>a ball past the right paddle is a point to the left one, with a sound</says>
+    <set variable="ball.x">1220</set> <set variable="ball.y">20</set> <set variable="ball.velocity.x">540</set> <set variable="ball.velocity.y">0</set>
+    <expect object="paddle1" variable="score"><equal>1</equal><within>0.3</within></expect>
+    <expect sound="outright" />
+    <expect object="paddle2" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="slantfaster" from="playing">
+    <says>on a slant it is faster the same way, along and across</says>
+    <set variable="ball.hits">3</set>
+    <set variable="ball.x">60</set> <set variable="ball.y"><subtract><value><add><value>paddle1.y</value><value>paddle1.height</value></add></value><value>20</value></subtract></set>
+    <set variable="ball.velocity.x">-540</set> <set variable="ball.velocity.y">0</set>
+    <expect object="ball" variable="hits"><equal>4</equal><within>0.5</within></expect>
+    <expect object="ball" variable="speed"><atleast>701.9</atleast></expect> <expect object="ball" variable="speed"><atmost>702.1</atmost></expect>
+    <expect object="ball" variable="velocity.y"><above>100</above></expect>
+  </test>
+
+  <test name="easyagain" from="title">
+    <says>A on the title chooses the easy one again</says>
+    <tap button="d" />
+    <expect object="computer" sprite="smart" />
+    <tap button="a" />
+    <expect object="computer" sprite="easy" />
+  </test>
+
+  <test name="chasedown" from="playing">
+    <says>the computer goes down to a ball at the bottom, and up again, and stands with its middle by the ball's</says>
+    <set variable="paddle2.y">100</set>
+    <set variable="ball.x">400</set> <set variable="ball.y">600</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <wait>2.5</wait>
+    <expect object="paddle2" variable="y"><atleast><subtract><value>592</value><value><divide><value>paddle2.height</value><value>2</value></divide></value></subtract></atleast></expect>
+    <expect object="paddle2" variable="y"><atmost><subtract><value>624</value><value><divide><value>paddle2.height</value><value>2</value></divide></value></subtract></atmost></expect>
+    <set variable="ball.y">150</set>
+    <wait>2.5</wait>
+    <expect object="paddle2" variable="y"><atleast><subtract><value>142</value><value><divide><value>paddle2.height</value><value>2</value></divide></value></subtract></atleast></expect>
+    <expect object="paddle2" variable="y"><atmost><subtract><value>174</value><value><divide><value>paddle2.height</value><value>2</value></divide></value></subtract></atmost></expect>
+  </test>
+
+  <test name="bothwatch" from="watching">
+    <says>and up to it, as the right one does</says>
+    <set variable="paddle1.y">600</set>
+    <set variable="ball.x">600</set> <set variable="ball.y">100</set> <set variable="ball.velocity.x">-1</set> <set variable="ball.velocity.y">0</set>
+    <wait>2.5</wait>
+    <expect object="paddle1" variable="y"><below>100</below></expect>
+  </test>
 </tests>
