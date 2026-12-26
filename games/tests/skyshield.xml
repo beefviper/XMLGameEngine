@@ -221,4 +221,12 @@
     <expect object="trail2" variable="height"><above>10</above></expect>
     <expect object="trail3" variable="height"><above>10</above></expect>
   </test>
+
+  <test name="onlyone" from="playing">
+    <says>one hamlet left is enough to go on with</says>
+    <die object="hamlets" /> <reveal object="hamlets.1.1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect class="hamlet" total="count"><equal>1</equal></expect>
+  </test>
 </tests>

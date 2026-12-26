@@ -333,4 +333,29 @@
     <set variable="spider.x">10</set>
     <expect object="spider" variable="velocity.x"><above>0</above><within>4</within></expect>
   </test>
+
+  <test name="firstrelic" from="scroll">
+    <says>every screen's relic is worth something else: this one 2000</says>
+    <enter scene="screen1" /> <wait>0.05</wait>
+    <set variable="status.score">0</set>
+    <set variable="ivy.x"><subtract><value>screen1.treasure.x</value><value>30</value></subtract></set> <set variable="ivy.y"><subtract><value><add><value>screen1.treasure.y</value><value>screen1.treasure.height</value></add></value><value>ivy.height</value></subtract></set> <set variable="ivy.velocity.x">0</set> <set variable="ivy.velocity.y">0</set>
+    <press button="d" />
+    <expect object="screen1.treasure"><hidden /><within>0.5</within></expect>
+    <release button="d" />
+    <expect object="status" variable="score"><equal>2000</equal></expect>
+  </test>
+
+  <test name="lastlife" from="playing">
+    <says>one life left is enough to go on with</says>
+    <set variable="status.lives">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
+
+  <test name="lastsecond" from="playing">
+    <says>one second left is enough to go on with</says>
+    <set variable="status.time">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

@@ -337,4 +337,27 @@
     </repeat>
         <expect sound="thrust"><silent /></expect>
   </test>
+
+  <test name="leansleft" from="playing">
+    <says>leaning a little to the left is upright enough too</says>
+    <set variable="pod.x"><subtract><value><add><value>pad2.x</value><value><divide><value>pad2.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad2.y</value><value>60</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">10</set>
+    <set variable="pod.heading">355</set>
+    <expect state="landed"><within>3</within></expect>
+    <expect object="landed.message" sprite="soft" />
+  </test>
+
+  <test name="leanstoofar" from="playing">
+    <says>but not a lot</says>
+    <set variable="pod.x"><subtract><value><add><value>pad2.x</value><value><divide><value>pad2.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad2.y</value><value>60</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">10</set>
+    <set variable="pod.heading">335</set>
+    <wait>0.1</wait>
+    <expect object="wrecked"><shown /><within>3</within></expect>
+  </test>
+
+  <test name="lastfuel" from="playing">
+    <says>a drop of fuel left is enough to go on with</says>
+    <set variable="pod.fuel">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

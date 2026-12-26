@@ -269,4 +269,11 @@
     <wait>0.4</wait>
     <expect object="sapper" variable="y"><equal>was.y</equal></expect>
   </test>
+
+  <test name="lastlife" from="playing">
+    <says>one life left is enough to go on with</says>
+    <set variable="status.lives">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

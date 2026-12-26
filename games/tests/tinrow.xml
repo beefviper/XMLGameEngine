@@ -169,4 +169,12 @@
     <tap button="mouse.left" />
     <expect object="status" variable="shells"><equal>5</equal></expect>
   </test>
+
+  <test name="onlyone" from="playing">
+    <says>one target left is enough to go on with</says>
+    <die object="targets" /> <reveal object="targets.1.1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="targets" total="count"><equal>1</equal></expect>
+  </test>
 </tests>

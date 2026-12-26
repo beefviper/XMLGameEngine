@@ -320,4 +320,21 @@
     <expect object="pim" variable="score"><atmost>300</atmost></expect>
     <expect object="pim" variable="score"><atleast>230</atleast></expect>
   </test>
+
+  <test name="lastlife" from="playing">
+    <says>one life left is enough to go on with</says>
+    <set variable="pim.lives">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
+
+  <test name="lastdegree" from="playing">
+    <says>one degree left is enough to go on with</says>
+    <remember name="was" object="pim" />
+    <set variable="thermometer.degrees">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="pim"><shown /></expect>
+    <expect object="pim" variable="lives"><equal>was.lives</equal></expect>
+  </test>
 </tests>

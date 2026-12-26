@@ -236,4 +236,12 @@
     <expect sound="wave"><within>0.1</within></expect>
     <expect state="over" />
   </test>
+
+  <test name="onlyone" from="playing">
+    <says>one building left is enough to go on with</says>
+    <die object="keep" /> <reveal object="domes.1.1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect class="building" total="count"><equal>1</equal></expect>
+  </test>
 </tests>

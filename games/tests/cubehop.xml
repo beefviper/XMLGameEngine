@@ -254,4 +254,11 @@
     <tap button="space" />
     <expect state="title" />
   </test>
+
+  <test name="lastlife" from="playing">
+    <says>one life left is enough to go on with</says>
+    <set variable="player.lives">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

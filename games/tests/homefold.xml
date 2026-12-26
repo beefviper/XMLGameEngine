@@ -215,4 +215,12 @@
     <expect object="lamb1" sprite="taken"><for>0.1</for></expect>
     <expect object="lamb1"><hidden /><within>0.2</within></expect>
   </test>
+
+  <test name="onlyone" from="playing">
+    <says>one lamb still out is enough to go on with</says>
+    <die object="lambs" /> <reveal object="lamb1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="lambs" total="count"><equal>1</equal></expect>
+  </test>
 </tests>

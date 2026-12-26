@@ -673,4 +673,13 @@
     <says>up or down as well as across</says>
     <expect object="ship" variable="y"><unequal>was.y</unequal></expect>
   </test>
+
+  <test name="lastship" from="calm">
+    <says>one ship left is enough to go on with, and one shard keeps the next wave away</says>
+    <set variable="ship.lives">1</set>
+    <die object="bigshards.1" /> <die object="bigshards.2" /> <die object="bigshards.3" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="bigshards" total="count"><equal>1</equal></expect>
+  </test>
 </tests>

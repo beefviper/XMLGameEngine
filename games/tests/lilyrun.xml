@@ -412,4 +412,14 @@
     <expect object="duckling" variable="homes"><equal>1</equal></expect>
     <expect object="clock" variable="time"><atleast>39</atleast></expect>
   </test>
+
+  <test name="lastsecond" from="playing">
+    <says>one second left is enough to go on with</says>
+    <remember name="was" object="duckling" />
+    <set variable="clock.time">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="duckling"><shown /></expect>
+    <expect object="duckling" variable="lives"><equal>was.lives</equal></expect>
+  </test>
 </tests>

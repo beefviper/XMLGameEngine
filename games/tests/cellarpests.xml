@@ -619,4 +619,12 @@
     <expect object="phase6.frogs.2"><shown /><within>2.2</within></expect>
     <expect object="phase6.frogs.2" variable="velocity.x"><below>0</below></expect>
   </test>
+
+  <test name="lastlife" from="playing">
+    <says>one life left is enough to go on with</says>
+    <set variable="tam.lives">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="tam"><shown /></expect>
+  </test>
 </tests>

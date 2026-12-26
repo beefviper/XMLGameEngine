@@ -276,4 +276,11 @@
     <wait>0.05</wait>
     <expect object="status" variable="score"><equal>was.score</equal></expect>
   </test>
+
+  <test name="lastlife" from="playing">
+    <says>one life left is enough to go on with</says>
+    <set variable="status.lives">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

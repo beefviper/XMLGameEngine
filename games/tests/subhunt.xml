@@ -215,4 +215,18 @@
     <expect object="lane3.1.1" variable="velocity.x"><equal>150</equal></expect>
     <expect object="lane4.1.1" variable="velocity.x"><equal>-180</equal></expect>
   </test>
+
+  <test name="lastboats" from="playing">
+    <says>one boat left is enough to go on with</says>
+    <set variable="status.boats">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
+
+  <test name="lastsecond" from="playing">
+    <says>one second left is enough to go on with</says>
+    <set variable="status.time">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

@@ -319,4 +319,11 @@
     <expect object="player"><hidden /><within>0.4</within></expect>
     <expect object="spore.1"><hidden /></expect>
   </test>
+
+  <test name="lastlife" from="playing">
+    <says>one life left is enough to go on with</says>
+    <set variable="player.lives">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

@@ -159,4 +159,11 @@
     <expect object="status" variable="melted"><equal>0</equal></expect>
     <expect object="status" variable="storm"><equal>2</equal><for>0.3</for></expect>
   </test>
+
+  <test name="lastpanes" from="playing">
+    <says>one pane left is enough to go on with</says>
+    <set variable="status.panes">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

@@ -216,4 +216,11 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <test name="lastsecond" from="playing">
+    <says>one second left is enough to go on with</says>
+    <set variable="clock.seconds">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

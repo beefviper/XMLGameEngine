@@ -567,4 +567,18 @@
     <expect class="tyre" total="count"><equal>0</equal></expect>
     <expect class="ember" total="count"><equal>0</equal></expect>
   </test>
+
+  <test name="lastlife" from="playing">
+    <says>one life left is enough to go on with</says>
+    <set variable="builder.lives">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
+
+  <test name="lastbonus" from="playing">
+    <says>a little bonus left is enough to go on with</says>
+    <set variable="builder.bonus">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

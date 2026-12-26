@@ -280,4 +280,19 @@
       <wait>0.1</wait>
     </repeat>
   </test>
+
+  <test name="lastlife" from="playing">
+    <says>one life left is enough to go on with</says>
+    <set variable="lens.lives">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
+
+  <test name="onlyone" from="playing">
+    <says>one shard left is enough to go on with</says>
+    <die object="shards" /> <reveal object="shards.1.1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect class="shards" total="count"><equal>1</equal></expect>
+  </test>
 </tests>

@@ -202,4 +202,11 @@
     <press button="a" /> <wait>0.1</wait> <release button="a" />
     <expect object="cue" variable="x"><below><subtract><value>was.x</value><value>5</value></subtract></below></expect>
   </test>
+
+  <test name="lastsecond" from="playing">
+    <says>one second left is enough to go on with</says>
+    <set variable="player.time">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

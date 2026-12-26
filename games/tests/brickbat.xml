@@ -287,4 +287,12 @@
     <expect state="playing"><within>4</within></expect>
     <expect class="brick" total="count"><atmost>109</atmost><within>30</within></expect>
   </test>
+
+  <test name="onlyone" from="playing">
+    <says>one brick left is enough to go on with</says>
+    <die object="wall" /> <reveal object="magenta.1.1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect class="brick" total="count"><equal>1</equal></expect>
+  </test>
 </tests>

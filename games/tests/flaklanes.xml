@@ -225,4 +225,11 @@
     <expect object="balloons.1.1"><shown /><within>0.1</within></expect>
     <expect object="gyros.1.1"><shown /><within>0.1</within></expect>
   </test>
+
+  <test name="lastsecond" from="playing">
+    <says>one second left is enough to go on with</says>
+    <set variable="status.time">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

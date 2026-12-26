@@ -320,4 +320,11 @@
     <expect object="cart"><hidden /><within>0.1</within></expect>
     <expect sound="boom" />
   </test>
+
+  <test name="lastcart" from="playing">
+    <says>one cart left is enough to go on with</says>
+    <set variable="cart.lives">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
 </tests>

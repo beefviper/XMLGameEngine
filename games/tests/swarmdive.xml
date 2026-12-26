@@ -508,4 +508,19 @@
     <expect object="queens.1.1" variable="pays"><equal>150</equal><within>0.2</within></expect>
     <expect object="queens.1.1" variable="pays"><equal>60</equal><within>9</within></expect>
   </test>
+
+  <test name="lastlife" from="playing">
+    <says>one life left is enough to go on with</says>
+    <set variable="dragonfly.lives">1</set>
+    <wait>0.1</wait>
+    <expect state="playing" />
+  </test>
+
+  <test name="onlyone" from="playing">
+    <says>one hornet left is enough to go on with</says>
+    <die object="swarm" /> <reveal object="queens.1.1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect class="hornet" total="count"><equal>1</equal></expect>
+  </test>
 </tests>
