@@ -61,6 +61,7 @@ namespace xge
 		buildMotion(writtenObject, object, where);
 		buildTimers(writtenObject, object, where);
 		buildLookParts(writtenObject, object, looks, where);
+		orderFollows(writtenObject, object);
 		buildMoves(writtenObject, object, looks, where);
 		buildHolder(writtenObject, object, order, where);
 		buildPlace(writtenObject, object, looks, where);
@@ -417,6 +418,52 @@ namespace xge
 			object.variable[timer.name] = left;
 			startFor(object).variable[timer.name] = left;
 			objectVariables[writtenObject.name + "." + timer.name] = left;
+		}
+	}
+
+	// What it follows, one that reads another of its own after that one. In
+	// a ring of them, the first stays first and reads the last frame's.
+	void Evaluator::orderFollows(const WrittenObject& writtenObject, Object& object)
+	{
+		using Follow = Object::Follow;
+		Object::Follows* follows = parts->follows.find(object.id);
+		if (!follows || follows->each.size() < 2) { return; }
+
+		const std::string owner = writtenObject.name + ".";
+		const auto called = [&](const Follow& each)
+		{
+			switch (each.part)
+			{
+			case Follow::Part::X: return owner + "x";
+			case Follow::Part::Y: return owner + "y";
+			case Follow::Part::Heading: return owner + "heading";
+			case Follow::Part::Variable: return owner + each.variable.str();
+			case Follow::Part::Seconds: break;
+			}
+			return std::string{};
+		};
+		const auto reads = [&](const Follow& each, const Follow& other)
+		{
+			const std::string name = Calc::nameOf(called(other));
+			const std::vector<const std::string*> texts = each.value.expressions();
+			return !name.empty() && std::any_of(texts.begin(), texts.end(), [&](const std::string* text)
+			{
+				const std::vector<std::string>& names = namesIn(*text);
+				return std::find(names.begin(), names.end(), name) != names.end();
+			});
+		};
+
+		std::vector<Follow> waiting = std::move(follows->each);
+		follows->each.clear();
+		while (!waiting.empty())
+		{
+			auto next = std::find_if(waiting.begin(), waiting.end(), [&](const Follow& each)
+			{
+				return std::none_of(waiting.begin(), waiting.end(), [&](const Follow& other) { return &other != &each && reads(each, other); });
+			});
+			if (next == waiting.end()) { next = waiting.begin(); }
+			follows->each.push_back(std::move(*next));
+			waiting.erase(next);
 		}
 	}
 

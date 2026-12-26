@@ -157,6 +157,13 @@
     <expect object="ball" variable="speed"><atleast>60</atleast></expect>
   </test>
 
+  <test name="orange" from="playing">
+    <says>every cushion is orange, the upright one of the last hole too</says>
+    <enter scene="hole6" />
+    <expect object="cushion1"><color>orange</color><within>0.2</within></expect>
+    <expect object="cushion3"><color>orange</color></expect>
+  </test>
+
   <test name="edge" from="playing">
     <says>out past the fence, the edge of the window turns the ball back</says>
     <set variable="ball.x">20</set> <set variable="ball.y">300</set> <set variable="ball.velocity.x">-240</set> <set variable="ball.velocity.y">0</set>

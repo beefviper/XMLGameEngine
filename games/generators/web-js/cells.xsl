@@ -41,7 +41,7 @@
   <!-- another state is played: no key steps it any more -->
   <xsl:template name="steps-end">
     <xsl:if test="$key-steps/ancestor::group[shape]"><xsl:text>  endSteps();&#10;</xsl:text></xsl:if>
-    <xsl:for-each select="$key-steps[not(ancestor::group)][generate-id() = generate-id(../action[move][1])]"><xsl:text>  </xsl:text><xsl:apply-templates select="../.." mode="called" /><xsl:text>.direction = undefined;&#10;</xsl:text></xsl:for-each>
+    <xsl:for-each select="$key-steps[not(ancestor::group)][generate-id() = generate-id(../action[move][1])]"><xsl:text>  stepNoMore(</xsl:text><xsl:apply-templates select="../.." mode="called" /><xsl:text>);&#10;</xsl:text></xsl:for-each>
   </xsl:template>
   <!-- what it leaves in a cell it steps out of -->
   <xsl:template match="map/object/trail | trail/@object[. = ../../../group[not(group)]/@name]" mode="knows" />
@@ -179,7 +179,8 @@ function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:tex
         <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
         <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
-      <xsl:if test="actions/action//go or actions/action/move"><xsl:value-of select="concat('  ', $thing, '.direction = undefined;&#10;')" /></xsl:if>
+      <xsl:if test="actions/action//go"><xsl:value-of select="concat('  ', $thing, '.direction = undefined;&#10;')" /></xsl:if>
+      <xsl:if test="actions/action/move"><xsl:value-of select="concat('  stepNoMore(', $thing, ');&#10;')" /></xsl:if>
       <xsl:if test="chain">
         <xsl:value-of select="concat('  ', $thing, '.links = linksOf(', $thing, ', ')" />
         <xsl:apply-templates select="../group[@name = current()/chain/@object]" mode="called" />
@@ -414,14 +415,7 @@ function takeStep(thing, direction) {
         </xsl:choose>
         <xsl:text>  putInCell(thing, map, ...next);
 </xsl:text>
-        <xsl:choose>
-          <xsl:when test="$trails and $demo and $chances"><xsl:text>  if (thing.trail &amp;&amp; !inCell(map, column, row)) {
-    if (demoPlaying) random(); // one was drawn here as the demo was played
-    putInCell(thing.trail(), map, column, row);
-  }
-</xsl:text></xsl:when>
-          <xsl:when test="$trails"><xsl:text>  if (thing.trail &amp;&amp; !inCell(map, column, row)) putInCell(thing.trail(), map, column, row);&#10;</xsl:text></xsl:when>
-        </xsl:choose>
+        <xsl:if test="$trails"><xsl:text>  if (thing.trail &amp;&amp; !inCell(map, column, row)) putInCell(thing.trail(), map, column, row);&#10;</xsl:text></xsl:if>
         <xsl:if test="$chains">
           <xsl:text>  let left = [column, row];
   for (const link of links) {
@@ -434,7 +428,6 @@ function takeStep(thing, direction) {
             <xsl:text>  if (!thing.growing) return</xsl:text><xsl:if test="$asks"> true</xsl:if><xsl:text>;
   thing.growing -= 1;
 </xsl:text>
-            <xsl:if test="$demo and $chances"><xsl:text>  if (demoPlaying) random(); // one was drawn here as the demo was played&#10;</xsl:text></xsl:if>
             <xsl:text>  const link = </xsl:text>
             <xsl:choose>
               <xsl:when test="count($chains) &gt; 1">thing.another()</xsl:when>

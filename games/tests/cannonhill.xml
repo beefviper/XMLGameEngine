@@ -93,6 +93,15 @@
     <expect object="shell.1" variable="velocity.y"><atleast><subtract><value><add><value>then.velocity.y</value><value>108</value></add></value><value>0.5</value></subtract></atleast></expect> <expect object="shell.1" variable="velocity.y"><atmost><add><value><add><value>then.velocity.y</value><value>108</value></add></value><value>0.5</value></add></atmost></expect>
   </test>
 
+  <test name="whole" from="twoplayers">
+    <says>the angle, the charge and the last one are shown as whole numbers</says>
+    <set variable="barrel1.elevation">51.625</set> <set variable="barrel1.power">70.500008</set> <set variable="barrel1.last">63.25</set>
+    <set variable="barrel2.elevation">30.4</set> <set variable="barrel2.power">12.75</set> <set variable="barrel2.last">99.75</set>
+    <wait>0.05</wait>
+    <expect object="angle1shown"><reads>ANGLE 52</reads></expect> <expect object="power1shown"><reads>POWER 71 LAST 63</reads></expect>
+    <expect object="angle2shown"><reads>ANGLE 30</reads></expect> <expect object="power2shown"><reads>POWER 13 LAST 100</reads></expect>
+  </test>
+
   <!-- landing -->
 
   <test name="wide" from="twoplayers">

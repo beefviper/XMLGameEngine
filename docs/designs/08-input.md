@@ -6,7 +6,7 @@
 
 - An **object** names what it can do (`<action name="up">`); a **state** binds a key to that name (`<input button="w"><trigger object="paddle1" action="up" />`); the **key** is only a label.
 - So remapping is one edit in one state, one key does different things in different states, and one action name means different things on different objects, with no class hierarchy.
-- Held `<move>`s record each direction's step and the velocity is worked out from all four on every key change, so Down held and Up tapped cancel and two keys make a diagonal. Replaced last-key-wins.
+- Held `<move>`s record each direction's step and the velocity is worked out from all four on every key change, so Down held and Up tapped cancel and two keys make a diagonal. Replaced last-key-wins. On cells there is no diagonal, so the last key does win, and the ones under it wait their turn (`Object`'s `Cells::held`).
 - **Shared keys** come with a state `from=` another, its own inputs going over the copied ones key by key. Named `<keys>` sets did this once; no game used them after `from=`, so they went.
 
 ## A press that cannot be done
@@ -21,7 +21,7 @@
 | Option | Behaviour |
 |---|---|
 | Latched to the press | Hold Left through pause and the paddle moves on the pause screen. Built first, replaced |
-| **Live held keys** | The current state decides what a held key means. On a change the old bindings are let go and the new state's held verbs resume for keys still down, and a maze walker's `<go>` (the way asked for, as a joystick is). One-shots and state changes need a real press |
+| **Live held keys** | The current state decides what a held key means. On a change the old bindings are let go and the new state's held verbs resume for keys still down, and a maze walker's `<go>` (the way asked for, as a joystick is). One-shots and state changes need a real press. A reset of what a key moves holds it again (`Engine::holdAgain`), as the key never went up |
 | Cancel on change | Press again after every pause. Simple but annoying |
 
 Built by a state change count compared in `Engine::syncHeldKeysToState()` after each key event and frame.
@@ -44,7 +44,7 @@ Built by a state change count compared in `Engine::syncHeldKeysToState()` after 
 ## Seats
 
 - **Wanted:** the computer plays a person's side without keys of its own, and the other person's keys do nothing against it, with no rules gating them. Before, Volley's computer held F11 and F12, and Up and Down ran actions that tested `players` first.
-- **Chosen:** inputs sit in numbered `<seat>`s, `<people>N</people>` gives seats 1 to N to people, and `<computer seat>` presses the rest virtually. The engine refuses a keyboard press in a computer's seat and a computer's press in a person's, at the one place keys come in (`Engine::handleKeyPressed`). A release counts only from whoever pressed the key, so a person tapping the computer's Up does not lift it (`handleKeyReleased`).
+- **Chosen:** inputs sit in numbered `<seat>`s, `<people>N</people>` gives seats 1 to N to people, and `<computer seat>` presses the rest virtually. The engine refuses a keyboard press in a computer's seat and a computer's press in a person's, at the one place keys come in (`Engine::handleKeyPressed`). A release counts only from whoever pressed the key, so a person tapping the computer's Up does not lift it (`handleKeyReleased`). A key a person still holds as the turn passes is taken from them when the computer presses it (`Engine::takeFromPerson`): in a turn game both seats use one key, and a thumb resting on Space stopped the computer's turn.
 - **Words by who plays:** `<people />` is a value, so Baseline and Dockside say YOU and THE COMPUTER against the computer and PLAYER 1 and PLAYER 2 between people, by `<choose>` on a live variable holding it (a text's `<by>` reads only a name). A value tag, not a name, as the engine's own things are ([no reserved names](04-values-and-names.md)).
 - **Looked at:** a toggle key on the title for person or computer in seat 2. Not needed yet: 1 and 2 on the title say it.
 - **Turns:** a players group member's seat is its number, already its seat at a trick, so a turn game says nothing new. Its keys sit in seat 1 and in seat 2 `from="1"`, and answer the seat on turn. This replaced the rule that a person's keys miss a picker while a `<think>` condition holds (`answersPicker`).

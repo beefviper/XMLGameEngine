@@ -44,6 +44,23 @@
     <expect class="cut" total="count"><equal>3</equal></expect>
   </test>
 
+  <test name="twokeys" from="held">
+    <says>with two keys down it goes the way of the last, and on the other's way once that is let go</says>
+    <press button="w" /> <wait>0.3</wait>
+    <remember name="was" object="mower" />
+    <expect object="mower" variable="row"><below>23</below></expect>
+    <press button="d" /> <wait>0.3</wait>
+    <expect object="mower" variable="column"><above>was.column</above></expect>
+    <release button="d" />
+    <remember name="then" object="mower" />
+    <wait>0.4</wait>
+    <expect object="mower" variable="column"><equal>then.column</equal></expect> <expect object="mower" variable="row"><below>then.row</below></expect>
+    <release button="w" />
+    <remember name="still" object="mower" />
+    <wait>0.4</wait>
+    <expect object="mower" variable="row"><equal>still.row</equal></expect>
+  </test>
+
   <test name="ownline" from="line">
     <says>its own line stops it</says>
     <tap button="s" />

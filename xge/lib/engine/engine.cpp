@@ -360,6 +360,7 @@ namespace xge
 			}
 		}
 		computerHeld.clear();
+		personHolds = {};
 	}
 
 	void Engine::startDemo(void)
@@ -511,6 +512,8 @@ namespace xge
 
 		// Held keys repeat as press events on some backends; only the first
 		// one counts.
+		if (!computerPressing && !personHolds.press(key)) { return; }
+		if (computerPressing) { takeFromPerson(key); }
 		if (!heldKeys.press(key))
 		{
 			return;
@@ -536,12 +539,43 @@ namespace xge
 
 	void Engine::handleKeyReleased(KeyCode key)
 	{
+		if (!computerPressing) { personHolds.release(key); }
 		// Only whoever pressed a key lets it go.
 		if (heldKeys.isDown(key) && pressedByComputer.contains(key) != computerPressing) { return; }
 		letGo(key);
 	}
 
+	void Engine::takeFromPerson(KeyCode key)
+	{
+		if (!heldKeys.isDown(key) || pressedByComputer.contains(key)) { return; }
+		computerPressing = false;
+		game.players().pressingForComputer(false);
+		stopKey(key);
+		computerPressing = true;
+		game.players().pressingForComputer(true);
+	}
+
 	void Engine::letGo(KeyCode key)
+	{
+		const auto index = static_cast<std::size_t>(key);
+		const bool wasDown = stopKey(key);
+
+		// on="release": once, for a press made in this state. A copy, as a
+		// command run may push or pop the state.
+		if (wasDown && pressedInState[index] == game.stateChangeCount())
+		{
+			const auto& letGo = game.getCurrentState().letGo;
+			if (const auto binding = letGo.find(key); binding != letGo.end())
+			{
+				const std::vector<Command> once = binding->second;
+				runAsPress(once);
+			}
+		}
+
+		syncHeldKeysToState();
+	}
+
+	bool Engine::stopKey(KeyCode key)
 	{
 		const auto index = static_cast<std::size_t>(key);
 
@@ -581,19 +615,7 @@ namespace xge
 			}
 		}
 
-		// on="release": once, for a press made in this state. A copy, as a
-		// command run may push or pop the state.
-		if (wasDown && pressedInState[index] == game.stateChangeCount())
-		{
-			const auto& letGo = game.getCurrentState().letGo;
-			if (const auto binding = letGo.find(key); binding != letGo.end())
-			{
-				const std::vector<Command> once = binding->second;
-				runAsPress(once);
-			}
-		}
-
-		syncHeldKeysToState();
+		return wasDown;
 	}
 
 	void Engine::runAsPress(const std::vector<Command>& commands)
@@ -779,8 +801,10 @@ namespace xge
 
 	void Engine::syncHeldKeysToState()
 	{
+		const std::vector<ObjectId> letGoOf = game.takeLetGo();
 		if (game.stateChangeCount() == syncedStateChanges)
 		{
+			if (!letGoOf.empty()) { holdAgain(letGoOf); }
 			return;
 		}
 
@@ -806,6 +830,20 @@ namespace xge
 				{
 					heldCommands[index].push_back(command);
 				}
+			}
+		}
+	}
+
+	void Engine::holdAgain(const std::vector<ObjectId>& objects)
+	{
+		for (std::size_t key = 0; key < heldCommands.size(); ++key)
+		{
+			if (!heldKeys.isDown(static_cast<KeyCode>(key))) { continue; }
+			for (const auto& command : heldCommands[key])
+			{
+				const auto* trigger = std::get_if<CmdTriggerAction>(&shapeOf(command));
+				if (!trigger || std::find(objects.begin(), objects.end(), game.object(trigger->object).id) == objects.end()) { continue; }
+				commandExecutor.executeHeldInput(command);
 			}
 		}
 	}

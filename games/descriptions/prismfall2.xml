@@ -238,6 +238,7 @@
         <object name="floor" class="floor">
           <sprite><rectangle><width><window><right /></window></width><height>3</height><color>purple</color></rectangle></sprite>
           <position><x>0</x><y><subtract><value><window><bottom /></window></value><value>28</value></subtract></y></position>
+          <collisions />
         </object>
         <!-- the comet, its tail flickering: across the sky now and then -->
         <object name="comet" class="comet">

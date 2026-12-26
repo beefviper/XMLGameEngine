@@ -118,6 +118,16 @@
     <expect object="sundoor"><shown /></expect>
   </test>
 
+  <test name="free" from="alone">
+    <says>the tower stops the hero, but never holds the hero, whichever way the hero runs into it</says>
+    <tries>60</tries>
+    <set variable="hero.x"><random><min>30</min><max>600</max></random></set> <set variable="hero.y"><random><min>300</min><max>440</max></random></set>
+    <press button="w" /> <press button="a" /> <wait>1.5</wait> <release button="a" /> <release button="w" />
+    <remember name="was" object="hero" />
+    <press button="s" /> <wait>0.2</wait> <release button="s" />
+    <expect object="hero" variable="y"><above><add><value>was.y</value><value>5</value></add></above></expect>
+  </test>
+
   <test name="wrongkey" from="alone">
     <says>another's key does nothing to it</says>
     <enter scene="marsh" />

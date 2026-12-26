@@ -430,21 +430,10 @@ namespace xge
 			{
 				const int toColumn = std::clamp(static_cast<int>(std::floor((point.x - grid.origin.x) / grid.tile.x)), 0, grid.columns - 1);
 				const int toRow = std::clamp(static_cast<int>(std::floor((point.y - grid.origin.y) / grid.tile.y)), 0, grid.rows - 1);
-				Walk& walk = maze.walk;
-				const std::size_t tiles = static_cast<std::size_t>(grid.columns) * static_cast<std::size_t>(grid.rows);
-				if (upright())
-				{
-					// One way only (a fall, a ladder's top), and holes open
-					// and close: worked out afresh, backwards from the target.
-					walk.searchSteps = stepsBack(toColumn, toRow);
-					walk.searchColumn = -1;
-				}
-				else if (walk.searchColumn != toColumn || walk.searchRow != toRow || walk.searchSteps.size() != tiles)
-				{
-					walk.searchSteps = mazeDistances(grid.columns, grid.rows, toColumn, toRow, [this](int c, int r) { return blocked(c, r); });
-					walk.searchColumn = toColumn;
-					walk.searchRow = toRow;
-				}
+				// Worked out at each choice: walls come and go (dug, knocked
+				// down, mended) while its target stands still.
+				const std::vector<int> stepsThere = upright() ? stepsBack(toColumn, toRow)
+					: mazeDistances(grid.columns, grid.rows, toColumn, toRow, [this](int c, int r) { return blocked(c, r); });
 
 				std::optional<Direction> best;
 				int fewest = 0;
@@ -454,7 +443,7 @@ namespace xge
 					const int nextColumn = column + static_cast<int>(step.x);
 					const int nextRow = row + static_cast<int>(step.y);
 					if (!grid.onMap(nextColumn, nextRow)) { continue; }
-					const int steps = walk.searchSteps[static_cast<std::size_t>(nextRow) * static_cast<std::size_t>(grid.columns) + static_cast<std::size_t>(nextColumn)];
+					const int steps = stepsThere[static_cast<std::size_t>(nextRow) * static_cast<std::size_t>(grid.columns) + static_cast<std::size_t>(nextColumn)];
 					if (steps >= 0 && (!best || steps < fewest))
 					{
 						best = way;
@@ -468,9 +457,10 @@ namespace xge
 			// plans over the maze as it was built, and falls into a hole.
 			mutable bool planning{ false };
 
-			// The fewest steps from each tile to the target's, by the steps
-			// canStep allows: out from the target, each tile whose step
-			// leads onto one already reached. -1 where there is no way.
+			// Upright, the fewest steps from each tile to the target's, by the
+			// steps canStep allows, some of them one way only (a fall, a
+			// ladder's top): out from the target, each tile whose step leads
+			// onto one already reached. -1 where there is no way.
 			std::vector<int> stepsBack(int toColumn, int toRow) const
 			{
 				planning = true;
@@ -566,7 +556,6 @@ namespace xge
 		walk.mode = Walk::Mode::Hunt;
 		walk.speed = hunt.speed;
 		walk.hunt = hunt;
-		walk.searchColumn = -1;
 		++walk.orders;
 	}
 

@@ -61,7 +61,7 @@ So remapping a key is one edit in one state, a key can do different things in di
 ```
 
 - **`<people>N</people>`** (a command, 0 to 4, at first 1) says how many people play: seats 1 to N are theirs, the rest are the [computer's](states.md#computer-players). With 0 the computer plays every seat it has a condition or a `<think>` for, to watch (0 on the title of every game with a computer player). `<people />` reads the count back as a [value](format.md#the-windows-numbers), so a win screen can say YOU or PLAYER 1.
-- **A seat nobody has answers no key from the keyboard**, nor the mouse, so the second player's keys do nothing against the computer, with no rule saying so. Letting go of one does nothing either: a key the computer holds stays held until the computer lets it go.
+- **A seat nobody has answers no key from the keyboard**, nor the mouse, so the second player's keys do nothing against the computer, with no rule saying so. Letting go of one does nothing either: a key the computer holds stays held until the computer lets it go. When a turn passes and the computer presses a key a person still holds, the person's is let go first, so the press counts.
 - **`from=` an earlier seat** gives a seat the same keys, for players taking turns at one keyboard: a key in several seats answers the seat of the [players group](states.md#players-as-a-group) member on its turn, its number in the group. A seat may add keys of its own.
 - **`pad.left` in a seat** (any pad button, and `pad.x`/`pad.y` for an axis) is that seat's own pad: `pad1.left` in seat 1, `pad2.left` in seat 2. A seat `from=` another takes these on its own pad, so seat 2 `from="1"` plays turns on pad 2, and neither pad does anything on the other's turn. Outside a seat, or in seat 3 or 4, it stops the load: there are two pads.
 - A state [from another](states.md#a-state-from-another) takes its seats too, key by key.
@@ -102,9 +102,10 @@ So remapping a key is one edit in one state, a key can do different things in di
 
 ## Held keys and state changes
 
-- **A held `<move>`** records its direction's step while down. On every key change the velocity along that axis is worked out from both directions, so Down held and Up tapped cancel, and two axes make a diagonal. A key on one axis leaves the other alone: walking does not stop a fall.
+- **A held `<move>`** records its direction's step while down. On every key change the velocity along that axis is worked out from both directions, so Down held and Up tapped cancel, and two axes make a diagonal. A key on one axis leaves the other alone: walking does not stop a fall. On a [map](maps.md#moving-on-cells)'s cells the last key pressed says the way, and letting it go leaves the piece going the way of the one still down.
 - **A held verb in a `<condition>` of an action** is let go as the key is, while the condition holds: Volley's second player's paddle stops when Up is let go.
 - **`<thrust>` and `<turn>`** are held the same way but add for as long as they are held, so what was gained stays when let go. `<drag>` gives thrust a top speed.
 - **One-shot verbs** (`<hop>`, `<jump>`, `<fire>`, a state change) run only on a real press. Two hops in one frame keep the later.
+- **A `<reset object=>`** of what a held key moves does not lose the key: it goes again from where it started, the key still down.
 - **Facing.** An object with a `<facing>` faces the last key's way; with keys of both axes held, the diagonal, and a `<fire>` follows it.
 - **The current state decides what a held key means.** On a state change, held keys stop driving what the old state bound and start driving what the new one binds. Hold Left in Brickbat and pause: the bat stops; unpause with Left still down and it moves again. Only held bindings resume, so Space held through the title does not pause the game. A maze walker's `<go>` resumes too, being the way it is asked to go: the mouse of Crumbs held right through GET READY sets off right.

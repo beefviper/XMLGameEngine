@@ -35,8 +35,10 @@
         <xsl:when test="@copies"><xsl:text>despawnAll(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);</xsl:text></xsl:when>
         <xsl:otherwise><xsl:apply-templates select="." mode="begin-name" /><xsl:text>();</xsl:text></xsl:otherwise>
       </xsl:choose>
-      <!-- the keys that drove it are let go of -->
-      <xsl:if test="count(. | $stood) = count($stood)"><xsl:text> stand(</xsl:text><xsl:apply-templates select="." mode="keys-name" /><xsl:text>);</xsl:text></xsl:if>
     </xsl:for-each>
+    <!-- it goes on as the keys still down say, also after a stop -->
+    <xsl:variable name="back" select="$placed[ancestor-or-self::*[self::object or self::group or self::member]/@name = current()/@object]" />
+    <xsl:if test="$back[count(. | $stood) = count($stood)]"><xsl:text> moveAgain();</xsl:text></xsl:if>
+    <xsl:if test="$held[@object = $back/@name or @object = $back/parent::group/@name]"><xsl:text> steerOn();</xsl:text></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

@@ -486,7 +486,7 @@
         <condition object="status" variable="lines">
           <atleast>status.next</atleast>
           <inc variable="status.level" />
-          <inc variable="status.next">10</inc>
+          <inc variable="status.next">8</inc>
           <set variable="status.gravity"><multiply><value>status.gravity</value><value>0.85</value></multiply></set>
         </condition>
       </conditions>

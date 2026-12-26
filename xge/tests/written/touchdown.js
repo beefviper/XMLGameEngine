@@ -61,13 +61,13 @@ page.frame(1 / 60);
 assert.ok(pod.y < 60 && pod.landed === 0);
 assert.strictEqual(pod.fuel, 1000);
 
-// a key held when it lands turns nothing until it is let go and pressed again
+// a key held when it lands turns the next one too, until it is let go
 fly({ x: pad3.x + 5, y: y - 1, velocityY: 60 });
 page.key('KeyA', true);
 until(() => state() === 'landed');
 until(() => state() === 'playing');
 pass(0.2);
-assert.strictEqual(pod.heading, 0);
+assert.notStrictEqual(pod.heading, 0);
 page.key('KeyA', false);
 
 // faster, still upright: half the points and a hundred of its fuel

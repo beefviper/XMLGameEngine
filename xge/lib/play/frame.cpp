@@ -73,15 +73,16 @@ namespace xge
 		// is going somewhere this frame (a velocity, or riding something), it
 		// is not where the last frame left it (anything that put it
 		// somewhere: a hop, a <set>, a teleport, a spawn), it shows another
-		// picture (a look, an animation's frame, a size, mirrored), or it
-		// came into play or had its collisions turned on. Two that have
+		// picture (a look, an animation's frame, a size, mirrored), what it
+		// rode last frame may have left it, or it came into play or had its
+		// collisions turned on. Two that have
 		// neither moved nor changed cannot have come to touch, and are not
 		// looked at.
 		bool isMoving(const Object& object) noexcept
 		{
 			const Vector2f motion = motionOf(object, 1.0f);
 			return motion.x != 0 || motion.y != 0 || object.turning.spin != 0 || object.position != object.before.position
-				|| object.animation.shareBefore > 0.0f
+				|| object.animation.shareBefore > 0.0f || object.rodeBefore
 				|| !(object.shown() == object.shownBefore)
 				|| (object.collisionsOn && !object.before.collisionsOn) || (object.isVisible && !object.before.isVisible);
 		}

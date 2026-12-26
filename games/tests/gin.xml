@@ -132,6 +132,16 @@
     <expect object="northcards" variable="deadwood"><equal>37</equal></expect>
   </test>
 
+  <test name="heldspace" from="draws">
+    <says>a card laid down with the key held down is one all the same, and north plays on</says>
+    <point><x><add><value>cards.13.4.x</value><value>20</value></add></x><y><add><value>cards.13.4.y</value><value>30</value></add></y></point> <press button="space" />
+    <expect object="north" variable="turn"><equal>1</equal></expect>
+    <wait>0.05</wait>
+    <expect object="north" variable="turn"><equal>0</equal><within>20</within></expect>
+    <expect object="northcards" variable="held"><equal>10</equal></expect>
+    <release button="space" />
+  </test>
+
   <test name="drawagain" from="north">
     <says>and on your next turn you draw first again</says>
     <expect object="you" sprite="draw" />

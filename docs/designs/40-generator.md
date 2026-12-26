@@ -35,7 +35,7 @@ The format was chosen partly so a game could be transformed with XML's own tools
 - **Each screen has its own list,** filled once as the game is made (what a `<show>` draws under it first), and a frame function only if something happens on it. Two screens never share an `if`.
 - **A frame goes in the engine's order:** the timers of the screen on top, then what moves on the screen they leave there, its touches and its conditions, and last the keys still held. A screen that comes up another way plays a frame apart from the engine.
 - **Work is done when something changes,** not each frame: words are measured only when they are other words, and a key moves a thing only when what is held changes.
-- **The demo is a recorded game played again,** so the written game draws its random numbers as the engine does, from the recording's seed and in the file's order.
+- **The demo is a recorded game played again,** so the written game draws its random numbers as the engine does, from the recording's seed and in the file's order. The engine draws only where the file has a `<random>` at work: a spawn or a warp that leaves nothing to chance uses up no number, so a written game has nothing to imitate.
 - **The verbs are in a file of their own** (`verbs.h`), so the game's file reads as objects and rules, and a verb's own locals never meet the game's names.
 - **Proved by games made for it.** `xge/tests/written/descriptions/` holds small games of the same words put together another way. They must write out with nothing added, and hold their own tests as `xgecli` does.
 - **A computer player only holds keys.** In the page it presses the same keys a person's hands would, so its rules are plain `if`s and the paddle knows nothing of it.

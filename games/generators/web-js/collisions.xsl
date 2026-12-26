@@ -665,13 +665,14 @@ function wayApart(thing, other, side = shallowest(thing, other)) {
 </xsl:text>
   </xsl:template>
 
-  <!-- What is put somewhere standing still, or made touchable there: it touches what
-       already stands there too, though neither of the two is moving. -->
+  <!-- What is put somewhere standing still, or made touchable there, or left behind by
+       what it rode: it touches what already stands there too, though neither of the two
+       is moving. -->
   <xsl:variable name="standing-still" select="$movable[not(velocity or places/place/velocity or row/velocity or member/velocity)][not(@name = (//spawn[velocity] | //fire)/@object)][ancestor-or-self::*/collisions]" />
   <xsl:variable name="named-by-still" select="$standing-still/ancestor-or-self::*/collisions//collision[not(@edge)]" />
   <xsl:variable name="put-still" select="$standing-still[@copies][ancestor-or-self::*[self::object or self::group]/@name = $named-by-still/@object or ancestor-or-self::*[@class][1]/@class = $named-by-still/@class
       or $standing-still/ancestor-or-self::*[self::object or self::group]/@name = ancestor-or-self::*/collisions//collision/@object or $standing-still/ancestor-or-self::*[@class][1]/@class = ancestor-or-self::*/collisions//collision/@class]" />
-  <xsl:variable name="newcomers" select="$touches and ($met-in-cells or $pictured-parts or $put-still or $put-aside or //touchable or $drawn[ancestor-or-self::*/actions/action/turn] or ($leaping | $hopping)[ancestor-or-self::*/collisions])" />
+  <xsl:variable name="newcomers" select="$touches and ($met-in-cells or $pictured-parts or //collision/ride or $put-still or $put-aside or //touchable or $drawn[ancestor-or-self::*/actions/action/turn] or ($leaping | $hopping)[ancestor-or-self::*/collisions])" />
 
   <!-- what sticks at a side and may be moved past it by a touch or by what it rides -->
   <xsl:variable name="pushed-out" select="$movable[self::object][ancestor-or-self::*/collisions/collision[not(@edge)][.//move or .//ride]][ancestor-or-self::*/collisions/collision[@edge][stick][not(condition or any or @sprite or @unless)]]" />
@@ -1196,7 +1197,16 @@ function moveAll(seconds) {
   const pairs = all.filter(({ thing, other }) => thing.visible &amp;&amp; (!other || other.visible));
 </xsl:text></xsl:if>
     <xsl:if test="$hopping"><xsl:text>  stood.clear();&#10;</xsl:text></xsl:if>
-    <xsl:if test="$riders"><xsl:value-of select="concat('  for (const thing of ', substring('movers', 1, 6 * boolean($gathered)), substring('moving', 1, 6 * boolean($some-still and not($gathered))), substring('things', 1, 6 * not($some-still or $gathered)), ') thing.riding = undefined;&#10;')" /></xsl:if>
+    <xsl:if test="$riders"><xsl:value-of select="concat('  for (const thing of ', substring('movers', 1, 6 * boolean($gathered)), substring('moving', 1, 6 * boolean($some-still and not($gathered))), substring('things', 1, 6 * not($some-still or $gathered)), ') ')" />
+      <xsl:choose>
+        <xsl:when test="//collision/ride"><xsl:text>{
+    if (thing.riding) newcomers.add(thing); // what it rode may have left it
+    thing.riding = undefined;
+  }
+</xsl:text></xsl:when>
+        <xsl:otherwise>thing.riding = undefined;&#10;</xsl:otherwise>
+      </xsl:choose>
+    </xsl:if>
     <xsl:if test="$carriers"><xsl:text>  takeAlong();&#10;</xsl:text></xsl:if>
     <xsl:if test="$crowded"><xsl:text>  const near = pairs.filter(({ thing, other }) =&gt; !other || couldMeet(thing, other, seconds));
 </xsl:text></xsl:if>

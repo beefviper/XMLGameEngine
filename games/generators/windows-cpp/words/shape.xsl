@@ -146,7 +146,6 @@
 </xsl:text>
       <xsl:variable name="drawn"><xsl:apply-templates select="." mode="drawn-name" /></xsl:variable>
       <xsl:if test="$several"><xsl:value-of select="concat('&#9;&#9;if (shape &lt; 1 || shape &gt; static_cast&lt;int&gt;(', $drawn, '.size())) { return false; }&#10;')" /></xsl:if>
-      <xsl:if test="$demo and not($several) and $shape-spawns[@object = current()/@name]/random">&#9;&#9;if (demoPlaying) { between(0, 1); } // the recording drew a number here&#10;</xsl:if>
       <xsl:value-of select="concat('&#9;&#9;const auto&amp; rows = ', $drawn)" /><xsl:choose><xsl:when test="$several">[static_cast&lt;std::size_t&gt;(shape - 1)]</xsl:when><xsl:otherwise>.front()</xsl:otherwise></xsl:choose><xsl:text>;
 		const std::vector&lt;Lettered&gt; letters = lettersOf(rows, first);
 		if (std::any_of(letters.begin(), letters.end(), [&amp;](const Lettered&amp; each) { return !map.has(each.cell) || taken(map, each.cell); })) { return false; }
@@ -161,7 +160,6 @@
       <xsl:choose>
         <xsl:when test="letter/@kind = 'any'"><xsl:value-of select="concat('&#9;&#9;&#9;', $part-type, '&amp; ', $part-one, ' = make', $part-title, '(std::min(1 + static_cast&lt;int&gt;(between(0, ', letter/@of, ')), ', letter/@of, '));&#10;')" /></xsl:when>
         <xsl:otherwise>
-          <xsl:if test="$demo">&#9;&#9;&#9;if (demoPlaying) { between(0, 1); } // the recording drew a number here&#10;</xsl:if>
           <xsl:value-of select="concat('&#9;&#9;&#9;', $part-type, '&amp; ', $part-one, ' = make', $part-title, '(')" />
           <xsl:if test="$part/@number"><xsl:value-of select="concat('static_cast&lt;int&gt;(', $one, 'Letters.find(each.letter)) + 1')" /></xsl:if><xsl:text>);&#10;</xsl:text>
         </xsl:otherwise>
@@ -187,7 +185,7 @@
 			if (!into.has(part.cell + by) || taken(into, part.cell + by, &amp;*sent)) { return false; }
 		}
 		sent->map = &amp;into;
-		sent->held.reset();
+		sent->held.clear();
 		shift(*sent, by);
 		return true;
 	}
@@ -254,17 +252,17 @@
 	// While a key is down: a step now, the next after a wait, and then one every
 	// so many seconds.
 	void Game::hold</xsl:text><xsl:value-of select="concat($title, '(', $type, '&amp; ', $one, ', Side side, float every, float wait)&#10;&#9;{&#10;')" />
-        <xsl:value-of select="concat('&#9;&#9;', $one, '.held = side;&#10;&#9;&#9;', $one, '.every = every;&#10;&#9;&#9;', $one, '.wait = wait;&#10;&#9;&#9;step', $title, '(', $one, ', side);&#10;&#9;}&#10;')" />
-        <xsl:value-of select="concat('&#10;&#9;void Game::letGo', $titles, '(Side side)&#10;&#9;{&#10;&#9;&#9;for (', $type, '&amp; ', $one, ' : ', $all, ')&#10;&#9;&#9;{&#10;&#9;&#9;&#9;if (', $one, '.held == side) { ', $one, '.held.reset(); }&#10;&#9;&#9;}&#10;&#9;}&#10;')" />
+        <xsl:value-of select="concat('&#9;&#9;holdWay(', $one, ', side, every, wait);&#10;&#9;&#9;step', $title, '(', $one, ', side);&#10;&#9;}&#10;')" />
+        <xsl:value-of select="concat('&#10;&#9;void Game::letGo', $titles, '(Side side)&#10;&#9;{&#10;&#9;&#9;for (', $type, '&amp; ', $one, ' : ', $all, ') { letGoWay(', $one, ', side); }&#10;&#9;}&#10;')" />
         <xsl:value-of select="concat('&#10;&#9;// The steps the keys that are down owe.&#10;&#9;void Game::move', $titles, '(float elapsed)&#10;&#9;{&#10;&#9;&#9;for (', $type, '&amp; ', $one, ' : ', $all, ')&#10;&#9;&#9;{&#10;')" />
-        <xsl:value-of select="concat('&#9;&#9;&#9;', $one, '.wait -= elapsed;&#10;&#9;&#9;&#9;while (', $one, '.held &amp;&amp; ', $one, '.wait &lt;= slack)&#10;&#9;&#9;&#9;{&#10;&#9;&#9;&#9;&#9;', $one, '.wait += ', $one, '.every;&#10;&#9;&#9;&#9;&#9;step', $title, '(', $one, ', *', $one, '.held);&#10;&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;&#9;}&#10;')" />
+        <xsl:value-of select="concat('&#9;&#9;&#9;', $one, '.wait -= elapsed;&#10;&#9;&#9;&#9;while (!', $one, '.held.empty() &amp;&amp; ', $one, '.wait &lt;= slack)&#10;&#9;&#9;&#9;{&#10;&#9;&#9;&#9;&#9;', $one, '.wait += ', $one, '.held.back().every;&#10;&#9;&#9;&#9;&#9;step', $title, '(', $one, ', ', $one, '.held.back().side);&#10;&#9;&#9;&#9;}&#10;&#9;&#9;}&#10;&#9;}&#10;')" />
       </xsl:if>
       <xsl:if test=".//settle">
         <xsl:text>
 	// Down for good: what it was made of lies there now.
 	void Game::settle(</xsl:text><xsl:value-of select="concat($type, '&amp; ', $one, ')&#10;&#9;{&#10;')" />
         <xsl:value-of select="concat('&#9;&#9;', $lying, '.splice(', $lying, '.end(), ', $one, '.parts);&#10;')" />
-        <xsl:value-of select="concat('&#9;&#9;', $one, '.held.reset();&#10;&#9;&#9;despawn(', $one, ');&#10;')" />
+        <xsl:value-of select="concat('&#9;&#9;', $one, '.held.clear();&#10;&#9;&#9;despawn(', $one, ');&#10;')" />
         <xsl:if test="../checks"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select=".." mode="check-name" />();&#10;</xsl:if>
         <xsl:text>&#9;}&#10;</xsl:text>
       </xsl:if>
@@ -427,7 +425,9 @@ inline Cell operator+(Cell one, Cell other) { return { one.column + other.column
 </xsl:text></xsl:if>
     <xsl:if test="$shaped">
       <xsl:text>inline Cell operator-(Cell one, Cell other) { return { one.column - other.column, one.row - other.row }; }
-
+</xsl:text>
+      <xsl:if test="$shape-holds"><xsl:call-template name="held-ways" /></xsl:if>
+      <xsl:text>
 // What goes over a map as one, made of several parts. Its cell is the top left
 // one of the square it turns in.
 template &lt;typename Part&gt;
@@ -437,9 +437,8 @@ struct Shape : Thing
 	std::list&lt;Part&gt; parts;
 	int across = 0; // the cells along a side of its square
 </xsl:text><xsl:if test="$shape-turns">&#9;int quarter = 0; // the way it is turned, clockwise from how it came&#10;</xsl:if>
-      <xsl:if test="$shape-holds">	std::optional&lt;Side&gt; held; // a key has it go this way
-	float every = 0; // the seconds between its steps
-	float wait = 0; // until the next
+      <xsl:if test="$shape-holds">	std::vector&lt;HeldWay&gt; held; // the ways its keys are down for, the last one pressed at the end
+	float wait = 0; // until its next step
 </xsl:if><xsl:text>};
 
 // All of it, so many cells over and down.

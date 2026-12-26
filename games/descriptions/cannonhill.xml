@@ -176,6 +176,10 @@
         <variable name="side">1</variable>
         <variable name="power">0</variable>
         <variable name="last">0</variable>
+        <!-- the three as the texts show them: whole -->
+        <variable name="angleshown" update="live"><round><value><self>elevation</self></value></round></variable>
+        <variable name="powershown" update="live"><round><value><self>power</self></value></round></variable>
+        <variable name="lastshown" update="live"><round><value><self>last</self></value></round></variable>
         <!-- where the tip is, from the middle -->
         <variable name="tipx" update="live">
           <multiply>
@@ -304,11 +308,11 @@
           <position><x>20</x><y>12</y></position>
         </object>
         <object name="angle1shown">
-          <sprite><text style="hud"><content>ANGLE</content><number>barrel1.elevation</number></text></sprite>
+          <sprite><text style="hud"><content>ANGLE</content><number>barrel1.angleshown</number></text></sprite>
           <position><x>20</x><y>40</y></position>
         </object>
         <object name="power1shown">
-          <sprite><text style="hud"><content>POWER</content><number>barrel1.power</number><content>LAST</content><number>barrel1.last</number></text></sprite>
+          <sprite><text style="hud"><content>POWER</content><number>barrel1.powershown</number><content>LAST</content><number>barrel1.lastshown</number></text></sprite>
           <position><x>20</x><y>66</y></position>
         </object>
         <object name="score2shown">
@@ -316,11 +320,11 @@
           <position><x>590</x><y>12</y></position>
         </object>
         <object name="angle2shown">
-          <sprite><text style="hud"><content>ANGLE</content><number>barrel2.elevation</number></text></sprite>
+          <sprite><text style="hud"><content>ANGLE</content><number>barrel2.angleshown</number></text></sprite>
           <position><x>590</x><y>40</y></position>
         </object>
         <object name="power2shown">
-          <sprite><text style="hud"><content>POWER</content><number>barrel2.power</number><content>LAST</content><number>barrel2.last</number></text></sprite>
+          <sprite><text style="hud"><content>POWER</content><number>barrel2.powershown</number><content>LAST</content><number>barrel2.lastshown</number></text></sprite>
           <position><x>590</x><y>66</y></position>
         </object>
         <object name="windshown">

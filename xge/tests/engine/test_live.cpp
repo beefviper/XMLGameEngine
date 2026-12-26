@@ -14,6 +14,7 @@
 #include "engine/engine.h"
 #include "copies.h"
 #include "game/game.h"
+#include "game/random.h"
 #include "play/collision.h"
 #include "window/null.h"
 
@@ -392,6 +393,49 @@ TEST_CASE("a live variable follows what it reads; one worked out once keeps its 
 	CHECK(play.get("ball").variable.at("across") == Approx(200));
 	play.frames(5);
 	CHECK(play.get("ball").variable.at("across") == Approx(500));
+}
+
+TEST_CASE("a live variable reading another of its object is worked out after it, however they are written", "[live][follow]")
+{
+	const Scratch file(box("ball", 100, 50, "<variables><variable name=\"base\">2</variable>"
+		"<variable name=\"first\" update=\"live\"><add><value><self>second</self></value><value>1</value></add></variable>"
+		"<variable name=\"second\" update=\"live\"><add><value><self>third</self></value><value>1</value></add></variable>"
+		"<variable name=\"third\" update=\"live\"><self>base</self></variable></variables>"),
+		"<set variable=\"ball.base\">10</set>");
+	Played play(file.path);
+
+	play.tap(KeyCode::Space);
+	play.frames(1);
+	CHECK(play.get("ball").variable.at("third") == Approx(10));
+	CHECK(play.get("ball").variable.at("second") == Approx(11));
+	CHECK(play.get("ball").variable.at("first") == Approx(12));
+}
+
+TEST_CASE("random numbers are drawn only by what leaves something to chance", "[live][random]")
+{
+	const std::string rocks = "<group name=\"rocks\"><sprite><rectangle><width>10</width><height>10</height></rectangle></sprite>"
+		"<member name=\"only\" /></group>";
+	const Scratch file(box("ship", 300, 400, "<actions><action name=\"warp\"><set variable=\"ship.x\"><random><min>0</min><max>700</max></random></set></action></actions>"),
+		"<trigger object=\"ship\" action=\"warp\" /></input><input button=\"b\"><spawn object=\"rocks\"><random /></spawn>", rocks);
+	Played play(file.path);
+
+	auto before = randomState();
+	play.tap(KeyCode::B);
+	play.frames(1);
+	CHECK(play.get("only.1").isVisible);
+	CHECK(randomState() == before);
+
+	play.engine.handleKeyPressed(KeyCode::Space);
+	CHECK(randomState() != before);
+	before = randomState();
+	play.engine.handleKeyReleased(KeyCode::Space);
+	CHECK(randomState() == before);
+
+	// Snake's map has several body pieces, all the one piece.
+	Played snake("descriptions/snake.xml");
+	before = randomState();
+	CHECK(snake.game.spawn("body", true));
+	CHECK(randomState() == before);
 }
 
 TEST_CASE("a live heading turns its object, and a spawned copy follows for itself", "[live][follow]")

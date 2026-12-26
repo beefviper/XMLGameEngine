@@ -157,6 +157,17 @@
     <expect object="pod" variable="fuel"><equal>900</equal></expect>
   </test>
 
+  <test name="heldon" from="playing">
+    <says>a key held as the next pod comes in turns it</says>
+    <set variable="pod.x"><subtract><value><add><value>pad2.x</value><value><divide><value>pad2.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad2.y</value><value>60</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">10</set>
+    <expect state="landed"><within>3</within></expect>
+    <press button="a" />
+    <expect state="playing"><within>2.6</within></expect>
+    <wait>0.3</wait>
+    <expect object="pod" variable="heading"><atleast>270</atleast></expect> <expect object="pod" variable="heading"><atmost>340</atmost></expect>
+    <release button="a" />
+  </test>
+
   <test name="both" from="next">
     <says>and what it lands on is added</says>
     <set variable="pod.x"><subtract><value><add><value>pad3.x</value><value><divide><value>pad3.width</value><value>2</value></divide></value></add></value><value><divide><value>pod.width</value><value>2</value></divide></value></subtract></set> <set variable="pod.y"><subtract><value>pad3.y</value><value>60</value></subtract></set> <set variable="pod.velocity.x">0</set> <set variable="pod.velocity.y">10</set>

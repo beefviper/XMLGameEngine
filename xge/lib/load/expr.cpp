@@ -24,6 +24,7 @@
 #include <iostream>
 #include <memory>
 #include <optional>
+#include <random>
 #include <stdexcept>
 
 namespace xge
@@ -1320,6 +1321,10 @@ namespace xge
 					if (theirs) { renameObjectIn(named, "@other", otherName); }
 				}
 				const WrittenCommand& making = own || theirs ? named.front() : each;
+				bool draws = false;
+				making.forEachValue([&](const WrittenValue& value) { draws = draws || value.drawsRandom(); });
+				std::optional<std::mt19937> drawn;
+				if (draws) { drawn = randomState(); }
 				Command made = onLine(each.line, [&] { return makeCommand(making, [&](const WrittenValue& value) { return evaluate(value, where); }); });
 
 				// One whose numbers can change is made again each time it runs
@@ -1327,6 +1332,10 @@ namespace xge
 				bool readsLive = false;
 				making.forEachValue([&](const WrittenValue& value) { readsLive = readsLive || namesLive(value); });
 				const bool live = own || theirs || alwaysLive(each) || readsLive;
+				// What it draws here is not what it does: a live one draws as
+				// it runs, a copy's is the one it was copied from. The game's
+				// draws are not used up by it.
+				if (drawn && (live || !loading)) { setRandomState(*drawn); }
 				if (live)
 				{
 					auto loaded = std::make_shared<LoadedCommand>();

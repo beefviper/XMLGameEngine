@@ -181,6 +181,8 @@ namespace xge
 		// Of those, the ones the computer pressed: a person letting go of the
 		// same key does not lift it for the computer, nor the other way round.
 		std::set<KeyCode> pressedByComputer;
+		// The keys a person has down, also one the computer has pressed since.
+		HeldKeys personHolds;
 
 		// What handleControls last saw: whether it has seen anything yet,
 		// each mouse and pad button, and each control's place (0 to 1;
@@ -218,6 +220,10 @@ namespace xge
 		void runAsPress(const std::vector<Command>& commands);
 		// runAsPress's commands, between the presses' beginning and end (CellMaps, Undoing).
 		void runPress(const std::vector<Command>& commands);
+
+		// The keys still down drive these objects again: a <reset> put them
+		// back and let go of what was held.
+		void holdAgain(const std::vector<ObjectId>& objects);
 
 		// Sends the release to everything the held keys are driving, and
 		// forgets it; the keys stay down.
@@ -359,6 +365,10 @@ namespace xge
 		void stopDemo(void);
 		void releaseHeldKeys(void);
 		void letGo(KeyCode key);
+		// What the key drives stops, its on="release" not run; true when it was down.
+		bool stopKey(KeyCode key);
+		// A key a person holds is up again before the computer presses it.
+		void takeFromPerson(KeyCode key);
 
 		// One step of the game, with no recording played: the computer's and
 		// the held keys, everything moved and checked, sounds played.

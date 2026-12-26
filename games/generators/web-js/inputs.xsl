@@ -547,16 +547,15 @@ addEventListener('blur', () => held.forEach(letGo));
         <xsl:apply-templates select="$ends" mode="press"><xsl:with-param name="let-go" select="true()" /></xsl:apply-templates>
         <xsl:for-each select="$steps">
           <xsl:variable name="object" select="$objects[@name = current()/trigger/@object]" />
-          <xsl:value-of select="concat('  if (', substring('(', 1, boolean($object)))" />
+          <xsl:value-of select="'  if ('" />
           <xsl:for-each select="@button | button">
             <xsl:if test="position() &gt; 1"> || </xsl:if>
             <xsl:text>key === '</xsl:text><xsl:apply-templates select="." mode="key-code" /><xsl:text>'</xsl:text>
           </xsl:for-each>
           <xsl:choose>
             <xsl:when test="$object">
-              <xsl:text>) &amp;&amp; </xsl:text><xsl:apply-templates select="$object" mode="called" />
-              <xsl:value-of select="concat(&quot;.direction === '&quot;, $object/actions/action[@name = current()/trigger/@action]/move/@direction, &quot;') &quot;)" />
-              <xsl:apply-templates select="$object" mode="called" /><xsl:text>.direction = undefined;&#10;</xsl:text>
+              <xsl:text>) stepOff(</xsl:text><xsl:apply-templates select="$object" mode="called" />
+              <xsl:value-of select="concat(&quot;, '&quot;, $object/actions/action[@name = current()/trigger/@action]/move/@direction, &quot;');&#10;&quot;)" />
             </xsl:when>
             <xsl:otherwise><xsl:value-of select="concat(&quot;) endSteps('&quot;, $pieced/actions/action[@name = current()/trigger/@action]/move/@direction, &quot;');&#10;&quot;)" /></xsl:otherwise>
           </xsl:choose>
@@ -570,6 +569,12 @@ addEventListener('blur', () => held.forEach(letGo));
         <xsl:text>}&#10;</xsl:text>
       </xsl:if>
     </xsl:for-each>
+    <xsl:if test="$steering-on or $stood"><xsl:text>
+// What was put back or held up goes on as the keys still down say.
+function steerOn() {
+  for (const key of held) current().steer?.(key);
+}
+</xsl:text></xsl:if>
     <xsl:text>
 // A key goes down or up, whoever presses it: the state played answers it.
 function keyChanged(key, down) {
@@ -585,7 +590,7 @@ function keyChanged(key, down) {
   else </xsl:text><xsl:if test="$let-go">if (</xsl:if>pressedHere.delete(key<xsl:if test="$let-go">)) current().letGo?.(key</xsl:if><xsl:text>);
 </xsl:text></xsl:if>
     <xsl:if test="$held"><xsl:text>  current().steer?.(key);&#10;</xsl:text></xsl:if>
-    <xsl:if test="$steering-on or $stood"><xsl:text>  if (!down) held.forEach(other =&gt; current().steer?.(other)); // what was put back meanwhile goes on
+    <xsl:if test="$steering-on or $stood"><xsl:text>  if (!down) steerOn();
 </xsl:text></xsl:if>
     <xsl:if test="$pressed">
       <xsl:choose>

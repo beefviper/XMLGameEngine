@@ -77,6 +77,13 @@ namespace xge
 	// and a <knock> share; `step` is the frame's seconds.
 	void rub(Object& mover, Object::Rest* rest, const Object& surface, const Vector2f& out, const Vector2f& surfaceAt, const Vector2f& before, float settle, float step);
 
+	// What a <stop /> or a <stick /> leaves behind at a touch: clear of what
+	// it touched by a hair. Two that touch by their drawn pixels meet as the
+	// pixels share a part, and two boxes as near as a float can say; left
+	// like that they would still touch at the next step, whichever way it
+	// went. In by a whole pixel or more it was put there, and stays.
+	void comeClear(Object& object, const Touch& touch) noexcept;
+
 	// <die />: out of play; not drawn, moved or collided with.
 	void die(Object& object, Parts& parts);
 }

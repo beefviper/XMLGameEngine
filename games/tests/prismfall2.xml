@@ -199,6 +199,20 @@
     <expect object="lens" variable="lives"><equal>3</equal></expect>
   </test>
 
+  <test name="lands" from="playing">
+    <says>a spark that meets nothing else ends on the floor</says>
+    <set group="shards" variable="velocity.x">0</set>
+    <set variable="lens.x">400</set>
+    <spawn object="spark"><position><x>8</x><y><subtract><value>floor.y</value><value>90</value></subtract></y></position></spawn>
+    <wait>0.02</wait>
+    <remember name="tall"><subtract><value>floor.y</value><value>spark.1.height</value></subtract></remember>
+    <repeat>
+      <until class="spark" total="count"><equal>0</equal></until>
+      <expect object="spark" variable="y" total="highest"><below><add><value>tall</value><value>1</value></add></below></expect>
+      <wait>0.02</wait>
+    </repeat>
+  </test>
+
   <test name="meets" from="playing">
     <says>a beam and a spark that meet put each other out</says>
     <set variable="lens.x">2</set>

@@ -22,7 +22,7 @@
 
   <!-- in its record -->
   <xsl:template name="held-step-fields">
-    <xsl:if test="count(. | $held-steppers) = count($held-steppers)">&#9;&#9;std::optional&lt;Side&gt; held; // a key has it go this way&#10;&#9;&#9;float every = 0; // the seconds between its steps&#10;&#9;&#9;float wait = 0; // until the next&#10;</xsl:if>
+    <xsl:if test="count(. | $held-steppers) = count($held-steppers)">&#9;&#9;std::vector&lt;HeldWay&gt; held; // the ways its keys are down for, the last one pressed at the end&#10;&#9;&#9;float wait = 0; // until its next step&#10;</xsl:if>
   </xsl:template>
 
   <!-- its parameter, when it is one of many -->
@@ -47,10 +47,10 @@
 	// While a key is down: a step now, the next after a wait, and then one every
 	// so many seconds.
 	void Game::hold</xsl:text><xsl:value-of select="concat($title, '(')" /><xsl:apply-templates select="." mode="which"><xsl:with-param name="more" select="true()" /></xsl:apply-templates><xsl:text>Side side, float every, float wait)&#10;&#9;{&#10;</xsl:text>
-      <xsl:value-of select="concat('&#9;&#9;', $it, '.held = side;&#10;&#9;&#9;', $it, '.every = every;&#10;&#9;&#9;', $it, '.wait = wait;&#10;&#9;&#9;step', $title, '(', $of, 'side);&#10;&#9;}&#10;')" />
-      <xsl:value-of select="concat('&#10;&#9;void Game::letGo', $title, '(Side side)&#10;&#9;{&#10;', $loop, $tab, '&#9;&#9;if (', $it, '.held == side) { ', $it, '.held.reset(); }&#10;', $end, '&#9;}&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;holdWay(', $it, ', side, every, wait);&#10;&#9;&#9;step', $title, '(', $of, 'side);&#10;&#9;}&#10;')" />
+      <xsl:value-of select="concat('&#10;&#9;void Game::letGo', $title, '(Side side)&#10;&#9;{&#10;', $loop, $tab, '&#9;&#9;letGoWay(', $it, ', side);&#10;', $end, '&#9;}&#10;')" />
       <xsl:value-of select="concat('&#10;&#9;// The steps the keys that are down owe.&#10;&#9;void Game::move', $title, '(float elapsed)&#10;&#9;{&#10;', $loop)" />
-      <xsl:value-of select="concat($tab, '&#9;&#9;', $it, '.wait -= elapsed;&#10;', $tab, '&#9;&#9;while (', $it, '.held &amp;&amp; ', $it, '.wait &lt;= slack)&#10;', $tab, '&#9;&#9;{&#10;', $tab, '&#9;&#9;&#9;', $it, '.wait += ', $it, '.every;&#10;', $tab, '&#9;&#9;&#9;step', $title, '(', $of, '*', $it, '.held);&#10;', $tab, '&#9;&#9;}&#10;', $end, '&#9;}&#10;')" />
+      <xsl:value-of select="concat($tab, '&#9;&#9;', $it, '.wait -= elapsed;&#10;', $tab, '&#9;&#9;while (!', $it, '.held.empty() &amp;&amp; ', $it, '.wait &lt;= slack)&#10;', $tab, '&#9;&#9;{&#10;', $tab, '&#9;&#9;&#9;', $it, '.wait += ', $it, '.held.back().every;&#10;', $tab, '&#9;&#9;&#9;step', $title, '(', $of, $it, '.held.back().side);&#10;', $tab, '&#9;&#9;}&#10;', $end, '&#9;}&#10;')" />
     </xsl:for-each>
     <xsl:for-each select="$fills[generate-id() = generate-id(key('fills', concat(@object, ' ', @class))[1])]"><xsl:apply-templates select="." mode="fill-function" /></xsl:for-each>
   </xsl:template>
@@ -62,12 +62,42 @@
     <xsl:text>hold</xsl:text><xsl:apply-templates select="../../.." mode="title" /><xsl:text>(</xsl:text><xsl:if test="ancestor::group"><xsl:value-of select="concat($thing, ', ')" /></xsl:if><xsl:call-template name="step-pace"><xsl:with-param name="thing" select="$thing" /></xsl:call-template>
   </xsl:template>
 
+  <!-- a shape is written with them, so it has them before it -->
+  <xsl:template match="hold-step" mode="verb"><xsl:if test="not($shape-holds)"><xsl:call-template name="held-ways" /></xsl:if></xsl:template>
+  <xsl:template name="held-ways">
+// A way something steps while its key is down, and the seconds between its steps.
+struct HeldWay
+{
+	Side side;
+	float every;
+};
+
+// A key is down: that way it goes now, whatever other keys are down.
+template &lt;typename Stepper&gt;
+void holdWay(Stepper&amp; it, Side side, float every, float wait)
+{
+	std::erase_if(it.held, [&amp;](const HeldWay&amp; way) { return way.side == side; });
+	it.held.push_back({ side, every });
+	it.wait = wait;
+}
+
+// A key is let go: it goes on the way of the one pressed before it, if that is
+// still down, at that one's pace.
+template &lt;typename Stepper&gt;
+void letGoWay(Stepper&amp; it, Side side)
+{
+	const bool went = !it.held.empty() &amp;&amp; it.held.back().side == side;
+	std::erase_if(it.held, [&amp;](const HeldWay&amp; way) { return way.side == side; });
+	if (went &amp;&amp; !it.held.empty()) { it.wait = std::min(it.wait, it.held.back().every); }
+}
+</xsl:template>
+
   <!-- back in the cell its letter is in -->
   <xsl:template match="map[cells]/object[@char]" mode="start" priority="2">
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
     <xsl:variable name="row" select="../row[contains(., current()/@char)][1]" />
     <xsl:apply-templates select="." mode="variables-again" />
-    <xsl:if test="count(. | $held-steppers) = count($held-steppers)"><xsl:value-of select="concat('&#9;&#9;', $field, '.held.reset();&#10;')" /></xsl:if>
+    <xsl:if test="count(. | $held-steppers) = count($held-steppers)"><xsl:value-of select="concat('&#9;&#9;', $field, '.held.clear();&#10;')" /></xsl:if>
     <xsl:value-of select="concat('&#9;&#9;putInCell(', $field, ', ')" /><xsl:apply-templates select=".." mode="field" /><xsl:value-of select="concat(', { ', string-length(substring-before($row, @char)) + 1, ', ', count($row/preceding-sibling::row) + 1, ' });&#10;')" />
   </xsl:template>
 
@@ -79,9 +109,8 @@
     <xsl:param name="map" />
     <xsl:if test="trail">
       <xsl:text>&#9;&#9;if (!</xsl:text><xsl:apply-templates select=".." mode="taken-name" /><xsl:text>(left)) { </xsl:text>
-      <xsl:if test="$demo and $chances">if (demoPlaying) { between(0, 1); } </xsl:if>
       <xsl:text>putInCell(make</xsl:text><xsl:apply-templates select="$map-groups[@name = current()/trail/@object]" mode="title" /><xsl:value-of select="concat('(), ', $map, ', left); }')" />
-      <xsl:if test="$demo and $chances"> // the recording drew a number here</xsl:if><xsl:text>&#10;</xsl:text>
+      <xsl:text>&#10;</xsl:text>
     </xsl:if>
   </xsl:template>
 
@@ -132,12 +161,7 @@
 		const std::vector&lt;Cell&gt; shutIn = emptyPatches(</xsl:text><xsl:value-of select="$field" /><xsl:text>, isWall, isTaken);
 		filled.insert(filled.end(), shutIn.begin(), shutIn.end());
 </xsl:text>
-    <xsl:text>		for (const Cell spot : filled)</xsl:text>
-    <xsl:variable name="put"><xsl:text>putInCell(make</xsl:text><xsl:apply-templates select="$made" mode="title" /><xsl:value-of select="concat('(), ', $field, ', spot);')" /></xsl:variable>
-    <xsl:choose>
-      <xsl:when test="$demo and $chances"><xsl:value-of select="concat('&#10;&#9;&#9;{&#10;&#9;&#9;&#9;if (demoPlaying) { between(0, 1); } // the recording drew a number here&#10;&#9;&#9;&#9;', $put, '&#10;&#9;&#9;}&#10;')" /></xsl:when>
-      <xsl:otherwise><xsl:value-of select="concat(' { ', $put, ' }&#10;')" /></xsl:otherwise>
-    </xsl:choose>
+    <xsl:text>		for (const Cell spot : filled) { putInCell(make</xsl:text><xsl:apply-templates select="$made" mode="title" /><xsl:value-of select="concat('(), ', $field, ', spot); }&#10;')" />
     <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
   <xsl:template match="fill" mode="verb">

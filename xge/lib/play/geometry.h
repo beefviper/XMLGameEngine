@@ -64,6 +64,10 @@ namespace xge
 
 		// The edge of the second shape that was hit.
 		Edge edgeOfSecond{ Edge::Top };
+
+		// Two boxes whose corners meet and no more: the move would take one
+		// over the other's corner.
+		bool corner{ false };
 	};
 
 	// Everything about a touch, worked out once, where it happens (see
@@ -419,7 +423,10 @@ namespace xge
 	// velocities the rules left behind. A ball that hits a brick a third of
 	// the way through its move spends the other two thirds heading back.
 	// Each pair reacts at most once a frame, which also bounds the loop; on a
-	// tie the pair first in `pairs` goes first. react is also told how far
+	// tie the pair first in `pairs` goes first, though a touch along a side
+	// goes before one at a corner: of two tiles side by side, the one a
+	// walker is under stops it, and then the corner of the next is not in
+	// its way. react is also told how far
 	// through the frame the touch came (`played`, as advanceTo was).
 	//
 	// A pair found far apart is not swept again until a reaction changes one
@@ -466,7 +473,7 @@ namespace xge
 				}
 
 				awake[kept++] = p;
-				if (swept.hit && (!next || swept.hit->time < nextHit.time))
+				if (swept.hit && (!next || swept.hit->time < nextHit.time || (swept.hit->time == nextHit.time && nextHit.corner && !swept.hit->corner)))
 				{
 					next = p;
 					nextHit = *swept.hit;

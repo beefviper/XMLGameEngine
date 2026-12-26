@@ -36,6 +36,7 @@ namespace xge
 		if (doer.self)
 		{
 			xge::stop(*doer.self, game.parts());
+			if (doer.touch) { comeClear(*doer.self, *doer.touch); }
 			if (Object::Climb* climb = game.parts().climbs.find(doer.self->id)) { climb->activeClimb = {}; }
 			game.stopDrive(*doer.self);
 			if (Maze* maze = game.mazeOf(*doer.self)) { maze->walk = {}; }

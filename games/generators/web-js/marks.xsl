@@ -33,6 +33,7 @@
   <xsl:template match="marks/moves" mode="cells">
     <xsl:variable name="it"><xsl:apply-templates select="$picker" mode="called" /></xsl:variable>
     <xsl:value-of select="concat($can-go, '(boardNow(), cellOf(', $it, '.holds)', substring(concat(', ', $it, '.onRun'), 1, 99 * $run), ').map(({ to }) =&gt; to)')" />
+    <xsl:if test="$run and $leaps"><xsl:value-of select="concat('.filter(to =&gt; !', $it, '.onRun || to !== ', $it, '.from)')" /></xsl:if>
   </xsl:template>
   <xsl:template match="marks/movable" mode="cells"><xsl:value-of select="$board-name" />.things.flat().filter(canMove).map(cellOf)</xsl:template>
   <xsl:template match="marks/last" mode="cells">lastMove</xsl:template>

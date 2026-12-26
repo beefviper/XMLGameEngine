@@ -58,14 +58,7 @@ function fill(thing, makeWall, walls, line = []) {
   }));
 
   </xsl:text><xsl:choose><xsl:when test="$gathered">despawnAll(line);</xsl:when><xsl:otherwise>line.length = 0;</xsl:otherwise></xsl:choose><xsl:text>
-  for (const [across, down] of filled) </xsl:text>
-    <xsl:choose>
-      <xsl:when test="$demo and $chances"><xsl:text>{
-    if (demoPlaying) random(); // one was drawn for each as the demo was played
-    putInCell(makeWall(), map, across + 1, down + 1);
-  }</xsl:text></xsl:when>
-      <xsl:otherwise>putInCell(makeWall(), map, across + 1, down + 1);</xsl:otherwise>
-    </xsl:choose>
+  for (const [across, down] of filled) putInCell(makeWall(), map, across + 1, down + 1);</xsl:text>
     <xsl:text>
 }
 </xsl:text></xsl:template>

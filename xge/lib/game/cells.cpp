@@ -198,7 +198,7 @@ namespace xge
 		game.mapFor(object).hex = hex;
 		game.mapFor(object).gaps = gaps;
 		game.cellPartFor(object).checks = std::move(checks);
-		game.cellPartFor(object).held = false;
+		game.cellPartFor(object).held.clear();
 		return true;
 	}
 
@@ -1049,16 +1049,22 @@ namespace xge
 
 	void CellMaps::holdCellMove(Object& object, const CmdMove& move, bool pressed)
 	{
+		Object::Cells& cells = game.cellPartFor(object);
+		const bool stepped = !cells.held.empty() && cells.held.back().way == move.direction;
+		std::erase_if(cells.held, [&](const Object::Cells::HeldMove& held) { return held.way == move.direction; });
 		if (!pressed)
 		{
-			if (game.cellPartFor(object).held && game.cellPartFor(object).heldWay == move.direction) { game.cellPartFor(object).held = false; }
+			// The one held before it takes over at its own pace, without
+			// the longer first wait of a press.
+			if (stepped && !cells.held.empty()) { cells.heldWait = std::min(cells.heldWait, cells.held.back().every); }
 			return;
 		}
 
-		game.cellPartFor(object).held = move.step > 0.0f;
-		game.cellPartFor(object).heldWay = move.direction;
-		game.cellPartFor(object).heldEvery = move.step > 0.0f ? 1.0f / move.step : 0.0f;
-		game.cellPartFor(object).heldWait = move.wait > 0.0f ? move.wait : game.cellPartFor(object).heldEvery;
+		if (move.step > 0.0f)
+		{
+			cells.held.push_back({ move.direction, 1.0f / move.step });
+			cells.heldWait = move.wait > 0.0f ? move.wait : cells.held.back().every;
+		}
 
 		const Vector2f step = stepToward(move.direction, 1.0f);
 		stepCells(object, whole(step.x), whole(step.y));
@@ -1087,14 +1093,14 @@ namespace xge
 					cellMapping.stepCells(objects[i], whole(step.x), whole(step.y));
 				}
 			}
-			if (!counts(i) || !cellPart(objects[i]).held) { continue; }
+			if (!counts(i) || cellPart(objects[i]).held.empty()) { continue; }
 			cellPartFor(objects[i]).heldWait -= seconds;
 			int steps = 0;
-			while (counts(i) && cellPartFor(objects[i]).held && cellPartFor(objects[i]).heldWait <= kTimeSlack)
+			while (counts(i) && !cellPart(objects[i]).held.empty() && cellPartFor(objects[i]).heldWait <= kTimeSlack)
 			{
-				if (++steps > mostStepsAFrame) { cellPartFor(objects[i]).heldWait = cellPartFor(objects[i]).heldEvery; break; }
-				cellPartFor(objects[i]).heldWait += cellPartFor(objects[i]).heldEvery;
-				const Vector2f step = stepToward(cellPart(objects[i]).heldWay, 1.0f);
+				if (++steps > mostStepsAFrame) { cellPartFor(objects[i]).heldWait = cellPart(objects[i]).held.back().every; break; }
+				cellPartFor(objects[i]).heldWait += cellPart(objects[i]).held.back().every;
+				const Vector2f step = stepToward(cellPart(objects[i]).held.back().way, 1.0f);
 				cellMapping.stepCells(objects[i], whole(step.x), whole(step.y));
 			}
 		}
@@ -1236,6 +1242,18 @@ namespace xge
 			}
 		}
 		return movesOf(piece, jumpsOnly);
+	}
+
+	std::vector<CellMaps::PieceMoveTo> CellMaps::movesOfPicked(const Object& picker, Object& piece)
+	{
+		const Object::Picker& hand = game.pickerOf(picker);
+		std::vector<PieceMoveTo> moves = legalMoves(piece, hand.inChain);
+		// A run of leaps never ends back where it began.
+		if (hand.inChain && hand.leaping)
+		{
+			std::erase_if(moves, [&](const PieceMoveTo& each) { return each.column == hand.fromColumn && each.row == hand.fromRow; });
+		}
+		return moves;
 	}
 
 	void CellMaps::countMoves()
@@ -1671,12 +1689,7 @@ namespace xge
 			countMoves();
 			return true;
 		}
-		std::vector<PieceMoveTo> moves = legalMoves(*piece, game.pickerOf(picker).inChain);
-		// A run of leaps never ends back where it began.
-		if (game.pickerOf(picker).inChain && game.pickerOf(picker).leaping)
-		{
-			std::erase_if(moves, [&](const PieceMoveTo& each) { return each.column == game.pickerOf(picker).fromColumn && each.row == game.pickerOf(picker).fromRow; });
-		}
+		const std::vector<PieceMoveTo> moves = movesOfPicked(picker, *piece);
 		const auto move = std::find_if(moves.begin(), moves.end(), [&](const PieceMoveTo& each) { return each.column == column && each.row == row; });
 		if (move == moves.end()) { return false; }
 
@@ -1930,7 +1943,7 @@ namespace xge
 						case Object::Mark::Kind::Moves:
 							if (held)
 							{
-								for (const PieceMoveTo& move : legalMoves(*held, game.pickerOf(picker).inChain)) { want.push_back({ mark.object, move.column, move.row }); }
+								for (const PieceMoveTo& move : movesOfPicked(picker, *held)) { want.push_back({ mark.object, move.column, move.row }); }
 							}
 							break;
 						case Object::Mark::Kind::Movable:

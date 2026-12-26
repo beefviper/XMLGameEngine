@@ -164,17 +164,12 @@ function headingOf(x, y) {
     <xsl:if test="count($kind | $followers) = count($followers)"><xsl:value-of select="concat($indent, $it, '.onPath = undefined;&#10;')" /></xsl:if>
     <xsl:if test="count($kind | $going-home) = count($going-home)"><xsl:value-of select="concat($indent, $it, '.home = { x: ', $it, '.x, y: ', $it, '.y };&#10;')" /></xsl:if>
   </xsl:template>
-  <!-- Started whole, one faces as it did, one that walks a map stands still too, and one
-       in the air is as high up as at first. -->
+  <!-- Started whole, one faces as it did, and one that walks a map stands still too. -->
   <xsl:template match="object | member | group" mode="walk-back">
     <xsl:param name="it" />
     <xsl:param name="indent" select="'  '" />
     <xsl:variable name="kind" select="self::object | self::group | self::member/parent::group" />
     <xsl:if test="count($kind | $facing-ahead) = count($facing-ahead)"><xsl:value-of select="concat($indent, $it, &quot;.facing = '&quot;, normalize-space($kind/facing), &quot;';&#10;&quot;)" /></xsl:if>
-    <xsl:for-each select="$kind/altitude">
-      <xsl:value-of select="concat($indent, $it, '.altitude = ')" /><xsl:call-template name="aloft"><xsl:with-param name="part" select="start" /></xsl:call-template>
-      <xsl:value-of select="concat(';&#10;', $indent, $it, '.rise = ')" /><xsl:call-template name="aloft"><xsl:with-param name="part" select="rise" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
-    </xsl:for-each>
     <xsl:if test="$kind/maze"><xsl:value-of select="concat($indent, $it, &quot;.facing = '&quot;, substring('up', 1, 2 * not($kind/facing)), normalize-space($kind/facing), &quot;';&#10;&quot;, $indent, $it, '.walk = undefined;&#10;')" /></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

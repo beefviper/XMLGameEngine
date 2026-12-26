@@ -389,7 +389,7 @@
             <object name="cushion1" from="cushion"><position><x>465</x><y>275</y></position></object>
             <object name="cushion2" from="cushion"><position><x>465</x><y>373</y></position></object>
             <object name="cushion3" from="cushion">
-              <sprite><rectangle><width>12</width><height>70</height></rectangle></sprite>
+              <sprite><rectangle><width>12</width><height>70</height><color>orange</color></rectangle></sprite>
               <position><x>548</x><y>295</y></position>
             </object>
           </objects>

@@ -191,6 +191,7 @@
         <object name="floor" class="floor">
           <sprite><rectangle><width><window><right /></window></width><height>3</height><color>purple</color></rectangle></sprite>
           <position><x>0</x><y><subtract><value><window><bottom /></window></value><value>28</value></subtract></y></position>
+          <collisions />
         </object>
         <!-- the comet: across the sky now and then, 60 to 240 points -->
         <object name="comet" class="comet">

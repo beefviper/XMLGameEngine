@@ -105,7 +105,7 @@ struct Thing
     <xsl:if test="$numbered">&#9;int number = 0; // among the others made while the game runs&#10;</xsl:if>
     <xsl:if test="$untouched">&#9;bool touchable = true;&#10;</xsl:if>
     <xsl:if test="$gaining">&#9;sf::Vector2f acceleration; // what it gains in speed, a second&#10;</xsl:if>
-    <xsl:if test="$riders">&#9;sf::Vector2f riding; // how fast <xsl:choose><xsl:when test="//ride">what it stands on</xsl:when><xsl:otherwise>what carries it</xsl:otherwise></xsl:choose> takes it along&#10;</xsl:if>
+    <xsl:if test="$riders">&#9;sf::Vector2f riding; // how fast <xsl:choose><xsl:when test="//ride">what it stands on</xsl:when><xsl:otherwise>what carries it</xsl:otherwise></xsl:choose> takes it along&#10;<xsl:if test="//ride">&#9;bool rode = false; // something took it along in the last frame&#10;</xsl:if></xsl:if>
     <xsl:call-template name="stride-fields" />
     <xsl:call-template name="carry-fields" />
     <xsl:call-template name="altitude-fields" />
@@ -649,7 +649,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$its/altitude | $its/member/altitude"><xsl:value-of select="concat('&#9;&#9;flyOn(', $list, ', elapsed);&#10;')" /></xsl:if>
     <xsl:variable name="rides" select="$its//ride | $its//collisions//carry" />
     <xsl:variable name="going"><xsl:choose><xsl:when test="$rides or $its[count(. | $striders) = count($striders)]">motion(*thing)</xsl:when><xsl:otherwise>thing->velocity</xsl:otherwise></xsl:choose></xsl:variable>
-    <xsl:if test="$rides"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->riding = {}; }', substring(' // until it is touched again', 1, 29 * boolean($its//ride)), '&#10;')" /></xsl:if>
+    <xsl:if test="$rides"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { ', substring('thing->rode = thing->riding != sf::Vector2f{}; ', 1, 47 * boolean(//ride)), 'thing->riding = {}; }', substring(' // until it is touched again', 1, 29 * boolean($its//ride)), '&#10;')" /></xsl:if>
     <xsl:if test="$its//collisions//carry"><xsl:call-template name="take-along"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:if>
     <xsl:choose>
       <xsl:when test="$its//collision">

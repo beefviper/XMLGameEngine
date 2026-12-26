@@ -63,11 +63,29 @@
 // Steps a way at once, and on that way so many cells a second, the first time after
 // a wait, until its key is let go.
 function stepOn(thing, direction, speed, wait = 1 / speed) {
+  const others = (thing.askedWays ?? []).filter(way =&gt; way.direction !== direction);
+  thing.askedWays = [...others, { direction, every: 1 / speed }];
   Object.assign(thing, { direction, wait, every: 1 / speed });
   takeStep(thing, direction);
 }
+
+// The key of a way is let go: on again, at its own pace, the way of the key held
+// before it, if one still is.
+function stepOff(thing, direction) {
+  thing.askedWays = (thing.askedWays ?? []).filter(way =&gt; way.direction !== direction);
+  if (thing.direction !== direction) return;
+  const before = thing.askedWays.at(-1);
+  thing.direction = before?.direction;
+  if (before) Object.assign(thing, { every: before.every, wait: Math.min(thing.wait, before.every) });
+}
+
+// No key steps it any more.
+function stepNoMore(thing) {
+  thing.direction = undefined;
+  thing.askedWays = [];
+}
 </xsl:text>
-      <xsl:if test="$pieced"><xsl:value-of select="concat('&#10;// None goes on that way any more, or any way.&#10;function endSteps(direction) {&#10;  for (const ', $shape-one, ' of ', $shape-list, ') if (!direction || ', $shape-one, '.direction === direction) ', $shape-one, '.direction = undefined;&#10;}&#10;')" /></xsl:if>
+      <xsl:if test="$pieced"><xsl:value-of select="concat('&#10;// None goes on that way any more, or any way.&#10;function endSteps(direction) {&#10;  for (const ', $shape-one, ' of ', $shape-list, ') {&#10;    if (direction) stepOff(', $shape-one, ', direction);&#10;    else stepNoMore(', $shape-one, ');&#10;  }&#10;}&#10;')" /></xsl:if>
     </xsl:if>
     <xsl:variable name="some"><xsl:for-each select="//action/move[not(ancestor::map[cells])]"><xsl:variable name="footed"><xsl:apply-templates select="." mode="of-footed" /></xsl:variable><xsl:if test="$footed != 'true'">x</xsl:if></xsl:for-each></xsl:variable>
     <xsl:if test="$some != ''"><xsl:text>

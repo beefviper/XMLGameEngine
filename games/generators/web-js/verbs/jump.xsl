@@ -28,7 +28,8 @@
     </xsl:if>
   </xsl:template>
 
-  <!-- As one starts again it stands nowhere yet. -->
+  <!-- As one starts again it stands nowhere yet, and one in the air is as high up
+       as at first. -->
   <xsl:template match="object | member | group" mode="foot-back">
     <xsl:param name="it" />
     <xsl:param name="indent" select="'  '" />
@@ -37,6 +38,10 @@
       <xsl:value-of select="concat($indent, $it, '.grounded = false;&#10;', $indent, $it, '.jumping = false;&#10;')" />
       <xsl:if test="$kind/ancestor-or-self::*/actions/action/climb"><xsl:value-of select="concat($indent, $it, '.climbing = false;&#10;')" /></xsl:if>
     </xsl:if>
+    <xsl:for-each select="$kind/altitude">
+      <xsl:value-of select="concat($indent, $it, '.altitude = ')" /><xsl:call-template name="aloft"><xsl:with-param name="part" select="start" /></xsl:call-template>
+      <xsl:value-of select="concat(';&#10;', $indent, $it, '.rise = ')" /><xsl:call-template name="aloft"><xsl:with-param name="part" select="rise" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
   </xsl:template>
 
   <!-- Before the move of a frame: what it lands on says so again, and pulls it no

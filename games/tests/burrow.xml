@@ -47,6 +47,37 @@
     </repeat>
   </test>
 
+  <test name="opened">
+    <says>on its way round to the mole, it takes a shorter way that has opened since</says>
+    <map name="ground">
+      <row>================</row>
+      <row>#..............#</row>
+      <row>#aaaaaaaaaaaaaa#</row>
+      <row>#aaaaaaaaaaaaaa#</row>
+      <row>#@....b.......E#</row>
+      <row>#.aaaaa.aaaaaaa#</row>
+      <row>#.......aaaaaaa#</row>
+      <row>#aaaaaaaaaaaaaa#</row>
+      <row>#aaaaaaaaaaaaaa#</row>
+      <row>#aaaaaaaaaaaaaa#</row>
+      <row>#aaaaaaaaaaaaaa#</row>
+      <row>#aaaaaaaaaaaaaa#</row>
+      <row>#aaaaaaaaaaaaaa#</row>
+      <row>#cccccccccccccc#</row>
+      <row>#dddddddddddOdd#</row>
+      <row>#dddddGdddddddd#</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" />
+    <die object="grubs" />
+    <remember name="start" object="beetles.1" />
+    <wait>1</wait>
+    <expect object="beetles.1" variable="x"><below>start.x</below></expect>
+    <die object="loam" />
+    <expect object="beetles.1" variable="x"><below>180</below><within>5</within></expect>
+    <expect object="beetles.1" variable="y"><equal>start.y</equal></expect>
+  </test>
+
   <test name="restless" from="playing">
     <says>a restless bug burrows through the soil as eyes, and comes out in a tunnel</says>
     <die object="beetles" />

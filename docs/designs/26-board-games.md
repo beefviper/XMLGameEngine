@@ -28,7 +28,7 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 ## Easier play
 
 - **Put back is `<drop />`,** as on a carrier; refused once a run of jumps has begun.
-- **`<marks>` on the picker** (held, moves, movable, last), worked out by the engine and drawn as copies on their own map; gated by look and by a variable, so an option on the title is a kept variable.
+- **`<marks>` on the picker** (held, moves, movable, last), worked out by the engine and drawn as copies on their own map; gated by look and by a variable, so an option on the title is a kept variable. The moves marked are the ones a placing takes (`movesOfPicked` serves both), so a mark never promises a refused cell.
 - **Auto-pick is `<pick><only />`** run by a condition.
 - **The mouse is `<track />` on cells**; an axis trigger keeps its `from=`, so the mouse moves only the player's cursor.
 - **A key's `from=` is judged by the look when pressed**, not as each trigger runs: one press could otherwise drop both sides' discs.

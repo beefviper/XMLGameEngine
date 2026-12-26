@@ -70,6 +70,13 @@
     <expect object="shadow"><shown /></expect>
   </test>
 
+  <test name="reserved" from="playing">
+    <says>served again, it is tossed up from as high as at first</says>
+    <set variable="ball.y">598</set> <set variable="ball.velocity.y">300</set> <set variable="ball.altitude">10</set> <set variable="ball.rise">-300</set>
+    <expect object="ball" variable="y"><below>200</below><within>1</within></expect>
+    <expect object="ball" variable="altitude"><atleast>55</atleast></expect> <expect object="ball" variable="rise"><above>50</above></expect>
+  </test>
+
   <test name="hits" from="playing">
     <says>your racket sends it back up the court, rising</says>
     <set variable="ball.x"><add><value>player.x</value><value>9</value></add></set> <set variable="ball.y">470</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">180</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>

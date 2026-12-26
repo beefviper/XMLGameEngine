@@ -6,6 +6,7 @@
 #include "verbs/verb.h"
 #include "game/game.h"
 #include "play/geometry.h"
+#include "play/verbs.h"
 
 namespace xge
 {
@@ -24,7 +25,11 @@ namespace xge
 			const WindowDesc& window = doer.game().getWindowDesc();
 			stickInside(doer.self->position, doer.self->velocity, doer.self->size, { window.width, window.height }, *doer.screenEdge);
 		}
-		else if (doer.self && doer.touch) { stopGoingOut(doer.self->velocity, doer.touch->edge); }
+		else if (doer.self && doer.touch)
+		{
+			stopGoingOut(doer.self->velocity, doer.touch->edge);
+			comeClear(*doer.self, *doer.touch);
+		}
 		return true;
 	}
 

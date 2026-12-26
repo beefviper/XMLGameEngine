@@ -43,9 +43,9 @@ namespace xge
 		}
 	}
 
-	// A bare <reset /> on an object: back where it started, facing the way
-	// it started and going the way it started, with any <random> in that
-	// start drawn again (a new serve). While a held key is moving it, that
+	// A bare <reset /> on an object: back where it started, as high, turned
+	// and going as it started, with any <random> in that start drawn again
+	// (a new serve). While a held key is moving it, that
 	// key still decides its velocity.
 	static void startAgain(Game& game, Object& object)
 	{
@@ -64,6 +64,8 @@ namespace xge
 			object.velocity = start.velocity;
 		}
 		object.heading = start.heading;
+		object.altitude = start.altitude;
+		object.rise = start.rise;
 		object.showHeading();
 	}
 

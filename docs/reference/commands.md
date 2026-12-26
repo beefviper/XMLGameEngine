@@ -57,7 +57,7 @@ An object out of play does nothing when its action is pressed or triggered; lett
 | `<turn direction="clockwise">degrees</turn>` | held: turns the heading that many degrees a second |
 | `<swing direction="counterclockwise"><degrees>60</degrees><seconds>0.1</seconds></swing>` | held: one eased, swept stroke, and back when let go ([turning about a pivot](pictures.md#turning-about-a-pivot)) |
 | `<reverse />` | the velocity turns round |
-| `<stop />` | still for good (velocity 0, no pull, no held keys) until a reset |
+| `<stop />` | still for good (velocity 0, no pull, no held keys) until a reset; in a touch, just clear of what it touched |
 | `<track />`, `<track path="rail" />` | run by a [pointing control](input.md#pointing-controls): goes where it points; with `path=`, that far along the path |
 
 ## Steering
@@ -83,7 +83,7 @@ An object out of play does nothing when its action is pressed or triggered; lett
 | `<deflect>45</deflect>` | off another object at up to that angle, by where along the side it hit; speed kept (Volley) |
 | `<knock />`, `<knock>0.5</knock>` | the two meet as things with weight ([knocks](collisions.md#knocks)) |
 | `<shove />`, `<merge variable="value" />` | on cells: pushes the piece in the way on a cell, or joins two equal ones ([pushing and merging](maps.md#pushing-merging-and-counting)) |
-| `<stick />` | stops only the velocity into the edge or side touched, so it slides along |
+| `<stick />` | stops only the velocity into the edge or side touched, so it slides along, just clear of it |
 | `<wrap />` | once wholly off a screen edge, put back in from the opposite one |
 | `<through />` | a refused [cell](maps.md#cells) step is made anyway; the two share the cell |
 | `<ride />` | lent the other's velocity this frame (a duckling on a log) |
@@ -96,7 +96,7 @@ An object out of play does nothing when its action is pressed or triggered; lett
 | Command | Does |
 |---|---|
 | `<die />` | out of play (not drawn, moved or touched) until a `<reveal>` or reset |
-| `<reset />` | in an object's place: back as it started. In a state's place: **a new game** (every object back, copies gone, scenes started again, the stack down to the first state), except what is [kept](states.md#keeps) |
+| `<reset />` | in an object's place: back where, as high and going as it started; its looks, variables and collisions stay. In a state's place: **a new game** (every object back, copies gone, scenes started again, the stack down to the first state), except what is [kept](states.md#keeps) |
 | `<reset object="name" />` | that object or group back as it started, **every variable included**, and its copies gone. So never reset the player from another's rule: keep score on an object of its own |
 | `<reset scene="room1" />`, `<reset way="out" />` | a [scene](states.md#scenes) back as it started |
 | `<enter scene="room2" />`, `<enter way="east" />` | makes that scene current; the one left stays as it was |

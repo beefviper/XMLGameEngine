@@ -152,6 +152,13 @@
     <expect object="reds" sprite="moving" />
   </test>
 
+  <test name="marked" from="leap">
+    <says>the cells it may leap on to are marked, never the one where the run began</says>
+    <wait>0.02</wait>
+    <expect object="movemark" total="count"><equal>1</equal></expect>
+    <expect object="movemark" variable="row" total="lowest"><equal>10</equal></expect>
+  </test>
+
   <test name="notback" from="leap">
     <says>a run of leaps does not go back to where it began</says>
     <tap button="w">2</tap> <tap button="space" />

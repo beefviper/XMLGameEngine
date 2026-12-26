@@ -91,14 +91,9 @@ function putShape(thing, map, column, row) {
 // One more of a shape, its blocks as its letters say, if there is room for it.
 function spawnShape(rows, map, column, row) {
 </xsl:text>
-    <xsl:variable name="drawing" select="$demo and $chances" />
-    <xsl:if test="$drawing and $pieced[count(shape) = 1]"><xsl:text>  if (demoPlaying) random(); // one was drawn here as the demo was played&#10;</xsl:text></xsl:if>
     <xsl:value-of select="concat('  const ', $shape-one, ' = ')" /><xsl:apply-templates select="$pieced" mode="maker-name" />
     <xsl:value-of select="concat('(rows);&#10;  if (inTheWay(', $shape-one, '.places, map, column, row)) return false;&#10;  ', $shape-list, '.push(', $shape-one, ');&#10;  ', $shape-one, '.blocks = ', $shape-one, '.places.map(({ letter }) =&gt; ')" />
-    <xsl:choose>
-      <xsl:when test="$drawing and not($piece-blocks[@any or count(ancestor::group | $any-of) &lt; count(ancestor::group) + count($any-of)])"><xsl:value-of select="concat('{&#10;    if (demoPlaying) random(); // and one here for each&#10;    return ', $shape-home, '.letters[letter]();&#10;  });&#10;')" /></xsl:when>
-      <xsl:otherwise><xsl:value-of select="concat($shape-home, '.letters[letter]());&#10;')" /></xsl:otherwise>
-    </xsl:choose>
+    <xsl:value-of select="concat($shape-home, '.letters[letter]());&#10;')" />
     <xsl:value-of select="concat('  for (const block of ', $shape-one, '.blocks) ')" />
     <xsl:choose>
       <xsl:when test="$joined"><xsl:value-of select="concat('Object.assign(block, { shape: ', $shape-one, ', mates: ', $shape-one, '.blocks });&#10;')" /></xsl:when>
@@ -107,7 +102,7 @@ function spawnShape(rows, map, column, row) {
     <xsl:value-of select="concat('  putShape(', $shape-one, ', map, column, row);&#10;  return true;&#10;}&#10;')" />
     <xsl:if test="//send[@object = $pieced/@name]">
       <xsl:value-of select="concat('&#10;// The first ', $shape-one, ' of one map onto another, if there is room for it there.&#10;function sendShape(from, into, column, row) {&#10;  const ', $shape-one, ' = ', $shape-list, '.find(each =&gt; each.map === from);&#10;  if (!', $shape-one, ' || inTheWay(', $shape-one, '.places, into, column, row)) return false;&#10;')" />
-      <xsl:if test="$goes"><xsl:value-of select="concat('  ', $shape-one, '.direction = undefined;&#10;')" /></xsl:if>
+      <xsl:if test="$key-steps"><xsl:value-of select="concat('  stepNoMore(', $shape-one, ');&#10;')" /></xsl:if>
       <xsl:value-of select="concat('  putShape(', $shape-one, ', into, column, row);&#10;  return true;&#10;}&#10;')" />
     </xsl:if>
     <xsl:text>

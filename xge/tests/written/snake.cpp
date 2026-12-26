@@ -143,8 +143,8 @@ TEST_CASE("left alone, the demo plays: the same game each time")
 	Game game;
 	frames(game, 600);
 	frames(game, 1790);
-	CHECK(game.status.score == 120);
-	CHECK(game.body.size() == 15);
+	CHECK(game.status.score == 60);
+	CHECK(game.body.size() == 9);
 	const Cell food = game.food.front().cell;
 
 	frames(game, 120);
@@ -154,6 +154,6 @@ TEST_CASE("left alone, the demo plays: the same game each time")
 	CHECK(game.status.score == 0);
 	frames(game, 600);
 	frames(game, 1790);
-	CHECK(game.status.score == 120);
+	CHECK(game.status.score == 60);
 	CHECK(game.food.front().cell == food);
 }

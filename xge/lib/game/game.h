@@ -427,6 +427,11 @@ namespace xge
 		// that held keys need re-evaluating without comparing state names.
 		unsigned long stateChangeCount(void) const noexcept;
 
+		// The objects a <reset> of an object or a scene put back since last
+		// asked: it let go of what their keys were holding, so Engine has
+		// the keys still down hold it again.
+		std::vector<ObjectId> takeLetGo(void) { return std::exchange(letGoByReset, {}); }
+
 		// The letter of the key pressed last, 'A' to 'Z' (0 for a key that
 		// is no letter): what a <type> knocks off a word.
 		char typedLetter{ 0 };
@@ -826,6 +831,7 @@ namespace xge
 		Copies copiesSoFar;
 		WrittenDemo demo;
 		bool demoAsked = false;
+		std::vector<ObjectId> letGoByReset;
 		bool fullscreenAsked = false;
 		int people = 1;
 		float stepSeconds = kSixtieth;

@@ -282,6 +282,19 @@
     <expect object="card" sprite="person"><within>0.1</within></expect>
   </test>
 
+  <test name="heldkeys">
+    <says>keys a person still holds do not keep it from pressing the same ones</says>
+    <tap button="num1" />
+    <press button="space" /> <wait>0.12</wait>
+    <set variable="card.at">13</set>
+    <wait>0.12</wait>
+    <press button="e" /> <wait>0.12</wait>
+    <expect object="card" variable="player"><equal>2</equal></expect>
+    <expect object="card" variable="player"><equal>1</equal><within>35</within></expect>
+    <expect object="two" variable="filled" total="sum"><equal>1</equal></expect>
+    <release button="space" /> <release button="e" />
+  </test>
+
   <test name="wants" from="roll">
     <says>it would keep the number most dice show</says>
     <set variable="dice.1.worth">4</set> <set variable="dice.2.worth">2</set> <set variable="dice.3.worth">4</set> <set variable="dice.4.worth">6</set> <set variable="dice.5.worth">1</set> <wait>0.12</wait>

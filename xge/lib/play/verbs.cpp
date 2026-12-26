@@ -88,4 +88,9 @@ namespace xge
 		rest->at = mover.position;
 	}
 
+	void comeClear(Object& object, const Touch& touch) noexcept
+	{
+		constexpr float hair = 0.001f;
+		if (touch.depth > 0.0f && touch.depth < 1.0f) { object.position += touch.normal * (touch.depth + hair); }
+	}
 }

@@ -202,6 +202,8 @@ namespace xge
 		const Object::MoveSet* moveSetOf(const Object& piece) const noexcept;
 		std::vector<PieceMoveTo> movesOf(Object& piece, bool jumpsOnly);
 		std::vector<PieceMoveTo> legalMoves(Object& piece, bool jumpsOnly);
+		// Where the piece the picker holds may go now.
+		std::vector<PieceMoveTo> movesOfPicked(const Object& picker, Object& piece);
 		// <fly>: whether it may now (its class few enough on its map), and
 		// every empty cell of its map not found already.
 		bool flies(const Object& piece, const Object::PieceMove& move);

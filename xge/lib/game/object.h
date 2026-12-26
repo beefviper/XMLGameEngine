@@ -1028,13 +1028,6 @@ namespace xge
 		bool chose{ false };
 		Direction going{ Direction::Up };
 
-		// A <hunt> with <search />: the steps from each tile to the tile its
-		// target was on (mazeDistances), worked out again when the target
-		// moves to another tile.
-		int searchColumn{ -1 };
-		int searchRow{ -1 };
-		std::vector<int> searchSteps;
-
 		// How many <go>, <hunt> and <wander>s it has been given: a field's
 		// rider heeds a new one where it is (play/fields.cpp).
 		int orders{ 0 };
@@ -1357,12 +1350,15 @@ namespace xge
 		};
 		Shown shownBefore;
 		Shown shown() const noexcept { return { looks.shown, animation.index, size, mirror.flipped }; }
+		// Whether it was carried along the last frame (see `riding`).
+		bool rodeBefore{ false };
 
 		// The frame is over: how it is now is how it was before the next.
 		void remember()
 		{
 			before = *this;
 			shownBefore = shown();
+			rodeBefore = riding != Vector2f{};
 			placed = false;
 		}
 
@@ -1980,12 +1976,17 @@ namespace xge
 			// A cell of a shape in play: the shape's name (empty once it has
 			// settled, or for a piece that was never in a shape).
 			Name shapeOwner;
-			// A held <move>: the way, the seconds until its next step, and the
-			// seconds between steps (see CmdMove::wait).
-			bool held{ false };
-			Direction heldWay{ Direction::Up };
+			// The <move>s held, the last pressed last: it is the one that
+			// steps, and let go it leaves the one held before it. Each its
+			// way and the seconds between its steps (see CmdMove::wait),
+			// and the seconds until the next step.
+			struct HeldMove
+			{
+				Direction way{ Direction::Up };
+				float every{};
+			};
+			std::vector<HeldMove> held;
 			float heldWait{};
-			float heldEvery{};
 		};
 
 		// A timed <hop> under way (a flight), a part (Parts::flights) while
@@ -2446,9 +2447,9 @@ namespace xge
 		// <position> (a group's, with this one's place in it added), its
 		// <heading> or an animation's <seconds>, worked out again every frame
 		// from what it reads (Game::follow), after the move and before the
-		// conditions. No command may write one (load/check). In the file's
-		// order: the position and heading first, then the variables, then the
-		// animations' seconds.
+		// conditions. No command may write one (load/check). The
+		// position and heading first, then the variables, then the animations'
+		// seconds, but one that reads another of them after it.
 		struct Follow
 		{
 			enum class Part { X, Y, Heading, Variable, Seconds };

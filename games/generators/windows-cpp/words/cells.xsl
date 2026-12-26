@@ -343,7 +343,6 @@
     <xsl:choose>
       <xsl:when test="$grows">
         <xsl:value-of select="concat('&#10;&#9;&#9;const Cell left = stepInto(', $it, ', ', $map, ', next);&#10;&#9;&#9;if (', $it, '.growing == 0) { return; }&#10;&#9;&#9;', $it, '.growing -= 1;&#10;')" />
-        <xsl:if test="$demo">&#9;&#9;if (demoPlaying) { between(0, 1); } // the recording drew a number here&#10;</xsl:if>
         <xsl:variable name="link" select="../group[@name = current()/chain/@object]" />
         <xsl:text>&#9;&#9;Thing&amp; link = make</xsl:text><xsl:apply-templates select="$link" mode="title" />
         <xsl:value-of select="concat('();&#10;&#9;&#9;putInCell(link, ', $map, ', left);&#10;&#9;&#9;', $it, '.links.push_back(&amp;link);&#10;')" />

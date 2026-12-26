@@ -32,6 +32,8 @@ namespace xge
 		{
 			float time{};
 			bool acrossX{};
+			// By both at the one moment: over a corner.
+			bool corner{};
 		};
 
 		std::optional<Entry> pathIntoBox(const Vector2f& origin, const Vector2f& move, const Box& box)
@@ -39,6 +41,7 @@ namespace xge
 			float enter = -std::numeric_limits<float>::infinity();
 			float leave = std::numeric_limits<float>::infinity();
 			bool acrossX = true;
+			bool corner = false;
 
 			// One axis at a time: the stretch of the path spent between that
 			// axis' two sides. The path is inside the box while it is inside both.
@@ -53,6 +56,7 @@ namespace xge
 				float t2 = (high - from) / step;
 				if (t1 > t2) { std::swap(t1, t2); }
 
+				corner = t1 == enter;
 				if (t1 > enter)
 				{
 					enter = t1;
@@ -74,7 +78,7 @@ namespace xge
 				return std::nullopt;
 			}
 
-			return Entry{ std::max(enter, 0.0f), acrossX };
+			return Entry{ std::max(enter, 0.0f), acrossX, corner };
 		}
 
 		// The side of the box a path crossing it came in through.
@@ -100,7 +104,7 @@ namespace xge
 				return std::nullopt;
 			}
 
-			return SweepHit{ entry->time, sideEntered(*entry, move) };
+			return SweepHit{ entry->time, sideEntered(*entry, move), entry->corner };
 		}
 
 		std::optional<SweepHit> sweepCircle(const Box& circle, const Vector2f& move, const Box& box)

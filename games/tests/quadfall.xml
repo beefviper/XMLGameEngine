@@ -522,7 +522,7 @@
     <wait>0.1</wait>
     <expect object="status" variable="level"><equal>2</equal></expect>
     <expect object="status" variable="gravity"><atleast>0.764</atleast></expect> <expect object="status" variable="gravity"><atmost>0.766</atmost></expect>
-    <expect object="status" variable="next"><equal>18</equal></expect>
+    <expect object="status" variable="next"><equal>16</equal></expect>
   </test>
 
   <!-- the end -->

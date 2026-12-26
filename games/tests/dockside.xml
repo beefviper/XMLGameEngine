@@ -92,6 +92,19 @@
     <expect object="score1"><reads>6</reads></expect>
   </test>
 
+  <test name="heldon" from="bites">
+    <says>the hook goes back down, and still the way its key is held</says>
+    <press button="w" />
+    <expect object="hook1" variable="y"><below>200</below><within>6</within></expect>
+    <press button="d" />
+    <expect object="left" variable="score"><equal>6</equal><within>2</within></expect>
+    <wait>0.05</wait>
+    <remember name="was" object="hook1" />
+    <wait>0.3</wait>
+    <expect object="hook1" variable="x"><above><add><value>was.x</value><value>10</value></add></above></expect>
+    <release button="w" /> <release button="d" />
+  </test>
+
   <test name="right" from="playing">
     <says>the right hook's catch counts for the right</says>
     <set variable="shark.x">700</set> <set variable="shark.y">195</set> <set variable="shark.velocity.x">0</set> <set variable="shark.velocity.y">0</set>

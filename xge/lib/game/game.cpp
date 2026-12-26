@@ -335,7 +335,12 @@ namespace xge
 		}
 		// The one of that number, one of them at random, or each in turn.
 		if (member && (*member < 1 || static_cast<std::size_t>(*member) > from.size())) { return nullptr; }
-		const std::size_t pick = member ? static_cast<std::size_t>(*member - 1) : random ? std::min(from.size() - 1, static_cast<std::size_t>(randomBetween(0.0f, static_cast<float>(from.size()))))
+		// The ones a group has on a map's tiles are one piece written once, so
+		// there is nothing to choose, and no random number is drawn.
+		const Object& foremost = objects[from.front()];
+		const bool alike = std::all_of(from.begin(), from.end(), [&](std::size_t i)
+			{ return i == from.front() || (!mapOf(objects[i]).home.empty() && objects[i].groupName == foremost.groupName); });
+		const std::size_t pick = member ? static_cast<std::size_t>(*member - 1) : alike ? 0 : random ? std::min(from.size() - 1, static_cast<std::size_t>(randomBetween(0.0f, static_cast<float>(from.size()))))
 			: spawnTurns[target]++ % from.size();
 		const Object& original = objects[from[pick]];
 
@@ -439,8 +444,8 @@ namespace xge
 		startFor(made).exists = true;
 		made.isVisible = true;
 		startFor(made).isVisible = true;
-		// Its picture is the one it is copied from, and so its size.
-		made.size = original.size;
+		// As it starts out: the one copied from may show a smaller look now.
+		made.size = made.pictureSize();
 		++copiesSoFar.made;
 		writtenCopies[name] = std::make_shared<const WrittenObject>(std::move(copy));
 		spawned.push_back(std::move(made));
@@ -1783,6 +1788,7 @@ namespace xge
 				drawStartAgain(candidate);
 				textsResized = true;
 				resetObjectState(candidate, objectParts, expr.resources);
+				letGoByReset.push_back(candidate.id);
 				shareVariables(candidate);
 				stageChanged();
 			}
@@ -2256,6 +2262,7 @@ namespace xge
 			drawStartAgain(object);
 			textsResized = true;
 			resetObjectState(object, objectParts, expr.resources);
+			letGoByReset.push_back(object.id);
 			shareVariables(object);
 			stageChanged();
 

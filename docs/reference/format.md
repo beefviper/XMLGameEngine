@@ -163,7 +163,7 @@ Every other value is fixed at load, and one that is not a command's (a position,
 
 - It may read anything a command can: live numbers, other variables, `self`, an operation. A group's live half is worked out for each member, its place in the group added.
 - No command can change it: a `<set>`, `<inc>`, `<dec>` or `<copy into>` naming it stops the load. Change what it reads instead. A live half is put back each frame whatever moved it; the other half moves as ever.
-- Its heading and position are worked out before its variables, so a variable can read them. One reading another live number gets it as it was worked out this frame if that came first, else as it was last frame.
+- Its heading and position are worked out before its variables, so a variable can read them. One reading another live number of its own object is worked out after it, whatever the order in the file. Of two that read each other, or one of an object made later, it gets last frame's.
 - Use it for what follows something (a steered shot, a part riding a turret, a number made from others). A snapshot (what the bet was, the power just fired) or a start that then changes (fuel that burns) stays once.
 
 ### Arithmetic as tags

@@ -118,6 +118,6 @@ const watched = () => {
   return seen;
 };
 const first = watched();
-assert.strictEqual(first[0], 120);
+assert.strictEqual(first[0], 60);
 page.at('newGame()');
 assert.deepStrictEqual(watched(), first);

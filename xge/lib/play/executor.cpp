@@ -129,9 +129,12 @@ namespace xge
 		doer.action = &trigger->action;
 		for (const auto& written : actionOf(object, trigger->action))
 		{
+			// Only one that can be held is made again (a <set> would draw
+			// its <random> for nothing).
+			const Verb* verb = verbOf(shapeOf(written));
+			if (!verb || !verb->hold) { continue; }
 			Command madeNow;
-			const Command& actionCommand = now(written, madeNow, &object, nullptr);
-			if (const Verb* verb = verbOf(actionCommand); verb && verb->hold) { verb->hold(actionCommand, doer); }
+			verb->hold(now(written, madeNow, &object, nullptr), doer);
 		}
 		return true;
 	}

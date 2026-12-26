@@ -647,6 +647,12 @@
 	{
 </xsl:text>
     <xsl:choose>
+      <xsl:when test="$hop-kinds/leap">
+        <xsl:value-of select="concat('&#9;&#9;std::vector&lt;Hop&gt; hops = ', substring('goingOn ? now.hops(*held, true) : now.allowed(*held)', 1, 52 * boolean($hop-kinds/forced)), substring('now.hops(*held, goingOn)', 1, 24 * not($hop-kinds/forced)), ';&#10;')" />
+        <xsl:text>&#9;&#9;if (goingOn) { std::erase_if(hops, [this](const Hop&amp; hop) { return hop.to == </xsl:text><xsl:choose><xsl:when test="$last-marked">lastMove.front()</xsl:when><xsl:otherwise>setOut</xsl:otherwise></xsl:choose><xsl:text>; }); } // not back to where it began
+		return hops;
+</xsl:text>
+      </xsl:when>
       <xsl:when test="$on and $hop-kinds/forced">&#9;&#9;return goingOn ? now.hops(*held, true) : now.allowed(*held);&#10;</xsl:when>
       <xsl:when test="$on">&#9;&#9;return now.hops(*held, goingOn);&#10;</xsl:when>
       <xsl:otherwise>&#9;&#9;return now.hops(*held);&#10;</xsl:otherwise>
@@ -688,7 +694,6 @@
 	{
 		if (!held) { return false; }
 </xsl:text>
-    <xsl:variable name="began"><xsl:choose><xsl:when test="$last-marked">lastMove.front()</xsl:when><xsl:otherwise>setOut</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:if test="$hop-kinds/leap"><xsl:text>		if (goingOn &amp;&amp; spot == *held)
 		{
 			goingOn = false;
@@ -700,7 +705,7 @@
     <xsl:text>		Board now = boardNow();
 		const std::vector&lt;Hop&gt; hops = hopsHeld(now);
 		const auto hop = std::ranges::find(hops, spot, &amp;Hop::to);
-		if (hop == hops.end()</xsl:text><xsl:if test="$hop-kinds/leap"><xsl:value-of select="concat(' || (goingOn &amp;&amp; spot == ', $began, ')')" /></xsl:if><xsl:text>) { return false; }
+		if (hop == hops.end()</xsl:text><xsl:text>) { return false; }
 </xsl:text>
     <xsl:if test="$last-marked">
       <xsl:choose>
