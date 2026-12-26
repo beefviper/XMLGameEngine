@@ -273,4 +273,92 @@
     <expect object="head" variable="column"><above>was.column</above><within>0.5</within></expect>
   </test>
 
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="tail">
+    <says>but its tail makes room: the head may step where the last of it was</says>
+    <map name="field">
+      <row>################################</row>
+      <row>#..............................#</row>
+      <row>#..........................f...#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#......ooo@....................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>#..............................#</row>
+      <row>################################</row>
+    </map>
+    <tap button="num1" />
+    <wait>0.2</wait>
+    <remember name="a" object="head" />
+    <tap button="w" />
+    <expect object="head" variable="row"><unequal>a.row</unequal><within>0.3</within></expect>
+    <remember name="b" object="head" />
+    <tap button="a" />
+    <expect object="head" variable="column"><unequal>b.column</unequal><within>0.3</within></expect>
+    <remember name="c" object="head" />
+    <tap button="s" />
+    <expect object="head" variable="row"><unequal>c.row</unequal><within>0.3</within></expect>
+    <remember name="d" object="head" />
+    <tap button="d" />
+    <expect object="head" variable="column"><unequal>d.column</unequal><within>0.3</within></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="fullfield">
+    <says>a field with no room left gets no more food</says>
+    <map name="field">
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>###ooo@f########################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+      <row>################################</row>
+    </map>
+    <tap button="num1" />
+    <expect object="status" variable="score"><equal>10</equal><within>0.3</within></expect>
+    <expect class="food" total="count"><equal>0</equal></expect>
+    <expect state="over"><within>0.5</within></expect>
+    <expect class="food" total="count"><equal>0</equal></expect>
+  </test>
 </tests>

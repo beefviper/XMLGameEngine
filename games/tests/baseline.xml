@@ -263,4 +263,26 @@
     <expect state="playing" />
   </test>
 
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="sides" from="playing">
+    <says>the ball comes back in off the sides of the court</says>
+    <set variable="ball.x">3</set> <set variable="ball.y">300</set> <set variable="ball.velocity.x">-60</set> <set variable="ball.velocity.y">0</set> <set variable="ball.altitude">20</set> <set variable="ball.rise">0</set>
+    <expect object="ball" variable="velocity.x"><equal>60</equal><within>0.5</within></expect>
+    <set variable="ball.x"><subtract><value>797</value><value>ball.width</value></subtract></set>
+    <expect object="ball" variable="velocity.x"><equal>-60</equal><within>0.5</within></expect>
+    <expect object="player" variable="points"><equal>0</equal></expect>
+    <expect object="cpu" variable="points"><equal>0</equal></expect>
+  </test>
 </tests>

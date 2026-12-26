@@ -170,4 +170,27 @@
     <expect object="winner" sprite="x"><often><atleast>40</atleast></often></expect>
   </test>
 
+  <test name="paused" from="twoplayers">
+    <says>pause stops the game, under the word</says>
+    <wait>0.3</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+  </test>
+
+  <test name="heldstill" from="paused">
+    <says>all of it stays as it was, until pause again</says>
+    <wait>1</wait>
+    <expect same="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+  <test name="watched">
+    <says>0 leaves both sides to the computer, and two smart ones draw</says>
+    <tap button="num0" />
+    <expect state="playing" />
+    <expect state="over"><within>90</within></expect>
+    <expect object="winner" sprite="draw" />
+  </test>
 </tests>

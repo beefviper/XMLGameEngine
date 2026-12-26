@@ -126,6 +126,8 @@ namespace xge
 
 			void quiet() override { tell("quiet"); }
 
+			bool isKnown(const Object& object) override { return answer("shown", nameOf(object)) != "?"; }
+
 			bool exists(const Object& object) override
 			{
 				const std::string& part = nameOf(object);

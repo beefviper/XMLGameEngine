@@ -498,6 +498,8 @@ const asked = {
   },
   sounds() {
     page.takeSounds().forEach(name => heard.add(name));
+    // the speakers' clock stands still here, so one that ends later goes round and round
+    if (isThere('sounds')) for (const [name, { loop, ends }] of Object.entries(page.at('sounds'))) if (loop && ends > 0) heard.add(name);
     return [...heard].join('\t');
   },
   drawn() { return drawn().map(nameOf).filter(Boolean).join('\t'); },

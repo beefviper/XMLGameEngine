@@ -60,6 +60,8 @@ struct Opened : Game
 static void maps([[maybe_unused]] Answers&lt;Opened&gt;&amp; it)
 {
 </xsl:text>
+    <xsl:variable name="letters"><xsl:for-each select="//@char"><xsl:if test=". = '\' or . = '&quot;'">\</xsl:if><xsl:value-of select="." /></xsl:for-each></xsl:variable>
+    <xsl:if test="$letters != ''"><xsl:value-of select="concat('&#9;it.letters(&quot;', $letters, '&quot;);&#10;')" /></xsl:if>
     <xsl:for-each select="$states/objects/map[row] | $maps[not(row)][not(@in)]">
       <xsl:value-of select="concat('&#9;it.map(&quot;', @name, '&quot;, ')" /><xsl:apply-templates select="." mode="field" /><xsl:text>);&#10;</xsl:text>
     </xsl:for-each>

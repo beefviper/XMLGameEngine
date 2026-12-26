@@ -69,7 +69,7 @@ namespace xge
 
 			Game& game() override { return machine->game; }
 
-			void press(const std::string& button) override { machine->engine.handleKeyPressed(keyCodeFromString(button)); }
+			void press(const std::string& button) override { machine->engine.personPresses(keyCodeFromString(button)); }
 			void release(const std::string& button) override { machine->engine.handleKeyReleased(keyCodeFromString(button)); }
 
 			void point(float x, float y) override
@@ -117,6 +117,7 @@ namespace xge
 
 			void quiet() override { heard.clear(); }
 
+			bool isKnown(const Object&) override { return true; }
 			bool exists(const Object& object) override { return object.exists; }
 			// Something the dark hides is not on the screen.
 			bool isShown(const Object& object) override { return (game().isShown(object) || game().isStill(object)) && !object.dark.hidden; }

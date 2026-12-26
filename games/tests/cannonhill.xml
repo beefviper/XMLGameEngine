@@ -212,4 +212,46 @@
     <expect object="barrel1" variable="elevation"><atleast><subtract><value>barrel1.aim</value><value>1.5</value></subtract></atleast></expect> <expect object="barrel1" variable="elevation"><atmost><add><value>barrel1.aim</value><value>1.5</value></add></atmost></expect>
   </test>
 
+  <test name="paused" from="twoplayers">
+    <says>pause stops the game, under the word</says>
+    <wait>0.3</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+  </test>
+
+  <test name="heldstill" from="paused">
+    <says>all of it stays as it was, until pause again</says>
+    <wait>1</wait>
+    <expect same="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="offtheside" from="twoplayers">
+    <says>one off the side is over with no blast, and the turn passes</says>
+    <press button="space" />
+    <wait>0.1</wait>
+    <release button="space" />
+    <wait>0.02</wait>
+    <set variable="shell.1.x">790</set> <set variable="shell.1.y">100</set> <set variable="shell.1.velocity.x">600</set> <set variable="shell.1.velocity.y">0</set>
+    <expect object="barrel2" sprite="ready"><within>0.5</within></expect>
+    <expect class="shell" total="count"><equal>0</equal></expect>
+    <expect class="blast" total="count"><equal>0</equal></expect>
+    <expect object="table" variable="score1"><equal>0</equal></expect>
+    <expect object="table" variable="score2"><equal>0</equal></expect>
+  </test>
 </tests>

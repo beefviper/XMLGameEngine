@@ -258,4 +258,54 @@
     <expect state="playing" />
   </test>
 
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="flutters" from="stairs">
+    <says>a moth flutters about the halls, this way and that</says>
+    <die object="rat" />
+    <remember name="was" object="moth" />
+    <expect object="moth" variable="x"><unequal>was.x</unequal><within>5</within></expect>
+    <expect object="moth" variable="y"><unequal>was.y</unequal><within>10</within></expect>
+    <expect object="moth" variable="x"><atleast>40</atleast></expect>
+    <expect object="moth" variable="x"><atmost>760</atmost></expect>
+  </test>
+
+  <test name="third" from="stairs">
+    <says>on the third floor, the moth and the shade out of play</says>
+    <die object="rat" /> <die object="moth" />
+    <set variable="player.x">51</set> <set variable="player.y">135</set>
+    <press button="w" /> <expect scene="floor3"><within>1</within></expect> <release button="w" />
+    <die object="moth" /> <die object="shade" />
+  </test>
+
+  <test name="draught" from="third">
+    <says>the draught there blows a match out now and then</says>
+    <repeat>
+      <until sound="draught"><within>30</within></until>
+      <tap button="space" />
+      <wait>0.05</wait>
+    </repeat>
+    <expect object="player" variable="light"><atmost>40.5</atmost></expect>
+  </test>
+
+  <test name="throughwalls" from="stairs">
+    <says>the shade up there comes straight through the walls</says>
+    <die object="rat" /> <die object="moth" />
+    <enter scene="floor3" />
+    <die object="moth" />
+    <set variable="player.x">200</set> <set variable="player.y">125</set>
+    <set variable="shade.x">200</set> <set variable="shade.y">215</set>
+    <expect object="shade" variable="y"><below>165</below><within>3</within></expect>
+  </test>
 </tests>

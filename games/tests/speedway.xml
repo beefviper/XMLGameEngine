@@ -133,4 +133,47 @@
     <expect state="title" />
   </test>
 
+  <test name="paused" from="playing">
+    <says>pause stops the game, under the word</says>
+    <wait>0.3</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+  </test>
+
+  <test name="heldstill" from="paused">
+    <says>all of it stays as it was, until pause again</says>
+    <wait>1</wait>
+    <expect same="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="ready"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="knocks" from="playing">
+    <says>a car that runs into another knocks it on, and is slowed itself</says>
+    <set variable="p1.x">200</set> <set variable="p1.y">440</set> <set variable="p1.heading">90</set> <set variable="p1.velocity.x">200</set> <set variable="p1.velocity.y">0</set>
+    <set variable="p2.x">250</set> <set variable="p2.y">440</set> <set variable="p2.heading">90</set> <set variable="p2.velocity.x">0</set> <set variable="p2.velocity.y">0</set>
+    <expect object="p2" variable="velocity.x"><above>50</above><within>0.5</within></expect>
+    <expect object="p1" variable="velocity.x"><below>150</below></expect>
+  </test>
+
+  <test name="computerwins" from="playing">
+    <says>the computer can win it too</says>
+    <set variable="cpu1.lap">3</set>
+    <expect state="over"><within>14</within></expect>
+    <expect object="winner" sprite="cpu" />
+  </test>
 </tests>

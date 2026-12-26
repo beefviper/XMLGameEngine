@@ -140,4 +140,32 @@
     <expect object="shell1.1" variable="x"><above>then.x</above></expect>
   </test>
 
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="edges" from="playing">
+    <says>the edges of the window hold a tank</says>
+    <press button="s" /> <wait>4</wait> <release button="s" />
+    <expect object="tank1" variable="x"><atleast>-1</atleast></expect>
+    <expect object="tank1" variable="x"><atmost>5</atmost></expect>
+    <expect object="tank1"><shown /></expect>
+  </test>
+
+  <test name="engine" from="playing">
+    <says>a tank driven sounds its engine</says>
+    <press button="w" />
+    <wait>0.5</wait>
+    <expect sound="engine" />
+    <release button="w" />
+  </test>
 </tests>

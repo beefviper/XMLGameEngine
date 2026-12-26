@@ -70,7 +70,7 @@ namespace xge
 				SeenThings things{ { "the state", it.state() } };
 				for (const Object& object : game().getCurrentObjects())
 				{
-					if (!it.exists(object)) { continue; }
+					if (!it.exists(object) || !it.isKnown(object)) { continue; }
 					const std::string name = object.name.str();
 					things[name + " on the screen"] = isOnScreen(object) ? "yes" : "no";
 					things[name + "'s look"] = it.look(object);

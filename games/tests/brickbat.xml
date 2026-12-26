@@ -167,4 +167,62 @@
     <expect object="paused"><hidden /></expect>
   </test>
 
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="slides" from="playing">
+    <says>the keys slide the paddle, and it stops at the sides</says>
+    <set variable="ball.x">300</set> <set variable="ball.y">300</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <remember name="was" object="player" />
+    <press button="d" /> <wait>0.2</wait> <release button="d" />
+    <expect object="player" variable="x"><above><add><value>was.x</value><value>80</value></add></above></expect>
+    <press button="d" /> <wait>2</wait> <release button="d" />
+    <expect object="player" variable="x"><equal><subtract><value>640</value><value>player.width</value></subtract></equal></expect>
+    <press button="a" /> <wait>2</wait> <release button="a" />
+    <expect object="player" variable="x"><equal>0</equal></expect>
+  </test>
+
+  <test name="mouse" from="playing">
+    <says>the mouse moves it, its middle under the pointer, and no further than the sides</says>
+    <set variable="ball.x">300</set> <set variable="ball.y">300</set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">0</set>
+    <point><x>200</x><y>400</y></point>
+    <wait>0.05</wait>
+    <expect object="player" variable="x"><equal><subtract><value>200</value><value>32</value></subtract></equal></expect>
+    <point><x>2</x><y>400</y></point>
+    <wait>0.05</wait>
+    <expect object="player" variable="x"><equal>0</equal></expect>
+  </test>
+
+  <test name="mousepaused" from="mouse">
+    <says>but not while the game is paused</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <point><x>300</x><y>400</y></point>
+    <wait>0.05</wait>
+    <expect object="player" variable="x"><equal>0</equal></expect>
+  </test>
+
+  <test name="slants" from="playing">
+    <says>met near its end, the ball goes off that way, and at the middle straight up</says>
+    <set variable="ball.x"><add><value>player.x</value><value>56</value></add></set> <set variable="ball.y"><subtract><value>player.y</value><value>12</value></subtract></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set>
+    <wait>0.05</wait>
+    <expect object="ball" variable="velocity.x"><above>100</above></expect>
+    <expect object="ball" variable="velocity.y"><below>0</below></expect>
+    <set variable="ball.x"><add><value>player.x</value><value>-2</value></add></set> <set variable="ball.y"><subtract><value>player.y</value><value>12</value></subtract></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set>
+    <wait>0.05</wait>
+    <expect object="ball" variable="velocity.x"><below>-100</below></expect>
+    <set variable="ball.x"><add><value>player.x</value><value>27</value></add></set> <set variable="ball.y"><subtract><value>player.y</value><value>12</value></subtract></set> <set variable="ball.velocity.x">0</set> <set variable="ball.velocity.y">240</set>
+    <wait>0.05</wait>
+    <expect object="ball" variable="velocity.x"><equal>0</equal></expect>
+  </test>
 </tests>

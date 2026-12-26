@@ -124,8 +124,15 @@ public:
 	template <typename Sound>
 	void sound(const std::string& name, Sound sound)
 	{
-		sounds.push_back({ name, [this, sound] { return std::any_of(game->heard.begin(), game->heard.end(), [sound](const auto& one) { return soundOf(one) == sound; }); }, {} });
+		sounds.push_back({ name, [this, sound]
+		{
+			if constexpr (requires { game->goingRound(); }) { if (game->goingRound().contains(sound)) { return true; } }
+			return std::any_of(game->heard.begin(), game->heard.end(), [sound](const auto& one) { return soundOf(one) == sound; });
+		}, {} });
 	}
+
+	// The letters that stand for something on a map; any other is an empty cell.
+	void letters(const std::string& all) { lettered.insert(all.begin(), all.end()); }
 
 	// The rows the map of that name starts with.
 	template <typename Map>
@@ -272,6 +279,22 @@ private:
 		std::function<void(void*, const std::string&)> lay;
 	};
 
+	// What its cards make, with those of the board they count as theirs too.
+	template <typename Pile>
+	void hand(const std::string& name, Pile& own)
+	{
+		if constexpr (requires { own.with; }) { if (!own.with) { return; } } // the stock is no hand
+		if constexpr (requires { own.odds(); }) { live(name, "odds", [&own] { return own.odds(); }); }
+		live(name, "pattern", [&own] { return static_cast<float>(own.best().pattern); });
+		live(name, "strength", [&own]
+		{
+			const auto best = own.best();
+			int all = best.pattern;
+			for (std::size_t i = 0; i < 5; ++i) { all = all * 15 + (i < best.worths.size() ? best.worths[i] : 0); }
+			return static_cast<float>(all);
+		});
+	}
+
 	// What holds others: cards, dice, the shapes to come.
 	template <typename Pile>
 	void pile(const std::string& name, Pile& own)
@@ -295,18 +318,7 @@ private:
 			live(name, "winner", [&own] { return static_cast<float>(own.winner()); });
 			live(name, "lead", [&own] { return own.has.empty() ? 0.0f : static_cast<float>(own.has.front()->suit); });
 		}
-		if constexpr (requires { own.odds(); }) { live(name, "odds", [&own] { return own.odds(); }); }
-		if constexpr (requires { own.best().worths; })
-		{
-			live(name, "pattern", [&own] { return static_cast<float>(own.best().pattern); });
-			live(name, "strength", [&own]
-			{
-				const auto best = own.best();
-				int all = best.pattern;
-				for (std::size_t i = 0; i < 5; ++i) { all = all * 15 + (i < best.worths.size() ? best.worths[i] : 0); }
-				return static_cast<float>(all);
-			});
-		}
+		if constexpr (requires { own.best().worths; }) { hand(name, own); }
 		if constexpr (requires { own.worth(); }) { live(name, "worth", [&own] { return static_cast<float>(own.worth()); }); }
 		if constexpr (requires { own.points(); }) { live(name, "points", [&own] { return static_cast<float>(own.points()); }); }
 		if constexpr (requires(Item item) { item.selected; }) { live(name, "selected", [&own] { return static_cast<float>(std::count_if(own.has.begin(), own.has.end(), [](const Item* item) { return item->selected; })); }); }
@@ -988,7 +1000,7 @@ private:
 		for (const std::string_view row : before) { for (const char letter : row) { ++fewer[letter]; } }
 		for (const std::string_view row : now) { for (const char letter : row) { --fewer[letter]; } }
 		std::string all;
-		for (const auto& [letter, many] : fewer) { if (many > 0 && !listed.contains(letter) && letter != ' ') { all.append(static_cast<std::size_t>(many), letter); } }
+		for (const auto& [letter, many] : fewer) { if (many > 0 && !listed.contains(letter) && lettered.contains(letter)) { all.append(static_cast<std::size_t>(many), letter); } }
 		return all;
 	}
 
@@ -1049,6 +1061,7 @@ private:
 	std::map<std::string, Rows> maps;
 	std::list<std::string> rowsGiven;
 	bool rowsAreOthers = false;
-	std::set<char> listed; // letters of the maps
+	std::set<char> lettered; // letters of the maps
+	std::set<char> listed; // those of what comes and goes
 	std::optional<float> surplusBelow; // the map a test gave
 };

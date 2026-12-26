@@ -351,4 +351,33 @@
     <expect object="pail" variable="pails"><equal>3</equal></expect>
   </test>
 
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="tenatmost" from="playing">
+    <says>ten are in the air at most: the imp drops no more until one is gone</says>
+    <spawn object="wave1.ember"><position><x>300</x><y>60</y></position></spawn>
+    <spawn object="wave1.ember"><position><x>300</x><y>60</y></position></spawn>
+    <spawn object="wave1.ember"><position><x>300</x><y>60</y></position></spawn>
+    <spawn object="wave1.ember"><position><x>300</x><y>60</y></position></spawn>
+    <spawn object="wave1.ember"><position><x>300</x><y>60</y></position></spawn>
+    <spawn object="wave1.ember"><position><x>300</x><y>60</y></position></spawn>
+    <spawn object="wave1.ember"><position><x>300</x><y>60</y></position></spawn>
+    <spawn object="wave1.ember"><position><x>300</x><y>60</y></position></spawn>
+    <spawn object="wave1.ember"><position><x>300</x><y>60</y></position></spawn>
+    <spawn object="wave1.ember"><position><x>300</x><y>60</y></position></spawn>
+    <wait>0.05</wait>
+    <expect class="ember" total="count"><equal>10</equal></expect>
+    <expect class="ember" total="count"><equal>10</equal><for>1.5</for></expect>
+  </test>
 </tests>

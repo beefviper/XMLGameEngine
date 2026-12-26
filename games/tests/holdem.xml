@@ -332,4 +332,36 @@
     </repeat>
   </test>
 
+  <test name="paused" from="playing">
+    <says>pause stops the game, under the word</says>
+    <wait>0.3</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+  </test>
+
+  <test name="heldstill" from="paused">
+    <says>all of it stays as it was, until pause again</says>
+    <wait>1</wait>
+    <expect same="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+  <test name="short" from="dealt">
+    <says>short of what is owed you call with all you have; what is not matched goes back, and the cards come</says>
+    <set variable="table.owed">20</set>
+    <set variable="table.pot">60</set>
+    <set variable="table.raises">1</set>
+    <set variable="you.chips">15</set>
+    <set variable="cpu.chips">925</set>
+    <wait>0.02</wait>
+    <expect object="you" sprite="allin" />
+    <tap button="space" />
+    <expect object="hand" sprite="done"><within>20</within></expect>
+    <expect object="board" variable="held"><equal>5</equal></expect>
+    <expect object="you" variable="chips"><equal>70</equal></expect>
+    <expect object="cpu" variable="chips"><equal>930</equal></expect>
+    <expect object="table" variable="pot"><equal>0</equal></expect>
+  </test>
 </tests>

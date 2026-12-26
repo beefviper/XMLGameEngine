@@ -167,4 +167,28 @@
     <expect state="playing" />
   </test>
 
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="thin" from="playing">
+    <says>one met off its middle goes off to a side, and the two part at right angles</says>
+    <die object="rack" />
+    <reveal object="rack.1" />
+    <set variable="rack.1.x">400</set> <set variable="rack.1.y">288</set> <set variable="rack.1.velocity.x">0</set> <set variable="rack.1.velocity.y">0</set>
+    <set variable="cueball.x">360</set> <set variable="cueball.y"><add><value>288</value><value><multiply><value>cueball.width</value><value>0.6</value></multiply></value></add></set> <set variable="cueball.velocity.x">300</set> <set variable="cueball.velocity.y">0</set>
+    <expect object="rack.1" variable="velocity.y"><below>-20</below><within>0.5</within></expect>
+    <expect object="cueball" variable="velocity.y"><above>20</above></expect>
+    <expect object="cueball" variable="velocity.y"><atleast><multiply><value>0.95</value><value><divide><value><multiply><value>cueball.velocity.x</value><value>rack.1.velocity.x</value></multiply></value><value><subtract><value>0</value><value>rack.1.velocity.y</value></subtract></value></divide></value></multiply></atleast></expect>
+    <expect object="cueball" variable="velocity.y"><atmost><multiply><value>1.05</value><value><divide><value><multiply><value>cueball.velocity.x</value><value>rack.1.velocity.x</value></multiply></value><value><subtract><value>0</value><value>rack.1.velocity.y</value></subtract></value></divide></value></multiply></atmost></expect>
+  </test>
 </tests>

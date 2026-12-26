@@ -265,4 +265,25 @@
     <expect state="playing" />
   </test>
 
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="sides" from="calm">
+    <says>a stone turns back at the sides of the window</says>
+    <set variable="boulders.1.1.x">3</set> <set variable="boulders.1.1.y">200</set> <set variable="boulders.1.1.velocity.x">-60</set>
+    <expect object="boulders.1.1" variable="velocity.x"><equal>60</equal><within>0.5</within></expect>
+    <set variable="boulders.1.1.x"><subtract><value>797</value><value>boulders.1.1.width</value></subtract></set>
+    <expect object="boulders.1.1" variable="velocity.x"><equal>-60</equal><within>0.5</within></expect>
+    <expect object="boulders.1.1" variable="y"><equal>200</equal></expect>
+  </test>
 </tests>

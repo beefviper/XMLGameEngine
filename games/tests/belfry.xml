@@ -134,4 +134,19 @@
     <expect sound="broken" />
   </test>
 
+  <test name="paused" from="playing">
+    <says>pause stops the game, under the word</says>
+    <wait>0.3</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+  </test>
+
+  <test name="heldstill" from="paused">
+    <says>all of it stays as it was, until pause again</says>
+    <wait>1</wait>
+    <expect same="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
 </tests>

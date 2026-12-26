@@ -198,4 +198,39 @@
     <expect state="playing" />
   </test>
 
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="comet" from="playing">
+    <says>now and then the comet flies across the top</says>
+    <set variable="lens.lives">100</set>
+    <expect object="comet"><hidden /></expect>
+    <expect sound="comet"><within>40</within></expect>
+    <expect object="comet"><shown /></expect>
+    <expect object="comet" variable="velocity.x"><equal>180</equal></expect>
+    <expect object="comet"><hidden /><within>6</within></expect>
+  </test>
+
+  <test name="cometshot" from="playing">
+    <says>and a beam that meets it is worth 60 to 240</says>
+    <tries>10</tries>
+    <reveal object="comet" />
+    <set variable="comet.x">300</set>
+    <tap button="space" />
+    <set variable="beam.1.x"><add><value>comet.x</value><value><divide><value>comet.width</value><value>2</value></divide></value></add></set>
+    <set variable="beam.1.y"><add><value>comet.y</value><value><add><value>comet.height</value><value>4</value></add></value></add></set>
+    <expect object="comet"><hidden /><within>0.2</within></expect>
+    <expect object="lens" variable="score"><atleast>60</atleast></expect>
+    <expect object="lens" variable="score"><atmost>240</atmost></expect>
+  </test>
 </tests>

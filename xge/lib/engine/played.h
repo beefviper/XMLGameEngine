@@ -59,6 +59,9 @@ namespace xge
 		virtual std::set<std::string> sounds() = 0;
 		virtual void quiet() = 0;
 
+		// Whether anything can be asked about it: another program may keep a thing
+		// that is never seen as no more than its numbers.
+		virtual bool isKnown(const Object& object) = 0;
 		virtual bool exists(const Object& object) = 0;
 		virtual bool isShown(const Object& object) = 0;
 		virtual std::optional<float> number(const Object& object, const std::string& variable) = 0;

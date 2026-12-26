@@ -524,4 +524,27 @@
     <expect state="playing" />
   </test>
 
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="meet" from="playing">
+    <says>two that walk into each other are both destroyed, fifty for each</says>
+    <set variable="player.x">53</set> <set variable="player.y">100</set>
+    <set variable="y3.y">363</set>
+    <set variable="y1.x">100</set> <set variable="y1.y">235</set> <set variable="y1.velocity.x">60</set> <set variable="y1.velocity.y">0</set>
+    <set variable="y2.x">150</set> <set variable="y2.y">235</set> <set variable="y2.velocity.x">-60</set> <set variable="y2.velocity.y">0</set>
+    <expect object="y1"><hidden /><within>0.6</within></expect>
+    <expect object="y2"><hidden /></expect>
+    <expect object="player" variable="score"><equal>100</equal></expect>
+  </test>
 </tests>

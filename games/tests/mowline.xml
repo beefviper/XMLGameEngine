@@ -145,4 +145,50 @@
     <expect object="mower"><infront class="mown" /></expect>
   </test>
 
+  <test name="paused" from="playing">
+    <says>pause stops the game, under the word</says>
+    <wait>0.3</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+  </test>
+
+  <test name="heldstill" from="paused">
+    <says>all of it stays as it was, until pause again</says>
+    <wait>1</wait>
+    <expect same="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="over" from="playing">
+    <says>the last mower lost is the end</says>
+    <set variable="status.lives">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <expect object="over.message"><shown /></expect>
+    <expect object="again"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="over">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
 </tests>

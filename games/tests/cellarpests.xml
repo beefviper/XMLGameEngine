@@ -436,4 +436,51 @@
     <expect object="best" variable="score"><equal>90000</equal></expect>
   </test>
 
+  <test name="paused" from="playing">
+    <says>pause stops the game, under the word</says>
+    <wait>0.3</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+  </test>
+
+  <test name="heldstill" from="paused">
+    <says>all of it stays as it was, until pause again</says>
+    <wait>1</wait>
+    <expect same="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="coingone" from="kicked">
+    <says>one that no one catches goes down floor by floor, and out by a bottom pipe</says>
+    <set variable="tam.blink">200</set>
+    <set variable="tam.x">200</set>
+    <set variable="tam.y">20</set>
+    <expect object="coin.1" variable="y"><above>180</above><within>60</within></expect>
+    <expect object="coin.1"><hidden /><within>30</within></expect>
+    <expect object="tam" variable="score"><equal>800</equal></expect>
+  </test>
+
+  <test name="blinking" from="back">
+    <says>while Tam blinks nothing hurts</says>
+    <expect object="tam" variable="blink"><above>1</above></expect>
+    <reveal object="phase1.beetles.3" />
+    <set variable="phase1.beetles.3.x">40</set> <set variable="phase1.beetles.3.y"><subtract><value>160</value><value>phase1.beetles.3.height</value></subtract></set> <set variable="phase1.beetles.3.velocity.x">0</set>
+    <set variable="tam.x"><add><value>phase1.beetles.3.x</value><value><subtract><value>phase1.beetles.3.width</value><value>6</value></subtract></value></add></set> <set variable="tam.y">142</set> <set variable="tam.velocity.x">0</set> <set variable="tam.velocity.y">0</set>
+    <expect state="playing"><for>0.5</for></expect>
+  </test>
 </tests>

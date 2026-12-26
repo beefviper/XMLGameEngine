@@ -402,4 +402,26 @@
     </condition>
   </test>
 
+  <test name="paused" from="playing">
+    <says>pause stops the game, under the word</says>
+    <wait>0.3</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+  </test>
+
+  <test name="heldstill" from="paused">
+    <says>all of it stays as it was, until pause again</says>
+    <wait>1</wait>
+    <expect same="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+  <test name="fourth" from="chosen">
+    <says>a fourth is never chosen</says>
+    <point><x><add><value>cards.6.3.x</value><value>20</value></add></x><y><add><value>cards.6.3.y</value><value>30</value></add></y></point>
+    <tap button="space" />
+    <expect object="mine" variable="selected"><atmost>3</atmost></expect>
+  </test>
 </tests>

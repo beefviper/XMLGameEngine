@@ -116,4 +116,79 @@
     <expect object="ball" variable="speed"><above><multiply><value>before</value><value>1.2</value></multiply></above></expect>
   </test>
 
+  <test name="paused" from="playing">
+    <says>pause stops the game, under the word</says>
+    <wait>0.3</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+  </test>
+
+  <test name="heldstill" from="paused">
+    <says>all of it stays as it was, until pause again</says>
+    <wait>1</wait>
+    <expect same="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="cushion" from="playing">
+    <says>a cushion takes the pace off the ball</says>
+    <enter scene="hole6" />
+    <expect object="card" variable="hole"><equal>6</equal><within>0.1</within></expect>
+    <wait>0.1</wait>
+    <set variable="ball.x">500</set> <set variable="ball.y">310</set> <set variable="ball.velocity.x">240</set> <set variable="ball.velocity.y">0</set>
+    <expect object="ball" variable="velocity.x"><below>0</below><within>1</within></expect>
+    <expect sound="cushion" />
+    <expect object="ball" variable="speed"><atmost>100</atmost></expect>
+    <expect object="ball" variable="speed"><atleast>60</atleast></expect>
+  </test>
+
+  <test name="edge" from="playing">
+    <says>out past the fence, the edge of the window turns the ball back</says>
+    <set variable="ball.x">20</set> <set variable="ball.y">300</set> <set variable="ball.velocity.x">-240</set> <set variable="ball.velocity.y">0</set>
+    <expect object="ball" variable="velocity.x"><above>100</above><within>1</within></expect>
+    <expect object="ball"><shown /></expect>
+  </test>
+
+  <test name="roundover" from="playing">
+    <says>the sixth hole sunk is the end of the round</says>
+    <enter scene="hole6" />
+    <expect object="card" variable="hole"><equal>6</equal><within>0.1</within></expect>
+    <set variable="card.sunk">5</set>
+    <set variable="card.strokes">3</set>
+    <wait>0.1</wait>
+    <set variable="ball.x">470</set> <set variable="ball.y">325</set> <set variable="ball.velocity.x">60</set> <set variable="ball.velocity.y">0</set>
+    <expect state="over"><within>2</within></expect>
+    <expect object="card" variable="total"><equal>3</equal></expect>
+    <expect object="score"><shown /></expect>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+  <test name="heldsince">
+    <says>a key held since the title strikes nothing</says>
+    <press button="space" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.3</wait>
+    <release button="space" />
+    <wait>0.1</wait>
+    <expect object="arrow" variable="power"><equal>0</equal></expect>
+    <expect object="card" variable="strokes"><equal>0</equal></expect>
+    <expect object="ball" variable="velocity.x"><equal>0</equal></expect>
+  </test>
 </tests>

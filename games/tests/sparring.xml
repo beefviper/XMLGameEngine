@@ -86,4 +86,65 @@
     <expect object="over.winner" sprite="player2" />
   </test>
 
+  <test name="paused" from="playing">
+    <says>pause stops the game, under the word</says>
+    <wait>0.3</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+    <expect object="paused.paused"><shown /></expect>
+  </test>
+
+  <test name="heldstill" from="paused">
+    <says>all of it stays as it was, until pause again</says>
+    <wait>1</wait>
+    <expect same="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+
+  <test name="ropes" from="playing">
+    <says>neither boxer leaves the ring</says>
+    <press button="a" /> <wait>2</wait> <release button="a" />
+    <expect object="boxer1" variable="x"><atleast>-23</atleast></expect>
+    <expect object="boxer1" variable="x"><atmost>0</atmost></expect>
+    <press button="right" /> <wait>2</wait> <release button="right" />
+    <expect object="boxer2" variable="x"><atleast><subtract><value>640</value><value>boxer2.width</value></subtract></atleast></expect>
+    <expect object="boxer2" variable="x"><atmost><add><value><subtract><value>640</value><value>boxer2.width</value></subtract></value><value>23</value></add></atmost></expect>
+  </test>
+
+  <test name="late" from="playing">
+    <says>a fist reaches only in the middle of the jab</says>
+    <set variable="boxer1.x">200</set>
+    <set variable="boxer2.x">300</set>
+    <wait>0.02</wait>
+    <tap button="w" />
+    <wait>0.25</wait>
+    <set variable="boxer2.x">230</set>
+    <wait>0.3</wait>
+    <expect object="boxer1" variable="points"><equal>0</equal></expect>
+  </test>
+
+  <test name="stillreeling" from="playing">
+    <says>one still reeling loses no point</says>
+    <set variable="boxer1.x">200</set>
+    <set variable="boxer2.x">230</set>
+    <wait>0.02</wait>
+    <become object="boxer2" sprite="reeling" />
+    <tap button="w" />
+    <wait>0.3</wait>
+    <expect object="boxer1" variable="points"><equal>0</equal></expect>
+  </test>
 </tests>

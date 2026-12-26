@@ -489,6 +489,12 @@ namespace xge
 		computerHeld.swap(wanted);
 	}
 
+	void Engine::personPresses(KeyCode key)
+	{
+		if (demoPlaying) { stopDemo(); }
+		else { handleKeyPressed(key); }
+	}
+
 	void Engine::handleKeyPressed(KeyCode key)
 	{
 		const auto index = static_cast<std::size_t>(key);

@@ -152,6 +152,9 @@ namespace xge
 		void handleKeyPressed(KeyCode key);
 		void handleKeyReleased(KeyCode key);
 
+		// A key a person presses: while the demo plays it ends it, and is not played.
+		void personPresses(KeyCode key);
+
 		// The mouse and the pads as the window sees them now (input() asks it
 		// every frame): a button that went down or up is pressed or released
 		// as a key is (KeyCode::MouseLeft, Pad1A...; a pad's direction is its

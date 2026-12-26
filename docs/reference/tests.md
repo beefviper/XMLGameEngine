@@ -46,7 +46,7 @@ FAIL  fourthhit: the fourth hit makes the ball faster
 
 | Step | Does |
 |---|---|
-| `<tap button="space" />` | presses a key and lets it go; `<tap button="w">3</tap>` does so three times |
+| `<tap button="space" />` | presses a key and lets it go; `<tap button="w">3</tap>` does so three times. While the demo plays, a key ends it and does nothing else, as it does for a player |
 | `<press button="up" />`, `<release button="up" />` | holds a key down until it is let go |
 | `<point><x>430</x><y>330</y></point>` | moves the mouse there, in the game's own pixels; a click is `<tap button="mouse.left" />` |
 | `<wait>0.5</wait>` | plays for so many seconds |
@@ -211,13 +211,13 @@ What comes and goes (a shot, the pieces of a map) is in lists, each thing after 
 | `state`, `scene playing` | `playing`, `playing.wave2` |
 | `number playing.ball hits` | the number, `?` when it has none called that |
 | `places` | where everything seen is, how wide and high, and whether it is on the screen: `playing.ball 392 300 16 16 yes`, a tab between each. It spares a question for each, and may be left out |
-| `shown playing.ball` | whether it is on the screen |
+| `shown playing.ball` | whether it is on the screen; `?` when the program keeps no such thing (the steps of a schedule, say), and `<expect same>` leaves that out |
 | `look playing.table` | `moving` |
 | `reads playing.offer` | what the text says, `?` when it is none |
 | `holder playing.cards.9.2`, `cell playing.men.3` | the holder it lies in; its column and row, a space between |
 | `colors playing.meteor` | every color it is drawn in, as red, green and blue: `255 165 0` |
 | `mirrored playing.pip` | whether it is turned round |
-| `sounds`, `drawn` | all that sounded since `quiet`, all that is drawn, from the back: a tab between each |
+| `sounds`, `drawn` | all that sounded since `quiet` or goes round and round now, all that is drawn, from the back: a tab between each |
 
 A written game says none of this itself. `xgecli volley --generate windows-cpp --answers` writes what goes beside it, `tests/answers.cpp`: which part of the program is which name in the game's file. `xge/tests/written/answers.h` does the talking. For a page it is `--generate web-js --answers`, `tests/answers.js` and `xge/tests/written/player.js`.
 
