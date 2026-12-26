@@ -67,7 +67,12 @@ namespace xge
 		const float into = -dotOf(pull, out);
 		if (!(into > 0.0f)) { return; }
 		rest->on.clear();
-		if (lengthOf(pull + out * into) > mover.motion.friction * into)
+		if (lengthOf(pull + out * into) <= mover.motion.friction * into)
+		{
+			// Only its friction slows it here, however long a step is: one still rolling rolls on.
+			if (!(lengthOf(now) < settleSpeed(pull, out * -1.0f, 1.0f / 60.0f))) { return; }
+		}
+		else
 		{
 			if (!another) { return; }
 			const Vector2f up = pull * -1.0f;

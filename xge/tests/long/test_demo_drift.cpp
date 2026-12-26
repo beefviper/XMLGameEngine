@@ -175,14 +175,13 @@ TEST_CASE("every game's demo plays back as recorded on its steps, and is measure
 
 TEST_CASE("each shipped demo starts from its title after the wait and keeps the game going to near its end", "[.long][demos]")
 {
-	int demos = 0;
 	for (const std::string& file : played::shippedGames(xge::gameFilesIn("descriptions")))
 	{
-		played::Played play{ file };
-		if (!play.game.getDemo().recorded) { continue; }
-		++demos;
 		DYNAMIC_SECTION(played::gameName(file))
 		{
+			// Loaded in its section: a run for one game loads no other.
+			played::Played play{ file };
+			if (!play.game.getDemo().recorded) { continue; }
 			const std::string title = play.state();
 			// The title waits ten seconds, then the demo presses 1 at half a second.
 			play.frames(10 * 60 + 60);
@@ -199,10 +198,19 @@ TEST_CASE("each shipped demo starts from its title after the wait and keeps the 
 			CHECK(play.state() == title);
 		}
 	}
+}
+
+TEST_CASE("most shipped games have a demo", "[.long]")
+{
+	int demos = 0;
+	for (const std::string& file : played::shippedGames(xge::gameFilesIn("descriptions")))
+	{
+		demos += played::Played{ file }.game.getDemo().recorded;
+	}
 	CHECK(demos >= 40);
 }
 
-TEST_CASE("make-demo plays a game with no demo until it has one, and its title plays it", "[.long][demos][cli]")
+TEST_CASE("make-demo plays a game with no demo until it has one, and its title plays it", "[.long][cli]")
 {
 	// brickbat.xml without its demo or the title's timer for it.
 	std::string text;

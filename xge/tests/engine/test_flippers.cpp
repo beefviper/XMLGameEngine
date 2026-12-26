@@ -258,6 +258,21 @@ TEST_CASE("friction brings a ball to rest on a slope its pull cannot slide it do
 	CHECK(ball.velocity.y == 0.0f);
 }
 
+TEST_CASE("a ball rolling on what its pull cannot slide it along rolls on, however long the steps", "[friction]")
+{
+	Written file(slope(0.0f) + rubbing(250.0f, 293.0f, "<friction>0.05</friction>"));
+	for (const float step : { 1.0f / 60.0f, 1.0f / 20.0f })
+	{
+		CAPTURE(step);
+		Played play(file.path);
+		Object& ball = play.get("ball");
+		ball.velocity.x = 130.0f;
+		for (float played = 0.0f; played < 0.5f; played += step) { play.engine.input(); play.engine.update(step); }
+		CHECK_FALSE(play.game.parts().rests.get(ball.id).resting);
+		CHECK(ball.velocity.x > 60.0f);
+	}
+}
+
 TEST_CASE("friction too small for the slope lets a ball roll down it", "[friction]")
 {
 	Written file(slope(30.0f) + rubbing(250.0f, 315.0f, "<friction>0.3</friction>"));

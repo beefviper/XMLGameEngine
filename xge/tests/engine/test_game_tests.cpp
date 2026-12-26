@@ -173,6 +173,14 @@ TEST_CASE("a game's test asks for silence, and pushes a pad's stick", "[tests]")
 	CHECK_FALSE(problemPlaying(before + "<point stick=\"pad1\"><x>0</x><y>0.6</y></point>" + lower).empty());
 }
 
+TEST_CASE("a repeat until a sound ends when it is heard at any moment of a round", "[tests]")
+{
+	const std::string served = "<tap button=\"num2\" /><set variable=\"ball.x\">400</set><set variable=\"ball.y\">20</set><set variable=\"ball.velocity.x\">0</set><set variable=\"ball.velocity.y\">-400</set>";
+	const std::string twoWaits = "<until sound=\"wall\"><within>0.6</within></until><wait>0.2</wait><wait>0.2</wait></repeat>";
+	CHECK(problemPlaying(served + "<repeat>" + twoWaits + "<expect object=\"ball\" variable=\"y\"><below>200</below></expect>").empty());
+	CHECK_FALSE(problemPlaying("<tap button=\"num2\" /><repeat>" + twoWaits).empty());
+}
+
 TEST_CASE("a game's test begins from other rows of a map, and is shown the rows that are", "[tests]")
 {
 	const auto board = [](const std::string& name, const std::string& first)

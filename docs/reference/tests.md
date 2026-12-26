@@ -82,7 +82,7 @@ Each names what it is about, since there is no object running it, and does what 
 
 ### A player that answers
 
-**`<repeat>`** does its steps over and over until something is so. `<until>` asks it as an `<expect>` does, and is looked at before each round; its `<within>` is the longest it may take (600 seconds when it does not say). `<for>20</for>` in its place goes on for so many seconds. A round in which no time passes lasts one picture of the game, so an `<expect>` in one is asked of every picture.
+**`<repeat>`** does its steps over and over until something is so. `<until>` asks it as an `<expect>` does, and is looked at before each round (a `sound=` is heard at any moment of the round); its `<within>` is the longest it may take (600 seconds when it does not say). `<for>20</for>` in its place goes on for so many seconds. A round in which no time passes lasts one picture of the game, so an `<expect>` in one is asked of every picture.
 
 **`<condition>`** does its steps only when something is so now, and those in its `<otherwise>` when it is not, as [in a game](states.md#conditions).
 

@@ -93,6 +93,9 @@ namespace xge
 			double played{};
 			std::map<std::string, std::map<std::string, float>> remembered;
 			std::map<std::string, float> numbers; // remembered one by one
+			int stepsDone{};
+			int roundsListening{};
+			std::map<std::string, int> heardBefore; // each sound, by the last step that began after it
 
 			// Whose names, looks and groups the steps speak of; how they are now is for `it` to say.
 			Game& game() const { return it.game(); }
@@ -109,9 +112,20 @@ namespace xge
 
 			static bool isExpect(const TestStep& each) noexcept { return each.kind >= TestStep::Kind::State; }
 
+			// Each step hears its own sounds; a <repeat> until one is heard asks of all its round's.
+			void startListening()
+			{
+				++stepsDone;
+				if (roundsListening > 0)
+				{
+					for (const std::string& name : it.sounds()) { heardBefore[name] = stepsDone; }
+				}
+				it.quiet();
+			}
+
 			void act(const TestStep& each)
 			{
-				if (!isExpect(each)) { it.quiet(); }
+				if (!isExpect(each)) { startListening(); }
 				switch (each.kind)
 				{
 				case TestStep::Kind::Tap: tap(buttonOf(each), each.times); break;
@@ -153,6 +167,7 @@ namespace xge
 				const TestStep* const until = each.asked.empty() ? nullptr : &each.asked.front();
 				const double most = !until ? each.seconds : until->seconds > 0.0 ? until->seconds : longest;
 				const double start = played;
+				const bool forSound = until && until->kind == TestStep::Kind::Sound;
 				while (true)
 				{
 					const std::string wrong = until ? whatIsWrong(*until) : std::string{};
@@ -163,7 +178,11 @@ namespace xge
 						throw NotSo("after " + written(static_cast<float>(most)) + " seconds of it, " + wrong);
 					}
 					const double before = played;
+					const int stepsBefore = stepsDone;
+					roundsListening += forSound;
 					run(each.steps);
+					roundsListening -= forSound;
+					if (forSound && heardBefore.contains(until->name) && heardBefore.at(until->name) > stepsBefore) { return; }
 					if (played - before < 1e-9) { forward(step); }
 				}
 			}
