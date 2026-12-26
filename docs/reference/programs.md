@@ -186,4 +186,6 @@ A target is a folder in `games/generators/` holding a `generate.xsl`, run by lib
 </generated>
 ```
 
+`windows-cpp` works out the standard headers of each file it writes from the names in it (`headers.xsl`), and stops at a `std::` name it has no header for: add the name there.
+
 A stylesheet that stops (`<xsl:message terminate="yes">`) leaves no folder behind. Without libxslt, `xgecli` is built without `--generate` and says so. Design: [generator](../designs/40-generator.md).

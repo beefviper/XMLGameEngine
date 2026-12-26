@@ -123,11 +123,7 @@
     <xsl:text>
 #include "board.h"
 
-#include &lt;algorithm&gt;
-#include &lt;initializer_list&gt;
-#include &lt;iterator&gt;
-#include &lt;limits&gt;
-#include &lt;map&gt;
+#include &lt;...&gt;
 
 namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 {

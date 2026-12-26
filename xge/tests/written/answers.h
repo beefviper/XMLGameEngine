@@ -162,11 +162,7 @@ public:
 	{
 		Several all;
 		all.kinds = std::move(kinds);
-		all.lookOf = [sides]([[maybe_unused]] void* one)
-		{
-			if constexpr (requires { static_cast<int>(static_cast<One*>(one)->look); }) { return static_cast<int>(static_cast<One*>(one)->look) / sides; }
-			else { return -1; }
-		};
+		all.lookOf = [sides](void* one) { return lookNumber(*static_cast<One*>(one), sides); };
 		all.now = [this, &there, coming]
 		{
 			std::vector<void*> now;
@@ -679,6 +675,15 @@ private:
 		if constexpr (requires { one.color; }) { add(one.color); }
 		else { return "?"; }
 		return all;
+	}
+
+	// Which of its looks it has, counted from 0; -1 for what has only one. Asked
+	// of the thing itself: in a lambda given a void*, MSVC finds no look.
+	template <typename One>
+	static int lookNumber([[maybe_unused]] const One& one, [[maybe_unused]] int sides)
+	{
+		if constexpr (requires { static_cast<int>(one.look); }) { return static_cast<int>(one.look) / sides; }
+		else { return -1; }
 	}
 
 	template <typename One>

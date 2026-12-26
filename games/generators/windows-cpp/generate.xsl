@@ -29,6 +29,7 @@
   <xsl:include href="things.xsl" />
   <xsl:include href="program.xsl" />
   <xsl:include href="project.xsl" />
+  <xsl:include href="headers.xsl" />
   <xsl:include href="words/aim.xsl" />
   <xsl:include href="words/altitude.xsl" />
   <xsl:include href="words/animation.xsl" />
@@ -164,17 +165,23 @@
     </xsl:call-template>
 
     <xsl:for-each select="game">
-      <exsl:document href="source/verbs.h" method="text" encoding="UTF-8"><xsl:call-template name="verbs-file" /></exsl:document>
-      <exsl:document href="source/{$name}.h" method="text" encoding="UTF-8"><xsl:call-template name="header-file" /></exsl:document>
-      <exsl:document href="source/{$name}.cpp" method="text" encoding="UTF-8"><xsl:call-template name="game-file" /></exsl:document>
-      <exsl:document href="source/main.cpp" method="text" encoding="UTF-8"><xsl:call-template name="main-file" /></exsl:document>
+      <xsl:variable name="verbs-text"><xsl:call-template name="verbs-file" /></xsl:variable>
+      <xsl:variable name="header-text"><xsl:call-template name="header-file" /></xsl:variable>
+      <xsl:variable name="game-text"><xsl:call-template name="game-file" /></xsl:variable>
+      <xsl:variable name="main-text"><xsl:call-template name="main-file" /></xsl:variable>
+      <exsl:document href="source/verbs.h" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($verbs-text)" /></xsl:call-template></exsl:document>
+      <exsl:document href="source/{$name}.h" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($header-text)" /></xsl:call-template></exsl:document>
+      <exsl:document href="source/{$name}.cpp" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($game-text)" /><xsl:with-param name="known" select="concat($verbs-text, $header-text)" /></xsl:call-template></exsl:document>
+      <exsl:document href="source/main.cpp" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($main-text)" /></xsl:call-template></exsl:document>
       <xsl:if test="$sounds">
         <exsl:document href="source/sounds.h" method="text" encoding="UTF-8"><xsl:call-template name="sounds-header" /></exsl:document>
         <exsl:document href="source/sounds.cpp" method="text" encoding="UTF-8"><xsl:call-template name="sounds-file" /></exsl:document>
       </xsl:if>
       <xsl:if test="$pieces">
-        <exsl:document href="source/board.h" method="text" encoding="UTF-8"><xsl:call-template name="board-header" /></exsl:document>
-        <exsl:document href="source/board.cpp" method="text" encoding="UTF-8"><xsl:call-template name="board-file" /></exsl:document>
+        <xsl:variable name="board-header-text"><xsl:call-template name="board-header" /></xsl:variable>
+        <xsl:variable name="board-text"><xsl:call-template name="board-file" /></xsl:variable>
+        <exsl:document href="source/board.h" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($board-header-text)" /></xsl:call-template></exsl:document>
+        <exsl:document href="source/board.cpp" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($board-text)" /><xsl:with-param name="known" select="concat($verbs-text, $board-header-text)" /></xsl:call-template></exsl:document>
       </xsl:if>
       <xsl:if test="$demo">
         <exsl:document href="source/demo.h" method="text" encoding="UTF-8"><xsl:call-template name="demo-file" /></exsl:document>

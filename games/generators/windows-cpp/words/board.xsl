@@ -135,8 +135,7 @@
 
 #include "verbs.h"
 
-#include &lt;array&gt;
-</xsl:text><xsl:if test="$racing">#include &lt;compare&gt;&#10;#include &lt;optional&gt;&#10;</xsl:if><xsl:text>#include &lt;vector&gt;
+#include &lt;...&gt;
 
 namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 {
@@ -196,9 +195,8 @@ namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
     <xsl:text>
 #include "board.h"
 
-#include &lt;algorithm&gt;
-</xsl:text><xsl:if test="$weights[self::middle]">#include &lt;cstdlib&gt;&#10;</xsl:if><xsl:text>#include &lt;iterator&gt;
-</xsl:text><xsl:if test="$slipping or $claiming or $moving-pieces or $board-chains">#include &lt;utility&gt;&#10;</xsl:if><xsl:text>
+#include &lt;...&gt;
+
 namespace </xsl:text><xsl:call-template name="namespace" /><xsl:text>
 {
 	namespace

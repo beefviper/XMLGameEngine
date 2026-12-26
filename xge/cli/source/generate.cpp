@@ -306,6 +306,7 @@ namespace xge
 			// Stylesheets run in the output folder, so the games' is named whole.
 			std::filesystem::path dataFolder = request.dataFolder.empty() ? std::filesystem::current_path() : std::filesystem::absolute(request.dataFolder);
 			const std::filesystem::path prepareFile = std::filesystem::absolute(targetFolder / "prepare.xsl");
+			Document prepared;
 			if (std::filesystem::exists(prepareFile))
 			{
 				const Stylesheet prepare(xsltParseStylesheetFile(xml(prepareFile.string())));
@@ -320,13 +321,14 @@ namespace xge
 				}
 				preparing->_private = &dataFolder;
 				xsltRegisterExtFunction(preparing.get(), xml("base64"), xml(filesNamespace), fileAsBase64);
-				Document prepared(xsltApplyStylesheetUser(prepare.get(), game.get(), nullptr, nullptr, nullptr, preparing.get()));
+				prepared.reset(xsltApplyStylesheetUser(prepare.get(), game.get(), nullptr, nullptr, nullptr, preparing.get()));
 				if (!prepared || preparing->state == XSLT_STATE_ERROR || preparing->state == XSLT_STATE_STOPPED)
 				{
 					throw GenerateError(withMessages("could not prepare " + gameFile.filename().string() + " for " + request.target, messages));
 				}
-				game = std::move(prepared);
 			}
+			// Only now: the context above holds on to the game it read until it is freed.
+			if (prepared) { game = std::move(prepared); }
 
 			const std::filesystem::path stylesheetFile = std::filesystem::absolute(targetFolder / (request.answers ? "answers.xsl" : "generate.xsl"));
 			const Stylesheet style(xsltParseStylesheetFile(xml(stylesheetFile.string())));
