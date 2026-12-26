@@ -243,9 +243,8 @@ namespace xge
 				if (pressed) { handleKeyPressed(key); }
 				else { handleKeyReleased(key); }
 			}
-
-			handleControls(window->controls());
 		}
+		handleControls(window->controls());
 	}
 
 	void Engine::update(float seconds)
@@ -701,6 +700,23 @@ namespace xge
 		if (!controlsSeen)
 		{
 			controlsSeen = true;
+			lastControls = controls;
+			lastPadDown = padDown;
+			lastAxes = axes;
+			return;
+		}
+
+		// A button of the mouse or a pad ends the demo as a key does, and is
+		// not played.
+		if (demoPlaying)
+		{
+			bool pressed = false;
+			for (std::size_t button = 0; button < controls.mouse.size(); ++button) { pressed = pressed || (onField && controls.mouse[button] && !lastControls.mouse[button]); }
+			for (std::size_t pad = 0; pad < padCount; ++pad)
+			{
+				for (std::size_t button = 0; button < padButtonCount; ++button) { pressed = pressed || (padDown[pad][button] && !lastPadDown[pad][button]); }
+			}
+			if (pressed) { stopDemo(); }
 			lastControls = controls;
 			lastPadDown = padDown;
 			lastAxes = axes;

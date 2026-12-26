@@ -131,6 +131,9 @@ public:
 		}, {} });
 	}
 
+	// How wide and high the window a stick is laid over is.
+	void window(float width, float height) { size = { width, height }; }
+
 	// The letters that stand for something on a map; any other is an empty cell.
 	void letters(const std::string& all) { lettered.insert(all.begin(), all.end()); }
 
@@ -441,11 +444,18 @@ private:
 			live(name, "row", [&own] { return static_cast<float>(own.cell.row); });
 			if constexpr (requires { game->boardNow(); })
 			{
-				live(name, "moves", [this, &own] { return movesOf(game->boardNow(), own.cell); });
-				if constexpr (requires { game->boardNow().isFree(own.cell); }) { live(name, "covered", [this, &own] { return game->boardNow().isFree(own.cell) ? 0.0f : 1.0f; }); }
-				if constexpr (requires { game->boardNow().arrived(1); }) { live(name, "arrived", [this, &own] { return hasArrived(own.cell); }); }
+				live(name, "moves", [this, &own] { return isOnBoard(own) ? movesOf(game->boardNow(), own.cell) : 0.0f; });
+				if constexpr (requires { game->boardNow().isFree(own.cell); }) { live(name, "covered", [this, &own] { return !isOnBoard(own) || game->boardNow().isFree(own.cell) ? 0.0f : 1.0f; }); }
+				if constexpr (requires { game->boardNow().arrived(1); }) { live(name, "arrived", [this, &own] { return isOnBoard(own) ? hasArrived(own.cell) : 0.0f; }); }
 			}
 		}
+	}
+
+	// Whether it lies on the board: a text lies on no map, and another map can have more cells.
+	bool isOnBoard(const auto& own) const
+	{
+		if constexpr (requires { game->boardNow().has(own.cell); }) { return game->boardNow().has(own.cell); }
+		else { return own.cell.column > 0 && own.cell.row > 0; }
 	}
 
 	// Whether the piece in a cell is where its side is going, by a board with no other.
@@ -493,6 +503,7 @@ private:
 		if (asked == "begin") { begin(static_cast<unsigned>(std::stoul(name))); return "yes"; }
 		if (asked == "restart") { restart(); return "yes"; }
 		if (asked == "press" || asked == "release") { return press(name, asked == "press"); }
+		if (asked == "stick") { return stick(name == "pad2" ? 2 : 1, { std::stof(second), std::stof(third) }); }
 		if (asked == "point") { return point({ std::stof(name), std::stof(second) }); }
 		if (asked == "frame") { frame(std::stof(name)); return "yes"; }
 		if (asked == "quiet") { if constexpr (requires { game->heard; }) { game->heard.clear(); } return "yes"; }
@@ -946,12 +957,45 @@ private:
 			if constexpr (requires { game->click(click->second, pressed); }) { game->click(click->second, pressed); }
 			else { return "?"; }
 		}
+		else if (button.compare(0, 3, "pad") == 0 && button.find('.') == 4)
+		{
+			static const std::vector<std::string> buttons{ "a", "b", "x", "y", "lb", "rb", "back", "start", "up", "down", "left", "right" };
+			const auto its = std::find(buttons.begin(), buttons.end(), button.substr(5));
+			if (its == buttons.end()) { return "?"; }
+			pad(button[3] - '0', static_cast<int>(its - buttons.begin()), pressed);
+		}
 		else
 		{
 			const auto key = keysByName().find(button);
 			if (key == keysByName().end()) { return "?"; }
 			game->key(key->second, pressed);
 		}
+		nameLists();
+		takeOutSurplus();
+		return "yes";
+	}
+
+	// A game that takes no pad does nothing with one.
+	void pad([[maybe_unused]] int number, [[maybe_unused]] int button, [[maybe_unused]] bool pressed)
+	{
+		if constexpr (requires { &Game::pad; })
+		{
+			const auto press = [&]<typename Its, typename Pad>(void (Its::*does)(int, Pad, bool)) { (game.get()->*does)(number, static_cast<Pad>(button), pressed); };
+			press(&Game::pad);
+		}
+	}
+
+	// Past halfway it is that way's button too, as in the program's own window.
+	std::string stick(int number, sf::Vector2f to)
+	{
+		const auto ways = [](sf::Vector2f at) { return std::array{ at.y < -0.5f, at.y > 0.5f, at.x < -0.5f, at.x > 0.5f }; };
+		constexpr int up = 8; // then down, left and right
+		sf::Vector2f& at = sticks.at(static_cast<std::size_t>(number - 1));
+		const auto before = ways(at);
+		const auto now = ways(to);
+		at = to;
+		for (std::size_t way = 0; way < now.size(); ++way) { if (now[way] != before[way]) { pad(number, up + static_cast<int>(way), now[way]); } }
+		if constexpr (requires { game->padStick(number, to); }) { game->padStick(number, { (to.x + 1) / 2 * size.x, (to.y + 1) / 2 * size.y }); }
 		nameLists();
 		takeOutSurplus();
 		return "yes";
@@ -1019,6 +1063,7 @@ private:
 		rowsAreOthers = false;
 		if constexpr (std::is_constructible_v<Game, unsigned>) { game = std::make_unique<Game>(seed); }
 		else { game = std::make_unique<Game>(); }
+		sticks = {};
 		states.clear();
 		sounds.clear();
 		scenes.clear();
@@ -1061,6 +1106,8 @@ private:
 	std::map<std::string, Rows> maps;
 	std::list<std::string> rowsGiven;
 	bool rowsAreOthers = false;
+	std::array<sf::Vector2f, 2> sticks{}; // how far each pad's is pushed, -1 to 1
+	sf::Vector2f size; // of the window
 	std::set<char> lettered; // letters of the maps
 	std::set<char> listed; // those of what comes and goes
 	std::optional<float> surplusBelow; // the map a test gave

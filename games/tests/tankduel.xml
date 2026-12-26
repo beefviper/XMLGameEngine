@@ -168,4 +168,23 @@
     <expect sound="engine" />
     <release button="w" />
   </test>
+
+  <!-- what sounds, and the pads -->
+
+  <test name="silent" from="playing">
+    <says>its engine is silent till it is driven, under the pause and once it is let go</says>
+    <expect sound="engine"><silent /></expect>
+    <press button="w" />
+    <wait>0.2</wait>
+    <expect sound="engine" />
+    <tap button="pause" />
+    <wait>0.1</wait>
+    <expect sound="engine"><silent /></expect>
+    <tap button="pause" />
+    <wait>0.1</wait>
+    <expect sound="engine" />
+    <release button="w" />
+    <wait>0.1</wait>
+    <expect sound="engine"><silent /><for>0.5</for></expect>
+  </test>
 </tests>

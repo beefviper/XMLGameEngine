@@ -28,7 +28,8 @@ A game is one XML file, but what it should do was written in C++, against the en
 - **A player that does anything at all** is a `<random>` point and a click, over many `<tries>`. It found more than a list of moves written out would, and needs no board looked at.
 - **`<often>` in a hundred,** not a number of times, so the tries can be more or fewer without the rest being rewritten.
 - **`same=` compares two ends,** not every picture on the way: a hand on the other seat's keys that changed anything would leave the ball or a paddle elsewhere.
-- **Sounds by name, begun since the last step that did something.** A test cannot hear; when the sound was asked for is what the game decides.
+- **Sounds by name, begun since the last step that did something.** A test cannot hear; when the sound was asked for is what the game decides. `<silent />` is its `<hidden />`: a hum that should stop under the pause had to be sayable.
+- **`<point stick=>`** pushes a stick with the word that moves the mouse, since a game follows either the same way (`<track />`). `<stick>` was looked at, and is a verb of the games for something else.
 - **`<shown />` and `<hidden />`** are about what a player sees: the game held still under its pause is shown. The engine's own difference, in play or drawn still, is told by whether it moves.
 
 ## How it is read and played
@@ -37,7 +38,6 @@ A game is one XML file, but what it should do was written in C++, against the en
 
 ## What it does not say
 
-- **That a sound is not heard** (a hum that stops under the pause), and **a pad's stick.** Both wait in [the plan](../plan.md#p1-a-games-tests-written-in-xml).
 - **The engine's own ways:** a computer thinking on another thread, one XML library or another, how a map is refused. Those tests stay in C++, whatever game they borrow.
 - **Sums are long,** as they are in a game.
 - An object's number hides the engine's of the same name: Volley's ball had a `speed` of its own, the one it is served at, so a test could not read how fast it went. It is `serve` now.

@@ -2789,6 +2789,16 @@ namespace xge
 		parts().turns.each([&](ObjectId, Object::Turns& member) { member.person = personSeat(member.seat) ? 1.0f : 0.0f; });
 	}
 
+	// Whether that control is a pad's, and of a seat that is not on its turn:
+	// where players take turns (a key is of several seats), each pad plays only
+	// its own.
+	template <typename Control>
+	static bool waitsForItsTurn(const std::map<Control, std::vector<int>>& all, const std::vector<int>& seats, bool pad, int onTurn)
+	{
+		if (!pad || seats.size() != 1 || onTurn <= 0 || seats.front() == onTurn) { return false; }
+		return std::any_of(all.begin(), all.end(), [](const auto& each) { return each.second.size() > 1; });
+	}
+
 	// Each players group member's seat is its number in the group.
 	static bool seatsAnswer(const std::vector<int>& seats, int onTurn, bool person, const Game& game)
 	{
@@ -2802,6 +2812,7 @@ namespace xge
 		const State& state = currentState.top();
 		const auto seats = state.seats.find(key);
 		if (seats == state.seats.end()) { return true; }
+		if (waitsForItsTurn(state.seats, seats->second, key >= KeyCode::Pad1A, playerGroups.seatOnTurn())) { return false; }
 		return seatsAnswer(seats->second, playerGroups.seatOnTurn(), !byComputer, *this);
 	}
 
@@ -2810,6 +2821,7 @@ namespace xge
 		const State& state = currentState.top();
 		const auto seats = state.axisSeats.find(axis);
 		if (seats == state.axisSeats.end()) { return true; }
+		if (waitsForItsTurn(state.axisSeats, seats->second, axis >= Axis::Pad1X, playerGroups.seatOnTurn())) { return false; }
 		return seatsAnswer(seats->second, playerGroups.seatOnTurn(), true, *this);
 	}
 

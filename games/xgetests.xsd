@@ -109,12 +109,22 @@
   <xs:complexType name="pointType">
     <xs:annotation>
       <xs:documentation><![CDATA[Moves the mouse there, in the game's own pixels:
-        <point><x>430</x><y>330</y></point>. A click is a tap of mouse.left.]]></xs:documentation>
+        <point><x>430</x><y>330</y></point>. A click is a tap of mouse.left.
+        With stick=, pushes that pad's stick so far and leaves it there, each
+        way from -1 (left, up) to 1: <point stick="pad1"><x>-0.5</x><y>0</y></point>.]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
       <xs:element name="x" type="numberType" />
       <xs:element name="y" type="numberType" />
     </xs:sequence>
+    <xs:attribute name="stick" use="optional">
+      <xs:simpleType>
+        <xs:restriction base="xs:NMTOKEN">
+          <xs:enumeration value="pad1" />
+          <xs:enumeration value="pad2" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="becomeType">
@@ -276,7 +286,7 @@
         <mirror> has its picture turned round;
         object= and <color>, a color some of its picture is;
         sound=, one begun since the last step that was not an <expect>, or
-        playing over and over now;
+        playing over and over now; with <silent />, neither;
         map= and a <row> for each of its rows, the pieces on a map of cells, each
         the character the game writes it with, '.' for none;
         same=, everything as another test, written above, ends.
@@ -291,6 +301,7 @@
       <xs:element name="unequal" type="numberType" />
       <xs:element name="shown" type="emptyType" />
       <xs:element name="hidden" type="emptyType" />
+      <xs:element name="silent" type="emptyType" />
       <xs:element name="reads" type="xs:string" />
       <xs:element name="infront" type="behindType" />
       <xs:element name="mirrored">

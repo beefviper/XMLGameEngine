@@ -464,4 +464,17 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <!-- what sounds, and the pads -->
+
+  <test name="hushed" from="playing">
+    <says>what goes round under play is silent under the pause, and goes on after it</says>
+    <expect sound="patter"><within>1</within></expect>
+    <tap button="pause" />
+    <wait>0.1</wait>
+    <expect sound="patter"><silent /><for>0.5</for></expect>
+    <tap button="pause" />
+    <wait>0.1</wait>
+    <expect sound="patter" />
+  </test>
 </tests>

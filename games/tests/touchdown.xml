@@ -286,4 +286,23 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <!-- what sounds, and the pads -->
+
+  <test name="silent" from="playing">
+    <says>the engine is heard only while its key is held, and not under the pause</says>
+    <expect sound="thrust"><silent /></expect>
+    <press button="w" />
+    <wait>0.2</wait>
+    <expect sound="thrust" />
+    <tap button="pause" />
+    <wait>0.1</wait>
+    <expect sound="thrust"><silent /></expect>
+    <tap button="pause" />
+    <wait>0.1</wait>
+    <expect sound="thrust" />
+    <release button="w" />
+    <wait>0.1</wait>
+    <expect sound="thrust"><silent /><for>0.5</for></expect>
+  </test>
 </tests>

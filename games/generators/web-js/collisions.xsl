@@ -549,7 +549,9 @@ function surfaceBetween(thing, other) {
 }
 
 // The middle of the pixels drawn in both or, of two that only just touch, of those of
-// the one beside those of the other, or corner to corner with them.
+// the one beside those of the other, or corner to corner with them, or nearly (what
+// swings is drawn by whole degrees).
+const nearly = [-2, -1, 0, 1, 2].flatMap(across => [-2, -1, 0, 1, 2].map(down => [across, down]));
 function meetingPoint(parts, otherParts) {
   const from = (all, side) => Math.floor(Math.min(...all.map(part => part[side])));
   const to = (all, side, size) => Math.ceil(Math.max(...all.map(part => part[side] + part[size])));
@@ -560,6 +562,7 @@ function meetingPoint(parts, otherParts) {
   const both = [];
   const beside = [];
   const cornering = [];
+  const almost = [];
   for (let y = top + 0.5; y &lt; bottom; ++y) {
     for (let x = left + 0.5; x &lt; right; ++x) {
       if (!isIn(parts, x, y)) continue;
@@ -567,9 +570,10 @@ function meetingPoint(parts, otherParts) {
       if (isIn(otherParts, x, y)) both.push({ x, y });
       else if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(isBy)) beside.push({ x, y });
       else if ([[1, 1], [1, -1], [-1, 1], [-1, -1]].some(isBy)) cornering.push({ x, y });
+      else if (nearly.some(isBy)) almost.push({ x, y });
     }
   }
-  const found = [both, beside, cornering].find(some => some.length > 0);
+  const found = [both, beside, cornering, almost].find(some => some.length > 0);
   return found &amp;&amp; middleOf(found);
 }
 

@@ -321,4 +321,37 @@
     <expect state="title" />
     <expect object="computer" sprite="smart" />
   </test>
+
+  <!-- what sounds, and the pads -->
+
+  <test name="pads" from="twopeople">
+    <says>each pad moves its own side's paddle, by its buttons or its stick past halfway</says>
+    <remember name="first" object="paddle1" /> <remember name="second" object="paddle2" />
+    <press button="pad1.up" />
+    <point stick="pad2"><x>0</x><y>0.8</y></point>
+    <wait>0.1</wait>
+    <expect object="paddle1" variable="y"><below>first.y</below></expect>
+    <expect object="paddle2" variable="y"><above>second.y</above></expect>
+    <release button="pad1.up" />
+    <point stick="pad2"><x>0</x><y>0.4</y></point>
+    <wait>0.05</wait>
+    <remember name="first" object="paddle1" /> <remember name="second" object="paddle2" />
+    <wait>0.1</wait>
+    <expect object="paddle1" variable="y"><equal>first.y</equal></expect>
+    <expect object="paddle2" variable="y"><equal>second.y</equal></expect>
+  </test>
+
+  <test name="padpauses" from="pads">
+    <says>Start on the first pad pauses, and on the second does not</says>
+    <tap button="pad2.start" />
+    <expect state="playing" />
+    <tap button="pad1.start" />
+    <expect state="paused" />
+  </test>
+
+  <test name="demopad" from="demo">
+    <says>a pad's button ends the demo too</says>
+    <tap button="pad1.start" />
+    <expect state="title" />
+  </test>
 </tests>

@@ -44,6 +44,8 @@ namespace xge
 		virtual void press(const std::string& button) = 0;
 		virtual void release(const std::string& button) = 0;
 		virtual void point(float x, float y) = 0;
+		// "pad1" or "pad2", pushed so far, -1 to 1 each way.
+		virtual void stick(const std::string& pad, float x, float y) = 0;
 		virtual void frame(float seconds) = 0;
 
 		// These give back whether it was done.

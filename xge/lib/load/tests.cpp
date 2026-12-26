@@ -83,7 +83,7 @@ namespace xge
 		// steps come after it (`firstStep`).
 		void readAsked(const XmlNode& node, const std::string& where, TestStep& step, std::unique_ptr<XmlNode>* firstStep = nullptr)
 		{
-			static const std::set<std::string> said{ "shown", "hidden", "reads", "infront", "mirrored", "color", "row" };
+			static const std::set<std::string> said{ "shown", "hidden", "reads", "infront", "mirrored", "color", "row", "silent" };
 			static const std::map<std::string, Total> totals{
 				{ "count", Total::Count }, { "sum", Total::Sum }, { "highest", Total::Highest }, { "lowest", Total::Lowest } };
 			// What it may be made of: its attributes, then what is in it.
@@ -91,6 +91,7 @@ namespace xge
 				{ "state", TestStep::Kind::State },
 				{ "scene", TestStep::Kind::Scene },
 				{ "sound", TestStep::Kind::Sound },
+				{ "sound silent", TestStep::Kind::Silent },
 				{ "same", TestStep::Kind::Same },
 				{ "object reads", TestStep::Kind::Reads },
 				{ "object infront", TestStep::Kind::InFront },
@@ -144,7 +145,7 @@ namespace xge
 						if (step.behindByClass) { step.behind = requireAttribute(*child, "class", where + " > <infront>"); }
 					}
 					else if (name == "mirrored") { step.mirrored = trim(child->getText()) != "false"; }
-					else { step.name = trim(child->getText()); }
+					else if (name != "silent") { step.name = trim(child->getText()); }
 				}
 			}
 			if (firstStep) { *firstStep = std::move(child); }
@@ -152,7 +153,7 @@ namespace xge
 			const auto kind = kinds.find(madeOf);
 			if (kind == kinds.end())
 			{
-				fail(where, "says one thing: state=, scene=, sound= or same=; map= with its <row>s; or object= (or class=) with variable= or distance= and a comparison (or total=, of all of them), with sprite=, with holder=, or with one of <shown />, <hidden />, <reads>, <infront />, <mirrored /> and <color>");
+				fail(where, "says one thing: state=, scene=, sound= (or that with <silent />) or same=; map= with its <row>s; or object= (or class=) with variable= or distance= and a comparison (or total=, of all of them), with sprite=, with holder=, or with one of <shown />, <hidden />, <reads>, <infront />, <mirrored /> and <color>");
 			}
 			step.kind = kind->second;
 			step.object = node.getAttribute("object");
@@ -224,6 +225,7 @@ namespace xge
 
 		void readPoint(const XmlNode& node, const std::string& where, TestStep& step)
 		{
+			step.stick = node.getAttribute("stick");
 			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
 			{
 				(child->getName() == "x" ? step.x : step.y) = readNumber(*child, where + " > <" + child->getName() + ">");

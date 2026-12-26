@@ -117,7 +117,10 @@ namespace xge
 				case TestStep::Kind::Tap: tap(buttonOf(each), each.times); break;
 				case TestStep::Kind::Press: it.press(buttonOf(each)); break;
 				case TestStep::Kind::Release: it.release(buttonOf(each)); break;
-				case TestStep::Kind::Point: it.point(valueOf(each.x), valueOf(each.y)); break;
+				case TestStep::Kind::Point:
+					if (each.stick.empty()) { it.point(valueOf(each.x), valueOf(each.y)); }
+					else { it.stick(each.stick, std::clamp(valueOf(each.x), -1.0f, 1.0f), std::clamp(valueOf(each.y), -1.0f, 1.0f)); }
+					break;
 				case TestStep::Kind::Wait: wait(each.seconds); break;
 				case TestStep::Kind::Set: set(each); break;
 				case TestStep::Kind::Die: takeOut(each.object); break;
@@ -491,7 +494,8 @@ namespace xge
 				case TestStep::Kind::InFront: return wrongOrder(each);
 				case TestStep::Kind::Mirrored: return wrongWay(each);
 				case TestStep::Kind::Colored: return wrongColor(each);
-				case TestStep::Kind::Sound: return wrongSound(each.name);
+				case TestStep::Kind::Sound:
+				case TestStep::Kind::Silent: return wrongSound(each);
 				case TestStep::Kind::Same: return wrongEnd(each.name);
 				default: return wrongOnScreen(each);
 				}
@@ -513,15 +517,17 @@ namespace xge
 				return now == wanted.str() ? std::string{} : "the scene is '" + now + "'";
 			}
 
-			std::string wrongSound(const std::string& name) const
+			std::string wrongSound(const TestStep& each) const
 			{
+				const std::string& name = each.name;
 				std::vector<std::string> names;
 				for (const SoundDesc& sound : game().getSounds()) { names.push_back(sound.name); }
 				if (std::find(names.begin(), names.end(), name) == names.end()) { throw std::runtime_error("the game has no sound named '" + name + "'" + didYouMean(name, names)); }
 				const std::set<std::string> heard = it.sounds();
+				if (each.kind == TestStep::Kind::Silent) { return heard.contains(name) ? "'" + name + "' is heard" : std::string{}; }
 				if (heard.contains(name)) { return {}; }
 				std::string found;
-				for (const std::string& each : heard) { found += (found.empty() ? "'" : ", '") + each + "'"; }
+				for (const std::string& other : heard) { found += (found.empty() ? "'" : ", '") + other + "'"; }
 				return found.empty() ? "no sound is played" : "played: " + found;
 			}
 

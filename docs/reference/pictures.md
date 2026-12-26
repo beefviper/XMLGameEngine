@@ -333,7 +333,7 @@ A `<pivot>` is the point of the drawing the object turns about; its `<position>`
 
 ```xml
 <object name="leftflipper" from="flipper">
-  <position><x>141</x><y>539</y></position>
+  <position><x>141</x><y>541</y></position>
   <heading>30</heading>
   <pivot><x>0</x><y>0</y></pivot>
   <actions>

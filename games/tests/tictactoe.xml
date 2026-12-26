@@ -193,4 +193,18 @@
     <expect state="over"><within>90</within></expect>
     <expect object="winner" sprite="draw" />
   </test>
+
+  <!-- what sounds, and the pads -->
+
+  <test name="pads" from="twoplayers">
+    <says>the second pad is the second player's, and does nothing on the first's turn</says>
+    <tap button="pad2.a" />
+    <expect map="grid"><row>...</row><row>...</row><row>...</row></expect>
+    <tap button="pad1.a" />
+    <expect map="grid"><row>...</row><row>.x.</row><row>...</row></expect>
+    <tap button="pad1.up" />
+    <tap button="pad2.up" />
+    <tap button="pad2.a" />
+    <expect map="grid"><row>.o.</row><row>.x.</row><row>...</row></expect>
+  </test>
 </tests>

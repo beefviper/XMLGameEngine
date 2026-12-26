@@ -49,7 +49,7 @@ const middle = page => page.at('({ x: ball.x + 6, y: ball.y + 6 })');
     near(assert, page.at('leftflipper.heading'), heading, 0.05);
     const hinge = page.at('hingeOf(leftflipper)');
     near(assert, hinge.x, 141, 0.01);
-    near(assert, hinge.y, 539, 0.01);
+    near(assert, hinge.y, 541, 0.01);
   }
   assert.ok(page.at('ball.velocityY') < -360);
   page.draw();

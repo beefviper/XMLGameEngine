@@ -145,4 +145,23 @@
     <expect class="cyanshot" total="count"><equal>1</equal><for>0.9</for></expect>
     <expect class="cyanshot" total="count"><equal>0</equal><within>0.4</within></expect>
   </test>
+
+  <!-- what sounds, and the pads -->
+
+  <test name="silent" from="playing">
+    <says>the engines are heard only while a ship thrusts, and not under the pause</says>
+    <expect sound="engine"><silent /></expect>
+    <press button="w" />
+    <wait>0.2</wait>
+    <expect sound="engine" />
+    <tap button="pause" />
+    <wait>0.1</wait>
+    <expect sound="engine"><silent /></expect>
+    <tap button="pause" />
+    <wait>0.1</wait>
+    <expect sound="engine" />
+    <release button="w" />
+    <wait>0.1</wait>
+    <expect sound="engine"><silent /><for>0.5</for></expect>
+  </test>
 </tests>

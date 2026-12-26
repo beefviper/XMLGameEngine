@@ -22,7 +22,7 @@ namespace xge
 {
 	namespace
 	{
-		// A window nobody sees, over which a test's <point> moves the mouse.
+		// A window nobody sees, over which a test's <point> moves the mouse and the sticks.
 		class PointedWindow : public NullWindow
 		{
 		public:
@@ -54,16 +54,14 @@ namespace xge
 			{
 				rows = withRows;
 				heard.clear();
-				pointer = Controls{};
-				machine = std::make_unique<Machine>(*this);
+				open();
 			}
 
 			void restart() override
 			{
 				std::stringstream kept;
 				game().saveKept(kept);
-				pointer = Controls{};
-				machine = std::make_unique<Machine>(*this);
+				open();
 				game().loadKept(kept);
 			}
 
@@ -74,10 +72,18 @@ namespace xge
 
 			void point(float x, float y) override
 			{
-				pointer.pointerInside = true;
-				pointer.pointerX = x;
-				pointer.pointerY = y;
-				machine->engine.handleControls(pointer);
+				pointed.pointerInside = true;
+				pointed.pointerX = x;
+				pointed.pointerY = y;
+				machine->engine.handleControls(pointed);
+			}
+
+			void stick(const std::string& pad, float x, float y) override
+			{
+				Pad& its = pointed.pads[pad == "pad2" ? 1 : 0];
+				its.x = x;
+				its.y = y;
+				machine->engine.handleControls(pointed);
 			}
 
 			void frame(float seconds) override
@@ -176,7 +182,7 @@ namespace xge
 			{
 				explicit Machine(PlayedHere& play) :
 					game(readGame(play.gameFile, play.backend, play.rows)),
-					engine(game, std::make_unique<PointedWindow>(game.getWindowDesc(), play.pointer), std::make_unique<HeardAudio>(play.heard)),
+					engine(game, std::make_unique<PointedWindow>(game.getWindowDesc(), play.pointed), std::make_unique<HeardAudio>(play.heard)),
 					executor(game)
 				{
 					game.copyFrom(copiesOf(play.gameFile, play.backend, play.rows));
@@ -189,13 +195,22 @@ namespace xge
 				CommandExecutor executor;
 			};
 
+			// Two pads are there from the start, their sticks at rest.
+			void open()
+			{
+				pointed = Controls{};
+				for (Pad& pad : pointed.pads) { pad.connected = true; }
+				machine = std::make_unique<Machine>(*this);
+				machine->engine.handleControls(pointed);
+			}
+
 			// The same one, to be changed.
 			Object& own(const Object& object) { return *game().find(object.id); }
 
 			std::string gameFile;
 			XmlBackend backend;
 			MapRows rows;
-			Controls pointer;
+			Controls pointed;
 			std::set<std::string> heard;
 			std::unique_ptr<Machine> machine;
 		};

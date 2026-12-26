@@ -380,4 +380,19 @@
     <expect class="ember" total="count"><equal>10</equal></expect>
     <expect class="ember" total="count"><equal>10</equal><for>1.5</for></expect>
   </test>
+
+  <!-- what sounds, and the pads -->
+
+  <test name="stick" from="playing">
+    <says>the first pad's stick moves them, and one that rests leaves them where the mouse put them</says>
+    <point stick="pad1"><x>-0.5</x><y>0</y></point>
+    <wait>0.02</wait>
+    <expect object="pail" variable="x"><atleast>144</atleast></expect> <expect object="pail" variable="x"><atmost>146</atmost></expect>
+    <point><x>500</x><y>430</y></point>
+    <wait>0.02</wait>
+    <expect object="pail" variable="x"><atleast>444</atleast></expect> <expect object="pail" variable="x"><atmost>446</atmost></expect>
+    <point stick="pad2"><x>0.4</x><y>0</y></point>
+    <wait>0.1</wait>
+    <expect object="pail" variable="x"><atleast>444</atleast></expect> <expect object="pail" variable="x"><atmost>446</atmost></expect>
+  </test>
 </tests>

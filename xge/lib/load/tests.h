@@ -41,7 +41,7 @@ namespace xge
 		enum class Kind
 		{
 			Tap, Press, Release, Point, Wait, Set, Die, Lay, Verb, Remember, Restart, Repeat, Condition,
-			State, Scene, Compared, Look, Held, Shown, Hidden, Reads, InFront, Mirrored, Colored, Sound, Map, Same
+			State, Scene, Compared, Look, Held, Shown, Hidden, Reads, InFront, Mirrored, Colored, Sound, Silent, Map, Same
 		};
 
 		Kind kind{};
@@ -59,6 +59,7 @@ namespace xge
 		double seconds{};      // Wait, a Repeat with nothing to ask: how long; an <expect>: its <within> or <for>
 		bool throughout{ false }; // an <expect>: all of those seconds, not at some moment in them
 		std::vector<std::string> rows; // Map: what lies on the map called `name`
+		std::string stick;     // Point: the pad whose stick is pushed; "" for the mouse
 		TestNumber x;          // Point
 		TestNumber y;
 		bool mirrored{ true }; // Mirrored: or not

@@ -65,6 +65,10 @@ function begin(seed, kept = browserStorage()) {
   placed.clear();
   for (const list of listed) list.numbers = [];
   page = open(file, storage, { before: seeding(seed), changed: script => withTakenOut(withRows(script)) });
+  pads = { pad1: padAt(0), pad2: padAt(1) };
+  Object.values(pads).forEach(readPad);
+  // a browser lets it be heard once a key has been pressed: one was, before the test
+  if (isThere('sounds')) page.at('speakers ??= new AudioContext()');
   // a page has always played a little before a key is pressed
   page.frame(0);
   page.draw();
@@ -341,6 +345,11 @@ const told = {
   press(button) { return press(button, true); },
   release(button) { return press(button, false); },
   point(x, y) { page.point(Number(x), Number(y)); },
+  stick(pad, x, y) {
+    const its = pads[pad];
+    its.stick = [Number(x), Number(y)];
+    readPad(its);
+  },
   frame(seconds) {
     // what was put somewhere has moved, so it meets what is there: at a speed of next to nothing
     const still = [...placed].filter(thing => !thing.velocityX && !thing.velocityY).map((thing, i) => ({ thing, was: thing.velocityX, now: (i + 1) * barely }));
@@ -499,8 +508,8 @@ const asked = {
   sounds() {
     page.takeSounds().forEach(name => heard.add(name));
     // the speakers' clock stands still here, so one that ends later goes round and round
-    if (isThere('sounds')) for (const [name, { loop, ends }] of Object.entries(page.at('sounds'))) if (loop && ends > 0) heard.add(name);
-    return [...heard].join('\t');
+    const round = Object.entries(isThere('sounds') ? page.at('sounds') : {}).filter(([, { loop, ends }]) => loop && ends > 0);
+    return [...new Set([...heard, ...round.map(([name]) => name)])].join('\t');
   },
   drawn() { return drawn().map(nameOf).filter(Boolean).join('\t'); },
 };
@@ -514,7 +523,27 @@ const barely = 1e-7;
 // What has sounded since the test was quiet last.
 let heard = new Set();
 
+// The buttons down on each pad, by the browser's numbers, and how far its stick is pushed.
+let pads;
+const padAt = index => ({ index, down: new Set(), stick: [0, 0] });
+
+// A page that takes no pad does nothing with one.
+function readPad({ index, down, stick }) {
+  if (isThere('readPads')) page.pad(index, [...down], stick);
+}
+
+function pressPad(button, isDown) {
+  const [pad, name] = button.split('.');
+  const number = ['a', 'b', 'x', 'y', 'lb', 'rb', , , 'back', 'start', , , 'up', 'down', 'left', 'right'].indexOf(name);
+  if (number < 0) return '?';
+  if (isDown) pads[pad].down.add(number);
+  else pads[pad].down.delete(number);
+  readPad(pads[pad]);
+  return 'yes';
+}
+
 function press(button, isDown) {
+  if (/^pad[12]\./.test(button)) return pressPad(button, isDown);
   if (button in mouseButtons) {
     page.mouse(mouseButtons[button], isDown);
     return 'yes';

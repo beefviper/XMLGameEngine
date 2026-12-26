@@ -158,6 +158,21 @@ TEST_CASE("a group in a game's test is each of its members, and one number of al
 	CHECK(problemPlaying("<expect object=\"paddles\" variable=\"x\" total=\"highest\"><above>0</above></expect>").find("paddles is not on the screen") != std::string::npos);
 }
 
+TEST_CASE("a game's test asks for silence, and pushes a pad's stick", "[tests]")
+{
+	const std::string start = "<tap button=\"num2\" />";
+	const std::string served = start + "<set variable=\"ball.x\">400</set><set variable=\"ball.y\">20</set><set variable=\"ball.velocity.x\">0</set><set variable=\"ball.velocity.y\">-400</set><wait>0.2</wait>";
+	CHECK(problemPlaying(start + "<expect sound=\"wall\"><silent /></expect>").empty());
+	CHECK(problemPlaying(served + "\n<expect sound=\"wall\"><silent /></expect>").find("'wall' is heard") != std::string::npos);
+	CHECK(problemPlaying("<expect sound=\"wal\"><silent /></expect>").find("no sound named 'wal'") != std::string::npos);
+
+	const std::string before = start + "<remember name=\"was\" object=\"paddle2\" />";
+	const std::string lower = "<wait>0.1</wait><expect object=\"paddle2\" variable=\"y\"><above>was.y</above></expect>";
+	CHECK(problemPlaying(before + "<point stick=\"pad2\"><x>0</x><y>0.6</y></point>" + lower).empty());
+	CHECK_FALSE(problemPlaying(before + "<point stick=\"pad2\"><x>0</x><y>0.4</y></point>" + lower).empty());
+	CHECK_FALSE(problemPlaying(before + "<point stick=\"pad1\"><x>0</x><y>0.6</y></point>" + lower).empty());
+}
+
 TEST_CASE("a game's test begins from other rows of a map, and is shown the rows that are", "[tests]")
 {
 	const auto board = [](const std::string& name, const std::string& first)

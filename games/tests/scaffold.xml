@@ -478,4 +478,17 @@
     <tap button="x" />
     <expect state="title" />
   </test>
+
+  <!-- what sounds, and the pads -->
+
+  <test name="clatter" from="playing">
+    <says>the wrench clatters while it is held, and is silent once it is gone</says>
+    <expect sound="clatter"><silent /></expect>
+    <set variable="builder.x">wrench.x</set> <set variable="builder.y">wrench.y</set> <set variable="builder.velocity.x">0</set> <set variable="builder.velocity.y">0</set>
+    <expect object="builder" variable="wrench"><equal>1</equal><within>0.2</within></expect>
+    <expect sound="clatter"><within>0.1</within></expect>
+    <expect object="builder" variable="wrench"><equal>0</equal><within>9.5</within></expect>
+    <wait>0.1</wait>
+    <expect sound="clatter"><silent /></expect>
+  </test>
 </tests>

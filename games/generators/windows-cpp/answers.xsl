@@ -70,6 +70,7 @@ static void maps([[maybe_unused]] Answers&lt;Opened&gt;&amp; it)
 static void name(Answers&lt;Opened&gt;&amp; it, Opened&amp; game)
 {
 </xsl:text>
+    <xsl:if test="$sticks">	it.window(windowWidth, windowHeight);&#10;</xsl:if>
     <xsl:for-each select="$states[$screens]">
       <xsl:value-of select="concat('&#9;it.state(&quot;', @name, '&quot;, ')" /><xsl:apply-templates select="." mode="screen" /><xsl:text>);&#10;</xsl:text>
     </xsl:for-each>

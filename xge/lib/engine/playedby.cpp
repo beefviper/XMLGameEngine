@@ -79,6 +79,7 @@ namespace xge
 			void press(const std::string& button) override { told("press", button); }
 			void release(const std::string& button) override { told("release", button); }
 			void point(float x, float y) override { told("point", wholeNumber(x), wholeNumber(y)); }
+			void stick(const std::string& pad, float x, float y) override { told("stick", pad, wholeNumber(x), wholeNumber(y)); }
 			void frame(float seconds) override { told("frame", wholeNumber(seconds)); }
 
 			bool setNumber(const Object& object, const std::string& variable, float value) override { return answer("set", nameOf(object), variable, wholeNumber(value)) == "yes"; }

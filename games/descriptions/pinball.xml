@@ -182,7 +182,7 @@
             <line><from><x>460</x><y>120</y></from><to><x>460</x><y>640</y></to><color>lightgrey</color><thickness>4</thickness></line>
             <line><from><x>430</x><y>200</y></from><to><x>430</x><y>640</y></to><color>lightgrey</color><thickness>4</thickness></line>
             <line><from><x>20</x><y>450</y></from><to><x>141</x><y>537</y></to><color>lightgrey</color><thickness>4</thickness></line>
-            <line><from><x>430</x><y>450</y></from><to><x>305</x><y>537</y></to><color>lightgrey</color><thickness>4</thickness></line>
+            <line><from><x>430</x><y>450</y></from><to><x>299</x><y>537</y></to><color>lightgrey</color><thickness>4</thickness></line>
           </sprite>
           <position><x>0</x><y>0</y></position>
           <collisions><type>pixel</type></collisions>
@@ -209,7 +209,7 @@
         <!-- The flippers: hinged where the slopes end, resting 30 degrees
              down and swinging up to 30 above level. -->
         <object name="leftflipper" from="flipper">
-          <position><x>141</x><y>539</y></position>
+          <position><x>141</x><y>541</y></position>
           <heading>30</heading>
           <pivot><x>0</x><y>0</y></pivot>
           <actions>
@@ -217,7 +217,7 @@
           </actions>
         </object>
         <object name="rightflipper" from="flipper">
-          <position><x>299</x><y>539</y></position>
+          <position><x>299</x><y>541</y></position>
           <heading>330</heading>
           <pivot><x>70</x><y>0</y></pivot>
           <actions>
