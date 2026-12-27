@@ -7,6 +7,7 @@ XMLGameEngine is a video game description language in XML plus a C++ engine that
 | For | Read |
 |---|---|
 | tips that are hard to work out from the code | [docs/agents/](docs/agents/readme.md): its first page always, then the page for the part you touch |
+| how a whole game file fits together | [docs/guide.md](docs/guide.md), a first game in six steps |
 | what a tag or program does today | [docs/reference/](docs/reference/), a page per topic, listed in [docs/readme.md](docs/readme.md) |
 | where each part of the code lives, and how a game is loaded and played | [docs/reference/engine.md](docs/reference/engine.md) |
 | why it is this way | [docs/designs/00-designs.md](docs/designs/00-designs.md); open only the file for your area |
@@ -22,7 +23,7 @@ cmake --build build --parallel
 output/Debug/xgetest            # Catch2 filters work, e.g. "[embers]"
 cd build && ctest -j16          # each case its own run, side by side
 ctest --test-dir build/long -j16    # xgetest's hidden [.long] tests: minutes
-ctest --test-dir build/generated -j16   # games written out by --generate, built and checked
+ctest --test-dir build/generated -j16   # every game written out as C++ and as a page, playing its own tests
 xvfb-run -a output/Debug/xgetest "[window]"   # opens every window backend
 output/Debug/xgecli volley --test   # the game's own tests, games/tests/volley.xml
 output/Debug/xgecli lilyrun     # -w window, -x xml, -a audio libraries
