@@ -144,6 +144,9 @@ namespace xge
 		// How long each step of its loading took, in order; what plays it
 		// adds its own (Engine).
 		std::vector<LoadStep>& loadSteps() noexcept { return loading; }
+
+		// The file it was read from; empty for one written out as C++.
+		const std::string& file() const noexcept { return gameFile; }
 		// How many copies have been made and have left since it loaded.
 		struct Copies { unsigned long made{ 0 }; unsigned long gone{ 0 }; };
 		const Copies& copies() const noexcept { return copiesSoFar; }
@@ -782,6 +785,8 @@ namespace xge
 		WindowDesc windowDesc;
 
 		Evaluator expr;
+
+		std::string gameFile;
 
 		// How long each part of its loading took (GameData).
 		std::vector<LoadStep> loading;

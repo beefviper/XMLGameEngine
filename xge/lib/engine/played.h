@@ -80,7 +80,8 @@ namespace xge
 		virtual std::vector<std::string> drawn() = 0;
 
 		// Writes what happens in the game into `log` from its next beginning
-		// on; null, no longer. False when its game cannot be heard.
+		// on, and of another program what it is told and answers; null, no
+		// longer. False when neither can be.
 		virtual bool logTo(Log* log) { return log == nullptr; }
 	};
 

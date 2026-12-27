@@ -71,6 +71,7 @@ A recording in which the game's own attract mode started, and a key stopped it, 
 | `--playtest <n>` | play the games (none given: every game) from n seeds and print [a report](#the-playtest-report). Exits 1 if an error stopped a play. Takes `-x`, `--step`, `--seed` (the first, default 1), `--seconds`, and for one game `--log` and its like |
 | `--seconds <n>` | with `--playtest`: how long a play may last, counted from leaving the title (default 120) |
 | `--by <program>` | with `--test` and one game: the tests played by that program, written from the same game, [in place of the engine](tests.md#played-by-another-program) |
+| `--evidence <folder>` | with `--test`: where a test that does not hold [leaves its log and picture](tests.md#when-a-test-does-not-hold), in place of the system's temporary files |
 | `--make-demo` | make each game's [`<demo>`](states.md#attract-mode) (none given: every game that has one) and write it in, with a timer on the title that plays it after ten seconds. The computer [looking ahead](states.md#looking-ahead) plays it, from 1 pressed on the title. A game it does not keep going to near the end is played again by keys tried at random, and the further of the two kept. Takes `-x` |
 | `--pack` | pack each game given into a `<game>.xge` ([below](#packed-games)). Exits 1 if any was not packed. Takes `-o` and `-x` |
 | `--generate <target>` | write the game out as a program ([below](#generating-a-program)). Takes `-o` and `-x` |

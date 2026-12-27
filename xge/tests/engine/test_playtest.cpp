@@ -257,6 +257,36 @@ TEST_CASE("a playtest says how the plays ended and what never came up", "[playte
 	CHECK(report.str() == again.str());
 }
 
+TEST_CASE("whoever watches is told of each engine as it begins and ends", "[log]")
+{
+	struct Watcher : EngineWatcher
+	{
+		void began(Game& game) override { told.push_back("began " + std::filesystem::path(game.file()).filename().string()); }
+		void ends(Game& game) override { told.push_back("ends " + std::filesystem::path(game.file()).filename().string()); }
+		std::vector<std::string> told;
+	} watcher;
+
+	EngineWatcher* const before = Engine::watchedBy(&watcher);
+	{
+		const Unseen volley("descriptions/volley.xml");
+		Engine::watchedBy(before);
+		const Unseen notTold("descriptions/brickbat.xml");
+	}
+	CHECK(watcher.told == std::vector<std::string>{ "began volley.xml", "ends volley.xml" });
+}
+
+TEST_CASE("warnings go on being taken when the first to take them ends first", "[log]")
+{
+	std::vector<std::string> first, second;
+	auto one = std::make_unique<WarningsTaken>([&](const std::string& text) { first.push_back(text); }, true);
+	auto two = std::make_unique<WarningsTaken>([&](const std::string& text) { second.push_back(text); }, true);
+	one.reset();
+	warn("the lamp is out");
+	two.reset();
+	CHECK(first.empty());
+	CHECK(second == std::vector<std::string>{ "the lamp is out" });
+}
+
 TEST_CASE("a game ends in the states that start over and go nowhere back", "[playtest]")
 {
 	Unseen play("descriptions/volley.xml");
@@ -280,6 +310,8 @@ TEST_CASE("a test that does not hold leaves a log and a picture, gone once it ho
 	const TestResult failed = playedWith("over");
 	REQUIRE_FALSE(failed.problem.empty());
 	REQUIRE_FALSE(failed.evidence.empty());
+	CHECK(failed.end.find("key num1 pressed") != std::string::npos);
+	CHECK(failed.end.find("it did not hold") != std::string::npos);
 	const std::filesystem::path left(failed.evidence);
 	CHECK(std::filesystem::exists(left / "picture.png"));
 	CHECK(holds(textOf(left / "log.txt"), "playing began"));

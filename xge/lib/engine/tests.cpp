@@ -103,35 +103,38 @@ namespace xge
 		}
 
 		// The play that failed, once more, with all that happens in it written
-		// down and a picture of the game as it then is. The folder, or empty
-		// when it could not be made or the game cannot be heard.
-		std::string leaveEvidence(const std::string& folder, const std::string& gameFile, const PlaySetup& setup, const std::vector<TestStep>& steps, const std::string& problem)
+		// into `logFile`, and a picture beside it of the game as it then is.
+		// What did not hold this time, or nothing when it could not be done.
+		std::optional<std::string> playLogged(const std::filesystem::path& logFile, const std::string& gameFile, const PlaySetup& setup, const std::vector<TestStep>& steps)
 		{
 			std::error_code error;
-			std::filesystem::create_directories(folder, error);
-			std::ofstream file(std::filesystem::path(folder) / "log.txt", std::ios::binary | std::ios::trunc);
-			if (!file) { return {}; }
+			std::filesystem::create_directories(logFile.parent_path(), error);
+			std::ofstream file(logFile, std::ios::binary | std::ios::trunc);
+			if (!file) { return std::nullopt; }
 			Log log(file, gameFile);
-			if (!setup.played.logTo(&log)) { return {}; }
+			if (!setup.played.logTo(&log)) { return std::nullopt; }
 			std::map<const TestStep*, Tally> tallies;
 			const SeedFor again(setup.seed);
-			playSteps(setup, steps, tallies);
-			log.note("it did not hold: " + problem.substr(0, problem.find('\n')));
-			// One that did not even load has nothing to show.
+			std::string problem = playSteps(setup, steps, tallies).problem;
+			if (problem.empty()) { log.note("it held to its end"); }
+			else { log.noteFailure(problem.substr(0, problem.find('\n'))); }
+			// One that did not even load has nothing to show, nor has another program.
 			if (log.isFollowing())
 			{
 				log.values();
-				writePng(pictureNow(setup.played.game()), (std::filesystem::path(folder) / "picture.png").string());
+				writePng(pictureNow(setup.played.game()), (logFile.parent_path() / "picture.png").string());
 			}
 			setup.played.logTo(nullptr);
-			return folder;
+			return problem;
 		}
+	}
 
-		std::string asFileName(std::string name)
-		{
-			for (char& c : name) { if (!std::isalnum(static_cast<unsigned char>(c))) { c = '-'; } }
-			return name;
-		}
+	std::string asFolderName(std::string name)
+	{
+		constexpr std::size_t longest = 100; // a path on Windows ends at 260
+		if (name.size() > longest) { name.resize(longest); }
+		for (char& c : name) { if (!std::isalnum(static_cast<unsigned char>(c))) { c = '-'; } }
+		return name;
 	}
 
 	std::string evidenceFolderOf(const std::string& gameFile)
@@ -163,7 +166,7 @@ namespace xge
 		std::vector<TestResult> results;
 		for (const GameTest& test : tests.tests)
 		{
-			TestResult result{ test.name, test.says, {}, {} };
+			TestResult result{ test.name, test.says, {} };
 			if (failed.contains(test.from))
 			{
 				result.problem = "not played: it is from '" + test.from + "', which does not hold";
@@ -176,11 +179,28 @@ namespace xge
 				PlayEnd end = playTest(test, setup, steps, lastSeed);
 				result.problem = std::move(end.problem);
 				ends[test.name] = std::move(end.seen);
-				if (!result.problem.empty() && !pace.evidence.empty() && pace.program.empty())
+				if (!result.problem.empty() && !pace.evidence.empty())
 				{
-					PlaySetup failing = setup;
-					failing.seed = lastSeed;
-					result.evidence = leaveEvidence((std::filesystem::path(pace.evidence) / asFileName(test.name)).string(), gameFile, failing, steps, result.problem);
+					const std::filesystem::path folder = std::filesystem::path(pace.evidence) / asFolderName(test.name);
+					const auto playedAgain = [&](Played& by, const char* logFile)
+					{
+						const PlaySetup failing{ by, setup.begin, lastSeed, setup.step, setup.lines, setup.ends, setup.compared };
+						return playLogged(folder / logFile, gameFile, failing, steps);
+					};
+					const auto leave = [&](Played& by, const char* logFile, const char* title)
+					{
+						const std::optional<std::string> problem = playedAgain(by, logFile);
+						if (!problem) { return false; }
+						result.evidence = folder.string();
+						result.end += title + endOfLog((folder / logFile).string(), "  ");
+						return problem->empty();
+					};
+					if (pace.program.empty()) { leave(*played, "log.txt", "the end of its log:\n"); }
+					else
+					{
+						leave(*played, "program.txt", "the last the program was told and answered:\n");
+						result.heldByEngine = leave(*playedHere(gameFile, backend), "log.txt", "the end of the engine's log:\n");
+					}
 				}
 			}
 			if (!result.problem.empty()) { failed.insert(test.name); }

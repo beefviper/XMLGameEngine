@@ -5,6 +5,7 @@
 
 #include "engine/played.h"
 
+#include "engine/log.h"
 #include "engine/partnames.h"
 #include "engine/talk.h"
 #include "game/game.h"
@@ -80,7 +81,11 @@ namespace xge
 			void release(const std::string& button) override { told("release", button); }
 			void point(float x, float y) override { told("point", wholeNumber(x), wholeNumber(y)); }
 			void stick(const std::string& pad, float x, float y) override { told("stick", pad, wholeNumber(x), wholeNumber(y)); }
-			void frame(float seconds) override { told("frame", wholeNumber(seconds)); }
+			void frame(float seconds) override
+			{
+				if (log) { log->stepBegan(seconds); }
+				told("frame", wholeNumber(seconds));
+			}
 
 			bool setNumber(const Object& object, const std::string& variable, float value) override { return answer("set", nameOf(object), variable, wholeNumber(value)) == "yes"; }
 			bool setWord(const Object& object, const std::string& word) override { return answer("word", nameOf(object), word) == "yes"; }
@@ -192,6 +197,13 @@ namespace xge
 				std::vector<std::string> all;
 				for (const std::string& part : wordsOf(said("drawn"))) { if (const auto its = inGame.find(part); its != inGame.end()) { all.push_back(its->second); } }
 				return all;
+			}
+
+			bool logTo(Log* to) override
+			{
+				log = to;
+				lastAnswers.clear();
+				return true;
 			}
 
 		private:
@@ -352,11 +364,27 @@ namespace xge
 				{
 					answered.clear();
 					knowsPlaces = false;
-					return talk.ask(line);
+					return ask(line);
 				}
 				const auto [its, isNew] = answered.try_emplace(line);
-				if (isNew) { its->second = talk.ask(line); }
+				if (isNew) { its->second = ask(line); }
 				return its->second;
+			}
+
+			// The log has a line for each answer that is not the one it had
+			// before; its steps are the frames played, which need none.
+			std::string ask(const std::string& line)
+			{
+				std::string its = talk.ask(line);
+				if (!log || line.starts_with("frame")) { return its; }
+				const auto [last, isNew] = lastAnswers.try_emplace(line, its);
+				const bool isDone = its == "yes" && !line.starts_with("shown") && !line.starts_with("mirrored");
+				if (!isNew && !isDone && last->second == its) { return its; }
+				last->second = its;
+				std::string shown = line + ": " + its;
+				std::replace(shown.begin(), shown.end(), '\t', ' ');
+				log->note(shown);
+				return its;
 			}
 
 			// Where everything is, in one answer: a test may want it of each of hundreds
@@ -393,6 +421,8 @@ namespace xge
 			void tell(const Words&... words) { said(words...); }
 
 			Talk talk;
+			Log* log{ nullptr };
+			std::unordered_map<std::string, std::string> lastAnswers; // since the log began
 			std::string gameFile;
 			XmlBackend backend;
 			std::unique_ptr<Game> plan;

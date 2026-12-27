@@ -6,7 +6,8 @@
 # Writes one game out with xgecli --generate and checks it: a test of
 # ctest --test-dir build/generated (tests.cmake), never included. A game that will
 # not write, a program that will not build, any warning and any check that does not
-# hold fail it, with the lines that say so.
+# hold fail it, with the lines that say so. A test of the game's own that does not
+# hold leaves its logs and picture where xgetest's do, under GENERATE, until the next time.
 #
 #     cmake -DGENERATE=<windows-cpp | web-js> -DGAME=<game.xml> -DXGECLI=<xgecli>
 #           -DOUTPUT=<folder> -DCHECKS=<xge/tests/written>
@@ -74,8 +75,16 @@ if (check)
 endif()
 
 if (PLAYED)
+	set(evidence "/tmp")
+	foreach(temporary TMPDIR TMP TEMP)
+		if (NOT "$ENV{${temporary}}" STREQUAL "")
+			file(TO_CMAKE_PATH "$ENV{${temporary}}" evidence)
+			break()
+		endif()
+	endforeach()
+	string(APPEND evidence "/xge-failed-tests/${GENERATE}")
 	execute_process(
-		COMMAND "${XGECLI}" "${GAME}" --test --by "${player}"
+		COMMAND "${XGECLI}" "${GAME}" --test --by "${player}" --evidence "${evidence}"
 		WORKING_DIRECTORY "${xgecli_dir}"
 		RESULT_VARIABLE result OUTPUT_VARIABLE said ERROR_VARIABLE said)
 	if (NOT result EQUAL 0)

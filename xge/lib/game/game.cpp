@@ -32,7 +32,7 @@
 
 namespace xge
 {
-	Game::Game(GameData data) : loading(std::move(data.loading))
+	Game::Game(GameData data) : gameFile(std::move(data.file)), loading(std::move(data.loading))
 	{
 		StepClock clock(loading);
 		// States that are copies of others, then what states and scenes own,

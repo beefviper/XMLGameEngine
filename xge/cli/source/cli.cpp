@@ -185,6 +185,7 @@ namespace xge
 			if (arg == "--check")  return 'c';
 			if (arg == "--test")   return 't';
 			if (arg == "--by")     return 'b';
+			if (arg == "--evidence") return 'V';
 			if (arg == "--answers") return 'A';
 			if (arg == "--pack")   return 'P';
 			if (arg == "--frames") return 'f';
@@ -223,6 +224,7 @@ namespace xge
 			case 'F': return "frames a second";
 			case 'S': return "seconds";
 			case 'b': return "program";
+			case 'V': return "folder";
 			case 's': return "seed";
 			case 'k': return "file";
 			case 'd': return "file";
@@ -341,6 +343,13 @@ namespace xge
 					throw CliError("--by was given more than once");
 				}
 				options.testedBy = value;
+				break;
+			case 'V':
+				if (!options.evidence.empty())
+				{
+					throw CliError("--evidence was given more than once");
+				}
+				options.evidence = value;
 				break;
 			case 'S':
 				if (options.step)
@@ -647,6 +656,10 @@ namespace xge
 		{
 			throw CliError("--by names the program one game's --test is played by; give the game and --test too");
 		}
+		if (!options.evidence.empty() && !options.test)
+		{
+			throw CliError("--evidence is the folder failed tests leave a log and a picture in; give --test too");
+		}
 		if (options.step && !haveFrames && !options.test && options.playtest == 0)
 		{
 			throw CliError("--step is the length of each step --frames, --test or --playtest plays; give one of them too");
@@ -768,6 +781,8 @@ namespace xge
 			"                       and print what did not hold; exits 1 if any did not\n"
 			"  --by <program>       with --test and one game: played by that program, written\n"
 			"                       from the same game, in place of the engine\n"
+			"  --evidence <folder>  with --test: where a test that does not hold leaves its log\n"
+			"                       and picture, in place of the system's temporary files\n"
 			"  --frames <n>         play n steps as fast as they go, with no window and no\n"
 			"                       sound, then stop\n"
 			"  --step <seconds>     with --frames or --test, how long each step is (default 1/60)\n"
@@ -898,16 +913,23 @@ namespace xge
 				if (!std::filesystem::exists(tests)) { throw std::runtime_error("it has no tests: there is no " + tests); }
 				const GameTests read = readTests(tests, options.xml);
 				if (read.game != game.stem().string()) { throw std::runtime_error(tests + " says it tests '" + read.game + "'"); }
-				pace.evidence = evidenceFolderOf(file);
+				pace.evidence = options.evidence.empty() ? evidenceFolderOf(file) : (std::filesystem::path(options.evidence) / game.stem()).string();
 				std::size_t held = 0;
 				const std::vector<TestResult> results = playTests(read, file, options.xml, pace);
 				for (const TestResult& result : results)
 				{
 					out << (result.problem.empty() ? "ok    " : "FAIL  ") << result.name << ": " << result.says << '\n';
 					if (result.problem.empty()) { ++held; continue; }
-					std::istringstream lines(result.problem);
-					for (std::string line; std::getline(lines, line);) { out << "      " << line << '\n'; }
-					if (!result.evidence.empty()) { out << "      a log of it and a picture are in " << result.evidence << '\n'; }
+					const auto show = [&](const std::string& text)
+					{
+						std::istringstream lines(text);
+						for (std::string line; std::getline(lines, line);) { out << "      " << line << '\n'; }
+					};
+					show(result.problem);
+					if (result.evidence.empty()) { continue; }
+					if (!options.testedBy.empty()) { out << "      the engine " << (result.heldByEngine ? "holds it" : "does not hold it either") << '\n'; }
+					show(result.end);
+					out << "      a log of it and a picture are in " << result.evidence << '\n';
 				}
 				out << game.filename().string() << ": " << held << " of " << results.size() << " tests hold\n";
 				if (held < results.size()) { ++failed; }

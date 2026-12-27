@@ -75,6 +75,7 @@ namespace xge
 		bool test = false;
 		bool answers = false; // --answers, with --generate: what the tests ask of the program
 		std::string testedBy; // --by: the program that plays them, in place of the engine
+		std::string evidence; // --evidence: the folder failed tests leave theirs in, not a temporary one
 		std::vector<std::string> games;
 
 		// --frames N: play that many frames as fast as they go, with no window

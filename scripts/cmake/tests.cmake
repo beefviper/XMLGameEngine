@@ -153,7 +153,7 @@ target_compile_features(xgetest PRIVATE cxx_std_20)
 # The same warnings as the library (platform.cmake), /bigobj included.
 xge_warnings(xgetest)
 
-target_link_libraries(xgetest PRIVATE xgelib Catch2::Catch2WithMain)
+target_link_libraries(xgetest PRIVATE xgelib Catch2::Catch2)
 
 # test_generate.cpp runs --generate, which needs libxslt.
 xge_link_xslt(xgetest)

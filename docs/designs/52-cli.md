@@ -45,7 +45,14 @@ A dump says how things are; it does not say why. The engine tells what it does a
 
 **The playtest** plays each seed as two players, because each misses what the other finds: the computer plays well and never opens the pause, random keys lose in seconds and press everything. Coverage is counted by line of the file, since a line is what an author can change. It is not in `ctest`: it judges nothing, and takes minutes. A game's end is worked out from its states rather than named in the file; a word for it would serve only this.
 
-**A failed test plays again to be seen.** Logging every test would slow all of them for the few that fail, and a test plays the same twice. What it leaves is temporary, replaced by the next run.
+**A failed test plays again to be seen.** Logging every test would slow all of them for the few that fail, and a test plays the same twice. What it leaves is temporary, replaced by the next run, and its end is printed, since a printout pasted from another machine is often all there is to go on.
+
+**Each suite shares what fits it.**
+
+- **The games' own tests** replay through the same `Played` they were played by.
+- **`xgetest`'s other cases** make their games themselves, so the test program listens for every engine made (`Engine::watchedBy`) as the case is run again. Nothing is asked of a case, and one that passes pays nothing.
+- **A written game** has none of the engine in it, and no log is put there: that would be code for the tests in a program meant to read as if written by hand. Its side is what it was told and answered; beside it the engine plays the same test, and the first line where they part is the fault.
+- **The playtest** stays out of all of them: it reports, and does not pass or fail.
 
 ## Recording and making demos
 

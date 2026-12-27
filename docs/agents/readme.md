@@ -50,7 +50,7 @@ You cannot see a window, but you can see a frame. From `games/`:
 - `xgecli crumbs --frames 600 --seed 1 --picture p.png --dump p.xml`, then read `p.png` (an image) and `p.xml` (every object in play, with its look and position).
 - `xgecli crumbs --frames 1800 --computer --seed 1 --log t/play.txt --picture-every 60` writes [what happens](../reference/programs.md#the-log) and why, a picture a second, and beside each picture's name the numbers of everything in play. `--log-only touch --log-only ball` keeps it short. Put it in a folder of its own outside the repository, and delete that after use.
 - `xgecli crumbs --playtest 4` plays it eight times and says [what never came up](../reference/programs.md#the-playtest-report): run it on a new game, and on one whose rules changed.
-- A failed `--test`, or `xgetest "[own]"`, names a folder with a log and a picture of the moment.
+- A failed test of any suite prints the end of its log and names [a folder](../reference/tests.md#when-a-test-does-not-hold) with the rest and a picture: read that before adding prints. For a written game, compare `program.txt` with the engine's `log.txt`.
 - Most games wait on a title. Get past it with `--keys start.xml`, a file holding only a `<demo>`; add presses to steer. Times are in seconds, and `--seed` is left out, since the demo has its own:
 
   ```xml

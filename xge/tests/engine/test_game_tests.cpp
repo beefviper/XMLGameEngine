@@ -31,7 +31,7 @@ namespace
 		std::string all;
 		for (const TestResult& result : results)
 		{
-			if (!result.problem.empty()) { all += result.name + ": " + result.problem + "\n" + (result.evidence.empty() ? "" : "a log of it and a picture are in " + result.evidence + "\n"); }
+			if (!result.problem.empty()) { all += result.name + ": " + result.problem + "\n" + (result.evidence.empty() ? "" : result.end + "a log of it and a picture are in " + result.evidence + "\n"); }
 		}
 		return all;
 	}

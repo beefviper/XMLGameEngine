@@ -34,6 +34,9 @@ namespace xge
 
 	WarningsTaken::~WarningsTaken()
 	{
-		taking = before;
+		// Not always the last begun: two may end in either order.
+		WarningsTaken** at = &taking;
+		while (*at != this) { at = &(*at)->before; }
+		*at = before;
 	}
 }

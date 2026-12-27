@@ -50,6 +50,8 @@ namespace xge
 		void takePictures(int everySteps, std::string stem);
 
 		void note(const std::string& text);
+		// What a test expected and did not find.
+		void noteFailure(const std::string& text);
 		// How everything in play is now, a line each.
 		void values();
 
@@ -82,6 +84,11 @@ namespace xge
 		std::string pictureStem;
 		WarningsTaken warnings;
 	};
+
+	// The end of a log as a message shows it: its events up to the first
+	// failure, long ones cut, each line begun with `before`. Without how
+	// everything was.
+	std::string endOfLog(const std::string& logFile, const std::string& before);
 
 	// The lines of a file, those of a game's XML for a file that is a package.
 	std::vector<std::string> linesOf(const std::string& gameFile);

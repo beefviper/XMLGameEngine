@@ -40,6 +40,8 @@ namespace xge
 {
 	namespace
 	{
+		thread_local EngineWatcher* watching = nullptr;
+
 		// Windows wakes a sleep on its own tick, 15.6 ms, unless a program
 		// asks for 1 ms while it runs: a frame of a 60 a second game would
 		// often wait two ticks.
@@ -87,6 +89,14 @@ namespace xge
 		// A player's game put away mid-move stops moving; the keys stay down,
 		// and the next state picks up the ones it binds (syncHeldKeysToState).
 		game.onTurnPutAway([this] { stopHeldCommands(); });
+
+		watcher = watching;
+		if (watcher) { watcher->began(game); }
+	}
+
+	EngineWatcher* Engine::watchedBy(EngineWatcher* told) noexcept
+	{
+		return std::exchange(watching, told);
 	}
 
 	void Engine::replaceWindow(const std::function<std::unique_ptr<Window>()>& create)
@@ -411,6 +421,7 @@ namespace xge
 
 	Engine::~Engine()
 	{
+		if (watcher) { watcher->ends(game); }
 		game.onTurnPutAway({});
 
 		// Closed while the demo plays: what was kept before it is what lasts.

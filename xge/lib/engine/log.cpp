@@ -10,7 +10,9 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <deque>
 #include <filesystem>
+#include <fstream>
 #include <sstream>
 #include <utility>
 
@@ -20,6 +22,8 @@ namespace xge
 	{
 		// Steps apart at which a thing is still going on, not happening anew.
 		constexpr unsigned long kSameSteps = 2;
+		constexpr const char* kValue = "value";
+		constexpr const char* kDidNotHold = "it did not hold: ";
 
 		std::string sentence(const Event& event)
 		{
@@ -67,6 +71,27 @@ namespace xge
 			lines.push_back(std::move(line));
 		}
 		return lines;
+	}
+
+	std::string endOfLog(const std::string& logFile, const std::string& before)
+	{
+		constexpr std::size_t most = 12;
+		constexpr std::size_t longest = 180;
+		std::ifstream file(logFile, std::ios::binary);
+		std::deque<std::string> last;
+		for (std::string line; std::getline(file, line);)
+		{
+			if (line.starts_with('#') || line.find(std::string("\t") + kValue + "\t") != std::string::npos) { continue; }
+			const bool isFailure = line.find(kDidNotHold) != std::string::npos;
+			std::replace(line.begin(), line.end(), '\t', ' ');
+			if (line.size() > longest) { line = line.substr(0, longest) + "..."; }
+			last.push_back(std::move(line));
+			if (last.size() > most) { last.pop_front(); }
+			if (isFailure) { break; }
+		}
+		std::string end;
+		for (const std::string& line : last) { end += before + line + '\n'; }
+		return end;
 	}
 
 	std::string shownLine(const std::vector<std::string>& lines, int line)
@@ -123,13 +148,14 @@ namespace xge
 	}
 
 	void Log::note(const std::string& text) { write("note", text); }
+	void Log::noteFailure(const std::string& text) { note(kDidNotHold + text); }
 
 	void Log::values()
 	{
 		if (!game) { return; }
 		const std::string state = game->hasState() ? game->getCurrentState().name.str() : std::string();
 		const std::string scene = game->currentScene(Name::of(state)).str();
-		write("value", "state=" + (scene.empty() ? state : scene));
+		write(kValue, "state=" + (scene.empty() ? state : scene));
 		for (const Object& object : game->getCurrentObjects())
 		{
 			if (!game->isShown(object)) { continue; }
@@ -139,7 +165,7 @@ namespace xge
 			text << " x=" << object.position.x << " y=" << object.position.y << " width=" << object.size.x << " height=" << object.size.y
 				<< " velocity.x=" << object.velocity.x << " velocity.y=" << object.velocity.y;
 			for (const auto& [name, value] : object.variable) { text << ' ' << name << '=' << value; }
-			write("value", text.str());
+			write(kValue, text.str());
 		}
 	}
 

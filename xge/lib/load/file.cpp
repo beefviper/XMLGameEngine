@@ -251,6 +251,7 @@ namespace xge
 		GameData data = readGame(FoundAssets(beginningFrom(document->getRootElement(), begin), gameFile));
 		clock.done("read the game from it");
 		data.loading = std::move(steps);
+		data.file = gameFile;
 		return data;
 	}
 

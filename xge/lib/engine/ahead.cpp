@@ -326,6 +326,7 @@ namespace xge
 		// a game seeds the random numbers as it loads, so the game's own
 		// are put back after.
 		const std::mt19937 numbers = randomState();
+		EngineWatcher* const watching = watchedBy(nullptr);
 		for (std::size_t each = 0; each < workerCount; ++each)
 		{
 			std::unique_ptr<Game> made;
@@ -335,6 +336,7 @@ namespace xge
 			{
 				copies.clear();
 				setRandomState(numbers);
+				watchedBy(watching);
 				return false;
 			}
 			Copy copy;
@@ -344,6 +346,7 @@ namespace xge
 			copies.push_back(std::move(copy));
 		}
 		setRandomState(numbers);
+		watchedBy(watching);
 		workers = std::make_unique<Workers>(copies.size());
 		return true;
 	}

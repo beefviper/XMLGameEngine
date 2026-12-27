@@ -43,6 +43,7 @@ namespace xge
 	// from a game file (readGame). Game works it out (load/expr) and runs it.
 	struct GameData
 	{
+		std::string file; // it was read from; empty when from none
 		WindowDesc window;
 		std::vector<std::pair<std::string, WrittenValue>> variables;
 		std::vector<WrittenState> states;

@@ -25,9 +25,24 @@
 
 namespace xge
 {
+	// Told of the engines made on a thread (Engine::watchedBy).
+	class EngineWatcher
+	{
+	public:
+		virtual ~EngineWatcher() = default;
+		virtual void began(Game& game) = 0;
+		virtual void ends(Game& game) = 0;
+	};
+
 	class Engine
 	{
 	public:
+		// Every engine made on this thread from now on is said to `told`,
+		// and again as it ends: how a test program hears the games of tests
+		// that make their own. Null: to no one. Gives back who was told before.
+		// The copies a computer tries its moves on are not told of.
+		static EngineWatcher* watchedBy(EngineWatcher* told) noexcept;
+
 		// A window that cannot be made throws; sound that cannot start is
 		// warned of, and the game plays silent.
 		explicit Engine(Game& game, WindowBackend backend = WindowFactory::defaultBackend(), AudioBackend audioBackend = AudioFactory::defaultBackend());
@@ -167,6 +182,7 @@ namespace xge
 	private:
 		Game& game;
 		CommandExecutor commandExecutor;
+		EngineWatcher* watcher{ nullptr }; // told as it was made, and will be as it ends
 		std::unique_ptr<Window> window;
 		std::unique_ptr<Audio> audio;
 

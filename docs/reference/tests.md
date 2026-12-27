@@ -181,8 +181,19 @@ A number, a name, or `<add>`, `<subtract>`, `<multiply>` or `<divide>` of `<valu
 A tests file names only what the game file names and what a player presses and sees. Nothing in it is about this engine, so it can hold for the game [written out](programs.md#generating-a-program) as well.
 
 - Time is in seconds, never frames. Give an `<expect>` a `<within>` rather than counting to the moment.
-- **A test that does not hold** is played once more with a [log](programs.md#the-log), and the folder named under it holds that `log.txt` and `picture.png`, the game at that moment. It is in the system's temporary files, and goes when the game's tests are next played. Another program's plays (`--by`) leave none.
 - Do not count on chance: set the numbers that matter, or play many `<tries>`. `xgecli volley --test --seed 7` plays from other random numbers, and `--step 0.02` on steps of another length; a good test holds on both.
+
+## When a test does not hold
+
+It is played once more with a [log](programs.md#the-log). The end of the log is printed under the test, and a folder keeps the rest. The folders are all in `xge-failed-tests`, in the system's temporary files, and each goes when that test is next played.
+
+| Test | Folder | Holds |
+|---|---|---|
+| a game's own, by the engine | `<game>/<test>` | `log.txt` and `picture.png`, the game at that moment |
+| a game's own, by a program it was written out as (`build/generated`) | `windows-cpp/<game>/<test>`, `web-js/...` | `program.txt`, what the program was told and answered; the same play by the engine, `log.txt` and `picture.png`; and whether the engine holds it |
+| any other case of `xgetest` | `xgetest/<case>/<number>-<game>` | for each game an engine was playing as something did not hold: `log.txt`, the game's file as `game.xml`, and a picture and every value for each thing that did not hold |
+
+`program.txt` and `log.txt` count the same steps and seconds, so the two can be read side by side. A case of `xgetest` that plays no game with an engine leaves nothing more than its message, and of many that fail at once the first five are played again.
 
 ## Played by another program
 
