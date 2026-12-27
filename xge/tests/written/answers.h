@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "addresses.h"
 #include "opened.h"
 
 // Every letter half as wide as it is high: the font is main.cpp's.
@@ -269,7 +270,6 @@ private:
 		std::function<void*(int)> makes; // one more, of that kind, counted from 1
 		std::function<void(const std::string&, void*)> says;
 		std::map<void*, std::string> called;
-		std::vector<void*> before; // in their order when they were last called so
 		std::set<std::string> dead; // taken out of play by a test: their numbers are not free
 	};
 
@@ -746,15 +746,6 @@ private:
 
 	// Each that comes is called as the engine calls it: the file's own by their
 	// number, one made from another after that one, by the first number free.
-	// Those that stay keep their order, with any new ones after them. Where that
-	// is not so the list was laid anew, some of it where others had lain.
-	static bool isLaidAnew(const std::vector<void*>& before, const std::vector<void*>& now)
-	{
-		std::vector<void*> stayed;
-		for (void* one : before) { if (std::find(now.begin(), now.end(), one) != now.end()) { stayed.push_back(one); } }
-		return !std::equal(stayed.begin(), stayed.end(), now.begin());
-	}
-
 	void nameLists()
 	{
 		for (const std::string& name : passing) { parts.erase(name); }
@@ -766,8 +757,6 @@ private:
 			std::set<std::string> taken;
 			std::size_t first = 0;
 			for (const Kind& kind : all.kinds) { first += kind.first; }
-			if (first > 0 && now.size() >= first && isLaidAnew(all.before, now)) { all.called.clear(); }
-			all.before = now;
 			for (void* one : now)
 			{
 				if (const auto before = all.called.find(one); before != all.called.end())
@@ -795,6 +784,7 @@ private:
 			}
 			all.called = std::move(called);
 		}
+		addresses::giveBack();
 	}
 
 	static std::string joined(const std::map<std::string, Part>& all)
