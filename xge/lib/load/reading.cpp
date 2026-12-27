@@ -5,6 +5,8 @@
 
 #include "load/reading.h"
 
+#include "picture/font.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
@@ -88,6 +90,18 @@ namespace xge
 		fail(where, "<" + node.getName() + "> is \"" + text + "\"; expected true or false");
 	}
 
+	std::string readFont(const XmlNode& node, const std::string& where)
+	{
+		const std::string file = readText(node);
+		const std::unique_ptr<XmlNode> own = node.getFirstChild();
+		if (!own && !file.empty() && file[0] != '@') { return file; }
+		if (own && file.empty() && !own->getNextSibling())
+		{
+			const std::string name = "@" + own->getName();
+			for (const EngineFont& each : engineFonts()) { if (each.name == name) { return name; } }
+		}
+		fail(where + " > <font>", "names a font file, or holds one of the engine's fonts: <smooth /> or <pixel />");
+	}
 
 	// <window><right /></window>: one of the window's measures, as the name the
 	// engine gives it, which starts with an @ so no name in a game is it.

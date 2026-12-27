@@ -7,7 +7,6 @@
 
 #include "engine/folder.h"
 #include "engine/package.h"
-#include "picture/font.h"
 #include "xml/text.h"
 
 #include <algorithm>
@@ -93,28 +92,6 @@ namespace xge
 		{
 			for (const auto& attribute : node.attributes) { if (attribute.name == name) { return attribute.value; } }
 			return {};
-		}
-
-		// Whether a <text> is drawn with the engine's own font: it names none,
-		// and no style with one.
-		bool usesStandardFont(const XmlText& xml)
-		{
-			const auto hasFont = [&](std::size_t index)
-			{
-				const std::vector<std::size_t> inner = xml.elements(index);
-				return std::any_of(inner.begin(), inner.end(), [&](std::size_t each) { return xml.node(each).name == "font"; });
-			};
-			std::set<std::string> stylesWithFont;
-			for (std::size_t index = 0; index < xml.nodes().size(); ++index)
-			{
-				if (xml.node(index).name == "style" && hasFont(index)) { stylesWithFont.insert(attributeOf(xml.node(index), "name")); }
-			}
-			for (std::size_t index = 0; index < xml.nodes().size(); ++index)
-			{
-				const XmlText::Node& node = xml.node(index);
-				if (node.name == "text" && !hasFont(index) && stylesWithFont.count(attributeOf(node, "style")) == 0) { return true; }
-			}
-			return false;
 		}
 
 		// The files going in, no two under names that differ only by the case
@@ -266,18 +243,6 @@ namespace xge
 			if (xml.node(element).name == "font") { fonts.insert(path); }
 		}
 		std::stable_partition(written.begin(), written.end(), [](const std::string& path) { return path.rfind("assets/", 0) == 0; });
-
-		// Before the rest, as its name cannot change.
-		if (usesStandardFont(xml))
-		{
-			const std::string standard = textFontFile({});
-			const fs::path source = assetFor(gameFile, standard);
-			if (const auto bytes = wholeFile(source))
-			{
-				contents.add(standard, *bytes);
-				addLicences(contents, source, standard);
-			}
-		}
 
 		std::map<std::string, std::string> packed;
 		const std::vector<std::string> names = packedNames(written);

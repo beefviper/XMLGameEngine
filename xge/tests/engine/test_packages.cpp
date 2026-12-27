@@ -17,9 +17,11 @@
 #include "engine/package.h"
 #include "load/pack.h"
 #include "load/xml.h"
+#include "picture/font.h"
 #include "xml/document.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
 
 #include <algorithm>
@@ -119,7 +121,7 @@ TEST_CASE("a game with files outside its folder packs into one that has them all
 	const Folder folder;
 	const std::string paddle = bytesOf("assets/images/paddle.jpg");
 	const std::string cards = bytesOf("assets/images/cards.png");
-	const std::string font = bytesOf("assets/fonts/pressstart2p.ttf");
+	const std::string font = std::string(engineFonts().back().bytes);
 	folder.write("shared/art/enemies/boss.jpg", paddle);
 	folder.write("shared/fonts/pixel.ttf", font);
 	folder.write("shared/fonts/pixel-licence.txt", "the licence");
@@ -168,14 +170,15 @@ TEST_CASE("a game with files outside its folder packs into one that has them all
 	CHECK((bytesOf((unzipped / "again.xge").string()) == bytesOf(package)));
 }
 
-TEST_CASE("the engine's own font is packed when a text names none", "[packages]")
+TEST_CASE("the engine's own fonts are not packed", "[packages]")
 {
 	const Folder folder;
-	const std::string game = folder.write("tiny.xml", gameShowing({}));
+	const std::string font = GENERATE("", "<smooth />", "<pixel />");
+	const std::string game = folder.write("tiny.xml", gameShowing({}, font));
 	const PackReport report = packGame(game, folder.root / "tiny.xge");
-	CHECK(std::count(report.files.begin(), report.files.end(), "assets/fonts/tuffy.ttf") == 1);
-	const GameData data = readGame((folder.root / "tiny.xge").string());
-	CHECK(data.standardFont == (folder.root / "tiny.xge" / "assets/fonts/tuffy.ttf").string());
+	CHECK(report.files == std::vector<std::string>{ "tiny.xml" });
+	std::ostringstream out;
+	CHECK(checkGames({ (folder.root / "tiny.xge").string() }, XmlDocumentFactory::defaultBackend(), out) == 0);
 }
 
 TEST_CASE("a game whose files are not all there is not packed", "[packages]")

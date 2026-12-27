@@ -7,6 +7,7 @@
 
 #include "game/game.h"
 #include "load/xml.h"
+#include "picture/font.h"
 
 #include <cctype>
 #include <cstddef>
@@ -33,6 +34,7 @@
 #include <cstdio>
 #include <memory>
 #include <set>
+#include <string_view>
 #include <utility>
 #include <vector>
 #endif
@@ -214,7 +216,30 @@ namespace xge
 			}
 		}
 
-		std::string base64(const std::string& bytes)
+		void writeFile(const std::filesystem::path& to, std::string_view bytes)
+		{
+			std::error_code failed;
+			std::filesystem::create_directories(to.parent_path(), failed);
+			std::ofstream file(to, std::ios::binary);
+			file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+			file.close();
+			if (!file) { throw GenerateError("could not write " + to.string()); }
+		}
+
+		// What is written has the engine's fonts as files, assets/fonts/tuffy.ttf,
+		// which prepare.xsl names: the engine's font a path is, or none when the
+		// games have a file there.
+		const EngineFont* engineFontAt(const std::filesystem::path& dataFolder, const std::filesystem::path& path)
+		{
+			if (std::filesystem::exists(dataFolder / path)) { return nullptr; }
+			for (const EngineFont& font : engineFonts())
+			{
+				if (path == std::filesystem::path("assets/fonts") / font.file) { return &font; }
+			}
+			return nullptr;
+		}
+
+		std::string base64(std::string_view bytes)
 		{
 			static const char* digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 			std::string text;
@@ -253,6 +278,11 @@ namespace xge
 
 			xsltTransformContext* context = xsltXPathGetTransformContext(parser);
 			const auto& dataFolder = *static_cast<const std::filesystem::path*>(context->_private);
+			if (const EngineFont* font = engineFontAt(dataFolder, path))
+			{
+				xmlXPathReturnString(parser, xmlStrdup(xml(base64(font->bytes))));
+				return;
+			}
 			std::ifstream file(dataFolder / path, std::ios::binary);
 			if (!file)
 			{
@@ -283,6 +313,27 @@ namespace xge
 				}
 			}
 			return licences;
+		}
+
+		// Writes the font's licences into the folder, giving the name of each.
+		std::vector<std::filesystem::path> writeLicences(const std::filesystem::path& dataFolder, const std::filesystem::path& font, const std::filesystem::path& folder)
+		{
+			std::vector<std::filesystem::path> names;
+			if (const EngineFont* own = engineFontAt(dataFolder, font))
+			{
+				if (!own->licence.empty())
+				{
+					names.emplace_back(own->licenceFile);
+					writeFile(folder / names.back(), own->licence);
+				}
+				return names;
+			}
+			for (const std::filesystem::path& licence : fontLicences(dataFolder / font))
+			{
+				names.push_back(licence.filename());
+				copyFile(licence, folder / names.back());
+			}
+			return names;
 		}
 
 		// Runs the stylesheet on the game and copies in what its list names.
@@ -409,29 +460,22 @@ namespace xge
 				}
 				else if (element == "asset")
 				{
-					copyFile(request.dataFolder / path, output / path);
+					if (const EngineFont* font = engineFontAt(request.dataFolder, path)) { writeFile(output / path, font->bytes); }
+					else { copyFile(request.dataFolder / path, output / path); }
 					program.assets.push_back(path);
 
-					for (const std::filesystem::path& licence : fontLicences(request.dataFolder / path))
+					for (const std::filesystem::path& licence : writeLicences(request.dataFolder, path, output / path.parent_path()))
 					{
-						const std::filesystem::path beside = path.parent_path() / licence.filename();
-						if (copied.insert(beside).second)
-						{
-							copyFile(licence, output / beside);
-							program.assets.push_back(beside);
-						}
+						const std::filesystem::path beside = path.parent_path() / licence;
+						if (copied.insert(beside).second) { program.assets.push_back(beside); }
 					}
 				}
 				else if (element == "embedded")
 				{
 					// a font a written file holds as text: only its licence is copied
-					for (const std::filesystem::path& licence : fontLicences(request.dataFolder / path))
+					for (const std::filesystem::path& licence : writeLicences(request.dataFolder, path, output))
 					{
-						if (copied.insert(licence.filename()).second)
-						{
-							copyFile(licence, output / licence.filename());
-							program.files.push_back(licence.filename());
-						}
+						if (copied.insert(licence).second) { program.files.push_back(licence); }
 					}
 				}
 			}

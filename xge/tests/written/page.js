@@ -95,7 +95,7 @@ function open(file, localStorage = browserStorage(), { before = '', changed = sc
     performance: { now: () => 0 }, // it has all the time it needs
     navigator: { getGamepads: () => pads },
     document: {
-      fonts: { load: () => Promise.resolve() },
+      fonts: Object.assign([], { load: () => Promise.resolve() }),
       fullscreenElement: null,
       querySelector: () => canvas,
       getElementById(id) {

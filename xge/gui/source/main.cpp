@@ -14,7 +14,7 @@
 // `game` is a game file, or the name of one in games/descriptions/ (volley, or
 // volley.xml). With none, a file dialog opens, in games/descriptions/.
 //
-// The engine looks for assets/ (the font, the images) relative to the working
+// The engine looks for assets/ (the images, the sounds) relative to the working
 // directory. The games folder holds both the games (descriptions/) and their
 // assets (assets/); it is looked for in the working directory, then in the
 // folder the program is in, then in the folder above that, each itself or its

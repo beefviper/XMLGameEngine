@@ -392,6 +392,20 @@
 
   <xs:complexType name="emptyType" />
 
+  <xs:complexType name="fontType" mixed="true">
+    <xs:annotation>
+      <xs:documentation>One of the two fonts the engine has, or text: a font file, found as a picture's is.</xs:documentation>
+    </xs:annotation>
+    <xs:choice minOccurs="0">
+      <xs:element name="smooth" type="emptyType" />
+      <xs:element name="pixel" type="emptyType">
+        <xs:annotation>
+          <xs:documentation>letters of square pixels, 8 by 8 at size 8: sharp at multiples of 8</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:choice>
+  </xs:complexType>
+
   <xs:simpleType name="waveType">
     <xs:annotation>
       <xs:documentation>Sounds: the voices of an old 8-bit sound chip, and a soft sine.</xs:documentation>
@@ -575,9 +589,9 @@
               </xs:annotation>
             </xs:element>
             <xs:element name="color" type="xs:string" minOccurs="0" />
-            <xs:element name="font" type="xs:string" minOccurs="0">
+            <xs:element name="font" type="fontType" minOccurs="0">
               <xs:annotation>
-                <xs:documentation>a font file (assets/fonts/pressstart2p.ttf); left out, the style's, or assets/fonts/tuffy.ttf</xs:documentation>
+                <xs:documentation>left out, the style's, or the engine's smooth one</xs:documentation>
               </xs:annotation>
             </xs:element>
           </xs:sequence>
@@ -764,7 +778,7 @@
             </xs:choice>
             <xs:element name="size" type="valueType" minOccurs="0" />
             <xs:element name="color" type="xs:string" minOccurs="0" />
-            <xs:element name="font" type="xs:string" minOccurs="0" />
+            <xs:element name="font" type="fontType" minOccurs="0" />
           </xs:sequence>
           <xs:attribute name="style" type="xs:NMTOKEN" use="optional">
             <xs:annotation>
@@ -4274,9 +4288,9 @@
                         <xs:documentation>either's: the one with no char=; a bitmap's, each char=</xs:documentation>
                       </xs:annotation>
                     </xs:element>
-                    <xs:element name="font" type="xs:string" minOccurs="0">
+                    <xs:element name="font" type="fontType" minOccurs="0">
                       <xs:annotation>
-                        <xs:documentation><![CDATA[a <text>'s font file]]></xs:documentation>
+                        <xs:documentation><![CDATA[a <text>'s]]></xs:documentation>
                       </xs:annotation>
                     </xs:element>
                   </xs:sequence>

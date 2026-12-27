@@ -18,7 +18,7 @@ using Key = sf::Keyboard::Key;
 using Catch::Matchers::WithinAbs;
 
 // Every letter half as wide as it is high: the font is main.cpp's.
-sf::Vector2f measured(const std::string& text, unsigned size)
+sf::Vector2f measured(const std::string& text, unsigned size, Font)
 {
 	return { static_cast<float>(text.size()) * static_cast<float>(size) / 2, static_cast<float>(size) };
 }

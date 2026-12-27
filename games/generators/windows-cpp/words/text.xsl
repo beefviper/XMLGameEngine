@@ -147,7 +147,7 @@ inline std::string letterOf(int number)
   </xsl:template>
   <xsl:template name="text-style">
     <xsl:choose>
-      <xsl:when test="@style and not(size | color)"><xsl:call-template name="style-name"><xsl:with-param name="name" select="@style" /></xsl:call-template></xsl:when>
+      <xsl:when test="@style and not(size | color | font)"><xsl:call-template name="style-name"><xsl:with-param name="name" select="@style" /></xsl:call-template></xsl:when>
       <xsl:otherwise><xsl:call-template name="style" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>

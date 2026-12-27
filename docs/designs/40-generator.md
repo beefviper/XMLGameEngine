@@ -48,6 +48,7 @@ The format was chosen partly so a game could be transformed with XML's own tools
 - **Two things standing still can meet** when one was just put there, made touchable or changed its look: the page notes these newcomers and looks at them once more, as the engine does.
 - **Undo looks at what a press can change, before and after it,** and keeps what did. Nothing that changes a thing has to know that it can be taken back.
 - **The game is said more plainly first** (`words/prepare.xsl`): a group in a group is written with all it takes from the outer one, a row with words of its own as a member at its place, so each word's stylesheet meets one way of saying a thing. The rules stay where they are written: the outer group's are one function, and an inner group's own is another beside it. In C++ all the bricks of a wall are one record, an array a color.
+- **The engine's fonts are files again** in what is written: `prepare.xsl` names them, and `--generate` writes the font and its licence out of the engine.
 - **The page carries the font,** as text at its end, so it stays one file with the words as wide as the engine measures them.
 - **Shape of a written game,** kept from the first readable targets because it read well: constants for the game's numbers, a record per object named as in the file, a start function for an object that starts again, a stack of screens drawn a function each, `key()` noting which keys are down, and one `frame(elapsed)`.
 - What writing games out taught about the language: [writing-out](41-writing-out.md).

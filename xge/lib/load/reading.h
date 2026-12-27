@@ -104,6 +104,10 @@ namespace xge
 	// The text of a simple element such as <color>red</color>.
 	std::string readText(const XmlNode& node);
 
+	// A <font>: the font file it names, or one of the engine's own, <smooth />
+	// or <pixel />, as the engine names it (EngineFont::name).
+	std::string readFont(const XmlNode& node, const std::string& where);
+
 	bool readBool(const XmlNode& node, const std::string& where);
 
 	// <random><min>..</min><max>..</max></random>: each end an expression

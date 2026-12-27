@@ -37,7 +37,7 @@
 
 using namespace </xsl:text><xsl:value-of select="$space" /><xsl:text>;
 
-sf::Vector2f measured(const std::string&amp; text, unsigned size) { return lettersOf(text, size); }
+sf::Vector2f measured(const std::string&amp; text, unsigned size</xsl:text><xsl:if test="$fonts[2]">, Font</xsl:if><xsl:text>) { return lettersOf(text, size); }
 
 // The game, which can be told what a rule would do from outside.
 struct Opened : Game

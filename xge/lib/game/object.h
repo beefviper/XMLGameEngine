@@ -330,7 +330,7 @@ namespace xge
 
 		std::string flip;            // image: "", "horizontal" or "vertical"
 		std::string color;           // "" means white (or the style's)
-		std::string font;            // text: a font file; "" means the style's, or assets/fonts/tuffy.ttf
+		std::string font;            // text: a font file, or one of the engine's (readFont); "" means the style's, or the smooth one
 
 		// text and bitmap: style="...", a <style> of the game's <styles>,
 		// which gives what the sprite leaves out (see applyStyles).
@@ -403,7 +403,7 @@ namespace xge
 		std::string name;
 		WrittenValue size;               // empty: the style gives no size
 		std::string color;           // empty: the style gives no color
-		std::string font;            // a text's font file; empty: the style gives none
+		std::string font;            // a text's font, as a sprite's; empty: the style gives none
 		// A bitmap's: its <scale> (when written), and its other colors, a
 		// character each.
 		std::optional<WrittenValue> scale;
@@ -2639,7 +2639,7 @@ namespace xge
 	// style: a text's size and color, a bitmap's scale and colors (each char=
 	// it does not give). A style no <style> has, or a text left with no
 	// size, stops the load.
-	void applyStyles(std::vector<WrittenObject>& objects, const std::vector<WrittenStyle>& styles, const std::string& standardFont = {});
+	void applyStyles(std::vector<WrittenObject>& objects, const std::vector<WrittenStyle>& styles);
 
 	// The looks of an object with named <animation>s, from its `sprites`
 	// (each named) and `animations` (each named): first each animation, a

@@ -142,6 +142,7 @@ set(ENGINE_HEADERS
 	"xge/lib/picture/bitmap.h"
 	"xge/lib/picture/svg.h"
 	"xge/lib/picture/font.h"
+	"xge/lib/picture/embedded.h"
 	"xge/lib/picture/shapes.h"
 	"xge/lib/engine/keys.h"
 	"xge/lib/engine/resources.h"
@@ -222,6 +223,21 @@ file(GLOB ENGINE_VERBS CONFIGURE_DEPENDS "xge/lib/verbs/*.cpp")
 list(APPEND ENGINE_SOURCES ${ENGINE_VERBS})
 list(APPEND ENGINE_HEADERS "xge/lib/verbs/verb.h")
 set_source_files_properties(${ENGINE_VERBS} PROPERTIES UNITY_GROUP verbs)
+
+# The engine's two fonts, in the programs as bytes (picture/embedded.h).
+set(XGE_FONTS "${CMAKE_CURRENT_SOURCE_DIR}/xge/lib/picture/fonts")
+set(XGE_EMBEDDED "${CMAKE_CURRENT_BINARY_DIR}/embedded/fonts.cpp")
+add_custom_command(
+	OUTPUT "${XGE_EMBEDDED}"
+	COMMAND ${CMAKE_COMMAND} "-DFONTS=${XGE_FONTS}" "-DOUTPUT=${XGE_EMBEDDED}" -P "${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/embed.cmake"
+	DEPENDS
+		"${XGE_FONTS}/tuffy.ttf"
+		"${XGE_FONTS}/pressstart2p.ttf"
+		"${XGE_FONTS}/pressstart2p-ofl.txt"
+		"${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/embed.cmake"
+	COMMENT "Writing the fonts into the engine"
+	VERBATIM)
+list(APPEND ENGINE_SOURCES "${XGE_EMBEDDED}")
 
 # The MP3 and Ogg decoders' own code (audio/decoders.cpp): not this project's
 # to fix, so compiled with no warnings, as a fetched library's sources are.

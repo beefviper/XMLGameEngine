@@ -1,25 +1,21 @@
-# Text and the built-in font
+# Text and fonts
 
 **Status:** Built.
 
-## Text and the built-in font
+## Text and fonts
 
-- Text is drawn by the engine from a font file (`drawText`, `picture/font.cpp`), `assets/fonts/tuffy.ttf` unless a `<font>` says otherwise (below), relative to the working directory. Running from the wrong folder used to draw nothing, silently.
-- **Drawn by the engine, not the window library:** each library's own font code (SFML, SDL2_ttf, raylib, Qt) drew text before, and widths differed between windows and from the built-in font. Now every window shows the same bitmap, and a text's size needs no window.
+- Text is drawn by the engine (`drawText`, `picture/font.cpp`) with one of its own two fonts, or a font file a game brings.
+- **Drawn by the engine, not the window library:** each library's own font code (SFML, SDL2_ttf, raylib, Qt) drew text before, and widths differed between windows. Now every window shows the same bitmap, and a text's size needs no window.
   - plutovg draws it: already linked for SVG, it reads fonts with stb_truetype and fills glyphs with a rasterizer taken from FreeType's, smoothed.
   - Rejected: stb_truetype alone (the same reader, but glyph filling to write), FreeType or HarfBuzz (hinting and shaping, not needed for score text, at the cost of large dependencies). The cost: no hinting, kerning or shaping ([limits](../reference/limits.md)).
   - The bitmap is the box the ink covers, spaces at the ends counted across, as the libraries measured it, so layouts made against them hold. Edges within a 64th of a pixel of a whole one count as on it, so Press Start 2P at multiples of 8 has no part-covered pixel.
   - In a window bigger than the game, text is drawn again at the window's size once a resize settles, so it stays sharp ([backends](50-backends.md#scale)).
-- **Fallback:** an 8x8 glyph per printable ASCII (32 to 126), 760 bytes in `picture/font.cpp` (public-domain `font8x8`, credit kept), drawn into a `Bitmap` by `rasterizeText`.
-  - When a font load fails the engine prints one error line and draws that font's text from that bitmap.
-  - Size: height scale `size / 16` (min 1), cell 8x that tall, half as wide but never under 8 (size 48 gives 12 by 24).
-  - Non-ASCII is `?`; newline starts a line; tab is a space.
-  - Text is chunky and monospaced, so width differs from the real font; centering with `title.width` still works.
-  - The first version used one scale for both axes and ran off the screen.
-- Rejected: embedding `tuffy.ttf` (about 600 KB of source, a generation step since C++20 has no `#embed`), an embedded PNG atlas (needs a decoder in a fallback), each library's default font (only raylib has one).
-- **Font files:** a game picks a font file with `<font>` in a text or, usually, its style; the file is the text's `Picture::font` (empty for the standard `assets/fonts/tuffy.ttf`), opened once and kept by file.
-  - Shipped: Press Start 2P (`assets/fonts/pressstart2p.ttf`, SIL OFL, its licence beside it as `pressstart2p-ofl.txt`, which `--generate` copies with any font it copies), letters 8 by 8 at size 8, used by Cellar Pests and Cube Hop (at their own small screens, size 8 and 16), Crumbs and Scaffold.
-  - Looked at: switching the built-in font on by name (its letters are stretched half as wide again, it was drawn as a fallback), a bitmap font as rows in the game file (each game standalone would carry the alphabet).
+- **Two fonts inside the engine** (the author: a small game should not carry 100 KB of font): the smooth Tuffy, used when nothing is said, and Press Start 2P for a blocky look. Between them they cover every shipped game.
+  - `<font><pixel /></font>`, a tag, as all the engine provides is; text in a `<font>` is always a file's name. `<smooth />` is there for a text whose style is pixel.
+  - Both are kept as the original files (`picture/fonts/`) and put into the programs as bytes by the build, the pixel one's licence (SIL OFL) with them, which goes along wherever a written-out game takes the font.
+  - A game's own file of the same name no longer stands in for the smooth font: it names the file.
+  - A font file that does not open is said once and drawn with the smooth font. Before the fonts were inside, an 8x8 bitmap alphabet stood by for that; it had no more to do.
+  - Looked at: a word in the text (`<font>pixel</font>`, a reserved name a file could have), an attribute, the fonts as files beside the programs (one more thing to lose), a bitmap font as rows in the game file (each game standalone would carry the alphabet).
 - The fix for the cause rather than the symptom: the data-folder search that puts `assets/` in the working directory ([cli](52-cli.md)).
 
 
@@ -39,7 +35,7 @@
 
 - **Lines of text** (the author: help lines were each an object repeating their style and centring): a group in `<rows>` alone, the group's `<text style>` with no words, each row its words; cells named by row (`help.2`).
   - Text rows are their padding apart top to top (chosen when only a window could measure text, and kept: lines of words read best spaced evenly); a row's padding is a paragraph step.
-  - Looked at: a `<line>` piece inside one `<text>` (every window backend, the 8 by 8 font and the GUI would have to centre each line themselves), and members stacking by the group's padding (a second meaning for padding).
+  - Looked at: a `<line>` piece inside one `<text>` (every window backend and the GUI would have to centre each line themselves), and members stacking by the group's padding (a second meaning for padding).
   - The games' title help lines moved onto it; lines of different styles (a banner, the start prompt) stay objects.
 
 

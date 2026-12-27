@@ -10,7 +10,6 @@
 #include "game/game.h"
 #include "load/reading.h"
 #include "load/xsd.h"
-#include "picture/font.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -250,8 +249,6 @@ namespace xge
 		if (isInPackage(gameFile)) { refuseDoctype(gameFile); }
 		const std::unique_ptr<XmlDocument> document = loadChecked(gameFile, engineSchema, backend, clock);
 		GameData data = readGame(FoundAssets(beginningFrom(document->getRootElement(), begin), gameFile));
-		const std::filesystem::path ownFont = std::filesystem::path(gameFile).parent_path() / textFontFile("");
-		if (fileExists(ownFont)) { data.standardFont = ownFont.string(); }
 		clock.done("read the game from it");
 		data.loading = std::move(steps);
 		return data;

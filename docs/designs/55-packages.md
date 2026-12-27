@@ -12,7 +12,7 @@
 - **A `.xge` is a plain zip,** so any zip program opens one, and one made by hand plays. The game's `.xml` is at the top, everything it names is under `assets/`. Rejected: a format of our own, and a list of contents inside (the game already names its files).
 - **The one `.xml` at the top is the game.** Its name is kept, not made `game.xml`, so an unzipped package is a game like any other.
 - **The schema stays out** (the author's rule): it belongs to the engine, which always has its own. The packed game names plain `xgedef.xsd`. A copy inside could be out of date, or loosened by whoever made the package.
-- **The engine's own font goes in** when a text names no font, so the game looks the same with any engine. A game whose folder or package holds `assets/fonts/tuffy.ttf` uses that one.
+- **The engine's two fonts stay out** too: every engine has them ([text](32-text.md)). They were packed at first, and made nearly every small game's package 100 KB of font around 5 KB of game. A font file a game brings itself goes in, with its licence.
 
 ## Packing
 

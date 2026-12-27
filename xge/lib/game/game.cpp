@@ -42,7 +42,7 @@ namespace xge
 		settlePlayers(data);
 		// Then, with every object's name final, its styles, what it
 		// leaves to mean itself, and its centering.
-		applyStyles(data.objects, data.styles, data.standardFont);
+		applyStyles(data.objects, data.styles);
 		markSolid(data.objects);
 		nameGroup(data.objects);
 		nameSelf(data.objects);

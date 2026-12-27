@@ -103,7 +103,7 @@ xgecli volley.xge                  # plays it; so does xgegui
 | In it | What |
 |---|---|
 | `volley.xml` | the game, at the top; there is only one |
-| `assets/` | every file the game names, a font's licence with it, and the engine's own font when a text names none |
+| `assets/` | every file the game names, a font's licence with it. The engine's own [two fonts](pictures.md#fonts) are not files of the game, so they stay out |
 | `readme.txt` | the `volley.txt` beside the game, or a `readme.txt` there, if there is one |
 
 **The schema** stays out: it is the engine's. The packed game names plain `xgedef.xsd`, and is checked against the one in the games folder.
@@ -181,7 +181,7 @@ A target is a folder in `games/generators/` holding a `generate.xsl`, run by lib
   <file path="source/volley.cpp" />          <!-- written by the stylesheet -->
   <engine path="engine/x.h" from="lib/x.h" /> <!-- copied from the engine's xge/ folder -->
   <license path="LICENSE" from="LICENSE" />   <!-- the repository's licence -->
-  <asset path="assets/images/paddle.png" />          <!-- copied from games/, a font's licence with it -->
+  <asset path="assets/images/paddle.png" />          <!-- copied from games/, a font's licence with it; the engine's fonts are written out of the engine -->
   <embedded path="assets/fonts/pressstart2p.ttf" />  <!-- a font a written file holds: only its licence is copied, beside that file -->
 </generated>
 ```

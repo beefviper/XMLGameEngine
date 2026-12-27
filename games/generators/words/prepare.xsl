@@ -23,6 +23,7 @@
      - What is drawn with lines is a picture (lines.xsl).
      - A picture written as text says how big it comes out. That of a thing with a
        heading is turned in a square, which is as big as it is at any heading.
+     - A font is its file, the engine's own too.
      - What a state holds is named without the state (over.message is message).
 
      What cannot be said so is left as it was, for the list of gaps. -->
@@ -109,6 +110,9 @@
       <xsl:otherwise><xsl:call-template name="root-above"><xsl:with-param name="square" select="$square" /><xsl:with-param name="from" select="$from + 1" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <!-- the engine's fonts are files again: what is written has no engine -->
+  <xsl:template match="font[smooth]" mode="sized"><font>assets/fonts/tuffy.ttf</font></xsl:template>
+  <xsl:template match="font[pixel]" mode="sized"><font>assets/fonts/pressstart2p.ttf</font></xsl:template>
   <!-- all its pictures are of one size -->
   <xsl:template match="objects//sprite/animation" mode="sized">
     <xsl:copy>

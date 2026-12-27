@@ -18,8 +18,8 @@ using namespace xge;
 namespace
 {
 	const Color white{ 255, 255, 255, 255 };
-	const std::string pixelFont{ "assets/fonts/pressstart2p.ttf" };
-	const std::string smoothFont{ "assets/fonts/tuffy.ttf" };
+	const std::string pixelFont{ "@pixel" };
+	const std::string smoothFont{ "@smooth" };
 
 	int columnsInked(const Bitmap& bitmap, int x)
 	{
@@ -91,10 +91,21 @@ TEST_CASE("a text of lines is a line height apart, and an empty one is nothing",
 	CHECK(none.rgba.empty());
 }
 
-TEST_CASE("a font file that is missing draws in the built-in font", "[text]")
+TEST_CASE("a font file that is missing draws in the smooth font", "[text]")
 {
 	const Bitmap missing = drawText("HI", 16, white, "assets/fonts/no-such-font.ttf");
-	const Bitmap builtin = rasterizeText("HI", 16, white);
-	CHECK(missing.width == builtin.width);
-	CHECK(missing.rgba == builtin.rgba);
+	const Bitmap smooth = drawText("HI", 16, white, smoothFont);
+	CHECK(missing.width == smooth.width);
+	CHECK(missing.rgba == smooth.rgba);
+	CHECK(textFont("") == smoothFont);
+}
+
+TEST_CASE("the engine carries its two fonts, the pixel one with its licence", "[text]")
+{
+	const auto& [smooth, pixel] = engineFonts();
+	CHECK(smooth.bytes.size() > 100000);
+	CHECK(smooth.licence.empty());
+	CHECK(pixel.bytes.size() > 100000);
+	CHECK(pixel.licence.find("SIL OPEN FONT LICENSE") != std::string_view::npos);
+	CHECK(drawText("HI", 16, white, smoothFont).rgba != drawText("HI", 16, white, pixelFont).rgba);
 }

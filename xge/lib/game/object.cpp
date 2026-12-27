@@ -312,7 +312,7 @@ namespace xge
 		}
 	}
 
-	void applyStyles(std::vector<WrittenObject>& objects, const std::vector<WrittenStyle>& styles, const std::string& standardFont)
+	void applyStyles(std::vector<WrittenObject>& objects, const std::vector<WrittenStyle>& styles)
 	{
 		for (WrittenObject& object : objects)
 		{
@@ -358,7 +358,6 @@ namespace xge
 					if (sprite.color.empty()) { sprite.color = style->color; }
 					if (sprite.font.empty()) { sprite.font = style->font; }
 				}
-				if (sprite.font.empty()) { sprite.font = standardFont; }
 				if (sprite.size.kind == WrittenValue::Kind::Expression && sprite.size.text.empty())
 				{
 					throw std::runtime_error("object '" + object.name + "': a <text> needs a <size>, or a style= whose <style> has one");
@@ -1430,7 +1429,7 @@ namespace xge
 			thread_local std::unordered_map<std::string, Vector2f> measured;
 			const std::string key = picture.text + '\n' + picture.font + '\n' + std::to_string(picture.textSize);
 			if (const auto found = measured.find(key); found != measured.end()) { return found->second; }
-			const Bitmap drawn = drawText(picture.text, picture.textSize, colorFromName(picture.color), textFontFile(picture.font));
+			const Bitmap drawn = drawText(picture.text, picture.textSize, colorFromName(picture.color), textFont(picture.font));
 			if (measured.size() >= 512) { measured.clear(); }
 			return measured.emplace(key, Vector2f{ static_cast<float>(drawn.width), static_cast<float>(drawn.height) }).first->second;
 		}

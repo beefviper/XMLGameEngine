@@ -53,7 +53,7 @@ namespace xge
 		Name color;                  // a circle's, rectangle's or text's color name
 		std::string text;            // a text's words as shown now
 		int textSize{};              // a text's size in pixels
-		Name font;                   // a text's font file; empty: the standard one (textFontFile)
+		Name font;                   // a text's font file, or one of the engine's (textFont)
 		Name file;                   // an image's file, as written
 		PictureId image;             // an image's pixels, flipped as asked (the game's Resources)
 		bool flipHorizontal{ false }; // an image's, drawn mirrored

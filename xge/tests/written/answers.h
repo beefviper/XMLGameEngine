@@ -406,7 +406,8 @@ private:
 			{
 				own.word = word;
 				own.text = word;
-				own.size = measured(word, own.textSize);
+				if constexpr (requires { own.font; }) { own.size = measured(word, own.textSize, own.font); }
+				else { own.size = measured(word, own.textSize); }
 			};
 		}
 		if constexpr (requires { own.word; own.begun; }) { live(name, "untyped", [&own] { return static_cast<float>(own.word.size()); }); }

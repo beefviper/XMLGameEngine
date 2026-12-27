@@ -167,7 +167,23 @@ A `<text>` is pieces, in any order, then `<size>`, `<color>` and `<font>` (or a 
 - Several lines on a screen are a [group in rows](objects.md#lines-of-text), one text style for all.
 - In a group, a piece naming the group's own variable (`table.score` in the group `table`) shows each member's own.
 - A text whose look or width changes is measured again, so a centred one stays centred.
-- Drawn by the engine with the style's font, else `assets/fonts/tuffy.ttf`, the same in every window: `<size>` is pixels to the em, edges are smoothed, and a text's size is the box its ink covers (spaces at the ends counted). A pixel font such as Press Start 2P at multiples of 8 stays sharp. If a font file is missing, the engine says so once and uses the built-in 8 by 8 font.
+- Drawn by the engine, the same in every window: `<size>` is pixels to the em, edges are smoothed, and a text's size is the box its ink covers (spaces at the ends counted).
+
+### Fonts
+
+The engine has two fonts in it, so most games need no font file:
+
+| `<font>` | Letters |
+|---|---|
+| left out, or `<smooth />` | smooth ones, Tuffy. `<smooth />` is only needed to say otherwise than a style |
+| `<pixel />` | square pixels, Press Start 2P: 8 by 8 at size 8, sharp at multiples of 8 |
+| `assets/fonts/mine.ttf` | a font file of the game's own, looked for beside the game, then in the games folder |
+
+```xml
+<style name="banner"><size>32</size><font><pixel /></font></style>
+```
+
+If a font file is missing, the engine says so once and uses the smooth font.
 
 ## Animation
 

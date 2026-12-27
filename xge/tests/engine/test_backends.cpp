@@ -206,7 +206,7 @@ TEST_CASE("a picture's size is the game's own, and the null window opens nothing
 
 	// A text as the engine draws it for every window, in the standard font.
 	const Vector2f text = measured([](Picture& picture) { picture.kind = ShapeKind::Text; picture.text = "SCORE\n12"; picture.textSize = 32; });
-	const Bitmap drawn = drawText("SCORE\n12", 32, Color{}, textFontFile(""));
+	const Bitmap drawn = drawText("SCORE\n12", 32, Color{}, textFont(""));
 	CHECK(text.x == static_cast<float>(drawn.width));
 	CHECK(text.y == static_cast<float>(drawn.height));
 	CHECK(drawn.width > 0);

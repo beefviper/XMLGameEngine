@@ -77,10 +77,10 @@
     <variable name="goal">3</variable>
   </variables>
   <styles>
-    <style name="banner"><size>48</size><color>gold</color><font>assets/fonts/pressstart2p.ttf</font></style>
-    <style name="prompt"><size>24</size><font>assets/fonts/pressstart2p.ttf</font></style>
-    <style name="help"><size>16</size><font>assets/fonts/pressstart2p.ttf</font></style>
-    <style name="hud"><size>24</size><font>assets/fonts/pressstart2p.ttf</font></style>
+    <style name="banner"><size>48</size><color>gold</color><font><pixel /></font></style>
+    <style name="prompt"><size>24</size><font><pixel /></font></style>
+    <style name="help"><size>16</size><font><pixel /></font></style>
+    <style name="hud"><size>24</size><font><pixel /></font></style>
     <style name="rubber">
       <scale>2</scale>
       <color>darkgrey</color>
@@ -288,7 +288,7 @@
           <sprite><text style="help" /></sprite>
           <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
           <row number="1"><sprite><text><content>fetch the kitten from the top</content></text></sprite></row>
-          <row number="2"><sprite><text><content>a d walk, w s climb (or arrows), space jumps</content><color>lightgrey</color></text></sprite></row>
+          <row number="2"><sprite><text><content>a d walk, w s climb (or arrows), space jumps</content><color>lightgrey</color><font><smooth /></font></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>1 to start</content></text></sprite>
