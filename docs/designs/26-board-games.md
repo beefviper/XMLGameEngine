@@ -14,14 +14,15 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **Promotion ends the move** (American checkers). `<promote>` names a row, so each side writes its own.
 - **Live number `moves`**, so "no move on your turn loses" is an ordinary condition.
 - **Draws are live numbers too,** on every players member: `repeats` (the board as it stands, the same side to move, counted each time the turn passes) and `quiet` (turns since a piece left the board). Looked at: a draw word with the rule built in; but threefold and forty moves are checkers' and chess's numbers, and other games count otherwise, so the game says the number in a condition. Games that cannot loop (Foxfold's hens never step back, Reversi and Four in a Row fill up) need none.
-- **Sliding pieces** (Crownfall, chess-like): `<slide>` is a step again and again until a piece or the edge stops it, the same meaning `<slide>` has as a cells command. Taking by landing, not by going over, is `class=` on a `<step>` or `<slide>`: it may end on a piece of that class. A pawn's "straight only onto empty, slanted only to take" is not said; Crownfall's footmen step either way and take on the slant, which needs no further word.
+- **Sliding pieces** (Crownfall, chess-like): `<slide>` is a step again and again until a piece or the edge stops it, the same meaning `<slide>` has as a cells command.
+- **Taking by landing,** not by going over, is `class=` on a `<step>` or `<slide>`: it may end on a piece of that class. A pawn's "straight only onto empty, slanted only to take" is not said; Crownfall's footmen need no further word.
 - **No check.** A crown can be taken, and taking it wins: chess's check and its "no move into check" would need every move tried against every answer, and the game is as clear without. "Stuck loses" stays, as in Checkers, so the computer's search and the rules agree.
 
 ## The picker
 
 - **A picker, not a selected piece.** `<pick />` and `<place />` are self verbs of a cursor using its cell.
   - A refused verb ends its list, so `<place /><pass object="players" />` passes the turn only when a move is made.
-  - Whose turn it is is a [players group](07-states-and-conditions.md#players-as-a-group): each member `<owns class>` its pieces, and the cursor plays the class of the member on its turn (it was a `turn` variable and a cursor look per player).
+  - Whose turn it is is a [players group](07-states-and-conditions.md#players-as-a-group): each member `<owns class>` its pieces, and the cursor plays the class of the member on its turn.
 - The cursor sits on **a map of its own** over the board, so it walks over pieces without touching them.
 - Rejected: an `<alternate>`-style word (that swaps whole games), crowning by a condition (conditions have no `self`), marking the held piece by its look (every piece would need held looks).
 
@@ -60,15 +61,14 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **Looked at:** a map that says each tile's six sides; rows offset every other one (odd rows half a tile on), as many hex boards are drawn; and every row half a tile further than the one above.
 - **Chosen:** `<cells><hex />`, every row half a tile further. A diamond, Hex's own board, is then a plain rectangle of columns and rows, and each cell's six are the same steps everywhere (no odd and even rows), so moves, lines and searches need only a table of offsets. Other shapes leave cells out of the rows.
 - **`<connects class from to>`** is a check, asked after each put as `<line>` is, rather than a condition: it answers "is it made", which every connection game needs, and names the edges by attribute because it picks them.
-- **The computer:** shortest ways alone tie almost everywhere (a stone shortens any way by one, and the answer restores it), and an electric resistance score preferred corners; both were tried. Two-distance (the other side taking the better of a cell's two nearest) with the number of cells that give it and a pull toward the middle plays sensibly one move ahead, and looking two ahead made it play worse, so Crosswise's computer looks one ahead.
 
 ## Stars and leaps
 
 - **Wanted:** Chinese checkers' kind: a six-pointed star of holes, marbles that step or hop over any marble in chains, and a race to the opposite point.
 - **The star** is a hexagon map whose unused tiles are `<gap>`s. Looked at: a mask map laid over the board, and leaving the cells and hiding them with pictures. A gap names a character, as pieces do, so the rows still draw the board, and every move, search and the mouse ask one question, `isCell`.
 - **`<leap>` beside `<jump>`:** a jump takes and must go on; a leap takes nothing and may go on. Ending a run by placing the piece where it stands uses the press a player already makes, so no new key or verb is needed; a run never ending at its start keeps a turn from being passed with no move.
-- **`<toward class>`** names the goal by the class of the holes there, not by rows: other boards (halma's corners) say theirs the same way. Live `arrived` makes the win an ordinary class condition, as `along` does for routes. A side could stop the other winning by leaving a marble in its own point, so, as in the game this is of the kind of, a point is full when every hole holds a marble: the holes' live `covered` counts what stands on each, a number of the cell rather than a rule of the goal, so any board can ask it.
-- **The computer** sums each side's steps to its furthest goal cell. Summing alone left one marble at home, shut in by the other side's arrivals; counting the hindmost six times more plays every test game to a finish.
+- **`<toward class>`** names the goal by the class of the holes there, not by rows: other boards (halma's corners) say theirs the same way. Live `arrived` makes the win an ordinary class condition, as `along` does for routes.
+- **A point is full when every hole holds a marble,** anyone's (the holes' live `covered`). A side could else stop the other winning by leaving a marble in its own point. It is a number of the cell rather than a rule of the goal, so any board can ask it.
 - **Halma's kind took no new word** (Cornerhop): the same steps, leaps and `<toward>` eight ways on a square board, the corners named by class as `<toward>` expected.
 
 ## Boards of points and lines
@@ -76,23 +76,39 @@ Turn games on cells. Maps of cells already knew which piece is where; missing we
 - **Wanted:** the boards drawn as points joined by lines, whose moves follow the lines: Nine Men's Morris, Alquerque, fox and geese. The author asked whether boards should become a general graph of nodes and edges; with squares and hexagons the only common tilings, that was judged too much, and these games were built to see what they need.
 - **Looked at:** a list of points and the pairs they join, written out; masking cells and adding gap-skipping moves (the middle of a mill board must not join across, so gaps alone fail); and drawing the lines in the map's rows.
 - **Chosen:** `<edge char>` tiles drawn in the rows, each naming the ways it runs. The board is a picture in the file, any char any piece as for mazes, and a move or line asks one question, the cell that way (`cellThatWay`): next door on other maps, the far end of the edge on these. So steps, jumps, leaps, slides, lines and the computer's search work unchanged on them; only the meaning of one step changed.
-- **Mills:** `<line><moved />` finds only a line through the cell just put on or moved to, since a mill counts when closed, not while it stands. The checks are asked after a move as after a put.
-- **The take is a rule:** first the take was the game's own (a number the check set, cursor looks, a `<count><here />`), which the computer could not read, so Millward had none. The author chose to make it a rule word: `<take />` on the line, a `<take />` verb on the picker, and no pass while one is owed. With the hand as a rule too (`<supply>` on the pieces, the owner's live `supply`), the search plans the putting, the mill and which stone to take from the rules alone.
-- **Flying and sparing:** both are rule words, so the search knows them too. `<fly>` is a move kind beside `<step>` and `<leap>`, any empty cell, gated by `<atmost>` on how many of the class are left rather than by a look a condition would have to switch. `<spare />` sits in the line's `<take>`: the take refuses a piece standing in such a line while one of its side stands in none.
+
+### Mills
+
+- `<line><moved />` finds only a line through the cell just put on or moved to, since a mill counts when closed, not while it stands. The checks are asked after a move as after a put.
+- **The take is a rule** (the author's choice): `<take />` on the line, a `<take />` verb on the picker, and no pass while one is owed. Said by the game's own numbers and looks it worked, but the computer could not read it, so Millward had none.
+- **The hand is a rule too,** `<supply>` on the pieces, so the search plans the putting, the mill and which stone to take from the rules alone.
+- **Flying:** `<fly>` is a move kind beside `<step>` and `<leap>`, any empty cell, gated by `<atmost>` on how many of the class are left rather than by a look a condition would have to switch.
+- **Sparing:** `<spare />` sits in the line's `<take>`: the take refuses a piece standing in such a line while one of its side stands in none.
 
 ## The computer
 
-Everything it decides, beside the other kinds of computer player, is listed in [computer players](18-computer-players.md).
+The ask: a generic player that knows the rules and goals, not a strong one. The rules are already data, so the computer need only play them forward. How a file says what a computer weighs, and how it paces itself, is in [computer players](18-computer-players.md).
 
-- The ask: a generic player that knows the rules and goals, not a strong one. The rules are already data, so the computer need only play them forward.
-- **`<think>`** copies the board into a small table and searches with negamax and alpha-beta, depth 4 by default, by the pieces' own `<moves>`. In a game of claims, the last board looked at is first played out by closings alone (closing keeps the turn), the way a chess search plays out captures: without it a box left ready at the edge of the search looked safe, so Dots and Boxes gave away whichever chain came first. Reversi weighs `corners` and `mobility` besides discs, the usual rules of thumb. It presses keys as a person would, walking the picker, so the game's own actions do the move. While its condition holds, people's keys do not reach the picker it walks, so it shares the player's key and cursor. It pauses as a person would, so its move can be followed: a moment before starting, from which the time it spent thinking is taken (a long think needs no extra wait), then steady steps and a beat on the cell before each press.
-- **Goals are inferred:** pieces count 1 (or a `<worth sprite>` hint); a side with no move loses (or passes in games of puts); a `<line>` check is a win, and short of that each open run is worth its pieces squared; a `<connects>` check is a win, and short of that weighed as [above](#hexagons-and-chains); a closing put keeps the turn.
-- **Made cheaper:** boards seen are remembered by a key of their pieces; a move is dropped once plainly worse than the best; closing moves first; the free-place counts read one snapshot (`CellsStill`). In games of claims, a **quiet** put (touching nothing) is searched once and its fellows count as equal; used only for claims, not for lines, where corners and edges differ. Boxes ready to close at the edge of the search are closed in one order: one closing never spoils another, so every order comes to the same boxes, and trying them all took longer than a person would wait once ten or so were ready. A move holds its few cells in itself (`game/few.h`), so the search asks for little memory.
+- **`<think>`** copies the board into a small table and searches with negamax and alpha-beta by the pieces' own `<moves>`. It presses keys as a person would, walking the picker, so the game's own actions do the move. While its condition holds, people's keys do not reach the picker it walks.
+- **Goals are inferred:** a side with no move loses (or passes in games of puts); a `<line>` or a `<connects>` is a win; a closing put keeps the turn. Short of a win, an open run is worth its pieces squared.
+- **Games of claims are played out by closings** at the edge of the search, the way a chess search plays out captures. Without it a box left ready there looked safe, and Dots and Boxes gave away whichever chain came first.
+- **Hexagons:** shortest ways alone tie almost everywhere, and an electric resistance score preferred corners; both were tried. Two-distance (the other side taking the better of a cell's two nearest) with the number of cells that give it and a pull toward the middle plays sensibly one move ahead, and worse looking two ahead.
+- **Races to a corner** sum each side's steps to its furthest goal cell. That alone left one marble at home, shut in by the other side's arrivals; counting the hindmost six times more plays every test game to a finish.
+
+### Along a route
+
+The search is of the turn, not of moves ahead: every way to play the dice that uses as many as the rules want, each final board weighed for the race, the points held, and each lone piece by how many of the other's 36 rolls hit it. The other's rolls are averaged by a table, not by searching its moves: cheap, and enough to play sensibly.
+
+### Made cheaper
+
+- Boards seen are remembered by a key of their pieces, and a move is dropped once plainly worse than the best.
+- In games of claims a **quiet** put (touching nothing) is searched once and its fellows count as equal. Not for lines, where corners and edges differ.
+- Boxes ready to close at the edge of the search are closed in one order: one closing never spoils another, so every order comes to the same boxes.
 - **It thinks beside the game:** in a window the search runs on a thread on a copied board, so the player's move is drawn first. With no window it runs in the frame, so tests replay the same.
-- A piece put in the same frame was once missed from the copied board, and Tic-Tac-Toe's smart level could lose; fixed.
-- **Along a route** (backgammon) the search is of the turn, not of moves ahead: every way to play the dice that uses as many as the rules want, each final board weighed for the race (pips still to go, the other's counted again for a hit), points held (more in the home six), and each lone piece by how many of the other's 36 rolls hit it times what it would lose. The other's rolls are averaged by a table of how many rolls reach each distance, not by searching its moves: cheap, and enough to play sensibly. Asked for no move (dice not rolled, or none fits) it presses the button where it is, which rolls or passes.
-- Volley's levels are plain `<computer>` conditions with no search; a paddle at the top must not reach a corner-to-corner ball.
-- **Watching** is `<people>0</people>` on the title's 0: no seat is a person's, and the first side gets its own computer condition, `<condition object="reds" variable="turn"><above>reds.person</above>`, which holds only on its turn with no one in its seat. No new word: a think with no class plays the side on its turn.
+
+### Watching
+
+`<people>0</people>` on the title's 0: no seat is a person's, and the first side gets its own computer condition, which holds only on its turn with no one in its seat. No new word.
 
 ## Open
 

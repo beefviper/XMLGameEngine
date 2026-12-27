@@ -60,17 +60,19 @@ Built by a state change count compared in `Engine::syncHeldKeysToState()` after 
 - **Analog is an `axis=` binding plus `<track />`:** the Atari paddle is a position, not a direction. `<track path>` follows a path's legs. Rejected: a velocity from a stick, a range on `<track>`.
 - Qt reads the mouse only (Qt 6 has no gamepad module). Open: right stick, triggers, more pads.
 
+## The shipped games' keys
+
+The convention is in [the shipped games](../reference/games.md#the-key-convention), held by a test.
+
+- **One pause key:** the Pause key (and a pad's Start) pauses and plays on in every game, and nothing else does.
+  - The author's call, over eighteen mixtures of Space, P and Escape: one key, the one named for it. Space is left to play again, and jump or fire.
+- **Keys every state shares** (F11 for the whole screen) sit in an `<inputs>` beside the states, the author's idea: "at the top of the states, like a global key". A state's own binding of the same button wins, as a `from=` state's does over the one it copies.
+  - Looked at: a game-level setting (`<window><fullscreenkey>`), which would hide a key outside the states where every other key lives.
+  - `<fullscreen />` is a flow command, like `<demo />`: the game asks, and the engine, which holds the window, toggles it after the frame. Each window library does it its own way (SFML makes the window anew, SDL2 and Win32 refit it, GLFW and raylib change the monitor's mode).
+  - Open: a laptop without a Pause key pauses with the pad or not at all.
+- **1 starts every game** (the author): the arcade's one player button, beside 2 for two players where a game has them, so the title key says how many play.
+
 ## Ideas
 
 - A frame-scoped **command queue** (input makes intents, update uses them): determinism, replay, network sync. The three layers are the same idea from the XML side.
 - Many-to-one bindings (two players steering one object); axis inversion as a binding attribute.
-- The shipped games' key convention is in [the shipped games](../reference/games.md#the-key-convention), enforced by `test_engine_input`.
-- **One pause key:** the Pause key (and a pad's Start) pauses and plays on in every game, and nothing else does.
-  - Before, games paused on Space, P or Escape in eighteen mixtures, Space only where it did not fire.
-  - The author's call: one key, the one named for it; Space is left to play again, and jump or fire.
-- **Keys every state shares** (F11 for the whole screen) sit in an `<inputs>` beside the states, the author's idea: "at the top of the states, like a global key". A state's own binding of the same button wins, as a `from=` state's does over the one it copies.
-  - Looked at: a game-level setting (`<window><fullscreenkey>`), which would hide a key outside the states where every other key lives.
-  - `<fullscreen />` is a flow command, like `<demo />`: the game asks, and the engine, which holds the window, toggles it after the frame. Each window library does it its own way (SFML makes the window anew, SDL2 and Win32 refit it, GLFW and raylib change the monitor's mode).
-  - All five window libraries read Pause; P was the fallback had one not.
-  - Open: a laptop without a Pause key pauses with the pad or not at all.
-- **1 starts every game** (the author): the arcade's one player button, beside 2 for two players where a game has them, so the title key says how many play.

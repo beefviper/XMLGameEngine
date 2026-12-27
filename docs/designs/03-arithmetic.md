@@ -34,17 +34,16 @@ Arithmetic (`window.width.center - ball.radius`) was the last thing hidden from 
 
 - The text was once worked out by exprtk, so it had functions (`max(...)`, `cos(... * pi / 180)`) and comparisons: a second, hidden maths vocabulary beside the tags.
 - **Then one small library of our own,** `load/calc`, of `+ - * /` and brackets. A function call stopped the load and said to write an operation.
-- **Chosen by the author (plan D8): no arithmetic in text at all.** `load/calc` now reads one number (a sign allowed) or one name, bound once to where the number lives. Arithmetic in text stops the load and shows the operation to write (for two terms, the exact tags). A value that comes out as infinity at load stops it too.
+- **Chosen by the author: no arithmetic in text at all.** `load/calc` now reads one number (a sign allowed) or one name, bound once to where the number lives. Arithmetic in text stops the load and shows the operation to write (for two terms, the exact tags). A value that comes out as infinity at load stops it too.
 - **Sides for the window edges:** `<left>`, `<right>` (in an `<x>`), `<top>`, `<bottom>` (in a `<y>`) put the object's own side on the window's, an optional `<offset>` measured in from the side, so `window.right - paddle.width - 12` is `<right><offset>12</offset></right>`. `<centered>` may hold an operation, a middle placed by a calculation.
 - **Long operations are laid out a `<value>` per line** in the games; short ones stay on one line.
 - Rejected: an expression backend behind a factory with exprtk as an option. Nothing a game writes would differ between them, and a game would fail on one the first time someone used a function.
 
 ## The survey for no arithmetic in text
 
-Plan task R12 counted every game text that calculates: 900, of which 627 are an `<x>` or `<y>`, 109 a size and 93 a number for `<set>`, `<inc>` or `<dec>`.
+Every game text that calculated was counted before it went: 900, of which 627 were an `<x>` or `<y>`, 109 a size and 93 a number for `<set>`, `<inc>` or `<dec>`.
 
-- By shape: a name plus or minus a number 382; names added or taken away 157; a name times a number (and a number) 143; a name and a name times a number 44; a number less a name 38; with a division 94; longer 42. 199 start from a `window.` name, and 100 are card layouts on `cardwidth` or `cardheight`.
-- So three in four are one name changed once or twice.
+- Three in four were one name changed once or twice, most often a name plus or minus a number. 199 started from the window's size.
 - All 900 were converted to operations and sides, with every start number unchanged.
 
 ## Schema

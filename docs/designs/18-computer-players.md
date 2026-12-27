@@ -1,6 +1,6 @@
 # Computer players
 
-Computer players said in the file, with the engine holding only the parts (what is still open is in [the plan's backlog](../plan.md#backlog)). The reference is [named computers](../reference/states.md#named-computers).
+**Status:** Built: computer players are said in the file, with the engine holding only the parts. Reference: [named computers](../reference/states.md#named-computers). What is still open is in [the plan's backlog](../plan.md#backlog).
 
 ## Four kinds
 
@@ -11,9 +11,9 @@ Computer players said in the file, with the engine holding only the parts (what 
 | Searching and playing cards | `<think computer>`: `game/think.cpp` (boards), `Holders::thinkHeld` (cards), `CellMaps::routePlan` (routes) | Checkers, Reversi, Four in a Row, Tic-Tac-Toe, Dots and Boxes, Crownfall, Crosswise, Starleap, Foxfold, Millward, Backgammon; Crazy Eights, Gin, Hearts, Spades |
 | Looking ahead | a bare `<think computer>` with no rules: `engine/ahead.cpp` tries plans on the game itself | Brickbat; any game with `xgecli --computer`, and the demos |
 
-## What the inventory found
+## What was found
 
-Before named computers, `<think object button>` with `<depth>`, `<worth sprite>` and `<avoid />` was all a file said; the rest was C++.
+Before named computers, a file could say how deep to look and little else; the rest was C++.
 
 1. **Measures and decisions were mixed.** Two-distance, steps to a goal, open runs, the 36-roll table and `odds` are measures: hard to say in a file, worth keeping in the engine. Which of them a computer weighs, how much, and how far it looks are decisions. Hold'em already split them right: the engine works out `odds`, the file decides.
 2. **A board was worth one measure, picked by priority** (connects, toward, lines, claims, pieces). A game could not weigh pieces and mobility, or a chain and the centre, together.
@@ -62,4 +62,4 @@ Wanted: a computer that can play **any** game, as the main player or an opponent
 
 ## Writing out
 
-A writer splices a rules computer in as the engine does, and a manner becomes a small check of when to tap. A computer looking ahead is the engine's, as the attract mode is; a searched game could still be written out as a small negamax plus its named measures.
+A writer splices a rules computer in as the engine does, and a manner becomes a small check of when to tap. A searched game is written out as a small negamax with the measures it names. A computer looking ahead is the engine's own.

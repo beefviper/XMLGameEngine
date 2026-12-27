@@ -34,7 +34,7 @@ Reached by removing a small scripting language that had grown inside attribute s
 
 ## Commands in groups
 
-- The schema once had one list of all commands, legal everywhere, and the loader turned away misplaced ones. **Chosen:** ten groups by what a command needs (changes, flow, self, steering, touch, edge, bounce, controls, cells, press), each command in exactly one, and each place naming the groups it takes. The table is in [commands](../reference/commands.md#where-a-command-can-go).
+- The schema once had one list of all commands, legal everywhere, and the loader turned away misplaced ones. **Chosen:** groups by what a command needs (changes, flow, self, steering, touch and so on), each command in exactly one, and each place naming the groups it takes. The table is in [commands](../reference/commands.md#where-a-command-can-go).
 - The loader's places are each verb's own, named from the same groups (`places::` in `verbs/verb.h`), and a test holds them against the schema ([verbs](14-verbs.md)).
 - Sorting found gaps, filled rather than written in: an action can now stop, reverse, spawn and steer, and a collision rule can fire.
 - Open: the two kinds of `<collision>` differ by attribute, which XSD 1.0 cannot tell apart; two tags would let the schema check it.

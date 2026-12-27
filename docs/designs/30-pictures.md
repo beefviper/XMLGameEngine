@@ -43,8 +43,8 @@ Text and `<image>` files are made by the engine as well (plutovg reads both), so
 
 ## Sheets
 
-- the author: sprite animations and card sheets are the same idea, so one neutral word for both, dead simple for a plain grid and able to say groups, margins, gaps, split runs and scattered pictures when needed.
-- **Sheets named once, in the `<pictures>`** (once a game-level `<sheets>`): a path, a grid (`<columns>`/`<rows>` or a `<cell>` size), `<margin>` and `<gap>` (0 when left out), `<hide>` for SVG.
+- Sprite animations and card sheets are the same idea (the author), so one neutral word for both, dead simple for a plain grid and able to say groups, margins, gaps, split runs and scattered pictures when needed.
+- **Sheets named once, in the `<pictures>`:** a path, a grid (`<columns>`/`<rows>` or a `<cell>` size), `<margin>` and `<gap>` (0 when left out), `<hide>` for SVG.
   - Sprites take `<cell sheet>` by column and row or by x, y, width, height; animations take `<cell>`s and runs of `<cells>` (`<count>`, `<down />`).
   - One reader (`picture/image.cpp`, plutovg for PNG, JPEG, BMP; lunasvg for SVG), one cutter, area-average shrink.
 - **Runs mirror group layout:** start, count, along or down. A run never wraps at the row's end; a split animation is two runs, as the author described it.

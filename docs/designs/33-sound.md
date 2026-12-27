@@ -49,7 +49,7 @@ A marching fleet should thump once per step, so the march quickens as the fleet 
 
   Prism Fall's shards are four frames (`a`, `b`, `a`, `b`), each playing its note, with `<seconds update="live">pace.beat</seconds>`, which the speed-up condition shortens as it speeds the fleet. The march then quickens with the fleet, as the arcade's does, with no tempo word and no sound made in play. It also gives footsteps on a walk and a flap on each wingbeat.
 
-A may come later, only if a game needs a pitch that slides with a number. Open: whether the fleet's own steps (a hop per frame of the animation instead of a velocity) should be the third piece, so picture, sound and step all keep one time.
+The fleet's own steps are the third piece: `<stepped />` moves it only as its picture changes ([looks](31-animation-and-looks.md#animation)), so picture, sound and step keep one time. A may come later, only if a game needs a pitch that slides with a number.
 
 ## Rejected
 

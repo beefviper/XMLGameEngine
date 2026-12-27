@@ -6,8 +6,7 @@
 
 One place for everything the engine knows about a verb.
 
-- A verb used to be spread over about ten: the schema, a list of tag names and a branch of `readCommand` in `load/xml.cpp`, a branch of `makeCommand`, a `Cmd*` struct, a lambda in `CommandExecutor::run`, a case of the load-time check, a table of places, a second table of tag names for messages, and the generator.
-- Adding one widened every list, and removing one cost as much, so none were removed.
+- A verb used to be spread over about ten places, from the reader to a table of names for messages. Adding one widened every list, and removing one cost as much, so none were removed.
 
 ## The shape
 
@@ -31,7 +30,6 @@ One place for everything the engine knows about a verb.
 - **Compiled as one.** Eighty small files each including the game's headers would more than double the build time, so CMake compiles the folder as one unit (`UNITY_GROUP`). Hence a verb's functions are named for it (`makeBounce`, `runBounce`), not hidden in an unnamed namespace where two files' would collide.
 - **Its own data.** `WrittenCommand` was one struct of about fifty fields shared by all, each meaning something different per verb (`amount` was a bounce's share, a hop's distance and a spawn's count). Now it holds the verb, its line, the names every command may have (`object`, `direction`, `into`...) and `own`, a `std::variant` of the verb's own data as written (`WrittenBounce`, `WrittenHop`, `WrittenSpawn`... beside `WrittenValue` in `game/command.h`). Each part is named for what it is there and is a `std::optional` when it may be left out; each struct lists its numbers for `WrittenCommand::forEachValue`, the one walk renames and live numbers go by.
   - Two verbs share one struct where they read alike: a hunt by hops reads a `WrittenHop`, a `<distribute>` a `WrittenSend`. A verb with nothing to work out keeps what it read as made (the cells of a `<trigger>` or a `<count>` are a `CellPlace`).
-  - `WrittenCommand` went from 3,328 to 2,496 bytes; a spawn's eleven numbers are most of it. It is load-time data only.
 - Rejected: one table of all verbs in one file (the first plan): it centralises the list but leaves each verb's code where it was.
 
 ## Open

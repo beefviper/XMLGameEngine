@@ -22,9 +22,9 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [scenes](12-scenes.md) | Scenes inside a state, ways, what conditions count | Built |
 | [pieces](13-pieces.md) | Pieces (the top-level `<objects>`), `from=` and the one change rule | Built |
 | [verbs](14-verbs.md) | A file per verb, the list, and why it is written out | Built |
-| [lists](15-lists.md) | Sequences as holders: the bag of seven, Crumbs' schedule, `top.` variables, spawn by member | Built |
-| [engine-structure](16-engine-structure.md) | Resources held once, parts as components, input/update/render, names | Built |
-| [object-parts](17-object-parts.md) | Every part of an object: size, how many objects use it, how each is held | Built |
+| [lists](15-lists.md) | Sequences as holders: the bag of seven, a schedule, `top.` variables, `<match>` | Built |
+| [engine-structure](16-engine-structure.md) | What an object is made of and why: parts, resources held once, names as ids | Built |
+| [object-parts](17-object-parts.md) | A store for each part, and what stays in the object | Built |
 
 ## Behaviour
 
@@ -32,8 +32,8 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 |---|---|---|
 | [computer-players](18-computer-players.md) | What every computer player decides and where: arcade steering, `<computer>` conditions, `<think>` | Built |
 | [claiming-area](19-claiming-area.md) | Claiming a field by drawing lines: on cells (Mowline), on true lines and polygons (Fenceline) | Built |
-| [collisions](20-collisions.md) | Detection, sweeps, pixels, riding and carrying, contacts, knocks, bounce by the normal | Built |
-| [collisions-open](21-collisions-open.md) | Weaknesses, response alternatives | Open |
+| [collisions](20-collisions.md) | Detection, sweeps, pixels, hitboxes, riding and carrying, contacts, knocks | Built |
+| [collisions-open](21-collisions-open.md) | Weaknesses, other ways to answer a touch | Open |
 | [motion](22-motion.md) | The verb principle, gravity, thrust, headings, hops, pulls, altitude | Built |
 | [platforming](23-platforming.md) | Standing, jumping, ladders, arc and grip | Built; air control Idea |
 | [chase-and-paths](24-chase-and-paths.md) | Chasing, aiming, mazes, paths, computer players | Built |
@@ -56,13 +56,13 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 
 | File | Topic | Status |
 |---|---|---|
-| [generator](40-generator.md) | XSLT writes the game as plain code, a word at a time | Retired, starting again |
+| [generator](40-generator.md) | XSLT writes the game as plain code, a word at a time | Built |
 | [writing-out](41-writing-out.md) | Why a description must be easy to write out; what a target must copy; what makes a file easy to write out | Built |
 | [backends](50-backends.md) | Interfaces and factories, scale, the library | Built |
 | [build-and-layout](51-build-and-layout.md) | CMake, output, folders, pipeline | Built |
-| [game-tests](42-game-tests.md) | A game's tests in XML: why a file and a schema of their own, and words any way of running a game can answer | Built for Volley |
+| [game-tests](42-game-tests.md) | A game's tests in XML: why a file and a schema of their own, and words any way of running a game can answer | Built |
 | [cli](52-cli.md), [gui](53-gui.md) | `xgecli`; `xgegui` | Built |
-| [games](54-games.md) | Games as tests: what each game forced, three written from the schema alone, the 2600 list | Built |
+| [games](54-games.md) | What each game forced, and three written from the schema alone | Built |
 | [packages](55-packages.md) | A game in one `.xge` file: what is in it, how it is made and read | Built |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |
 

@@ -22,14 +22,19 @@
 
 ## The inspector
 
-- Two tabs. **File** is the game file as written (`FileTree`): every element, attribute, text and comment in the file's order, an element's text on its own row, its name as a grey summary when it holds elements, the schema's documentation as the tip (`SchemaGuide`). It reads the text itself (`XmlText`), not through an XML library, so an edit can change only its own characters and a saved file differs from the old one by the edit alone: the author keeps writing the file by hand too.
-- An edit is played at once, without a save: the text goes to a hidden file beside the game (so its paths and schema resolve as the file's), is loaded, and is deleted (`GameSession::loadEdited`). A run of edits within 300 ms loads once. Undo keeps every text since the file was read: game files are small. A value over several lines is not edited in its row, where a text box would join the lines: it opens in a box of its own (`FileTree::editLines`), and `XmlText::setText` writes its lines with the file's own line ends; a true or false is a check box on the row itself.
-- A right click offers only what the schema lets the element hold and is not yet at its most. A new element comes with its required attributes and parts, each with a first value (the first word of a list, 0, false), so it is as near to loading as can be guessed; what still does not load says why above the tree, and Undo takes it back. Moves are not held to the schema's order: one that breaks it says so the same way. Why a game would not load shows below the tree, so the rows do not jump under the pointer; Reload, beside Reset, plays it again, the tree read again from the disk too when nothing is unsaved (a file fixed in another editor).
+- Two tabs. **File** is the game file as written (`FileTree`), every element, attribute, text and comment in the file's order, with the schema's documentation as the tip (`SchemaGuide`).
+- **An edit changes only its own characters.** File reads the text itself (`XmlText`), not through an XML library, so a saved file differs from the old one by the edit alone: the author keeps writing the file by hand too.
+- **An edit is played at once,** without a save: the text goes to a hidden file beside the game (so its paths and schema resolve as the file's), is loaded, and is deleted (`GameSession::loadEdited`). A run of edits within 300 ms loads once. Undo keeps every text since the file was read: game files are small.
+- **A value over several lines** opens in a box of its own, since a text box in the row would join the lines. A true or false is a check box.
+- **A right click offers only what the schema lets the element hold.** A new element comes with its required attributes and parts, each with a first value, so it is as near to loading as can be guessed. Moves are not held to the schema's order.
+- **Why a game would not load** shows below the tree, so the rows do not jump under the pointer, and Undo takes the edit back. Reload plays it again, read from the disk too when nothing is unsaved.
 - A value the schema leaves open (any name, any text) is a text box with a list: the names the file gives to elements of the attribute's tag (`object=` lists objects and groups), the values the attribute has elsewhere in the file, and the colour names when the value is a colour. The schema cannot say which tag an attribute names, so this reads it from the file.
 - **Live** is a tree of the running game: window, objects (a group once, its members under it), states. A value that can change has an editor acting on the running object at once (through `Game::setVariable()` so bound text follows). Editors are made only when a row opens (a big game has thousands). Not done: editing states, saving edits to XML.
 - A swap in progress must tolerate edits: a text box reporting an edit on losing focus once redrew a game with no window. `GameSession` ignores step, reset and redraw while loading or applying options.
 
-- **Frame times.** Step, draw and paint are each timed where they happen (`GameSession::advance`, `GameView::paintEvent`) and averaged over fps()'s half second, to find why the Qt renderer was uneven on Windows. A picture that did not change is not painted, so paint keeps its last measure.
+## Frame times
+
+Step, draw and paint are each timed where they happen (`GameSession::advance`, `GameView::paintEvent`) and averaged over fps()'s half second, to find why the Qt renderer was uneven on Windows. A picture that did not change is not painted, so paint keeps its last measure.
 
 ## xgecli's tools
 

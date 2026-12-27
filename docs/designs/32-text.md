@@ -18,7 +18,6 @@
   - Looked at: a word in the text (`<font>pixel</font>`, a reserved name a file could have), an attribute, the fonts as files beside the programs (one more thing to lose), a bitmap font as rows in the game file (each game standalone would carry the alphabet).
 - The fix for the cause rather than the symptom: the data-folder search that puts `assets/` in the working directory ([cli](52-cli.md)).
 
-
 ## Styles and centering
 
 - Need: a text took about ten lines (sprite, text, content, size, color, position), its size and color repeated across a game's title, pause and end screens, and 209 of the games' positions said `window.width.center - name.width / 2`, naming the object inside its own position.
@@ -37,7 +36,6 @@
   - Text rows are their padding apart top to top (chosen when only a window could measure text, and kept: lines of words read best spaced evenly); a row's padding is a paragraph step.
   - Looked at: a `<line>` piece inside one `<text>` (every window backend and the GUI would have to centre each line themselves), and members stacking by the group's padding (a second meaning for padding).
   - The games' title help lines moved onto it; lines of different styles (a banner, the start prompt) stay objects.
-
 
 ## Words
 

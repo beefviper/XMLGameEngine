@@ -8,8 +8,7 @@
 - **Chosen: a `<group>` beside `<object>`, with one rule: whatever a member leaves out it takes from its group.** Then it must be complete like an object. Position and velocity can come in halves (the group gives `<y>`, each member `<x>`).
 - A member may give its own sprites, animation, position and velocity, never collisions, actions, variables or timers: members act alike, and one that acts differently is an object beside the group.
 - **Members are ordinary objects.** A group is read as one written object per member; the engine remembers only `groupName`. The group's name means every member wherever a name is taken.
-- **A variable names one member.** `variable="dice.kept"` once set a single die quietly (the first, or the player on its turn), so Five Dice kept its holds across turns. Now a group there stops the load: a member is named (`dice.2.kept`, `self.kept`, `players.current.score` for the one on its turn), or `<set group="dice" variable="kept">` sets every member's. The author wanted which members to be said, not guessed; `group=` was his. A range of members, or some by a test, is open until a game needs it.
-- Lily Run and the rockets-through-debris race (now Comet Run) got about 30% smaller.
+- **A variable names one member.** A group's name there (`dice.kept`) stops the load, since it would set a single die quietly: a member is named (`dice.2.kept`, `self.kept`, `players.current.score` for the one on its turn), or `<set group="dice" variable="kept">` sets every member's. The author wanted which members to be said, not guessed; `group=` was his. A range of members, or some by a test, is open until a game needs it.
 
 | Option | Verdict |
 |---|---|
@@ -42,7 +41,8 @@
 ## Maps
 
 - **Problem:** a maze game's maze is hundreds of pieces; as groups the file would not show the maze.
-- **Chosen: `<map>`, rows of characters.** Pieces pick their character with `char=`; a group gets a member on every tile of it, an object takes the one tile it is on, and `between="right"` or `"down"` starts it half a tile on (the mouse of Crumbs starts between two tiles). The letter doubled (`@@`) was the first way; it hid the half tile in the drawing of the map, could not say "down" without a letter in two rows, and every generator had to look for the pair. A doubled letter now stops the load with the attribute to use. A piece is centred by its first look, or its largest when the first is empty: Crumbs' cookie starts as an empty look and was placed by its corner. Centring every piece by its largest moved the cats, whose scores are bigger than they are. Any character can be any piece.
+- **Chosen: `<map>`, rows of characters.** Pieces pick their character with `char=`; a group gets a member on every tile of it, an object takes the one tile it is on, and `between="right"` or `"down"` starts it half a tile on (the mouse of Crumbs starts between two tiles). Rejected: the letter doubled (`@@`), which hid the half tile in the drawing of the map. Any character can be any piece.
+- **A piece is centred by its first look,** or its largest when the first is empty (Crumbs' cookie). By its largest always would move the cats, whose scores are bigger than they are.
 - A map's members are named under the map (`maze.dots.17`), so two maps can each have `walls`; the group's own name still means all of them.
 - The layout is shared code (`WrittenMap`, `tilesOf`, `placeOnMap`).
 - Rejected: one element per piece kind, a separate legend. Open: a map taking pieces one by one from the pieces.

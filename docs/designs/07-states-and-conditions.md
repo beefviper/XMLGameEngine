@@ -8,11 +8,10 @@ A state is a **mode**: menu, play, pause, game over. It says what is shown, whic
 
 - **A stack.** `<push>`/`<pop>`; pause pushes `paused` and Space pops it. A bare `<reset />` from a state collapses the stack to the first state, so menu, play, game over, menu does not grow it.
 - **`<pop state="x" />`** replaces the current state ("this one goes, that one takes its place"). Chosen over a `<goto>` verb or `<reset to=>`: no new verb, and it reads as what happens.
-- **Shared sets, gone:** named `<keys>`, `<conditions>` and then `<shows>` sets at the top of `<states>` went once `from=` shared a state's keys, conditions and shows: the last two games with a `<shows>` set (Flak Lanes, Swarm Dive) used each in one state only.
-- **A state from another, `from=`:** the same word and change rule as scenes and [pieces](13-pieces.md): keys replace by key, conditions and timers by name. Done in shared C++ (`takeStates`). First built for 17 games whose win and lose screens differed in one text; those are now one end state with a look per outcome (below), so `from=` is left for states that really are another one changed (Swarm Dive's high-score letters, Crumbs' ready).
+- **A state from another, `from=`:** the same word and change rule as scenes and [pieces](13-pieces.md): keys replace by key, conditions and timers by name. It is for states that really are another one changed (Swarm Dive's high-score letters, Crumbs' ready); a win and a loss are one end state with a look for each (below).
 - **One set of state names:** every game has `title`, `playing`, `paused` and `over`, the end screen of a win, a loss or a draw alike. Other states are moments inside play (`ready`, `point`, `caught`, `blasted`, `landed`, `destroyed`, a player's turn, a high-score letter). Chosen so a reader, a test or a generator finds the same states in every file.
 - **Pause and title screens are written out in every game,** in one spelling a test holds. Making them a built-in default was considered and rejected: a hidden default breaks "one file is the whole game".
-- **States own objects** ([scenes](12-scenes.md)); before, every shown object with a velocity moved, so a marching fleet could not stand still behind the menu.
+- **States own objects** ([scenes](12-scenes.md)), so a marching fleet can stand still behind the menu.
 - **Passing data between states is a look:** the end state owns one object with a look per outcome, and the winning condition `<become>`s it before pushing. Numbers go by path. Shelved: a reserved name for the object that triggered it (a name whose meaning changes while running).
 
 ## Conditions
@@ -21,22 +20,27 @@ A state is a **mode**: menu, play, pause, game over. It says what is shown, whic
 - Checked each frame while the state is current; **the first that holds runs and no more that frame.** Tests are named for what they test: `<atleast>`, `<atmost>`, `<above>`, `<below>`, `<equal>`, `<remaining>`. `<atmost>` because a variable can skip zero; `<above>` is strict since a tie is a third outcome.
 - A filter matching nothing warns at load, since "none left" would be true at once.
 - **The number is content**, read as the game runs when it names something that changes (`<above>gun2.score</above>`, `Condition::live`). It replaced `object=`/`variable=` on the test tag, which read ambiguously.
-- **`<any>`** of `<condition>`s, one test each, since the tests of a real "or" are about different things. An "and" is a condition in a condition (below), so `<all>` went: first from a condition's head and a rule's checks, where it said the same thing twice, then from `<any>` too, where its one use (Baseline) read as well as two conditions. Rejected: `and=`/`or=` chains, `<not>` (each test has its opposite).
+- **`<any>`** of `<condition>`s, one test each, since the tests of a real "or" are about different things. An "and" is a condition in a condition (below), so there is no `<all>`. Rejected: `and=`/`or=` chains, `<not>` (each test has its opposite).
 - **`total=`** (count, sum, highest, lowest) makes one number over everything matched, so "at least three bullets in flight" needs nothing new.
 - **`distance=`** measures to the nearest of a name; with `total="lowest"`, "nothing near" is one test (Void Drift's respawn).
-- **Conditions in conditions** (the author: the card games' rules read as "a random list of tags"): a condition holds conditions, so a shared test is written once above what it governs, the reuse rule applied to rules. The engine flattens them (`flattened()`) into the plain first-that-holds list, so nothing else changed. Counted before: Blackjack, Spades, Hearts and Gin repeated the test before in 8 to 11 of 14 to 16 conditions.
-- **`<first>` and `<otherwise>`** (the author's idea): the holder's commands were first loose after its conditions, meaning "when none holds", which was easy to misread (two games were written wrong that way), and what every case did was written in each.
-  - Now `<first>` runs before the cases, `<otherwise>` when none holds, and loose commands beside conditions stop the load.
+
+### Conditions in conditions
+
+- **A condition holds conditions** (the author: the card games' rules read as "a random list of tags"), so a shared test is written once above what it governs, the reuse rule applied to rules. The engine flattens them (`flattened()`) into the plain first-that-holds list, so nothing else changed.
+- **`<first>` and `<otherwise>`** (the author's idea). Loose commands after the conditions, meaning "when none holds", were easy to misread.
+  - `<first>` runs before the cases, `<otherwise>` when none holds, and loose commands beside conditions stop the load.
   - Flattened as `<first>` put before each case's commands.
   - `<run>` was the author's first word, but a pattern's `<run>` is cards in a row; `<always>` and `<none>` were the other candidates.
 - **Conditions in more places** (the author: "there needs to be more and/or robust conditions, and places to place them"): an action's condition holds conditions as a state's does, and an object's or a state's timer holds conditions too, so a timer no longer triggers an action only to reach one (Homefold's lambs). In an action each case is a command run when the case before does not hold (`WrittenCondition::unheld`, `WhenBody::otherwise`), the flattened list as an if/else chain. A holder may test nothing, to choose the first that holds (Hold'em's choice of words, once four conditions overriding one another by order). Keys and rules stay as they are: a key triggers an action, and a rule's checks and nested rules already say "and".
-- **A look is the phase:** `sprite=` on a condition tests what an object shows. Games kept a `phase` number beside a look saying the same thing; the number goes. `sprite=` over `from=` (which reads as changing from).
+
+### What a condition can say
+
+- **A look is the phase:** `sprite=` on a condition tests what an object shows. So no game keeps a `phase` number beside a look saying the same thing. `sprite=` over `from=` (which reads as changing from).
 - **One rule for every player:** a class condition's commands name `self` (each one it holds for) and `others`, as rules and path steps already name theirs; `<lowest />`/`<highest />` pick one. Hearts wrote its win and its moon four times each, once a player. Made at load as one command list per object it may match (`Condition::each`); what names neither runs once. Rejected: a loop verb (programmy).
 - **Once, by `on=`** (the author picked it over a `<once />` tag and over the key words `press`/`release`): games kept a flag variable beside a test (`bonus`, `placed`, `awake`) only to run its commands once, the flag set in the same commands. `on="start"` and `on="end"` say it of the condition itself, the way `on=` already names a key's moment. A condition testing nothing with `on="start"` is the moment its state or scene begins, which three games marked with a flag.
   - Each `Condition` keeps what held when last watched (`Condition::Edge`), for each object when its commands name `self`. Every `on=` condition is watched each frame before any runs, so one that does not get to run (first that holds wins) still sees its start; it runs when the list next gets to it.
   - A start is the condition's own, not its holder's: in a holder, `on=` is for the whole flattened case.
   - Not in actions, rules or `<computer>`: those are looked at when something happens, not every frame, so they have no "last time" to compare with.
-- **One word, `<condition>`:** the test inside `<any>` and a rule was once `<check>`; the schema gives one word two shapes by where it stands.
 
 ## Keeps, tables, turns, demos
 
@@ -48,7 +52,7 @@ A state is a **mode**: menu, play, pause, game over. It says what is shown, whic
 
 ## Players as a group
 
-- **Wanted:** board games, card games, Cannon Hill and Hold'em share one world, and the players take turns in it. Before, each game kept a turn variable, looks gating every key, a second hand object for the computer and an F-key for it to press (Crazy Eights: four turn values, F12, a `cpuhand`).
+- **Wanted:** board games, card games, Cannon Hill and Hold'em share one world, and the players take turns in it. Otherwise each keeps a turn variable, looks gating every key, and a second hand for the computer.
 - **Chosen (the author agreed):** the players are a `<group>` with `<turns />`, in the order written. Keys reach only the member on its turn; a member with a `<think>` is the computer's, and answers only the presses the computer makes for it, on the same keys a person uses. `<pass />` (the word arcade turns use) hands the turn on. Live `turn` is 1 or 0 on each member, so a live text can say whose turn it is.
 - A member may give its own `<variables>`, `<owns>` and `<think>`: the same take-and-change rule as sprites.
 - **Board games on it:** each member `<owns class>` its pieces, so one cursor and class-less `<put />`, `<pick />`, `<think>` and marks play for the member on its turn. A `<computer>` `<think>` walking the picker keeps people's keys and pointer off it while its condition holds, and taps its key, so a person's next press is never lost. Rejected: a cursor per player (two of everything again).

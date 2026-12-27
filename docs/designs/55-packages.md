@@ -4,7 +4,7 @@
 
 ## What was wanted
 
-- One file to give somebody: the game's description and what it needs, and nothing else. No program and no library goes in: those are the engine's, and a download of the engine is a matter of its own ([plan](../plan.md#p3-a-download)).
+- One file to give somebody: the game's description and what it needs, and nothing else. No program and no library goes in: those are the engine's, and a download of the engine is a matter of its own ([plan](../plan.md#r-release-10)).
 - A package is complete. It never names a file outside itself.
 
 ## The file
