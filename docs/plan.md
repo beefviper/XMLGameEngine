@@ -29,6 +29,7 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | **Better games** | | | |
 | [G. The generators' gaps](#g-the-generators-gaps) | a new game written out the first time, not only the shipped ones | M | proposed |
+| [K. Kinds of game still missing](#k-kinds-of-game-still-missing) | the standard one-screen games the language cannot say cleanly | L, in steps | proposed |
 | **After 1.0** | | | |
 | [D. Drawing in xgegui](#d-drawing-in-xgegui) | pictures, maps and places edited by hand | L | proposed |
 | [S. Stop and go on later](#s-stop-and-go-on-later) | a game closed and gone on with; the base for rewind | L | proposed |
@@ -111,6 +112,23 @@ git checkout working
 - [ ] **2. Games never seen (M).** Five or six small games of known words, written as a newcomer would (the guide's Rally already writes out with both), each written, built and played by its tests. What is refused or plays wrong is filled in, a word at a time. **Check:** they join `xge/tests/written/descriptions/` with nothing added for them.
 - [ ] **3. The worst of the list (M, in steps)** as the author picked.
 
+### K. Kinds of game still missing
+
+**Why.** A search through lists of the early arcade, console and home computer games found the kinds below still out of reach, or said only by a trick. Where they come from, what was tried, and what turned out to be sayable already is in [the survey](designs/56-missing-kinds.md). Each would be a new optional word, so any of them can also come after 1.0 without breaking a file.
+
+Each step brings its word and one original game that needs it, with the game's tests, and both generators. The words are suggestions. In the order of how much each opens for its size:
+
+- [ ] **1. The author:** which of these are wanted, and before or after 1.0. Suggested before: 2 to 4.
+- [ ] **2. Pieces that touch (M).** A check beside `<line>`: so many of a class that touch, alike by a variable; and a way to close up an empty column. Opens the kinds of Puyo Puyo and Chain Shot, and is the ground for Go. **Check:** four that touch go, three stay, and a patch round a corner counts.
+- [ ] **3. One cell beside (S).** A place beside `<here />` and `<around>` that names one neighbour, slants too. Opens rocks that roll off one another (Boulder Dash's kind) and mahjong solitaire. **Check:** a rock on a rock rolls only where the cell beside and the one under that are free.
+- [ ] **4. The second stick (S).** A pad's right stick, as an axis and as four buttons, in every window library that reads pads, so one stick moves and the other fires eight ways (Robotron's kind). **Check:** a test drives both at once; **the author** tries a real pad.
+- [ ] **5. A step toward something, on cells (S).** `<hunt>` by hops for a piece on cells, four or eight ways, instead of eight conditions. Opens the turn-by-turn chase (Robots). **Check:** two robots that step onto one cell both go.
+- [ ] **6. Moves by distance (M).** In `<moves>`, up to so many steps, round what is in the way, with ground that costs more, and the computer's search knowing it. Opens Archon's kind and small war games. **Check:** the cells marked are exactly those in reach.
+- [ ] **7. Chess by its rules (M).** A step only when it takes, a first move of its own, castling, en passant, and check. Crownfall left [check](designs/26-board-games.md) out on purpose, so this is worth it only for real chess. **Check:** known positions give the known number of moves.
+- [ ] **8. A loop that catches (M).** What a line drawn any way has closed round (Quantum's kind). **Check:** one inside is caught, one outside is not.
+
+**Trial games, probably with no new word:** a team sport (soccer or hockey on one screen), a sowing game (Awari's kind), a mirror puzzle on cells, a ruling game (Hamurabi's kind). Each is an M; what one cannot say comes back here.
+
 ## After 1.0
 
 ### D. Drawing in xgegui
@@ -154,8 +172,9 @@ Not ordered and not decided. Each item points at the design file that holds the 
 |---|---|
 | **Moves as timelines** (key sequences, blocking, hit-stun, rounds) | Animations that run once and a hitbox per frame are built; `sparring` proves them. Stop before combos |
 | **A deck of single cards**, each its own picture and numbers ([cards](designs/27-cards.md)) | Wait until a game cannot be written without it |
-| **Typed text, a word as data** (word games, initials beyond `<letter>`) | Small genre, large addition: version 2 unless the author says otherwise |
-| **Team sports, management games** (number entry and report screens) | Not surveyed in depth |
+| **Typed text, a word as data** (Hangman's hidden word asked for any letter, word games, initials beyond `<letter>`) | Small genre, large addition: version 2 unless the author says otherwise |
+| **Sums among cards** (Cribbage's fifteens), **a partner's hand played for them** (Bridge) | One pattern word and one turn word, each for a single game: wait for the game |
+| **Standard kinds found missing** | [Block K](#k-kinds-of-game-still-missing) |
 
 ### The games
 
@@ -173,7 +192,8 @@ What [a playtest](reference/programs.md#the-playtest-report) of the shipped game
 - **Scenes** ([scenes](designs/12-scenes.md)): drawing `<random>`s again on entering; maps of many screens (Robot Halls' larger grid of rooms); who entered and from which side; taking a copied condition or timer away.
 - **Pieces** ([pieces](designs/13-pieces.md)): placing a waiting piece other than beside its spawner; a map's pieces taken from the pieces one by one; changing a numbered member (`rocks.2`) without naming it.
 - **Platforms** ([platforming](designs/23-platforming.md)): air control.
-- **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells.
+- **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; a chain that wraps round its map (a snake through a tunnel).
+- **A fault: a slanted `<hop>` with no distance crashes the load.** `<hop direction="down-right" />` on cells should go one cell, as a straight one does; `makeHop` reads a distance that is not there. Writing `1` in it works.
 - **Board games** ([board-games](designs/26-board-games.md)): Backgammon's computer looking a roll deeper, and judging the cube beyond the race.
 - **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows. Dropped by the author as other forms of a game, not missing rules: Blackjack's shoe; Hold'em with more players, side pots or no limit; Hearts' passing all at once; TriPeaks and Golf (new games, not rules).
 - **Rewind** (the author): play run backward a step at a time, beside `<undo />`. `<undo />` keeps a step for each press that changed the game (only the objects that changed, a few kilobytes a move); a rewind needs a step for every frame of an action game, so it wants a cheaper record (changes only, a ring of the last seconds) and a word for how far back. It shares its base with [block S](#s-stop-and-go-on-later).

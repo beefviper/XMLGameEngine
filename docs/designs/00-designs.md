@@ -64,6 +64,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [cli](52-cli.md), [gui](53-gui.md) | `xgecli`; `xgegui` | Built |
 | [games](54-games.md) | What each game forced, and three written from the schema alone | Built |
 | [packages](55-packages.md) | A game in one `.xge` file: what is in it, how it is made and read | Built |
+| [missing kinds](56-missing-kinds.md) | A survey of single-screen games, and which kinds the language cannot say | Ideas |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |
 
 ## Keeping these files
