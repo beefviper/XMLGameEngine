@@ -24,7 +24,7 @@ So remapping a key is one edit in one state, a key can do different things in di
 - **Names** are lowercase: `a`-`z`, `num0`-`num9`, `numpad0`-`numpad9`, `f1`-`f15`, `space`, `enter`, `escape`, `backspace`, `tab`, `left`, `right`, `up`, `down`, `home`, `end`, `pageup`, `pagedown`, `insert`, `delete`, `pause`, `lshift`, `rshift`, `lcontrol`, `rcontrol`, `lalt`, `ralt`, and a few more in `engine/keys.cpp`.
 - **The mouse and pads** are keys too: `mouse.left`, `mouse.right`, `mouse.middle`; for two pads `pad1.a`, `.b`, `.x`, `.y`, `.lb`, `.rb`, `.back`, `.start`, `.up`, `.down`, `.left`, `.right` (and `pad2.`), named for an Xbox pad. A pad's directions are its d-pad or its left stick past halfway.
 - A mouse button counts only when it goes down over the game's own pixels, not on the title bar, a menu or the bars beside a stretched picture.
-- **A key's commands run in order**, and a `<trigger from=>` answers the look its object had at the press, so one trigger changing the look does not let a later one answer the new look too. The look is asked at the press alone: letting the key go ends what it began whatever the look by then.
+- **A key's commands run in order.** A `<trigger from=>` answers the look its object had at the press, so one trigger changing the look does not let a later one answer the new look too. Letting the key go ends what it began, whatever the look by then.
 - **`<otherwise>` in a trigger**: commands run only when the action it runs was refused (a `<place />` that may not go there, a `<pick>` of nothing). Not showing its `from=` look is not a refusal: then neither runs. For now only a key's trigger holds one.
 
   ```xml
@@ -32,7 +32,7 @@ So remapping a key is one edit in one state, a key can do different things in di
     <otherwise><trigger object="hand" action="back" /></otherwise>
   </trigger>
   ```
-- **Keys several states share** come with a state [`from=`](states.md#a-state-from-another) another: its own inputs go over the copied ones, key by key.
+- **Keys several states share:** a state [`from=`](states.md#a-state-from-another) another takes its keys, its own going over the copied ones key by key.
 - **Keys every state shares** are an `<inputs>` beside the states, after their `<objects>`. Every state answers them, unless its own inputs take the same button or axis. Every shipped game puts F11 there:
 
   ```xml
@@ -60,8 +60,8 @@ So remapping a key is one edit in one state, a key can do different things in di
 </inputs>
 ```
 
-- **`<people>N</people>`** (a command, 0 to 4, at first 1) says how many people play: seats 1 to N are theirs, the rest are the [computer's](states.md#computer-players). With 0 the computer plays every seat it has a condition or a `<think>` for, to watch (0 on the title of every game with a computer player). `<people />` reads the count back as a [value](format.md#the-windows-numbers), so a win screen can say YOU or PLAYER 1.
-- **A seat nobody has answers no key from the keyboard**, nor the mouse, so the second player's keys do nothing against the computer, with no rule saying so. Letting go of one does nothing either: a key the computer holds stays held until the computer lets it go. When a turn passes and the computer presses a key a person still holds, the person's is let go first, so the press counts.
+- **`<people>N</people>`** (a command, 0 to 4, at first 1) says how many people play: seats 1 to N are theirs, the rest are the [computer's](states.md#computer-players). With 0 the computer plays every seat it can, to watch. `<people />` reads the count back as a [value](format.md#the-windows-numbers), so a win screen can say YOU or PLAYER 1.
+- **A seat nobody has answers no key from the keyboard**, nor the mouse, so the second player's keys do nothing against the computer, with no rule saying so. A key the computer holds stays held until the computer lets it go; one a person still holds as the turn passes is let go first, so the computer's press counts.
 - **`from=` an earlier seat** gives a seat the same keys, for players taking turns at one keyboard: a key in several seats answers the seat of the [players group](states.md#players-as-a-group) member on its turn, its number in the group. A seat may add keys of its own.
 - **`pad.left` in a seat** (any pad button, and `pad.x`/`pad.y` for an axis) is that seat's own pad: `pad1.left` in seat 1, `pad2.left` in seat 2. A seat `from=` another takes these on its own pad, so seat 2 `from="1"` plays turns on pad 2, and neither pad does anything on the other's turn. Outside a seat, or in seat 3 or 4, it stops the load: there are two pads.
 - A state [from another](states.md#a-state-from-another) takes its seats too, key by key.
@@ -102,7 +102,8 @@ So remapping a key is one edit in one state, a key can do different things in di
 
 ## Held keys and state changes
 
-- **A held `<move>`** records its direction's step while down. On every key change the velocity along that axis is worked out from both directions, so Down held and Up tapped cancel, and two axes make a diagonal. A key on one axis leaves the other alone: walking does not stop a fall. On a [map](maps.md#moving-on-cells)'s cells the last key pressed says the way, and letting it go leaves the piece going the way of the one still down.
+- **A held `<move>`** gives a velocity while the key is down. Up and Down held together cancel, and two axes make a diagonal. A key on one axis leaves the other alone: walking does not stop a fall.
+- **On a [map](maps.md#moving-on-cells)'s cells** the last key pressed says the way, and letting it go leaves the piece going the way of the one still down.
 - **A held verb in a `<condition>` of an action** is let go as the key is, while the condition holds: Volley's second player's paddle stops when Up is let go.
 - **`<thrust>` and `<turn>`** are held the same way but add for as long as they are held, so what was gained stays when let go. `<drag>` gives thrust a top speed.
 - **One-shot verbs** (`<hop>`, `<jump>`, `<fire>`, a state change) run only on a real press. Two hops in one frame keep the later.

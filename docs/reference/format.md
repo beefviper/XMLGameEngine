@@ -29,12 +29,21 @@ One `<game>` root, its children in this order (the schema enforces it):
 ```
 
 - **How it plays comes first; what it sounds and looks like last.** Sounds and pictures are long and say little about the rules, so they sit under the states, and a sprite takes a picture by name: `<bitmap from="ship" />` ([bitmaps](pictures.md#bitmaps)).
-
-- **Where an object is written says how long it lasts,** and the deeper it is written, the shorter: the top-level `<objects>` never (they are [pieces](objects.md#pieces-and-from), taken below or only spawned), `<states>`' own `<objects>` for the whole game, a [state](states.md#states)'s while it is current, a [scene](states.md#scenes)'s while that scene is current. An object is only a definition; where it stands says whether, and for how long, it is in play.
 - **Numbers are a second:** speeds are pixels a second, pulls pixels a second each second, turns degrees a second, held counts added each second, and `<drag>` and `<grip>` half-lives in seconds ([units](../designs/29-time.md#units)).
-- A game with no `xsi:noNamespaceSchemaLocation` is checked against the engine's own: the `xgedef.xsd` beside it or in the nearest folder above it, else the one in the working folder (the games folder), which is also where a game that names `xgedef.xsd` finds it when it is nowhere nearer. The schema checks shape and where each command may go; the loader checks names and meaning once everything is read.
+- **It is checked twice.** The schema checks shape and where each command may go; the loader checks names and meaning once everything is read. A game naming no schema, or plain `xgedef.xsd`, is checked against the nearest `xgedef.xsd`: beside it, in a folder above it, else in the games folder.
 - **A file a game names** (a `<path>`, a `<font>`) is looked for beside the game, then in the games folder. A game and its files can be [packed](programs.md#packed-games) into one `.xge`.
-- **A load error says where:** the path to the tag, then the line of the file it is on: `object 'duckling' > <sprite> > <polygon>: unknown <corner>; ... (line 8)`. A misspelt name found once everything is read gives the line of what holds it (the rule, condition, object or state; for a command in an action, its object). A member of a group gives its group's line.
+- **A load error says where:** the path to the tag, then the line it is on: `object 'duckling' > <sprite> > <polygon>: unknown <corner>; ... (line 8)`. A misspelt name gives the line of what holds it (the rule, condition, object or state); a member of a group, its group's.
+
+## How long an object is in play
+
+Where an object is written says how long it lasts, and the deeper it is written, the shorter:
+
+| Written in the `<objects>` of | In play |
+|---|---|
+| the game | never: they are [pieces](objects.md#pieces-and-from), taken below or only spawned |
+| `<states>` | the whole game |
+| a [state](states.md#states) | while that state is current |
+| a [scene](states.md#scenes) | while that scene is current |
 
 ## The format's one rule
 
@@ -44,7 +53,7 @@ One `<game>` root, its children in this order (the schema enforces it):
 <inc variable="paddle1.score" />                          <!-- names -->
 <collision edge="left"> ... </collision>                  <!-- picks -->
 <radius>10</radius>                                       <!-- a number: content -->
-<chase object="hero">2</chase>                            <!-- a verb's one number: content -->
+<chase object="hero">90</chase>                           <!-- a verb's one number: content -->
 <hop direction="up">rowgap<seconds>hoptime</seconds></hop> <!-- more numbers: named tags -->
 ```
 

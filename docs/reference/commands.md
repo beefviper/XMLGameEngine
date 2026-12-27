@@ -38,7 +38,13 @@ Commands are sorted by what they need. Each place takes only the groups that mea
 <fire object="bullet" /><play sound="shoot" />   <!-- sounds only when a shot leaves -->
 ```
 
-Refused are: a `<fire>` or `<spawn>` at its `<most>`; a `<hop>` or hunt by hops in the air or landing outside the window; a `<jump>` off the ground; an `<aim>` with `<lined>` not lined up; a [`<pick>`, `<place>` or `<put>`](boards.md#the-picker) that is no move; a card [`<send>` or `<distribute>`](cards.md#holders) with nothing to send; a `<carry />` of what it has, or has just put down and still touches; a spawn into a taken cell. So write the verb first and its answers after.
+So write the verb first and its answers after. Refused are:
+
+- a `<fire>` or `<spawn>` at its `<most>`, and a spawn into a taken cell;
+- a `<hop>`, or a hunt by hops, in the air or landing outside the window; a `<jump>` off the ground;
+- an `<aim>` with `<lined>` not lined up;
+- a [`<pick>`, `<place>` or `<put>`](boards.md#the-picker) that is no move, and a [`<send>` or `<distribute>`](cards.md#holders) with nothing to send;
+- a `<carry />` of what it has, or has just put down and still touches.
 
 An object out of play does nothing when its action is pressed or triggered; letting go still lets go.
 
@@ -64,14 +70,25 @@ An object out of play does nothing when its action is pressed or triggered; lett
 
 | Command | Does |
 |---|---|
-| `<chase object="hero">1.5<near>100</near></chase>` | heads straight for the nearest of that name at that speed, stopping within `<near>`, inside the step it is run in if it gets there. It acts once, so a timer repeats it |
+| `<chase object="hero">90<near>100</near></chase>` | heads straight for the nearest of that name at that speed, stopping within `<near>`, inside the step it is run in if it gets there. It acts once, so a timer repeats it |
 | `<aim object="man" />` | its next `<fire>`s go straight at where that one was. `<lined>8</lined>`: only along one of eight ways, within 8 pixels, else refused. `<lead object="shot" />`: at where it will be when a shot of that piece's speed meets it, if it keeps going as it goes (Void Drift's small hunter) |
 | `<follow path="dive" />` | flies a [path](timers.md#paths); `object="aliens"` sends every one, `<stagger>0.15</stagger>` apart; `<nearest>2</nearest>` only the two nearest |
 | `<shift object="aliens"><x>sway.way</x></shift>` | moves those objects, and the places they fly home to; a reset puts them back |
 | `<go direction="left">speed</go>` | a [maze walker](maps.md#walking-a-map) turns that way at the first tile it can; on cells, keeps stepping |
-| `<hunt object="mouse">2<ahead>4</ahead><with object="ginger" /><retreat object="corner">8</retreat></hunt>` | a maze walker, at every tile, takes the open way whose next tile is nearest a target: the quarry, `<ahead>` tiles in front of it, doubled away from a `<with>` partner, or a corner while within `<retreat>` tiles. Ties go up, left, down, right. With `<search />` last, the open way on the shortest way to the target's tile instead (Dark Manor's rat) |
+| `<hunt object="mouse">120</hunt>` | a maze walker takes, at every tile, the open way whose next tile is nearest the quarry ([more below](#hunting)). Ties go up, left, down, right |
 | `<hunt object="pip"><hop><x>32</x><y>48</y><seconds>0.3</seconds></hop></hunt>` | hunts by hops: of four hops, the one landing nearest the target |
-| `<wander>1.25</wander>` | a maze walker takes a random open way at every tile, never back |
+| `<wander>75</wander>` | a maze walker takes a random open way at every tile, never back |
+
+### Hunting
+
+What stands in a `<hunt>`, after its speed, says what the walker heads for instead of the quarry itself:
+
+| Inside | Heads for |
+|---|---|
+| `<ahead>4</ahead>` | that many tiles in front of it |
+| `<with object="ginger" />` | that spot doubled away from a partner, so the two close in from both sides |
+| `<retreat object="corner">8</retreat>` | the corner, while within 8 tiles of the quarry |
+| `<search />`, last | the same, by the shortest way through the maze rather than the nearest next tile (Dark Manor's rat) |
 
 `<go>`, `<hunt>` and `<wander>` steer a [field's rider](maps.md#fields-of-lines) too, along the field's lines.
 

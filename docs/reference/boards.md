@@ -22,18 +22,33 @@ Checkers' red pieces:
 </group>
 ```
 
-- **`<moves>`** come after `<joins>`. A `<step>` goes to the empty cell that many cells across and down (`<y>` grows down the board). A `<jump class="white">` goes over a piece of that class into the empty cell beyond, and takes it.
-- **`<slide>`** steps that way again and again: to any empty cell before a piece or the edge stops it (Crownfall's towers, lances and sage). **`class=` on a `<step>` or `<slide>`** lets it end on a piece of that class too, taking it: `<slide class="silver"><x>0</x><y>-1</y></slide>`.
-- **`<leap>`** goes over any piece, of either side, into the empty cell beyond, and takes nothing. A piece that has leapt may leap on, as far as the player likes: the run ends when the picker places it on the cell it stands on, and never ends back where it began (Starleap's marbles), which `<marks>` leave out too. Steps and leaps share a set; a step ends the move at once.
-- **`<fly>`** goes to any empty cell of the map. With `<atmost>3</atmost>` it does only while its class has at most that many pieces on the map, and the steps go on as before: `<fly><atmost>3</atmost></fly>` is a mill game's side down to its last three stones.
-- **`<toward class="bottom" />`**, after the moves, says where the pieces are going: the cells holding a piece of that class on a map laid where the board is. **Live number `arrived`** is 1 for a piece on such a cell, so `class="red" variable="arrived" total="sum"` reaching 10 is a side that has crossed. **Live number `covered`**, on anything in a cell, counts the pieces (what has `<moves>`) standing on its cell on a map laid where its own is: Starleap's far point is full when its holes' `covered` sum to 10, and won when one of them is the side's own `arrived`, so a marble the other side leaves there counts as the side's.
-- **On a board of [edges](maps.md#edges)** each move goes along the line drawn that way: Foxfold's hens step and its fox jumps only where a line is drawn, Millward's stones step to the next point of their square or spoke.
-- **`<supply>9</supply>`**, after the moves (and `<toward>`): each side [puts](#the-picker) that many of these before any of them moves. The member that `<owns>` the class counts them down in its **live number `supply`**; while it is above 0 its pieces cannot be picked up, and at 0 no more are put (Millward's stones).
-- **One set per look**: `<moves sprite="king">` while it shows that look, the plain `<moves>` otherwise.
-- **`<forced />`** first: while any piece of its class can jump, it may only jump.
-- **A run of jumps**: a piece that has jumped and can jump again must.
-- **`<promote sprite="king"><row>1</row></promote>`** last: a piece moved onto that row takes that look, and its move ends.
-- **Live number `moves`**: how many moves a piece can make now, counted each frame before the conditions. `class="white" variable="moves" total="sum"` at 0 is a side that is stuck.
+`<moves>` come after `<joins>`, one set per look: `<moves sprite="king">` while it shows that look, the plain `<moves>` otherwise. Each way in it is a tag, its `<x>` cells across and `<y>` down the board:
+
+| Way | Goes |
+|---|---|
+| `<step>` | to the empty cell there |
+| `<slide>` | that way again and again: to any empty cell before a piece or the edge stops it (Crownfall's towers) |
+| `<step class="silver">`, `<slide class="silver">` | onto a piece of that class too, taking it |
+| `<jump class="white">` | over a piece of that class into the empty cell beyond, taking it |
+| `<leap>` | over any piece, of either side, into the empty cell beyond, taking nothing |
+| `<fly>` | to any empty cell of the map. With `<atmost>3</atmost>`, only while its class has at most that many pieces on the map: a mill game's side down to its last three stones |
+
+- **A run of jumps:** a piece that has jumped and can jump again must.
+- **A run of leaps** goes on as far as the player likes, and ends when the picker places the piece on the cell it stands on, never back where it began (Starleap's marbles). A step ends the move at once.
+- **`<forced />`**, first: while any piece of its class can jump, it may only jump.
+- **`<promote sprite="king"><row>1</row></promote>`**, last: a piece moved onto that row takes that look, and its move ends.
+- **`<supply>9</supply>`**, after the ways: each side [puts](#the-picker) that many before any of them moves (Millward's stones). Until then its pieces cannot be picked up, and after, no more are put.
+- **`<toward class="bottom" />`**, after the ways: where the pieces are going, the cells holding a piece of that class on a map laid where the board is.
+- **On a board of [edges](maps.md#edges)** each move goes along the line drawn that way: Foxfold's hens step only where a line is drawn.
+
+**Live numbers** these give:
+
+| Number | Of | Is |
+|---|---|---|
+| `moves` | a piece | how many moves it can make now. `class="white" variable="moves" total="sum"` at 0 is a side that is stuck |
+| `supply` | the member that `<owns>` the class | how many it has still to put |
+| `arrived` | a piece | 1 on a cell it goes `<toward>`: a sum of 10 is a side that has crossed |
+| `covered` | anything in a cell | how many pieces (what has `<moves>`) stand on its cell, on a map laid where its own is. Starleap's far point is full when its holes' `covered` sum to 10, whoever's the marbles are |
 
 ## The picker
 
@@ -48,8 +63,6 @@ Any object on a map of cells, usually a cursor on a map of its own laid over the
 | `<put />` | puts a new piece of the player on its turn (a copy of the first one written; `class="black"`: of that class) in its cell | the cell is taken or the rules forbid it ([below](#pieces-put-not-moved)), or its `<supply>` is spent |
 | `<take />` | after a [`<line>` with `<take />`](maps.md#checks) made by its last put or move, takes the other side's piece in its cell | no take is owed, or no piece of the other side is there |
 
-**Taking after a line.** A put or move that makes a line whose check holds `<take />` owes a take: the picker's **live number `taking`** is 1, its `<put />`, `<pick />` and `<place />` are refused, and no `<pass>` hands the turn on until its `<take />` has taken. So `<put /><play sound="move" /><pass object="players" />` passes only when no mill was made, and a look changed by a condition on `cursor.taking` shows the player what to do.
-
 All are self verbs. Since a refused verb ends its list, what is written after `<place />` (passing the turn) runs only when the move is over. So `<place /><pass object="players" />` hands the turn on only once the move is made:
 
 ```xml
@@ -63,16 +76,22 @@ All are self verbs. Since a refused verb ends its list, what is written after `<
 ...
 <action name="place"><place /><play sound="move" /><become sprite="free" /><pass object="players" /></action>
 ```
+
 The members here are the words saying whose move it is; the one cursor plays for whoever's turn it is.
 
-**The mouse.** A [`<track />`](input.md#pointing-controls) on a map of cells puts the object in the cell under the pointer. `<onto>` narrows it to useful cells:
+**Taking after a line.** A put or move that makes a line whose check holds `<take />` owes a take. The picker's live number `taking` is then 1, its `<put />`, `<pick />` and `<place />` are refused, and no `<pass>` hands the turn on until its `<take />` has taken. So `<put /><play sound="move" /><pass object="players" />` passes only when no mill was made. A look changed by a condition on `cursor.taking` shows the player what to do.
+
+### Hops and the mouse
+
+A [`<track />`](input.md#pointing-controls) on a map of cells puts the object in the cell under the pointer. `<onto>` narrows it, and a hop, to useful cells:
 
 ```xml
 <hop direction="right"><onto class="hslot" /><onto class="vslot" /></hop>
 <track><onto class="hslot" /></track>
 ```
 
-A hop with `<onto>` goes to the nearest cell holding one of those classes: left and right along its row; up and down to the nearest row ahead that has one, nearest the column kept (as a text cursor keeps its column). Refused when there is none. A track with `<onto>` takes the one nearest the pointer.
+- A hop with `<onto>` goes to the nearest cell holding one of those classes: left and right along its row; up and down to the nearest row ahead that has one, nearest the column kept (as a text cursor keeps its column). Refused when there is none.
+- A track with `<onto>` takes the one nearest the pointer.
 
 ## Marks
 
@@ -139,7 +158,7 @@ Backgammon's checkers race round the board by the dice rather than step by offse
 - **`<hit class>`**: landing on a lone piece of that class sends it to the start of its own route. Two or more of them close the cell. Any other piece closes it too.
 - **`<start>`** is the first cell: a piece hit waits there, and one waiting moves before any other of its class.
 - **`<end>`** is the last: a piece goes there (borne off) only once every piece of its class is within `<home>` cells of it, and further than it needs only from the furthest back.
-- **Live number `pips`** on a [players](states.md#players-as-a-group) member that `<owns>` the class: the cells its pieces have still to go to their route's end, added up (167 at backgammon's start), counted as the turn passes. Backgammon's computer doubles ahead by a tenth and drops behind by a sixth.
+- **Live number `pips`** on a [players](states.md#players-as-a-group) member that `<owns>` the class: the cells its pieces have still to go to their route's end, added up (167 at backgammon's start), counted as the turn passes.
 - **Live number `along`**: how far a piece is along its route, 0 at the start, -1 off it. `class="red" variable="along" total="lowest"` reaching the end is a side all borne off.
 - `<place />` makes the move ending in the picker's cell; the end cell takes any die that may bear the piece off there, the smallest first.
 

@@ -70,7 +70,7 @@ A `Window` (`window/window.h`) is everything a window library adds. It must:
 1. **Open** a window the game's size times its `<scale>`, titled with its name, or throw `std::runtime_error`.
 2. **Keep the game's proportions** when the window is resized: the game's pixels as large as fit, centred, the rest bars.
 3. **Ask each object's picture** in `init()`, and again when `drawn.visualDirty` is set (`prepare()`), then clear it. Sizes are the game's own (`Object::pictureSize`), never the window's.
-4. **Take the picture from the engine, a texture a picture:** `Window::pictureOf(object)` gives every kind as a `PictureId` from the game's `Resources` (a text, a circle, a rectangle, an image file, or the object's own `drawn.bitmap` for lines, rows and SVGs), so pictures look and measure the same in every window. Keep one texture a picture id (`Window::Textures`), however many objects show it, and make it again only when the picture's `version()` changes (an object's own picture drawn anew, as a text is). When `pictureScale()` changes, ask again for objects that are `drawnAtScale()`.
+4. **Take the picture from the engine, a texture a picture:** `Window::pictureOf(object)` gives every kind as a `PictureId` from the game's `Resources`, so pictures look and measure the same in every window. Keep one texture a picture id (`Window::Textures`), however many objects show it, and make it again only when the picture's `version()` changes. When `pictureScale()` changes, ask again for objects that are `drawnAtScale()`.
 5. **Draw** each object's picture stretched over `pictureSize()` at its `position`, its top left, each frame (`draw()`), after `clear()` with the background colour and before `display()`: smoothed if it is `drawnAtScale()`, hard edged if not.
 6. **Report keys** that went down or up since the last call (`pollEvents()`), as `KeyCode`s, and close itself when asked to.
 7. **Report the mouse and pads** (`controls()`), the mouse in the game's own pixels; a library without them reports nothing.
@@ -96,28 +96,39 @@ Design: [backends](../designs/50-backends.md), [gui](../designs/53-gui.md).
 cmake -B build                      # SFML 3 and Xerces
 cmake --build build --parallel
 output/Debug/xgecli lilyrun
-cmake -B build -DBUILD_TESTING=ON   # every backend, and the tests
-output/Debug/xgetest                # Catch2 filters work: "[embers]"
-ctest --test-dir build/long -j16   # xgetest's hidden [.long] tests: minutes
-ctest --test-dir build/generated -j16   # games written out by --generate, built and checked; -R "^windows-cpp" or "^web-js" for one target
-xvfb-run -a output/Debug/xgetest "[window]"   # opens every window backend (no xvfb-run on Windows)
 ```
 
 | Target | What |
 |---|---|
 | `xgelib` | the engine (`xge/lib/`), static by default (`-DXGE_BUILD_SHARED=ON` for shared) |
 | `xgecli`, `xgegui` | the programs (`xge/cli/`, `xge/gui/`; the second only when Qt 6 is found) |
-| `xgetest` | the tests. It holds hidden long ones (`[.long]`: every game played 20,000 frames on random keys from two seeds, every game damaged 40 ways, every game's demo played back on its own steps and on uneven ones, [the games' own tests](tests.md) on steps of three lengths and from two seeds, every game loaded by each XML library and compared across them, the light schema checker against Xerces on every game changed seven ways, the whole-game playthroughs, load and frame times, memory asked for, frame pace by the clock) that an ordinary run skips. They are not in the ordinary `ctest`: `build/long` holds them, a test per game for the every-game cases (`xge_ctest_folder` in `scripts/cmake/tests.cmake`). On a multi-config generator (Visual Studio) add `-C Debug` |
+| `xgetest` | the tests, with `-DBUILD_TESTING=ON` |
 | `xgedata` | copies `games/` beside the programs |
 
-`output/<config>/` holds the programs, `games/` and `libraries/`.
-
 - **Output.** Everything to run lands in `output/<Config>/`: the programs, a copy of `games/` with the schema, and the libraries in `libraries/` (found through a manifest on Windows, a relative run path elsewhere). The folder can be copied anywhere.
-- **Dependencies** are found through vcpkg or the system, or fetched and built (`FORCE_LOCAL_<NAME>` forces a fetch). Qt 6 and libxslt are only found, never fetched. Vulkan needs no SDK: Khronos's headers and volk are fetched, and volk opens the driver's own Vulkan library when the window opens. In Visual Studio every fetched library's projects sit in one solution folder, `CMakeFetchedLibraries` (`xge_fold_fetched_targets`). CMake modules are in `scripts/cmake/`.
+- **Dependencies** are found through vcpkg or the system, or fetched and built (`FORCE_LOCAL_<NAME>` forces a fetch). Qt 6 and libxslt are only found, never fetched. Vulkan needs no SDK: its headers and volk are fetched, and volk opens the driver's own library when the window opens.
+- **In Visual Studio** every fetched library's projects sit in one solution folder, `CMakeFetchedLibraries`. CMake modules are in `scripts/cmake/`.
 - **Warnings** stay at zero under a strict set on GCC, Clang and MSVC (`xge_warnings()`, `platform.cmake`).
-- **Sanitizers** (GCC and Clang, off unless asked for): `-DXGE_SANITIZE=address` checks memory and undefined behaviour, `-DXGE_SANITIZE=thread` data races.
-  - Only the project's own targets are instrumented, unoptimized (`-O0`) and without the strict warnings: with a sanitizer, either makes GCC take minutes to hours a file.
-  - Use a build type of its own (`RelWithDebInfo`) so `output/Release` is left alone, and run with `ASAN_OPTIONS=detect_container_overflow=0`, since the fetched libraries are not instrumented.
+
+### Testing
+
+`-DBUILD_TESTING=ON` builds every backend, and the tests:
+
+| Run | Plays |
+|---|---|
+| `cd build && ctest -j16` | the ordinary tests, each case its own run. `output/Debug/xgetest` runs them in one, with Catch2's filters: `"[embers]"` |
+| `ctest --test-dir build/long -j16` | the long ones, minutes, that the others skip (`[.long]`) |
+| `ctest --test-dir build/generated -j16` | every game written out, built, and played by its own tests. `-R "^windows-cpp"` or `-R "^web-js"` for one target; a page is played by Node.js, where it is found |
+| `xvfb-run -a output/Debug/xgetest "[window]"` | opens every window backend (no `xvfb-run` on Windows) |
+
+With Visual Studio add `-C Debug`. The long ones are every game:
+
+- on random keys, 20,000 frames from two seeds, and with its file damaged 40 ways;
+- by [its own tests](tests.md), on steps of three lengths and from two seeds; its demo, on its own steps and on uneven ones; and some played through whole;
+- loaded by each XML library and compared, and changed seven ways to hold the light schema checker against Xerces;
+- timed: loads, frames, the memory asked for, and the pace by the clock.
+
+**Sanitizers** (GCC and Clang, off unless asked for): `-DXGE_SANITIZE=address` checks memory and undefined behaviour, `-DXGE_SANITIZE=thread` data races. Only the project's own targets are instrumented, unoptimized and without the strict warnings, which would make GCC take minutes to hours a file. Use a build type of its own (`RelWithDebInfo`) so `output/Release` is left alone, and run with `ASAN_OPTIONS=detect_container_overflow=0`, since the fetched libraries are not instrumented.
 
 Design: [build-and-layout](../designs/51-build-and-layout.md).
 
@@ -147,7 +158,10 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `game/name.h`, `game/variables.h`, `game/words.h` | `Name`, a name from a game file held once in the program's `NameStore` (`Name::of`, or a `std::string` made a `Name`) and compared as an id; `Variables`, an object's variables as one short list under `Name`s; `words`, the names the engine gives itself (`turn`, `worth`, `self`), made once |
 | | `game/parts.*`, `game/store.h` | every object's handle (`ObjectId`) and the parts it has, a `Store` per kind (`Game::parts()`) |
 | | `game/goals.*` | what a game's player wants, read from how it is written: the lives kept, the score raised, the states that lose one (`goalsOf`, `Game::goals()`); `Game::Snapshot`, the whole game kept and put back while a computer tries moves |
-| | `game/cells.*`, `game/holders.*`, `game/players.*`, `game/sounds.*`, `game/think.*` | maps of cells and board games (`CellMaps`, `Game::cellMaps()`); cards in holders and hands (`Holders`, `Game::holders()`); players as a group taking turns (`Players`, `Game::players()`); the sounds asked for and looping, which Engine plays (`Sounds`, `Game::sounds()`); the board-game search (`Thinker`). The game holds one of each, and they read it through its public functions |
+| | `game/cells.*` | maps of cells and board games (`CellMaps`, `Game::cellMaps()`) |
+| | `game/holders.*` | cards in holders and hands (`Holders`, `Game::holders()`) |
+| | `game/players.*`, `game/sounds.*` | players as a group taking turns (`Players`); the sounds asked for and looping, which `Engine` plays (`Sounds`) |
+| | `game/think.*` | the board-game search (`Thinker`). The game holds one of each of these, and they read it through its public functions |
 | the frame | `play/frame.cpp` | `playOneFrame`: the order of a frame and the moving |
 | | `play/geometry.cpp`, `play/collision.cpp` | touching (box, circle, swept, pixel walk, `contactOf`) and the verbs' arithmetic |
 | | `play/verbs.cpp`, `play/executor.cpp` | what several verbs and the frame do to an object; running a list of commands by their verbs |
@@ -163,5 +177,10 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `window/*`, `audio/*`, `xml/*` | each kind's interface and factory, a file per library; `window/picture.cpp` draws a frame into one image (`--picture`); `audio/sound.cpp` is the synthesizer, `audio/file.cpp` reads a recording (.wav, .mp3, .ogg) |
 | programs | `xge/cli/source/` | `cli.cpp` (options, finding the game), `report.cpp` (what it prints of a game), `allocations.cpp` (counting what is asked for), `generate.cpp` (`--generate`), `main.cpp` |
 | | `xge/gui/source/` | `main_window`, `game_session`, `game_stage`, `game_view`, `qt_window`, `key_queue`, `options_dialog`, `session_options`, `app_settings` (`xgegui.ini`), `inspector`, `theme`, `help_menu` (Help and About) |
-| generators | `games/generators/` | a folder per target, each with a `generate.xsl` and a file per word, and `words/`, what the targets share ([generating](programs.md#generating-a-program)). Each target writes every game in `games/descriptions/`, which is then played by the game's own [tests](tests.md#played-by-another-program): `ctest --test-dir build/generated`. `xge/tests/written/` has 17 small games made only for the generators (`descriptions/`, their tests in `tests/`), and checks by hand of what a written game is like inside. A page is played by Node.js, where it is found |
-| tests | `xge/tests/` | `engine/` one `test_<topic>.cpp` per area (`test_vocabulary.cpp`: every schema word used by a game or listed with why, in the docs, and every game through 1,000 frames of random keys; `test_names.cpp`: names that match nothing); `games/` what [the games' own tests](tests.md) do not check yet (played frame by frame); `long/` the long runs (hidden in `xgetest` as `[.long]`: random keys, damaged files, load and frame times, memory asked for, `test_pace.cpp` frame pace in real time); `helpers/` what they share: `played.h`, `fleet_fixture.h` a frozen fleet shooter, `scratch.h` a scratch name per run, `test_main.cpp` |
+| generators | `games/generators/` | a folder per target, each with a `generate.xsl` and a file per word, and `words/`, what the targets share ([how a target is made](programs.md#how-a-target-is-made)) |
+| tests | `games/tests/` | [the games' own](tests.md), a file per game |
+| | `xge/tests/engine/` | the engine's, one `test_<topic>.cpp` per area. `test_vocabulary.cpp`: every schema word is used by a game and in the docs. `test_names.cpp`: names that match nothing |
+| | `xge/tests/games/` | the computer's play, seen in some shipped games |
+| | `xge/tests/long/` | the long runs |
+| | `xge/tests/written/` | what a written program or page is like inside, and 17 small games made only for the generators (`descriptions/`, their tests in `tests/`) |
+| | `xge/tests/helpers/` | what they share: `played.h`, `fleet_fixture.h` (a frozen fleet shooter), `scratch.h` (a scratch name per run), `test_main.cpp` |

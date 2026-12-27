@@ -20,7 +20,7 @@ The aim is to describe the non-scrolling 2D games of the late 1970s and early 19
         <object name="ball">
           <sprite><circle><radius>size</radius></circle></sprite>
           <position><x><centered /></x><y><centered /></y></position>
-          <velocity><x>3</x><y>2</y></velocity>
+          <velocity><x>180</x><y>120</y></velocity>
           <collisions>
             <collision edge="vertical"><bounce /></collision>
             <collision edge="horizontal"><bounce /></collision>
@@ -35,7 +35,7 @@ The aim is to describe the non-scrolling 2D games of the late 1970s and early 19
 </game>
 ```
 
-A ball bounces round the window, and Space puts it back. A collision rule reads like a sentence: this ball, when it touches an edge, bounces.
+A ball bounces round the window at 180 pixels a second across and 120 down, and Space puts it back. A collision rule reads like a sentence: this ball, when it touches an edge, bounces.
 
 Volley is about 80 lines ([volley_min.xml](games/descriptions/volley_min.xml)). To write one of your own, [your first game](docs/guide.md) grows a paddle game from an empty file in six steps. The [documentation](docs/readme.md) has a short tour of the language and a page for every part of it.
 
@@ -60,8 +60,8 @@ output/Debug/xgecli lilyrun
 
 | Program | What |
 |---|---|
-| `xgecli` | plays a game from the command line; `--pack` puts one in a single [`.xge` file](docs/reference/programs.md#packed-games) to give somebody; `--generate` writes one out as plain code a person could have written (so far some of the games) |
-| `xgegui` | a Qt 6 app that shows a game beside a tree of its data (built only when Qt 6 is found) |
+| `xgecli` | plays a game from the command line; `--pack` puts one in a single [`.xge` file](docs/reference/programs.md#packed-games) to give somebody; `--generate` writes one out as [plain code](docs/reference/programs.md#generating-a-program) a person could have written: a C++ program, or one web page |
+| `xgegui` | a Qt 6 app that plays a game beside its file, to edit as it plays (built only when Qt 6 is found) |
 | `xgetest` | the tests: `cmake -B build -DBUILD_TESTING=ON`, then `output/Debug/xgetest` |
 
 Everything needed to run lands in `output/<Config>/`, so the folder can be copied anywhere. The options, the other libraries the engine can sit on, and the build in full are in [programs](docs/reference/programs.md) and [the engine](docs/reference/engine.md#building).

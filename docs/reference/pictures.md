@@ -21,7 +21,10 @@ A `<sprite>` holds one shape. A `name` is needed only when an object has several
 
 A `<radius>`, `<width>` or `<height>` below 0, or a text `<size>` of 0 or less, stops the load; a rectangle 0 by 0 is fine, and so is an empty `<sprite name="x" />`, a look that draws nothing (see [numbers only](objects.md#numbers-only)).
 
-**The engine draws its own pictures.** Lines, polygons, bitmaps and SVGs are drawn once at load into the engine's own `Bitmap` (`buildPicture`, `load/pictures.cpp`). So every window library shows the same pixels, an object's size is known with no window, and a `pixel` [collision](collisions.md#how-a-touch-is-found) tests exactly what is drawn. Text, circles, rectangles and image files are made by the engine too, so their sizes are known when the game loads as well; text and image files cannot be `pixel`. In a window bigger than the game, text, circles and rectangles are drawn again at the window's size once it stops changing, so they stay sharp ([engine](engine.md#what-a-window-must-do)).
+**The engine draws every picture itself,** so every window library shows the same pixels, and an object's size is known when the game loads, with no window.
+
+- A `pixel` [collision](collisions.md#how-a-touch-is-found) tests exactly what is drawn. Text and image files cannot be `pixel`.
+- In a window bigger than the game, text, circles and rectangles are drawn again at the window's size once it stops changing, so they stay sharp ([engine](engine.md#what-a-window-must-do)).
 
 **Turning.** An object with a `<heading>` shows its picture turned, to the nearest whole degree, redrawn only when that changes. Lines are redrawn turned, so they stay sharp; a bitmap's pixels are turned one for one, so chunky pixels stay chunky. Every heading gives the same square, which is the object's size.
 
@@ -95,8 +98,7 @@ A bitmap is written once, by name, in the game's `<pictures>` at the bottom of t
 ```
 
 - **A take changes what it gives**: its own `<row>`s replace all the picture's, a `<scale>` or `<flip>` the picture's, a `<color>` the one of the same `char=` (or the plain one), and `style=` the picture's. `<bitmap from="shard"><color>red</color></bitmap>` is the same shard in red. Two sprites showing one picture take the same name. A name the pictures have not got stops the load.
-- A bitmap can still be written whole inside a sprite; the games keep theirs in `<pictures>`.
-
+- A bitmap can also be written whole inside a sprite; the games keep theirs in `<pictures>`.
 - `.` is clear, `*` the plain `<color>`, and each `<color char="x">` names one more character.
 - Each character is a `<scale>` by `<scale>` block (whole, default 1): the picture above is 45 by 20.
 - Rows must be equally long and hold only named characters; anything else stops the load (`row 3 of a bitmap has 'o' as character 2`).
@@ -200,7 +202,10 @@ If a font file is missing, the engine says so once and uses the smooth font.
 ```
 
 - `<seconds>` is how long each picture shows (above 0); each `<frame>` picks a sprite by `sprite=`, or holds its own picture as a sprite does. At least two frames (one with `<once />`), all pictures of one size.
-- **A frame's own picture:** a picture that only the animation shows needs no sprite named for it.
+
+### What a frame may hold
+
+- **Its own picture:** a picture that only the animation shows needs no sprite named for it.
 
   ```xml
   <animation>
@@ -211,24 +216,8 @@ If a font file is missing, the engine says so once and uses the smooth font.
   ```
 
   It comes first in the frame, before its `<seconds>`; a frame names a sprite or holds a picture, not both.
-- **An animation of the `<pictures>`:** a picture that only makes sense with its other frames (a flicker, a tangle of lines) is written once there, by name, and an object takes it whole with `<animation from>`, as a sprite takes a drawing. A `name=` of the object's own makes it a look; it holds nothing else.
-
-  ```xml
-  <object name="wisp">
-    <animation from="wisp" />
-  </object>
-  ...
-  <pictures>
-    <animation name="wisp">
-      <seconds>0.08</seconds>
-      <frame> <line> ... </line> <line> ... </line> </frame>
-      <frame> <line> ... </line> <line> ... </line> </frame>
-    </animation>
-  </pictures>
-  ```
-- **A frame's own time:** `<frame sprite="closed"><seconds>0.5</seconds></frame>` shows that picture that long; the others keep the animation's `<seconds>`. Cells cut from a sheet take the animation's.
-- **A live time:** `<seconds update="live">fleet.pace</seconds>` (the animation's or a frame's) is worked out every frame from what it reads, as a [live number](format.md#live-numbers-of-an-object) is, so the pictures change faster as the number falls. A picture already showing keeps the time it has counted; one that reads 0 or less shows for one step.
-- **A frame's own [hitboxes](collisions.md#how-a-touch-is-found):** `<hitbox>`es after its `<seconds>` touch only while it shows, as well as the object's own: a jab's fist.
+- **Its own time:** `<frame sprite="closed"><seconds>0.5</seconds></frame>` shows that picture that long; the others keep the animation's `<seconds>`. Cells cut from a sheet take the animation's.
+- **Its own [hitboxes](collisions.md#hitboxes):** `<hitbox>`es after its `<seconds>` touch only while it shows, as well as the object's own: a jab's fist.
 
   ```xml
   <animation name="jab">
@@ -241,12 +230,18 @@ If a font file is missing, the engine says so once and uses the smooth font.
     <frame sprite="guard" />
   </animation>
   ```
-- **A frame that does something:** commands after a frame's `<seconds>` and `<hitbox>`es run each time the animation moves on to that picture, as an object's timer's do (not when it first shows, at the start or a `<become>`): a march's note on each step, a footstep. A long step that passes several pictures runs each one's commands in turn, and a once animation's `<then>` once.
+- **Commands:** commands after a frame's `<seconds>` and `<hitbox>`es run each time the animation moves on to that picture, as an object's timer's do (not when it first shows, at the start or a `<become>`): a march's note on each step, a footstep. A long step that passes several pictures runs each one's commands in turn, and a once animation's `<then>` once.
 
   ```xml
   <frame sprite="a"><play sound="march1" /></frame>
   <frame sprite="b"><play sound="march2" /></frame>
   ```
+
+### How it plays
+
+- It moves on only while its object is in play, so a pause holds it; a reset starts it again. A group's cells start together, so a block of aliens flaps as one.
+- In a group, a member, row, column or cell giving sprites changes the group's of those names.
+- **A live time:** `<seconds update="live">fleet.pace</seconds>` (the animation's or a frame's) is worked out every frame from what it reads, as a [live number](format.md#live-numbers-of-an-object) is, so the pictures change faster as the number falls. A picture already showing keeps the time it has counted; one that reads 0 or less shows for one step.
 - **Stepped:** `<stepped />` after `<seconds>` moves the object only as its picture changes, by all its velocity would have taken it since the last change, so it goes in steps, as an arcade fleet or a snake does. Its edges and touches are met where each step leaves it, the frame after; a `<bounce>` off an edge takes a [lockstep](collisions.md#lockstep) block back by the whole step.
 
   ```xml
@@ -264,9 +259,27 @@ If a font file is missing, the engine says so once and uses the smooth font.
   <animation>
     <seconds>0.1</seconds>
     <once />
-    <cells sheet="blast"><row>0</row><count>4</count></cells>
+    <cells sheet="blast"><row>1</row><count>4</count></cells>
     <then><despawn /></then>
   </animation>
+  ```
+
+### Frames from the pictures or a sheet
+
+- **A whole animation from the `<pictures>`:** a picture that only makes sense with its other frames (a flicker, a tangle of lines) is written once there, by name, and an object takes it whole with `<animation from>`, as a sprite takes a drawing. A `name=` of the object's own makes it a look; it holds nothing else.
+
+  ```xml
+  <object name="wisp">
+    <animation from="wisp" />
+  </object>
+  ...
+  <pictures>
+    <animation name="wisp">
+      <seconds>0.08</seconds>
+      <frame> <line> ... </line> <line> ... </line> </frame>
+      <frame> <line> ... </line> <line> ... </line> </frame>
+    </animation>
+  </pictures>
   ```
 - **Frames from a [sheet](#sheets)** need no sprites: a `<cell sheet>` is one frame, and a run of `<cells sheet>` is `<count>` frames from its `<column>` and `<row>` along the row (or down the column with `<down />`). Frames, cells and runs mix in any order, so a long animation split over two rows is two runs:
 
@@ -279,8 +292,6 @@ If a font file is missing, the engine says so once and uses the smooth font.
   ```
 
   Each cut frame is a sprite named for its animation and numbered, `walk.1` to `walk.15` (`frame.1` ... for an unnamed one).
-- It moves on only while its object is in play, so a pause holds it; a reset starts it again. A group's cells start together, so a block of aliens flaps as one.
-- In a group, a member, row, column or cell giving sprites changes the group's of those names.
 
 ## Looks
 
@@ -305,6 +316,7 @@ An object with several named sprites and no unnamed animation has **looks**. It 
 <sprite name="open"><text style="offer"><number><self>offer</self></number></text></sprite>
 <sprite name="written"><text style="points"><number><self>score</self></number></text></sprite>
 ```
+
 - **Looks that move.** A named `<animation name="walking">` is a look, picked by name like a sprite. The looks are the named animations in order, then the sprites, then the animations played `<once />`, so an object never starts as one of those. Animations are all named or none.
 
 ## Poses, mirror, grip and blinking

@@ -1,10 +1,8 @@
 # States and scenes
 
-A **state** is a mode of the game. Every game names its four the same: `title`, `playing`, `paused` and `over`, the one end screen, whose message has a look per outcome picked by the condition that ends the game (`<become object="over.message" sprite="won" />` then `<push state="over" />`).
+A **state** is a mode of the game: its title, play, a pause, the end. A state played in several places holds them as **scenes**. **Conditions** are tests checked every frame, and what moves a game from one state to the next. This page also has what plays in a state: players taking turns, the recorded demo, and the computer.
 
-- Other states are moments inside play (`ready`, `point`).
-- A state played in several places holds them as **scenes**.
-- **Conditions** are tests checked every frame.
+Every shipped game names its four states the same: `title`, `playing`, `paused` and `over`, the one end screen. Its message has a look per outcome, picked by the condition that ends the game: `<become object="over.message" sprite="won" />`, then `<push state="over" />`. Any other state is a moment inside play (`ready`, `point`).
 
 ## States
 
@@ -66,7 +64,7 @@ One scene is current, and only its objects are in play, beside the state's own.
   <scenes>
     <scene name="room1">
       <ways><way name="out" scene="room2" /></ways>
-      <variables><variable name="pace">2</variable></variables>
+      <variables><variable name="pace">120</variable></variables>
       <objects>
         <object name="topwall" />                   <!-- the piece, as it is -->
         <group name="robots"><velocity><x>pace</x></velocity></group>   <!-- the piece, changed -->
@@ -77,7 +75,7 @@ One scene is current, and only its objects are in play, beside the state's own.
     </scene>
     <scene name="room2" from="room1">               <!-- room1, but its pace and way -->
       <ways><way name="out" scene="room1" /></ways>
-      <variables><variable name="pace">3</variable></variables>
+      <variables><variable name="pace">180</variable></variables>
     </scene>
   </scenes>
 </state>
@@ -92,10 +90,6 @@ One scene is current, and only its objects are in play, beside the state's own.
 - **`from="room1"`** copies a scene (objects, variables, ways, conditions, timers). What it writes is added; one **of the same name** replaces the copied one in its place. A copied condition is read in the new scene, so its plain names are that scene's.
 - **What a condition counts.** A class, or a name every scene shares (`robots`), counts what is in play: the state's, the current scene's and the game's. A path (`room2.robots`) counts that scene's, wherever the game is.
 
-## Shared shows, keys and conditions
-
-What several states share comes with [`from=`](#a-state-from-another); each state writes its own `<show>`s.
-
 ## Conditions
 
 ```xml
@@ -108,6 +102,8 @@ What several states share comes with [`from=`](#a-state-from-another); each stat
 
 A condition is checked every frame while its state (or scene) is current. It holds when an object matching `class=` and/or `object=` passes its test, and then runs its commands. **The first condition that holds runs, and no more that frame**, so order matters: one that copies a new best score goes before the one that ends the game, or the last points are lost. A `name=` lets a scene's `from=` replace it.
 
+It has no `self` unless it matches a class (below), so it names what it compares. A missing object or variable stops the load; a filter that matches nothing now is a warning, since "none left" would hold at once.
+
 | Test | Holds when the number is |
 |---|---|
 | `<atleast>N</atleast>` | N or more |
@@ -115,7 +111,9 @@ A condition is checked every frame while its state (or scene) is current. It hol
 | `<above>N</above>`, `<below>N</below>`, `<equal>N</equal>`, `<unequal>N</unequal>` | more than, less than, equal to, not equal to N |
 | `<remaining>N</remaining>` | no more than N of the matched objects are in play (`class="aliens"` with 0: all shot); one spawned in this frame counts |
 
-- **What is tested.** `variable="score"` is the object's variable or, if none, one of its live numbers: `x`, `y`, `velocity.x`, `velocity.y`, `heading`, `altitude`, `rise`, `light`, `blink`; on cells `column`, `row`, `moves`; on a holder its [card numbers](cards.md#holders).
+### What a condition tests
+
+- **`variable="score"`** is the object's variable or, if none, one of its live numbers: `x`, `y`, `velocity.x`, `velocity.y`, `heading`, `altitude`, `rise`, `light`, `blink`; on cells `column`, `row`, `moves`; on a holder its [card numbers](cards.md#holders).
 - **The number is read as the game runs** when it names something that changes: `<above>gun2.score</above>`.
 - **`total=`**: one number over everything matched and in play: `count` (no variable), `sum`, `highest`, `lowest`.
 - **`distance="hero"`**: how far each matched object is from the nearest `hero`, middle to middle. With a total, over them all: `class="hazard" distance="centre" total="lowest"` with `<above>150</above>` is "nothing within 150 of the middle".
@@ -143,14 +141,17 @@ A condition is checked every frame while its state (or scene) is current. It hol
 </condition>
 ```
 
-- **`sprite="settling"`** looks only at the matched objects showing that look. With no test tag, showing it is the test: `<condition object="table" sprite="settling">` holds while the table shows `settling`. A look none of them has stops the load. Where a game is in its turn (betting, playing, settling) is a look of one object, changed with `<become>`, not a number.
-
+- **`sprite="settling"`** looks only at the matched objects showing that look. With no test tag, showing it is the test: `<condition object="table" sprite="settling">` holds while the table shows `settling`. A look none of them has stops the load. Where a game is in its turn (betting, playing, settling) is best kept as a look of one object, changed with `<become>`, not as a number.
 - **`<lowest />` and `<highest />`** are tests too: they hold for the one matched whose variable is lowest (or highest) of all those matched, the first of a tie.
-- **`self` and `others`.** In a condition matching a class (or a group), `self` is each one it holds for and `others` the rest of those it matches: `<inc who="self" variable="score"><self>got</self></inc>`, `<inc who="others" variable="score">26</inc>`, and `as="self"` in a `<become>` is the look named after it.
-  - What names `self` or `others` runs for each one it holds for, in order; the rest of its commands once, after.
-  - With class= and no test at all, it holds for each one there.
-  - A total (`total=`, `<remaining>`) holds for no one object, so its commands cannot name them.
-  - In a condition in a condition, they are what the innermost test matches.
+
+### self and others in a condition
+
+In a condition matching a class (or a group), `self` is each one it holds for and `others` the rest of those it matches: `<inc who="self" variable="score"><self>got</self></inc>`, `<inc who="others" variable="score">26</inc>`. In a `<become>`, `as="self"` is the look named after it.
+
+- What names `self` or `others` runs for each one it holds for, in order; the rest of its commands once, after.
+- With `class=` and no test at all, it holds for each one there.
+- A total (`total=`, `<remaining>`) holds for no one object, so its commands cannot name them.
+- In a condition in a condition, they are what the innermost test matches.
 
 ```xml
 <!-- the hand over and someone at 100: the lowest score wins -->
@@ -166,12 +167,14 @@ A condition is checked every frame while its state (or scene) is current. It hol
 
 ### Conditions in conditions
 
-A condition holds conditions after its test.
+A condition may hold conditions after its test, so the test they share is written once. They are checked only while it holds, in order, and the first that holds runs.
 
-- They are checked only while it holds, in order, the first that holds running.
-- So the test they share is written once.
-- Its commands then go in two blocks, either or both left out: **`<first>`** runs as soon as it holds, before the conditions it holds are checked (what every case does), and **`<otherwise>`** runs when none of them holds.
-- Commands loose beside the conditions it holds stop the load, so which run when is always written.
+Its own commands then go in two blocks, either or both left out:
+
+- **`<first>`** runs as soon as it holds, before the conditions in it are checked: what every case does.
+- **`<otherwise>`** runs when none of them holds.
+
+Commands loose beside the conditions it holds stop the load, so which run when is always written.
 
 ```xml
 <condition object="table" sprite="settling">
@@ -190,9 +193,11 @@ A condition holds conditions after its test.
 </condition>
 ```
 
-The case is chosen before `<first>` runs, so what `<first>` changes does not choose it. A condition holding no conditions writes its commands directly. In `<computer>`, where every condition that holds counts, one holding conditions may have a `<first>` but no `<otherwise>`.
-
-They nest to any depth. One with no `<first>` or `<otherwise>`, none of whose conditions holds, lets the next condition be checked. A condition holding conditions may test nothing itself: it then only chooses the first of them that holds. Actions and timers hold conditions the same way ([commands](commands.md#conditions-in-an-action-or-a-timer)).
+- The case is chosen before `<first>` runs, so what `<first>` changes does not choose it.
+- They nest to any depth. One with no `<first>` or `<otherwise>`, none of whose conditions holds, lets the next condition be checked.
+- A condition holding conditions may test nothing itself: it then only chooses the first of them that holds.
+- In `<computer>`, where every condition that holds counts, one holding conditions may have a `<first>` but no `<otherwise>`.
+- Actions and timers hold conditions the same way ([commands](commands.md#conditions-in-an-action-or-a-timer)).
 
 ### Once: on=
 
@@ -212,12 +217,9 @@ A condition runs every frame it holds. **`on="start"`** runs it only the frame i
 - **In a condition holding conditions**, `on=` is for the whole: a held condition with no `on=` of its own takes its holder's, and runs the first frame both hold.
 - Only a state's or a scene's condition says `on=`. One in an action, a rule, an `<any>` or `<computer>` holds or not as it is looked at, so there `on=` stops the load.
 
-- A filter matching nothing is a warning, since "none left" would hold at once. A missing object or variable stops the load.
-- A state's condition has no `self`, so it names what it compares; a rule's condition has `self`.
-
 ## Keeps
 
-A new game puts every object back as it started; the objects in `<keeps>` keep their variables, place and looks.
+A new game puts every object back as it started, except those named in the game's `<keeps>`: they keep their variables, place and looks.
 
 ```xml
 <keeps>
@@ -269,7 +271,6 @@ Board games, card games and any game whose players share one world (Cannon Hill'
 - **A member's seat is its number.** Keys in [seats](input.md#seats) that share them (`<seat number="2" from="1" />`) answer the seat of the member on its turn, so on the turn of a seat no person has, only the computer's presses count. Live **`person`** on each member is 1 while a person has its seat, else 0 (`blues.person`).
 - **`<pass />`** in a member's action hands the turn to the next, round to the first, and ends what the press would still do. It is refused while a holder waits for a [wild card's call](cards.md#holders).
 - **`<pass object="players" member="N" />`**, from anywhere (a condition, the table's action), gives the turn to member N, counted from 1 in the order written, or to nobody with 0 (a full trick while it shows). `member=` is a number or a name for one (`trick.winner`, `table.first`). A member's number is also its seat, so a trick's `winner` names a member.
-- **Draws are tested on live numbers** every member carries, counted each time the turn passes. **`repeats`**: how many times the board has stood as it stands now, with the same member to move (every piece that has `<moves>`, by cell, class and look). **`quiet`**: turns passed since a piece left the board. Checkers calls three repeats, or eighty quiet turns (forty moves each), a draw: `<condition object="reds" variable="repeats"><atleast>3</atleast>`. Millward, Starleap and Corner Hop draw on three repeats too; Millward also on a hundred quiet turns once every stone is down.
 - **When the turn changes**, the computer waits a moment before it plays, and the game's conditions see the change first.
 - **`players.current`** names the member on its turn in a verb's variable: `<inc variable="players.current.got">trick.points</inc>`. The group's name alone (`players.got`) stops the load.
 - **A member's `<think button>`**: the computer plays it on its turn, pointing as it thinks best and pressing that key (`<depth>` and `<worth>`s as a [computer's](#computer-players), or `computer=` a [named computer](#named-computers), or `by=` an object whose look names the computer). No `<computer>` condition is needed. Not while a person has its seat (its number in the group): so the first member, yours, may have a `<think>` too, and plays itself only with `<people>0</people>`, to watch (Hearts).
@@ -279,6 +280,15 @@ Board games, card games and any game whose players share one world (Cannon Hill'
 - **A look given while it waits stays**: a member that comes onto its turn showing its off-turn look shows its first; one given another look meanwhile (Reversi's "again") keeps it.
 - **Played by `<computer>` conditions.** A member with no `<think>` answers any press on its turn, so a `<computer seat>` condition on its live `turn` can play it by holding its seat's keys (Five Dice).
 - **`<team>`** on a member: its side; partners share one, and a computer's `<think>` lets a partner's winning card stand (Spades).
+
+**Draws** are tested on two live numbers every member carries, counted each time the turn passes:
+
+| Number | Counts |
+|---|---|
+| `repeats` | how many times the board has stood as it stands now, with the same member to move (every piece that has `<moves>`, by cell, class and look) |
+| `quiet` | turns passed since a piece left the board |
+
+Checkers calls three repeats, or eighty quiet turns (forty moves each), a draw: `<condition object="reds" variable="repeats"><atleast>3</atleast>`.
 
 ## Alternating games
 
@@ -322,7 +332,10 @@ A game's `<demo>`, after `<states>`, is a recorded game: the random seed, how lo
 </state>
 ```
 
-`<demo />` plays it as a new game from the seed. Any key, or a button of the mouse or a pad, ends it and does nothing else. A step is split where a key falls inside it, so every key lands at its own time on any steps. On the steps it was recorded on (`xgecli --frames` with `--keys`) it plays out exactly as recorded. In a window, on that window's steps, it is the same play to within a few pixels, so things that bounce or line up drift apart: most games stay the same game for half a minute, some much less (the `demos` long test prints each). A key pressed, or the recording running out, ends it with a new game, kept things as they were (a demo never sets the best). `xgecli <game> --record` writes one into the file, keeping its line endings. `xgecli <game> --make-demo` makes one by playing the game itself with no window, a second at a time, keeping keys that lose no life (the shipped demos), and gives the title its timer.
+`<demo />` plays it as a new game from the seed. Any key, or a button of the mouse or a pad, ends it and does nothing else; so does the recording running out. Then comes a new game, with kept things as they were, so a demo never sets the best.
+
+- **It drifts.** Every key lands at its own time on any steps. On the steps it was recorded on (`xgecli --frames` with `--keys`) it plays out exactly as recorded. On a window's own steps it is the same play to within a few pixels, so things that bounce or line up drift apart: most games stay the same game for half a minute, some much less (the `demos` long test prints each).
+- **Making one:** `xgecli <game> --record` writes what a person played into the file. `--make-demo`, which made the shipped ones, has the computer play it and gives the title its timer ([programs](programs.md#xgecli)).
 
 ## Computer players
 
@@ -364,11 +377,21 @@ For a [board game](boards.md), a condition may hold a `<think>` instead of `<hol
 ```
 
 - **It searches.** It copies the board and plays out every move, each side in turn, `<depth>` moves deep (default 4, 1 to 9), by the pieces' own `<moves>`.
-- **What it wants is inferred** (unless a [named computer](#named-computers) says): its pieces less the other side's, each 1 or its look's `<worth>`; a side with no move loses (or passes, in games of puts); a `<line>` check of the board is a win for whoever makes it; a `<connects>` check too, and short of it a board is weighed by how many pieces each side would still need for its chain with the other answering each one (two-distance), then by how many cells give that least, then by how near the middle its pieces are; a put that `<close>`s keeps the turn, and past the last move looked at, whatever is ready to close is closed before the board is weighed (so a box left for the other side is not counted as safe); a `<line>` with `<take />` made is a move that also takes one of the other's pieces (each tried), and a side with a `<supply>` left puts before it moves; with [`<toward>`](boards.md#moves), a side whose pieces have all arrived wins, and short of it a board is weighed by how many steps each side's pieces are from its furthest goal cell, the hindmost counted six times more so none is left behind to be shut in. A run of `<leap>`s is one move, each run tried to every cell it can stop on. Equal moves are chosen at random.
+- **What it wants is inferred** from the board's rules, or said by a [named computer](#named-computers):
+
+  | The board has | It plays for |
+  |---|---|
+  | nothing below | its pieces less the other's, each 1 or its look's `<worth>`. A side with no move loses (or passes, in games of puts) |
+  | a `<line>` check | a win for whoever makes the line. One with `<take />` is a move that also takes one of the other's pieces, each tried; a side with a `<supply>` left puts before it moves |
+  | a `<connects>` check | a win for whoever joins its edges. Short of it, how few pieces each side's chain still needs with the other answering each one, then how many cells give that, then how near the middle its pieces are |
+  | puts that `<close>` | the boxes. Whatever is ready to close past the last move looked at is closed before the board is weighed, so a box left for the other side is not counted as safe |
+  | [`<toward>`](boards.md#moves) | a win for the side whose pieces have all arrived. Short of it, how few steps each side has to go, the hindmost piece counted six times more so none is left behind |
+
+  A run of `<leap>`s is one move, tried to every cell it can stop on. Equal moves are chosen at random.
 - **It plays as a person would**: it walks the picker `object=` to each cell of its move and taps `button=` there: 0.7 seconds before it starts (less the time it spent thinking), 0.15 a step, 0.35 on a cell before the tap. One cursor and one set of keys serve both sides: the keys sit in seat 1 and seat 2 alike, and on the computer's turn they answer only its presses. With no `class=` it plays the pieces the member on its turn [owns](#players-as-a-group).
 - **It thinks beside the game.** In a window the search runs on a thread of its own, so the game keeps drawing; one no longer wanted is stopped. With no window (the tests) it searches in the frame, so a run is the same every time.
 - **On a hand of cards** (`object=` a hand with its own pile, no `class=`), it [plays cards](cards.md#the-computer).
-- **Along a [route](boards.md#along-a-route)** it plays the turn's dice: of every way to use them that the rules allow, the one its strategy rates highest by three measures of its own: `race` (the steps the other side has to go, less its own; 1), `points` (its route's cells holding two or more of its pieces, those in the last six twice; 1.5) and `risk` (each lone piece by how many of the other's 36 rolls hit it, times its steps along plus 8; 1, less being better). Backgammon's `white` names all three. With nothing to move it presses its button where the picker is, so the same key rolls or passes.
+- **Along a [route](boards.md#along-a-route)** it plays the turn's dice: of every way to use them that the rules allow, the one its strategy rates highest, by [measures of its own](#a-strategys-measures). With nothing to move it presses its button where the picker is, so the same key rolls or passes.
 
 A `<hold>` or `<think>` anywhere else, or any other command in a `<computer>`, stops the load.
 
@@ -393,35 +416,7 @@ A `<think computer="fox">` plays as the `<computer name="fox">` of the game's to
 </computers>
 ```
 
-- **`<strategy>`**: a board is worth each measure written times its number, added up. Each measure is the computer's side less the other's, and higher is better for it:
-
-  | Measure | What is counted | Suggested when |
-  |---|---|---|
-  | `pieces` | pieces held, each 1 or its look's `<worth sprite>` | nothing else fits (1) |
-  | `mobility` | moves there are | never |
-  | `lines` | runs of cells a `<line>` could still be made in, the fuller the more | the board has `<line>` checks (1) |
-  | `chain` | moves short of a `<connects>` chain, with the other answering; fewer is better | `<connects>` (100) |
-  | `ways` | free cells that bring the chain that near | `<connects>` (1) |
-  | `middle` | nearness of the pieces to the middle | `<connects>` (2) |
-  | `corners` | pieces in the board's four corner cells | never |
-  | `toward` | steps the pieces have to go to their `<toward>` cells; fewer is better | `<toward>` (1) |
-  | `hindmost` | steps the piece furthest back has to go; fewer is better | `<toward>` (6) |
-  | `claims` | cells or boxes claimed | puts that `<close>` (1) |
-  | `tricks` | tricks taken, by a [card player](cards.md#the-computer): above 0 it takes them, below 0 it keeps out of them and sheds points | never (takes them) |
-  | `lives` | lives kept, by a computer [looking ahead](#looking-ahead): a life lost counts the more, the sooner it goes | always (100) |
-  | `score` | points scored, less those of what only other seats' keys move | always (1) |
-  | `roam` | new ground covered by what its keys move: each sixteenth of the window, across and down, not yet been on in this state | always (0.5) |
-
-  **Hints**, for a computer looking ahead, say what the file does not: what is worth going for before it scores. Each may come more than once, and the try is worth each times its number:
-
-  | Hint | What is counted |
-  |---|---|
-  | `<toward object="...">` or `<toward class="...">` | how much nearer what its keys move gets to the nearest of those, in sixteenths of the window |
-  | `<lower variable="...">` | how far down a number goes: a variable, or a live number such as `rocket1.y` |
-
-  Each is taken as the try leaves it, or as it was when a point was scored, so the reset that often follows a point (back to the start) does not undo the way there. Lily Run's `<toward class="nests">1</toward>` heads the duckling for the nests; Hedgehop's `<lower variable="hedgehog1.y">0.02</lower>` sends the hedgehog up the road, a fiftieth a pixel. A hint naming nothing in the game stops the load.
-
-  With no `<strategy>` (or no `computer=`), the measures in the last column are used, by the first of `<connects>`, `<toward>`, `<line>`, `<close>` the board has.
+- **`<strategy>`**: a board is worth each measure written times its number, added up ([the measures](#a-strategys-measures)).
 - **`<knows>`**: what it keeps in mind beyond what is face up now. `<played />`: every item laid on a trick since the items were gathered, so a card player knows the highest left of each suit, others' unplayed items only (it leads a king once the ace is gone, and lets a partner's card stand only when nothing left can beat it). Left out, it reckons by the whole pack: only an ace is sure, and a partner's king stands too.
 - **`<lookahead>`**: `<depth>`, moves looked ahead on a board (1 to 9, 4 when left out); `<seconds>`, how far on a computer [looking ahead](#looking-ahead) tries each plan (above 0, at most 10; 2 when left out).
 - **`<manner>`**: `<pause>` seconds before it starts (less the time spent thinking, 0.7), `<pace>` seconds a step of the picker (0.15; looking ahead, how often it chooses again, 0.2), `<beat>` seconds on the last cell before the press (0.35), and `<slip>`, the chance (0 to 1) that it takes a move a step worse than its best (0). A card player waits its pause when its turn comes and its beat on the card it points at before playing it (half a second each when left out).
@@ -441,6 +436,50 @@ A `<think computer="fox">` plays as the `<computer name="fox">` of the game's to
 </computer>
 ```
 
+#### A strategy's measures
+
+Each is the computer's side less the other's, and higher is better for it. With no `<strategy>` (or no `computer=`), those of the last column are used, by the first of `<connects>`, `<toward>`, `<line>`, `<close>` the board has.
+
+| Measure | What is counted | Used by itself |
+|---|---|---|
+| `pieces` | pieces held, each 1 or its look's `<worth sprite>` | when nothing else fits (1) |
+| `mobility` | moves there are | never |
+| `lines` | runs of cells a `<line>` could still be made in, the fuller the more | with `<line>` checks (1) |
+| `chain` | moves short of a `<connects>` chain, with the other answering; fewer is better | with `<connects>` (100) |
+| `ways` | free cells that bring the chain that near | with `<connects>` (1) |
+| `middle` | nearness of the pieces to the middle | with `<connects>` (2) |
+| `corners` | pieces in the board's four corner cells | never |
+| `toward` | steps the pieces have to go to their `<toward>` cells; fewer is better | with `<toward>` (1) |
+| `hindmost` | steps the piece furthest back has to go; fewer is better | with `<toward>` (6) |
+| `claims` | cells or boxes claimed | with puts that `<close>` (1) |
+
+Along a [route](boards.md#along-a-route), all three used when no strategy is written:
+
+| Measure | What is counted |
+|---|---|
+| `race` | the steps the other side has to go, less its own (1) |
+| `points` | its route's cells holding two or more of its pieces, those in the last six twice (1.5) |
+| `risk` | each lone piece by how many of the other's 36 rolls hit it, times its steps along plus 8; less is better (1) |
+
+At [cards](cards.md#the-computer), `tricks` is tricks taken: above 0 it takes them, below 0 it keeps out of them and sheds points. Left out, it takes them.
+
+For a computer [looking ahead](#looking-ahead), all three used when no strategy is written:
+
+| Measure | What is counted |
+|---|---|
+| `lives` | lives kept: a life lost counts the more, the sooner it goes (100) |
+| `score` | points scored, less those of what only other seats' keys move (1) |
+| `roam` | new ground covered by what its keys move: each sixteenth of the window, across and down, not yet been on in this state (0.5) |
+
+**Hints**, for a computer looking ahead, say what the file does not: what is worth going for before it scores. Each may come more than once:
+
+| Hint | What is counted |
+|---|---|
+| `<toward object="...">`, `<toward class="...">` | how much nearer what its keys move gets to the nearest of those, in sixteenths of the window |
+| `<lower variable="...">` | how far down a number goes: a variable, or a live number such as `rocket1.y` |
+
+Lily Run's `<toward class="nests">1</toward>` heads the duckling for the nests; Hedgehop's `<lower variable="hedgehog1.y">0.02</lower>` sends the hedgehog up the road, a fiftieth a pixel. Each is taken as the try leaves it, or as it was when a point was scored, so the reset that often follows a point does not undo the way there. A hint naming nothing in the game stops the load.
+
 #### Rules
 
 A computer for a game that is not searched (a paddle, dice, a bet) says how it plays as `<rules>`: the conditions holding keys a state's [`<computer>`](#computer-players) would have, read as if written where a `<think computer>` takes them.
@@ -454,9 +493,13 @@ A computer for a game that is not searched (a paddle, dice, a bet) says how it p
 </computer>
 ```
 
-Its `<manner>` paces it. With no `<beat>` (the default for rules), its keys are held as the rules say, as a paddle wants. With one, its keys are taps, as a person presses buttons: none until `<pause>` after its turn (the seat on turn, or the state) began, then one key at a time, `<beat>` after the last, or `<pace>` when it is the same key again (a walk down a list). A beat also gives live numbers time to follow the key before. `<slip>` is for searching computers only.
+Its `<manner>` paces it:
 
-One state's computers with rules share one manner. A `<think>` of one with rules that names `object=` or `button=`, one straight in a `<computer>` naming a computer that searches, two of different manners in one state, two computers of one name, a `from=` naming none before it, or a `computer=` naming none stops the load.
+- **With no `<beat>`** (the default for rules), its keys are held as the rules say, as a paddle wants.
+- **With one,** its keys are taps, as a person presses buttons: none until `<pause>` after its turn (the seat on turn, or the state) began, then one key at a time, `<beat>` after the last, or `<pace>` when it is the same key again (a walk down a list). A beat also gives live numbers time to follow the key before.
+- `<slip>` is for searching computers only.
+
+One state's computers with rules share one manner. These stop the load: a `<think>` of one with rules that names `object=` or `button=`; two computers of one name; a `from=` or a `computer=` naming none.
 
 #### Looking ahead
 
@@ -473,9 +516,14 @@ A `<think computer>` straight in a state's `<computer>` naming a computer with n
 ```
 
 - **Its choices** are the state's keys of its seat (the seat the `<computer>` names, else the first) and everyone's: one key of each that does the same, none, and two at once when there are six keys or fewer. Keys that push, pop or reset a state, set `<people>`, fill the screen, play the demo or `<undo />` are never pressed, nor a pad's or the mouse's.
-- **A plan** holds choices one after another, each for a time. Every `<pace>` it tries, on the game as it is: the plan going on, none, each key held a while (from a twentieth of a second to a second) then let go, or held on, or tapped two or four times, and the plan changed at a time drawn in it. Each try plays the old plan to the end of the pace, then its own, `<seconds>` on, with its own random numbers (what the game draws next is not known), and the game is put back after it, as if never tried. The best try is the next plan; the plan going on wins a tie, and a plan drawn twice is tried once. A round's tries are made all at once as its pace begins, on as many threads as the machine has cores less one (at least one), each on its own copy of the game; the game waits for them, and the moves chosen are the same on any number of threads.
-- **What it wants is inferred from the file** (`game/goals.h`): **lives** are numbers taken away (`<dec>`, but not by a timer that repeats: that is a clock) that a state's condition tests running low (`<atmost>`, `<below>`, `<equal>`) before it pushes, pops or resets; a state whose own timers or conditions take lives shows one being lost, and a try that reaches it has lost one. **Score** is numbers only added to (`<inc>`), never set to a number or copied into, and shown in a text; those of an object only other seats' keys move count against it. A try is worth its score gained, less 100 a life lost, more the sooner, plus `roam` and its hints. A `who="self"` score in a group's rule is each member's.
-- **It plays while no person has its seat**, as any `<computer seat>`; with [`xgecli --computer`](programs.md) the first seat is its, in every state, as written there or with the measures above when a state names no computer.
-- A try is silent and keeps nothing; pictures it cut or made are put back.
+- **A plan** is choices one after another, each for a time. Every `<pace>` it tries, on the game as it is: the plan going on, no key, each key held a while or tapped, and the plan changed somewhere at random.
+- **A try** plays the old plan to the end of the pace, then its own, `<seconds>` on, with random numbers of its own (what the game draws next is not known). It is silent, and the game is put back after it as if never tried. The best try is the next plan; the plan going on wins a tie.
+- **All at once.** A round's tries are made as its pace begins, on as many threads as the machine has cores less one, each on its own copy of the game. The game waits for them, and the moves chosen are the same on any number of threads.
+- **It plays while no person has its seat**, as any `<computer seat>`. With [`xgecli --computer`](programs.md) the first seat is its, in every state.
+
+What it wants is inferred from the file (`game/goals.h`):
+
+- **Lives** are numbers taken away (`<dec>`, but not by a timer that repeats: that is a clock) that a state's condition tests running low before it pushes, pops or resets. A state whose own timers or conditions take lives shows one being lost, so a try that reaches it has lost one.
+- **Score** is numbers only added to (`<inc>`), never set or copied into, and shown in a text. Those of an object only other seats' keys move count against it. A `who="self"` score in a group's rule is each member's.
 
 Not yet: what it may know (all of the board, for now; a card player sees its own hand and the table). Arcade enemies are no named computers: their [steering verbs](commands.md#steering) say target, search and speed themselves ([why](../designs/18-computer-players.md#arcade-enemies)).

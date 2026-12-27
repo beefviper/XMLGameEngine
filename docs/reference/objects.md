@@ -6,7 +6,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 <object name="ball" class="ball">
   <sprite><circle><radius>8</radius></circle></sprite>
   <position><x><centered /></x><y>100</y></position>
-  <velocity><x>3</x><y>2</y></velocity>
+  <velocity><x>180</x><y>120</y></velocity>
   <collisions>
     <collision edge="vertical"><bounce /></collision>
   </collisions>
@@ -21,7 +21,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 |---|---|
 | `<sprite>` | what it looks like: one [shape](pictures.md#sprites). Several named sprites are [looks](pictures.md#looks) or [animation](pictures.md#animation) frames |
 | `<animation>` | which pictures show (its own or sprites by name), in what order, for how long |
-| `<position>` | where it starts, `<x>` and `<y>` from the top left. `<centered>value</centered>` puts its middle there instead (empty: the window's middle); `<centered><offset>-60</offset></centered>` puts it that far from the window's middle, right or down (a negative number left or up). `<left />`, `<right />` (in an `<x>`), `<top />` and `<bottom />` (in a `<y>`) put that side of it on the window's, and `<right><offset>12</offset></right>` 12 in from it (a score at the top right). With `object="board"` each measures from that object's sides or middle as it starts, in place of the window's: `<centered object="board" />`, `<right object="board"><offset>8</offset></right>`; the board is placed before it in the file. A half written `update="live"` [follows](format.md#live-numbers-of-an-object) what it reads every frame. Required unless it has no sprite |
+| `<position>` | where it starts ([places](#places)). Required unless it has no sprite |
 | `<velocity>` | pixels a second, `<x>` and `<y>`; a half left out is 0 |
 | `<acceleration>` | pixels a second gained each second: gravity is a `<y>`. `<stop />` takes it away, a reset gives it back |
 | `<heading>` | degrees clockwise from straight up. Lets `<turn>`, `<thrust>`, `<swing>` work, and turns the picture. `update="live"`: [follows](format.md#live-numbers-of-an-object) what it reads |
@@ -39,7 +39,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<poses>`, `<mirror>`, `<grip>` | looks picked by how it moves, flipped pictures, how its speed follows the keys ([poses](pictures.md#poses-mirror-grip-and-blinking)) |
 | `<maze map="maze">` | walks that map's tiles ([walking a map](maps.md#walking-a-map)) |
 | `<field>`, `<rides object="field">` | a field claimed by drawing lines across it, and what keeps to its lines ([fields of lines](maps.md#fields-of-lines)) |
-| `<waiting />` | starts out of play (not drawn, touching nothing, not counted) until a `<reveal>`. `<ready />` in a take of a waiting piece, or an inner group of a waiting one, is in play after all (the one change rule: either written replaces the other) |
+| `<waiting />` | starts out of play (not drawn, touching nothing, not counted) until a `<reveal>`. `<ready />` undoes it, in a take of a waiting piece or an inner group of a waiting one |
 | `<hidden />` | in play but never drawn: an exit, a trigger zone |
 | `<most>` | how many [copies](#spawn-and-despawn) may be out at once |
 | `<words>` | `<word>`s it may hold, one drawn as it comes into play, for [typing](commands.md#typing) |
@@ -50,14 +50,24 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 
 A group's member, a map's piece and a piece of the top-level `<objects>` have the same parts (the schema's `objectParts`), so they cannot drift apart.
 
+### Places
+
+`<x>` and `<y>` are pixels from the window's top left to the object's. A half can also be said by what it is meant to be:
+
+| In an `<x>` or `<y>` | Puts |
+|---|---|
+| `<centered />` | its middle on the window's |
+| `<centered>value</centered>` | its middle on that value |
+| `<centered><offset>-60</offset></centered>` | its middle that far from the window's, right or down (a negative number left or up) |
+| `<left />`, `<right />`, `<top />`, `<bottom />` | that side of it on the window's |
+| `<right><offset>12</offset></right>` | that side 12 in from the window's (a score at the top right) |
+| any of these with `object="board"` | the same, measured from that object as it starts: `<centered object="board" />`, `<right object="board"><offset>8</offset></right>`. The board comes before it in the file |
+
+A half written `update="live"` [follows](format.md#live-numbers-of-an-object) what it reads every frame.
+
 ### Numbers only
 
-An object with no `<sprite>` only holds numbers or cards: never drawn, at 0, 0 unless it gives a `<position>` (where a hand it `<holds>` spreads from), and it must have `<variables>`, `<timers>` or `<holds>`. Keep score, lives and clock on one that no state draws (Vine Run's `status`), so resetting the player does not touch them.
-
-An empty `<sprite name="dealing" />` is a look that draws nothing.
-
-- An object whose looks are all empty keeps only where something is up to (Hearts' `table`: playing, full, taking, done, dealing), which rules test and `<become>` changes, and like a holder needs no `<position>`; `<hidden />` on it is an error.
-- A look with a picture beside empty ones draws nothing while it wears an empty one (a message's `none`), and a member's `<sprite name="free" />` leaves it unseen in a look its group draws (the computer's players in Hearts).
+An object with no `<sprite>` only holds numbers or cards, and is never drawn. It must have `<variables>`, `<timers>` or `<holds>`; a `<position>` is needed only where a hand it holds spreads from. Keep score, lives and clock on one (Vine Run's `status`), so resetting the player does not touch them:
 
 ```xml
 <object name="status">
@@ -68,6 +78,11 @@ An empty `<sprite name="dealing" />` is a look that draws nothing.
 </object>
 ```
 
+**A look that draws nothing** is an empty `<sprite name="dealing" />`.
+
+- An object whose looks are all empty keeps only where something is up to (Hearts' `table`: playing, full, taking, done, dealing). Rules test it and `<become>` changes it. It needs no `<position>`, and `<hidden />` on it is an error.
+- Beside looks with pictures, an empty one hides the object while it shows (a message's `none`).
+
 ## Groups
 
 A `<group>` is several objects written once. It gives what its members share, then lists them; **whatever a member leaves out it takes from its group**.
@@ -75,8 +90,8 @@ A `<group>` is several objects written once. It gives what its members share, th
 ```xml
 <group name="logrow3" class="logs">
   <sprite><rectangle><width><multiply><value>cell</value><value>3</value></multiply></width><height>body</height><color>brown</color></rectangle></sprite>
-  <position><y><multiply><value>cell</value><value>3</value></multiply></y></position>                 <!-- the row, once -->
-  <velocity><x>-1</x></velocity>
+  <position><y><multiply><value>cell</value><value>3</value></multiply></y></position>   <!-- the row, once -->
+  <velocity><x>-60</x></velocity>
   <collisions><collision edge="horizontal"><wrap /></collision></collisions>
   <member><position><x>20</x></position></member>      <!-- where each starts -->
   <member><position><x>272</x></position></member>
@@ -104,7 +119,7 @@ A group can hold groups instead of members; **an inner group takes from the one 
       <columns>3</columns>
       <padding><x> ... </x></padding>
       <position><x>20</x><y><add><value><multiply><value>cell</value><value>2</value></multiply></value><value>6</value></add></y></position>
-      <velocity><x>1.4</x></velocity>
+      <velocity><x>84</x></velocity>
     </group>
     <group name="logrow4"> ... </group>
   </group>
@@ -223,7 +238,7 @@ Objects can be made and taken away while the game runs, and **a copy is the same
 ...
 <object name="shot" class="shot">        <!-- a piece: in the top-level <objects> -->
   <sprite> ... </sprite>
-  <velocity><y>-8</y></velocity>
+  <velocity><y>-480</y></velocity>
   <most>3</most>
   <collisions>
     <collision edge="all"><despawn /></collision>

@@ -10,7 +10,7 @@ A game is one XML file of tags, checked against `games/xgedef.xsd`. The engine r
 | [reference/](reference/) | how the engine works **today**: every tag, what it does, the programs, the build | writing a game, or checking what a tag does. The code is the truth; these pages follow it |
 | [designs/](designs/00-designs.md) | one small file per topic: what was looked at, what was chosen and why, what is open | changing the language or the engine |
 | [agents/](agents/readme.md) | tips that are hard to work out from the code, for anyone (or any AI) changing it | before a change |
-| [plan.md](plan.md) | what is next: ordered tasks, each written to be picked up cold, then the backlog | choosing what to do next |
+| [plan.md](plan.md) | what is next: blocks of work, each in steps written to be picked up cold, then what is not decided | choosing what to do next |
 
 New to it: write [your first game](guide.md), a paddle and a ball in six steps; then read the tour below, [the game file](reference/format.md), [objects](reference/objects.md), [collisions](reference/collisions.md), [input](reference/input.md) and [states](reference/states.md), with a game from [the shipped games](reference/games.md) open beside them.
 
@@ -29,16 +29,16 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 
 | Page | What is in it |
 |---|---|
-| [The game file](reference/format.md) | layout, the one rule, values and arithmetic, names, window, variables, styles, colours |
+| [The game file](reference/format.md) | layout, how long an object is in play, the one rule, values and arithmetic, names, window, variables, styles, colours |
 | [Objects](reference/objects.md) | parts of an object, groups, columns and rows, lines of text, pieces and `from=`, spawn and despawn |
 | [Pictures](reference/pictures.md) | shapes, lines, polygons, bitmaps, SVG, sheets, text, animation, looks, poses, turning, light, height |
 | [Sounds](reference/sounds.md) | notes, waves, music, recordings, playing |
-| [Collisions](reference/collisions.md) | rules, filters, how a touch is found, knocks |
+| [Collisions](reference/collisions.md) | rules, filters, how a touch is found, hitboxes, knocks |
 | [Commands](reference/commands.md) | every verb, where each may go, refused presses |
 | [Input](reference/input.md) | keys, mouse and pads, press/hold/release, held keys |
 | [Timers and paths](reference/timers.md) | timers, time left, paths |
 | [States and scenes](reference/states.md) | the stack, scenes, conditions, keeps, best tables, turns, demos, computer players |
-| [Maps](reference/maps.md) | ASCII maps, mazes, cells for grid puzzles, fields of lines |
+| [Maps](reference/maps.md) | maps drawn as text, mazes, cells for grid puzzles, fields of lines |
 | [Board games](reference/boards.md) | moves, the picker, marks, put pieces |
 | [Cards](reference/cards.md) | packs, holders, patterns, tricks, the computer |
 | [The shipped games](reference/games.md) | the key convention and each game, by kind |
@@ -55,11 +55,11 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 | steering | `aim`, `chase`, `hunt` (`search`), `wander`, `follow` (a path's `step`, `bend`), `go`; `maze` (`wall`, `slow`, and upright `ladder`, `stand`, `falling`) | [steering](reference/commands.md#steering), [paths](reference/timers.md#paths), [mazes](reference/maps.md#walking-a-map), [upright mazes](reference/maps.md#upright-mazes), [a field's edge](reference/maps.md#fields-of-lines) |
 | touching | `bounce`, `deflect`, `knock`, `stick`, `wrap`, `ride`, `carry`, `hole` | [touching](reference/commands.md#touching), [knocks](reference/collisions.md#knocks) |
 | in and out of play | `die`, `reveal`, `fire`, `drop`, `spawn` (`member`), `despawn`, `untouchable`, `touchable`, `reset`; `waiting` (`ready`), `hidden` on an object | [in and out of play](reference/commands.md#in-and-out-of-play), [spawn](reference/objects.md#spawn-and-despawn) |
-| places | `centered` (`offset`), `left`, `right`, `top`, `bottom` (`offset` in from the side) in a position | [objects](reference/objects.md#parts-of-an-object) |
+| places | `centered` (`offset`), `left`, `right`, `top`, `bottom` (`offset` in from the side) in a position | [places](reference/objects.md#places) |
 | the window | `window` (`width`, `height`, `right`, `bottom`, `x` or `y` with `center`) in a value | [the window's numbers](reference/format.md#the-windows-numbers) |
 | pronouns | `self`, `other`, `others` in a value; `who=` (also `group`), and `as=` on a `become` | [pronouns](reference/format.md#pronouns) |
 | sight and touch | `sees` (`past`) and `touching=` in a condition, `past` in a `light` | [conditions](reference/states.md#conditions), [light and dark](reference/pictures.md#light-and-dark) |
-| hitboxes | `hitbox` (`name=`, picked by a rule's `hitbox=` and `by=`) with `all`, `horizontal`, `vertical`, `top`, `bottom`, `left`, `right` (in from the picture's sides), or a `rectangle` or `circle` and `position` | [how a touch is found](reference/collisions.md#how-a-touch-is-found) |
+| hitboxes | `hitbox` (`name=`, picked by a rule's `hitbox=` and `by=`) with `all`, `horizontal`, `vertical`, `top`, `bottom`, `left`, `right` (in from the picture's sides), or a `rectangle` or `circle` and `position` | [how a touch is found](reference/collisions.md#hitboxes) |
 | typing | `letters` in an input, `type` (`class=`), `words` on an object, `word` in a text, live `untyped` | [typing](reference/commands.md#typing) |
 | numbers | `inc`, `dec`, `set` (`group=`), `copy`, `rank`, `match` (`anywhere`), the operations (`add`, `subtract`, `multiply`, `divide`, `clamp`, `tangent`, `squareroot`, `power`, ...); `update="live"` on a variable, position or heading | [numbers](reference/commands.md#numbers), [arithmetic](reference/format.md#arithmetic-as-tags), [live numbers](reference/format.md#live-numbers-of-an-object) |
 | look and sound | `become`, `play`, `silence`, `music`; an empty `sprite name` (a look that draws nothing); `attack`, `decay`, `sustain`, `release`, `curved` and `pan` (`follow` on a sound) in a sound or part; `stepped` in an animation | [look and sound](reference/commands.md#look-and-sound), [numbers only](reference/objects.md#numbers-only), [sounds](reference/sounds.md#parts-of-a-sound), [animation](reference/pictures.md#animation) |

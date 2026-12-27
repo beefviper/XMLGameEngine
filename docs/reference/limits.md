@@ -16,17 +16,20 @@ What the engine cannot do today. Why, and what might come, is in the [design fil
 - A path's legs are straight or an arc, all at one speed. Enemies fire on timers from wherever they are (a shard behind others fires through them).
 - Cell pieces jump a cell at a time; nothing glides. A `<go>` on cells keeps its speed until the next turn, and steps at most 256 cells a frame; a chain cannot wrap round the map.
 - Cell checks cannot find touching groups of alike pieces, and a map has no hidden rows. `<random />` is a plain pick; a bag of seven is a holder (Quadfall's).
-- `<undo />` takes back presses only (turn-by-turn games); there is no rewind of an action game ([plan](../plan.md)). A spawn picks no number by weight: Doubles draws its 2 or 4 with a formula on `<random>`.
+- `<undo />` takes back presses only (turn-by-turn games); there is no rewind of an action game.
+- A spawn picks no number by weight: Doubles draws its 2 or 4 with a formula on `<random>`.
 - `<facing>` is one of four ways (diagonals only from two held keys) and never turns the picture.
 
 ## Pictures and sound
 
 - Engine-drawn pictures are fixed at load (an SVG at one scale); they can be turned, swapped for another look, recoloured, mirrored and holed.
-- A sheet's cells take the animation's time, not one each. An object with a `<heading>` cannot take a palette swap.
+- A run of cells from a sheet takes the animation's time, not one each. An object with a `<heading>` cannot take a palette swap.
 - Turning keeps two pictures per object; a big drawing costs four bytes a pixel of its box. A picture (lines, polygons, a bitmap, a text, a cut from a sheet or an SVG) is at most 4096 pixels on a side; a larger one stops the load.
 - Text is one glyph after another: no hinting, kerning or shaping (no ligatures, nothing right to left). A font with CFF outlines may not load.
 - An object's own variable named `width` or `height` shadows its size.
-- Written music is a chip's: one wave a part. A recording is at most 60 seconds, and a WAV must be uncompressed. A state's looping music restarts after a pause and cannot be silenced while current. A sound is made when the window opens, so notes cannot follow a variable.
+- Written music is a chip's: one wave a part. A sound is made when the window opens, so notes cannot follow a variable.
+- A recording is at most 60 seconds, and a WAV must be uncompressed.
+- A state's looping music restarts after a pause and cannot be silenced while current.
 
 ## Values
 
@@ -35,6 +38,11 @@ What the engine cannot do today. Why, and what might come, is in the [design fil
 - A `<divide>` by something not known at load gives 0; only positions and timer intervals are worked out again.
 - A name in a value is only text to the schema, so a typo in one is found at load, not by validation. Without Xerces, the engine's own schema checker reads only the XSD constructs and built-in types the schemas use.
 - The window's size and frame rate are read once.
+
+## Writing a game out
+
+- A target knows every word of the language, but not every use of one: what no shipped game does may be refused, listed with the reason ([generating a program](programs.md#generating-a-program)).
+- A written game plays as the engine does, not to the last decimal: a recorded demo played in one drifts from the engine's.
 
 ## States, turns, demos
 

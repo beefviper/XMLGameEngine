@@ -23,7 +23,8 @@ A `<map>` is level data drawn as text: each `<row>` is a row of tiles, one chara
 
 - `<tile>` is a tile's size, `<position>` the map's top left. Rows must be equally wide.
 - **A group** with `char="x"` has a member in the middle of every tile of that character, named under the map in reading order (`maze.dots.1`). It has no position or members of its own, but everything else a group has, inner groups too.
-- **An object** picks a character found on exactly one tile, where it starts. With `between="right"` or `between="down"` it starts half a tile on, between that tile and the next (Crumbs' mouse, `<object name="mouse" char="@" between="right">`). The letter is written once: a doubled one stops the load. It sits in the middle of its place by its first look, or by its largest when the first is empty, so a cookie that starts as nothing still shows centred when it comes. Not on a cell map, where a piece is always on a cell.
+- **An object** picks a character found on exactly one tile, where it starts, in the middle by its first look (its largest, when the first is empty).
+- **`between="right"`** or `between="down"` starts it half a tile on, between that tile and the next: Crumbs' mouse, `<object name="mouse" char="@" between="right">`. Not on a cell map, where a piece is always on a cell.
 - A character nothing picks is an empty tile; two pieces may not pick one character. Rows are trimmed, so an empty tile at an end is a character nobody picks (Crumbs' `,`), not a space.
 - The map's name means everything on it (`<reset object="maze" />`).
 - **A map piece.** Maps that share their tile, place and pieces (Robot Halls' rooms) take one map piece and give only what differs, usually the rows: `<map name="maze"><row>+-+x+-+</row> ... </map>`.
@@ -224,12 +225,23 @@ Asked after each settle, put, or [move of a piece](boards.md#moves) once it is o
 | Check | Finds | Then |
 |---|---|---|
 | `<full class="block">` | each row whose every cell holds that class | its commands run once a row, bottom up; `<clear />` takes the row away, `<collapse />` brings everything above down a row |
-| `<line class="bead"><atleast>3</atleast>` | every line of that many alike, across, down or slanting (`<straight />`: no slants; `<moved />`: only a line through the cell a piece was just put in or moved to, a mill closed; `<take />`: whoever made it [takes](boards.md#the-picker) one of the other's pieces; `<take><spare /></take>`: not a piece standing in such a line, unless every piece of its side does) | its commands run once for all; asked again until nothing is taken (chains) |
+| `<line class="bead"><atleast>3</atleast>` | every line of that many alike, across, down or slanting ([what else it may ask](#lines)) | its commands run once for all; asked again until nothing is taken (chains) |
 | `<connects class="red" from="top" to="bottom">` | a chain of that class's pieces, each beside the next (four ways on squares, six on [hexagons](#hexagons)), from one edge of the map to another | its commands run once, for the first chain found |
 
 - Alike is the same group (a copy is of its piece's group), or with `<alike variable="hue" />` the same value of that variable.
 - `<fall />` drops every loose piece down its column; `<fall class="pill" />` only that class, the rest holding things up.
 - A check runs no `<push>`: set a variable and let a condition answer.
+
+#### Lines
+
+What stands in a `<line>` after its `<atleast>`:
+
+| Inside | Means |
+|---|---|
+| `<straight />` | no slants |
+| `<moved />` | only a line through the cell a piece was just put in or moved to: a mill closed |
+| `<take />` | whoever made it [takes](boards.md#the-picker) one of the other's pieces |
+| `<take><spare /></take>` | the same, but not a piece standing in such a line, unless every piece of its side does |
 
 ### Pushing, merging and counting
 
@@ -247,7 +259,12 @@ Turn-by-turn puzzles (Crates, Doubles, Minefield) are cell pieces moved by keys 
 ```
 
 - A trigger about the cells around runs each piece once a press, however often it is reached, so a square with no mines near opening those round it floods (Minefield).
-- **`<undo />`** in a key's input puts every piece, look, number and card back as before the last press that changed any of them, as many times as there were such presses. Only what a press changed is kept. A copy despawned since is made again under its own name (Doubles' merged numbers), and one spawned since is taken out. While a card is held, a press that lays it counts with the one that picked it up, so undo takes back the whole move. A new scene or a new game starts with nothing to undo.
+
+**`<undo />`** in a key's input puts every piece, look, number and card back as before the last press that changed any of them, as many times as there were such presses.
+
+- A copy despawned since is made again under its own name (Doubles' merged numbers), and one spawned since is taken out.
+- A press that lays a held card counts with the one that picked it up, so undo takes back the whole move.
+- A new scene or a new game starts with nothing to undo.
 
 ### A second map: the next-piece box
 
@@ -277,7 +294,9 @@ An object with `<field>` is a field claimed by drawing lines across it (Fencelin
 ```
 
 - **What is open is one polygon** of lines across and down, the whole rectangle at the start; each part claimed is another. Every line of them is ridden, those buried inside claimed ground too. The parts claimed are drawn in `<claimed>`, every line in `<lines>`, and a line being drawn in `<drawing>` (that of `<lines>` if left out).
-- **`<rides object="field">`** keeps an object's middle on the field's lines. Steered by [`<go>`, `<hunt>` or `<wander>`](commands.md#steering), it chooses where lines meet or turn, never straight back but at a dead end, as a [maze walker](#walking-a-map) does at a tile: `<hunt>` the way fewest pixels along the lines from its target, `<wander>` a random way, `<go>` the way it says if it can, else straight on; a new `<go>` the way it came turns it round. Moved by held [`<move>`](commands.md#moving) keys instead, it goes along a line the way held, straight on where lines cross, and stops where that way ends.
+- **`<rides object="field">`** keeps an object's middle on the field's lines.
+  - Steered by [`<go>`, `<hunt>` or `<wander>`](commands.md#steering), it chooses where lines meet or turn, as a [maze walker](#walking-a-map) does at a tile: never straight back but at a dead end. `<hunt>` takes the way fewest pixels along the lines from its target.
+  - Moved by held [`<move>`](commands.md#moving) keys, it goes along a line the way held, straight on where lines cross, and stops where that way ends.
 - **`<draws />`:** a held key pointing into the open part takes it out across it, drawing, a pixel at a time at the move's speed. It turns as keys are held, never straight back, never onto its own line, and stands still with no key held. It may leave from any line with the open part beside it, a claimed part's edge included. A key that brought it along a line into a corner must be pressed again to go on into the open.
 - **Meeting the open part's edge closes the line.** The open part is cut in two along it: the side holding the middles of more of the objects that have a rule for the field stays open (the larger side, on a tie), and the other is claimed. The close is a touch of the rider and the field, so the rider's rule for the field runs (score it there).
 - **`claimed`** is the field's live number: the share claimed, in whole hundredths (`field.claimed`, in a condition, a text or a value).

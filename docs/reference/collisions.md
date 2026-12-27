@@ -40,7 +40,7 @@ In order: `<off />` (no touches until a [`<touchable />`](commands.md#in-and-out
 | `side="top"` (`bottom`, `left`, `right`, `horizontal`, `vertical`) | when touched on that side of its own object: a ball falling onto a block is touched on its bottom |
 | `sprite="cracked"` (edges too) | while its object shows that [look](pictures.md#looks), as the touch happened |
 | `unless="logs"` (edges too) | when not also touching something of that class right now. Lily Run's river: `<collision class="water" unless="logs">` |
-| `hitbox="fist"` | for a touch made with its own [hitbox](#how-a-touch-is-found) of that name: a punch that lands |
+| `hitbox="fist"` | for a touch made with its own [hitbox](#hitboxes) of that name: a punch that lands |
 | `by="fist"` | for a touch made by the other's hitbox of that name: being punched. With `hitbox="body"` too, a fist on the body, not on the guard |
 | `through="floor"` | for a touch felt [through](#knocks) something of that class; without it, only a direct touch |
 | `<condition variable="speed"><below>N</below></condition>` | a condition about itself reads `speed` as the touch happened, so a rule that stops it does not change which rules after it run: a landing and a crash on one pad |
@@ -49,18 +49,20 @@ In order: `<off />` (no touches until a [`<touchable />`](commands.md#in-and-out
 ## How a touch is found
 
 - **Swept.** Each object moves along its path for the frame, and the moment two first touch is found (boxes, circles, a circle against a rounded box), so a fast object cannot pass through a thin one. The earliest touch in the frame is handled first: everything moves to that moment, the pair's rules run, and the rest of the frame plays with the velocities left. Each pair reacts at most once a frame.
-- **Who is looked at.** The pairs some rule answers for, worked out once at load. A pair is skipped unless one of the two has moved or changed: it has a velocity or rides, it is not where the last frame left it (a hop, a `<set>` of `x`, a `<shift>`), it shows another picture (a look, an animation's frame, its size, mirrored), what it rode may have left it, or it came into play (a spawned copy does, so a shot made on a still target meets it) or had its collisions turned on. A hippo whose mouth opens under a still Ivy in Vine Run touches Ivy. Being loaded or reset is not a move. An object mid-jump is in no pair.
+- **Who is looked at.** The pairs some rule answers for. An object mid-jump is in no pair, and one where nothing happened is skipped. One of the two must have:
+  - moved: it has a velocity, rides or was riding, or is not where the last frame left it (a hop, a `<set>` of `x`, a `<shift>`);
+  - changed its picture: a look, an animation's frame, its size, mirrored. A hippo whose mouth opens under a still Ivy in Vine Run touches Ivy;
+  - come into play (so a shot made on a still target meets it), or had its collisions turned on.
+
+  Being loaded or reset is not a move.
 - **What a touch is.** Worked out once, before either side's rules (`contactOf`, `play/geometry.h`): the edge of each touched, the point, the way apart, where along each side, how deep, and when in the frame. Rules read it as `side=`, `<bounce>` and `<knock>`.
 - **`<type>pixel</type>`.** Swept as boxes first, then walked half a pixel at a time until a drawn pixel of one meets a drawn pixel of the other. Text and images cannot be `pixel`. The way apart is how what is drawn lies at the point (`pixelContactAt`), so a ball meets a drawn slope at its angle.
 - **Turning.** A pair where one is [swinging](pictures.md#turning-about-a-pivot) is walked through the frame together, the turning one turned as it would be shown, until they touch. The frame itself is never run in smaller steps.
 - **`<solid char="*" />`** after `<type>pixel</type>`: only those characters of the bitmap touch (Cube Hop's blocks by their tops).
-- **`<hitbox>`**: what touches other objects instead of the whole picture, so a near miss is a miss. Not with `pixel`.
-  - **Pulled in from the sides**, named as the screen edges are: `<all>`, `<horizontal>` (left and right), `<vertical>` (top and bottom), `<top>`, `<bottom>`, `<left>`, `<right>`, one number each. A side takes its own word, then its pair's, then `<all>`; none is 0. It follows the picture's size, and left and right swap while the picture is [mirrored](pictures.md#poses-mirror-grip-and-blinking).
-  - **Or a shape**: a `<rectangle>` or `<circle>`, then its `<position>` in the picture, which may reach past it (a fist). While the picture is mirrored it is placed from the right instead.
-  - **Several** `<hitbox>`es are allowed, and touching any of them is a touch: a body pulled in, and a foot sticking out. A group's hitboxes are replaced, all of them, by a member that writes its own.
-  - **On a frame:** a `<frame>` of an [animation](pictures.md#animation) may hold `<hitbox>`es after its `<seconds>`: they touch too, on top of the object's own (or its picture), only while that frame shows. A sword or a fist that is only out mid-swing.
-  - **Named:** `<hitbox name="foot">` is what a rule's `hitbox=` and `by=` pick. Which hitboxes touched is looked at where the two meet (just touching counts), even in a pair that touches by pictures. A `hitbox=` its object has not, a `by=` that no object has, or either on an edge rule stops the load.
-  - **The whole picture still meets** the window's edges, and anything a rule of either side stands on, stops at, bounces off or rides: a pair whose rules hold `<land />`, `<stick />`, `<stop />`, `<bounce>`, `<ride />`, `<knock>`, `<deflect />` or `<shove />` touches by pictures. So feet pulled in never sink into a floor. Carrying uses the picture too.
+
+## Hitboxes
+
+A `<hitbox>` is what touches other objects instead of the whole picture, so a near miss is a miss. Not with `pixel`.
 
 ```xml
 <hitbox><all>2</all><bottom>4</bottom></hitbox>      <!-- 2 in all round, 4 at the feet -->
@@ -71,6 +73,15 @@ In order: `<off />` (no touches until a [`<touchable />`](commands.md#in-and-out
   <position><x>6</x><y>18</y></position>
 </hitbox>
 ```
+
+- **Pulled in from the sides**, named as the screen edges are: `<all>`, `<horizontal>` (left and right), `<vertical>` (top and bottom), `<top>`, `<bottom>`, `<left>`, `<right>`, one number each. A side takes its own word, then its pair's, then `<all>`; none is 0. It follows the picture's size.
+- **Or a shape**: a `<rectangle>` or `<circle>`, then its `<position>` in the picture, which may reach past it (a fist).
+- **Mirrored** with its [picture](pictures.md#poses-mirror-grip-and-blinking): left and right swap, and a shape is placed from the right.
+- **Several** are allowed, and touching any of them is a touch. A member that writes its own replaces all its group's.
+- **On a frame:** a `<frame>` of an [animation](pictures.md#animation) may hold `<hitbox>`es after its `<seconds>`. They touch too, on top of the object's own (or its picture), only while that frame shows: a sword or a fist that is only out mid-swing.
+- **Named:** `<hitbox name="foot">` is what a rule's `hitbox=` and `by=` pick. Which ones touched is looked at where the two meet, even in a pair that touches by pictures. A `hitbox=` its object has not, a `by=` that no object has, or either on an edge rule stops the load.
+
+**The whole picture still meets** the window's edges, and anything a rule of either side stands on, stops at, bounces off or rides: a pair whose rules hold `<land />`, `<stick />`, `<stop />`, `<bounce>`, `<ride />`, `<knock>`, `<deflect />` or `<shove />` touches by pictures. So feet pulled in never sink into a floor. Carrying uses the picture too.
 
 ## Lockstep
 
@@ -88,7 +99,7 @@ In order: `<off />` (no touches until a [`<touchable />`](commands.md#in-and-out
 - Each brings its speed at the touch point: its velocity, plus for a [swinging](pictures.md#turning-about-a-pivot) thing its spin times how far out the point is.
 - The content, 0 to 1 (default 1), is how bouncy: 1 is pool balls, 0 sends them on together. Nothing happens unless they are closing, so a second `<knock />` for one touch does nothing.
 - **No `<mass>` is as heavy as can be**: never moved, and its knock sends a thing off at up to twice its speed (Cue Ball's cue tip).
-- **Settling.** Against something with no mass, a thing closing slower than four frames of its own pull into it (frames as long as the game's, and never counted shorter than a sixtieth of a second) does not bounce: a ball on a flipper lies there. A `<bounce>` up to 1 settles the same way; a bumper's never does.
+- **Settling.** Against something with no mass, a thing closing slower than four frames of its own pull would make it (a frame counted as at least a sixtieth of a second) does not bounce: a ball on a flipper lies there. A `<bounce>` up to 1 settles the same way; a bumper's never does.
 - **Friction and rest.** With `<friction>`, a thing that knocks or bounces off something with no mass loses speed along the surface. When it settles it **comes to rest** (still, not pulled) if what it lies on is still and either its pull cannot slide it and it has all but stopped, or it is wedged between two surfaces. It wakes when something moves it or its support moves.
 - **Through a thing with no mass.** A knock on something with no mass goes through to whatever with a mass rests on its far side, which then runs its own `through="class"` rules about the knocker. A keeper's head under a shelf tile in Cellar Pests is a `<knock>0</knock>` that reaches the beetle on top, whose `<collision class="keeper" through="floor">` flips it. One level only.
 - A row of balls passes a knock on by itself, each pair meeting in turn within the frame.

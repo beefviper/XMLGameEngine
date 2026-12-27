@@ -32,72 +32,105 @@ There are no card words as such. A pack is a `<group>`, a pile is anything that 
 </group>
 ```
 
-- **The pack** is a group in `<columns>` and `<rows>` whose class a `<holds>` names.
-  - Each cell is a card: its [`row` and `column` variables](objects.md#columns-and-rows) say which, its first look is the face and its second the back. With any other number of looks every look is a face: a die's six are its faces, a token's one shows the same either way.
-  - **`<columns name="rank">13</columns>`** and **`<rows name="suit">4</rows>`** give the column and row a second name the game reads better by: every card then also has `rank` and `suit`, the same numbers, and anything that names a variable may use either.
-  - The engine knows only variables; suit and rank are the game's words.
-  - A sheet `<cell>` that leaves out its column or row takes the cell's own, so the faces are one sprite.
-  - `worth` is the rank (its column) unless a column, row or cell gives one (`<column><number>11</number><number>12</number><number>13</number><variables><variable name="worth">10</variable></variables></column>`); a **`high`** variable is a second value it may count instead where a holder counts within a limit (Blackjack's ace: `high` 11).
-  - A held item's `worth` may change while it is held, by a `<set>` (a die rolled): its holders count and score again.
-- **A list.** A pack no one sees, in a holder, is a sequence read from the top: Quadfall's bag of seven (tokens numbered by `<columns name="shape">`, shuffled, `<member>bag.top.shape</member>` picking the shape a `<spawn>` makes) and Crumbs' schedule (waves in order, each timer lasting `schedule.top.seconds`). A send of them all into another holder lays them in turn, so it turns the order round: Belfry's peal is read stroke by stroke from `tune` into `heard` and sent all back to be read from its start again.
-- **`<holds class sprite>`** on an object or group makes it a holder: what it holds, in order, the last on top, each showing the look `sprite=` while laid there (none: each keeps its own).
-- **`<spread>`**: each one on from the one under it (`<x>`, `<y>`, `<width>` the most it spreads across, `<most>` how many of the top spread, a number or a variable's name, those below lying square: Klondike's waste, `<most>draw.count</most>`); a second with `sprite=` for those showing that look.
-- **`<accepts>`**: what may be placed on top, as `<condition>`s on the arriving one, all of which must hold.
-  - Each compares its `variable=` with `<equal>`, `<unequal>`, `<above>`, `<below>`, `<atleast>` or `<atmost>` a number, or with a variable of the top one, or with an operation on one: `<equal>top.suit</equal>`, `<unequal>top.color</unequal>`, `<equal><add><value>top.rank</value><value>1</value></add></equal>`, `<below>top.worth</below>`.
-  - `total="sum"` adds that variable up over what is laid at once (`<equal>13</equal>`: Pyramid's pairs); `<condition total="count"><equal>1</equal></condition>` lays one at a time.
-  - `<any>` holds conditions of which one must hold; `<empty>` holds conditions on the first, where there is no top.
-  - `<accepts />` takes anything; no `<accepts>`: nothing.
-- **`<wild variable="suit">`** in `<accepts>`, with `<condition>`s: what keeps them goes on anything. The holder then waits (live `calling` 1) until the one who laid it names a value with `<call object>`: the `suit` of the one it points at among its own. Live `called` is that value, and the top counts as it until the next one is laid. A wild one dealt on top counts as its own.
+### The pack
 
-  ```xml
-  <accepts>
-    <any>
-      <condition variable="suit"><equal>top.suit</equal></condition>
-      <condition variable="rank"><equal>top.rank</equal></condition>
-    </any>
-    <wild variable="suit"><condition variable="rank"><equal>8</equal></condition></wild>
-  </accepts>
-  ```
-- **`<carry />`**: one may be picked with all those on it, while each follows the rules. **`<top sprite="face" />`**: the top one turns to that look, after the deal and after every `<send>`, `<order>` or laying. **`<lift>16</lift>`**: the one a picker points at is drawn lifted by that much. **`<order><by variable="suit" /><by variable="rank" /></order>`**: kept in that order, the first first.
-- **`<picked>`**: what picking from it does instead, picking nothing up: `<send into="waste">1</send>` (no `into=`: to the picker's own holder; a number named, `<send into="waste">draw.count</send>`, sends that many), and `<empty>` with `<send from="waste"><all /></send>` (a `<leave>` in it) and `<order><random /></order>`; `<play sound>` sounds as it sends.
-- **The picker.** An object whose actions `<pick class>` a held class is a hand: `<pick class="card" />` takes what it points at, `<place />` lays it where it points, `<place into="foundations" />` on the first of those that accepts it, `<drop />` puts it back.
-  - **`<owns object="mine" />`** gives it a holder of its own: it picks any of those, face up or down, and stays pointing there. `<pick class="card"><own /></pick>` picks only from there, refused at a holder whose `<picked>` would send one (Gin's discard, once a card is drawn).
-  - [`<hop>`](commands.md#moving) moves it left and right to the nearest holder at the same height, and up and down through a spread holder's face-up cards, then to the next row of holders.
-  - [`<track />`](input.md#pointing-controls) points at the top card under the pointer; held cards follow it, so press, drag and release (`on="release"`) move cards as Space twice does.
-  - Moved by the mouse, it picks and places only over a holder or card.
-- **`<starts>`** in a state is the deal, done as it begins and on a full reset:
+A group in `<columns>` and `<rows>` whose class a `<holds>` names. Each cell is a card.
 
-  ```xml
-  <starts>
-    <send from="cards" into="stock"><all /></send>
-    <order group="stock"><random /></order>
-    <distribute from="stock" into="columns">1<more>1</more></distribute>
-  </starts>
-  ```
+- **Which card** its [`row` and `column` variables](objects.md#columns-and-rows) say. **`<columns name="rank">13</columns>`** and **`<rows name="suit">4</rows>`** give them a second name the game reads better by: every card then also has `rank` and `suit`, the same numbers. The engine knows only variables; suit and rank are the game's words.
+- **Its first look is the face and its second the back.** With any other number of looks every look is a face: a die's six, a token's one. A sheet `<cell>` that leaves out its column or row takes the cell's own, so the faces are one sprite.
+- **`worth`** is the rank (its column) unless a column, row or cell gives one: `<column><number>11</number><number>12</number><number>13</number><variables><variable name="worth">10</variable></variables></column>`. A **`high`** variable is a second value it may count instead where a holder counts within a limit (Blackjack's ace: `high` 11). It may change while held, by a `<set>` (a die rolled): its holders count again.
 
-  It sends all of a pack into one holder in the pack's order, its first member on top, and `<order group><random /></order>` shuffles it. Then it `<distribute>`s N to each holder of a group (one at a time round; `<more>`: each after the first that many more) or `<send>`s N to one.
-- **`<counts variable="worth"><atmost>21</atmost></counts>`** in a `<holds>`: the holder's own variable of that name (`player.worth`) is what its face-up members' variables of that name add up to. For `worth`, a member's `high` counts instead while the total stays within `<atmost>`.
-- **The verbs, in any action, timer or condition:** `<send from="stock" into="player">1</send>` sends the top one (or `<all />`) from holder to holder; from the pack's name, `<all />` is every card wherever it is. A `from=` or `into=` that names no holder, nor a group of holders, cards or hands, stops the load.
-  - `sprite="back"` lays them showing that look.
-  - `<order group="stock"><random /></order>` puts what a holder holds at random.
-  - `<send from="columns" into="foundations"><fits /></send>` sends the first face-up top one of the `from=` holders (or group) that one of the `into=` holders accepts: Klondike's automatic finish, a card a tick.
-  - `<distribute from="stock" into="mine">13</distribute>` sends that many to a holder, or, into a group, that many to each member's own holder, a card a round.
-  - **`<become object="dealer" sprite="face" />`** on a holder, with a look of what it holds rather than its own, turns everything it holds to that look.
-  - Each is refused when there is nothing to send or no such holder or look.
+**A list.** A pack no one sees, in a holder, is a sequence read from the top: Quadfall's bag of seven (`<member>bag.top.shape</member>` picking the shape a `<spawn>` makes), Crumbs' schedule (waves in order, each timer lasting `schedule.top.seconds`). A send of them all into another holder turns the order round, so Belfry's peal is read stroke by stroke from `tune` into `heard`, then sent back to be read from its start again.
 
-  ```xml
-  <action name="next">
-    <send from="cards" into="stock"><all /></send>
-    <order group="stock"><random /></order>
-  </action>
-  ```
-- Live **`top.<variable>`** is that variable of the one on top, 0 while the holder is empty: `bag.top.shape`, `schedule.top.seconds`. Any variable of the held class can be read so.
-- Live **`held`** is how many a holder holds (`cards` as well), and more below: `points`, `calling`, `called`, `pattern`, `strength`, `odds`, `lead`, `winner`, `opener`, `selected`, `tricks`, `deadwood`, `laidoff`, and `hidden`, how many it holds face down. `<condition object="foundations" variable="cards" total="sum"><atleast>52</atleast></condition>` is Klondike's win.
+### What a holder says
+
+**`<holds class sprite>`** on an object or group makes it a holder: what it holds, in order, the last on top, each showing the look `sprite=` while laid there (none: each keeps its own). In it:
+
+| Part | Says |
+|---|---|
+| `<spread>` | each one on from the one under it, by `<x>` and `<y>`; `<width>`, the most it spreads across; `<most>`, how many of the top spread, those below lying square (Klondike's waste, `<most>draw.count</most>`). A second with `sprite=` is for those showing that look |
+| `<accepts>` | [what may be placed on top](#what-a-holder-accepts) |
+| `<carry />` | one may be picked with all those on it, while each follows the rules |
+| `<top sprite="face" />` | the top one turns to that look, after the deal and after every `<send>`, `<order>` or laying |
+| `<lift>16</lift>` | the one a picker points at is drawn lifted by that much |
+| `<order><by variable="suit" /><by variable="rank" /></order>` | kept in that order, the first first |
+| `<counts variable="worth"><atmost>21</atmost></counts>` | the holder's own variable of that name (`player.worth`) is what its face-up members' add up to. For `worth`, a member's `high` counts instead while the total stays within `<atmost>` |
+| `<picked>` | what picking from it does instead, picking nothing up ([a stock](#a-stock)) |
+| `<trick>`, `<score>`, `<selecting>` | [tricks](#tricks), [patterns](#patterns), [choosing cards to give](#choosing-cards-to-give) |
+
+### What a holder accepts
+
+`<accepts />` takes anything; no `<accepts>`, nothing. Else it holds `<condition>`s on the arriving one, all of which must hold.
+
+- Each compares its `variable=` with a number, a variable of the top one, or an operation on one: `<equal>top.suit</equal>`, `<unequal>top.color</unequal>`, `<equal><add><value>top.rank</value><value>1</value></add></equal>`, `<below>top.worth</below>`.
+- `total="sum"` adds that variable up over what is laid at once (`<equal>13</equal>`: Pyramid's pairs); `<condition total="count"><equal>1</equal></condition>` lays one at a time.
+- `<any>` holds conditions of which one must hold; `<empty>`, conditions on the first, where there is no top.
+
+**`<wild variable="suit">`**, with `<condition>`s: what keeps them goes on anything. The holder then waits (live `calling` 1) until the one who laid it names a value with `<call object>`: the `suit` of the one it points at among its own. Live `called` is that value, and the top counts as it until the next one is laid. A wild one dealt on top counts as its own.
+
+```xml
+<accepts>
+  <any>
+    <condition variable="suit"><equal>top.suit</equal></condition>
+    <condition variable="rank"><equal>top.rank</equal></condition>
+  </any>
+  <wild variable="suit"><condition variable="rank"><equal>8</equal></condition></wild>
+</accepts>
+```
+
+### The hand that plays
+
+An object whose actions `<pick class>` a held class is a hand, a [picker](boards.md#the-picker) of cards.
+
+- **`<pick class="card" />`** takes what it points at; **`<place />`** lays it where it points, **`<place into="foundations" />`** on the first of those that accepts it; **`<drop />`** puts it back.
+- **`<owns object="mine" />`** gives it a holder of its own: it picks any of those, face up or down, and stays pointing there. `<pick class="card"><own /></pick>` picks only from there, refused at a holder whose `<picked>` would send one (Gin's discard, once a card is drawn).
+- **[`<hop>`](commands.md#moving)** moves it left and right to the nearest holder at the same height, and up and down through a spread holder's face-up cards, then to the next row of holders.
+- **[`<track />`](input.md#pointing-controls)** points at the top card under the pointer, and held cards follow it, so press, drag and release (`on="release"`) move cards as Space twice does. Moved by the mouse, it picks and places only over a holder or card.
+
+### Dealing and sending
+
+These go in any action, timer or condition, and in a state's **`<starts>`**, which is the deal, done as it begins and on a full reset:
+
+```xml
+<starts>
+  <send from="cards" into="stock"><all /></send>
+  <order group="stock"><random /></order>
+  <distribute from="stock" into="columns">1<more>1</more></distribute>
+</starts>
+```
+
+| Command | Does |
+|---|---|
+| `<send from="stock" into="player">1</send>` | the top one (or that many, or `<all />`) from holder to holder. From the pack's name, `<all />` is every card wherever it is, its first member on top. `sprite="back"` lays them showing that look |
+| `<send from="columns" into="foundations"><fits /></send>` | the first face-up top one of the `from=` holders that one of the `into=` holders accepts: Klondike's automatic finish, a card a tick |
+| `<distribute from="stock" into="mine">13</distribute>` | that many to a holder or, into a group, to each member's own holder, a card a round. `<more>`: each after the first that many more |
+| `<order group="stock"><random /></order>` | puts what a holder holds at random |
+| `<become object="dealer" sprite="face" />` | on a holder, with a look of what it holds rather than its own: turns everything it holds to that look |
+
+Each is refused when there is nothing to send or no such look. A `from=` or `into=` that names no holder, nor a group of holders, cards or hands, stops the load.
+
+#### A stock
+
+`<picked>` in a `<holds>` holds what a pick there does: `<send into="waste">1</send>` (no `into=`: to the picker's own holder), and, in an `<empty>`, what it does when nothing is left, `<send from="waste"><all /></send>` (a `<leave>` in it: all but the top so many) and `<order><random /></order>`. `<play sound>` sounds as it sends.
+
+### Live numbers
+
+| Number | Is |
+|---|---|
+| `top.<variable>` | that variable of the one on top, 0 while the holder is empty: `bag.top.shape`, `waste.top.suit` |
+| `held`, or `cards` | how many it holds. Klondike's win is `<condition object="foundations" variable="cards" total="sum"><atleast>52</atleast></condition>` |
+| `hidden` | how many it holds face down |
+| `points` | its face-up ones' `worth` added up |
+| `calling`, `called` | [a wild one's](#what-a-holder-accepts) |
+| `pattern`, `strength`, `odds`; `deadwood`, `laidoff` | [what the cards make](#patterns) |
+| `lead`, `winner`, `opener`, `tricks` | [a trick's](#tricks) |
+| `selected` | [how many are selected](#choosing-cards-to-give) |
+
+### How cards lie
+
 - **Covering.** A holder's top card can be picked only while no card of a later holder overlaps it. Holders that only touch are never covered.
 - **Drawing order.** Cards are drawn above everything, in their holders' order, held cards above them and the picker above all.
-- **`games/assets/images/cards.png`** is the shared [sheet](pictures.md#sheets): 2496 by 1400, cells of 192 by 280 (twice a 96 by 140 card), the four suits in the order spades, hearts, clubs, diamonds, ranks A to K, and a row of eight backs (blue, red, green, black and gold, purple, then blue, red and green lattices; column 2 of row 5 is the red).
-  - All eight card games use it.
-  - **To change the cards' look**, replace the file with another of the same layout at any size.
+- **Their look.** All eight card games use `games/assets/images/cards.png`, a [sheet](pictures.md#sheets) of 2496 by 1400 in cells of 192 by 280: a row a suit (spades, hearts, clubs, diamonds), ranks A to K, then a row of eight backs. To change it, replace the file with another of the same layout at any size.
 
 ## Patterns
 
