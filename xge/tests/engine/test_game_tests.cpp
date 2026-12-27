@@ -15,6 +15,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -30,7 +31,7 @@ namespace
 		std::string all;
 		for (const TestResult& result : results)
 		{
-			if (!result.problem.empty()) { all += result.name + ": " + result.problem + "\n"; }
+			if (!result.problem.empty()) { all += result.name + ": " + result.problem + "\n" + (result.evidence.empty() ? "" : "a log of it and a picture are in " + result.evidence + "\n"); }
 		}
 		return all;
 	}
@@ -103,7 +104,9 @@ TEST_CASE("every game's own tests hold", "[tests][own]")
 		DYNAMIC_SECTION(std::filesystem::path(file).stem().string())
 		{
 			const GameTests tests = readTests(file);
-			const std::string problems = problemsOf(playTests(tests, "descriptions/" + tests.game + ".xml"));
+			TestPace pace;
+			pace.evidence = evidenceFolderOf("descriptions/" + tests.game + ".xml");
+			const std::string problems = problemsOf(playTests(tests, "descriptions/" + tests.game + ".xml", XmlDocumentFactory::defaultBackend(), pace));
 			INFO(problems);
 			CHECK(problems.empty());
 		}
@@ -122,7 +125,9 @@ TEST_CASE("a game's tests hold on steps of another length and from other random 
 				for (const unsigned int seed : { 2u, 3u })
 				{
 					INFO("step " << step << ", seed " << seed);
-					const std::string problems = problemsOf(playTests(tests, "descriptions/" + tests.game + ".xml", XmlDocumentFactory::defaultBackend(), { step, seed }));
+					TestPace pace{ step, seed };
+					pace.evidence = evidenceFolderOf("descriptions/" + tests.game + ".xml") + "-long-" + std::to_string(std::lround(1.0f / step)) + "-" + std::to_string(seed);
+					const std::string problems = problemsOf(playTests(tests, "descriptions/" + tests.game + ".xml", XmlDocumentFactory::defaultBackend(), pace));
 					INFO(problems);
 					CHECK(problems.empty());
 				}

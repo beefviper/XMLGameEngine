@@ -22,6 +22,10 @@ namespace xge
 		float step{ kSixtieth };
 		unsigned int seed{ 1 };
 		std::string program{};
+		// Where a test that does not hold leaves a folder of its own, with a
+		// log of the play that failed and a picture of the moment: emptied
+		// before the tests play; empty text leaves nothing. Only by the engine.
+		std::string evidence{};
 	};
 
 	struct TestResult
@@ -29,7 +33,12 @@ namespace xge
 		std::string name;
 		std::string says;
 		std::string problem; // what did not hold, and where; "" when all of it did
+		std::string evidence{}; // the folder of what it left, or empty
 	};
+
+	// Where the evidence of a game's failed tests goes unless a program says
+	// otherwise: a folder of the system's temporary files.
+	std::string evidenceFolderOf(const std::string& gameFile);
 
 	// Plays each test in a new game from that file, up to the first step that does not hold. A test from= one that
 	// does not hold is not played.

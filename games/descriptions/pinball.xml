@@ -368,7 +368,6 @@
   </states>
   <sounds>
     <sound name="flip"><volume>0.2</volume><note pitch="C3">0.03</note></sound>
-    <sound name="wall"><volume>0.1</volume><note pitch="C4">0.02</note></sound>
     <!-- a bumper rings like a bell: struck, then dying away -->
     <sound name="bumper" wave="triangle"><volume>0.35</volume><decay>0.4</decay><curved /><note pitch="E6">0.4</note></sound>
     <sound name="sling" wave="triangle"><volume>0.3</volume><note pitch="B5">0.04</note></sound>

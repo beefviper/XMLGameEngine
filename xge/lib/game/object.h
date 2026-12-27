@@ -115,6 +115,7 @@ namespace xge
 		// it has none), and what they are made into: it runs only while it holds.
 		WrittenCondition writtenCheck;
 		std::optional<Condition> check;
+		int line{ 0 }; // of its <collision> tag in the game file; 0 when not known
 	};
 
 	// One screen edge's rules: their commands in file order, and where each
@@ -2604,7 +2605,7 @@ namespace xge
 	// hold only to a look (sprite=) and be passed over while touching a class
 	// (unless=). False for an edge= that names none of those.
 	bool addEdgeRule(WrittenCollisionData& collisions, const std::string& edges, const std::vector<WrittenCommand>& commands,
-		const std::string& sprite = {}, const std::string& unlessClass = {}, const WrittenCondition& check = {});
+		const std::string& sprite = {}, const std::string& unlessClass = {}, const WrittenCondition& check = {}, int line = 0);
 
 	// The tiles of a map that show this character, row by row and each row
 	// left to right: column, then row, counting from 0.

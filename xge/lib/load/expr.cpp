@@ -9,6 +9,7 @@
 #include "load/calc.h"
 #include "load/check.h"
 #include "load/reading.h"
+#include "game/warning.h"
 
 #include "picture/color.h"
 #include "engine/keys.h"
@@ -21,7 +22,6 @@
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
-#include <iostream>
 #include <memory>
 #include <optional>
 #include <random>
@@ -579,6 +579,7 @@ namespace xge
 			{
 				Scene scene;
 				scene.name = writtenState.name + "." + writtenScene.name;
+				scene.line = writtenScene.line;
 				const std::string sceneWhere = "scene '" + scene.name + "'";
 				for (const auto& [way, to] : writtenScene.ways)
 				{
@@ -1064,7 +1065,7 @@ namespace xge
 				if (loading && !answer.late) { throw std::runtime_error(here.said() + ": the number is below 0"); }
 				if (!loading && warnedPlaces.insert(here.said()).second)
 				{
-					std::cerr << "warning: " << here.said() << ": the number is below 0; using 0 for the answer" << std::endl;
+					warn(here.said(), ": the number is below 0; using 0 for the answer");
 				}
 				answer.value = 0.0f;
 				return answer;
@@ -1094,7 +1095,7 @@ namespace xge
 				// Late while loading: not known yet, so nothing to say; it is worked out again.
 				if (!loading && warnedPlaces.insert(here.said()).second)
 				{
-					std::cerr << "warning: " << here.said() << ": the divisor is 0; using 0 for the answer" << std::endl;
+					warn(here.said(), ": the divisor is 0; using 0 for the answer");
 				}
 				return Answer{ 0.0f, answer.late };
 			}
@@ -1245,6 +1246,7 @@ namespace xge
 		for (const WrittenTimer& writtenTimer : written)
 		{
 			Timer timer;
+			timer.line = writtenTimer.line;
 			timer.repeat = writtenTimer.repeat;
 			timer.interval = writtenTimer.interval;
 			timer.commands = processCommands(writtenTimer.commands, here);

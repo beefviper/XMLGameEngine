@@ -6,12 +6,12 @@
 #include "window/sfml.h"
 
 #include "picture/color.h"
+#include "game/warning.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
-#include <iostream>
 #include <optional>
 #include <stdexcept>
 
@@ -359,12 +359,12 @@ namespace xge
 			if (picture.rgba.empty())
 			{
 				const std::uint8_t clear[4] = { 0, 0, 0, 0 };
-				if (!made.resize({ 1, 1 })) { std::cerr << "error: SFML: failed to make a texture for '" << object.name << "'\n"; }
+				if (!made.resize({ 1, 1 })) { warn("SFML: failed to make a texture for '", object.name, "'"); }
 				made.update(clear);
 			}
 			else if (!made.loadFromImage(sf::Image(sf::Vector2u(width, height), picture.rgba.data())))
 			{
-				std::cerr << "error: SFML: failed to make a texture from the picture of '" << object.name << "'\n";
+				warn("SFML: failed to make a texture from the picture of '", object.name, "'");
 			}
 			made.setSmooth(smooth);
 		});

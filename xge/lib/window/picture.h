@@ -44,6 +44,11 @@ namespace xge
 		Bitmap frame;
 	};
 
+	class Game;
+	// The game as it looks now, in one image, whatever window it plays in,
+	// which is left as it was.
+	Bitmap pictureNow(Game& game);
+
 	// Writes the picture as a PNG file; false if the file cannot be written.
 	bool writePng(const Bitmap& picture, const std::string& file);
 }

@@ -9,6 +9,7 @@
 #include "game/command.h"
 #include "play/frame.h"
 #include "game/data.h"
+#include "game/event.h"
 #include "load/expr.h"
 #include "game/parts.h"
 #include "game/object.h"
@@ -72,6 +73,31 @@ namespace xge
 		// goes on (drawn, heard) while it thinks; off, it searches in the
 		// frame, the same each run (the tests). Engine::run turns it on.
 		void thinkInBackground(bool aside) noexcept { thinker.inBackground(aside); }
+
+		// Tells `listener` what happens in the game from now on (a log, a
+		// count of what came up), until stopTelling. It must outlive the
+		// game or be stopped.
+		void tellTo(Listener& listener) { listeners.push_back(&listener); }
+		void stopTelling(Listener& listener) { std::erase(listeners, &listener); }
+		// Whether anyone listens: asked before an Event is made.
+		bool isHeard() const noexcept { return !listeners.empty(); }
+		void tell(const Event& event) const { for (Listener* each : listeners) { each->hear(event); } }
+		void tellStep(float seconds) const { for (Listener* each : listeners) { each->stepBegan(seconds); } }
+		// While it lives, nothing is told: what a computer tries on the
+		// game and takes back did not happen (engine/ahead.cpp).
+		class Untold
+		{
+		public:
+			explicit Untold(Game& of) noexcept : game(of) { game.listeners.swap(were); }
+			~Untold() { game.listeners.swap(were); }
+			Untold(const Untold&) = delete;
+			Untold& operator=(const Untold&) = delete;
+
+		private:
+			Game& game;
+			std::vector<Listener*> were;
+		};
+
 		// Maps with <cells /> and the board games on them.
 		CellMaps& cellMaps() noexcept { return cellMapping; }
 		// <undo />: the presses kept to take back.
@@ -268,7 +294,9 @@ namespace xge
 		bool showLook(Object& object, Name name)
 		{
 			const Vector2f middle = object.position + object.size * 0.5f;
+			const bool told = isHeard() && object.lookName() != name;
 			const bool shown = showLookNamed(objectParts, object, name);
+			if (told && shown) { tell({ Topic::Object, Did::Became, object.name, name, object.line }); }
 			if (shown && objectParts.boundTexts.has(object.id)) { relabel(object); }
 			// Another text may be wider: what is placed by its size moves.
 			textsResized = textsResized || (shown && object.drawn.picture->kind == ShapeKind::Text);
@@ -950,6 +978,11 @@ namespace xge
 		// holding since it was last looked at; one not `watched` (a scene
 		// not shown) forgets, to start afresh when it is.
 		void watchMoments(const std::vector<Condition>& conditions, bool watched);
+
+		// Who is told what happens (tellTo).
+		std::vector<Listener*> listeners;
+		void tellHeld(const Condition& condition) const { if (isHeard()) { tell({ Topic::Condition, Did::Held, currentState.top().name, {}, condition.line }); } }
+		void tellState() const { if (isHeard()) { tell({ Topic::State, Did::Began, currentState.top().name, {}, currentState.top().line }); } }
 
 		// Whether it holds, tested by `self` (a rule's, an action's object):
 		// what says self in it is that one.

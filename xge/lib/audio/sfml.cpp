@@ -5,7 +5,8 @@
 
 #include "audio/sfml.h"
 
-#include <iostream>
+#include "game/warning.h"
+
 
 namespace xge
 {
@@ -25,7 +26,7 @@ namespace xge
 			auto voice = std::make_unique<Voice>();
 			if (!voice->buffer.loadFromSamples(samples.data(), samples.size(), 2, kSoundSampleRate, { sf::SoundChannel::FrontLeft, sf::SoundChannel::FrontRight }))
 			{
-				std::cerr << "warning: SFML could not load the sound '" << sound.name << "'\n";
+				warn("SFML could not load the sound '", sound.name, "'");
 				continue;
 			}
 

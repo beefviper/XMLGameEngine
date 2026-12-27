@@ -24,6 +24,7 @@ namespace xge
 	struct WrittenScene
 	{
 		std::string name;
+		int line{ 0 }; // of its tag in the game file; 0 when not known
 		std::string from;
 		std::vector<std::pair<std::string, std::string>> ways;
 		std::vector<std::pair<std::string, WrittenValue>> variables;
@@ -114,6 +115,7 @@ namespace xge
 	struct Scene
 	{
 		Name name;
+		int line{ 0 }; // WrittenScene::line
 		std::map<Name, Name> ways; // a way's name: the path of the scene it leads to
 		std::vector<Condition> conditions;
 		std::vector<Timer> timers;

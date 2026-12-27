@@ -30,7 +30,22 @@ An agent cannot watch a window, and a script should not need one.
 - **`--frames`** plays as fast as the frames go, the same play a window would have shown. A real window or sound named with it is refused rather than ignored. `--seed` fixes the numbers before the game loads, because loading already draws them.
 - **`--keys`** plays a `<demo>` back, the format `--record` writes, so a person's recording is an agent's input and the other way round. The demo's own seed is the only one that replays it, so `--seed` with it is refused.
 - **`--dump`** writes XML because the project's tools are XML, with a schema of its own (`games/xgedump.xsd`). It holds what a player could see, not every field: a test that compared whole dumps would freeze every game, so none is kept.
-- **`--picture`** draws once, at the end. One picture rather than one a frame: an agent looks at a moment, and a dump says what changed between moments.
+- **`--picture`** draws once, at the end: an agent looks at a moment.
+
+## Hearing what happens
+
+A dump says how things are; it does not say why. The engine tells what it does as it does it (`Game::tellTo`, `game/event.h`), and everything that watches a game is made on that one stream, so a new kind of event is seen by all of them.
+
+- **An event is small and made only while someone listens.** A game nobody listens to pays one test of an empty list. An event names things by id and holds the line of the game file; words are made where they are shown.
+- **The log** is plain lines with tabs, not XML: it is read by eye, by `grep`, and by a throwaway script, and grows as the game plays. What repeats every step is folded, or a held key would bury the rest.
+- **A picture and its values stand together** in the log, so a script can compare what was drawn with what should have been.
+- **What a computer tries and takes back is not told** (`Game::Untold`): it did not happen.
+- **Warnings go one way** (`warn`, `game/warning.h`): to the error output, and to whoever is taking them. A playtest counts them, and a log keeps them in their place.
+- **One way to play unseen** (`engine/unseen.h`), for `--frames`, `--playtest`, `--make-demo` and the games' tests, so none of them plays a little differently.
+
+**The playtest** plays each seed as two players, because each misses what the other finds: the computer plays well and never opens the pause, random keys lose in seconds and press everything. Coverage is counted by line of the file, since a line is what an author can change. It is not in `ctest`: it judges nothing, and takes minutes. A game's end is worked out from its states rather than named in the file; a word for it would serve only this.
+
+**A failed test plays again to be seen.** Logging every test would slow all of them for the few that fail, and a test plays the same twice. What it leaves is temporary, replaced by the next run.
 
 ## Recording and making demos
 

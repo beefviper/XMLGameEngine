@@ -367,7 +367,6 @@
     </state>
   </states>
   <sounds>
-    <sound name="gate" wave="triangle"><volume>0.15</volume><note pitch="E5">0.04</note></sound>
     <sound name="lap" wave="triangle">
       <volume>0.35</volume>
       <note pitch="C5">0.08</note>

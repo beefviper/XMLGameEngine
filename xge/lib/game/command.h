@@ -1413,6 +1413,7 @@ namespace xge
 		std::vector<WrittenCommand> commands;
 		std::string name; // name="...": a scene from= this one's can put another in its place
 		std::string sprite; // sprite="blue": an object's timer that counts only while it shows that look
+		int line{ 0 }; // of its tag in the game file; 0 when not known
 	};
 
 	// A count of seconds that comes this close to zero has reached it, so the
@@ -1461,6 +1462,7 @@ namespace xge
 			bool done{ false };
 		};
 		Clock clock;
+		int line{ 0 }; // WrittenTimer::line
 	};
 
 	// One leg of a path as written: a step of x and y (and the commands run as

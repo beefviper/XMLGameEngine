@@ -164,7 +164,7 @@ namespace xge
 	{
 		const unsigned long long allocations = allocationsMade() - start.allocations;
 		const std::size_t memory = memoryInUse();
-		const Engine::Played& played = engine.played();
+		const Engine::Timing& played = engine.timing();
 		if (played.frames == 0) { return; }
 
 		const double frames = static_cast<double>(played.frames);

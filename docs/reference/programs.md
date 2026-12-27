@@ -18,6 +18,8 @@ xgecli swarmdive --record    # play, then write what was played into the file as
 xgecli crumbs --frames 600 --seed 1                                # 600 frames with no window, then stop
 xgecli crumbs --frames 600 --keys start.xml --picture crumbs.png   # and draw the last one
 xgecli volley --frames 600 --seed 1 --dump volley-state.xml --dump-every 60
+xgecli crumbs --log play.txt --picture-every 60                    # what happens as it plays, and pictures
+xgecli crumbs --playtest 4                                         # played eight times: how it ended, what never came up
 
 xgecli volley --pack                    # volley.xge, the game in one file
 xgecli volley --generate windows-cpp    # the game as a C++ program
@@ -44,6 +46,10 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--keys <file>` | play back the `<demo>` in the file, its root or a child of it (so a game `--record` wrote into): a new game from the demo's seed, each key pressed and let go at its time. Not with `--seed` |
 | `--record` | play from a new seed; when the window closes, write the play into the game file as its [`<demo>`](states.md#attract-mode) |
 
+| `--log <file>` | write [what happens](#the-log) as the game plays into the file, in a window, with `--frames` or with `--playtest` |
+| `--log-only <what>` | with `--log`: only a topic (`touch`), or an object, group, key or sound by name (`ball`). May be given several times |
+| `--picture-every <n>` | with `--log`: a picture every n frames, beside the log and named after it (`play-000060.png`) |
+
 A recording in which the game's own attract mode started, and a key stopped it, does not play back the same: that key was not recorded.
 
 **With no window.** The window and sound are `none` without saying; naming another is an error.
@@ -51,7 +57,7 @@ A recording in which the game's own attract mode started, and a key stopped it, 
 | Option | Means |
 |---|---|
 | `--frames <n>` | play n steps as fast as they go, print `played 600 frames of crumbs.xml; the state is playing` and exit (1, with the message, when the game throws) |
-| `--step <seconds>` | with `--frames` or `--test`: the length of each step, above 0 and at most a quarter second (default a sixtieth) |
+| `--step <seconds>` | with `--frames`, `--test` or `--playtest`: the length of each step, above 0 and at most a quarter second (default a sixtieth) |
 | `--dump <file>` | with `--frames`: write the game as it is at the end as XML ([below](#the-dump)) |
 | `--dump-every <n>` | with `--dump`: also every n frames on the way |
 | `--picture <file>` | with `--frames`: draw the last frame into a PNG, the game's size times its `<scale>` |
@@ -62,6 +68,8 @@ A recording in which the game's own attract mode started, and a key stopped it, 
 |---|---|
 | `--check` | load the games (none given: every game in `descriptions/`) as for play and print `volley.xml: ok` or what stopped it, a line each. Exits 1 if any failed. Takes `-x` |
 | `--test` | play the [tests](tests.md) of the games (none given: every game with a file in `games/tests/`) and print a line each and what did not hold. Exits 1 if any did not. Takes `-x`, `--step`, `--seed` (default 1) |
+| `--playtest <n>` | play the games (none given: every game) from n seeds and print [a report](#the-playtest-report). Exits 1 if an error stopped a play. Takes `-x`, `--step`, `--seed` (the first, default 1), `--seconds`, and for one game `--log` and its like |
+| `--seconds <n>` | with `--playtest`: how long a play may last, counted from leaving the title (default 120) |
 | `--by <program>` | with `--test` and one game: the tests played by that program, written from the same game, [in place of the engine](tests.md#played-by-another-program) |
 | `--make-demo` | make each game's [`<demo>`](states.md#attract-mode) (none given: every game that has one) and write it in, with a timer on the title that plays it after ten seconds. The computer [looking ahead](states.md#looking-ahead) plays it, from 1 pressed on the title. A game it does not keep going to near the end is played again by keys tried at random, and the further of the two kept. Takes `-x` |
 | `--pack` | pack each game given into a `<game>.xge` ([below](#packed-games)). Exits 1 if any was not packed. Takes `-o` and `-x` |
@@ -111,6 +119,48 @@ One `<moment>` each time it was written, inside a `<dump>` that names `games/xge
 ```
 
 An object has `sprite=` when it shows a named look. A run that throws still closes the file, with the moments written before it.
+
+### The log
+
+A line for each thing that happens, its parts separated by tabs: the steps played, the seconds, the topic, what happened, and the line of the game file that did it.
+
+```
+631	10.517	key	num1 pressed by the computer
+631	10.517	state	playing began	line 260: <state name="playing">
+702	11.700	touch	playing.ball met playing.paddle1: its rule ran	line 291: <collision class="paddle">
+702	11.700	number	playing.paddle1.score 3 -> 4
+```
+
+| Topic | Said when |
+|---|---|
+| `state` | a state or a scene begins, or a new game |
+| `key` | a key goes down or up, and who pressed it: a player, the computer or a recording |
+| `touch` | something with a rule is met: the rule ran, or was passed over since its tests did not hold |
+| `condition` | a state's or scene's condition holds; one in an action or a rule is asked, and holds or not |
+| `timer` | a timer goes off |
+| `action`, `verb` | an action runs; each of its verbs, done or refused |
+| `object` | an object is spawned, gone, or becomes another look |
+| `number` | an object's variable changes |
+| `sound` | a sound is played, looped or stopped |
+| `speed` | in a window: a frame took twice as long as it may |
+| `warning` | the engine warns of something, loading included |
+
+- **What goes on every step is written once,** and once more when it stops: how many times, until which step, and for a number what it then was.
+- **State changes and warnings are written whatever `--log-only` says,** so there is always something to find the place by.
+- **A picture is a line of the log too,** `picture` with its file, followed by a `value` line for each thing in play: its look, place, size, velocity and variables as `name=value`. A script can so read the numbers that belong to the pixels.
+
+The files are the caller's: nothing removes them.
+
+### The playtest report
+
+Each seed is played twice, several plays at once: by the computer, and by keys pressed at random. The computer is the game's own in every seat, for a game whose title has a key to [watch](games.md#the-key-convention) it, else the one [looking ahead](states.md#looking-ahead). The first gets far; the second does what no one thinks of. The same command prints the same report.
+
+- **A play ends** in a state that starts a new game on a key and goes nowhere back (a game over), or when the game starts over by itself. One still going after `--seconds` is stopped.
+- **For each player:** how many plays ended, after how long and in which state; the [score](states.md#looking-ahead) as the computer counts it, another player's points taken off; and what the last state's own things showed, which is who won.
+- **Warnings** with how often each was given, and each play an **error** stopped, with its seed. An object at a place that is not a number is an error.
+- **What never came up,** in any of the plays, with its line: states, scenes, objects, looks, actions, rules, conditions, timers, keys and sounds. What is inside something that never came up is left out. A rule says whether it was never met, or met so many times while its tests never held.
+
+"Never" is of these plays only: a hint of where to look, not proof.
 
 ## Packed games
 

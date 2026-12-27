@@ -17,6 +17,7 @@
 #include <exception>
 #include <filesystem>
 #include <iostream>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -95,6 +96,24 @@ int main(int argc, char* argv[])
 			}
 			workIn(dataFolder);
 			return xge::testGames(files, options, std::cout) == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+		}
+
+		if (!options.log.empty())
+		{
+			options.log = std::filesystem::absolute(options.log).string();
+		}
+
+		// --playtest: each game played by the computer and by random keys.
+		if (options.playtest > 0)
+		{
+			std::vector<std::string> files;
+			for (const std::string& game : options.games) { files.push_back(std::filesystem::absolute(xge::findGameFile(game, gamesDirectory)).string()); }
+			if (files.empty())
+			{
+				for (const std::string& game : xge::gameFilesIn(gamesDirectory)) { files.push_back(std::filesystem::absolute(game).string()); }
+			}
+			workIn(dataFolder);
+			return xge::playtestGames(files, options, std::cout) == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 		}
 
 		// --pack: each game into a package, where the program was started or in
@@ -216,11 +235,15 @@ int main(int argc, char* argv[])
 		// Game is fully evaluated the moment its constructor returns: every
 		// object's position, size, velocity, action and variable is real, with
 		// no window (the engine draws text and reads image files itself).
-		xge::Game game{ xge::readGame(filename, options.xml) };
+		std::optional<xge::Game> loaded;
+		xge::LogFile log(options, filename);
+		loaded.emplace(xge::readGame(filename, options.xml));
+		xge::Game& game = *loaded;
 		game.copyFrom(xge::copiesOf(filename, options.xml));
 		game.letComputerPlay(options.computer);
 
 		xge::Engine engine(game, options.window, options.audio);
+		log.follow(game);
 		engine.keepIn(xge::keptFileFor(filename).string());
 		if (options.record)
 		{

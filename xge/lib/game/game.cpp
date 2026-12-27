@@ -13,13 +13,13 @@
 #include "game/scenes.h"
 #include "load/spelling.h"
 #include "play/verbs.h"
+#include "game/warning.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <iomanip>
-#include <iostream>
 #include <limits>
 #include <optional>
 #include <regex>
@@ -447,6 +447,7 @@ namespace xge
 		// As it starts out: the one copied from may show a smaller look now.
 		made.size = made.pictureSize();
 		++copiesSoFar.made;
+		if (isHeard()) { tell({ Topic::Object, Did::Spawned, name, {}, made.line }); }
 		writtenCopies[name] = std::make_shared<const WrittenObject>(std::move(copy));
 		spawned.push_back(std::move(made));
 		if (objectParts.boundTexts.has(spawned.back().id)) { relabel(spawned.back()); }
@@ -455,6 +456,7 @@ namespace xge
 
 	void Game::despawn(Object& object)
 	{
+		if (isHeard() && object.exists) { tell({ Topic::Object, Did::Gone, object.name, {}, object.line }); }
 		object.exists = false;
 		object.isVisible = false;
 		object.collisionsOn = false;
@@ -685,6 +687,7 @@ namespace xge
 		if (current == scene) { return; }
 		current = scene;
 		++sceneChanges;
+		if (isHeard()) { tell({ Topic::State, Did::Began, scene }); }
 		stageChanged();
 
 		// What is carried by something that is in every scene (the state's
@@ -801,6 +804,7 @@ namespace xge
 		currentState.push(states.at(static_cast<std::size_t>(index)));
 		++stateChanges;
 		stageChanged();
+		tellState();
 		beginMusic();
 	}
 
@@ -825,6 +829,7 @@ namespace xge
 		currentState.push(*result);
 		++stateChanges;
 		stageChanged();
+		tellState();
 		beginMusic();
 	}
 
@@ -849,6 +854,7 @@ namespace xge
 		currentState.pop();
 		++stateChanges;
 		stageChanged();
+		tellState();
 	}
 
 	void Game::drawStartAgain(Object& object)
@@ -912,6 +918,7 @@ namespace xge
 		currentState.push(*result);
 		++stateChanges;
 		stageChanged();
+		tellState();
 		beginMusic();
 	}
 
@@ -945,7 +952,7 @@ namespace xge
 		}
 		else
 		{
-			std::cerr << "warning: no variable " << target.written() << " to change\n";
+			warn("no variable ", target.written(), " to change");
 		}
 	}
 
@@ -954,7 +961,7 @@ namespace xge
 		const float* value = variableOf(from);
 		if (!value || !variableOf(into))
 		{
-			std::cerr << "warning: <copy variable=\"" << from.written() << "\" into=\"" << into.written() << "\" />: no such variable\n";
+			warn("<copy variable=\"", from.written(), "\" into=\"", into.written(), "\" />: no such variable");
 			return;
 		}
 		setVariable(into.owner, into.variable, *value);
@@ -1371,7 +1378,7 @@ namespace xge
 				}
 				catch (const std::exception&)
 				{
-					std::cerr << "warning: kept " << object->name << "." << variable->first << " is \"" << match[2].str() << "\", which is no number; left as it was\n";
+					warn("kept ", object->name, ".", variable->first, " is \"", match[2].str(), "\", which is no number; left as it was");
 				}
 			}
 		}
@@ -1384,7 +1391,7 @@ namespace xge
 		const std::string& by = entry.variable;
 		if (!from || !from->variable.countText(by))
 		{
-			std::cerr << "warning: <rank variable=\"" << entry.written() << "\" into=\"" << table << "\" />: no such variable\n";
+			warn("<rank variable=\"", entry.written(), "\" into=\"", table, "\" />: no such variable");
 			return;
 		}
 
@@ -1553,6 +1560,7 @@ namespace xge
 				// As often as the step owes it, its commands each time.
 				for (float owed = seconds; owed > kTimeSlack && t < count() && tickTimer(timers[t], (*clocks())[t], { "object", objects[i].name }, owed);)
 				{
+					if (isHeard()) { tell({ Topic::Timer, Did::WentOff, objects[i].name, timers[t].name, timers[t].line }); }
 					// Its kind's: a command that resets the object leaves them be.
 					for (const auto& command : timers[t].commands)
 					{
@@ -1584,6 +1592,7 @@ namespace xge
 				for (float owed = seconds; owed > kTimeSlack && unchanged() && tickTimer(timers[t], timers[t].clock, where, owed);)
 				{
 					const std::vector<Command> commands = timers[t].commands;
+					if (isHeard()) { tell({ Topic::Timer, Did::WentOff, where.name, timers[t].name, timers[t].line }); }
 					takeTurnStop();
 					for (const auto& command : commands)
 					{
@@ -1664,6 +1673,7 @@ namespace xge
 			return false;
 		}
 
+		if (isHeard() && variableIt->second != value) { tell({ Topic::Number, Did::Changed, owner->name, variableName, 0, variableIt->second, value }); }
 		variableIt->second = value;
 		variableChanged(owner->name, variableName, value);
 		if (itemOf(*owner).is) { itemHolders.itemChanged(*owner, variableName); }
@@ -1773,7 +1783,7 @@ namespace xge
 		Object* object = find(name);
 		if (!object)
 		{
-			std::cerr << "warning: <reset object=\"" << name << "\" />: no such object\n";
+			warn("<reset object=\"", name, "\" />: no such object");
 			return;
 		}
 
@@ -2057,6 +2067,7 @@ namespace xge
 		// Nor can a move of the last game be taken back.
 		undoKept.forget();
 		++resets;
+		if (isHeard()) { tell({ Topic::State, Did::Began, Name::of("a new game") }); }
 		turns.clear();
 		turnHandedOver = false;
 
@@ -2226,7 +2237,7 @@ namespace xge
 				if (found != scene.ways.end()) { return found->second; }
 			}
 		}
-		std::cerr << "warning: way=\"" << way << "\": the current scene has no way of that name\n";
+		warn("way=\"", way, "\": the current scene has no way of that name");
 		return {};
 	}
 
@@ -2344,7 +2355,12 @@ namespace xge
 		{
 			// unless= is looked at as it comes, after the rules before it
 			const auto guard = std::find_if(guards.begin(), guards.end(), [&](const EdgeGuard& g) { return g.first == i; });
-			if (guard != guards.end() && isEdgeRulePassedOver(object, look, *guard))
+			const bool passedOver = guard != guards.end() && isEdgeRulePassedOver(object, look, *guard);
+			if (isHeard() && guard != guards.end())
+			{
+				tell({ Topic::Touch, passedOver ? Did::PassedOver : Did::Ran, object.name, Name::of(std::string("the ") + edgeName(edge) + " edge"), guard->line });
+			}
+			if (passedOver)
 			{
 				i += guard->count;
 				continue;
@@ -2551,13 +2567,15 @@ namespace xge
 		for (auto& rule : self.kind->collisionData.others)
 		{
 			if (!collisionRuleMatches(rule, other)) { continue; }
-			if (!rule.whileSprite.empty() && look != rule.whileSprite) { continue; }
-			if (!rule.unlessClass.empty() && isTouchingClass(self, other, rule.unlessClass)) { continue; }
-			if (touch.through ? *touch.through != rule.throughClass : !rule.throughClass.empty()) { continue; }
-			if (!rule.sides.empty() && std::find(rule.sides.begin(), rule.sides.end(), touch.edge) == rule.sides.end()) { continue; }
-			// hitbox= and by=: which of each touched.
-			if ((!rule.hitbox.empty() || !rule.by.empty()) && !touchesWith(self, rule.hitbox, other, rule.by)) { continue; }
-			if (rule.check && !holdsFor(*rule.check, &self, &other)) { continue; }
+			const bool passedOver = (!rule.whileSprite.empty() && look != rule.whileSprite)
+				|| (!rule.unlessClass.empty() && isTouchingClass(self, other, rule.unlessClass))
+				|| (touch.through ? *touch.through != rule.throughClass : !rule.throughClass.empty())
+				|| (!rule.sides.empty() && std::find(rule.sides.begin(), rule.sides.end(), touch.edge) == rule.sides.end())
+				// hitbox= and by=: which of each touched.
+				|| ((!rule.hitbox.empty() || !rule.by.empty()) && !touchesWith(self, rule.hitbox, other, rule.by))
+				|| (rule.check && !holdsFor(*rule.check, &self, &other));
+			if (isHeard()) { tell({ Topic::Touch, passedOver ? Did::PassedOver : Did::Ran, self.name, other.name, rule.line }); }
+			if (passedOver) { continue; }
 
 			// A verb refused ends the rule there, as it ends an action.
 			for (const auto& command : rule.commands)
@@ -2695,7 +2713,7 @@ namespace xge
 		{
 			if (liveWarned.insert(live.where + error.what()).second)
 			{
-				std::cerr << "warning: " << error.what() << "; it does what it did as the game loaded\n";
+				warn(error.what(), "; it does what it did as the game loaded");
 			}
 			return live.loaded->command;
 		}
@@ -2711,7 +2729,7 @@ namespace xge
 		const LivePart* part = livePartNamed(target.variable);
 		if (!part)
 		{
-			std::cerr << "warning: <set variable=\"" << target.written() << "\">: no such variable\n";
+			warn("<set variable=\"", target.written(), "\">: no such variable");
 			return false;
 		}
 
@@ -2727,7 +2745,7 @@ namespace xge
 		}
 		if (!found)
 		{
-			std::cerr << "warning: <set variable=\"" << target.written() << "\">: no object named '" << owner << "'\n";
+			warn("<set variable=\"", target.written(), "\">: no object named '", owner, "'");
 		}
 		return found;
 	}
@@ -2925,6 +2943,7 @@ namespace xge
 			{
 				if (condition.edge.due.empty()) { continue; }
 				const std::vector<Name> due = std::exchange(condition.edge.due, {});
+				tellHeld(condition);
 				std::vector<std::vector<Command>> lists;
 				for (const Condition::Each& each : condition.each)
 				{
@@ -2937,12 +2956,14 @@ namespace xge
 			if (condition.each.empty())
 			{
 				if (!holds(condition)) { continue; }
+				tellHeld(condition);
 				runConditionCommands(condition.commands);
 				return true; // the state may have just changed - stop for this frame
 			}
 			// Commands that name self: for each one it holds for, in order.
 			std::vector<const Object*> who;
 			if (!holds(condition, &who)) { continue; }
+			tellHeld(condition);
 			for (const Condition::Each& each : condition.each)
 			{
 				if (std::any_of(who.begin(), who.end(), [&](const Object* one) { return one->name == each.object; }))
@@ -3023,7 +3044,7 @@ namespace xge
 			{
 				if (liveWarned.insert(condition.where + error.what()).second)
 				{
-					std::cerr << "warning: " << error.what() << "; the condition compares with what it was as the game loaded\n";
+					warn(error.what(), "; the condition compares with what it was as the game loaded");
 				}
 			}
 		}

@@ -74,7 +74,7 @@ TEST_CASE("xgecli says how long each step of loading took, and how the play went
 
 		const PlayStart start(game);
 		engine.run();
-		CHECK(engine.played().frames == 5);
+		CHECK(engine.timing().frames == 5);
 		std::ostringstream play;
 		reportPlay(play, game, engine, start);
 		CHECK_THAT(play.str(), ContainsSubstring(", 5 frames\n"));

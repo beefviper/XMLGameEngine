@@ -7,9 +7,9 @@
 #include "engine/engine.h"
 #include "engine/folder.h"
 #include "engine/keys.h"
+#include "engine/unseen.h"
 #include "game/game.h"
 #include "play/frame.h"
-#include "window/window.h"
 
 #include <algorithm>
 #include <cmath>
@@ -109,10 +109,9 @@ namespace xge
 			{
 				const auto seed = static_cast<unsigned int>(random() % 100000000u);
 				demoSeed = seed;
-				Game game{ data };
-				game.copyFrom([this] { return std::make_unique<Game>(GameData(data)); });
-				game.letComputerPlay(true);
-				Engine engine(game, WindowFactory::create(game.getWindowDesc(), WindowBackend::None), nullptr);
+				Unseen play(GameData(data), [this] { return std::make_unique<Game>(GameData(data)); });
+				play.game().letComputerPlay(true);
+				Engine& engine = play.engine();
 				engine.recordComputer(true);
 				engine.record(seed);
 				const int frames = static_cast<int>(std::lround(kSeconds * 60.0));
@@ -121,8 +120,7 @@ namespace xge
 				{
 					if (frame == kHalfSecond) { engine.handleKeyPressed(start); }
 					if (frame == kHalfSecond + 4) { engine.handleKeyReleased(start); }
-					engine.input();
-					engine.update(kSixtieth);
+					play.step(kSixtieth);
 				}
 				WrittenDemo demo = engine.recorded();
 				demo.seconds = kSeconds;
@@ -247,15 +245,15 @@ namespace xge
 				demo.seed = demoSeed;
 				demo.seconds = kSeconds;
 				demo.keys = played;
-				Game game{ data };
-				Engine engine(game, WindowFactory::create(game.getWindowDesc(), WindowBackend::None), nullptr);
-				engine.replay(demo);
+				Unseen play{ GameData(data) };
+				Game& game = play.game();
+				play.engine().replay(demo);
 				Seen seen;
 				bool ended = false;
 				const int frames = static_cast<int>(std::lround(until * 60.0));
 				for (int frame = 1; frame <= frames; ++frame)
 				{
-					engine.input(); engine.update(kSixtieth);
+					play.step(kSixtieth);
 					if (frame % kHalfSecond != 0 && frame != frames) { continue; }
 					const std::string state = game.getCurrentState().name;
 					if (!ended)

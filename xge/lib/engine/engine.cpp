@@ -7,6 +7,7 @@
 
 #include "engine/folder.h"
 #include "game/random.h"
+#include "game/warning.h"
 
 #include <algorithm>
 #include <chrono>
@@ -14,7 +15,6 @@
 #include <exception>
 #include <filesystem>
 #include <fstream>
-#include <iostream>
 #include <optional>
 #include <random>
 #include <sstream>
@@ -130,21 +130,34 @@ namespace xge
 		playingLoops.clear();
 	}
 
+	void Engine::tellSound(Did did, const std::string& name) const
+	{
+		if (game.isHeard()) { game.tell({ Topic::Sound, did, Name::of(name) }); }
+	}
+
+	void Engine::tellKey(Did did, KeyCode key) const
+	{
+		if (!game.isHeard()) { return; }
+		game.tell({ Topic::Key, did, Name::of(keyCodeToString(key)), Name::of(computerPressing ? "the computer" : demoPlaying || replaying ? "a recording" : "a player") });
+	}
+
 	void Engine::playRequestedSounds(void)
 	{
 		for (const std::string& name : game.sounds().takeSilenced())
 		{
 			audio->stop(name);
 			playingLoops.erase(name);
+			tellSound(Did::Stopped, name);
 		}
 
 		std::erase_if(playingLoops, [&](const std::string& name)
 			{
 				if (game.sounds().playing(name)) { return false; }
 				audio->stop(name);
+				tellSound(Did::Stopped, name);
 				return true;
 			});
-		const auto start = [&](const std::string& name) { if (playingLoops.insert(name).second) { audio->loop(name); } };
+		const auto start = [&](const std::string& name) { if (playingLoops.insert(name).second) { audio->loop(name); tellSound(Did::Looped, name); } };
 		for (const std::string& name : game.sounds().looping()) { start(name); }
 		if (const std::string* const music = game.sounds().music()) { start(*music); }
 
@@ -155,6 +168,7 @@ namespace xge
 		for (const std::string& name : game.sounds().takeRequests())
 		{
 			audio->play(name);
+			tellSound(Did::Played, name);
 		}
 
 		audio->update();
@@ -203,17 +217,24 @@ namespace xge
 			update(seconds);
 			const Clock::time_point stepped = Clock::now();
 			if (isWindowOpen()) { render(); }
-			notePlayed(seconds, stepped - now, Clock::now() - stepped);
+			noteTiming(seconds, stepped - now, Clock::now() - stepped);
 		}
 	}
 
-	void Engine::notePlayed(float seconds, std::chrono::duration<double, std::milli> step, std::chrono::duration<double, std::milli> draw) noexcept
+	void Engine::noteTiming(float seconds, std::chrono::duration<double, std::milli> step, std::chrono::duration<double, std::milli> draw)
 	{
-		++playedSoFar.frames;
-		playedSoFar.seconds += static_cast<double>(seconds);
-		playedSoFar.stepping += step.count();
-		playedSoFar.longestStep = std::max(playedSoFar.longestStep, step.count());
-		playedSoFar.drawing += draw.count();
+		++timed.frames;
+		timed.seconds += static_cast<double>(seconds);
+		timed.stepping += step.count();
+		timed.longestStep = std::max(timed.longestStep, step.count());
+		timed.drawing += draw.count();
+
+		// Twice as long as a frame may take: one a player sees.
+		const double frame = 1000.0 / std::max(1, mostFrames > 0 ? mostFrames : game.getWindowDesc().framerate);
+		if (game.isHeard() && step.count() + draw.count() > 2.0 * frame)
+		{
+			game.tell({ Topic::Speed, Did::Slow, {}, {}, 0, static_cast<float>(step.count()), static_cast<float>(draw.count()) });
+		}
 	}
 
 	void Engine::input(void)
@@ -250,6 +271,7 @@ namespace xge
 	void Engine::update(float seconds)
 	{
 		requireWindow();
+		game.tellStep(seconds);
 		if (demoPlaying) { playRecording(demoPlayback, seconds); }
 		else if (replaying) { playRecording(replayPlayback, seconds); }
 		else { step(seconds); }
@@ -432,7 +454,7 @@ namespace xge
 		}
 		catch (const std::exception& error)
 		{
-			std::cerr << "warning: what the game keeps was not saved: " << error.what() << '\n';
+			warn("what the game keeps was not saved: ", error.what());
 		}
 	}
 
@@ -518,6 +540,7 @@ namespace xge
 		{
 			return;
 		}
+		tellKey(Did::Pressed, key);
 		if (computerPressing) { pressedByComputer.insert(key); }
 		pressedInState[index] = game.stateChangeCount();
 		game.typedLetter = key >= KeyCode::A && key <= KeyCode::Z ? static_cast<char>('A' + (static_cast<int>(key) - static_cast<int>(KeyCode::A))) : '\0';
@@ -585,6 +608,7 @@ namespace xge
 			recordedSoFar.keys.push_back({ keyCodeToString(key), false, recordedSoFar.seconds });
 		}
 
+		if (wasDown) { tellKey(Did::Released, key); }
 		heldKeys.release(key);
 		pressedByComputer.erase(key);
 

@@ -10,6 +10,7 @@ It is in **blocks**, each one goal, and a block is in **steps**, each one commit
 - **Every game has tests in XML,** over 2,100 in all, played by the engine and by both written-out programs ([a game's tests](reference/tests.md)).
 - **Both generators write every game** as plain code, `windows-cpp` and `web-js`, and each written game passes its own tests ([generating](reference/programs.md#generating-a-program)).
 - **Computer players** are named in the game file: a search for boards, rules of thumb for cards and dice, and a computer that plays any game by looking ahead. Every arcade game ships a demo it made.
+- **A game can be watched without a window:** what happens in it, why, and pictures with their numbers ([the log](reference/programs.md#the-log)), and [a playtest](reference/programs.md#the-playtest-report) that says how it ends and what in it never comes up.
 - **The engine** runs on SFML, SDL2, raylib, OpenGL, Vulkan and Direct3D 9 to 12, holds its own two fonts, and plays a game packed in one `.xge` file.
 - **Every test passes on Linux and on Windows,** the long ones and the written-out games among them.
 - **Version 1 is non-scrolling games.** A camera is [version 2](#a-camera-and-scrolling).
@@ -27,13 +28,12 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [W. The last words](#w-the-last-words) | a front page for the games, and the player's own keys and volume | M, twice | proposed |
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | **Better games** | | | |
-| [T. A playtest report](#t-a-playtest-report) | the computer plays a game many times and says what never happened | M | proposed |
 | [G. The generators' gaps](#g-the-generators-gaps) | a new game written out the first time, not only the shipped ones | M | proposed |
 | **After 1.0** | | | |
 | [D. Drawing in xgegui](#d-drawing-in-xgegui) | pictures, maps and places edited by hand | L | proposed |
 | [S. Stop and go on later](#s-stop-and-go-on-later) | a game closed and gone on with; the base for rewind | L | proposed |
 
-**Suggested first:** T. It needs no decision about words, and what it finds in the 80 games is worth fixing before a release.
+**Suggested first:** W's front page, then R's download: what a first player meets.
 
 **Working a block:**
 
@@ -103,16 +103,6 @@ git checkout working
 
 ## Better games
 
-### T. A playtest report
-
-**Why.** The loader finds names that do not exist, but not a rule that can never happen, a scene nobody reaches, or a game its first player always wins. Today a person has to notice. The computer already plays any game, and a seed replays one.
-
-- [ ] **1. Games played and counted (M).** `xgecli <game> --playtest 20` plays seeds 1 to 20 and prints how many games ended, how long they took, the scores, and who won by seat. **Check:** the same seeds print the same report.
-- [ ] **2. What never happened (M).** Each rule, condition, state, scene and look that never came up, with its line in the file. **Check:** a small game with a rule nothing can set off is told so, and one without is not.
-- [ ] **3. The 80 games (M).** Each is run once; what is found is fixed, or written down here.
-
-**Limits.** Looking ahead is slow, so this is a tool run by hand, not part of `ctest`. "Never in 20 games" is a hint, not proof.
-
 ### G. The generators' gaps
 
 **Why.** Both write every shipped game, and so know every word, but not every use of one: a use no shipped game makes may be refused, by name. Each target's stylesheets hold those refusals (the templates with `mode="knows"` that say something), and nobody has looked at which of them a new game would soon meet.
@@ -167,6 +157,12 @@ Not ordered and not decided. Each item points at the design file that holds the 
 | **Typed text, a word as data** (word games, initials beyond `<letter>`) | Small genre, large addition: version 2 unless the author says otherwise |
 | **Team sports, management games** (number entry and report screens) | Not surveyed in depth |
 
+### The games
+
+What [a playtest](reference/programs.md#the-playtest-report) of the shipped games found and nobody has decided on.
+
+- **Baseline serves to the near end every time,** and that end loses: with the computer playing both ends, about five matches in six. Serving in turn, as tennis does, would even it out and is a rule of its own.
+
 ### Language and engine
 
 - **Win and lose as built-in words** (the author: wait). The shipped games share a title, play, over wrapper for convenience; it is not part of every game, so it may never need words of its own.
@@ -193,6 +189,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 
 ### The programs
 
+- **The log from xgegui** ([the command line](designs/52-cli.md)): `xgecli` writes it and `xgegui` does not; a tab that follows it as the game plays, and an item that saves it, would show the author what `--log` shows.
 - **Memory that only grows a little:** Ravine's turned bitmaps, kept a degree at a time (about 33 MB after half a minute); a window's textures of pictures the game has let go of; the objects as written, kept for as long as the game is.
 - **xgegui's File tab:** the Live tab's own editors could go once File covers them.
 - **The schema inside the programs:** the engine reads `games/xgedef.xsd` from the disk and loads no game without it. Built into the programs as well, it could be used, or written out again, when the file is gone.

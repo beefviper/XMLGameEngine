@@ -5,15 +5,14 @@
 
 #include "engine/played.h"
 
-#include "audio/audio.h"
-#include "engine/engine.h"
 #include "engine/keys.h"
+#include "engine/log.h"
+#include "engine/unseen.h"
 #include "game/game.h"
 #include "load/xml.h"
 #include "picture/color.h"
 #include "play/executor.h"
 #include "play/verbs.h"
-#include "window/null.h"
 
 #include <cmath>
 #include <sstream>
@@ -22,29 +21,6 @@ namespace xge
 {
 	namespace
 	{
-		// A window nobody sees, over which a test's <point> moves the mouse and the sticks.
-		class PointedWindow : public NullWindow
-		{
-		public:
-			PointedWindow(const WindowDesc& desc, const Controls& pointed) : NullWindow(desc), at(pointed) {}
-			Controls controls() override { return at; }
-
-		private:
-			const Controls& at;
-		};
-
-		// Sound nobody hears, noting the name of each sound begun.
-		class HeardAudio : public NullAudio
-		{
-		public:
-			explicit HeardAudio(std::set<std::string>& names) : heard(names) {}
-			void play(const std::string& name) override { heard.insert(name); }
-			void loop(const std::string& name) override { heard.insert(name); }
-
-		private:
-			std::set<std::string>& heard;
-		};
-
 		class PlayedHere : public Played
 		{
 		public:
@@ -53,7 +29,7 @@ namespace xge
 			void begin(const MapRows& withRows, unsigned int) override
 			{
 				rows = withRows;
-				heard.clear();
+				before.clear();
 				open();
 			}
 
@@ -61,36 +37,34 @@ namespace xge
 			{
 				std::stringstream kept;
 				game().saveKept(kept);
+				before.insert(machine->unseen.heard().begin(), machine->unseen.heard().end());
 				open();
 				game().loadKept(kept);
 			}
 
-			Game& game() override { return machine->game; }
+			Game& game() override { return machine->unseen.game(); }
 
-			void press(const std::string& button) override { machine->engine.personPresses(keyCodeFromString(button)); }
-			void release(const std::string& button) override { machine->engine.handleKeyReleased(keyCodeFromString(button)); }
+			void press(const std::string& button) override { engine().personPresses(keyCodeFromString(button)); }
+			void release(const std::string& button) override { engine().handleKeyReleased(keyCodeFromString(button)); }
 
 			void point(float x, float y) override
 			{
-				pointed.pointerInside = true;
-				pointed.pointerX = x;
-				pointed.pointerY = y;
-				machine->engine.handleControls(pointed);
+				Controls& at = machine->unseen.controls();
+				at.pointerInside = true;
+				at.pointerX = x;
+				at.pointerY = y;
+				engine().handleControls(at);
 			}
 
 			void stick(const std::string& pad, float x, float y) override
 			{
-				Pad& its = pointed.pads[pad == "pad2" ? 1 : 0];
+				Pad& its = machine->unseen.controls().pads[pad == "pad2" ? 1 : 0];
 				its.x = x;
 				its.y = y;
-				machine->engine.handleControls(pointed);
+				engine().handleControls(machine->unseen.controls());
 			}
 
-			void frame(float seconds) override
-			{
-				machine->engine.input();
-				machine->engine.update(seconds);
-			}
+			void frame(float seconds) override { machine->unseen.step(seconds); }
 
 			bool setNumber(const Object& object, const std::string& variable, float value) override
 			{
@@ -113,7 +87,8 @@ namespace xge
 
 			std::set<std::string> sounds() override
 			{
-				std::set<std::string> all = heard;
+				std::set<std::string> all = machine->unseen.heard();
+				all.insert(before.begin(), before.end());
 				for (const SoundDesc& sound : game().getSounds())
 				{
 					if (game().sounds().playing(sound.name)) { all.insert(sound.name); }
@@ -121,7 +96,11 @@ namespace xge
 				return all;
 			}
 
-			void quiet() override { heard.clear(); }
+			void quiet() override
+			{
+				before.clear();
+				machine->unseen.quiet();
+			}
 
 			bool isKnown(const Object&) override { return true; }
 			bool exists(const Object& object) override { return object.exists; }
@@ -176,33 +155,38 @@ namespace xge
 				return names;
 			}
 
+			bool logTo(Log* to) override
+			{
+				if (log) { log->letGo(); }
+				log = to;
+				return true;
+			}
+
 		private:
 			// The game as it runs, all of it new for each play and each restart.
 			struct Machine
 			{
-				explicit Machine(PlayedHere& play) :
-					game(readGame(play.gameFile, play.backend, play.rows)),
-					engine(game, std::make_unique<PointedWindow>(game.getWindowDesc(), play.pointed), std::make_unique<HeardAudio>(play.heard)),
-					executor(game)
+				explicit Machine(PlayedHere& play) : unseen(play.gameFile, play.backend, play.rows), executor(unseen.game())
 				{
-					game.copyFrom(copiesOf(play.gameFile, play.backend, play.rows));
 					// The engine only notes where the controls are the first time.
-					engine.handleControls(Controls{});
+					unseen.engine().handleControls(Controls{});
+					// Two pads are there from the start, their sticks at rest.
+					for (Pad& pad : unseen.controls().pads) { pad.connected = true; }
+					unseen.engine().handleControls(unseen.controls());
 				}
 
-				Game game;
-				Engine engine;
+				Unseen unseen;
 				CommandExecutor executor;
 			};
 
-			// Two pads are there from the start, their sticks at rest.
 			void open()
 			{
-				pointed = Controls{};
-				for (Pad& pad : pointed.pads) { pad.connected = true; }
+				if (log) { log->letGo(); }
 				machine = std::make_unique<Machine>(*this);
-				machine->engine.handleControls(pointed);
+				if (log) { log->follow(game()); }
 			}
+
+			Engine& engine() { return machine->unseen.engine(); }
 
 			// The same one, to be changed.
 			Object& own(const Object& object) { return *game().find(object.id); }
@@ -210,8 +194,8 @@ namespace xge
 			std::string gameFile;
 			XmlBackend backend;
 			MapRows rows;
-			Controls pointed;
-			std::set<std::string> heard;
+			std::set<std::string> before; // heard before the last restart
+			Log* log{ nullptr };
 			std::unique_ptr<Machine> machine;
 		};
 	}

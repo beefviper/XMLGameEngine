@@ -17,13 +17,13 @@
 #include "picture/svg.h"
 #include "play/numbers.h"
 #include "audio/wave.h"
+#include "game/warning.h"
 #include <algorithm>
 #include <functional>
 #include <initializer_list>
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
-#include <iostream>
 #include <memory>
 #include <optional>
 #include <set>
@@ -329,8 +329,8 @@ namespace xge
 
 		if ((condition.remaining || condition.total == Total::Count) && std::none_of(objects.begin(), objects.end(), [&](const Object& object) { return matchesFilter(writtenCondition, object); }))
 		{
-			std::cerr << "warning: " << owner << (condition.remaining ? ": a condition with remaining= matches no object at all, so it would fire at once\n"
-				: ": a condition with total=\"count\" matches no object at all, so it counts 0\n");
+			warn(owner, (condition.remaining ? ": a condition with remaining= matches no object at all, so it would fire at once"
+				: ": a condition with total=\"count\" matches no object at all, so it counts 0"));
 		}
 	}
 

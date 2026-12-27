@@ -61,6 +61,7 @@ namespace xge
 		Object& object = turn ? *turn : game.object(trigger->object);
 		// from=: only while it shows that look.
 		if (!trigger->from.empty() && object.lookName() != trigger->from) { return; }
+		if (game.isHeard()) { game.tell({ Topic::Action, Did::Ran, object.name, trigger->action, object.line }); }
 		Doer doer;
 		doer.self = &object;
 		doer.executor = this;
@@ -91,6 +92,7 @@ namespace xge
 		{
 			if (!when->body || !when->body->test) { return true; }
 			const bool holds = game.testHolds(*when->body->test, doer.self, doer.other);
+			if (game.isHeard()) { game.tell({ Topic::Condition, holds ? Did::Held : Did::NotHeld, doer.self ? doer.self->name : Name{}, {}, when->body->test->line }); }
 			for (const Command& inner : holds ? when->body->commands : when->body->otherwise)
 			{
 				if (!run(inner, doer)) { break; }
@@ -104,7 +106,12 @@ namespace xge
 		if (!verb || !verb->run) { return true; }
 		Doer here = doer;
 		here.executor = this;
-		return verb->run(current, here);
+		if (!game.isHeard()) { return verb->run(current, here); }
+		// Its name first: the verb may take the object out of the game.
+		const Name doing = doer.self ? doer.self->name : Name{};
+		const bool done = verb->run(current, here);
+		if (doer.pressed) { game.tell({ Topic::Verb, done ? Did::Ran : Did::Refused, doing, Name::of(verb->name) }); }
+		return done;
 	}
 
 	bool CommandExecutor::executeHeldInput(const Command& held)
@@ -211,10 +218,16 @@ namespace xge
 		doer.pressed = keyPressed;
 		doer.byRule = byRule;
 		doer.action = &actionName;
+		const auto tell = [&, name = object.name, line = object.line](Did did) { if (keyPressed && game.isHeard()) { game.tell({ Topic::Action, did, name, actionName, line }); } };
+		tell(Did::Ran);
 		for (const auto& written : actionOf(object, actionName))
 		{
 			// Refused: what comes after it answers a press that did nothing.
-			if (!run(written, doer)) { return true; }
+			if (!run(written, doer))
+			{
+				tell(Did::Refused);
+				return true;
+			}
 		}
 		return false;
 	}

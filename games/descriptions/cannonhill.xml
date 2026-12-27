@@ -754,7 +754,6 @@
   <sounds>
     <sound name="fire" wave="noise"><volume>0.35</volume><note pitch="400" to="100">0.15</note></sound>
     <sound name="boom" wave="noise"><volume>0.45</volume><note pitch="200" to="40">0.4</note></sound>
-    <sound name="aim"><volume>0.05</volume><note pitch="C6">0.01</note></sound>
     <sound name="point" wave="triangle">
       <volume>0.4</volume>
       <note pitch="C5">0.1</note>

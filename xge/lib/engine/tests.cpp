@@ -5,10 +5,15 @@
 
 #include "engine/tests.h"
 
+#include "engine/log.h"
 #include "engine/played.h"
 #include "engine/testplay.h"
 #include "game/random.h"
+#include "window/picture.h"
 
+#include <cctype>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <memory>
 #include <optional>
@@ -77,13 +82,15 @@ namespace xge
 		}
 
 		// Played as many times as its <tries>, each with other random numbers.
-		PlayEnd playTest(const GameTest& test, PlaySetup setup, const std::vector<TestStep>& steps)
+		// The seed of the last one played goes into `lastSeed`.
+		PlayEnd playTest(const GameTest& test, PlaySetup setup, const std::vector<TestStep>& steps, unsigned int& lastSeed)
 		{
 			std::map<const TestStep*, Tally> tallies;
 			PlayEnd end;
 			for (int time = 0; time < test.tries; ++time)
 			{
 				const SeedFor each(setup.seed);
+				lastSeed = setup.seed;
 				PlayEnd played = playSteps(setup, steps, tallies);
 				++setup.seed;
 				if (time == 0) { end.seen = std::move(played.seen); }
@@ -94,6 +101,44 @@ namespace xge
 			if (test.tries > 1) { end.problem = wrongShare(tallies, setup.lines); }
 			return end;
 		}
+
+		// The play that failed, once more, with all that happens in it written
+		// down and a picture of the game as it then is. The folder, or empty
+		// when it could not be made or the game cannot be heard.
+		std::string leaveEvidence(const std::string& folder, const std::string& gameFile, const PlaySetup& setup, const std::vector<TestStep>& steps, const std::string& problem)
+		{
+			std::error_code error;
+			std::filesystem::create_directories(folder, error);
+			std::ofstream file(std::filesystem::path(folder) / "log.txt", std::ios::binary | std::ios::trunc);
+			if (!file) { return {}; }
+			Log log(file, gameFile);
+			if (!setup.played.logTo(&log)) { return {}; }
+			std::map<const TestStep*, Tally> tallies;
+			const SeedFor again(setup.seed);
+			playSteps(setup, steps, tallies);
+			log.note("it did not hold: " + problem.substr(0, problem.find('\n')));
+			// One that did not even load has nothing to show.
+			if (log.isFollowing())
+			{
+				log.values();
+				writePng(pictureNow(setup.played.game()), (std::filesystem::path(folder) / "picture.png").string());
+			}
+			setup.played.logTo(nullptr);
+			return folder;
+		}
+
+		std::string asFileName(std::string name)
+		{
+			for (char& c : name) { if (!std::isalnum(static_cast<unsigned char>(c))) { c = '-'; } }
+			return name;
+		}
+	}
+
+	std::string evidenceFolderOf(const std::string& gameFile)
+	{
+		std::error_code error;
+		const std::filesystem::path temporary = std::filesystem::temp_directory_path(error);
+		return error ? std::string() : (temporary / "xge-failed-tests" / std::filesystem::path(gameFile).stem()).string();
 	}
 
 	std::vector<TestResult> playTests(const GameTests& tests, const std::string& gameFile, XmlBackend backend, const TestPace& pace)
@@ -106,13 +151,19 @@ namespace xge
 			addCompared(test.steps, compared);
 		}
 
+		if (!pace.evidence.empty())
+		{
+			std::error_code error;
+			std::filesystem::remove_all(pace.evidence, error);
+		}
+
 		const std::unique_ptr<Played> played = pace.program.empty() ? playedHere(gameFile, backend) : playedBy(pace.program, gameFile, backend);
 		std::set<std::string> failed;
 		std::map<std::string, SeenThings> ends;
 		std::vector<TestResult> results;
 		for (const GameTest& test : tests.tests)
 		{
-			TestResult result{ test.name, test.says, {} };
+			TestResult result{ test.name, test.says, {}, {} };
 			if (failed.contains(test.from))
 			{
 				result.problem = "not played: it is from '" + test.from + "', which does not hold";
@@ -120,9 +171,17 @@ namespace xge
 			else
 			{
 				const PlaySetup setup{ *played, beginOf(test, byName), pace.seed, pace.step, tests.lines, ends, compared.contains(test.name) };
-				PlayEnd end = playTest(test, setup, stepsOf(test, byName));
+				const std::vector<TestStep> steps = stepsOf(test, byName);
+				unsigned int lastSeed = pace.seed;
+				PlayEnd end = playTest(test, setup, steps, lastSeed);
 				result.problem = std::move(end.problem);
 				ends[test.name] = std::move(end.seen);
+				if (!result.problem.empty() && !pace.evidence.empty() && pace.program.empty())
+				{
+					PlaySetup failing = setup;
+					failing.seed = lastSeed;
+					result.evidence = leaveEvidence((std::filesystem::path(pace.evidence) / asFileName(test.name)).string(), gameFile, failing, steps, result.problem);
+				}
 			}
 			if (!result.problem.empty()) { failed.insert(test.name); }
 			results.push_back(std::move(result));

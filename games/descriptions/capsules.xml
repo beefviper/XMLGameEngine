@@ -431,7 +431,6 @@
     </state>
   </states>
   <sounds>
-    <sound name="move"><note pitch="E5">0.02</note></sound>
     <sound name="turn"><note pitch="A5">0.02</note></sound>
     <sound name="land" wave="triangle"><note pitch="D3">0.06</note></sound>
     <sound name="match">

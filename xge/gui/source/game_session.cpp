@@ -688,22 +688,7 @@ namespace xge
 			return false;
 		}
 
-		// Drawn again into a picture, as the engine draws a frame. Drawing
-		// marks each object's picture as made, which the game's own window
-		// has to see for itself: those marks are put back.
-		std::vector<Object>& objects = game->getCurrentObjects();
-		std::vector<bool> dirty;
-		dirty.reserve(objects.size());
-		for (const Object& object : objects) { dirty.push_back(object.drawn.visualDirty); }
-
-		PictureWindow picture(game->getWindowDesc());
-		drawFrame(picture, objects, game->getWindowDesc().background,
-			[&](const Object& object) { return object.isDrawn && game->isStill(object); },
-			[&](const Object& object) { return object.isDrawn && game->isShown(object); });
-
-		for (std::size_t at = 0; at < objects.size() && at < dirty.size(); ++at) { objects[at].drawn.visualDirty = dirty[at]; }
-
-		if (!writePng(picture.capture(), QDir::toNativeSeparators(file).toStdString()))
+		if (!writePng(pictureNow(*game), QDir::toNativeSeparators(file).toStdString()))
 		{
 			lastError = tr("Cannot write the picture to %1").arg(file);
 			return false;

@@ -7,6 +7,7 @@
 
 #include "engine/package.h"
 #include "picture/embedded.h"
+#include "game/warning.h"
 
 #include <plutovg.h>
 
@@ -14,7 +15,6 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
-#include <iostream>
 #include <limits>
 #include <map>
 #include <memory>
@@ -89,7 +89,7 @@ namespace xge
 			if (found == faces.end())
 			{
 				found = faces.emplace(font, openFace(font)).first;
-				if (!found->second) { std::cerr << "error: failed to load font: " << font << " - drawing its text with the engine's smooth font instead" << std::endl; }
+				if (!found->second) { warn("failed to load font: ", font, " - drawing its text with the engine's smooth font instead"); }
 			}
 			if (found->second) { return found->second.get(); }
 			if (font == textFont({})) { throw std::logic_error("the engine's own font does not open"); }

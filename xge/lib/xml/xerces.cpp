@@ -7,6 +7,7 @@
 
 #include "engine/folder.h"
 #include "engine/package.h"
+#include "game/warning.h"
 
 #include <xercesc/dom/DOMException.hpp>
 #include <xercesc/framework/LocalFileInputSource.hpp>
@@ -20,7 +21,6 @@
 #include <xercesc/util/XMLString.hpp>
 
 #include <filesystem>
-#include <iostream>
 #include <optional>
 
 namespace xge
@@ -161,7 +161,7 @@ namespace xge
 	{
 		const std::string where = "line " + std::to_string(ex.getLineNumber()) + " column " + std::to_string(ex.getColumnNumber());
 		const std::string message = xmlChToStr(ex.getMessage());
-		if (!isError) { std::cerr << "warning: " << where << ": " << message << '\n'; }
+		if (!isError) { warn(where, ": ", message); }
 
 		// Kept, so the error a front end shows says what was wrong and where,
 		// not only that something was.

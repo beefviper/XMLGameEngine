@@ -175,7 +175,7 @@ namespace xge
 	}
 
 	bool addEdgeRule(WrittenCollisionData& collisions, const std::string& edges, const std::vector<WrittenCommand>& commands,
-		const std::string& sprite, const std::string& unlessClass, const WrittenCondition& check)
+		const std::string& sprite, const std::string& unlessClass, const WrittenCondition& check, int line)
 	{
 		const bool all = edges == "all";
 		const bool vertical = all || edges == "vertical";
@@ -189,7 +189,7 @@ namespace xge
 			EdgeRules<WrittenCommand>& rules = collisions.edges[edgeIndex(edge)];
 			if (!commands.empty())
 			{
-				rules.guards.push_back(EdgeGuard{ rules.commands.size(), commands.size(), sprite, unlessClass, check, std::nullopt });
+				rules.guards.push_back(EdgeGuard{ rules.commands.size(), commands.size(), sprite, unlessClass, check, std::nullopt, line });
 			}
 			rules.commands.insert(rules.commands.end(), commands.begin(), commands.end());
 		}

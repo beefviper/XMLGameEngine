@@ -357,6 +357,7 @@ namespace xge
 		if (!makeWorkers())
 		{
 			// On the game itself, put back after each.
+			const Game::Untold untold(game);
 			game.takeSnapshot(snapshot);
 			for (std::size_t each = 0; each < ahead.round.size(); ++each)
 			{

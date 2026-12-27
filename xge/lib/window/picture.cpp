@@ -5,6 +5,7 @@
 
 #include "window/picture.h"
 
+#include "game/game.h"
 #include "picture/color.h"
 
 #include <plutovg.h>
@@ -78,6 +79,24 @@ namespace xge
 				}
 			}
 		}
+	}
+
+	Bitmap pictureNow(Game& game)
+	{
+		// Drawing marks each object's picture as made, which the game's own
+		// window has to see for itself: those marks are put back.
+		std::vector<Object>& objects = game.getCurrentObjects();
+		std::vector<bool> dirty;
+		dirty.reserve(objects.size());
+		for (const Object& object : objects) { dirty.push_back(object.drawn.visualDirty); }
+
+		PictureWindow picture(game.getWindowDesc());
+		drawFrame(picture, objects, game.getWindowDesc().background,
+			[&](const Object& object) { return object.isDrawn && game.isStill(object); },
+			[&](const Object& object) { return object.isDrawn && game.isShown(object); });
+
+		for (std::size_t at = 0; at < objects.size(); ++at) { objects[at].drawn.visualDirty = dirty[at]; }
+		return picture.capture();
 	}
 
 	bool writePng(const Bitmap& picture, const std::string& file)

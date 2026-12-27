@@ -6,13 +6,13 @@
 #include "window/sdl2.h"
 
 #include "picture/color.h"
+#include "game/warning.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <memory>
 #include <cstdlib>
-#include <iostream>
 #include <stdexcept>
 
 namespace xge
@@ -382,14 +382,14 @@ namespace xge
 				picture.width, picture.height, 32, picture.width * 4, SDL_PIXELFORMAT_RGBA32);
 			if (!surface)
 			{
-				std::cerr << "error: SDL2: failed to make a surface from the picture of '" << object.name << "': " << SDL_GetError() << std::endl;
+				warn("SDL2: failed to make a surface from the picture of '", object.name, "': ", SDL_GetError());
 				return;
 			}
 
 			made = SDL_CreateTextureFromSurface(renderer, surface);
 			SDL_FreeSurface(surface);
 
-			if (!made) { std::cerr << "error: SDL2: failed to make a texture from the picture of '" << object.name << "': " << SDL_GetError() << std::endl; }
+			if (!made) { warn("SDL2: failed to make a texture from the picture of '", object.name, "': ", SDL_GetError()); }
 			else
 			{
 				SDL_SetTextureBlendMode(made, SDL_BLENDMODE_BLEND);

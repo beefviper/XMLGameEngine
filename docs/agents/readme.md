@@ -48,6 +48,9 @@ The author builds with Visual Studio and vcpkg. Agents build on Linux, often wit
 You cannot see a window, but you can see a frame. From `games/`:
 
 - `xgecli crumbs --frames 600 --seed 1 --picture p.png --dump p.xml`, then read `p.png` (an image) and `p.xml` (every object in play, with its look and position).
+- `xgecli crumbs --frames 1800 --computer --seed 1 --log t/play.txt --picture-every 60` writes [what happens](../reference/programs.md#the-log) and why, a picture a second, and beside each picture's name the numbers of everything in play. `--log-only touch --log-only ball` keeps it short. Put it in a folder of its own outside the repository, and delete that after use.
+- `xgecli crumbs --playtest 4` plays it eight times and says [what never came up](../reference/programs.md#the-playtest-report): run it on a new game, and on one whose rules changed.
+- A failed `--test`, or `xgetest "[own]"`, names a folder with a log and a picture of the moment.
 - Most games wait on a title. Get past it with `--keys start.xml`, a file holding only a `<demo>`; add presses to steer. Times are in seconds, and `--seed` is left out, since the demo has its own:
 
   ```xml
@@ -96,6 +99,7 @@ Writing one in C++:
 - **The working directory is `games/`,** so a test names `descriptions/<game>.xml` and finds the schema with `findSchema("descriptions/volley.xml", "../xgedef.xsd")`. A plain run uses the repository's `games/`: check a new schema test both ways.
 - **A scratch file** is named with `scratchName()`, so two cases never write one file at once.
 - **A test over every game** is split into cases of a like size with `played::share` (`random_keys.h`), so ctest runs them side by side.
+- **`Unseen`** (`engine/unseen.h`) is a game with no window, stepped by hand; give it a `Log` (`engine/log.h`) to see why a test fails.
 - **A game loaded reseeds the random numbers:** call `fixRandomSeed` before the load.
 - Before touching `circleOverlapsBox`, add a test to `test_collision_geometry.cpp`.
 - `fleet_fixture.h` is a frozen fleet shooter for tests about the engine, not a game.

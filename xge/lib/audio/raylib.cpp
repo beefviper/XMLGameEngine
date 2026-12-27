@@ -5,8 +5,9 @@
 
 #include "audio/raylib.h"
 
+#include "game/warning.h"
+
 #include <cstring>
-#include <iostream>
 #include <stdexcept>
 
 namespace xge
@@ -98,7 +99,7 @@ namespace xge
 			sounds[desc.name] = LoadSoundFromWave(wave);
 			if (!IsSoundValid(sounds[desc.name]))
 			{
-				std::cerr << "warning: raylib could not make the sound '" << desc.name << "'\n";
+				warn("raylib could not make the sound '", desc.name, "'");
 				sounds.erase(desc.name);
 				continue;
 			}
@@ -110,7 +111,7 @@ namespace xge
 				loop.music = LoadMusicStreamFromMemory(".wav", loop.wav.data(), static_cast<int>(loop.wav.size()));
 				if (!IsMusicValid(loop.music))
 				{
-					std::cerr << "warning: raylib could not make the looping sound '" << desc.name << "'\n";
+					warn("raylib could not make the looping sound '", desc.name, "'");
 					loops.erase(desc.name);
 					continue;
 				}
@@ -134,8 +135,8 @@ namespace xge
 		PlayAudioStream(found->second.stream);
 		if (!IsSoundPlaying(found->second) && warnedSilent.insert(name).second)
 		{
-			std::cerr << "warning: raylib was asked to play '" << name << "' and is not playing it (master volume "
-				<< GetMasterVolume() << ")\n";
+			warn("raylib was asked to play '", name, "' and is not playing it (master volume ",
+				GetMasterVolume(), ")");
 		}
 	}
 

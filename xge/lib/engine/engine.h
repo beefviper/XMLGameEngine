@@ -52,7 +52,7 @@ namespace xge
 		// What run() has played so far, its times in milliseconds: the steps
 		// (the keys, then the game), and the drawing, which on a window that
 		// waits for the screen's refresh holds the wait too.
-		struct Played
+		struct Timing
 		{
 			unsigned long frames{ 0 };
 			double seconds{ 0 };
@@ -60,7 +60,7 @@ namespace xge
 			double longestStep{ 0 };
 			double drawing{ 0 };
 		};
-		const Played& played(void) const noexcept { return playedSoFar; }
+		const Timing& timing(void) const noexcept { return timed; }
 
 		// The most frames a second run() plays, in place of the game's
 		// <framerate> (xgecli --framerate).
@@ -208,8 +208,8 @@ namespace xge
 		// not charge the game's shot, nor shoot it when let go.
 		std::array<unsigned long, static_cast<std::size_t>(KeyCode::Count)> pressedInState{};
 
-		Played playedSoFar;
-		void notePlayed(float seconds, std::chrono::duration<double, std::milli> step, std::chrono::duration<double, std::milli> draw) noexcept;
+		Timing timed;
+		void noteTiming(float seconds, std::chrono::duration<double, std::milli> step, std::chrono::duration<double, std::milli> draw);
 
 		// Runs the current state's on="hold" bindings of the keys down.
 		void playHeldKeys(void);
@@ -241,6 +241,10 @@ namespace xge
 
 		// Throws std::logic_error when there is no window (see replaceWindow).
 		void requireWindow(void) const;
+
+		// Told to whoever listens to the game (Game::tellTo).
+		void tellSound(Did did, const std::string& name) const;
+		void tellKey(Did did, KeyCode key) const;
 
 		// Plays what the game asked for this frame (Sounds::request), stops
 		// what it silenced, and keeps its looping sounds playing.

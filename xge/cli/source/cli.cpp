@@ -9,6 +9,8 @@
 #include "engine/tests.h"
 #include "engine/folder.h"
 #include "engine/package.h"
+#include "engine/playtest.h"
+#include "engine/unseen.h"
 #include "load/pack.h"
 #include "game/game.h"
 #include "game/random.h"
@@ -103,6 +105,13 @@ namespace xge
 			return seconds;
 		}
 
+		std::string topicList()
+		{
+			std::string text;
+			for (std::size_t i = 0; i < topicNames.size(); ++i) { text += (i == 0 ? "" : i % 8 == 0 ? ",\n                       " : ", ") + std::string(topicNames[i]); }
+			return text;
+		}
+
 		std::string lowerCase(std::string text)
 		{
 			std::transform(text.begin(), text.end(), text.begin(),
@@ -157,7 +166,7 @@ namespace xge
 		// Which option an argument is, and the value stuck to it if any.
 		struct OptionMatch
 		{
-			char key = 0; // 'g', 'w', 'x', 'a', 'G' (--generate), 'o', 'r' (--record), 'P' (--pack) or 'h'
+			char key = 0; // the short option's letter, or longOptionKey's
 			std::optional<std::string> attachedValue;
 		};
 
@@ -186,6 +195,11 @@ namespace xge
 			if (arg == "--dump")   return 'd';
 			if (arg == "--dump-every") return 'e';
 			if (arg == "--picture") return 'p';
+			if (arg == "--picture-every") return 'E';
+			if (arg == "--log")    return 'L';
+			if (arg == "--log-only") return 'O';
+			if (arg == "--playtest") return 'T';
+			if (arg == "--seconds") return 'M';
 			if (arg == "--help")   return 'h';
 			return std::nullopt;
 		}
@@ -214,6 +228,11 @@ namespace xge
 			case 'd': return "file";
 			case 'e': return "number of frames";
 			case 'p': return "file";
+			case 'E': return "number of frames";
+			case 'L': return "file";
+			case 'O': return "topic or object";
+			case 'T': return "number of plays";
+			case 'M': return "number of seconds";
 			}
 			return "help";
 		}
@@ -365,6 +384,38 @@ namespace xge
 				}
 				options.picture = value;
 				break;
+			case 'E':
+				if (options.pictureEvery > 0)
+				{
+					throw CliError("--picture-every was given more than once");
+				}
+				options.pictureEvery = static_cast<int>(wholeNumber(value, "--picture-every", 1));
+				break;
+			case 'L':
+				if (!options.log.empty())
+				{
+					throw CliError("--log was given more than once");
+				}
+				options.log = value;
+				break;
+			case 'O':
+				if (const std::optional<Topic> topic = topicNamed(value)) { options.logOnly.topics.insert(*topic); }
+				else { options.logOnly.names.push_back(value); }
+				break;
+			case 'T':
+				if (options.playtest > 0)
+				{
+					throw CliError("--playtest was given more than once");
+				}
+				options.playtest = static_cast<int>(wholeNumber(value, "--playtest", 1));
+				break;
+			case 'M':
+				if (options.seconds > 0)
+				{
+					throw CliError("--seconds was given more than once");
+				}
+				options.seconds = static_cast<int>(wholeNumber(value, "--seconds", 1));
+				break;
 			}
 		};
 
@@ -501,9 +552,9 @@ namespace xge
 			setOption(match.key, value);
 		}
 
-		if (options.games.size() > 1 && !options.check && !options.test && !options.makeDemo && !options.pack)
+		if (options.games.size() > 1 && !options.check && !options.test && !options.makeDemo && !options.pack && options.playtest == 0)
 		{
-			throw CliError("more than one game given ('" + options.games[0] + "' and '" + options.games[1] + "'); only --check, --test, --make-demo and --pack take several");
+			throw CliError("more than one game given ('" + options.games[0] + "' and '" + options.games[1] + "'); only --check, --test, --playtest, --make-demo and --pack take several");
 		}
 		if (options.pack)
 		{
@@ -516,6 +567,27 @@ namespace xge
 		if (options.test && (options.check || options.record || options.makeDemo || options.pack || options.computer || haveGenerate || haveFrames || haveWindow || haveAudio || !options.keys.empty()))
 		{
 			throw CliError("--test plays the games' tests itself, with no window and no sound: it goes with no other option but -x, --seed and --step");
+		}
+		const bool playsNothing = options.check || options.makeDemo || options.pack || haveGenerate;
+		if (options.playtest > 0 && (playsNothing || options.test || options.record || options.computer || haveFrames || haveWindow || haveAudio || !options.keys.empty()))
+		{
+			throw CliError("--playtest plays the games itself, with no window and no sound: it goes with no other option but -x, --seed, --seconds, --step and those of --log");
+		}
+		if (options.playtest > 0 && !options.log.empty() && options.games.size() != 1)
+		{
+			throw CliError("--log with --playtest is of one game's plays; give that game alone");
+		}
+		if (options.seconds > 0 && options.playtest == 0)
+		{
+			throw CliError("--seconds is how long each play of --playtest may last; give --playtest too");
+		}
+		if (!options.log.empty() && (playsNothing || options.test))
+		{
+			throw CliError(options.test ? "--test leaves a log of each test that does not hold by itself; leave out --log" : "--log writes down a game as it plays, and nothing is played here");
+		}
+		if (options.log.empty() && (options.pictureEvery > 0 || !options.logOnly.topics.empty() || !options.logOnly.names.empty()))
+		{
+			throw CliError("--picture-every and --log-only are about what --log writes; give --log too");
 		}
 		for (const std::string& game : options.games)
 		{
@@ -575,9 +647,9 @@ namespace xge
 		{
 			throw CliError("--by names the program one game's --test is played by; give the game and --test too");
 		}
-		if (options.step && !haveFrames && !options.test)
+		if (options.step && !haveFrames && !options.test && options.playtest == 0)
 		{
-			throw CliError("--step is the length of each step --frames or --test plays; give one of them too");
+			throw CliError("--step is the length of each step --frames, --test or --playtest plays; give one of them too");
 		}
 		if (options.framerate > 0 && haveFrames)
 		{
@@ -710,6 +782,16 @@ namespace xge
 			"  --dump-every <n>     and every n frames on the way\n"
 			"  --picture <file>     with --frames, draw the last frame into the file as a PNG\n"
 			"                       (the game's size times its <scale>)\n"
+			"  --log <file>         write what happens in the game into the file as it plays, a\n"
+			"                       line each, with the line of the game file that did it\n"
+			"  --log-only <what>    only of that topic or that object (as often as wanted);\n"
+			"                       topics: " + topicList() + "\n"
+			"  --picture-every <n>  with --log, a picture every n frames beside the log\n"
+			"                       (<log>-000060.png), and in it how all in play then was\n"
+			"  --playtest <n>       play the games given from n seeds each, by the computer and\n"
+			"                       by random keys, and report how the plays ended and what\n"
+			"                       in the game never came up\n"
+			"  --seconds <n>        with --playtest, how long a play may last (default 120)\n"
 			"  -h, --help           show this text\n"
 			"\n"
 			"A short option can have its value attached (-gvolley -wsdl2 -xtinyxml2 -anone); a\n"
@@ -802,9 +884,9 @@ namespace xge
 	int testGames(const std::vector<std::string>& files, const CliOptions& options, std::ostream& out)
 	{
 		TestPace pace;
+		pace.program = options.testedBy;
 		if (options.step) { pace.step = *options.step; }
 		if (options.seed) { pace.seed = *options.seed; }
-		pace.program = options.testedBy;
 
 		int failed = 0;
 		for (const std::string& file : files)
@@ -816,6 +898,7 @@ namespace xge
 				if (!std::filesystem::exists(tests)) { throw std::runtime_error("it has no tests: there is no " + tests); }
 				const GameTests read = readTests(tests, options.xml);
 				if (read.game != game.stem().string()) { throw std::runtime_error(tests + " says it tests '" + read.game + "'"); }
+				pace.evidence = evidenceFolderOf(file);
 				std::size_t held = 0;
 				const std::vector<TestResult> results = playTests(read, file, options.xml, pace);
 				for (const TestResult& result : results)
@@ -824,6 +907,7 @@ namespace xge
 					if (result.problem.empty()) { ++held; continue; }
 					std::istringstream lines(result.problem);
 					for (std::string line; std::getline(lines, line);) { out << "      " << line << '\n'; }
+					if (!result.evidence.empty()) { out << "      a log of it and a picture are in " << result.evidence << '\n'; }
 				}
 				out << game.filename().string() << ": " << held << " of " << results.size() << " tests hold\n";
 				if (held < results.size()) { ++failed; }
@@ -833,6 +917,54 @@ namespace xge
 				out << game.filename().string() << ": " << error.what() << '\n';
 				++failed;
 			}
+		}
+		return failed;
+	}
+
+	LogFile::LogFile(const CliOptions& options, const std::string& gameFile)
+	{
+		if (options.log.empty()) { return; }
+		file.open(options.log, std::ios::binary | std::ios::trunc);
+		if (!file) { throw std::runtime_error("cannot write the log to " + options.log); }
+		log.emplace(file, gameFile, options.logOnly);
+		const std::filesystem::path path(options.log);
+		log->takePictures(options.pictureEvery, (path.parent_path() / path.stem()).string());
+	}
+
+	void LogFile::follow(Game& game)
+	{
+		if (log) { log->follow(game); }
+	}
+
+	int playtestGames(const std::vector<std::string>& files, const CliOptions& options, std::ostream& out)
+	{
+		PlaytestWants wants;
+		wants.seeds = options.playtest;
+		wants.firstSeed = options.seed.value_or(wants.firstSeed);
+		if (options.seconds > 0) { wants.seconds = static_cast<float>(options.seconds); }
+		wants.step = options.step.value_or(wants.step);
+		wants.xml = options.xml;
+		wants.log = options.log;
+		wants.logs = options.logOnly;
+		wants.pictureEvery = options.pictureEvery;
+
+		int failed = 0;
+		for (const std::string& file : files)
+		{
+			bool stopped = false;
+			try
+			{
+				const Playtest played = playtest(file, wants);
+				writePlaytest(out, played);
+				stopped = std::any_of(played.plays.begin(), played.plays.end(), [](const Playtest::Play& play) { return !play.error.empty(); });
+			}
+			catch (const std::exception& error)
+			{
+				out << std::filesystem::path(file).filename().string() << ": " << error.what() << '\n';
+				stopped = true;
+			}
+			if (stopped) { ++failed; }
+			out << (files.size() > 1 ? "\n\n" : "") << std::flush;
 		}
 		return failed;
 	}
@@ -870,26 +1002,17 @@ namespace xge
 		} dumpEnd{ dump };
 
 		int played = 0;
+		std::optional<Unseen> play;
 		try
 		{
-			Game game{ readGame(file, options.xml) };
-			game.copyFrom(copiesOf(file, options.xml));
+			LogFile log(options, file);
+			play.emplace(file, options.xml);
+			Game& game = play->game();
 			game.letComputerPlay(options.computer);
-			// With --picture the frame is drawn by the engine into one image,
-			// still with no window; it is drawn once, at the end.
-			std::unique_ptr<Window> window;
-			PictureWindow* picture = nullptr;
-			if (options.picture.empty()) { window = WindowFactory::create(game.getWindowDesc(), WindowBackend::None); }
-			else
-			{
-				auto drawn = std::make_unique<PictureWindow>(game.getWindowDesc());
-				picture = drawn.get();
-				window = std::move(drawn);
-			}
-			Engine engine(game, std::move(window), nullptr);
+			log.follow(game);
 			if (!options.keys.empty())
 			{
-				engine.replay(readDemo(options.keys, options.xml));
+				play->engine().replay(readDemo(options.keys, options.xml));
 			}
 			const float step = options.step.value_or(xge::kSixtieth);
 			const auto describe = [&]
@@ -898,7 +1021,7 @@ namespace xge
 			};
 			while (played < options.frames)
 			{
-				engine.input(); engine.update(step);
+				play->step(step);
 				++played;
 				if (options.dumpEvery > 0 && played % options.dumpEvery == 0 && played < options.frames) { describe(); }
 			}
@@ -908,14 +1031,10 @@ namespace xge
 				out << "Error: cannot write the dump to " << options.dump << '\n';
 				return EXIT_FAILURE;
 			}
-			if (picture)
+			if (!options.picture.empty() && !writePng(pictureNow(game), options.picture))
 			{
-				engine.render();
-				if (!writePng(picture->capture(), options.picture))
-				{
-					out << "Error: cannot write the picture to " << options.picture << '\n';
-					return EXIT_FAILURE;
-				}
+				out << "Error: cannot write the picture to " << options.picture << '\n';
+				return EXIT_FAILURE;
 			}
 			out << "played " << played << " frames of " << std::filesystem::path(file).filename().string()
 				<< "; the state is " << game.getCurrentState().name << '\n';

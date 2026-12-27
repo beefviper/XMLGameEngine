@@ -6,10 +6,12 @@
 #pragma once
 
 #include "audio/audio.h"
+#include "engine/log.h"
 #include "window/window.h"
 #include "xml/document.h"
 
 #include <filesystem>
+#include <fstream>
 #include <optional>
 #include <ostream>
 #include <stdexcept>
@@ -102,6 +104,21 @@ namespace xge
 		// engine (window/picture.h) and written there as a PNG.
 		std::string picture;
 
+		// --log file: what happens as the game plays, in a window or not, a
+		// line each (Log, engine/log.h); --log-only a topic or an object's
+		// name, only those; --picture-every K, a picture beside the log every K
+		// frames, with how all in play was in the log.
+		std::string log;
+		LogWants logOnly;
+		int pictureEvery = 0;
+
+		// --playtest N: play each game (`games`; none given, every one in
+		// games/descriptions/) from N seeds, `seed` the first, by the computer
+		// and by random keys, each play at most --seconds long (0: the usual),
+		// and report (playtestGames).
+		int playtest = 0;
+		int seconds = 0;
+
 		bool showHelp = false;
 	};
 
@@ -140,6 +157,11 @@ namespace xge
 	//                          the end
 	//   --dump-every 60        and every 60 frames on the way
 	//   --picture end.png      with --frames, draw the last frame into that PNG
+	//   --log play.txt         write what happens into that file as it plays
+	//   --log-only touch       only of that topic, or that object (ball)
+	//   --picture-every 60     with --log, a picture beside it every 60 frames
+	//   --playtest 4           play from four seeds and report
+	//   --seconds 60           each play of --playtest at most that long
 	//   -h  --help             show the usage and exit
 	//
 	// A short option takes its value attached or after a space; a long option
@@ -192,6 +214,25 @@ namespace xge
 	// line each to `out`, with what did not hold, then how many held. A game
 	// with no tests has failed. Gives back how many games failed.
 	int testGames(const std::vector<std::string>& files, const CliOptions& options, std::ostream& out);
+
+	// --log's file and the log in it; nothing when it was not given.
+	class LogFile
+	{
+	public:
+		// Throws std::runtime_error when the file cannot be written.
+		LogFile(const CliOptions& options, const std::string& gameFile);
+		// The game must outlive this.
+		void follow(Game& game);
+
+	private:
+		std::ofstream file;
+		std::optional<Log> log;
+	};
+
+	// Playtests each game (playtest, engine/playtest.h) and writes its
+	// report to `out`. Gives back how many could not be played, or had a play
+	// an error stopped.
+	int playtestGames(const std::vector<std::string>& files, const CliOptions& options, std::ostream& out);
 
 	// Checks each game as checkGames does and, when it loads, packs it into
 	// <game>.xge in `folder` (packGame, load/pack.h), writing to `out` what

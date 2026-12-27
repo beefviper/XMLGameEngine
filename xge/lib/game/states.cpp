@@ -45,6 +45,7 @@ namespace xge
 			for (WrittenCondition& each : flattened(condition.inner))
 			{
 				WrittenCondition both;
+				both.line = each.line;
 				both.join = WrittenCondition::Join::All;
 				// on= is the whole one's: its own, else its holder's.
 				both.on = each.on != WrittenCondition::Moment::Every ? each.on : condition.on;

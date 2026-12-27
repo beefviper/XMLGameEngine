@@ -20,6 +20,7 @@
 namespace xge
 {
 	class Game;
+	class Log;
 
 	// A game as its tests play it, from outside: what is done to it, and what
 	// can be seen in it. Played by the engine (playedHere), or by another
@@ -77,6 +78,10 @@ namespace xge
 		virtual std::pair<int, int> cell(const Object& object) = 0;
 		// The names of all that is drawn, the ones behind first.
 		virtual std::vector<std::string> drawn() = 0;
+
+		// Writes what happens in the game into `log` from its next beginning
+		// on; null, no longer. False when its game cannot be heard.
+		virtual bool logTo(Log* log) { return log == nullptr; }
 	};
 
 	// By the engine itself, with no window and no sound.

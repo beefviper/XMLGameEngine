@@ -10,8 +10,9 @@
 
 #include "engine/engine.h"
 
+#include "game/warning.h"
+
 #include <exception>
-#include <iostream>
 
 namespace xge
 {
@@ -29,7 +30,7 @@ namespace xge
 			}
 			catch (const std::exception& error)
 			{
-				std::cerr << "warning: no sound: " << error.what() << '\n';
+				warn("no sound: ", error.what());
 				made = std::make_unique<NullAudio>();
 			}
 			clock.done("start the sound");

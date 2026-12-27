@@ -1183,6 +1183,7 @@ namespace xge
 				std::unique_ptr<XmlNode> when = timer->getFirstChild();
 
 				WrittenTimer written;
+				written.line = timer->line();
 				written.name = timer->getAttribute("name");
 				if (!written.name.empty() && std::any_of(timers.begin(), timers.end(), [&](const WrittenTimer& other) { return other.name == written.name; }))
 				{
@@ -1670,7 +1671,7 @@ namespace xge
 					check.join = WrittenCondition::Join::All;
 					check.parts = said.checks;
 				}
-				if (!addEdgeRule(collisionData, edge, commands, said.sprite, said.unlessClass, check))
+				if (!addEdgeRule(collisionData, edge, commands, said.sprite, said.unlessClass, check, collision.line()))
 				{
 					fail(ruleHere, "edge=\"" + edge + "\"; expected left, right, top, bottom, horizontal, vertical or all");
 				}
@@ -3482,6 +3483,7 @@ namespace xge
 			for (std::unique_ptr<XmlNode> node = scenes.getFirstChild(); node != nullptr; node = node->getNextSibling())
 			{
 				WrittenScene scene;
+				scene.line = node->line();
 				scene.name = node->getAttribute("name");
 				scene.from = node->getAttribute("from");
 				const std::string where = stateWhere + " > scene '" + scene.name + "'";
