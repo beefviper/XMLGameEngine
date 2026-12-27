@@ -79,6 +79,33 @@
     <xsl:text>&#9;&#9;});&#10;</xsl:text>
   </xsl:template>
 
+  <!-- fit(ledges, { 20, 6 }, brown); for rows of things of which no more is said than a size and a color -->
+  <xsl:template name="fit">
+    <xsl:param name="things" />
+    <xsl:param name="body" />
+    <xsl:variable name="end" select="';&#10;'" />
+    <xsl:variable name="size" select="substring-before(substring-after($body, '&#9;&#9;&#9;thing.size = '), $end)" />
+    <xsl:variable name="color" select="substring-before(substring-after($body, '&#9;&#9;&#9;thing.color = '), $end)" />
+    <xsl:if test="$size != '' and $color != '' and $body = concat('&#9;&#9;&#9;thing.size = ', $size, $end, '&#9;&#9;&#9;thing.color = ', $color, $end)">
+      <xsl:value-of select="concat('&#9;&#9;fit(', $things, ', ', $size, ', ', $color, ');&#10;')" />
+    </xsl:if>
+  </xsl:template>
+  <xsl:variable name="rows-created"><xsl:apply-templates select="$kinds[sprite][columns or rows]" mode="create" /></xsl:variable>
+  <xsl:template name="fit-verb">
+    <xsl:if test="contains($rows-created, '&#9;&#9;fit(')"><xsl:text>
+// Makes each of these so big, and of that color.
+template &lt;typename Things&gt;
+void fit(Things&amp; things, sf::Vector2f size, sf::Color color)
+{
+	for (auto&amp; thing : things)
+	{
+		thing.size = size;
+		thing.color = color;
+	}
+}
+</xsl:text></xsl:if>
+  </xsl:template>
+
   <xsl:template match="group[columns | rows]" mode="create">
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
     <xsl:variable name="body">
@@ -97,7 +124,9 @@
     <xsl:if test="$pixels-or-boxes and (. | ancestor::group)/collisions/type">&#9;&#9;&#9;thing.byPixels = true;&#10;</xsl:if>
     <xsl:if test="@many and not(@placed) and count(. | $grids-started) != count($grids-started)"><xsl:apply-templates select="." mode="start-each"><xsl:with-param name="thing" select="'thing'" /></xsl:apply-templates></xsl:if>
     </xsl:variable>
-    <xsl:if test="$body != ''">
+    <xsl:variable name="fit"><xsl:call-template name="fit"><xsl:with-param name="things" select="$field" /><xsl:with-param name="body" select="$body" /></xsl:call-template></xsl:variable>
+    <xsl:value-of select="$fit" />
+    <xsl:if test="$body != '' and $fit = ''">
     <xsl:value-of select="'&#9;&#9;for ('" /><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; thing : ', $field, ')')" />
     <xsl:choose>
       <xsl:when test="substring-after($body, ';&#10;') = '' and not(starts-with($body, '&#9;&#9;&#9;{'))"><xsl:value-of select="concat(' { ', substring-before(substring-after($body, '&#9;&#9;&#9;'), '&#10;'), ' }&#10;')" /></xsl:when>

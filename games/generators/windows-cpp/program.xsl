@@ -126,6 +126,7 @@ struct Thing
     <xsl:call-template name="same-field" />
     <xsl:text>};&#10;</xsl:text>
     <xsl:if test="$grids[@placed = 'rows' or not(@many)]"><xsl:call-template name="arrange" /></xsl:if>
+    <xsl:call-template name="fit-verb" />
     <xsl:call-template name="start-verb" />
     <xsl:call-template name="pattern-type" />
     <xsl:if test="$grids or $lists"><xsl:text>

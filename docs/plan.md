@@ -215,7 +215,6 @@ What [a playtest](reference/programs.md#the-playtest-report) of the shipped game
 - **The schema inside the programs:** the engine reads `games/xgedef.xsd` from the disk and loads no game without it. Built into the programs as well, it could be used, or written out again, when the file is gone.
 - **Packed games** ([packages](designs/55-packages.md)): a Pack item in `xgegui`'s File menu; two games of one file name share one file in `saves/`, packed or not.
 - **xgegui's Qt window on Windows** (the author): slow and uneven on some games, docked more than popped out, while SFML and SDL2 play them smoothly. The step, draw and paint times under the frame rate say where it goes: the author's numbers are wanted.
-- **A warning in a written game:** two of the tests' small games (`geese` and `marmots`), written as C++, stop on GCC's `-Wstringop-overflow` in a Release build on Linux. MSVC and a Debug build give none.
 
 ## Waiting for a look on Windows
 
