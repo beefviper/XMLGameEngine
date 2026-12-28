@@ -8,7 +8,7 @@ A game plays the same whatever the frame rate: at 8 frames a second, at 60, at 1
 
 ## Decided by the author
 
-- **A real step of the time that passed.** Each frame the engine measures the time since the last one and plays one step of that length. No fixed step behind the scenes, and no splitting a step into smaller ones.
+- **A real step of the time that passed.** Each frame the engine measures the time since the last one and plays one step of that length. No fixed step behind the scenes, and no splitting a step into smaller ones. It stays the default; a stepped physics to choose instead is planned beside it ([block X](../plan.md#x-two-ways-to-do-one-thing)), for comparison and for small machines.
 - **Everything in the engine respects it:** movement, timers, animations, jumps, swings, cell ticks, held keys.
 - **A game file writes per-second numbers.** `<velocity><x>300</x>` is 300 pixels a second.
 - **Games that move in ticks** (Prism Fall's lattice, Snake) are still played and drawn every frame; only their own tick decides when they move.

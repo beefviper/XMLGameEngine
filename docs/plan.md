@@ -31,6 +31,7 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [A. What a thing notices](#a-what-a-thing-notices) | a cone of sight, noises, and a memory: stealth on one screen | M, in steps | chosen |
 | [F. Forces](#f-forces) | belts, wind, water and blasts that push | M, in steps | chosen |
 | [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
+| [X. Two ways to do one thing](#x-two-ways-to-do-one-thing) | a second physics (small fixed steps) and more searches, chosen as a window library is, and measured against the first | L, in steps | chosen |
 | [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | **Better games** | | | |
@@ -131,12 +132,37 @@ Two pieces that each add a word to the language. Both words would be optional, s
 
 It is the largest piece here, and both generators write it out as well, so it stays as small as it can be: circles, boxes and convex polygons, touches and ties, and nothing else.
 
-- [ ] **1. The design (M), and the author.** Written before any code: our own solver or a library (one must also be readable code in a written-out game, in C++ and in JavaScript); how it lives beside `<knock>`, `<land />` and `<ride />`, or takes their place; and how a pile keeps still at any frame rate, when [turns are swept and never sub-stepped](designs/25-tables-and-tracks.md).
+- [ ] **1. The design (M), and the author.** Written before any code, together with [block X](#x-two-ways-to-do-one-thing): how piles and ties are worked out in each of the two physics, or in the stepped one alone; our own solver or a library (one must also be readable code in a written-out game, in C++ and in JavaScript); and how it lives beside `<knock>`, `<land />` and `<ride />`, or takes their place.
 - [ ] **2. Bodies that turn (L).** A knock off centre spins it, friction rolls it, and it comes to rest on a side. **Check:** a box dropped on a corner ends flat.
 - [ ] **3. Piles (L).** **Check:** ten boxes stand still for a minute at 30, 60 and 144 frames a second, and fall when the lowest is taken.
 - [ ] **4. Ties (M):** a pin, a stiff rod, a spring, a rope of links; each may break past a strain. **Check:** a pendulum keeps its length; a cut rope drops its load.
 - [ ] **5. Both generators (L).** The same games pass their own tests.
 - [ ] **6. Games:** a tower to knock down, a rope to cut, a bridge to build.
+
+### X. Two ways to do one thing
+
+**Why.** This is a research project as much as an engine (the author): the same game played by two methods shows what each costs and where each fails. It is also for small machines. A processor with no multiply or divide may do many easy sums every frame more smoothly than a few hard ones that come in bursts.
+
+A method is chosen as a window library is, by the program and later by a [target](#targets-with-limits), with its own numbers. A game file does not change with it, and with none chosen a game plays as today.
+
+**The two physics.** *Swept*, today's and the default: one step of the time that passed, each touch found at its moment. *Stepped*: many small steps of one length (200 a second, say), each moving everything a little, then pushing apart what overlaps. It is a second way beside [real delta time](designs/29-time.md), not in place of it.
+
+| | Swept | Stepped |
+|---|---|---|
+| Work | grows with the touches in a frame, so it comes in bursts | about the same every step |
+| Fast and thin things | never passed through | passed through when a step is longer than the thing is thick |
+| Piles and ropes | hard: touches without end in one frame | what it is best at |
+
+- [ ] **1. A count of the work (S).** Multiplies, divides, square roots and comparisons a frame, the mean and the worst. A fast PC's clock hides what a small machine would feel. **Check:** the same seed gives the same counts.
+- [ ] **2. The seam (M).** What moves things and finds touches behind one interface; the rules a touch runs stay shared. **Check:** nothing plays differently.
+- [ ] **3. Stepped (L).** Its rate a number to choose. **Check:** every game's own tests, run under it; each that fails is explained, as a difference in kind or a fault.
+- [ ] **4. Stepped with whole numbers (M):** fixed point, and shifts for multiplies, as an old machine would do it.
+- [ ] **5. The searches (M).** For `<search />` in a maze: breadth first (today's, out from the target over the whole map at each choice), Dijkstra (ground that costs more), A* (one target, fewer tiles looked at), and one map of distances shared by every hunter of the same target. Where ways are equal all take the same one, so a game plays the same under each. **Check:** they agree on every maze shipped, and each says how many tiles it looked at.
+- [ ] **6. Finding what is near (S):** every pair, as now, against a grid and against a list sorted by place.
+- [ ] **7. The comparison (M),** a page in the designs: every game under each method, the mean, the worst frame and what played differently.
+- [ ] **8. Written out (M).** A generator takes the method as an option and writes only that one.
+
+**Later, if the first are worth it:** a second search for boards (random play-outs beside negamax).
 
 ### L. Places that go on
 
