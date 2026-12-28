@@ -21,8 +21,27 @@ Suggested, not decided: this defines version 2, so the author wants to go throug
 - **`edge=` is the world's edge.** The view's edge needs a word too: a shot that ends as it leaves the screen.
 - **Three cameras first:** following an object (with a still zone in the middle), a screen at a time, and flying a `<path>`. The camera stops at the world's edges by itself. Smoothing, shake, zoom and a split screen are optional words for later.
 - **What is off the screen keeps moving,** with a word for what waits until first seen.
-- **It needs layers with it,** or the score scrolls away with the world.
+- **[Layers](#layers-right-after-the-camera) come right after it:** without them the score scrolls away with the world.
 - **Many scenes:** a scene is entered only by its name or a way, so Crates writes `next` and `again` in its rooms by hand. Entering the next one, this one again, or one by number would help games of one screen too.
+
+### Layers, right after the camera
+
+Suggested, not decided, and talked over again with the camera: the two are closely linked.
+
+```xml
+<layers>
+  <layer name="sky"><order>10</order><scroll>0.1</scroll><repeat /></layer>
+  <layer name="playfield"><order>30</order></layer>
+  <layer name="hud"><order>100</order><scroll>0</scroll></layer>
+</layers>
+<object name="cloud" layer="sky"> ... </object>
+```
+
+- **A name and an optional number** (the author's idea, after BASIC's line numbers): the name is what a game calls it, the number where it is drawn. Left out, the engine numbers them as written. Gaps let a scene put a layer of its own between two of the game's.
+- **`<scroll>`** is the share of the camera's movement it follows: 1 left out, less for hills far off, 0 for a score that stays put, so a HUD is a layer and no system of its own.
+- **`<repeat />`** tiles it without end.
+- **Drawing only.** What touches what is still said by class.
+- Open: which layer a thing is on that names none (suggested: one is marked the usual one).
 
 ## Targets and capability profiles (long term)
 
