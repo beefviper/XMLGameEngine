@@ -57,6 +57,7 @@ It had to need no XSLT to load, and pack nothing into strings.
 
 - **`<scene />` is a value,** this scene's place from 1, so a game need not count beside the engine and drift from it.
 - **`<previous />`** could be said by a number, but whoever knows `next` expects it (the author).
+- **An `<enter>` with nowhere to go is refused, a `<reset>` is not.** `<reset><next /></reset><enter><next />` is how a scene is entered as new, and there the `<otherwise>` of the `<enter>` has to be reached.
 - **Left out:** how many scenes there are, until a game wants it; entering a scene as new in one command (`<reset>`, then `<enter>`, says it).
 
 ## Open

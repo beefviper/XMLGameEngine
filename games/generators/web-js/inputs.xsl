@@ -370,7 +370,7 @@
   <!-- if (held.has('KeyA') || held.has('ArrowLeft')) what it does while it is down -->
   <xsl:template match="input" mode="if-down">
     <xsl:param name="keys" />
-    <xsl:variable name="does" select="*[not(self::button or self::letters)]" />
+    <xsl:variable name="does" select="*[not(self::button or self::letters)][count(. | $entered-next) != count($entered-next)]" />
     <xsl:variable name="look"><xsl:apply-templates select="." mode="look-needed"><xsl:with-param name="does" select="$does" /></xsl:apply-templates></xsl:variable>
     <xsl:variable name="several" select="$look != '' and count(@button | button) &gt; 1" />
     <xsl:text>  if (</xsl:text><xsl:if test="$several">(</xsl:if>
@@ -402,7 +402,7 @@
   <!-- if (key === 'KeyA') what it does as it goes down, or as it is let go -->
   <xsl:template match="input" mode="press">
     <xsl:param name="let-go" select="false()" />
-    <xsl:variable name="does" select="*[count(. | $pressed) = count($pressed)] | *[$let-go][not(self::button or self::letters)]" />
+    <xsl:variable name="does" select="(*[count(. | $pressed) = count($pressed)] | *[$let-go][not(self::button or self::letters)])[count(. | $entered-next) != count($entered-next)]" />
     <xsl:if test="$does">
       <!-- key === 'Space' && player.visible -->
       <xsl:variable name="object" select="//objects//*[self::object or self::member][not($does[2])][@name = $does[self::trigger]/@object]" />

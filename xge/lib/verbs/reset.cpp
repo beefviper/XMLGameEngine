@@ -17,26 +17,27 @@ namespace xge
 {
 	// <reset>: Back to how it started: the object running it, a named one, a
 	// scene, or the whole game.
-	static void readReset(const XmlNode&, const std::string& where, WrittenCommand& command)
+	static void readReset(const XmlNode& node, const std::string& where, WrittenCommand& command)
 	{
-		if ((!command.object.empty()) + (!command.scene.empty()) + (!command.way.empty()) > 1)
+		readScenePlace(node, where, command);
+		if ((!command.object.empty()) + (!command.scene.empty()) + (!command.way.empty()) + std::holds_alternative<WrittenScenePlace>(command.own) > 1)
 		{
-			fail(where, "<reset> puts back an object=, a scene= or a way=, one of them");
+			fail(where, "<reset> puts back an object=, a scene= or a way=, or the scene that is <next />, <previous />, <current /> or of a <number>, one of them");
 		}
 	}
 
-	static Command makeReset(const WrittenCommand& written, const ValueEvaluator&)
+	static Command makeReset(const WrittenCommand& written, const ValueEvaluator& worth)
 	{
 		// <reset /> puts the object in the rule (or, in a state's input or
 		// condition, the whole game) back; <reset object="name" /> that one object.
-		if (!written.scene.empty() || !written.way.empty()) { return CmdResetScene{ written.scene, written.way }; }
+		if (!written.scene.empty() || !written.way.empty() || std::holds_alternative<WrittenScenePlace>(written.own)) { return CmdResetScene{ whichScene(written, worth) }; }
 		if (written.object.empty()) { return CmdReset{}; }
 		return CmdResetObject{ written.object };
 	}
 
 	static void checkReset(const Command& command, const Checking& checking)
 	{
-		if (const auto* scene = std::get_if<CmdResetScene>(&command)) { checkScene(checking, "reset", scene->scene, scene->way); }
+		if (const auto* scene = std::get_if<CmdResetScene>(&command)) { checkScene(checking, "reset", scene->which); }
 		else if (const auto* object = std::get_if<CmdResetObject>(&command))
 		{
 			checkObject(checking, object->target, "<reset object>");
@@ -73,7 +74,7 @@ namespace xge
 	{
 		Game& game = doer.game();
 		if (const auto* object = std::get_if<CmdResetObject>(&command)) { game.resetObject(object->target); }
-		else if (const auto* scene = std::get_if<CmdResetScene>(&command)) { game.reset(*scene); }
+		else if (const auto* scene = std::get_if<CmdResetScene>(&command)) { game.reset(scene->which); }
 		else if (doer.self) { startAgain(game, *doer.self); }
 		else { game.resetAll(); }
 		return true;
@@ -94,8 +95,7 @@ namespace xge
 		}
 		if (const auto* pr = std::get_if<CmdResetScene>(&command))
 		{
-			const CmdResetScene& r = *pr;
-			o << "reset(" << (r.way.empty() ? "scene " + r.scene : "way " + r.way) << ")";
+			o << "reset(" << describe(pr->which) << ")";
 			return;
 		}
 	}

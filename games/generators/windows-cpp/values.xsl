@@ -214,8 +214,8 @@
   <!-- and where what a number is weighed against is whole, a sum of counts -->
   <xsl:template match="atleast | atmost | above | below | equal | unequal" mode="whole">
     <xsl:variable name="broken">
-      <xsl:if test=".//*[not(self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value)]">no</xsl:if>
-      <xsl:for-each select=".//*[not(*)]">
+      <xsl:if test=".//*[not(self::smallest or self::largest or self::add or self::subtract or self::multiply or self::value or self::scene)]">no</xsl:if>
+      <xsl:for-each select=".//*[not(*)][not(self::scene)]">
         <xsl:choose>
           <xsl:when test="string(number(.)) != 'NaN'"><xsl:if test="contains(., '.')">no</xsl:if></xsl:when>
           <xsl:otherwise>

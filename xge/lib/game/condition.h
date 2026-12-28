@@ -74,6 +74,9 @@ namespace xge
 		// In an action or a timer: what runs when it does not hold, the next
 		// case of a condition holding conditions (readActionCommands).
 		std::vector<WrittenCommand> unheld;
+		// <enter> with an <otherwise>: no test; its commands are tried, and
+		// `unheld` runs when one of them is refused.
+		bool tries{ false };
 	};
 
 	// Conditions holding conditions, as the plain list the engine checks in
@@ -168,6 +171,7 @@ namespace xge
 	{
 		std::shared_ptr<const WrittenCondition> written;
 		std::optional<Condition> test;
+		bool tries{ false }; // WrittenCondition::tries
 		std::vector<Command> commands;
 		std::vector<Command> otherwise; // when it does not hold: WrittenCondition::unheld
 	};

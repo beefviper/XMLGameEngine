@@ -22,7 +22,7 @@
       <xsl:choose>
         <xsl:when test="self::condition"><xsl:apply-templates select="." mode="if"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:when>
         <!-- entering a scene starts it (verbs/enter.xsl) -->
-        <xsl:when test="self::reset[@way = following-sibling::*[1]/self::enter/@way or @scene = following-sibling::*[1]/self::enter/@scene]" />
+        <xsl:when test="count(. | $entered-next) = count($entered-next)" />
         <!-- for each of the others, all that is set of them -->
         <xsl:when test="@who = 'others' and preceding-sibling::*[1]/@who = 'others'" />
         <xsl:when test="@who = 'others'">
@@ -35,7 +35,7 @@
           <xsl:value-of select="concat($indent, '}&#10;')" />
         </xsl:when>
         <xsl:otherwise>
-          <xsl:value-of select="$indent" /><xsl:apply-templates select="." mode="do"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>&#10;</xsl:text>
+          <xsl:value-of select="$indent" /><xsl:apply-templates select="." mode="do"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates><xsl:text>&#10;</xsl:text>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>

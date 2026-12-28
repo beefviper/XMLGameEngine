@@ -124,6 +124,8 @@ The window's numbers are a tag, `<window>`, anywhere a value or an operand goes,
 </object>
 ```
 
+**`<scene />`** is the current [scene's place](states.md#one-after-another) among those of its state, from 1.
+
 ### Pronouns
 
 What the engine provides is a tag; text is only the game's own names and numbers. So the object running a rule, action, timer or number is `<self>`, a value tag holding one of its variables or live numbers; `<other>` is the one a rule touched ([collisions](collisions.md#rules)) and `<others>` the rest a condition matched ([states](states.md#conditions-in-conditions)):

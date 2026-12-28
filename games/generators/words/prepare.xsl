@@ -51,7 +51,8 @@
     <xsl:variable name="drawn"><xsl:apply-templates select="exsl:node-set($whole)/node()" mode="drawn" /></xsl:variable>
     <xsl:variable name="animated"><xsl:apply-templates select="exsl:node-set($drawn)/node()" mode="animated" /></xsl:variable>
     <xsl:variable name="laid"><xsl:apply-templates select="exsl:node-set($animated)/node()" mode="laid" /></xsl:variable>
-    <xsl:variable name="scened"><xsl:apply-templates select="exsl:node-set($laid)/node()" mode="together" /></xsl:variable>
+    <xsl:variable name="ordered"><xsl:apply-templates select="exsl:node-set($laid)/node()" mode="ordered" /></xsl:variable>
+    <xsl:variable name="scened"><xsl:apply-templates select="exsl:node-set($ordered)/node()" mode="together" /></xsl:variable>
     <xsl:variable name="copied"><xsl:apply-templates select="exsl:node-set($scened)/node()" mode="copied" /></xsl:variable>
     <xsl:variable name="sized"><xsl:apply-templates select="exsl:node-set($copied)/node()" mode="sized" /></xsl:variable>
     <xsl:variable name="prepared"><xsl:apply-templates select="exsl:node-set($sized)/node()" /></xsl:variable>

@@ -144,7 +144,7 @@ namespace xge
 	}
 
 	// A tag that is one name the engine gives: a window measure, how many
-	// people play (<people />) or a pronoun's variable. Empty for any other tag.
+	// people play (<people />), the scene's place (<scene />) or a pronoun's variable. Empty for any other tag.
 	static std::string engineName(const XmlNode& tag, const std::string& where)
 	{
 		if (tag.getName() == "window") { return windowMeasure(tag, where); }
@@ -152,6 +152,11 @@ namespace xge
 		{
 			if (tag.getFirstChild() || !readText(tag).empty()) { fail(where + " > <people>", "is empty as a value: <people />, how many people play"); }
 			return "@people";
+		}
+		if (tag.getName() == "scene")
+		{
+			if (tag.getFirstChild() || !readText(tag).empty()) { fail(where + " > <scene>", "is empty as a value: <scene />, the current scene's place in the file, from 1"); }
+			return "@scene";
 		}
 		if (isPronoun(tag.getName())) { return pronounVariable(tag, where); }
 		return {};
@@ -473,7 +478,7 @@ namespace xge
 		for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child != nullptr; child = child->getNextSibling())
 		{
 			const std::string tag = child->getName();
-			if (tag == "random" || tag == "window" || isPronoun(tag) || isOperation(tag))
+			if (tag == "random" || tag == "window" || tag == "people" || tag == "scene" || isPronoun(tag) || isOperation(tag))
 			{
 				if (!valueTagName.empty()) { fail(here, "holds more than one value tag"); }
 				valueTagName = tag;

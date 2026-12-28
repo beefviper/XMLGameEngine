@@ -102,7 +102,7 @@ TEST_CASE("the written crates: every room's answer leads on, and its best is kep
 	int room = 1;
 	for (const std::string& answer : answers)
 	{
-		CHECK(game.status.room == room);
+		CHECK(game.roomlabel.text == "room " + std::to_string(room));
 		CHECK(game.bestlabel.look == Bestlabel::Look::None);
 		if (room == 2)
 		{
@@ -122,7 +122,7 @@ TEST_CASE("the written crates: every room's answer leads on, and its best is kep
 	// the next game shows them, and has nothing of the last to take back
 	tap(game, Key::Space);
 	walk(game, "1<");
-	CHECK(game.status.room == 1);
+	CHECK(game.roomlabel.text == "room 1");
 	CHECK(game.worker.cell == Cell{ 3, 3 });
 	CHECK(game.bestlabel.look == Bestlabel::Look::Shown);
 	walk(game, "r0");

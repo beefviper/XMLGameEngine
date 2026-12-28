@@ -69,7 +69,7 @@ namespace xge
 	// <play> or <silence> names a sound.
 	void checkSound(const Checking& checking, const char* verb, const std::string& name);
 	// <enter> or <reset> names a scene, or a way some scene has.
-	void checkScene(const Checking& checking, const char* verb, const std::string& scene, const std::string& way);
+	void checkScene(const Checking& checking, const char* verb, const WhichScene& which);
 	// A map of cells a command names (a spawn's or a send's into=).
 	void checkCellMap(const Checking& checking, const std::string& map, const std::string& tag);
 	// The variable a command names: owner.variable, the variable after the

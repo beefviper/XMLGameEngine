@@ -161,6 +161,15 @@ namespace xge
 
 			if (written.value.kind == WrittenValue::Kind::Expression)
 			{
+				if (const auto number = engineNumber(written.value.text))
+				{
+					if (written.value.text == "@scene") { needScenes(where); }
+					piece.owner = Name::of(written.value.text);
+					piece.choices = written.choices;
+					piece.shown = showPiece(written.kind, *number, piece.choices);
+					pieces.push_back(std::move(piece));
+					continue;
+				}
 				if (const auto reference = parseVariableReference(written.value.text))
 				{
 					std::string owner = reference->first;

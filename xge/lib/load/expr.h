@@ -24,6 +24,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -47,6 +48,15 @@ namespace xge
 
 		// <people />, how many people play, as texts read it (@people).
 		void seatPeople(int count) noexcept { *people = static_cast<float>(count); }
+		// <scene />, the current scene's place from 1 (@scene).
+		void showScene(int number) noexcept { *sceneNumber = static_cast<float>(number); }
+		// What a text shows for one of those two (its piece's owner), or none.
+		std::optional<float> engineNumber(std::string_view name) const
+		{
+			if (name == "@people") { return *people; }
+			if (name == "@scene") { return *sceneNumber; }
+			return std::nullopt;
+		}
 
 		// Loading is over: from now on a division by 0 warns instead of
 		// throwing (evaluateOperation), and the sheets' pictures, held while
@@ -380,6 +390,9 @@ namespace xge
 		std::unordered_map<std::string, float> liveNumbers;
 		// On the heap, so a text compiled to read it still can after a move.
 		std::unique_ptr<float> people = std::make_unique<float>(1.0f);
+		bool hasScenes{ false };
+		void needScenes(const std::string& where) const; // stops the load of a game without them
+		std::unique_ptr<float> sceneNumber = std::make_unique<float>(0.0f);
 		// Those that have gone into calc, by the object they are of (its name
 		// as Calc::nameOf has it), each with its place in livePartNames; and
 		// how many. One that goes in while the game runs is first given its

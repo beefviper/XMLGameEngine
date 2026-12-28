@@ -180,6 +180,7 @@ namespace xge
 
 		checkColor(windowDesc.background, "<window> > <background>");
 
+		hasScenes = std::any_of(writtenStates.begin(), writtenStates.end(), [](const WrittenState& state) { return !state.scenes.empty(); });
 		nameNumbers(windowDesc, writtenVariables, variables, writtenObjects);
 		makeObjects(writtenObjects, objects);
 		makeRuleTests(writtenObjects, objects);
@@ -262,6 +263,8 @@ namespace xge
 		calc.constant("@window.centerx", windowDesc.width / 2);
 		calc.constant("@window.centery", windowDesc.height / 2);
 		calc.variable("@people", *people);
+		calc.variable("@scene", *sceneNumber);
+		liveGameNames.insert("@scene");
 
 		// add variables from XML file to symbol table, in the order the file
 		// declares them so that one can use the ones before it
@@ -513,7 +516,7 @@ namespace xge
 		{
 			auto* when = std::get_if<CmdWhen>(&command);
 			if (!when || !when->body) { continue; }
-			when->body->test = makeTest(*when->body->written, here + " > <condition>", here, objects);
+			if (!when->body->tries) { when->body->test = makeTest(*when->body->written, here + " > <condition>", here, objects); }
 			makeWhenTests(when->body->commands, here + " > <condition>", objects);
 			makeWhenTests(when->body->otherwise, here, objects);
 		}
@@ -1126,6 +1129,11 @@ namespace xge
 		return answer;
 	}
 
+	void Evaluator::needScenes(const std::string& where) const
+	{
+		if (!hasScenes) { throw std::runtime_error(where + ": <scene /> is the current scene's place in the file, and no state has <scenes>"); }
+	}
+
 	float Evaluator::evaluateExpression(const std::string& text, const Place& where)
 	{
 		// Each text is compiled once: a value worked out while the game runs
@@ -1150,6 +1158,7 @@ namespace xge
 			// reads them (see bind).
 			for (const std::string& name : namesIn(text))
 			{
+				if (name == "@scene") { needScenes(where.said()); }
 				if (const auto waiting = unbound.find(name); waiting != unbound.end())
 				{
 					calc.variable(name, *waiting->second);
@@ -1304,8 +1313,9 @@ namespace xge
 				{
 					auto body = std::make_shared<WhenBody>();
 					body->written = each.test;
+					body->tries = each.test->tries;
 					commandValues = false;
-					body->commands = processCommands(each.test->commands, where + " > <condition>");
+					body->commands = processCommands(each.test->commands, each.test->tries ? where : where + " > <condition>");
 					body->otherwise = processCommands(each.test->unheld, where);
 					commandValues = true;
 					commands.push_back(CmdWhen{ std::move(body) });

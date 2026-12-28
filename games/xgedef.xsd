@@ -90,6 +90,7 @@
       <xs:element name="random" type="randomType" />
       <xs:element name="window" type="windowMeasureType" />
       <xs:element name="people" type="emptyType" />
+      <xs:element name="scene" type="emptyType" />
       <xs:element name="self" type="xs:NMTOKEN" />
       <xs:element name="other" type="xs:NMTOKEN" />
       <xs:element name="others" type="xs:NMTOKEN" />
@@ -172,6 +173,7 @@
     <xs:choice minOccurs="0">
       <xs:element name="window" type="windowMeasureType" />
       <xs:element name="people" type="emptyType" />
+      <xs:element name="scene" type="emptyType" />
       <xs:element name="self" type="xs:NMTOKEN" />
       <xs:element name="other" type="xs:NMTOKEN" />
       <xs:element name="others" type="xs:NMTOKEN" />
@@ -239,6 +241,7 @@
       <xs:element name="random" type="randomType" />
       <xs:element name="window" type="windowMeasureType" />
       <xs:element name="people" type="emptyType" />
+      <xs:element name="scene" type="emptyType" />
       <xs:element name="self" type="xs:NMTOKEN" />
       <xs:element name="other" type="xs:NMTOKEN" />
       <xs:element name="others" type="xs:NMTOKEN" />
@@ -2233,10 +2236,20 @@
         <xs:annotation>
           <xs:documentation><![CDATA[
             <enter scene="room2" />: that scene becomes its state's current one;
-            <enter way="east" />: the scene the current scene's way leads to.
+            <enter way="east" />: the scene the current scene's way leads to;
+            <enter><next /></enter>: the one after it in the file. When there
+            is none, its <otherwise> runs, and with no <otherwise> nothing.
           ]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
+          <xs:sequence>
+            <xs:choice minOccurs="0">
+              <xs:element name="next" type="emptyType" />
+              <xs:element name="previous" type="emptyType" />
+              <xs:element name="number" type="valueType" />
+            </xs:choice>
+            <xs:element name="otherwise" type="stateCommandsType" minOccurs="0" />
+          </xs:sequence>
           <xs:attribute name="scene" type="xs:NMTOKEN" use="optional" />
           <xs:attribute name="way" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
@@ -2246,10 +2259,18 @@
           <xs:documentation><![CDATA[
             <reset /> puts back the object running it; object= that object
             or group; scene= every object of that scene, as it started; way=
-            the scene that way of the current scene leads to.
+            the scene that way of the current scene leads to; <current /> the
+            current scene, <next /> and <previous /> those beside it in the
+            file, <number> the one of that place, from 1.
           ]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
+          <xs:choice minOccurs="0">
+            <xs:element name="next" type="emptyType" />
+            <xs:element name="previous" type="emptyType" />
+            <xs:element name="current" type="emptyType" />
+            <xs:element name="number" type="valueType" />
+          </xs:choice>
           <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
           <xs:attributeGroup ref="whoAttribute" />
           <xs:attribute name="scene" type="xs:NMTOKEN" use="optional" />
@@ -3411,6 +3432,7 @@
       <xs:element name="offset" type="xs:string" />
       <xs:element name="window" type="windowMeasureType" />
       <xs:element name="people" type="emptyType" />
+      <xs:element name="scene" type="emptyType" />
       <xs:element name="self" type="xs:NMTOKEN" />
       <xs:element name="other" type="xs:NMTOKEN" />
       <xs:element name="others" type="xs:NMTOKEN" />

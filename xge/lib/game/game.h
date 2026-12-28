@@ -199,15 +199,23 @@ namespace xge
 		// timers started over.
 		void resetScene(Name scene);
 
+		// The state whose scenes a command or <scene /> is about: the one on
+		// top, or the nearest under it that has scenes (a pause is about the
+		// room it stopped), or, with none, the first in the file. nullptr in a
+		// game with no scenes.
+		const State* scenedState() const;
+
 		// Where the current scene's way of that name leads (a scene's path),
-		// or empty, with a warning, when the current state's current scene
-		// has no such way.
+		// or empty when it has no such way.
 		Name wayLeadsTo(Name way) const;
 
-		// <enter> and <reset scene> as written: by a scene's path, or by a
-		// way of the current scene.
-		void enter(const CmdEnterScene& command);
-		void reset(const CmdResetScene& command);
+		// The path of the scene that is meant, or empty when there is none:
+		// no such way, nothing after the last or before the first.
+		Name sceneMeant(const WhichScene& which) const;
+
+		// <enter> and <reset scene> as written. Entering says whether there is such a scene.
+		bool enter(const WhichScene& which);
+		void reset(const WhichScene& which);
 
 		// The object of that name or <group> in play (shown, not hidden or
 		// dead) whose middle is nearest `from`'s, leaving `from` out; null if
@@ -808,7 +816,14 @@ namespace xge
 		Computer anyComputer;
 		float totalOf(const std::vector<std::string>& names);
 		std::map<std::string, Path> paths;
-		std::stack<State> currentState;
+		// The states pushed, the current one on top.
+		struct StateStack : std::stack<State>
+		{
+			const container_type& all() const noexcept { return c; }
+		};
+		StateStack currentState;
+		// The number <scene /> reads, made right after the scene or the state changed.
+		void showScene();
 		unsigned long stateChanges = 0;
 		unsigned long computerSawChange = 0; // the one its rules were last asked after
 
@@ -1029,7 +1044,7 @@ namespace xge
 		std::map<std::string, float> variables;
 		std::map<std::string, float> objectVariables;
 		std::map<std::string, std::shared_ptr<const WrittenObject>> writtenCopies;
-		std::stack<State> states;
+		StateStack states;
 		unsigned long stateChanges{};
 		unsigned long sceneChanges{};
 		std::unordered_map<Name, std::vector<Timer>> stateTimers;

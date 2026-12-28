@@ -343,7 +343,7 @@
     <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
     <expect scene="cave2"><within>0.5</within></expect>
     <expect object="status" variable="score"><equal>550</equal></expect>
-    <expect object="status" variable="cave"><equal>2</equal></expect>
+    <expect object="cavelabel"><reads>cave 2</reads></expect>
     <expect object="status" variable="lives"><equal>3</equal></expect>
   </test>
 

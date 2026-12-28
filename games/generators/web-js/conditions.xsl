@@ -369,7 +369,7 @@ function speedOf(thing) {
   <xsl:template match="condition" mode="on-one-line">
     <xsl:param name="last" select="''" />
     <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::any)]" />
-    <xsl:value-of select="count($runs) = 1 and $last = '' and not($runs/self::condition or @on)" />
+    <xsl:value-of select="count($runs) = 1 and $last = '' and not($runs/self::condition or $runs/self::enter[otherwise or @way and $scenes[not(ways/way/@name = current()/enter/@way)]] or @on)" />
   </xsl:template>
 
   <!-- The conditions in one: the first that holds runs, and what is <otherwise>

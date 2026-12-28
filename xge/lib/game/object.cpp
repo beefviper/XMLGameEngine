@@ -877,6 +877,7 @@ namespace xge
 			}
 			changed = renameObjectIn(condition.first, from, to) || changed;
 			changed = renameObjectIn(condition.commands, from, to) || changed;
+			changed = renameObjectIn(condition.unheld, from, to) || changed;
 			return changed;
 		}
 	}

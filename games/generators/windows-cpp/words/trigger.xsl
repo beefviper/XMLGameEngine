@@ -303,7 +303,7 @@
       </xsl:variable>
       <xsl:if test="$commands">
         <xsl:value-of select="concat($indent, 'if (', $test, ') {')" />
-        <xsl:for-each select="$commands"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="statement" /></xsl:for-each>
+        <xsl:for-each select="$commands[count(. | $entered-next) != count($entered-next)]"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="statement" /></xsl:for-each>
         <xsl:text> }&#10;</xsl:text>
       </xsl:if>
     </xsl:for-each>

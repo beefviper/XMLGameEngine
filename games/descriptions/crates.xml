@@ -11,7 +11,10 @@
   is kept as its best.
 
   W A S D or the arrows walk. U or Backspace takes the last move back,
-  as many times as you like; R starts the room again. 1 starts, Space plays again; Pause pauses.
+  as many times as you like; R starts the room again, N goes to the
+  next room and B back to the one before. On the title A and D (or left and
+  right) pick the room to start in and 1 starts; Space plays again, Pause
+  pauses.
 
   How it is written:
   * A room is two maps of <cells /> laid in the same place: the board
@@ -25,6 +28,10 @@
     <count><here /></count>, and a <condition> in its action picks its
     look.
   * <undo /> puts every piece and number back as before the last move.
+  * The rooms are played in the order they are written: <next />,
+    <previous /> and <current /> say which, the title enters one by its
+    <number>, and <scene /> is the number of the one played. Each room
+    counts its own moves, so they start again with it.
   * The bests are numbers of an object kept between games (<keeps>). Each
     room's done condition keeps the moves when there was no best or they
     are fewer, and its label shows the best from the start once there is
@@ -131,47 +138,49 @@
           <position><x><centered /></x><y><centered><offset>-110</offset></centered></y></position>
         </object>
         <group name="help">
-          <rows>3</rows>
+          <rows>4</rows>
           <padding><y>32</y></padding>
           <sprite><text style="help" /></sprite>
-          <position><x><centered /></x><y><centered><offset>-20</offset></centered></y></position>
+          <position><x><centered /></x><y><centered><offset>-28</offset></centered></y></position>
           <row number="1"><sprite><text><content>push every crate onto a red spot</content></text></sprite></row>
           <row number="2"><sprite><text><content>w a s d or the arrows walk, pause key pauses</content></text></sprite></row>
           <row number="3"><sprite><text><content>u or backspace undoes, r starts the room again</content></text></sprite></row>
+          <row number="4"><sprite><text><content>n goes to the next room, b back to the one before</content></text></sprite></row>
         </group>
         <object name="start">
           <sprite><text style="prompt"><content>1 to start</content></text></sprite>
-          <position><x><centered /></x><y><centered><offset>120</offset></centered></y></position>
+          <position><x><centered /></x><y><centered><offset>166</offset></centered></y></position>
+        </object>
+        <!-- the room to start in -->
+        <object name="first">
+          <sprite><text style="prompt"><content>&lt; room</content><number>first.room</number><content>&gt;</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>122</offset></centered></y></position>
+          <variables><variable name="room">1</variable></variables>
         </object>
       </objects>
       <inputs>
-        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /><reset><number>first.room</number></reset><enter><number>first.room</number></enter></input>
+        <input><button>a</button><button>left</button><button>pad1.left</button><set variable="first.room"><largest><value>1</value><value><subtract><value>first.room</value><value>1</value></subtract></value></largest></set></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><set variable="first.room"><smallest><value>6</value><value><add><value>first.room</value><value>1</value></add></value></smallest></set></input>
       </inputs>
     </state>
     <state name="playing">
       <objects>
-        <object name="status">
-          <variables>
-            <variable name="room">1</variable>
-            <variable name="moves">0</variable>
-          </variables>
-        </object>
         <object name="roomlabel">
-          <sprite><text style="hud"><content>room </content><number>status.room</number></text></sprite>
+          <sprite><text style="hud"><content>room </content><number><scene /></number></text></sprite>
           <position><x>20</x><y>20</y></position>
-        </object>
-        <object name="moveslabel">
-          <sprite><text style="hud"><content>moves </content><number>status.moves</number></text></sprite>
-          <position><x><subtract><value><window><right /></window></value><value>180</value></subtract></x><y>20</y></position>
         </object>
       </objects>
       <scenes>
         <scene name="room1">
-          <ways>
-            <way name="again" scene="room1" />
-            <way name="next" scene="room2" />
-          </ways>
           <objects>
+            <object name="status">
+              <variables><variable name="moves">0</variable></variables>
+            </object>
+            <object name="moveslabel">
+              <sprite><text style="hud"><content>moves </content><number>status.moves</number></text></sprite>
+              <position><x><subtract><value><window><right /></window></value><value>180</value></subtract></x><y>20</y></position>
+            </object>
             <object name="bestlabel">
               <sprite name="none" />
               <sprite name="shown"><text style="hud"><content>best </content><number>bests.room1</number></text></sprite>
@@ -204,19 +213,14 @@
                 </smallest>
               </set>
               <play sound="done" />
-              <inc variable="status.room" />
-              <set variable="status.moves">0</set>
-              <enter way="next" />
+              <reset><next /></reset>
+              <enter><next /><otherwise><push state="over" /></otherwise></enter>
             </condition>
             <!-- the best for this room, once there is one -->
             <condition name="hasbest" object="bests" variable="room1" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
         <scene name="room2" from="room1">
-          <ways>
-            <way name="again" scene="room2" />
-            <way name="next" scene="room3" />
-          </ways>
           <objects>
             <object name="bestlabel">
               <sprite name="none" />
@@ -252,19 +256,14 @@
                 </smallest>
               </set>
               <play sound="done" />
-              <inc variable="status.room" />
-              <set variable="status.moves">0</set>
-              <enter way="next" />
+              <reset><next /></reset>
+              <enter><next /><otherwise><push state="over" /></otherwise></enter>
             </condition>
             <!-- the best for this room, once there is one -->
             <condition name="hasbest" object="bests" variable="room2" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
         <scene name="room3" from="room1">
-          <ways>
-            <way name="again" scene="room3" />
-            <way name="next" scene="room4" />
-          </ways>
           <objects>
             <object name="bestlabel">
               <sprite name="none" />
@@ -300,19 +299,14 @@
                 </smallest>
               </set>
               <play sound="done" />
-              <inc variable="status.room" />
-              <set variable="status.moves">0</set>
-              <enter way="next" />
+              <reset><next /></reset>
+              <enter><next /><otherwise><push state="over" /></otherwise></enter>
             </condition>
             <!-- the best for this room, once there is one -->
             <condition name="hasbest" object="bests" variable="room3" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
         <scene name="room4" from="room1">
-          <ways>
-            <way name="again" scene="room4" />
-            <way name="next" scene="room5" />
-          </ways>
           <objects>
             <object name="bestlabel">
               <sprite name="none" />
@@ -350,19 +344,14 @@
                 </smallest>
               </set>
               <play sound="done" />
-              <inc variable="status.room" />
-              <set variable="status.moves">0</set>
-              <enter way="next" />
+              <reset><next /></reset>
+              <enter><next /><otherwise><push state="over" /></otherwise></enter>
             </condition>
             <!-- the best for this room, once there is one -->
             <condition name="hasbest" object="bests" variable="room4" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
         <scene name="room5" from="room1">
-          <ways>
-            <way name="again" scene="room5" />
-            <way name="next" scene="room6" />
-          </ways>
           <objects>
             <object name="bestlabel">
               <sprite name="none" />
@@ -400,18 +389,14 @@
                 </smallest>
               </set>
               <play sound="done" />
-              <inc variable="status.room" />
-              <set variable="status.moves">0</set>
-              <enter way="next" />
+              <reset><next /></reset>
+              <enter><next /><otherwise><push state="over" /></otherwise></enter>
             </condition>
             <!-- the best for this room, once there is one -->
             <condition name="hasbest" object="bests" variable="room5" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
           </conditions>
         </scene>
         <scene name="room6" from="room1">
-          <ways>
-            <way name="again" scene="room6" />
-          </ways>
           <objects>
             <object name="bestlabel">
               <sprite name="none" />
@@ -451,7 +436,8 @@
                 </smallest>
               </set>
               <play sound="done" />
-              <push state="over" />
+              <reset><next /></reset>
+              <enter><next /><otherwise><push state="over" /></otherwise></enter>
             </condition>
             <!-- the best for this room, once there is one -->
             <condition name="hasbest" object="bests" variable="room6" on="start"><above>0</above><become object="bestlabel" sprite="shown" /></condition>
@@ -464,7 +450,10 @@
         <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="worker" action="left" /></input>
         <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="worker" action="right" /></input>
         <input><button>u</button><button>backspace</button><button>pad1.b</button><undo /></input>
-        <input><button>r</button><button>pad1.y</button><reset way="again" /><set variable="status.moves">0</set></input>
+        <input><button>r</button><button>pad1.y</button><reset><current /></reset></input>
+        <!-- another room, from its start -->
+        <input><button>n</button><button>pad1.rb</button><reset><next /></reset><enter><next /></enter></input>
+        <input><button>b</button><button>pad1.lb</button><reset><previous /></reset><enter><previous /></enter></input>
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
     </state>

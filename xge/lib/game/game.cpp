@@ -416,10 +416,13 @@ namespace xge
 			{
 				const auto* was = std::get_if<CmdWhen>(&theirs[i]);
 				auto* now = std::get_if<CmdWhen>(&copied[i]);
-				if (!was || !now || !was->body || !now->body || !was->body->test) { continue; }
-				Condition check = *was->body->test;
-				retarget(check);
-				now->body->test = std::move(check);
+				if (!was || !now || !was->body || !now->body || !(was->body->test || was->body->tries)) { continue; }
+				if (was->body->test)
+				{
+					Condition check = *was->body->test;
+					retarget(check);
+					now->body->test = std::move(check);
+				}
 				whens(was->body->commands, now->body->commands);
 				whens(was->body->otherwise, now->body->otherwise);
 			}
@@ -672,6 +675,28 @@ namespace xge
 			if (!state.scenes.empty()) { currentScenes[state.name] = state.scenes.front().name; }
 			for (const Scene& scene : state.scenes) { sceneTimers[scene.name] = scene.timers; }
 		}
+		showScene();
+	}
+
+	const State* Game::scenedState() const
+	{
+		const auto& pushed = currentState.all();
+		const auto hasScenes = [](const State& state) { return !state.scenes.empty(); };
+		if (const auto top = std::find_if(pushed.rbegin(), pushed.rend(), hasScenes); top != pushed.rend()) { return &*top; }
+		const auto first = std::find_if(states.begin(), states.end(), hasScenes);
+		return first == states.end() ? nullptr : &*first;
+	}
+
+	void Game::showScene()
+	{
+		const State* state = scenedState();
+		if (!state) { return; }
+		const Name current = currentScene(state->name);
+		const auto at = std::find_if(state->scenes.begin(), state->scenes.end(), [&](const Scene& scene) { return scene.name == current; });
+		const int number = static_cast<int>(at - state->scenes.begin()) + 1;
+		if (expr.engineNumber("@scene") == static_cast<float>(number)) { return; }
+		expr.showScene(number);
+		relabelAll();
 	}
 
 	void Game::enterScene(Name scene)
@@ -700,6 +725,7 @@ namespace xge
 			if (carried && carried->ownerState == state && !carried->ownerScene.empty()) { carried->ownerScene = scene; }
 		}
 		stageChanged();
+		showScene();
 	}
 
 	Name Game::fullName(Name name) const
@@ -804,6 +830,7 @@ namespace xge
 		currentState.push(states.at(static_cast<std::size_t>(index)));
 		++stateChanges;
 		stageChanged();
+		showScene();
 		tellState();
 		beginMusic();
 	}
@@ -829,6 +856,7 @@ namespace xge
 		currentState.push(*result);
 		++stateChanges;
 		stageChanged();
+		showScene();
 		tellState();
 		beginMusic();
 	}
@@ -854,6 +882,7 @@ namespace xge
 		currentState.pop();
 		++stateChanges;
 		stageChanged();
+		showScene();
 		tellState();
 	}
 
@@ -918,6 +947,7 @@ namespace xge
 		currentState.push(*result);
 		++stateChanges;
 		stageChanged();
+		showScene();
 		tellState();
 		beginMusic();
 	}
@@ -1105,6 +1135,7 @@ namespace xge
 		sceneTimers = from.sceneTimers;
 		++sceneChanges;
 		stageChanged();
+		showScene();
 	}
 
 	void Game::takeSnapshot(Snapshot& into, bool trying)
@@ -1167,6 +1198,7 @@ namespace xge
 		stateTimers = from.stateTimers;
 		currentScenes = from.currentScenes;
 		sceneTimers = from.sceneTimers;
+		showScene();
 		turns = from.turns;
 		turn = from.turn;
 		turnHandedOver = from.turnHandedOver;
@@ -1235,6 +1267,7 @@ namespace xge
 			pushState(state);
 		}
 		++stateChanges;
+		showScene();
 		relabelAll();
 	}
 
@@ -2188,6 +2221,11 @@ namespace xge
 			{
 				continue;
 			}
+			if (const auto number = expr.engineNumber(piece.owner.str()))
+			{
+				piece.shown = showPiece(piece.kind, *number, piece.choices);
+				continue;
+			}
 			// Its own numbers (self.value) read from itself: a copy just
 			// spawned is not yet among the objects a name finds.
 			const Object* owner = piece.owner == object.name ? &object : find(piece.owner);
@@ -2226,32 +2264,45 @@ namespace xge
 
 	Name Game::wayLeadsTo(Name way) const
 	{
-		if (!currentState.empty())
+		const State* state = scenedState();
+		if (!state) { return {}; }
+		const Name current = currentScene(state->name);
+		for (const Scene& scene : state->scenes)
 		{
-			const State& state = currentState.top();
-			const std::string current = currentScene(state.name);
-			for (const Scene& scene : state.scenes)
-			{
-				if (scene.name != current) { continue; }
-				const auto found = scene.ways.find(way);
-				if (found != scene.ways.end()) { return found->second; }
-			}
+			if (scene.name != current) { continue; }
+			const auto found = scene.ways.find(way);
+			if (found != scene.ways.end()) { return found->second; }
 		}
-		warn("way=\"", way, "\": the current scene has no way of that name");
 		return {};
 	}
 
-	void Game::enter(const CmdEnterScene& command)
+	Name Game::sceneMeant(const WhichScene& which) const
 	{
-		const Name scene = command.way.empty() ? command.scene : wayLeadsTo(command.way);
-		if (!scene.empty()) { enterScene(scene); }
-		// A new level: nothing to undo into the last.
-		undoKept.forget();
+		if (!which.way.empty()) { return wayLeadsTo(which.way); }
+		if (which.place == ScenePlace::None) { return which.scene; }
+		const State* state = scenedState();
+		if (!state) { return {}; }
+
+		const float current = expr.engineNumber("@scene").value_or(0.0f);
+		const float number = which.place == ScenePlace::Next ? current + 1.0f : which.place == ScenePlace::Previous ? current - 1.0f
+			: which.place == ScenePlace::Current ? current : std::round(which.number);
+		if (!(number >= 1.0f && number <= static_cast<float>(state->scenes.size()))) { return {}; }
+		return state->scenes[static_cast<std::size_t>(number) - 1].name;
 	}
 
-	void Game::reset(const CmdResetScene& command)
+	bool Game::enter(const WhichScene& which)
 	{
-		const Name scene = command.way.empty() ? command.scene : wayLeadsTo(command.way);
+		const Name scene = sceneMeant(which);
+		if (scene.empty()) { return false; }
+		enterScene(scene);
+		// A new level: nothing to undo into the last.
+		undoKept.forget();
+		return true;
+	}
+
+	void Game::reset(const WhichScene& which)
+	{
+		const Name scene = sceneMeant(which);
 		if (!scene.empty()) { resetScene(scene); }
 	}
 
@@ -2286,9 +2337,9 @@ namespace xge
 			if (each.name == scene) { sceneTimers[scene] = each.timers; }
 		}
 		// What its on= conditions wait for can begin again.
-		if (!currentState.empty())
+		for (const State& pushed : currentState.all())
 		{
-			for (const Scene& each : currentState.top().scenes)
+			for (const Scene& each : pushed.scenes)
 			{
 				if (each.name == scene) { watchMoments(each.conditions, false); }
 			}

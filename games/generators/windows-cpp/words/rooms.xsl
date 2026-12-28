@@ -24,7 +24,8 @@
     </xsl:choose>
   </xsl:template>
   <!-- enterRoom(room().wayEast); -->
-  <xsl:template match="enter[//scenes/@rooms]" mode="statement" priority="1">
+  <xsl:template match="enter[//scenes/@rooms][not(otherwise)]" mode="statement" priority="3"><xsl:apply-templates select="." mode="entered" /></xsl:template>
+  <xsl:template match="enter[//scenes/@rooms]" mode="entered" priority="1">
     <xsl:text>enter</xsl:text><xsl:apply-templates select="$scenes" mode="scene-title" /><xsl:text>(</xsl:text>
     <xsl:choose>
       <xsl:when test="@way"><xsl:call-template name="number-of-the-scene"><xsl:with-param name="name" select="concat('way-', @way)" /></xsl:call-template></xsl:when>

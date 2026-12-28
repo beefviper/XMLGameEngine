@@ -90,6 +90,14 @@ namespace xge
 		// refused; else the next case's.
 		if (const auto* when = std::get_if<CmdWhen>(&current))
 		{
+			if (when->body && when->body->tries)
+			{
+				const auto allDone = [&](const std::vector<Command>& list) { return std::all_of(list.begin(), list.end(), [&](const Command& inner) { return run(inner, doer); }); };
+				const bool done = allDone(when->body->commands);
+				// A let-go key lets go of what either held.
+				if (!done || !doer.pressed) { allDone(when->body->otherwise); }
+				return true;
+			}
 			if (!when->body || !when->body->test) { return true; }
 			const bool holds = game.testHolds(*when->body->test, doer.self, doer.other);
 			if (game.isHeard()) { game.tell({ Topic::Condition, holds ? Did::Held : Did::NotHeld, doer.self ? doer.self->name : Name{}, {}, when->body->test->line }); }

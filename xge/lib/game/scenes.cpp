@@ -85,6 +85,7 @@ namespace xge
 			std::set<std::string> scenes;    // scene paths
 			std::map<std::string, std::set<std::string>> sceneVariables;
 			std::set<std::string> gameVariables; // the game's <variables>, as written (ball.radius)
+			std::map<std::string, int> sceneNumbers; // each scene's place in its state, from 1
 			std::map<std::string, std::set<std::string>> sceneWays; // each scene's <ways>, by name
 
 			// An object or group, from the inside out: the scene's, the state's,
@@ -154,10 +155,13 @@ namespace xge
 					const char c = text[i];
 					if (c == '@')
 					{
-						// the engine's own (@self.x, @window.right), as it is
+						// the engine's own (@self.x, @window.right), as it is;
+						// a scene's own <scene /> is the scene it is in
 						std::size_t end = i + 1;
 						while (end < text.size() && word(text[end])) { ++end; }
-						out.append(text, i, end - i);
+						const std::string own = text.substr(i, end - i);
+						const auto numbered = own == "@scene" ? sceneNumbers.find(context.scene) : sceneNumbers.end();
+						out += numbered == sceneNumbers.end() ? own : std::to_string(numbered->second);
 						i = end;
 					}
 					else if (std::isalpha(static_cast<unsigned char>(c)) != 0 || c == '_')
@@ -614,6 +618,7 @@ namespace xge
 				}
 
 				names.scenes.insert(path);
+				names.sceneNumbers[path] = static_cast<int>(index) + 1;
 				for (const auto& way : scene.ways) { names.sceneWays[path].insert(way.first); }
 				for (const auto& [name, value] : local)
 				{

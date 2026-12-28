@@ -403,7 +403,7 @@ TEST_CASE("<reset scene> puts back what started in it, and leaves the other scen
 	loaded.frames(10);
 
 	CommandExecutor executor(loaded.game);
-	executor.executeInput(CmdResetScene{ "playing.room1", {} }, true);
+	executor.executeInput(CmdResetScene{ { "playing.room1" } }, true);
 	CHECK(loaded.game.object("playing.room1.rock").position.x == Approx(100));
 	CHECK(loaded.game.object("playing.room2.rock").position.x == Approx(130));
 	CHECK(loaded.game.currentScene("playing") == "playing.room2");
@@ -641,9 +641,9 @@ TEST_CASE("a scene's <ways> say where its <enter way> and <reset way> lead, so o
 
 	// From C++ too, and a way the current scene does not have goes nowhere.
 	CommandExecutor executor(loaded.game);
-	executor.executeInput(CmdEnterScene{ {}, "on" }, true);
+	executor.executeInput(CmdEnterScene{ { {}, "on" } }, true);
 	CHECK(loaded.game.currentScene("playing") == "playing.room2");
-	executor.executeInput(CmdEnterScene{ {}, "nowhere" }, true);
+	executor.executeInput(CmdEnterScene{ { {}, "nowhere" } }, true);
 	CHECK(loaded.game.currentScene("playing") == "playing.room2");
 }
 
@@ -671,7 +671,7 @@ TEST_CASE("mistakes with ways stop the load", "[scenes][ways][errors]")
 	{
 		fails(gameXml("<state name=\"playing\"><scenes><scene name=\"room1\" /></scenes>"
 			"<inputs><input button=\"space\"><enter scene=\"room1\" way=\"on\" /></input></inputs></state>"),
-			"names a scene=\"...\" or a way=\"...\", one of them");
+			"names a scene=\"...\" or a way=\"...\", or holds");
 	}
 	SECTION("two conditions, or two timers, of one name in one list")
 	{
@@ -748,4 +748,139 @@ TEST_CASE("a state from= that cannot be made stops the load", "[scenes][states]"
 		fails(gameXml("<state name=\"playing\"><scenes><scene name=\"room1\" /></scenes>" + kSpace + "</state>"
 			"<state name=\"again\" from=\"playing\" />"), "a copy of one is not built yet");
 	}
+}
+
+namespace
+{
+	// Three rooms in a row, a label of which one it is, and a pause over them.
+	std::string rowOfRooms(const std::string& playing = {}, const std::string& rooms =
+		"<scene name=\"room1\"><objects><object name=\"rock\" /></objects></scene>"
+		"<scene name=\"room2\" from=\"room1\" /><scene name=\"room3\" from=\"room1\" />")
+	{
+		return gameXml("<state name=\"title\">" + kSpace + "</state>"
+			"<state name=\"playing\"><objects><object name=\"label\"><sprite><text><content>room </content><number><scene /></number><size>20</size></text></sprite>"
+			"<position><x>0</x><y>0</y></position></object></objects><scenes>" + rooms + "</scenes>"
+			"<inputs><input button=\"n\"><enter><next /><otherwise><push state=\"over\" /></otherwise></enter></input>" + playing + "</inputs></state>"
+			"<state name=\"over\"><inputs><input button=\"p\"><enter><previous /></enter></input></inputs></state>", {}, {}, kRock);
+	}
+
+	WhichScene placed(ScenePlace place, float number = 0.0f) { return { {}, {}, place, number }; }
+
+	std::string labelOf(Loaded& loaded) { return loaded.game.object("playing.label").drawn.picture->text; }
+
+	void press(Loaded& loaded, KeyCode key)
+	{
+		CommandExecutor executor(loaded.game);
+		for (const Command& command : loaded.game.getCurrentState().input.at(key)) { executor.executeInput(command, true); }
+	}
+}
+
+TEST_CASE("the next scene, the one before and the one of a number go by the order in the file", "[scenes][next]")
+{
+	auto backend = GENERATE(XmlBackend::Xerces, XmlBackend::TinyXml2);
+	Loaded loaded(rowOfRooms(), backend);
+	Game& game = loaded.game;
+	game.pushState("playing");
+
+	CHECK_FALSE(game.enter(placed(ScenePlace::Previous)));
+	CHECK(game.currentScene("playing") == "playing.room1");
+	CHECK(game.enter(placed(ScenePlace::Next)));
+	CHECK(game.currentScene("playing") == "playing.room2");
+	CHECK(game.enter(placed(ScenePlace::Next)));
+	CHECK_FALSE(game.enter(placed(ScenePlace::Next)));
+	CHECK(game.currentScene("playing") == "playing.room3");
+	CHECK(game.enter(placed(ScenePlace::Previous)));
+	CHECK(game.currentScene("playing") == "playing.room2");
+
+	CHECK(game.enter(placed(ScenePlace::Number, 1.0f)));
+	CHECK(game.currentScene("playing") == "playing.room1");
+	CHECK_FALSE(game.enter(placed(ScenePlace::Number, 0.0f)));
+	CHECK_FALSE(game.enter(placed(ScenePlace::Number, 4.0f)));
+	game.reset(placed(ScenePlace::Number, 4.0f));
+	CHECK(game.currentScene("playing") == "playing.room1");
+}
+
+TEST_CASE("<otherwise> in an <enter> runs when there is no such scene, and only then", "[scenes][next]")
+{
+	auto backend = GENERATE(XmlBackend::Xerces, XmlBackend::TinyXml2);
+	Loaded loaded(rowOfRooms(), backend);
+	loaded.game.pushState("playing");
+	press(loaded, KeyCode::N);
+	press(loaded, KeyCode::N);
+	CHECK(loaded.game.currentScene("playing") == "playing.room3");
+	CHECK(loaded.game.getCurrentState().name == "playing");
+	press(loaded, KeyCode::N);
+	CHECK(loaded.game.getCurrentState().name == "over");
+
+	// Asked over the rooms, it is about the rooms.
+	press(loaded, KeyCode::P);
+	CHECK(loaded.game.getCurrentState().name == "over");
+	CHECK(loaded.game.currentScene("playing") == "playing.room2");
+}
+
+TEST_CASE("<reset> of the current scene, or one beside it, puts that one back and stays where it is", "[scenes][next]")
+{
+	Loaded loaded(rowOfRooms());
+	Game& game = loaded.game;
+	game.pushState("playing");
+	loaded.frames(30);
+	CHECK(game.object("playing.room1.rock").position.x == Approx(130));
+	game.enter(placed(ScenePlace::Next));
+	loaded.frames(30);
+	CHECK(game.object("playing.room2.rock").position.x == Approx(130));
+
+	game.reset(placed(ScenePlace::Current));
+	CHECK(game.object("playing.room2.rock").position.x == Approx(100));
+	CHECK(game.object("playing.room1.rock").position.x == Approx(130));
+	game.reset(placed(ScenePlace::Previous));
+	CHECK(game.object("playing.room1.rock").position.x == Approx(100));
+	// There is nothing after the last to put back, and nothing is done.
+	CHECK(game.enter(placed(ScenePlace::Next)));
+	loaded.frames(30);
+	game.reset(placed(ScenePlace::Next));
+	CHECK(game.object("playing.room3.rock").position.x == Approx(130));
+	CHECK(game.currentScene("playing") == "playing.room3");
+}
+
+TEST_CASE("<scene /> is the current scene's place, right as soon as it changes", "[scenes][next]")
+{
+	auto backend = GENERATE(XmlBackend::Xerces, XmlBackend::TinyXml2);
+	Loaded loaded(rowOfRooms("<input button=\"m\"><enter><number><add><value><scene /></value><value>2</value></add></number></enter></input>"), backend);
+	Game& game = loaded.game;
+	CHECK(labelOf(loaded) == "room 1");
+	game.pushState("playing");
+	game.enter(placed(ScenePlace::Next));
+	CHECK(labelOf(loaded) == "room 2");
+	// No room 4.
+	press(loaded, KeyCode::M);
+	CHECK(labelOf(loaded) == "room 2");
+	game.enter(placed(ScenePlace::Previous));
+	press(loaded, KeyCode::M);
+	CHECK(labelOf(loaded) == "room 3");
+
+	game.pushState("over");
+	CHECK(labelOf(loaded) == "room 3");
+	game.reset(placed(ScenePlace::Current));
+	CHECK(labelOf(loaded) == "room 3");
+	game.resetAll();
+	CHECK(labelOf(loaded) == "room 1");
+}
+
+TEST_CASE("a scene's own numbers read <scene /> as that scene's place, wherever the game is", "[scenes][next]")
+{
+	const std::string count = "<variables><variable name=\"enemies\"><multiply><value><scene /></value><value>10</value></multiply></variable></variables>";
+	Loaded loaded(rowOfRooms({}, "<scene name=\"room1\"><objects>" + box("crowd", 0, 0, {}, count) + "</objects></scene><scene name=\"room2\" from=\"room1\" />"));
+	CHECK(loaded.game.object("playing.room1.crowd").variable.at("enemies") == 10.0f);
+	CHECK(loaded.game.object("playing.room2.crowd").variable.at("enemies") == 20.0f);
+}
+
+TEST_CASE("mistakes with the next scene stop the load", "[scenes][next][errors]")
+{
+	const auto playing = [](const std::string& command) { return gameXml("<state name=\"playing\"><inputs><input button=\"n\">" + command + "</input></inputs></state>"); };
+	fails(playing("<enter><next /></enter>"), "asks for a scene by its place, and no state has <scenes>");
+	fails(playing("<reset><current /></reset>"), "asks for a scene by its place, and no state has <scenes>");
+	fails(playing("<set variable=\"marker.x\"><scene /></set>"), "no state has <scenes>");
+	fails(rowOfRooms("<input button=\"m\"><enter scene=\"room1\"><next /></enter></input>"), "one of them");
+	fails(rowOfRooms("<input button=\"m\"><enter scene=\"room1\"><otherwise><push state=\"over\" /></otherwise></enter></input>"), "never runs");
+	fails(rowOfRooms("<input button=\"m\"><reset object=\"label\"><next /></reset></input>"), "one of them");
 }

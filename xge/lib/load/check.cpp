@@ -244,8 +244,10 @@ namespace xge
 		}
 	}
 
-	void checkScene(const Checking& checking, const char* verb, const std::string& scene, const std::string& way)
+	void checkScene(const Checking& checking, const char* verb, const WhichScene& which)
 	{
+		const std::string& scene = which.scene.str();
+		const std::string& way = which.way.str();
 		std::vector<std::string> names;
 		std::vector<std::string> ways;
 		for (const State& state : checking.states)
@@ -259,7 +261,12 @@ namespace xge
 				}
 			}
 		}
-		if (!way.empty())
+		if (which.place != ScenePlace::None)
+		{
+			// Whether there is one is known only when it runs.
+			if (names.empty()) { throw std::runtime_error(checking.where + ": <" + verb + "> asks for a scene by its place, and no state has <scenes>"); }
+		}
+		else if (!way.empty())
 		{
 			// Which scene's way it is, is known only when it runs; one
 			// that no scene has can never lead anywhere.

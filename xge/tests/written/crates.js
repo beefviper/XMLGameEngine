@@ -43,10 +43,10 @@ page.takeSounds();
 // each room's shortest answer; a crate on its spot looks it
 const answers = ['rrr', 'luuldduurrrrdd', 'uuruldrrrurrdulldrrdru', 'luulrddlluulurdrrrrrurd',
   'lluurulrrdrrrduurdddllruulldd', 'ldlluuudddrruuululddddrrurrduuurrdru'];
-answers.forEach((answer, room) => {
-  assert.strictEqual(status.room, room + 1);
+answers.forEach((answer, i) => {
+  assert.strictEqual(page.at('room').number, i + 1);
   assert.strictEqual(label.look, 'none');
-  if (room === 1) {
+  if (i === 1) {
     play('luuldd');
     assert.deepStrictEqual(looks(), ['home', 'crate']);
     play('0');
@@ -61,7 +61,7 @@ assert.strictEqual(page.takeSounds().filter(sound => sound === 'done').length, 6
 // the next game keeps the bests and shows them, started again too, and has
 // nothing of the last to take back
 play(' 1<');
-assert.deepStrictEqual([status.room, status.moves, cell(worker), label.look], [1, 0, [3, 3], 'shown']);
+assert.deepStrictEqual([page.at('room').number, status.moves, cell(worker), label.look], [1, 0, [3, 3], 'shown']);
 play('r0');
 assert.strictEqual(label.look, 'shown');
 play('lrrrr');

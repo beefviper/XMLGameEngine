@@ -43,7 +43,7 @@
   <xsl:template match="text/number" mode="knows">
     <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
     <xsl:variable name="part" select="substring-after(normalize-space(.), '.')" />
-    <xsl:if test="$count = '' and not(self) and not($holders[@name = substring-before(normalize-space(current()), '.')][$part = 'held' or $part = 'cards' or $part = 'hidden' or $part = 'worth' and holds/counts or $part = 'deadwood' and holds/score/melds or $part = 'pattern' and holds/score[not(melds)]]) and not($part = '@scene' and $objects[@name = substring-before(normalize-space(current()), '.')]) and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
+    <xsl:if test="$count = '' and not(self or scene and count(*) = 1) and not($holders[@name = substring-before(normalize-space(current()), '.')][$part = 'held' or $part = 'cards' or $part = 'hidden' or $part = 'worth' and holds/counts or $part = 'deadwood' and holds/score/melds or $part = 'pattern' and holds/score[not(melds)]]) and not($part = '@scene' and $objects[@name = substring-before(normalize-space(current()), '.')]) and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
   </xsl:template>
 
   <!-- <letter>: the letter that number is, A of 0 -->
@@ -133,7 +133,7 @@ inline std::string letterOf(int number)
         <xsl:when test="self::choose"><xsl:apply-templates select="." mode="written" /></xsl:when>
         <xsl:when test="self::number">
           <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template><xsl:apply-templates select="self/ancestor::group[1][count(. | $written-rows | $written-looks) = count($written-rows | $written-looks)]/variables/variable[@name = normalize-space(current())]" mode="is-count" /></xsl:variable>
-          <xsl:choose><xsl:when test="$count != ''">std::to_string(</xsl:when><xsl:otherwise>shown(</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>)</xsl:text>
+          <xsl:choose><xsl:when test="$count != '' or scene">std::to_string(</xsl:when><xsl:otherwise>shown(</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>)</xsl:text>
         </xsl:when>
         <xsl:when test="position() = 1 and last() &gt; 1">
           <xsl:text>std::string(</xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text"><xsl:apply-templates select="." mode="words" /></xsl:with-param></xsl:call-template><xsl:text>)</xsl:text>
@@ -221,7 +221,7 @@ void writeEach(Things&amp; things, std::initializer_list&lt;const char*&gt; line
 
   <!-- shows one that is no count -->
   <xsl:template match="number" mode="verb">
-    <xsl:variable name="others"><xsl:for-each select="//text/number"><xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable><xsl:if test="$count = ''">yes</xsl:if></xsl:for-each></xsl:variable>
+    <xsl:variable name="others"><xsl:for-each select="//text/number"><xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable><xsl:if test="$count = '' and not(scene)">yes</xsl:if></xsl:for-each></xsl:variable>
     <xsl:if test="$others != ''">
 // A number in words: 120, or 0.250000 for one that is not whole.
 inline std::string shown(float number)

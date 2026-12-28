@@ -244,6 +244,40 @@ namespace xge
 	}
 
 
+	void readScenePlace(const XmlNode& node, const std::string& where, WrittenCommand& command)
+	{
+		for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child != nullptr; child = child->getNextSibling())
+		{
+			const std::string name = child->getName();
+			const ScenePlace place = name == "next" ? ScenePlace::Next : name == "previous" ? ScenePlace::Previous
+				: name == "current" ? ScenePlace::Current : name == "number" ? ScenePlace::Number : ScenePlace::None;
+			if (place == ScenePlace::None) { continue; }
+			if (std::holds_alternative<WrittenScenePlace>(command.own)) { fail(where, "<" + command.verb + "> says which scene twice; one of <next />, <previous />, <current /> and <number>"); }
+			WrittenScenePlace& own = command.own.emplace<WrittenScenePlace>();
+			own.place = place;
+			if (place == ScenePlace::Number) { own.number = readValue(*child, where + " > <" + command.verb + "> > <number>"); }
+		}
+	}
+
+	WhichScene whichScene(const WrittenCommand& written, const ValueEvaluator& worth)
+	{
+		const WrittenScenePlace& own = ownOf<WrittenScenePlace>(written);
+		return { written.scene, written.way, own.place, own.number ? worth(*own.number) : 0.0f };
+	}
+
+	std::string describe(const WhichScene& which)
+	{
+		switch (which.place)
+		{
+		case ScenePlace::Next: return "next";
+		case ScenePlace::Previous: return "previous";
+		case ScenePlace::Current: return "current";
+		case ScenePlace::Number: return "number " + formatDisplayNumber(which.number);
+		case ScenePlace::None: break;
+		}
+		return which.way.empty() ? "scene " + which.scene : "way " + which.way;
+	}
+
 	CellPlace readCellPlace(const XmlNode& node, const std::string& where)
 	{
 		CellPlace cells;

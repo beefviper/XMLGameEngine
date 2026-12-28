@@ -238,6 +238,14 @@ namespace xge
 	// A <count>'s or <trigger>'s cells: one <here /> or <around>, the latter
 	// holding <straight /> and an <alike variable> if wanted.
 	CellPlace readCellPlace(const XmlNode& node, const std::string& where);
+
+	// The <next />, <previous />, <current /> or <number> in an <enter> or a
+	// <reset>, kept as the command's own; with none, nothing.
+	void readScenePlace(const XmlNode& node, const std::string& where, WrittenCommand& command);
+
+	// Which scene an <enter> or a <reset> names, worked out, and as printed.
+	WhichScene whichScene(const WrittenCommand& written, const ValueEvaluator& worth);
+	std::string describe(const WhichScene& which);
 	// Members of a held class, holder to holder: how many, or <all /> where
 	// it `takesAll` (a <send>; a <distribute> gives how many each, into a
 	// holder or a group's own ones).

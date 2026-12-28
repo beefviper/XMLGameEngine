@@ -52,6 +52,50 @@
        if not, they are one, those that differ in it apart -->
   <xsl:variable name="groups-of-one" select="false()" />
 
+  <!-- What goes on in the order the scenes are written is said by a way of each, before
+       they are laid together: <enter><next /> is <enter way="next">, and every scene but
+       the last has that way. <reset><current /> is by a way each has to itself. A plain
+       <number> is the name of that scene; one worked out as the game runs stays, and is
+       told by what it says (numbered="first.room"). -->
+  <xsl:template match="@* | node()" mode="ordered">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="ordered" /></xsl:copy>
+  </xsl:template>
+  <!-- next, or scene-next where the game has a way so called -->
+  <xsl:template match="next | previous | current" mode="way-name"><xsl:if test="//way/@name = name()">scene-</xsl:if><xsl:value-of select="name()" /></xsl:template>
+  <xsl:template match="*[self::enter or self::reset][next or previous or current]" mode="ordered">
+    <xsl:copy>
+      <xsl:attribute name="way"><xsl:apply-templates select="next | previous | current" mode="way-name" /></xsl:attribute>
+      <xsl:apply-templates select="otherwise" mode="ordered" />
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="*[self::enter or self::reset][number]" mode="ordered">
+    <xsl:variable name="named" select="//scenes/scene[count(preceding-sibling::scene) + 1 = number(current()/number)]/@name" />
+    <xsl:copy>
+      <xsl:choose>
+        <xsl:when test="$named"><xsl:attribute name="scene"><xsl:value-of select="$named" /></xsl:attribute></xsl:when>
+        <xsl:otherwise><xsl:attribute name="numbered"><xsl:value-of select="normalize-space(number)" /></xsl:attribute><xsl:apply-templates mode="ordered" /></xsl:otherwise>
+      </xsl:choose>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="scenes/scene" mode="ordered">
+    <xsl:variable name="next" select="following-sibling::scene[1]" />
+    <xsl:variable name="previous" select="preceding-sibling::scene[1]" />
+    <xsl:variable name="said" select="//enter | //reset" />
+    <xsl:variable name="ways">
+      <xsl:if test="$next"><xsl:for-each select="($said/next)[1]"><way scene="{$next/@name}"><xsl:attribute name="name"><xsl:apply-templates select="." mode="way-name" /></xsl:attribute></way></xsl:for-each></xsl:if>
+      <xsl:if test="$previous"><xsl:for-each select="($said/previous)[1]"><way scene="{$previous/@name}"><xsl:attribute name="name"><xsl:apply-templates select="." mode="way-name" /></xsl:attribute></way></xsl:for-each></xsl:if>
+      <xsl:variable name="this" select="@name" />
+      <xsl:for-each select="($said/current)[1]"><way scene="{$this}"><xsl:attribute name="name"><xsl:apply-templates select="." mode="way-name" /></xsl:attribute></way></xsl:for-each>
+    </xsl:variable>
+    <xsl:copy>
+      <xsl:apply-templates select="@*" mode="ordered" />
+      <xsl:if test="ways or exsl:node-set($ways)/way"><ways><xsl:copy-of select="ways/way | exsl:node-set($ways)/way" /></ways></xsl:if>
+      <xsl:apply-templates select="node()[not(self::ways)]" mode="ordered" />
+    </xsl:copy>
+  </xsl:template>
+  <!-- a number of a scene's own: that scene's place -->
+  <xsl:template match="scene/variables//scene" mode="ordered"><xsl:value-of select="count(ancestor::scene/preceding-sibling::scene) + 1" /></xsl:template>
+
   <xsl:template match="@* | node()" mode="together">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="together" /></xsl:copy>
   </xsl:template>
@@ -79,15 +123,15 @@
   <xsl:template match="state[scenes]" mode="together">
     <xsl:variable name="game" select="/" />
     <!-- a scene that starts again as it is entered is not left as it was -->
-    <xsl:variable name="afresh" select="$enters-afresh and not(//enter[not(@way = preceding-sibling::reset[1]/@way or @scene = preceding-sibling::reset[1]/@scene)])" />
+    <xsl:variable name="afresh" select="$enters-afresh and not(//enter[not(@way = preceding-sibling::reset[1]/@way or @scene = preceding-sibling::reset[1]/@scene or @numbered = preceding-sibling::reset[1]/@numbered)])" />
     <xsl:variable name="each-as-said"><xsl:apply-templates select="scenes/scene" mode="as-said" /></xsl:variable>
     <xsl:variable name="as-said"><xsl:choose>
       <xsl:when test="$afresh"><xsl:apply-templates select="exsl:node-set($each-as-said)/*" mode="as-many" /></xsl:when>
       <xsl:otherwise><xsl:copy-of select="$each-as-said" /></xsl:otherwise>
     </xsl:choose></xsl:variable>
-    <xsl:variable name="gone-back-to" select="boolean(scenes/scene/ways/way[@name = (../..//enter | ../../../..//enter[not(ancestor::scene)])/@way][not(@scene = (../.. | ../../following-sibling::scene)/@name)] | scenes/scene//enter[@scene][not(@scene = ancestor::scene/following-sibling::scene/@name | ancestor::scene/@name)])" />
+    <xsl:variable name="gone-back-to" select="boolean(scenes/scene/ways/way[@name = (../..//enter | ../../../..//enter[not(ancestor::scene)])/@way][not(@scene = (../.. | ../../following-sibling::scene)/@name)] | scenes/scene//enter[@scene][not(@scene = ancestor::scene/following-sibling::scene/@name | ancestor::scene/@name)] | //enter[@numbered])" />
     <xsl:variable name="as-left" select="scenes/scene//enter | ..//enter[not(ancestor::scene)]" />
-    <xsl:variable name="rooms" select="$gone-back-to and not($afresh) and ($enters-afresh or $as-left[not(preceding-sibling::*[1][self::reset]/@way = @way)])" />
+    <xsl:variable name="rooms" select="$gone-back-to and not($afresh) and ($enters-afresh or $as-left[not(preceding-sibling::*[1][self::reset]/@way = @way or preceding-sibling::*[1][self::reset]/@numbered = @numbered)])" />
     <xsl:variable name="numbers"><xsl:apply-templates select="exsl:node-set($as-said)/scene[not($rooms)]/objects/*[not(@name = ../../preceding-sibling::scene/objects/*/@name)]" mode="numbers-apart" /></xsl:variable>
     <xsl:variable name="made"><xsl:apply-templates select="exsl:node-set($as-said)/scene" mode="numbered"><xsl:with-param name="numbers" select="exsl:node-set($numbers)/number" /></xsl:apply-templates></xsl:variable>
     <xsl:variable name="scenes" select="exsl:node-set($made)/scene" />

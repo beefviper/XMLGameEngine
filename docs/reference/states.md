@@ -85,10 +85,38 @@ One scene is current, and only its objects are in play, beside the state's own.
 - **Moving between scenes** is a command where the move happens: `<enter scene="room2" />` in an exit's rule, a condition, a timer. What an object of the state carries goes along.
 - **A scene left stays as it was** until entered again. `<reset scene="room1" />` puts it back as it started; a new game starts every scene again.
 - **Ways** let one piece lead somewhere different in each scene: `<enter way="east" />` looks the way up in the current scene as it runs.
+- **Scenes one after another** need no ways: they [follow the file's order](#one-after-another).
 - A scene's **`<variables>`** are its own numbers, read by its objects.
 - Its **conditions and timers** count only while it is current, after the state's own.
 - **`from="room1"`** copies a scene (objects, variables, ways, conditions, timers). What it writes is added; one **of the same name** replaces the copied one in its place. A copied condition is read in the new scene, so its plain names are that scene's.
 - **What a condition counts.** A class, or a name every scene shares (`robots`), counts what is in play: the state's, the current scene's and the game's. A path (`room2.robots`) counts that scene's, wherever the game is.
+
+### One after another
+
+Levels, waves and rooms played in turn are entered by their place in the file:
+
+```xml
+<reset><next /></reset>                               <!-- the next one, as it starts -->
+<enter>
+  <next />
+  <otherwise><push state="over" /></otherwise>        <!-- after the last: the game is won -->
+</enter>
+```
+
+| In `<enter>` and `<reset>` | Which scene |
+|---|---|
+| `<next />` | the one written after the current one |
+| `<previous />` | the one before it |
+| `<current />` | the current one again; only in `<reset>` |
+| `<number>title.room</number>` | by its place, the first is 1; any [value](format.md#arithmetic-as-tags), rounded |
+
+- **Where there is none** (after the last, before the first, room 7 of 6) an `<enter>` runs its `<otherwise>`. Without one it is [refused](commands.md), and what is written after it is not done. A `<reset>` then has nothing to do and the list goes on.
+- **`<otherwise>`** holds any commands of a state, so the first again after the last is `<otherwise><enter><number>1</number></enter></otherwise>`. It goes with `way=` too, for a scene that has no such way.
+- **`<scene />` is a value,** the current scene's place: `<number><scene /></number>` in a text, `<atleast><scene /></atleast>` in a test. In a scene's own `<variables>` it is that scene's.
+- **From another state** (paused, a life lost, the title) they mean the scenes of the state under it, or of the first state in the file that has any.
+- A scene [made `from=`](#scenes) another counts where it stands.
+
+Geode's three caves and Crates' six rooms are played so; Crates' title starts in any room, and N and B go on and back.
 
 ## Conditions
 

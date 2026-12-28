@@ -663,26 +663,39 @@ namespace xge
 		Vector2f by;
 	};
 
+	// How an <enter> or a <reset> says which scene: by name, by a way of the
+	// current scene, or by its place in the file, from the current one or
+	// counted from 1. See Game::sceneMeant.
+	enum class ScenePlace { None, Next, Previous, Current, Number };
+	struct WhichScene
+	{
+		Name scene{};
+		Name way{};
+		ScenePlace place{ ScenePlace::None };
+		float number{ 0.0f };
+	};
+
 	// <enter scene="room2" /> - that scene (its path, playing.room2) becomes
 	// the current one of its state: its objects come into play and the last
 	// one's stop where they are, kept as they were for when it is entered
 	// again. What the state's own objects carry goes along. See Game::enter.
 	// <enter way="east" /> (`way` set, `scene` empty) goes where the current
 	// scene's way of that name leads, worked out when it runs.
+	// <enter><next /></enter> (`place`) goes to another by its place in the
+	// file. One that is not there is refused, and the <otherwise> runs.
 	struct CmdEnterScene
 	{
-		Name scene;
-		Name way;
+		WhichScene which;
 	};
 
 	// <reset scene="room1" /> - every object of that scene back as it started
 	// (as <reset object> puts one back), and its timers started over: a room
 	// full of robots again. See Game::resetScene. <reset way="out" /> resets
-	// the scene that way of the current scene leads to.
+	// the scene that way of the current scene leads to, <reset><current />
+	// </reset> the current one.
 	struct CmdResetScene
 	{
-		Name scene;
-		Name way;
+		WhichScene which;
 	};
 
 	// <set variable="ball.speed">value</set> - puts the value, worked out as
@@ -1343,10 +1356,14 @@ namespace xge
 	// <people>2</people>: how many seats people take.
 	struct WrittenPeople { int count{ 1 }; static auto values(auto&) { return std::tie(); } };
 
+	// <enter><next /></enter>, <reset><number>3</number></reset>: which scene
+	// by its place in the file.
+	struct WrittenScenePlace { ScenePlace place{ ScenePlace::None }; std::optional<WrittenValue> number; static auto values(auto& own) { return std::tie(own.number); } };
+
 	using WrittenOwn = std::variant<std::monostate, WrittenBounce, WrittenHop, WrittenSpawn,
 		WrittenInc, WrittenDec, WrittenSet, WrittenJump, WrittenKnock, WrittenPass, WrittenReveal, WrittenGo, WrittenWander, WrittenClimb,
 		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenAim, WrittenShift,
-		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenCount, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople>;
+		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenCount, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace>;
 
 	// Each number among a verb's own parts that was written: a WrittenValue, or
 	// an optional one, or pair, that holds something.
@@ -1396,7 +1413,8 @@ namespace xge
 		std::string way;       // enter, reset: a way of the current scene
 		std::string from;      // become, trigger: only one showing this look
 		// condition (a <condition> in an action): its test, and its commands
-		// as the test's own (shared; copied before it is changed).
+		// as the test's own (shared; copied before it is changed). An <enter>
+		// with an <otherwise> is one too (WrittenCondition::tries).
 		std::shared_ptr<WrittenCondition> test;
 
 		// The verb's own data, as written, for a verb that has any (WrittenOwn).

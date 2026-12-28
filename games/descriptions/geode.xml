@@ -26,7 +26,9 @@
   * A rock remembers it is falling, so only one on its way down that has
     the badger under it catches them.
   * The caves are scenes, the later ones from="cave1" with rows of their
-    own; <reset way="again" /> puts one back as it was.
+    own, played in the order they are written: <enter><next /></enter>
+    goes on to the next, its <otherwise> says what comes after the last,
+    and <reset><current /></reset> puts one back as it was.
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -187,9 +189,7 @@
           <variables>
             <variable name="score">0</variable>
             <variable name="lives">3</variable>
-            <variable name="cave">1</variable>
             <variable name="caught">0</variable>
-            <variable name="back">0</variable>
           </variables>
         </object>
         <object name="scorelabel">
@@ -197,7 +197,7 @@
           <position><x>16</x><y>18</y></position>
         </object>
         <object name="cavelabel">
-          <sprite><text style="hud"><content>cave </content><number>status.cave</number></text></sprite>
+          <sprite><text style="hud"><content>cave </content><number><scene /></number></text></sprite>
           <position><x>220</x><y>18</y></position>
         </object>
         <object name="liveslabel">
@@ -207,10 +207,6 @@
       </objects>
       <scenes>
         <scene name="cave1">
-          <ways>
-            <way name="again" scene="cave1" />
-            <way name="next" scene="cave2" />
-          </ways>
           <objects>
             <map name="ground">
               <row>################</row>
@@ -225,22 +221,8 @@
               <row>################</row>
             </map>
           </objects>
-          <conditions>
-            <!-- through the way out, once every gem is found -->
-            <condition name="out" object="badger" variable="out">
-              <equal>1</equal>
-              <inc variable="status.score">250</inc>
-              <play sound="out" />
-              <inc variable="status.cave" />
-              <enter way="next" />
-            </condition>
-          </conditions>
         </scene>
         <scene name="cave2" from="cave1">
-          <ways>
-            <way name="again" scene="cave2" />
-            <way name="next" scene="cave3" />
-          </ways>
           <objects>
             <map name="ground">
               <row>################</row>
@@ -255,21 +237,8 @@
               <row>################</row>
             </map>
           </objects>
-          <conditions>
-            <!-- through the way out, once every gem is found -->
-            <condition name="out" object="badger" variable="out">
-              <equal>1</equal>
-              <inc variable="status.score">250</inc>
-              <play sound="out" />
-              <inc variable="status.cave" />
-              <enter way="next" />
-            </condition>
-          </conditions>
         </scene>
         <scene name="cave3" from="cave1">
-          <ways>
-            <way name="again" scene="cave3" />
-          </ways>
           <objects>
             <map name="ground">
               <row>################</row>
@@ -284,16 +253,6 @@
               <row>################</row>
             </map>
           </objects>
-          <conditions>
-            <!-- through the way out, once every gem is found -->
-            <condition name="out" object="badger" variable="out">
-              <equal>1</equal>
-              <inc variable="status.score">250</inc>
-              <play sound="out" />
-              <become object="over.message" sprite="won" />
-              <push state="over" />
-            </condition>
-          </conditions>
         </scene>
       </scenes>
       <inputs>
@@ -308,16 +267,21 @@
         <condition object="way" sprite="shut">
           <condition class="gem"><remaining>0</remaining><become object="way" sprite="open" /><play sound="open" /></condition>
         </condition>
+        <!-- through the way out, once every gem is found: on to the next cave -->
+        <condition object="badger" variable="out">
+          <equal>1</equal>
+          <inc variable="status.score">250</inc>
+          <play sound="out" />
+          <enter>
+            <next />
+            <!-- after the last one the game is won -->
+            <otherwise><become object="over.message" sprite="won" /><push state="over" /></otherwise>
+          </enter>
+        </condition>
         <condition object="status" variable="lives">
           <atmost>0</atmost>
           <become object="over.message" sprite="lost" />
           <push state="over" />
-        </condition>
-        <!-- after a badger caught, or r: the cave as it was -->
-        <condition object="status" variable="back">
-          <equal>1</equal>
-          <set variable="status.back">0</set>
-          <reset way="again" />
         </condition>
         <condition object="status" variable="caught">
           <equal>1</equal>
@@ -338,7 +302,7 @@
         <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
       </inputs>
       <timers>
-        <timer><after>1.2</after><set variable="status.back">1</set><pop /></timer>
+        <timer><after>1.2</after><reset><current /></reset><pop /></timer>
       </timers>
     </state>
     <state name="paused">

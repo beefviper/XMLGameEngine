@@ -540,7 +540,10 @@
        the last to itself -->
   <xsl:template match="scenes/scene" mode="ways-counted" priority="-1">
     <xsl:for-each select="ways/way[@name = //enter/@way[. = ../preceding-sibling::reset[1]/@way]][@name = ../../../scene/ways/way[not(@scene = ../../following-sibling::scene[1]/@name or @scene = ../../@name and not(../../following-sibling::scene))]/@name]">
-      <variable name="way-{@name}"><xsl:value-of select="count(../../../scene[@name = current()/@scene]/preceding-sibling::scene) + 1" /></variable>
+      <!-- or to the one before from each -->
+      <xsl:if test="../../../scene/ways/way[@name = current()/@name][not(@scene = ../../preceding-sibling::scene[1]/@name)]">
+        <variable name="way-{@name}"><xsl:value-of select="count(../../../scene[@name = current()/@scene]/preceding-sibling::scene) + 1" /></variable>
+      </xsl:if>
     </xsl:for-each>
   </xsl:template>
   <xsl:template match="scene/variables" mode="alike">

@@ -15,8 +15,8 @@
       | scene/variables | scene/variables/variable | scene/map | scene/conditions | scene/timers | scene/waiting | scene/waiting/@object | conditions/@like | objects/*/@in" mode="knows" />
   <xsl:template match="scenes[@apart]" mode="knows" priority="2">with something of each in &apos;<xsl:value-of select="@apart" />&apos;</xsl:template>
   <xsl:template match="state[preceding-sibling::state/scenes]/scenes" mode="knows" priority="3">in a second state</xsl:template>
-  <xsl:template match="way/@name[. = ../../../variables/variable/@name or . = ../../../map/@name or . = 'name' or . = 'conditions' or . = 'timers' or . = 'waiting' or . = 'start']
-      | scene/variables/variable/@name[. = ../../../map/@name or . = 'name' or . = 'conditions' or . = 'timers' or . = 'waiting' or . = 'start']" mode="knows" priority="2">that something else of the scene has</xsl:template>
+  <xsl:template match="way/@name[. = ../../../variables/variable/@name or . = ../../../map/@name or . = 'name' or . = 'number' and //scene[not(parent::scenes)] or . = 'conditions' or . = 'timers' or . = 'waiting' or . = 'start']
+      | scene/variables/variable/@name[. = ../../../map/@name or . = 'name' or . = 'number' and //scene[not(parent::scenes)] or . = 'conditions' or . = 'timers' or . = 'waiting' or . = 'start']" mode="knows" priority="2">that something else of the scene has</xsl:template>
 
   <xsl:template match="scenes[@rooms]/@rooms | scenes[@rooms]/scene/has | scenes[@rooms]/scene/has/@object" mode="knows" />
   <xsl:template match="scenes[@rooms]/scene/timers | scenes[@rooms]/scene/waiting" mode="knows" priority="2">of a scene that is gone back to</xsl:template>
@@ -27,6 +27,11 @@
   <xsl:variable name="scene-one" select="string($scenes[1]/../@one)" />
   <xsl:variable name="scene-things" select="$kinds[ancestor-or-self::*/@in = 'scenes'] | $objects[ancestor-or-self::*/@in = 'scenes'] | $families[ancestor-or-self::*/@in = 'scenes']" />
   <xsl:variable name="scene-named" select="$scenes and (//text()[contains(., '.@scene')] or //@variable[contains(., '@scene')] or //@looks)" />
+
+  <!-- <scene /> in a value: room.number, its place among them -->
+  <xsl:variable name="scene-counted" select="boolean(//scene[not(parent::scenes)])" />
+  <xsl:template match="scene[not(parent::scenes)]" mode="knows"><xsl:if test="not($scenes)">where there are none</xsl:if></xsl:template>
+  <xsl:template match="scene" mode="operation"><xsl:value-of select="concat($scene-one, '.number')" /></xsl:template>
 
   <!-- enterRoom, startRoom -->
   <xsl:template name="scene-does">
@@ -69,6 +74,7 @@
           <xsl:apply-templates select="row" mode="row-of-letters"><xsl:with-param name="indent" select="'      '" /></xsl:apply-templates>
           <xsl:text>    ],&#10;</xsl:text>
         </xsl:for-each>
+        <xsl:if test="$scene-counted"><xsl:value-of select="concat('    number: ', position(), ',&#10;')" /></xsl:if>
         <!-- ground: pictures.groundField1, what holes are cut in (verbs/hole.xsl) -->
         <xsl:for-each select="$holed[sprite/bitmap/@by = 'scenes']">
           <xsl:variable name="picture" select="key('picture', concat(@name, '-', $scene/@name))" />
@@ -93,6 +99,10 @@
         <xsl:when test="$rooms"><xsl:call-template name="room-functions" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="scene-functions" /></xsl:otherwise>
       </xsl:choose>
+      <xsl:if test="//enter[@numbered]">
+        <xsl:variable name="enter"><xsl:call-template name="scene-does"><xsl:with-param name="does" select="'enter'" /></xsl:call-template></xsl:variable>
+        <xsl:value-of select="concat('&#10;// The first of the ', $many, ' is 1. Says whether there is one of that number.&#10;function ', $enter, 'Number(number) {&#10;  const name = Object.keys(', $many, ')[Math.round(number) - 1];&#10;  if (name) ', $enter, '(name);&#10;  return Boolean(name);&#10;}&#10;')" />
+      </xsl:if>
     </xsl:if>
   </xsl:template>
 
