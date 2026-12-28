@@ -26,13 +26,13 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | **Before 1.0** | | | |
 | [V. A language version](#v-a-language-version) | a file that says which version it was written for | S, built once | on hold: the author's choice |
 | [W. The last words](#w-the-last-words) | a front page for the games, and the player's own keys and volume | M, twice | proposed |
-| [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | [M. Maps that draw themselves](#m-maps-that-draw-themselves) | a map says where the walls are; the corners, ends and T shapes draw themselves | L, in steps | chosen |
 | [N. The next scene](#n-the-next-scene) | on to the next scene, this one again, or one by number | S | proposed |
 | [A. What a thing notices](#a-what-a-thing-notices) | a cone of sight, noises, and a memory: stealth on one screen | M, in steps | chosen |
 | [F. Forces](#f-forces) | belts, wind, water and blasts that push | M, in steps | chosen |
 | [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
 | [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
+| [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | **Better games** | | | |
 | [G. The generators' gaps](#g-the-generators-gaps) | a new game written out the first time, not only the shipped ones | M | proposed |
 | [K. Kinds of game still missing](#k-kinds-of-game-still-missing) | the standard one-screen games the language cannot say cleanly | L, in steps | 2 to 4 done, the rest proposed |
@@ -40,7 +40,7 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [D. Drawing in xgegui](#d-drawing-in-xgegui) | pictures, maps and places edited by hand | L | proposed |
 | [S. Stop and go on later](#s-stop-and-go-on-later) | a game closed and gone on with; the base for rewind | L | proposed |
 
-**Suggested first:** W's front page, then R's download: what a first player meets.
+**Suggested first:** N and M, small and wanted by games there already; B's design early, as the largest; R last.
 
 **Working a block:**
 
