@@ -488,7 +488,7 @@
   </pictures>
   <demo>
     <seed>1</seed>
-    <seconds>24.5</seconds>
+    <seconds>28</seconds>
     <press button="num1">0.5</press>
     <release button="num1">0.6</release>
     <press button="s">1</press>
