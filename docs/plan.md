@@ -418,7 +418,7 @@ Two pieces that each add a word to the language. Both words would be optional, s
 - [ ] **3. Live things by hand (M).** Click one in the game to select it, drag it, change any of its numbers as it plays. **Check:** a reset puts all of it back, and the file is untouched.
 - [ ] **4. From the game to the file (S).** A button opens the editor at the element of the selected object, by its name.
 - [ ] **5. Fields (L).** Every element the schema allows, as fields; rules as sentences whose words can be changed. **Check:** every element of every shipped game can be reached and changed.
-  - Proposed for the rules: [three views](designs/59-editor.md#ways-to-read-the-rules), as blocks, like C and like BASIC. Read only first; whether the text ones can be typed in is the author's choice.
+  - Proposed for the rules: [three views](designs/59-editor.md#ways-to-read-the-rules), as blocks, like C and like BASIC. Only the edits that make sense in one (the author).
 - [ ] **6. Paint a picture (M).** A `<bitmap>` as a grid, its characters the inks. **Check:** paint, undo and save change only the rows painted.
 - [ ] **7. Paint a map (M),** the map's pieces as the paint.
 - [ ] **8. Hitboxes and paths (M):** a box dragged over its picture, a path by its points.

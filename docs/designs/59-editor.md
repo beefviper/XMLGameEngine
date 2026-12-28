@@ -43,6 +43,7 @@ The file stays XML; a view is only a way to look at it (the author's idea). Prop
 | Like BASIC | whoever would rather read words | `COLLISION class paddle`, `INC ball.hits`, `PLAY paddle`, `END COLLISION` |
 
 - **One thing in a view is one thing in the file.** The views use the file's own words and add none, so what is learned in one is known in all. Only values, tests and numbers changed are said another way: `ball.y + ball.size / 2 - 8`, `if (paddle.score >= 11)`, `score++`.
+- **Only the edits that make sense** (the author): it is the XML in a slightly different syntax, not a language to program in. Suggested: a name, a number, a test or an equation is changed where it stands, and whole lines are added, moved and deleted as blocks are. So nothing has to read free text but an equation or a test.
 - **An equation is a text box, in blocks too.** Sums built of nested blocks are the tags over again.
 - **It loses nothing.** Tried outside the repository on the 84 shipped games: each written in both text forms and read back gave the same elements, notes included, and every calculation came out as an equation. Brackets keep the nesting the author wrote.
 - **What has no short form is written plainly,** its tag, its attributes and its content, so no element is left out of a view.
