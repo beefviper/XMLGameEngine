@@ -58,7 +58,8 @@ Built by a state change count compared in `Engine::syncHeldKeysToState()` after 
 - **Backends report state, the engine finds changes** (`Window::controls()` diffed in `Engine::handleControls`), one place for the rules instead of five event loops.
 - **A click counts only on the game's own pixels**, decided once in the engine for every library: Klondike answered clicks on the title bar and menus. A button held and brought onto the field is no press.
 - **Analog is an `axis=` binding plus `<track />`:** the Atari paddle is a position, not a direction. `<track path>` follows a path's legs. Rejected: a velocity from a stick, a range on `<track>`.
-- Qt reads the mouse only (Qt 6 has no gamepad module). Open: right stick, triggers, more pads.
+- Qt reads the mouse only (Qt 6 has no gamepad module). Open: triggers, more pads.
+- **The right stick is four buttons** (`pad1.up2`), as the left one is, since firing eight ways is what games of two sticks do with it. An axis for it (`pad1.x2`) was built and taken out: no game used one.
 
 ## The shipped games' keys
 

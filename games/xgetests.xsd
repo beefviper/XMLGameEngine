@@ -111,7 +111,8 @@
       <xs:documentation><![CDATA[Moves the mouse there, in the game's own pixels:
         <point><x>430</x><y>330</y></point>. A click is a tap of mouse.left.
         With stick=, pushes that pad's stick so far and leaves it there, each
-        way from -1 (left, up) to 1: <point stick="pad1"><x>-0.5</x><y>0</y></point>.]]></xs:documentation>
+        way from -1 (left, up) to 1: <point stick="pad1"><x>-0.5</x><y>0</y></point>;
+        pad1.2 is its right stick.]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
       <xs:element name="x" type="numberType" />
@@ -122,6 +123,8 @@
         <xs:restriction base="xs:NMTOKEN">
           <xs:enumeration value="pad1" />
           <xs:enumeration value="pad2" />
+          <xs:enumeration value="pad1.2" />
+          <xs:enumeration value="pad2.2" />
         </xs:restriction>
       </xs:simpleType>
     </xs:attribute>

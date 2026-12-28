@@ -187,17 +187,18 @@
   <!-- <trigger class> with <here /> or <around>: the action of those in the cell it
        is in, or in those about it. What they do may lead on to it again, and ends
        only as each asks first whether it is to. -->
-  <xsl:template match="action//trigger[@class][here or around]" mode="knows" priority="4">
+  <xsl:template match="action//trigger[@class][here or around or beside]" mode="knows" priority="4">
     <xsl:variable name="others" select="$maps/*[@class = current()/@class]" />
     <xsl:variable name="its" select="$others/actions/action[@name = current()/@action]" />
     <xsl:choose>
       <xsl:when test="not(ancestor::map)">by a thing that stands in no cell</xsl:when>
+      <xsl:when test="beside and ancestor::map/cells/*">beside a cell that is not square</xsl:when>
       <xsl:when test="count($its) != 1 or count($others) != 1">of an action it cannot find</xsl:when>
-      <xsl:when test="around and $its/*[not(self::condition)]">of what does not ask first</xsl:when>
+      <xsl:when test="(around or beside) and $its/*[not(self::condition)]">of what does not ask first</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="trigger[here or around]/@class | trigger/here | trigger/around" mode="knows" />
-  <xsl:template match="trigger[@class][here or around]" mode="do" priority="5">
+  <xsl:template match="trigger[here or around or beside]/@class | trigger/here | trigger/around" mode="knows" />
+  <xsl:template match="trigger[@class][here or around or beside]" mode="do" priority="5">
     <xsl:param name="it" />
     <xsl:variable name="others" select="$maps/*[@class = current()/@class]" />
     <xsl:variable name="one"><xsl:apply-templates select="$others" mode="one" /></xsl:variable>
@@ -248,7 +249,7 @@
     <xsl:variable name="answers" select="$player and not(@from or $asked or parent::otherwise)" />
     <xsl:if test="$answers"><xsl:value-of select="concat('if (', $one, substring(') ', 1, 2 * not(otherwise)))" /></xsl:if>
     <xsl:if test="$object[self::group] and not($player)">
-      <xsl:value-of select="concat('for (const ', $one, ' of ')" /><xsl:choose><xsl:when test="$object/shape"><xsl:value-of select="concat($in-play, '()')" /></xsl:when><xsl:otherwise><xsl:apply-templates select="$object" mode="called" /></xsl:otherwise></xsl:choose><xsl:text>) </xsl:text>
+      <xsl:value-of select="concat('for (const ', $one, ' of ')" /><xsl:choose><xsl:when test="$object/shape"><xsl:value-of select="concat($in-play, '()')" /></xsl:when><xsl:when test="count($object | $whole-kinds) = count($whole-kinds)"><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$object" /></xsl:call-template></xsl:when><xsl:otherwise><xsl:apply-templates select="$object" mode="called" /></xsl:otherwise></xsl:choose><xsl:text>) </xsl:text>
     </xsl:if>
     <xsl:if test="$may-be-out = 'true' and not($asked) and not($steering)">
       <xsl:text>if (</xsl:text>
@@ -669,7 +670,8 @@ addEventListener('contextmenu', event => event.preventDefault());
 // pushed past halfway, the same as the directions. The numbers are the
 // browser's own for each button.
 const padButtons = {
-  A: 0, B: 1, X: 2, Y: 3, Lb: 4, Rb: 5, Back: 8, Start: 9, Up: 12, Down: 13, Left: 14, Right: 15,
+  A: 0, B: 1, X: 2, Y: 3, Lb: 4, Rb: 5, Back: 8, Start: 9, Up: 12, Down: 13, Left: 14, Right: 15,</xsl:text><xsl:if test="$second-sticks">
+  Up2: undefined, Down2: undefined, Left2: undefined, Right2: undefined, // the right stick's ways</xsl:if><xsl:text>
 };
 const padDown = new Set();
 </xsl:text>
@@ -691,8 +693,9 @@ function readStick(pad) {
 function readPads() {
   [0, 1].forEach(index => {
     const pad = navigator.getGamepads()[index];
-    const [across = 0, down = 0] = pad?.axes ?? [];
-    const stick = { Up: down &lt; -0.5, Down: down &gt; 0.5, Left: across &lt; -0.5, Right: across &gt; 0.5 };
+    const [across = 0, down = 0</xsl:text><xsl:if test="$second-sticks">, across2 = 0, down2 = 0</xsl:if><xsl:text>] = pad?.axes ?? [];
+    const stick = { Up: down &lt; -0.5, Down: down &gt; 0.5, Left: across &lt; -0.5, Right: across &gt; 0.5</xsl:text><xsl:if test="$second-sticks">,
+      Up2: down2 &lt; -0.5, Down2: down2 &gt; 0.5, Left2: across2 &lt; -0.5, Right2: across2 &gt; 0.5</xsl:if><xsl:text> };
     for (const [button, number] of Object.entries(padButtons)) {
       const key = `Pad${index + 1}${button}`;
       const isDown = Boolean(pad?.buttons[number]?.pressed || stick[button]);
@@ -708,6 +711,9 @@ function readPads() {
 </xsl:text>
     </xsl:if>
   </xsl:template>
+
+  <!-- the right stick, its ways four more buttons -->
+  <xsl:variable name="second-sticks" select="($inputs/@button | $inputs/button)[starts-with(normalize-space(.), 'pad') and contains(' up2 down2 left2 right2 ', concat(' ', substring-after(normalize-space(.), '.'), ' '))]" />
 
   <xsl:template name="pointing">
     <xsl:if test="$pointed">
@@ -736,7 +742,7 @@ canvas.addEventListener('mousemove', event => {
     <!-- pad.up is the seat's own pad -->
     <xsl:variable name="button" select="substring-after(., '.')" />
     <xsl:variable name="number" select="substring(concat(substring-before(substring(., 4), '.'), ancestor::seat/@number), 1, 1)" />
-    <xsl:if test="$button != '' and contains(' a b x y lb rb back start up down left right ', concat(' ', $button, ' ')) and ($number = 1 or $number = 2)">
+    <xsl:if test="$button != '' and contains(' a b x y lb rb back start up down left right up2 down2 left2 right2 ', concat(' ', $button, ' ')) and ($number = 1 or $number = 2)">
       <xsl:value-of select="concat('Pad', substring($number, 1, not($in-turn and ancestor::seat)), translate(substring($button, 1, 1), $lower, $upper), substring($button, 2))" />
     </xsl:if>
   </xsl:template>

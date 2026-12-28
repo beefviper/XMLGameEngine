@@ -1,0 +1,470 @@
+<!-- geode.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 28, 2026 -->
+
+<!--
+  What Geode should do.
+
+  A cave is 16 by 10 cells of 32. The badger walks a cell a press; the tests let the rocks
+  come to rest between one step and the next. Each cave is played through once.
+-->
+<tests game="geode" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game in the first cave</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect scene="cave1" />
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="gems" total="count"><equal>6</equal></expect>
+    <expect object="way" sprite="shut" />
+    <expect object="badger" sprite="well" />
+  </test>
+
+  <test name="digs" from="playing">
+    <says>a step into earth digs it away</says>
+    <remember name="cave" object="badger" />
+    <tap button="d" /> <wait>0.1</wait> <tap button="s" /> <wait>0.1</wait>
+    <expect object="badger" variable="x"><equal><add><value>cave.x</value><value>32</value></add></equal></expect>
+    <expect object="badger" variable="y"><equal><add><value>cave.y</value><value>32</value></add></equal></expect>
+    <tap button="a" /> <wait>0.1</wait> <tap button="a" /> <wait>0.1</wait>
+    <expect object="badger" variable="x"><equal>cave.x</equal></expect>
+  </test>
+
+  <test name="falls">
+    <says>a rock falls until something is under it</says>
+    <map name="ground">
+      <row>################</row>
+      <row>#@:::O:::::::::#</row>
+      <row>#::::.:::::::::#</row>
+      <row>#::::.:::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" /> <wait>0.6</wait>
+    <wait>0.5</wait>
+    <expect map="ground">
+      <row>################</row>
+      <row>#@:::.:::::::::#</row>
+      <row>#::::.:::::::::#</row>
+      <row>#::::O:::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </expect>
+  </test>
+
+  <test name="rollsleft">
+    <says>a rock on a rock rolls to the left, when that cell and the one below it are free</says>
+    <map name="ground">
+      <row>################</row>
+      <row>#@::.O.::::::::#</row>
+      <row>#:::.O.::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" /> <wait>0.6</wait>
+    <wait>0.5</wait>
+    <expect map="ground">
+      <row>################</row>
+      <row>#@::...::::::::#</row>
+      <row>#:::OO.::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </expect>
+  </test>
+
+  <test name="rollsright">
+    <says>to the right, when the left is taken</says>
+    <map name="ground">
+      <row>################</row>
+      <row>#@:::O.::::::::#</row>
+      <row>#:::.O.::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" /> <wait>0.6</wait>
+    <wait>0.5</wait>
+    <expect map="ground">
+      <row>################</row>
+      <row>#@:::..::::::::#</row>
+      <row>#:::.OO::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </expect>
+  </test>
+
+  <test name="stays">
+    <says>it stays when the cell beside is free and the one below that is not, and on earth it never rolls</says>
+    <map name="ground">
+      <row>################</row>
+      <row>#@::.O.::::::::#</row>
+      <row>#::::O::::.O.::#</row>
+      <row>#:::::::::.:.::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" /> <wait>0.6</wait>
+    <wait>0.5</wait>
+    <expect map="ground">
+      <row>################</row>
+      <row>#@::.O.::::::::#</row>
+      <row>#::::O::::.O.::#</row>
+      <row>#:::::::::.:.::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </expect>
+  </test>
+
+  <test name="shoves">
+    <says>the badger shoves a rock to the side, into an empty cell</says>
+    <map name="ground">
+      <row>################</row>
+      <row>#@O.:::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" /> <wait>0.6</wait>
+    <tap button="d" /> <wait>0.5</wait>
+    <expect map="ground">
+      <row>################</row>
+      <row>#.@O:::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </expect>
+  </test>
+
+  <test name="noshove" from="shoves">
+    <says>not into earth</says>
+    <tap button="d" /> <wait>0.5</wait>
+    <expect map="ground">
+      <row>################</row>
+      <row>#.@O:::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </expect>
+  </test>
+
+  <test name="safe">
+    <says>a rock over the badger rests there, and falls behind them</says>
+    <map name="ground">
+      <row>################</row>
+      <row>#:::O::::::::::#</row>
+      <row>#::@:::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" /> <wait>0.6</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <expect state="playing" />
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect map="ground">
+      <row>################</row>
+      <row>#:::.::::::::::#</row>
+      <row>#::.O@:::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </expect>
+  </test>
+
+  <test name="caught">
+    <says>a falling rock takes a life, and the cave starts again</says>
+    <map name="ground">
+      <row>################</row>
+      <row>#:::O::::::::::#</row>
+      <row>#:::@::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" /> <wait>0.6</wait>
+    <tap button="s" />
+    <expect state="caught"><within>0.6</within></expect>
+    <expect sound="caught" />
+    <expect object="badger" sprite="hurt" />
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect state="playing"><within>1.5</within></expect>
+    <wait>0.1</wait>
+    <expect object="badger" sprite="well" />
+    <expect map="ground">
+      <row>################</row>
+      <row>#:::O::::::::::#</row>
+      <row>#:::@::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::*&gt;#</row>
+      <row>################</row>
+    </expect>
+  </test>
+
+  <test name="gem">
+    <says>a gem is 50, and the last one opens the way out</says>
+    <map name="ground">
+      <row>################</row>
+      <row>#@**:::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#:::::::::::::&gt;#</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" /> <wait>0.6</wait>
+    <tap button="d" />
+    <expect sound="gem"><within>0.1</within></expect>
+    <expect object="status" variable="score"><equal>50</equal></expect>
+    <expect object="way" sprite="shut" />
+    <wait>0.3</wait> <tap button="d" />
+    <expect object="way" sprite="open"><within>0.1</within></expect>
+  </test>
+
+  <test name="shut">
+    <says>the way out is shut until then</says>
+    <map name="ground">
+      <row>################</row>
+      <row>#@&gt;*:::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" /> <wait>0.6</wait>
+    <tap button="d" /> <wait>0.2</wait>
+    <expect scene="cave1" />
+    <expect map="ground">
+      <row>################</row>
+      <row>#@&gt;*:::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::::::::::::::#</row>
+      <row>################</row>
+    </expect>
+  </test>
+
+  <test name="cave1" from="playing">
+    <says>the first cave can be finished, and is 250</says>
+    <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="w" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <expect scene="cave2"><within>0.5</within></expect>
+    <expect object="status" variable="score"><equal>550</equal></expect>
+    <expect object="status" variable="cave"><equal>2</equal></expect>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="cave2" from="cave1">
+    <says>so can the second</says>
+    <expect object="gems" total="count"><equal>7</equal></expect>
+    <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="w" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="s" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait>
+    <tap button="w" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="a" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="s" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="w" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="a" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="s" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <expect scene="cave3"><within>0.5</within></expect>
+    <expect object="status" variable="score"><equal>1150</equal></expect>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="won" from="cave2">
+    <says>and the third, which ends the game</says>
+    <expect object="gems" total="count"><equal>8</equal></expect>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="s" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="s" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="a" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="s" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="w" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="w" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="w" /> <wait>0.5</wait>
+    <tap button="w" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="s" /> <wait>0.5</wait> <tap button="d" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="d" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="w" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait> <tap button="a" /> <wait>0.5</wait>
+    <tap button="a" /> <wait>0.5</wait> <tap button="s" /> <wait>0.5</wait>
+    <expect state="over"><within>0.5</within></expect>
+    <expect object="message" sprite="won" />
+    <expect object="status" variable="score"><equal>1800</equal></expect>
+  </test>
+
+  <test name="restarts" from="playing">
+    <says>r starts the cave again, for a life</says>
+    <remember name="cave" object="badger" />
+    <tap button="s" /> <wait>0.2</wait> <tap button="s" /> <wait>0.2</wait>
+    <tap button="r" />
+    <expect state="caught"><within>0.1</within></expect>
+    <expect state="playing"><within>1.5</within></expect>
+    <wait>0.05</wait>
+    <expect object="badger" variable="y"><equal>cave.y</equal></expect>
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+  </test>
+
+  <test name="lost" from="playing">
+    <says>with no life left it is over</says>
+    <set variable="status.lives">1</set>
+    <tap button="r" />
+    <expect state="over"><within>2</within></expect>
+    <expect object="message" sprite="lost" />
+  </test>
+
+  <test name="newgame" from="lost">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect scene="cave1" />
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+  </test>
+
+  <test name="pause" from="playing">
+    <says>while it is paused nothing moves</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <tap button="s" /> <wait>0.5</wait>
+    <tap button="pause" />
+    <expect state="playing" />
+    <expect map="ground">
+      <row>################</row>
+      <row>#@:::::O:::*:::#</row>
+      <row>#::::::::::::::#</row>
+      <row>#::O::*::::O:::#</row>
+      <row>#::O::::::::::*#</row>
+      <row>#:::::##########</row>
+      <row>#::*::::O::::::#</row>
+      <row>#:::::::O:::*::#</row>
+      <row>#::::::*::::::>#</row>
+      <row>################</row>
+    </expect>
+  </test>
+
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+</tests>

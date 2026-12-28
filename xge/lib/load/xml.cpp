@@ -1946,8 +1946,17 @@ namespace xge
 					check.commands.push_back(readCommand(*command, here));
 				}
 				if (tag == "line" && check.count < 2) { fail(here, "needs <atleast> 2 or more: how many alike make a line"); }
-				if (tag == "connects")
+				if (tag == "connects" && findChild(child.get(), "atleast"))
 				{
+					if (check.count < 2) { fail(here, "needs <atleast> 2 or more: how many alike make a patch"); }
+					if (!child->getAttribute("from").empty() || !child->getAttribute("to").empty())
+					{
+						fail(here, "has an <atleast> and an edge: it finds so many alike that connect, or with from= and to= a chain from one edge to another");
+					}
+				}
+				else if (tag == "connects")
+				{
+					if (!check.alike.empty()) { fail(here, "has an <alike> and no <atleast>: how many alike make a patch"); }
 					const auto edgeOf = [&](const char* attribute)
 					{
 						const std::string side = requireAttribute(*child, attribute, here);

@@ -1,6 +1,6 @@
 # The shipped games
 
-80 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
+84 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
 
 ## The key convention
 
@@ -40,6 +40,7 @@ The tables list only keys beyond that.
 | `skyshield` | W A S D move the sight, Space sends a flare | `<aim>`, flares trailing a [`<tether>`](pictures.md#sprites), waves as scenes |
 | `subhunt` | A/D, Space rolls barrels | barrels off both sides, submarines laying mines, 90 seconds |
 | `hivebreaker` | W A S D fly, Space fires | a guard bee that [`<seek>`](objects.md#parts-of-an-object)s, the comb a moving map |
+| `picnic` | W A S D walk, the arrows throw; on a pad the left stick walks, the right one throws | an original arena shooter of the two-stick kind: a cat with a picnic, ants and wasps from every side, peas thrown eight ways while walking any other, by the [right stick](input.md#keys)'s four buttons; its computer plays the demo |
 | `mossworm` | W A S D move the gardener, Space throws a seed | an original garden shooter: a worm, a [chain](maps.md#cells) that [splits](maps.md#cells) where hit, through a bed of stones; an unseen line holding the gardener in the patch; a beetle zigzagging across it now and then, eating stones |
 
 ## Crossing, catching, duelling
@@ -84,6 +85,7 @@ The tables list only keys beyond that.
 |---|---|---|
 | `quadfall` | A/D move, W/E/X turn clockwise, Q counterclockwise, S drops faster, Space drops at once, C holds | an original game of falling shapes of four pebbles: [cells](maps.md#cells), standard turns and kicks, full rows cleared, the next shape and the hold by `<send>`, a drop shadow by a [`<landing>` mark](boards.md#marks) |
 | `beaddrop` | A/D move, W/E/X/Space turn the beads, Q turns back, S drops faster | an original game of rods of three beads: lines of three alike, chains by `<fall />`, each round of a chain worth more |
+| `tidepool` | as Bead Drop | an original game of pairs of anemones: a pair laid over a step comes apart by [`<settle><fall /></settle>`](maps.md#settling-and-joining), and four that touch in any shape go by a [`<connects><atleast>`](maps.md#checks), each round of a chain worth more |
 | `capsules` | as Quadfall, without the drop | an original game of germs and capsules; halves that stay joined ([`<joins>`](maps.md#cells)) |
 | `snake` | W A S D or arrows | a [chain](maps.md#cells) for a body, food in a free cell |
 | `fenceline` | W A S D move the marker | an original area-claiming game on true lines, a [`<field>`](maps.md#fields-of-lines) whose open part is one polygon: the marker `<rides>` every fence and `<draws />` new ones, claiming the side without the wisp; standing still out there lights a `<fuse>`; sparks ride the fences after it |
@@ -91,6 +93,8 @@ The tables list only keys beyond that.
 | `crates` | W A S D or arrows walk, U/Backspace undo, R restarts the room | six rooms of crates to push onto spots: [`<shove />`](maps.md#pushing-merging-and-counting), a floor layer, `<count><here /></count>`, `<undo />`; each room's fewest moves kept (`<keeps>`) |
 | `doubles` | W A S D or arrows slide, U/Backspace undo | a four by four board of numbers that add up when equal: `<slide class>`, [`<merge>`](maps.md#pushing-merging-and-counting), pairs counted `<around>`, a new number a 4 one time in ten by a [`<compare>`](format.md#arithmetic-as-tags), `<undo />` |
 | `minefield` | W A S D or arrows or the mouse point, Space/left click opens, F/right click flags | nine by nine, ten mines laid after the first press, never under it: counts `<around>`, a [flood](maps.md#pushing-merging-and-counting) by `<trigger><around /></trigger>` |
+| `bramble` | W A S D or arrows or the mouse point, Space/left click picks | an original berry-picking puzzle: a patch of one color comes off at a press by a flood, the rest falls, and bare columns [close up](maps.md#closing-up) by `<slide><columns /></slide>` |
+| `geode` | W A S D or arrows dig, R starts the cave again | an original digging puzzle in three caves: rocks that fall and roll off one another, each looking at one cell at a time by [`<count><beside>`](maps.md#pushing-merging-and-counting) |
 | `tumblers` | A/D pick a dial, W/S turn it (or the arrows), Space tries | an original code-breaking game: four hidden colours of six found in ten tries, each try answered by two [`<match>`es](commands.md#numbers), right in place and right colour only; the tries copied onto a board by `<spawn>` into cells |
 | `belfry` | W A S D or arrows ring the four bells | an original copy-the-tune game: a peal a stroke longer each round, ringer then player; the peal is a [list in holders](cards.md#the-pack), sent on stroke by stroke and back again; a bell rung by a `<once />` animation |
 

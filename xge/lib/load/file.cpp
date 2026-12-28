@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <set>
 #include <sstream>
@@ -131,12 +132,11 @@ namespace xge
 			}
 		}
 
-		// Other rows fit the map: as many, as wide, of characters it knows.
-		void checkRows(const XmlNode& map, const std::vector<std::string>& rows)
+		// Other rows fit the map: as many, as wide, of characters it knows,
+		// or one written as its piece does.
+		void checkRows(const XmlNode& map, const std::vector<std::string>& rows, std::string characters)
 		{
 			const std::string where = "map '" + map.getAttribute("name") + "'";
-			std::string characters = ".";
-			addPicked(map, characters);
 			std::size_t count = 0;
 			std::size_t width = 0;
 			for (std::unique_ptr<XmlNode> child = map.getFirstChild(); child; child = child->getNextSibling())
@@ -158,17 +158,46 @@ namespace xge
 			}
 		}
 
-		void checkMaps(const XmlNode& node, const MapRows& begin, std::set<std::string>& found)
+		// Whether a map says how it lies: a piece the scenes' maps are taken
+		// from may only say what can be on it.
+		bool isLaidOut(const XmlNode& map)
+		{
+			for (std::unique_ptr<XmlNode> child = map.getFirstChild(); child; child = child->getNextSibling())
+			{
+				if (child->getName() == "row" || child->getName() == "rows") { return true; }
+			}
+			return false;
+		}
+
+		template <typename Seen>
+		void forEachMap(const XmlNode& node, const MapRows& begin, const Seen& seen)
 		{
 			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
 			{
 				const auto rows = child->getName() == "map" ? begin.find(child->getAttribute("name")) : begin.end();
-				if (rows != begin.end())
-				{
-					checkRows(*child, rows->second);
-					found.insert(rows->first);
-				}
-				checkMaps(*child, begin, found);
+				if (rows != begin.end()) { seen(*child, rows->second); }
+				forEachMap(*child, begin, seen);
+			}
+		}
+
+		void checkMaps(const XmlNode& root, const MapRows& begin)
+		{
+			std::map<std::string, std::string> characters;
+			forEachMap(root, begin, [&](const XmlNode& map, const std::vector<std::string>&)
+			{
+				addPicked(map, characters.try_emplace(map.getAttribute("name"), ".").first->second);
+			});
+			std::set<std::string> found;
+			forEachMap(root, begin, [&](const XmlNode& map, const std::vector<std::string>& rows)
+			{
+				if (!isLaidOut(map)) { return; }
+				const std::string name = map.getAttribute("name");
+				checkRows(map, rows, characters[name]);
+				found.insert(name);
+			});
+			for (const auto& [name, rows] : begin)
+			{
+				if (found.count(name) == 0) { throw std::runtime_error("the game has no map named '" + name + "'"); }
 			}
 		}
 
@@ -176,12 +205,7 @@ namespace xge
 		std::unique_ptr<XmlNode> beginningFrom(std::unique_ptr<XmlNode> root, const MapRows& begin)
 		{
 			if (begin.empty()) { return root; }
-			std::set<std::string> found;
-			checkMaps(*root, begin, found);
-			for (const auto& [name, rows] : begin)
-			{
-				if (found.count(name) == 0) { throw std::runtime_error("the game has no map named '" + name + "'"); }
-			}
+			checkMaps(*root, begin);
 			return std::make_unique<WithRows>(std::move(root), begin);
 		}
 

@@ -1813,8 +1813,11 @@
 
   <xs:complexType name="slideType">
     <xs:annotation>
-      <xs:documentation><![CDATA[slide: on a map with <cells />, a cell at a time that way until the next is refused; with class=, every piece of that class on cells, the one nearest that way first, refused when none moved.]]></xs:documentation>
+      <xs:documentation><![CDATA[slide: on a map with <cells />, a cell at a time that way until the next is refused; with class=, every piece of that class on cells, the one nearest that way first, refused when none moved. <columns /> (left or right, of a class): each column that holds only that class goes whole, over the empty columns that way.]]></xs:documentation>
     </xs:annotation>
+    <xs:sequence>
+      <xs:element name="columns" type="emptyType" minOccurs="0" />
+    </xs:sequence>
     <xs:attribute name="direction" type="directionType" use="required" />
     <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
   </xs:complexType>
@@ -1825,7 +1828,9 @@
         Cells about the object running a <count> or a <trigger>, on any map
         of cells laid in the same place: here, its own; around, the eight round
         it (<straight />: the four beside it), with <alike variable> only the
-        pieces whose number is the object's own.
+        pieces whose number is the object's own; beside, the one cell that
+        way, slants too. A <count> with one of them and no class= counts any
+        piece there.
       ]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
@@ -1841,6 +1846,11 @@
     <xs:choice>
       <xs:element name="here" type="emptyType" />
       <xs:element name="around" type="aroundType" />
+      <xs:element name="beside">
+        <xs:complexType>
+          <xs:attribute name="direction" type="hopDirectionType" use="required" />
+        </xs:complexType>
+      </xs:element>
     </xs:choice>
   </xs:group>
 
@@ -2118,13 +2128,13 @@
       </xs:element>
       <xs:element name="count">
         <xs:annotation>
-          <xs:documentation><![CDATA[count: the variable into= (owner.variable) takes how many objects of that class are in play now; with <here /> or <around />, only in those cells about the object running it]]></xs:documentation>
+          <xs:documentation><![CDATA[count: the variable into= (owner.variable) takes how many objects of that class are in play now; with <here />, <around /> or <beside />, only in those cells about the object running it, and of any class with no class=]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:sequence>
             <xs:group ref="cellPlace" minOccurs="0" />
           </xs:sequence>
-          <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="class" type="xs:NMTOKEN" />
           <xs:attribute name="into" type="xs:NMTOKEN" use="required" />
           <xs:attributeGroup ref="whoAttribute" />
         </xs:complexType>
@@ -2427,10 +2437,19 @@
           <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
         </xs:complexType>
       </xs:element>
-      <xs:element name="settle" type="emptyType">
+      <xs:element name="settle">
         <xs:annotation>
-          <xs:documentation><![CDATA[settle: on a map with <cells />, a shape's cells stay as loose pieces and the shape is gone; then the map's checks]]></xs:documentation>
+          <xs:documentation><![CDATA[settle: on a map with <cells />, a shape's cells stay as loose pieces and the shape is gone; with <fall />, the loose pieces of the map (with class=, of that class) then drop onto what is under them; then the map's checks]]></xs:documentation>
         </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="fall" minOccurs="0">
+              <xs:complexType>
+                <xs:attribute name="class" type="xs:NMTOKEN" />
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
       </xs:element>
       <xs:element name="slide" type="slideType" />
       <xs:element name="cycle">
@@ -4082,7 +4101,7 @@
 
   <xs:complexType name="checksType">
     <xs:annotation>
-      <xs:documentation><![CDATA[A cell map's checks: <full> is a row every cell of which holds a loose piece (of class=, if given); its commands run once for each. <line> is every line of so many alike. <connects> is a chain of pieces of a class, each beside the next, from one edge of the map to another.]]></xs:documentation>
+      <xs:documentation><![CDATA[A cell map's checks: <full> is a row every cell of which holds a loose piece (of class=, if given); its commands run once for each. <line> is every line of so many alike. <connects> is pieces of a class, each beside the next: a chain from one edge of the map to another, or a patch of so many alike.]]></xs:documentation>
     </xs:annotation>
     <xs:choice maxOccurs="unbounded">
       <xs:element name="full">
@@ -4132,16 +4151,22 @@
       <xs:element name="connects">
         <xs:annotation>
           <xs:documentation><![CDATA[
-            connects: pieces of class=, each beside the next (four ways on a square map, six on <hex />), reach from the map's edge from= to its edge to=; its commands run once for the first such chain.
+            connects: pieces of class=, each beside the next (four ways on a square map, six on <hex />). With from= and to=, a chain of them from one edge of the map to another; its commands run once for the first such chain. With <atleast>, every patch, of any form, of so many alike (of one group, or by <alike variable>), at once, asked again after its commands until none.
           ]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:sequence>
+            <xs:element name="atleast" type="xs:positiveInteger" minOccurs="0" />
+            <xs:element name="alike" minOccurs="0">
+              <xs:complexType>
+                <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
+              </xs:complexType>
+            </xs:element>
             <xs:group ref="checkCommands" maxOccurs="unbounded" />
           </xs:sequence>
           <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
-          <xs:attribute name="from" type="mapEdgeType" use="required" />
-          <xs:attribute name="to" type="mapEdgeType" use="required" />
+          <xs:attribute name="from" type="mapEdgeType" />
+          <xs:attribute name="to" type="mapEdgeType" />
         </xs:complexType>
       </xs:element>
     </xs:choice>

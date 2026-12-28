@@ -83,6 +83,7 @@ add_executable(xgetest
 	"xge/tests/games/test_tumblers.cpp"
 	"xge/tests/engine/test_cells.cpp"
 	"xge/tests/engine/test_puzzles.cpp"
+	"xge/tests/engine/test_touching.cpp"
 	"xge/tests/engine/test_lines_and_pixels.cpp"
 	"xge/tests/engine/test_bitmap_sprites.cpp"
 	"xge/tests/engine/test_svg_sprites.cpp"

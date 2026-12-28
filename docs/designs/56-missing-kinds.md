@@ -1,6 +1,6 @@
 # Kinds of game still missing
 
-**Status:** A survey. What it found to build is [block K of the plan](../plan.md#k-kinds-of-game-still-missing); nothing here is decided.
+**Status:** A survey. What it found to build is [block K of the plan](../plan.md#k-kinds-of-game-still-missing); what is built since says so.
 
 ## What we looked for
 
@@ -26,15 +26,21 @@ Each was written as a small game and played with no window.
 | Keys that go to the player nearest the ball | `<condition class="blue" distance="ball"><lowest />` gives `self` one look and `others` another, and the keys' trigger says `from=` that look |
 | Bursting the colour group pressed | a flood, `<trigger class="tile"><around><straight /><alike variable="hue" /></around></trigger>`, then `<slide class="tile" direction="down" />` |
 
+## Built since
+
+| Kind | Said by | Game |
+|---|---|---|
+| Groups of pieces that touch (Chain Shot, Puyo Puyo) | `<connects>` with an `<atleast>`, `<settle><fall /></settle>` and `<slide><columns />` ([why](06-groups.md#cells), [and](28-cell-puzzles.md)) | Tidepool, Bramble |
+| One cell beside (Boulder Dash's rolling rocks) | [`<beside>`](28-cell-puzzles.md) in a count or a trigger | Geode |
+| A second stick (Robotron) | [four buttons](08-input.md) | Picnic |
+
 ## Missing
 
-- **Groups of pieces that touch** (Chain Shot, Puyo Puyo; Go's captures). A check finds rows, lines and chains from edge to edge, not a patch. Tried: a timer on every tile that floods its patch, adds it up in a number on another object, and bursts it at four. It plays, but it is three rules and a clock for one idea, and says nothing a reader or another platform would know as "four that touch". An emptied column cannot be closed up at all.
-- **One cell beside** (Boulder Dash's rocks rolling off one another, mahjong solitaire's tiles free on the left or right). `<around>` counts all eight or all four; none asks about the cell on the left, or down and to the left.
 - **Chasing on cells, eight ways** (Chase, or Robots, 1976). Tried: a robot steps by eight conditions on its column and row, which plays. `<hunt>` by hops has four ways, and of three robots given one on cells only one moved.
 - **A loop that catches what is inside it** (Quantum, Libble Rabble). `<fill>` claims cells that hold nothing and a `<field>` claims ground, on lines across and down; neither can say what a line drawn any way has gone round.
 - **Moves by distance and ground** (Archon, war games). `<moves>` lists single steps and endless slides, not "up to four squares, round what is in the way", nor ground that costs more to cross. Eastern Front, the best known, scrolls; a smaller one need not.
 - **Chess by its full rules.** Crownfall is chess-like by choice, with [no check](26-board-games.md). A `<step class>` may also end on an empty cell, so not even a pawn's capture can be said exactly; nor its first move of two, en passant, castling.
-- **A second stick** (Robotron, Space Dungeon, Black Widow). A pad's left stick is read, its right stick is not; shots eight ways by keys need a rule for each pair of keys.
+- **Go's captures.** A patch can be found by its size, not by having no empty cell left beside it.
 - **A snake through a tunnel.** A chain cannot wrap round its map.
 - **Words** (Hangman, Word Zapper). `<type>` takes letters off the front of a word; a hidden word, asked for any letter anywhere in it, is not said.
 - **Sums among cards** (Cribbage's fifteens): a pattern compares by `<alike>` and `<run>` only. **Bridge** also needs one player to play a partner's hand.

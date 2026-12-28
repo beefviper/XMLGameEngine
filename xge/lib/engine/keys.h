@@ -47,20 +47,23 @@ namespace xge
 
 		// The mouse's buttons, and two gamepads' buttons (an Xbox layout:
 		// A B X Y, the shoulders, Back and Start), each pad's directions
-		// from its d-pad or its left stick pushed past halfway. The window
+		// from its d-pad or its left stick pushed past halfway, and its
+		// right stick's as four of their own (Up2...). The window
 		// reports what is down (Controls, below); Engine turns the changes
 		// into presses and releases like a key's.
 		MouseLeft, MouseRight, MouseMiddle,
-		Pad1A, Pad1B, Pad1X, Pad1Y, Pad1LB, Pad1RB, Pad1Back, Pad1Start, Pad1Up, Pad1Down, Pad1Left, Pad1Right,
-		Pad2A, Pad2B, Pad2X, Pad2Y, Pad2LB, Pad2RB, Pad2Back, Pad2Start, Pad2Up, Pad2Down, Pad2Left, Pad2Right,
+		Pad1A, Pad1B, Pad1X, Pad1Y, Pad1LB, Pad1RB, Pad1Back, Pad1Start, Pad1Up, Pad1Down, Pad1Left, Pad1Right, Pad1Up2, Pad1Down2, Pad1Left2, Pad1Right2,
+		Pad2A, Pad2B, Pad2X, Pad2Y, Pad2LB, Pad2RB, Pad2Back, Pad2Start, Pad2Up, Pad2Down, Pad2Left, Pad2Right, Pad2Up2, Pad2Down2, Pad2Left2, Pad2Right2,
 
 		Count
 	};
 
 	// The buttons of one gamepad, in KeyCode's order from PadNA.
-	enum class PadButton { A, B, X, Y, LB, RB, Back, Start, Up, Down, Left, Right, Count };
+	enum class PadButton { A, B, X, Y, LB, RB, Back, Start, Up, Down, Left, Right, Up2, Down2, Left2, Right2, Count };
 
 	constexpr std::size_t padButtonCount = static_cast<std::size_t>(PadButton::Count);
+	// Those a window reads; the right stick's directions come from where it is.
+	constexpr std::size_t padReadCount = static_cast<std::size_t>(PadButton::Up2);
 	constexpr std::size_t padCount = 2;
 
 	// The key a pad's button is: pad 0 or 1.
@@ -80,9 +83,11 @@ namespace xge
 	struct Pad
 	{
 		bool connected{};
-		std::array<bool, padButtonCount> buttons{};  // the d-pad's directions included, not the stick's
+		std::array<bool, padButtonCount> buttons{};  // the d-pad's directions included, not the sticks'
 		float x{};  // the left stick, -1 (left) to 1 (right)
 		float y{};  // -1 (up) to 1 (down)
+		float x2{};  // the right stick, the same
+		float y2{};
 	};
 
 	struct Controls

@@ -1,0 +1,555 @@
+<!-- tidepool.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 28, 2026 -->
+
+<!--
+  Tidepool, an original game of matching sea creatures: anemones drift down
+  into a rock pool in twos, six across and twelve deep. Each of the two
+  drops on by itself when it has nothing under it. Four or more of a color
+  that touch, in a row, a square or round any corner, float away, and what
+  was over them comes down, which can bring four more together: a chain,
+  each round of it worth more than the one before. Every eight matches the
+  tide comes in faster. The game is over when a new pair has no room to
+  come in.
+
+  A and D or the arrows move the pair; W, Up, E, X or Space turns it, Q the
+  other way; S or Down drops it faster while held. Pause pauses; 1 starts,
+  Space plays again.
+
+  How it is written:
+  * The pool is a <map> of <cells />, and the pair a <shape> of two cells,
+    each an anemone of any color at random (a group of groups).
+  * <settle><fall /></settle>: the pair comes apart, each half falls as far
+    as it can, and only then does the pool ask its checks.
+  * The check is <connects class="anemone"><atleast>4</atleast>: every patch
+    of so many alike, whatever its form. <clear /> takes them, <fall />
+    drops what is left, and it is asked again until there is none.
+  * A chain counts for more: each round of the check counts status.chain
+    up (a landing starts it at 0), and a round scores 40 times the chain
+    times the level.
+  * The next pair waits on a ledge, a second map, only shown, until it is
+    sent in.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Tidepool">
+    <width>600</width>
+    <height>620</height>
+  </window>
+  <variables>
+    <variable name="cell">40</variable>
+    <variable name="left">60</variable>
+    <variable name="top">80</variable>
+    <variable name="panel">400</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>80</size><color>cyan</color></style>
+    <style name="prompt"><size>32</size></style>
+    <style name="help"><size>22</size><color>lightgrey</color></style>
+    <style name="label"><size>24</size><color>lightgrey</color></style>
+    <style name="hud"><size>40</size></style>
+  </styles>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>70</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>TIDEPOOL</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-140</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>3</rows>
+          <padding><y>36</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-20</offset></centered></y></position>
+          <row number="1"><sprite><text><content>a and d or the arrows move, w or spacebar turns</content></text></sprite></row>
+          <row number="2"><sprite><text><content>s or down drops faster, q turns back, pause key pauses</content></text></sprite></row>
+          <row number="3"><sprite><text><content>four of a color that touch float away</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>110</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="lines">0</variable>
+            <variable name="level">1</variable>
+            <variable name="next">8</variable>
+            <variable name="gravity">0.75</variable>
+            <variable name="over">0</variable>
+            <variable name="chain">0</variable>
+          </variables>
+        </object>
+        <object name="frame">
+          <sprite><rectangle><width>
+            <add>
+              <value><multiply><value>6</value><value>cell</value></multiply></value>
+              <value>8</value>
+            </add>
+          </width><height>
+            <add>
+              <value><multiply><value>12</value><value>cell</value></multiply></value>
+              <value>8</value>
+            </add>
+          </height><color>grey</color></rectangle></sprite>
+          <position><x><subtract><value>left</value><value>4</value></subtract></x><y><subtract><value>top</value><value>4</value></subtract></y></position>
+        </object>
+        <object name="well">
+          <sprite><rectangle><width><multiply><value>6</value><value>cell</value></multiply></width><height><multiply><value>12</value><value>cell</value></multiply></height><color>darkblue</color></rectangle></sprite>
+          <position><x>left</x><y>top</y></position>
+        </object>
+        <object name="scorelabel">
+          <sprite><text style="label"><content>SCORE</content></text></sprite>
+          <position><x>panel</x><y>top</y></position>
+        </object>
+        <object name="score">
+          <sprite><text style="hud"><number>status.score</number></text></sprite>
+          <position><x>panel</x><y><add><value>top</value><value>30</value></add></y></position>
+        </object>
+        <object name="lineslabel">
+          <sprite><text style="label"><content>MATCHES</content></text></sprite>
+          <position><x>panel</x><y><add><value>top</value><value>100</value></add></y></position>
+        </object>
+        <object name="lines">
+          <sprite><text style="hud"><number>status.lines</number></text></sprite>
+          <position><x>panel</x><y><add><value>top</value><value>130</value></add></y></position>
+        </object>
+        <object name="levellabel">
+          <sprite><text style="label"><content>LEVEL</content></text></sprite>
+          <position><x>panel</x><y><add><value>top</value><value>200</value></add></y></position>
+        </object>
+        <object name="level">
+          <sprite><text style="hud"><number>status.level</number></text></sprite>
+          <position><x>panel</x><y><add><value>top</value><value>230</value></add></y></position>
+        </object>
+        <object name="nextlabel">
+          <sprite><text style="label"><content>NEXT</content></text></sprite>
+          <position><x>panel</x><y><add><value>top</value><value>300</value></add></y></position>
+        </object>
+        <object name="nextbox">
+          <sprite><rectangle><width><add><value><multiply><value>2</value><value>cell</value></multiply></value><value>16</value></add></width><height>
+            <add>
+              <value><multiply><value>1</value><value>cell</value></multiply></value>
+              <value>16</value>
+            </add>
+          </height><color>grey</color></rectangle></sprite>
+          <position><x><subtract><value>panel</value><value>8</value></subtract></x><y><add><value>top</value><value>332</value></add></y></position>
+        </object>
+        <object name="nextwell">
+          <sprite><rectangle><width><add><value><multiply><value>2</value><value>cell</value></multiply></value><value>8</value></add></width><height>
+            <add>
+              <value><multiply><value>1</value><value>cell</value></multiply></value>
+              <value>8</value>
+            </add>
+          </height><color>darkblue</color></rectangle></sprite>
+          <position><x><subtract><value>panel</value><value>4</value></subtract></x><y><add><value>top</value><value>336</value></add></y></position>
+        </object>
+
+        <!-- the next pair waits on its ledge, only shown, until it is sent in -->
+        <map name="next">
+          <tile><width>cell</width><height>cell</height></tile>
+          <position><x>panel</x><y><add><value>top</value><value>340</value></add></y></position>
+          <columns>2</columns>
+          <rows>1</rows>
+          <cells />
+        </map>
+
+        <!-- the pool: six cells across, twelve down -->
+        <map name="board">
+          <tile><width>cell</width><height>cell</height></tile>
+          <position><x>left</x><y>top</y></position>
+          <columns>6</columns>
+          <rows>12</rows>
+          <cells />
+
+          <!-- an anemone of each color; o in a shape is any one of them -->
+          <group name="anemones" class="anemone" char="o">
+            <sprite><circle><radius>
+              <subtract>
+                <value><divide><value>cell</value><value>2</value></divide></value>
+                <value>2</value>
+              </subtract>
+            </radius></circle></sprite>
+            <group name="red"><sprite><circle><color>red</color></circle></sprite></group>
+            <group name="gold"><sprite><circle><color>gold</color></circle></sprite></group>
+            <group name="green"><sprite><circle><color>green</color></circle></sprite></group>
+            <group name="purple"><sprite><circle><color>purple</color></circle></sprite></group>
+          </group>
+
+          <!-- the falling pair -->
+          <group name="pieces" class="falling">
+            <collisions>
+              <!-- a fall refused by an anemone or the floor: it lands -->
+              <collision class="anemone" side="bottom"><trigger action="land" /></collision>
+              <collision edge="bottom"><trigger action="land" /></collision>
+            </collisions>
+            <actions>
+              <action name="left"><move direction="left">10<wait>0.2</wait></move></action>
+              <action name="right"><move direction="right">10<wait>0.2</wait></move></action>
+              <action name="faster"><move direction="down">20</move></action>
+              <action name="turn"><turn direction="clockwise" /><play sound="turn" /></action>
+              <action name="back"><turn direction="counterclockwise" /><play sound="turn" /></action>
+              <action name="land">
+                <set variable="status.chain">0</set>
+                <settle><fall /></settle>
+                <play sound="land" />
+                <set variable="status.over">1</set>
+                <send object="pieces" from="next" into="board"><column>3</column><row>1</row></send>
+                <spawn object="pieces" into="next"><random /></spawn>
+                <set variable="status.over">0</set>
+              </action>
+            </actions>
+            <timers>
+              <timer><every>status.gravity</every><hop direction="down" /></timer>
+            </timers>
+            <group name="pair">
+              <shape>
+                <row>oo</row>
+              </shape>
+            </group>
+          </group>
+
+          <!-- four or more alike that touch go; what is above drops; again -->
+          <checks>
+            <connects class="anemone">
+              <atleast>4</atleast>
+              <clear />
+              <fall />
+              <inc variable="status.lines" />
+              <inc variable="status.chain" />
+              <inc variable="status.score">
+                <multiply>
+                  <value>40</value>
+                  <value>status.chain</value>
+                  <value>status.level</value>
+                </multiply>
+              </inc>
+              <play sound="match" />
+            </connects>
+          </checks>
+        </map>
+      </objects>
+      <inputs>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="pieces" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="pieces" action="right" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="pieces" action="faster" /></input>
+        <input><button>w</button><button>up</button><button>x</button><button>e</button><button>space</button><button>pad1.a</button><trigger object="pieces" action="turn" /></input>
+        <input><button>q</button><button>pad1.b</button><trigger object="pieces" action="back" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="over">
+          <equal>1</equal>
+          <play sound="over" />
+          <push state="over" />
+        </condition>
+        <!-- every eight matches: the next level, faster -->
+        <condition object="status" variable="lines">
+          <atleast>status.next</atleast>
+          <inc variable="status.level" />
+          <inc variable="status.next">8</inc>
+          <set variable="status.gravity"><multiply><value>status.gravity</value><value>0.8</value></multiply></set>
+        </condition>
+      </conditions>
+      <timers>
+        <timer>
+          <after>0</after>
+          <spawn object="pieces"><random /><column>3</column><row>1</row></spawn>
+          <spawn object="pieces" into="next"><random /></spawn>
+        </timer>
+      </timers>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>NO ROOM</content><color>red</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="turn" wave="triangle"><note pitch="G5">0.03</note></sound>
+    <sound name="land"><note pitch="G2">0.05</note></sound>
+    <sound name="match" wave="triangle">
+      <note pitch="C6">0.03</note>
+      <note pitch="G5">0.03</note>
+      <note pitch="C6">0.03</note>
+      <note pitch="G6">0.08</note>
+    </sound>
+    <sound name="over">
+      <note pitch="C5" to="C2">1.1</note>
+    </sound>
+  </sounds>
+  <demo>
+    <seed>40740354</seed>
+    <seconds>30</seconds>
+    <press button="num1">0.5</press>
+    <release button="num1">0.567</release>
+    <press button="left">1</press>
+    <press button="x">1.25</press>
+    <release button="left">1.35</release>
+    <release button="x">1.35</release>
+    <press button="right">1.85</press>
+    <release button="right">1.95</release>
+    <press button="e">1.95</press>
+    <release button="e">2</release>
+    <press button="space">2.2</press>
+    <release button="space">2.45</release>
+    <press button="s">2.45</press>
+    <release button="s">2.55</release>
+    <press button="e">2.55</press>
+    <release button="e">2.75</release>
+    <press button="left">2.75</press>
+    <release button="left">2.85</release>
+    <press button="space">2.85</press>
+    <release button="space">3</release>
+    <press button="s">3</press>
+    <release button="s">3.1</release>
+    <press button="down">3.6</press>
+    <release button="down">3.8</release>
+    <press button="q">4</press>
+    <press button="s">4</press>
+    <release button="q">4.25</release>
+    <release button="s">4.25</release>
+    <press button="w">4.25</press>
+    <release button="w">4.35</release>
+    <press button="d">4.35</press>
+    <release button="d">4.6</release>
+    <press button="left">4.6</press>
+    <release button="left">4.8</release>
+    <press button="left">5.5</press>
+    <press button="s">5.5</press>
+    <release button="left">5.7</release>
+    <release button="s">5.7</release>
+    <press button="right">5.7</press>
+    <release button="right">6</release>
+    <press button="d">6</press>
+    <press button="left">6.1</press>
+    <release button="d">6.35</release>
+    <release button="left">6.35</release>
+    <press button="w">6.35</press>
+    <release button="w">6.55</release>
+    <press button="x">6.55</press>
+    <release button="x">6.8</release>
+    <press button="a">6.8</press>
+    <press button="s">6.8</press>
+    <release button="a">7</release>
+    <release button="s">7.5</release>
+    <press button="space">7.5</press>
+    <release button="space">8</release>
+    <press button="w">8</press>
+    <release button="w">8.5</release>
+    <press button="d">8.8</press>
+    <press button="left">8.8</press>
+    <release button="d">9</release>
+    <release button="left">9</release>
+    <press button="e">9.5</press>
+    <release button="e">9.75</release>
+    <press button="e">9.95</press>
+    <press button="right">9.95</press>
+    <release button="e">10</release>
+    <release button="right">10</release>
+    <press button="space">10</press>
+    <press button="w">10</press>
+    <release button="space">10.5</release>
+    <release button="w">10.5</release>
+    <press button="up">10.5</press>
+    <release button="up">11</release>
+    <press button="s">11</press>
+    <press button="space">11</press>
+    <release button="s">11.25</release>
+    <release button="space">11.25</release>
+    <press button="up">11.75</press>
+    <press button="x">11.75</press>
+    <release button="up">11.95</release>
+    <release button="x">11.95</release>
+    <press button="space">12</press>
+    <press button="up">12</press>
+    <release button="space">12.2</release>
+    <release button="up">12.2</release>
+    <press button="s">12.2</press>
+    <press button="w">12.3</press>
+    <release button="s">12.55</release>
+    <release button="w">12.55</release>
+    <press button="a">13.5</press>
+    <release button="a">13.6</release>
+    <press button="e">13.6</press>
+    <press button="right">13.6</press>
+    <release button="e">13.8</release>
+    <release button="right">13.8</release>
+    <press button="left">14</press>
+    <release button="left">14.1</release>
+    <press button="q">14.1</press>
+    <release button="q">14.85</release>
+    <press button="e">14.85</press>
+    <press button="space">14.85</press>
+    <release button="e">15</release>
+    <release button="space">15</release>
+    <press button="up">15</press>
+    <release button="up">15.25</release>
+    <press button="left">15.25</press>
+    <release button="left">15.45</release>
+    <press button="w">16</press>
+    <release button="w">16.45</release>
+    <press button="d">16.45</press>
+    <press button="x">16.45</press>
+    <release button="d">16.65</release>
+    <release button="x">16.65</release>
+    <press button="space">16.9</press>
+    <release button="space">17</release>
+    <press button="a">17.5</press>
+    <press button="x">17.5</press>
+    <release button="a">17.6</release>
+    <release button="x">17.6</release>
+    <press button="left">17.6</press>
+    <press button="space">17.6</press>
+    <release button="left">17.8</release>
+    <release button="space">17.8</release>
+    <press button="q">18</press>
+    <release button="q">18.2</release>
+    <press button="e">18.45</press>
+    <press button="w">18.45</press>
+    <release button="e">18.55</release>
+    <release button="w">18.55</release>
+    <press button="s">18.55</press>
+    <release button="s">19</release>
+    <press button="d">19.25</press>
+    <press button="left">19.25</press>
+    <release button="d">19.5</release>
+    <release button="left">19.5</release>
+    <press button="left">19.6</press>
+    <press button="w">19.6</press>
+    <release button="left">19.7</release>
+    <release button="w">19.7</release>
+    <press button="d">19.7</press>
+    <release button="d">19.95</release>
+    <press button="left">19.95</press>
+    <release button="left">20</release>
+    <press button="d">20</press>
+    <release button="d">20.1</release>
+    <press button="left">20.1</press>
+    <press button="right">20.1</press>
+    <release button="left">20.3</release>
+    <release button="right">20.3</release>
+    <press button="d">20.55</press>
+    <release button="d">21</release>
+    <press button="up">21</press>
+    <release button="up">21.1</release>
+    <press button="d">21.1</press>
+    <press button="e">21.1</press>
+    <release button="d">21.2</release>
+    <release button="e">21.2</release>
+    <press button="right">21.2</press>
+    <release button="right">21.9</release>
+    <press button="down">21.9</press>
+    <press button="x">21.9</press>
+    <release button="down">22</release>
+    <release button="x">22</release>
+    <press button="a">22.5</press>
+    <release button="a">22.75</release>
+    <press button="w">22.75</press>
+    <release button="w">23</release>
+    <press button="e">23</press>
+    <release button="e">23.75</release>
+    <press button="x">24</press>
+    <release button="x">24.2</release>
+    <press button="q">24.2</press>
+    <press button="s">24.2</press>
+    <release button="q">24.7</release>
+    <release button="s">24.7</release>
+    <press button="left">24.7</press>
+    <press button="space">24.7</press>
+    <release button="left">24.8</release>
+    <release button="space">24.8</release>
+    <press button="right">25.2</press>
+    <release button="right">25.7</release>
+    <press button="left">25.7</press>
+    <press button="up">25.7</press>
+    <release button="left">25.95</release>
+    <release button="up">25.95</release>
+    <press button="e">25.95</press>
+    <release button="e">26</release>
+    <press button="w">26.1</press>
+    <release button="w">26.35</release>
+    <press button="e">26.35</press>
+    <press button="left">26.35</press>
+    <release button="e">26.6</release>
+    <release button="left">26.6</release>
+    <press button="a">26.6</press>
+    <press button="up">26.6</press>
+    <release button="a">26.7</release>
+    <release button="up">26.7</release>
+    <press button="d">26.7</press>
+    <press button="w">26.7</press>
+    <release button="d">27</release>
+    <release button="w">27</release>
+    <press button="right">27</press>
+    <press button="up">27</press>
+    <release button="up">27.25</release>
+    <release button="right">27.75</release>
+    <press button="left">27.75</press>
+    <release button="left">28</release>
+    <press button="e">28.2</press>
+    <release button="e">28.7</release>
+    <press button="left">28.7</press>
+    <press button="x">28.7</press>
+    <release button="left">28.8</release>
+    <release button="x">28.8</release>
+    <press button="s">28.8</press>
+    <release button="s">28.9</release>
+    <press button="a">28.9</press>
+    <press button="left">28.9</press>
+    <release button="a">29</release>
+    <release button="left">29</release>
+    <press button="e">29</press>
+    <release button="e">29.2</release>
+    <press button="s">29.3</press>
+    <release button="s">29.4</release>
+    <press button="a">29.4</press>
+    <release button="a">29.9</release>
+    <press button="down">29.9</press>
+    <release button="down">30</release>
+  </demo>
+</game>

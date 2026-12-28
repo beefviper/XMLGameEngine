@@ -8,7 +8,8 @@
      finds each row with something of a class in every cell, from the bottom up;
      what it says to do then is done once for each. <line> finds every line of so
      many alike, of the same look or the same <alike variable="..." />, does what it
-     says for all of them at once, and looks again at what that left. -->
+     says for all of them at once, and looks again at what that left. A <connects> of so
+     many does the same with patches of them, each beside the next. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -19,20 +20,22 @@
   <xsl:template match="full/collapse" mode="knows" priority="2"><xsl:if test="not(../clear)">of a row that is not cleared</xsl:if></xsl:template>
 
   <xsl:template match="map[group/shape]/checks/line | checks/line/@class | line/atleast[number(.) = number(.)] | line/straight | line/alike | line/alike/@variable | line/clear[not(* or @*)] | line/fall[not(*)] | line/fall/@class" mode="knows" />
-  <xsl:template match="map[group/shape]/checks/line" mode="knows" priority="1">
+  <xsl:template match="connects[atleast]/@class | connects/atleast[number(.) = number(.)] | connects/alike | connects/alike/@variable | connects/clear[not(* or @*)] | connects/fall[not(*)] | connects/fall/@class" mode="knows" />
+  <xsl:template match="map[group/shape]/checks/line | map[group/shape]/checks/connects[atleast]" mode="knows" priority="1">
     <xsl:variable name="lying" select="ancestor::map/group[not(shape)][not(current()/@class) or @class = current()/@class]" />
     <xsl:choose>
-      <xsl:when test="count(../line) != 1">beside another</xsl:when>
+      <xsl:when test="count(../line | ../connects) != 1">beside another</xsl:when>
+      <xsl:when test="ancestor::map/cells/*">in cells that are not square</xsl:when>
       <xsl:when test="not($lying)">of things that are not there</xsl:when>
       <xsl:when test="$lying[2] and not(alike)">of several kinds of things, and not what is alike in them</xsl:when>
       <xsl:when test="alike and $lying[not(variables/variable/@name = current()/alike/@variable)]">of a number they do not have</xsl:when>
       <xsl:when test="not(clear) or count(*[not(self::atleast or self::straight or self::alike)][1] | clear[1]) != 1">that is not cleared first</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="line/fall" mode="knows" priority="1"><xsl:if test="count(ancestor::map/group[not(shape)][not(current()/@class) or @class = current()/@class]) != 1">of several kinds of things</xsl:if></xsl:template>
+  <xsl:template match="line/fall | connects/fall | settle/fall" mode="knows" priority="1"><xsl:if test="count(ancestor::map/group[not(shape)][not(current()/@class) or @class = current()/@class]) != 1">of several kinds of things</xsl:if></xsl:template>
 
-  <xsl:key name="falls" match="checks/line/fall" use="concat(generate-id(ancestor::map), @class)" />
-  <xsl:variable name="fallen" select="$checked/group[not(shape)][key('falls', concat(generate-id(..), @class)) or key('falls', generate-id(..))]" />
+  <xsl:key name="falls" match="checks/line/fall | checks/connects/fall | settle/fall" use="concat(generate-id(ancestor::map), @class)" />
+  <xsl:variable name="fallen" select="$maps/group[not(shape)][key('falls', concat(generate-id(..), @class)) or key('falls', generate-id(..))]" />
   <xsl:template match="map" mode="check-name"><xsl:text>check</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:template>
   <xsl:template name="check-names"><xsl:for-each select="$checked"><xsl:text>&#9;&#9;void </xsl:text><xsl:apply-templates select="." mode="check-name" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
     <xsl:for-each select="$fallen"><xsl:text>&#9;&#9;void fall</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
@@ -104,11 +107,11 @@
     </xsl:for-each>
   </xsl:template>
 
-  <xsl:template match="line" mode="check">
+  <xsl:template match="line | connects[atleast]" mode="check">
     <xsl:variable name="line" select="." />
     <xsl:variable name="map"><xsl:apply-templates select="ancestor::map" mode="field" /></xsl:variable>
     <xsl:variable name="groups" select="ancestor::map/group[not(shape)][not(current()/@class) or @class = current()/@class]" />
-    <xsl:variable name="lines"><xsl:value-of select="concat('cellsInLines(', $map, ', ', normalize-space(atleast), ', kindAt', substring(', true', 1, 6 * boolean(straight)), ')')" /></xsl:variable>
+    <xsl:variable name="lines"><xsl:value-of select="concat(substring('cellsInLines(', 1, 13 * boolean(self::line)), substring('cellsInPatches(', 1, 15 * boolean(self::connects)), $map, ', ', normalize-space(atleast), ', kindAt', substring(', true', 1, 6 * boolean(straight)), ')')" /></xsl:variable>
     <xsl:text>&#9;&#9;const auto kindAt = [this](Cell spot) -> std::optional&lt;</xsl:text>
     <xsl:choose>
       <xsl:when test="alike"><xsl:for-each select="$groups[1]/variables/variable[@name = current()/alike/@variable]"><xsl:variable name="count"><xsl:apply-templates select="." mode="is-count" /></xsl:variable><xsl:value-of select="concat(substring('int', 1, 3 * ($count != '')), substring('float', 1, 5 * ($count = '')))" /></xsl:for-each></xsl:when>
@@ -125,7 +128,7 @@
       <xsl:text>; }&#10;</xsl:text>
     </xsl:for-each>
     <xsl:text>&#9;&#9;&#9;return std::nullopt;&#10;&#9;&#9;};&#10;</xsl:text>
-    <xsl:text>&#10;&#9;&#9;// every line there is, and then those that what is left makes&#10;</xsl:text>
+    <xsl:value-of select="concat('&#10;&#9;&#9;// every ', substring('line', 1, 4 * boolean(self::line)), substring('patch', 1, 5 * boolean(self::connects)), ' there is, and then those that what is left makes&#10;')" />
     <xsl:value-of select="concat('&#9;&#9;for (std::vector&lt;Cell&gt; found = ', $lines, '; !found.empty(); found = ', $lines, ')&#10;&#9;&#9;{&#10;')" />
     <xsl:for-each select="*[not(self::atleast or self::straight or self::alike)]">
       <xsl:choose>
@@ -161,6 +164,34 @@ std::vector&lt;Cell&gt; cellsInLines(const Map&amp; map, std::size_t many, const
 			for (Cell cell = first; kindAt(cell) == kind; cell = cell + way) { line.push_back(cell); }
 			if (line.size() &gt;= many) { found.insert(found.end(), line.begin(), line.end()); }
 		}
+	}
+	return found;
+}
+</xsl:text></xsl:if>
+    <xsl:if test="$checked/checks/connects[atleast]"><xsl:text>
+// The cells in a patch of so many or more of one kind, each beside the next, round
+// any corner. The kind in a cell, if any, is what kindAt() says.
+template &lt;typename KindAt&gt;
+std::vector&lt;Cell&gt; cellsInPatches(const Map&amp; map, std::size_t many, const KindAt&amp; kindAt)
+{
+	std::vector&lt;Cell&gt; found;
+	std::vector&lt;Cell&gt; seen;
+	for (Cell first{ 1, 1 }; map.has(first); first = map.has(beside(first, Side::Right)) ? beside(first, Side::Right) : Cell{ 1, first.row + 1 })
+	{
+		const auto kind = kindAt(first);
+		const auto isSeen = [&amp;seen](Cell cell) { return std::find(seen.begin(), seen.end(), cell) != seen.end(); };
+		if (!kind || isSeen(first)) { continue; }
+		const std::size_t begins = seen.size();
+		seen.push_back(first);
+		for (std::size_t next = begins; next &lt; seen.size(); ++next)
+		{
+			for (const Side side : { Side::Left, Side::Right, Side::Top, Side::Bottom })
+			{
+				const Cell cell = beside(seen[next], side);
+				if (kindAt(cell) == kind &amp;&amp; !isSeen(cell)) { seen.push_back(cell); }
+			}
+		}
+		if (seen.size() - begins &gt;= many) { found.insert(found.end(), seen.begin() + static_cast&lt;std::ptrdiff_t&gt;(begins), seen.end()); }
 	}
 	return found;
 }

@@ -82,9 +82,12 @@ function withRows(script) {
     const name = maps[map.split('.').at(-1)];
     const written = new RegExp(`(\\nconst ${name} = \\{(?:\\n  .*)*?\\n  rows: )(?:\\[[^\\]]*\\]|Array\\(\\d+\\)\\.fill\\('[^']*'\\))`);
     changed = changed.replace(written, (_, before) => `${before}[\n${lines.map(line => `    '${line.replaceAll('\\', '\\\\')}',\n`).join('')}  ]`);
+    // and those each scene has of its own for it
+    const ofScene = new RegExp(`(\\n    ${name}: )\\[[^\\]]*\\]`, 'g');
+    changed = changed.replace(ofScene, (_, before) => `${before}[${lines.map(line => `'${line.replaceAll('\\', '\\\\')}'`).join(', ')}]`);
     // a map that is empty as it starts, where the page has no way to lay it
-    if (!/\.letters\[letter\]\?\./.test(script)) {
-      const start = new RegExp(`(\\nfunction start${name[0].toUpperCase()}${name.slice(1)}\\(\\) \\{(?:\\n  .*)*)\\n\\}`);
+    const start = new RegExp(`(\\nfunction start${name[0].toUpperCase()}${name.slice(1)}\\(\\) \\{(?:\\n  .*)*)\\n\\}`);
+    if (!/\.letters\[letter\]\?\./.test(script.match(start)?.[0])) {
       changed = changed.replace(start, (_, before) => `${before}
   ${name}.rows.forEach((letters, row) => [...letters].forEach((letter, column) => {
     const thing = ${name}.letters?.[letter]?.();
@@ -346,8 +349,9 @@ const told = {
   release(button) { return press(button, false); },
   point(x, y) { page.point(Number(x), Number(y)); },
   stick(pad, x, y) {
-    const its = pads[pad];
-    its.stick = [Number(x), Number(y)];
+    const [number, second] = pad.split('.');
+    const its = pads[number];
+    its.stick.splice(second ? 2 : 0, 2, Number(x), Number(y));
     readPad(its);
   },
   frame(seconds) {
@@ -527,9 +531,10 @@ const barely = 1e-7;
 // What has sounded since the test was quiet last.
 let heard = new Set();
 
-// The buttons down on each pad, by the browser's numbers, and how far its stick is pushed.
+// The buttons down on each pad, by the browser's numbers, and how far its
+// sticks are pushed, the left one and then the right.
 let pads;
-const padAt = index => ({ index, down: new Set(), stick: [0, 0] });
+const padAt = index => ({ index, down: new Set(), stick: [0, 0, 0, 0] });
 
 // A page that takes no pad does nothing with one.
 function readPad({ index, down, stick }) {
@@ -539,6 +544,14 @@ function readPad({ index, down, stick }) {
 function pressPad(button, isDown) {
   const [pad, name] = button.split('.');
   const number = ['a', 'b', 'x', 'y', 'lb', 'rb', , , 'back', 'start', , , 'up', 'down', 'left', 'right'].indexOf(name);
+  // the right stick's ways are how far it is pushed
+  const pushed = { up2: [3, -1], down2: [3, 1], left2: [2, -1], right2: [2, 1] }[name];
+  if (pushed) {
+    const [axis, far] = pushed;
+    pads[pad].stick[axis] = isDown ? far : 0;
+    readPad(pads[pad]);
+    return 'yes';
+  }
   if (number < 0) return '?';
   if (isDown) pads[pad].down.add(number);
   else pads[pad].down.delete(number);

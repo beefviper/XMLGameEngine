@@ -161,6 +161,36 @@ TEST_CASE("a pad's stick pushed past halfway is its direction", "[controls]")
 	CHECK(pail.velocity.x > 0.0f);
 }
 
+TEST_CASE("a pad's right stick is four buttons of its own", "[controls]")
+{
+	ScratchGame file(gameWith("<input><button>pad1.right2</button><button>pad2.up2</button><trigger object=\"paddle\" action=\"right\" /></input>"));
+	Game game(file.path.string());
+	Engine engine(game, std::make_unique<NullWindow>());
+	const Object& paddle = game.object("paddle");
+	Controls controls;
+	controls.pads[0].connected = true;
+	engine.handleControls(controls);
+
+	// The left stick does not press them.
+	controls.pads[0].x = 1.0f;
+	engine.handleControls(controls);
+	CHECK(paddle.velocity.x == 0.0f);
+	controls.pads[0].x2 = 0.4f;
+	engine.handleControls(controls);
+	CHECK(paddle.velocity.x == 0.0f);
+	controls.pads[0].x2 = 0.9f;
+	engine.handleControls(controls);
+	CHECK(paddle.velocity.x == 120.0f);
+	controls.pads[0].x2 = 0.0f;
+	engine.handleControls(controls);
+	CHECK(paddle.velocity.x == 0.0f);
+
+	controls.pads[1].connected = true;
+	controls.pads[1].y2 = -1.0f;
+	engine.handleControls(controls);
+	CHECK(paddle.velocity.x == 120.0f);
+}
+
 TEST_CASE("the mouse moves Embers's pail across the window as the paddle did", "[controls]")
 {
 	Game game{ "descriptions/embers.xml" };

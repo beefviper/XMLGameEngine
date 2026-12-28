@@ -1,0 +1,248 @@
+<!-- bramble.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 28, 2026 -->
+
+<!--
+  What Bramble should do.
+
+  The hedge is 12 by 8 cells of 40, from 40, 80. Most tests grow it by hand: reds and golds
+  turn about, so none touches its like, and a patch or two among them.
+-->
+<tests game="bramble" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game with a berry in every cell</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.05</wait>
+    <expect class="berry" total="count"><equal>96</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="moves" from="playing">
+    <says>the basket goes a cell a press, and stays on the hedge</says>
+    <expect map="hand">
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>.....@......</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+    <tap button="w" /> <tap button="d" /> <tap button="d" />
+    <expect map="hand">
+      <row>............</row>
+      <row>............</row>
+      <row>.......@....</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+    </expect>
+    <tap button="s">9</tap> <tap button="a">12</tap>
+    <expect map="hand">
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>............</row>
+      <row>@...........</row>
+    </expect>
+  </test>
+
+  <test name="patch">
+    <says>space picks the whole patch round every corner, and what is above falls</says>
+    <map name="board">
+      <row>ryryryryryry</row>
+      <row>yryryryryryr</row>
+      <row>ryryryryryry</row>
+      <row>yryryggryryr</row>
+      <row>ryryryggryry</row>
+      <row>yryryrgryryr</row>
+      <row>ryryryryryry</row>
+      <row>yryryryryryr</row>
+    </map>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.3</wait>
+    <tap button="space" />
+    <expect sound="pick" />
+    <wait>0.1</wait>
+    <expect object="green" total="count"><equal>0</equal></expect>
+    <expect object="status" variable="score"><equal>25</equal></expect>
+    <expect map="board">
+      <row>ryryr...ryry</row>
+      <row>yryryy.yyryr</row>
+      <row>ryryrr.rryry</row>
+      <row>yryryyryyryr</row>
+      <row>ryryryyrryry</row>
+      <row>yryryrrryryr</row>
+      <row>ryryryryryry</row>
+      <row>yryryryryryr</row>
+    </expect>
+  </test>
+
+  <test name="alone">
+    <says>a berry with none of its color beside it cannot be picked</says>
+    <map name="board">
+      <row>ryggryryryry</row>
+      <row>yryryryryryr</row>
+      <row>ryryryryryry</row>
+      <row>yryryryryryr</row>
+      <row>ryryryryryry</row>
+      <row>yryryryryryr</row>
+      <row>ryryryryryry</row>
+      <row>yryryryryryr</row>
+    </map>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.3</wait>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect class="berry" total="count"><equal>96</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="mouse" from="alone">
+    <says>a click picks where it points, and with no two left that touch it is over</says>
+    <point><x>180</x><y>100</y></point>
+    <tap button="mouse.left" />
+    <wait>0.1</wait>
+    <expect class="berry" total="count"><equal>94</equal></expect>
+    <expect object="status" variable="score"><equal>4</equal></expect>
+    <expect state="over"><within>0.2</within></expect>
+    <expect object="message" sprite="lost" />
+  </test>
+
+  <test name="closes">
+    <says>a bare column closes up from the right</says>
+    <map name="board">
+      <row>ryrygyrypgry</row>
+      <row>yryrgryrpgyr</row>
+      <row>ryrygyrypgry</row>
+      <row>yryrgryrpgyr</row>
+      <row>ryrygyrypgry</row>
+      <row>yryrgryrpgyr</row>
+      <row>ryrygyrypgry</row>
+      <row>yryrgryrpgyr</row>
+    </map>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.3</wait>
+    <point><x>220</x><y>180</y></point>
+    <tap button="mouse.left" />
+    <expect sound="close" />
+    <wait>0.1</wait>
+    <expect object="status" variable="score"><equal>64</equal></expect>
+    <expect map="board">
+      <row>ryryyrypgry.</row>
+      <row>yryrryrpgyr.</row>
+      <row>ryryyrypgry.</row>
+      <row>yryrryrpgyr.</row>
+      <row>ryryyrypgry.</row>
+      <row>yryrryrpgyr.</row>
+      <row>ryryyrypgry.</row>
+      <row>yryrryrpgyr.</row>
+    </expect>
+  </test>
+
+  <test name="two" from="closes">
+    <says>two of them, one after the other</says>
+    <point><x>340</x><y>100</y></point>
+    <tap button="mouse.left" /> <wait>0.1</wait>
+    <point><x>340</x><y>380</y></point>
+    <tap button="mouse.left" /> <wait>0.1</wait>
+    <expect object="status" variable="score"><equal>192</equal></expect>
+    <expect map="board">
+      <row>ryryyryry...</row>
+      <row>yryrryryr...</row>
+      <row>ryryyryry...</row>
+      <row>yryrryryr...</row>
+      <row>ryryyryry...</row>
+      <row>yryrryryr...</row>
+      <row>ryryyryry...</row>
+      <row>yryrryryr...</row>
+    </expect>
+  </test>
+
+  <test name="stays">
+    <says>a column with a berry left in it does not close</says>
+    <map name="board">
+      <row>ryrygyryryry</row>
+      <row>yryrgryryryr</row>
+      <row>ryrygyryryry</row>
+      <row>yryrgryryryr</row>
+      <row>ryrygyryryry</row>
+      <row>yryrgryryryr</row>
+      <row>ryrygyryryry</row>
+      <row>yryryryryryr</row>
+    </map>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.3</wait>
+    <point><x>220</x><y>180</y></point>
+    <tap button="mouse.left" />
+    <wait>0.1</wait>
+    <expect object="status" variable="score"><equal>49</equal></expect>
+    <expect map="board">
+      <row>ryry.yryryry</row>
+      <row>yryr.ryryryr</row>
+      <row>ryry.yryryry</row>
+      <row>yryr.ryryryr</row>
+      <row>ryry.yryryry</row>
+      <row>yryr.ryryryr</row>
+      <row>ryry.yryryry</row>
+      <row>yryryryryryr</row>
+    </expect>
+  </test>
+
+  <test name="won">
+    <says>the whole hedge picked is 500 more</says>
+    <map name="board">
+      <row>gggggggggggg</row>
+      <row>gggggggggggg</row>
+      <row>gggggggggggg</row>
+      <row>gggggggggggg</row>
+      <row>gggggggggggg</row>
+      <row>gggggggggggg</row>
+      <row>gggggggggggg</row>
+      <row>gggggggggggg</row>
+    </map>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.3</wait>
+    <tap button="space" />
+    <expect state="over"><within>0.3</within></expect>
+    <expect object="message" sprite="won" />
+    <expect object="status" variable="score"><equal>9716</equal></expect>
+  </test>
+
+  <test name="newgame" from="won">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.05</wait>
+    <expect class="berry" total="count"><equal>96</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="pause" from="playing">
+    <says>while it is paused nothing is picked</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect class="berry" total="count"><equal>96</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+</tests>

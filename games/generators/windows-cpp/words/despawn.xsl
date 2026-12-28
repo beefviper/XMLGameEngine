@@ -14,6 +14,7 @@
     <xsl:if test="ancestor::map/object/chain/@object = ancestor::group/@name">of what follows something</xsl:if>
   </xsl:template>
 
+  <xsl:template match="map/group/actions//despawn[not(@* or node())]" mode="knows" />
   <xsl:template match="group[@copies]//despawn[not(@* or node())] | group[group/@copies]//despawn[not(@* or node())]" mode="knows" />
   <xsl:template match="despawn[@object] | despawn/@object" mode="knows"><xsl:if test="self::despawn and not(@object = ($copied | $map-groups | $shaped)/ancestor-or-self::group/@name)">of what is there from the start</xsl:if></xsl:template>
 

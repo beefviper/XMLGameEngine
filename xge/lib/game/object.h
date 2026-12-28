@@ -480,7 +480,8 @@ namespace xge
 		std::string kind;
 		std::string objClass;
 		std::vector<WrittenCommand> commands;
-		// A <line>'s <atleast>: how many alike in a row.
+		// A <line>'s <atleast>: how many alike in a row; a <connects>', how
+		// many alike each beside the next (0: it joins two edges instead).
 		int count{ 0 };
 		// <straight />: across and down only, no slants.
 		bool straight{ false };
@@ -1895,6 +1896,8 @@ namespace xge
 			bool moved{ false };
 			bool take{ false };
 			bool spare{ false };
+			// A <connects> with <atleast>: a patch of so many, wherever it is.
+			bool joinsSoMany() const { return kind == "connects" && count > 0; }
 		};
 		// What a check found: the map, the row (counting from 1) and the
 		// pieces, which its <clear /> and <collapse /> act on.

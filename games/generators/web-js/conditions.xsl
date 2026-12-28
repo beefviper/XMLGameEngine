@@ -270,7 +270,9 @@ function speedOf(thing) {
   <xsl:template name="list-of">
     <xsl:param name="matched" />
     <xsl:variable name="names"><xsl:call-template name="listed"><xsl:with-param name="things" select="$matched" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="whole" select="$whole-kinds[generate-id() = generate-id($matched)] | $whole-kinds[count(.//group[not(group)]) = count($matched) and count(.//group[not(group)] | $matched) = count($matched)]" />
     <xsl:choose>
+      <xsl:when test="$whole"><xsl:apply-templates select="$whole" mode="called" />()</xsl:when>
       <xsl:when test="$seen-holders and count($matched) = count($seen-holders) and count($matched | $seen-holders) = count($matched)">piles</xsl:when>
       <xsl:when test="starts-with($names, '...') and not(contains($names, ','))"><xsl:value-of select="substring($names, 4)" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat('[', $names, ']')" /></xsl:otherwise>

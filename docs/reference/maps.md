@@ -171,9 +171,9 @@ A map with `<cells />` is a playfield such as Quadfall's well: pieces move a who
 
 | Verb | Does |
 |---|---|
-| `<hop direction="down" />` | one cell (its content: that many) |
+| `<hop direction="down" />` | one cell (its content: that many); on a slant (`up-left` ... `down-right`) one across and one along |
 | `<move direction="left">12<wait>0.2</wait></move>` | held: one step, waits, then 12 cells a second |
-| `<slide direction="down" />` | cell by cell at once until refused (Quadfall's hard drop). `class="tile"`: every piece of that class, the one nearest that way first; refused if none moved (Doubles) |
+| `<slide direction="down" />` | cell by cell at once until refused (Quadfall's hard drop). `class="tile"`: every piece of that class, the one nearest that way first; refused if none moved (Doubles). [`<columns />`](#closing-up) in it: whole columns |
 | `<turn direction="clockwise" />` | a quarter turn of a shape, once a press |
 | `<cycle />` | each cell of a shape moves on along its outline (Bead Drop); `direction="backward"` the other way |
 | `<go direction="up">8</go>` | keeps going 8 cells a second until another `<go>` |
@@ -216,6 +216,7 @@ The same genre on true lines, with no cells, is a [field of lines](#fields-of-li
 ### Settling and joining
 
 - **`<settle />`** ends a shape: it is despawned and its cells stay, loose. Then the map asks its checks.
+- **`<settle><fall /></settle>`** lets the loose pieces drop as far as they can before the checks are asked, so a pair laid over a step comes apart (Tidepool). `<fall class="pill" />`: only that class.
 - **`<joins>`** (after `<grip>`) names a look per way the joined piece lies: `<alone sprite="pill" /><left sprite="openleft" /><right .../><up .../><down .../>`. Settled cells with `<joins>` stay joined, and `<fall />` moves them together (Capsules).
 
 ### Checks
@@ -227,7 +228,9 @@ Asked after each settle, put, or [move of a piece](boards.md#moves) once it is o
 | `<full class="block">` | each row whose every cell holds that class | its commands run once a row, bottom up; `<clear />` takes the row away, `<collapse />` brings everything above down a row |
 | `<line class="bead"><atleast>3</atleast>` | every line of that many alike, across, down or slanting ([what else it may ask](#lines)) | its commands run once for all; asked again until nothing is taken (chains) |
 | `<connects class="red" from="top" to="bottom">` | a chain of that class's pieces, each beside the next (four ways on squares, six on [hexagons](#hexagons)), from one edge of the map to another | its commands run once, for the first chain found |
+| `<connects class="bead"><atleast>4</atleast>` | every patch of that many alike that touch, round any corner: each beside the next (four ways on squares, six on hexagons) | as a `<line>`: once for all, and asked again until nothing is taken |
 
+- A `<connects>` has either its edges or its `<atleast>` (2 or more), not both.
 - Alike is the same group (a copy is of its piece's group), or with `<alike variable="hue" />` the same value of that variable.
 - `<fall />` drops every loose piece down its column; `<fall class="pill" />` only that class, the rest holding things up.
 - A check runs no `<push>`: set a variable and let a condition answer.
@@ -250,13 +253,16 @@ Turn-by-turn puzzles (Crates, Doubles, Minefield) are cell pieces moved by keys 
 - **`<shove />`** in a rule for a refused step: the piece in the way is pushed one cell on (its whole shape if it is part of one), and the step goes on. A shove that is itself refused (a crate against a wall) leaves both where they were, so a worker pushes one crate, never two.
 - **`<merge variable="value" />`** in a rule: if the other piece's variable is equal, the other is despawned, this one's variable becomes the sum and the step goes on. A piece merges once a slide.
 - **Maps laid in the same place** (same tile and position) are layers: a piece meets only pieces of its own map, so the worker walks over the floor's spots.
-- **`<here />` and `<around>`** in a `<count>` or a `<trigger class>` name cells: `<here />` this piece's cell, `<around>` the eight round it (`<straight />`: the four beside it; `<alike variable="value" />`: only pieces whose variable equals this one's). Every layer is looked at.
+- **`<here />`, `<around>` and `<beside>`** in a `<count>` or a `<trigger class>` name cells: `<here />` this piece's cell, `<around>` the eight round it (`<straight />`: the four beside it; `<alike variable="value" />`: only pieces whose variable equals this one's), `<beside direction="down-left" />` the one cell that way, of eight. Every layer is looked at.
 
 ```xml
 <count who="self" class="spot" into="home"><here /></count>
 <count who="self" class="mine" into="near"><here /><!-- or --><around /></count>
+<count who="self" into="under"><beside direction="down" /></count>
 <trigger class="square" action="open"><around /></trigger>
 ```
+
+- **With no `class=`,** a `<count>` of a place counts any piece there. So a rock with `under` 0 has nothing below it and falls, and one on another rolls off where both the cell to its side and the one under that are empty (Geode).
 
 - A trigger about the cells around runs each piece once a press, however often it is reached, so a square with no mines near opening those round it floods (Minefield).
 
@@ -265,6 +271,13 @@ Turn-by-turn puzzles (Crates, Doubles, Minefield) are cell pieces moved by keys 
 - A copy despawned since is made again under its own name (Doubles' merged numbers), and one spawned since is taken out.
 - A press that lays a held card counts with the one that picked it up, so undo takes back the whole move.
 - A new scene or a new game starts with nothing to undo.
+
+#### Closing up
+
+`<slide class="berry" direction="left"><columns /></slide>` moves whole columns to the left (or right) over bare ones, so the pieces keep their column and their rows (Bramble).
+
+- A column goes only when all it holds is of that class. One that holds anything else stays, and those behind it close up to it.
+- Refused if no column moved.
 
 ### A second map: the next-piece box
 

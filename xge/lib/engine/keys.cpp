@@ -70,9 +70,11 @@ namespace xge
 			{ KeyCode::Pad1A, "pad1.a" }, { KeyCode::Pad1B, "pad1.b" }, { KeyCode::Pad1X, "pad1.x" }, { KeyCode::Pad1Y, "pad1.y" },
 			{ KeyCode::Pad1LB, "pad1.lb" }, { KeyCode::Pad1RB, "pad1.rb" }, { KeyCode::Pad1Back, "pad1.back" }, { KeyCode::Pad1Start, "pad1.start" },
 			{ KeyCode::Pad1Up, "pad1.up" }, { KeyCode::Pad1Down, "pad1.down" }, { KeyCode::Pad1Left, "pad1.left" }, { KeyCode::Pad1Right, "pad1.right" },
+			{ KeyCode::Pad1Up2, "pad1.up2" }, { KeyCode::Pad1Down2, "pad1.down2" }, { KeyCode::Pad1Left2, "pad1.left2" }, { KeyCode::Pad1Right2, "pad1.right2" },
 			{ KeyCode::Pad2A, "pad2.a" }, { KeyCode::Pad2B, "pad2.b" }, { KeyCode::Pad2X, "pad2.x" }, { KeyCode::Pad2Y, "pad2.y" },
 			{ KeyCode::Pad2LB, "pad2.lb" }, { KeyCode::Pad2RB, "pad2.rb" }, { KeyCode::Pad2Back, "pad2.back" }, { KeyCode::Pad2Start, "pad2.start" },
 			{ KeyCode::Pad2Up, "pad2.up" }, { KeyCode::Pad2Down, "pad2.down" }, { KeyCode::Pad2Left, "pad2.left" }, { KeyCode::Pad2Right, "pad2.right" },
+			{ KeyCode::Pad2Up2, "pad2.up2" }, { KeyCode::Pad2Down2, "pad2.down2" }, { KeyCode::Pad2Left2, "pad2.left2" }, { KeyCode::Pad2Right2, "pad2.right2" },
 			{ KeyCode::Unknown, "unknown" },
 		};
 

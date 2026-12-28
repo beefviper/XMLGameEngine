@@ -6,8 +6,8 @@ It is in **blocks**, each one goal, and a block is in **steps**, each one commit
 
 ## Where things stand
 
-- **80 games,** every one an original: arcade, grid puzzles, tables and tracks, boards, cards and dice ([the shipped games](reference/games.md)).
-- **Every game has tests in XML,** over 2,100 in all, played by the engine and by both written-out programs ([a game's tests](reference/tests.md)).
+- **84 games,** every one an original: arcade, grid puzzles, tables and tracks, boards, cards and dice ([the shipped games](reference/games.md)).
+- **Every game has tests in XML,** over 2,200 in all, played by the engine and by both written-out programs ([a game's tests](reference/tests.md)).
 - **Both generators write every game** as plain code, `windows-cpp` and `web-js`, and each written game passes its own tests ([generating](reference/programs.md#generating-a-program)).
 - **Computer players** are named in the game file: a search for boards, rules of thumb for cards and dice, and a computer that plays any game by looking ahead. Every arcade game ships a demo it made.
 - **A game can be watched without a window:** what happens in it, why, and pictures with their numbers ([the log](reference/programs.md#the-log)), and [a playtest](reference/programs.md#the-playtest-report) that says how it ends and what in it never comes up.
@@ -29,7 +29,7 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | **Better games** | | | |
 | [G. The generators' gaps](#g-the-generators-gaps) | a new game written out the first time, not only the shipped ones | M | proposed |
-| [K. Kinds of game still missing](#k-kinds-of-game-still-missing) | the standard one-screen games the language cannot say cleanly | L, in steps | proposed |
+| [K. Kinds of game still missing](#k-kinds-of-game-still-missing) | the standard one-screen games the language cannot say cleanly | L, in steps | 2 to 4 done, the rest proposed |
 | **After 1.0** | | | |
 | [D. Drawing in xgegui](#d-drawing-in-xgegui) | pictures, maps and places edited by hand | L | proposed |
 | [S. Stop and go on later](#s-stop-and-go-on-later) | a game closed and gone on with; the base for rewind | L | proposed |
@@ -68,7 +68,7 @@ Two pieces that each add a word to the language. Both words would be optional, s
 
 #### A front page for the games
 
-**Why.** 80 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
+**Why.** 84 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
 
 - [ ] **1. The author: the words.** Suggested: an optional `<about>` at the top of a game with `<kind>`, `<players>` and one sentence, the kinds a fixed list.
 - [ ] **2. The word (S).** Schema, reader, reference, and every shipped game. **Check:** a test holds that every shipped game has one, and that the table in the reference agrees.
@@ -118,10 +118,10 @@ git checkout working
 
 Each step brings its word and one original game that needs it, with the game's tests, and both generators. The words are suggestions. In the order of how much each opens for its size:
 
-- [ ] **1. The author:** which of these are wanted, and before or after 1.0. Suggested before: 2 to 4.
-- [ ] **2. Pieces that touch (M).** A check beside `<line>`: so many of a class that touch, alike by a variable; and a way to close up an empty column. Opens the kinds of Puyo Puyo and Chain Shot, and is the ground for Go. **Check:** four that touch go, three stay, and a patch round a corner counts.
-- [ ] **3. One cell beside (S).** A place beside `<here />` and `<around>` that names one neighbour, slants too. Opens rocks that roll off one another (Boulder Dash's kind) and mahjong solitaire. **Check:** a rock on a rock rolls only where the cell beside and the one under that are free.
-- [ ] **4. The second stick (S).** A pad's right stick, as an axis and as four buttons, in every window library that reads pads, so one stick moves and the other fires eight ways (Robotron's kind). **Check:** a test drives both at once; **the author** tries a real pad.
+- [ ] **1. The author:** which of 5 to 8 are wanted, and before or after 1.0.
+- [x] **2. Pieces that touch (M).** Tidepool and Bramble.
+- [x] **3. One cell beside (S).** Geode.
+- [x] **4. The second stick (S).** Picnic. **The author** tries a real pad.
 - [ ] **5. A step toward something, on cells (S).** `<hunt>` by hops for a piece on cells, four or eight ways, instead of eight conditions. Opens the turn-by-turn chase (Robots). **Check:** two robots that step onto one cell both go.
 - [ ] **6. Moves by distance (M).** In `<moves>`, up to so many steps, round what is in the way, with ground that costs more, and the computer's search knowing it. Opens Archon's kind and small war games. **Check:** the cells marked are exactly those in reach.
 - [ ] **7. Chess by its rules (M).** A step only when it takes, a first move of its own, castling, en passant, and check. Crownfall left [check](designs/26-board-games.md) out on purpose, so this is worth it only for real chess. **Check:** known positions give the known number of moves.
@@ -193,7 +193,6 @@ What [a playtest](reference/programs.md#the-playtest-report) of the shipped game
 - **Pieces** ([pieces](designs/13-pieces.md)): placing a waiting piece other than beside its spawner; a map's pieces taken from the pieces one by one; changing a numbered member (`rocks.2`) without naming it.
 - **Platforms** ([platforming](designs/23-platforming.md)): air control.
 - **Cells** ([groups](designs/06-groups.md#cells)): gliding between cells; a chain that wraps round its map (a snake through a tunnel).
-- **A fault: a slanted `<hop>` with no distance crashes the load.** `<hop direction="down-right" />` on cells should go one cell, as a straight one does; `makeHop` reads a distance that is not there. Writing `1` in it works.
 - **Board games** ([board-games](designs/26-board-games.md)): Backgammon's computer looking a roll deeper, and judging the cube beyond the race.
 - **Cards** ([cards](designs/27-cards.md)): `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows. Dropped by the author as other forms of a game, not missing rules: Blackjack's shoe; Hold'em with more players, side pots or no limit; Hearts' passing all at once; TriPeaks and Golf (new games, not rules).
 - **Rewind** (the author): play run backward a step at a time, beside `<undo />`. `<undo />` keeps a step for each press that changed the game (only the objects that changed, a few kilobytes a move); a rewind needs a step for every frame of an action game, so it wants a cheaper record (changes only, a ring of the last seconds) and a word for how far back. It shares its base with [block S](#s-stop-and-go-on-later).
@@ -222,7 +221,7 @@ What only eyes and ears can judge; everything a test can ask is asked. Whoever l
 
 **Do they look and feel right?**
 
-- **Games new since mid December:** Belfry, Burrow, Corner Hop, Crosswise, Crownfall, Fenceline, Foxfold, Hailword, Homefold, Millward, Mowline, Ravine, Sapper, Short Order, Starleap, Sunwell, Tin Row, Tumblers and Wicket. Also Three Keys' magpie and marsh, Quadfall's hold and landing mark, Bead Drop's chains and Swarm Dive's looping queens.
+- **Games new since mid December:** Belfry, Burrow, Corner Hop, Crosswise, Crownfall, Fenceline, Foxfold, Hailword, Homefold, Millward, Mowline, Ravine, Sapper, Short Order, Starleap, Sunwell, Tin Row, Tumblers and Wicket; and since then Bramble, Geode, Picnic and Tidepool. Also Three Keys' magpie and marsh, Quadfall's hold and landing mark, Bead Drop's chains and Swarm Dive's looping queens.
 - **Boards, cards and dice:** Backgammon's stacks, cursor and bar; Five Dice's card and gold kept dice; Klondike's draw of one or three, undo and automatic finish; a knock in Gin.
 - **Cannon Hill and Putt Park:** the computer lands near you in still air and misses by the wind; the cup feels fair.
 - **The computer's pace:** Five Dice, Hold'em and Backgammon feel like a person playing, and their turns are easy to follow.
@@ -230,6 +229,7 @@ What only eyes and ears can judge; everything a test can ask is asked. Whoever l
 
 **Do they work on a real screen?**
 
+- **A pad's right stick** in Picnic, on each window library.
 - **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right. Under Linux only SFML could be seen to change.
 - **xgegui:** Help and About, the box for a value over several lines, the File tab's edit and reload, a `.xge` opened and unpacked.
 - **A `.xge` renamed to `.zip`** opens in Windows' own zip folder.

@@ -445,7 +445,7 @@
         <xsl:for-each select="$outer/joins/alone | $outer/joins/left | $outer/joins/right | $outer/joins/up | $outer/joins/down"><xsl:sort select="number(translate(substring(name(), 1, 1), 'alrud', '12345'))" data-type="number" />
           <sprite name="{$kind}-{@sprite}"><xsl:copy-of select="exsl:node-set($all)/sprite[@name = current()/@sprite]/*" /></sprite>
         </xsl:for-each>
-        <xsl:if test="not($outer/joins)"><sprite name="{$kind}"><xsl:copy-of select="exsl:node-set($all)/sprite[1]/*" /></sprite></xsl:if>
+        <xsl:if test="not($outer/joins)"><sprite name="{$kind}"><xsl:if test="@char"><xsl:attribute name="letter"><xsl:value-of select="@char" /></xsl:attribute></xsl:if><xsl:copy-of select="exsl:node-set($all)/sprite[1]/*" /></sprite></xsl:if>
       </xsl:for-each>
       <xsl:if test="variables or group/variables"><variables><xsl:copy-of select="variables/variable[not(@name = ../../group/variables/variable/@name)] | group[1]/variables/variable" /></variables></xsl:if>
       <xsl:for-each select="group"><kinds><xsl:copy-of select="variables/variable" /></kinds></xsl:for-each>

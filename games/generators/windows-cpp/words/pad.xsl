@@ -4,15 +4,17 @@
 <!-- author: beefviper -->
 <!-- date: Dec 23, 2026 -->
 
-<!-- Pads: their buttons, named for an Xbox pad's, and read each frame (main.cpp). -->
+<!-- Pads: their buttons, named for an Xbox pad's, and read each frame (main.cpp). The
+     right stick is four more (pad1.up2), written when a game uses any. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
+  <xsl:variable name="second-sticks" select="$buttons[starts-with(normalize-space(.), 'pad') and contains(' up2 down2 left2 right2 ', concat(' ', substring-after(normalize-space(.), '.'), ' '))]" />
   <xsl:template name="pad-type">
     <xsl:if test="$pads">
       <xsl:text>
 	// A pad's buttons, named for an Xbox pad's, and its directions.
-	enum class Pad { A, B, X, Y, LB, RB, Back, Start, Up, Down, Left, Right };
+	enum class Pad { A, B, X, Y, LB, RB, Back, Start, Up, Down, Left, Right</xsl:text><xsl:if test="$second-sticks">, Up2, Down2, Left2, Right2</xsl:if><xsl:text> };
 </xsl:text>
     </xsl:if>
   </xsl:template>
@@ -35,7 +37,7 @@ sf::Vector2f stickOver(unsigned pad)
     <xsl:if test="$pads">
       <xsl:text>
 // What is down on a pad: its buttons in SFML's order, and its directions, the
-// d-pad or the left stick past halfway.
+// d-pad or a stick past halfway.
 std::set&lt;Pad&gt; padButtons(unsigned pad)
 {
 	std::set&lt;Pad&gt; down;
@@ -50,7 +52,13 @@ std::set&lt;Pad&gt; padButtons(unsigned pad)
 	if (past(Axis::X, 1) || past(Axis::PovX, 1)) { down.insert(Pad::Right); }
 	if (past(Axis::Y, -1) || past(Axis::PovY, -1)) { down.insert(Pad::Up); }
 	if (past(Axis::Y, 1) || past(Axis::PovY, 1)) { down.insert(Pad::Down); }
-	return down;
+</xsl:text>
+      <xsl:if test="$second-sticks">	if (past(Axis::U, -1)) { down.insert(Pad::Left2); }
+	if (past(Axis::U, 1)) { down.insert(Pad::Right2); }
+	if (past(Axis::V, -1)) { down.insert(Pad::Up2); }
+	if (past(Axis::V, 1)) { down.insert(Pad::Down2); }
+</xsl:if>
+      <xsl:text>	return down;
 }
 </xsl:text>
     </xsl:if>

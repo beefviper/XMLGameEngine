@@ -256,7 +256,7 @@ namespace xge
 			(GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0 };
 
 		// XInput numbers its pads 0 to 3, each an Xbox layout.
-		constexpr WORD buttons[padButtonCount] = {
+		constexpr WORD buttons[padReadCount] = {
 			XINPUT_GAMEPAD_A, XINPUT_GAMEPAD_B, XINPUT_GAMEPAD_X, XINPUT_GAMEPAD_Y,
 			XINPUT_GAMEPAD_LEFT_SHOULDER, XINPUT_GAMEPAD_RIGHT_SHOULDER, XINPUT_GAMEPAD_BACK, XINPUT_GAMEPAD_START,
 			XINPUT_GAMEPAD_DPAD_UP, XINPUT_GAMEPAD_DPAD_DOWN, XINPUT_GAMEPAD_DPAD_LEFT, XINPUT_GAMEPAD_DPAD_RIGHT,
@@ -268,12 +268,14 @@ namespace xge
 			if (XInputGetState(user, &state) != ERROR_SUCCESS) { continue; }
 			Pad& now = controls.pads[pad++];
 			now.connected = true;
-			for (std::size_t button = 0; button < padButtonCount; ++button)
+			for (std::size_t button = 0; button < padReadCount; ++button)
 			{
 				now.buttons[button] = (state.Gamepad.wButtons & buttons[button]) != 0;
 			}
 			now.x = std::clamp(static_cast<float>(state.Gamepad.sThumbLX) / 32767.0f, -1.0f, 1.0f);
 			now.y = std::clamp(-static_cast<float>(state.Gamepad.sThumbLY) / 32767.0f, -1.0f, 1.0f);
+			now.x2 = std::clamp(static_cast<float>(state.Gamepad.sThumbRX) / 32767.0f, -1.0f, 1.0f);
+			now.y2 = std::clamp(-static_cast<float>(state.Gamepad.sThumbRY) / 32767.0f, -1.0f, 1.0f);
 		}
 		return controls;
 	}

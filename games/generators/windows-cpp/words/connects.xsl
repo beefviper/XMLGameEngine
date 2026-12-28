@@ -17,6 +17,7 @@
 
   <xsl:template match="map[group/moves]/checks/connects" mode="knows" priority="2">
     <xsl:choose>
+      <xsl:when test="atleast">of so many alike, on a board</xsl:when>
       <xsl:when test="not($putting)">of pieces that are not put</xsl:when>
       <xsl:when test="count($first-chain) != 1 or count($second-chain) != 1 or count($board-chains) != 2">of one side only, or of more than one way</xsl:when>
       <xsl:when test="not(@from and @to)">from no edge to another</xsl:when>

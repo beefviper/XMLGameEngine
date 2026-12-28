@@ -1,0 +1,557 @@
+<!-- picnic.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 28, 2026 -->
+
+<!--
+  Picnic, an original arena game: a cat keeps a picnic from the bugs. They
+  come in over every edge of the meadow, ants at a walk, wasps faster and
+  more of them each wave, and all make for the cat, who throws peas any of
+  eight ways while walking any other. Four cakes lie about; each the cat
+  gathers is worth more than the last, 100, 200, 300 and 400, but an ant
+  that finds one first carries on without it. A wave is over when no bug is
+  left. A bug that reaches the cat costs a life.
+
+  W A S D walk and the arrows throw, two together on a slant; on a pad the
+  left stick walks and the right stick throws. 1 starts, Space plays again,
+  Pause pauses.
+
+  How it is written:
+  * The right stick is four buttons, pad1.up2, pad1.down2, pad1.left2 and
+    pad1.right2, beside the left one's pad1.up and the rest, so the one
+    hand walks and the other throws.
+  * A key held to throw says a way across or a way down, two numbers of the
+    cat; a timer throws a pea that way and forgets it, and a key still held
+    says it again. Two keys at once are a slant, with no rule of its own.
+  * The pea's velocity is worked out from the two, shared out on a slant so
+    it is no faster there.
+  * The bugs are copies spawned on a random edge, one by one until the wave
+    has sent all it has, each <chase>ing the cat by a timer.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Picnic">
+    <width>720</width>
+    <height>540</height>
+    <background>darkgreen</background>
+  </window>
+  <variables>
+    <variable name="walk">170</variable>
+    <variable name="throw">460</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>64</size><color>orange</color></style>
+    <style name="prompt"><size>28</size></style>
+    <style name="help"><size>19</size><color>lightgrey</color></style>
+    <style name="hud"><size>26</size></style>
+  </styles>
+  <objects>
+    <object name="pea" class="pea">
+      <sprite><circle><radius>4</radius><color>green</color></circle></sprite>
+      <collisions>
+        <collision edge="all"><despawn /></collision>
+        <collision class="bug"><despawn /></collision>
+      </collisions>
+    </object>
+    <!-- an ant comes in at a side of the meadow; a wasp over or under it -->
+    <object name="ant" class="bug">
+      <sprite><bitmap from="ant" /></sprite>
+      <position>
+        <x><multiply><value>696</value><value><compare><value><random><min>0</min><max>2</max></random></value><below>1</below></compare></value></multiply></x>
+        <y><random><min>50</min><max>510</max></random></y>
+      </position>
+      <collisions>
+        <collision object="pea">
+          <inc variable="status.score"><self>worth</self></inc>
+          <play sound="hit" />
+          <despawn />
+        </collision>
+        <collision object="cat"><set variable="status.caught">1</set></collision>
+      </collisions>
+      <variables><variable name="worth">10</variable></variables>
+      <timers>
+        <timer><every>0.3</every><chase object="cat"><add><value>45</value><value><multiply><value>5</value><value>status.wave</value></multiply></value></add></chase></timer>
+      </timers>
+    </object>
+    <object name="wasp" class="bug">
+      <sprite><bitmap from="wasp" /></sprite>
+      <position>
+        <x><random><min>10</min><max>680</max></random></x>
+        <y><add><value>40</value><value><multiply><value>476</value><value><compare><value><random><min>0</min><max>2</max></random></value><below>1</below></compare></value></multiply></value></add></y>
+      </position>
+      <collisions>
+        <collision object="pea">
+          <inc variable="status.score"><self>worth</self></inc>
+          <play sound="hit" />
+          <despawn />
+        </collision>
+        <collision object="cat"><set variable="status.caught">1</set></collision>
+      </collisions>
+      <variables><variable name="worth">25</variable></variables>
+      <timers>
+        <timer><every>0.9</every><chase object="cat"><add><value>85</value><value><multiply><value>5</value><value>status.wave</value></multiply></value></add></chase></timer>
+      </timers>
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>PICNIC</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-120</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>3</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-30</offset></centered></y></position>
+          <row number="1"><sprite><text><content>w a s d walk, the arrows throw peas, two at once on a slant</content></text></sprite></row>
+          <row number="2"><sprite><text><content>on a pad the left stick walks and the right stick throws</content></text></sprite></row>
+          <row number="3"><sprite><text><content>gather the cakes before the ants do, pause key pauses</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>110</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <!-- a wave: so many ants and wasps to come, the cakes laid out again -->
+            <action name="next">
+              <inc variable="status.wave" />
+              <set variable="status.ants"><add><value>3</value><value>status.wave</value></add></set>
+              <set variable="status.wasps">status.wave</set>
+              <set variable="status.cakes">0</set>
+              <reset object="cakes" />
+              <play sound="wave" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="lives">3</variable>
+            <variable name="wave">0</variable>
+            <variable name="caught">0</variable>
+            <variable name="cakes">0</variable>
+            <variable name="ants">0</variable>
+            <variable name="wasps">0</variable>
+          </variables>
+        </object>
+        <object name="scorelabel">
+          <sprite><text style="hud"><content>score </content><number>status.score</number></text></sprite>
+          <position><x>16</x><y>6</y></position>
+        </object>
+        <object name="wavelabel">
+          <sprite><text style="hud"><content>wave </content><number>status.wave</number></text></sprite>
+          <position><x>320</x><y>6</y></position>
+        </object>
+        <object name="liveslabel">
+          <sprite><text style="hud"><content>lives </content><number>status.lives</number></text></sprite>
+          <position><x>610</x><y>6</y></position>
+        </object>
+        <group name="cakes" class="cake">
+          <sprite><bitmap from="cake" /></sprite>
+          <position>
+            <x><random><min>60</min><max>640</max></random></x>
+            <y><random><min>70</min><max>480</max></random></y>
+          </position>
+          <collisions>
+            <collision object="cat">
+              <inc variable="status.cakes" />
+              <inc variable="status.score"><multiply><value>100</value><value>status.cakes</value></multiply></inc>
+              <play sound="cake" />
+              <die />
+            </collision>
+            <collision object="ant"><play sound="lost" /><die /></collision>
+          </collisions>
+          <member name="cherry" />
+          <member name="lemon" />
+          <member name="plum" />
+          <member name="honey" />
+        </group>
+        <object name="cat">
+          <sprite><bitmap from="cat" /></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+          <collisions>
+            <collision edge="all"><stick /></collision>
+          </collisions>
+          <actions>
+            <action name="up"><move direction="up">walk</move></action>
+            <action name="down"><move direction="down">walk</move></action>
+            <action name="left"><move direction="left">walk</move></action>
+            <action name="right"><move direction="right">walk</move></action>
+            <action name="throwup"><set who="self" variable="aimy">-1</set></action>
+            <action name="throwdown"><set who="self" variable="aimy">1</set></action>
+            <action name="throwleft"><set who="self" variable="aimx">-1</set></action>
+            <action name="throwright"><set who="self" variable="aimx">1</set></action>
+            <action name="throw">
+              <spawn object="pea">
+                <velocity>
+                  <x>
+                    <multiply>
+                      <value>throw</value>
+                      <value>cat.aimx</value>
+                      <value><subtract><value>1</value><value><multiply><value>0.29</value><value>cat.aimy</value><value>cat.aimy</value></multiply></value></subtract></value>
+                    </multiply>
+                  </x>
+                  <y>
+                    <multiply>
+                      <value>throw</value>
+                      <value>cat.aimy</value>
+                      <value><subtract><value>1</value><value><multiply><value>0.29</value><value>cat.aimx</value><value>cat.aimx</value></multiply></value></subtract></value>
+                    </multiply>
+                  </y>
+                </velocity>
+              </spawn>
+              <play sound="throw" />
+              <set who="self" variable="aimx">0</set>
+              <set who="self" variable="aimy">0</set>
+            </action>
+          </actions>
+          <variables>
+            <variable name="aimx">0</variable>
+            <variable name="aimy">0</variable>
+          </variables>
+          <timers>
+            <timer>
+              <every>0.16</every>
+              <condition><any>
+                <condition variable="aimx"><unequal>0</unequal></condition>
+                <condition variable="aimy"><unequal>0</unequal></condition>
+              </any><trigger action="throw" /></condition>
+            </timer>
+          </timers>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>w</button><button>pad1.up</button><trigger object="cat" action="up" /></input>
+        <input><button>s</button><button>pad1.down</button><trigger object="cat" action="down" /></input>
+        <input><button>a</button><button>pad1.left</button><trigger object="cat" action="left" /></input>
+        <input><button>d</button><button>pad1.right</button><trigger object="cat" action="right" /></input>
+        <input on="hold"><button>up</button><button>pad1.up2</button><trigger object="cat" action="throwup" /></input>
+        <input on="hold"><button>down</button><button>pad1.down2</button><trigger object="cat" action="throwdown" /></input>
+        <input on="hold"><button>left</button><button>pad1.left2</button><trigger object="cat" action="throwleft" /></input>
+        <input on="hold"><button>right</button><button>pad1.right2</button><trigger object="cat" action="throwright" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="caught">
+          <equal>1</equal>
+          <set variable="status.caught">0</set>
+          <dec variable="status.lives" />
+          <play sound="caught" />
+          <push state="caught" />
+        </condition>
+        <condition object="status" variable="lives">
+          <atmost>0</atmost>
+          <push state="over" />
+        </condition>
+        <!-- none left and none to come: the next wave -->
+        <condition class="bug" total="count">
+          <equal>0</equal>
+          <condition object="status" variable="ants">
+            <equal>0</equal>
+            <condition object="status" variable="wasps"><equal>0</equal><trigger object="status" action="next" /></condition>
+          </condition>
+        </condition>
+      </conditions>
+      <!-- they come in one at a time, till the wave has sent all it has -->
+      <timers>
+        <timer>
+          <every>0.35</every>
+          <condition object="status" variable="ants"><above>0</above><dec variable="status.ants" /><spawn object="ant" /></condition>
+        </timer>
+        <timer>
+          <every>0.8</every>
+          <condition object="status" variable="wasps"><above>0</above><dec variable="status.wasps" /><spawn object="wasp" /></condition>
+        </timer>
+      </timers>
+    </state>
+    <!-- caught: the meadow stands still a moment, then the wave comes again -->
+    <state name="caught">
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <timers>
+        <timer>
+          <after>1.2</after>
+          <despawn object="ant" />
+          <despawn object="wasp" />
+          <despawn object="pea" />
+          <reset object="cat" />
+          <set variable="status.ants">0</set>
+          <set variable="status.wasps">0</set>
+          <dec variable="status.wave" />
+          <pop />
+        </timer>
+      </timers>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>GAME OVER</content><color>red</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="throw" wave="triangle"><volume>0.2</volume><note pitch="A5" to="E5">0.04</note></sound>
+    <sound name="hit"><volume>0.3</volume><note pitch="C4" to="C3">0.06</note></sound>
+    <sound name="cake" wave="triangle"><note pitch="E5">0.05</note><note pitch="B5">0.09</note></sound>
+    <sound name="lost"><volume>0.3</volume><note pitch="E3">0.08</note></sound>
+    <sound name="wave"><volume>0.4</volume><note pitch="G4">0.07</note><note pitch="C5">0.12</note></sound>
+    <sound name="caught"><note pitch="E4" to="C2">0.6</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="cat">
+      <row>*......*</row>
+      <row>**....**</row>
+      <row>********</row>
+      <row>*e****e*</row>
+      <row>***pp***</row>
+      <row>.******.</row>
+      <row>.******.</row>
+      <row>.*....*.</row>
+      <scale>3</scale>
+      <color>orange</color>
+      <color char="e">green</color>
+      <color char="p">peach</color>
+    </bitmap>
+    <bitmap name="ant">
+      <row>*..**..*</row>
+      <row>.*.**.*.</row>
+      <row>..****..</row>
+      <row>***..***</row>
+      <row>..****..</row>
+      <row>***..***</row>
+      <row>..****..</row>
+      <row>.*....*.</row>
+      <scale>3</scale>
+      <color>red</color>
+    </bitmap>
+    <bitmap name="wasp">
+      <row>ww....ww</row>
+      <row>www..www</row>
+      <row>.w****w.</row>
+      <row>..----..</row>
+      <row>..****..</row>
+      <row>..----..</row>
+      <row>...**...</row>
+      <row>...*....</row>
+      <scale>3</scale>
+      <color>gold</color>
+      <color char="-">black</color>
+      <color char="w">lightgrey</color>
+    </bitmap>
+    <bitmap name="cake">
+      <row>...rr...</row>
+      <row>...rr...</row>
+      <row>..****..</row>
+      <row>.******.</row>
+      <row>********</row>
+      <row>.------.</row>
+      <row>.-.--.-.</row>
+      <row>.------.</row>
+      <scale>3</scale>
+      <color>peach</color>
+      <color char="r">red</color>
+      <color char="-">brown</color>
+    </bitmap>
+  </pictures>
+  <demo>
+    <seed>871171</seed>
+    <seconds>30</seconds>
+    <press button="num1">0.5</press>
+    <release button="num1">0.567</release>
+    <press button="a">0.7</press>
+    <release button="a">0.85</release>
+    <press button="a">1</press>
+    <release button="a">1.1</release>
+    <press button="up">1.1</press>
+    <release button="up">1.3</release>
+    <press button="w">1.3</press>
+    <release button="w">1.7</release>
+    <press button="right">1.7</press>
+    <release button="right">1.9</release>
+    <press button="up">1.9</press>
+    <release button="up">1.95</release>
+    <press button="a">2.1</press>
+    <release button="a">2.3</release>
+    <press button="s">2.3</press>
+    <release button="s">3.517</release>
+    <press button="right">3.517</press>
+    <release button="right">3.683</release>
+    <press button="a">3.867</press>
+    <release button="a">4.05</release>
+    <press button="w">4.05</press>
+    <release button="w">4.3</release>
+    <press button="left">4.3</press>
+    <release button="left">4.7</release>
+    <press button="w">4.7</press>
+    <release button="w">5.567</release>
+    <press button="right">5.567</press>
+    <release button="right">5.7</release>
+    <press button="d">5.7</press>
+    <release button="d">5.9</release>
+    <press button="s">5.9</press>
+    <release button="s">6.5</release>
+    <press button="w">6.5</press>
+    <release button="w">7.5</release>
+    <press button="up">7.5</press>
+    <release button="up">7.7</release>
+    <press button="s">7.7</press>
+    <release button="s">7.85</release>
+    <press button="s">8</press>
+    <release button="s">8.15</release>
+    <press button="s">8.3</press>
+    <release button="s">8.45</release>
+    <press button="s">8.6</press>
+    <release button="s">8.75</release>
+    <press button="a">8.883</press>
+    <release button="a">9.45</release>
+    <press button="s">9.45</press>
+    <release button="s">9.783</release>
+    <press button="left">9.783</press>
+    <release button="left">9.8</release>
+    <press button="s">9.8</press>
+    <release button="s">10.333</release>
+    <press button="d">10.333</press>
+    <release button="d">10.633</release>
+    <press button="left">10.633</press>
+    <release button="left">10.733</release>
+    <press button="a">10.733</press>
+    <release button="a">11.567</release>
+    <press button="right">11.567</press>
+    <release button="right">11.9</release>
+    <press button="w">11.9</press>
+    <release button="w">12.867</release>
+    <press button="right">12.867</press>
+    <release button="right">12.9</release>
+    <press button="w">12.9</press>
+    <release button="w">13.5</release>
+    <press button="d">13.5</press>
+    <release button="d">14.783</release>
+    <press button="down">14.783</press>
+    <release button="down">15.1</release>
+    <press button="d">15.1</press>
+    <release button="d">15.7</release>
+    <press button="up">15.7</press>
+    <release button="up">15.85</release>
+    <press button="up">15.9</press>
+    <release button="up">16.2</release>
+    <press button="left">16.3</press>
+    <release button="left">16.5</release>
+    <press button="up">16.5</press>
+    <release button="up">17.3</release>
+    <press button="right">17.3</press>
+    <release button="right">17.35</release>
+    <press button="s">17.5</press>
+    <release button="s">18.617</release>
+    <press button="left">18.617</press>
+    <release button="left">18.767</release>
+    <press button="up">18.767</press>
+    <release button="up">18.95</release>
+    <press button="a">19.333</press>
+    <release button="a">19.717</release>
+    <press button="left">19.8</press>
+    <release button="left">19.9</release>
+    <press button="right">19.9</press>
+    <release button="right">21.7</release>
+    <press button="w">21.7</press>
+    <release button="w">21.9</release>
+    <press button="d">21.9</press>
+    <release button="d">22.467</release>
+    <press button="down">22.467</press>
+    <release button="down">22.633</release>
+    <press button="left">22.633</press>
+    <release button="left">22.9</release>
+    <press button="s">22.9</press>
+    <release button="s">23.383</release>
+    <press button="left">23.383</press>
+    <release button="left">23.5</release>
+    <press button="s">23.5</press>
+    <release button="s">23.7</release>
+    <press button="up">23.7</press>
+    <release button="up">23.85</release>
+    <press button="left">23.9</press>
+    <release button="left">24.1</release>
+    <press button="up">24.1</press>
+    <release button="up">24.15</release>
+    <press button="right">24.3</press>
+    <release button="right">24.5</release>
+    <press button="s">24.5</press>
+    <release button="s">24.7</release>
+    <press button="down">24.7</press>
+    <release button="down">24.9</release>
+    <press button="s">24.9</press>
+    <release button="s">25.1</release>
+    <press button="left">25.1</press>
+    <release button="left">25.3</release>
+    <press button="s">25.3</press>
+    <release button="s">25.5</release>
+    <press button="left">25.5</press>
+    <release button="left">25.7</release>
+    <press button="s">25.7</press>
+    <release button="s">25.9</release>
+    <press button="d">25.9</press>
+    <release button="d">26.4</release>
+    <press button="up">26.4</press>
+    <release button="up">27.3</release>
+    <press button="d">27.3</press>
+    <release button="d">27.8</release>
+    <press button="up">27.8</press>
+    <release button="up">28.2</release>
+    <press button="w">28.717</press>
+    <release button="w">28.933</release>
+    <press button="left">28.933</press>
+    <release button="left">29.133</release>
+    <press button="a">29.133</press>
+    <release button="a">29.35</release>
+    <press button="w">29.35</press>
+    <release button="w">29.9</release>
+    <press button="left">29.9</press>
+    <release button="left">30</release>
+  </demo>
+</game>

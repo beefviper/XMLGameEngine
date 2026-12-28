@@ -13,7 +13,8 @@ namespace xge
 	// variable.
 	static void readCount(const XmlNode& node, const std::string& where, WrittenCommand& command)
 	{
-		requireAttribute(node, "class", where);
+		// Any piece in the cells it names, with no class=.
+		if (!node.getFirstChild()) { requireAttribute(node, "class", where); }
 		requireAttribute(node, "into", where);
 		if (node.getFirstChild()) { command.own.emplace<WrittenCount>().cells = readCellPlace(node, where + " > <count>"); }
 	}
@@ -33,7 +34,7 @@ namespace xge
 
 	static void printCount(std::ostream& o, const CmdCount& count)
 	{
-		o << "count(" << count.objClass << ", " << count.target.written() << cellPlaceText(count.place) << ")";
+		o << "count(" << (count.objClass.empty() ? std::string("any") : std::string(count.objClass)) << ", " << count.target.written() << cellPlaceText(count.place) << ")";
 	}
 
 	extern const Verb countVerb;

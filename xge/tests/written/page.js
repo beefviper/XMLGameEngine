@@ -146,8 +146,8 @@ function open(file, localStorage = browserStorage(), { before = '', changed = sc
     blur: () => tell('blur'),
     leave: () => tell('pagehide'),
     draw: () => page.draw(),
-    // the buttons down on a pad, by the browser's numbers, and its stick
-    pad(index, down, axes = [0, 0]) {
+    // the buttons down on a pad, by the browser's numbers, and its sticks
+    pad(index, down, axes = [0, 0, 0, 0]) {
       pads[index] = { axes, buttons: Array.from({ length: 17 }, (_, button) => ({ pressed: down.includes(button) })) };
       page.readPads();
     },

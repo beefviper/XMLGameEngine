@@ -169,7 +169,7 @@ namespace xge
 
 		// SFML numbers a pad's buttons as the system does; on an Xbox pad
 		// that is A B X Y, the shoulders, Back and Start. The hat is the d-pad
-		// (negative is up and left).
+		// (negative is up and left), and the right stick U and V.
 		for (unsigned int pad = 0; pad < padCount; ++pad)
 		{
 			if (!sf::Joystick::isConnected(pad)) { continue; }
@@ -188,6 +188,8 @@ namespace xge
 			now.buttons[static_cast<std::size_t>(PadButton::Right)] = hatX > 50.0f;
 			now.x = sf::Joystick::getAxisPosition(pad, sf::Joystick::Axis::X) / 100.0f;
 			now.y = sf::Joystick::getAxisPosition(pad, sf::Joystick::Axis::Y) / 100.0f;
+			now.x2 = sf::Joystick::getAxisPosition(pad, sf::Joystick::Axis::U) / 100.0f;
+			now.y2 = sf::Joystick::getAxisPosition(pad, sf::Joystick::Axis::V) / 100.0f;
 		}
 
 		return controls;

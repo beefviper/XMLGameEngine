@@ -19,7 +19,7 @@
   <!-- One that counts only while the thing shows a look, from the start each time. -->
   <xsl:template match="object/timers/timer/@sprite | group/timers/timer/@sprite" mode="knows" />
   <xsl:template match="timer/every[number(.) &lt;= 0]" mode="knows" priority="2">of no time</xsl:template>
-  <xsl:template match="map/*[not(shape)]/timers" mode="knows" priority="4">of each of several</xsl:template>
+  <xsl:template match="map/*[not(shape)]/timers" mode="knows" priority="4"><xsl:if test="group or parent::map[group/shape]">of each of several</xsl:if></xsl:template>
 
   <xsl:variable name="timed" select="$kinds[timers]" />
   <xsl:variable name="look-timed" select="$timed[timers/timer/@sprite]" />

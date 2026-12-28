@@ -91,6 +91,17 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 - **A pit is 6 pixels tall,** 1 pixel into the path: a taller one was touched by a jump just leaving the ground.
 - **The haze** (Hive Breaker) is `unless="zone"` on the rules it guards against.
 
+### After the survey of missing kinds
+
+| Game | Its kind | What it forced |
+|---|---|---|
+| Tidepool | four that touch | a [`<connects>` of so many](06-groups.md#cells), a settle that lets its pieces fall |
+| Bramble | a patch picked off a heap | [bare columns closed up](28-cell-puzzles.md); the patch itself was a flood already |
+| Geode | digging under rolling rocks | [`<beside>`](28-cell-puzzles.md), a `<count>` of anything, and the plain slanted `<hop>` |
+| Picnic | two sticks | [the right stick's buttons](08-input.md); its waves are timers |
+
+Geode's cave is put back by the state it is played in, not by the one that shows the badger caught: a way belongs to the scenes of its own state.
+
 ## Games written by another AI
 
 The author asked another AI to write three games (Robot Halls, Night Wings and Snow House came of them) from `xgedef.xsd` alone. All three passed the schema and loaded; none could be played. Every error was something the schema accepts where the engine does nothing:

@@ -23,9 +23,9 @@ namespace xge
 	{
 		requireAttribute(node, "action", where);
 		const std::unique_ptr<XmlNode> child = node.getFirstChild();
-		if (child && child->getName() != "here" && child->getName() != "around")
+		if (child && child->getName() != "here" && child->getName() != "around" && child->getName() != "beside")
 		{
-			fail(where + " > <trigger>", "holds <" + child->getName() + ">; for now only a trigger in a key's <input> holds an <otherwise>, and one with class= a <here /> or an <around />");
+			fail(where + " > <trigger>", "holds <" + child->getName() + ">; for now only a trigger in a key's <input> holds an <otherwise>, and one with class= a <here />, an <around /> or a <beside />");
 		}
 		if (child)
 		{
@@ -33,7 +33,7 @@ namespace xge
 			requireAttribute(node, "class", where + " > <trigger> with <" + child->getName() + ">");
 			if (!command.object.empty()) { fail(where + " > <trigger>", "with <" + child->getName() + "> runs the action of pieces about the object running it, so it names no object="); }
 		}
-		else if (!command.objClass.empty()) { fail(where + " > <trigger class>", "class= picks the pieces in a <here /> or an <around />; give one, or leave class= out"); }
+		else if (!command.objClass.empty()) { fail(where + " > <trigger class>", "class= picks the pieces in a <here />, an <around /> or a <beside />; give one, or leave class= out"); }
 	}
 
 	static Command makeTrigger(const WrittenCommand& written, const ValueEvaluator&)

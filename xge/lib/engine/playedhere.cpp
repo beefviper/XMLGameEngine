@@ -58,9 +58,10 @@ namespace xge
 
 			void stick(const std::string& pad, float x, float y) override
 			{
-				Pad& its = machine->unseen.controls().pads[pad == "pad2" ? 1 : 0];
-				its.x = x;
-				its.y = y;
+				Pad& its = machine->unseen.controls().pads[pad.starts_with("pad2") ? 1 : 0];
+				const bool second = pad.ends_with(".2");
+				(second ? its.x2 : its.x) = x;
+				(second ? its.y2 : its.y) = y;
 				engine().handleControls(machine->unseen.controls());
 			}
 

@@ -83,7 +83,7 @@ namespace xge
 
 	void readGlfwPads(Controls& controls)
 	{
-		constexpr int buttons[padButtonCount] = {
+		constexpr int buttons[padReadCount] = {
 			GLFW_GAMEPAD_BUTTON_A, GLFW_GAMEPAD_BUTTON_B, GLFW_GAMEPAD_BUTTON_X, GLFW_GAMEPAD_BUTTON_Y,
 			GLFW_GAMEPAD_BUTTON_LEFT_BUMPER, GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER, GLFW_GAMEPAD_BUTTON_BACK, GLFW_GAMEPAD_BUTTON_START,
 			GLFW_GAMEPAD_BUTTON_DPAD_UP, GLFW_GAMEPAD_BUTTON_DPAD_DOWN, GLFW_GAMEPAD_BUTTON_DPAD_LEFT, GLFW_GAMEPAD_BUTTON_DPAD_RIGHT,
@@ -95,12 +95,14 @@ namespace xge
 			if (!glfwJoystickIsGamepad(joystick) || !glfwGetGamepadState(joystick, &state)) { continue; }
 			Pad& now = controls.pads[pad++];
 			now.connected = true;
-			for (std::size_t button = 0; button < padButtonCount; ++button)
+			for (std::size_t button = 0; button < padReadCount; ++button)
 			{
 				now.buttons[button] = state.buttons[buttons[button]] == GLFW_PRESS;
 			}
 			now.x = state.axes[GLFW_GAMEPAD_AXIS_LEFT_X];
 			now.y = state.axes[GLFW_GAMEPAD_AXIS_LEFT_Y];
+			now.x2 = state.axes[GLFW_GAMEPAD_AXIS_RIGHT_X];
+			now.y2 = state.axes[GLFW_GAMEPAD_AXIS_RIGHT_Y];
 		}
 	}
 }

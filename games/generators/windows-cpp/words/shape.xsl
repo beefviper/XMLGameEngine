@@ -29,7 +29,8 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="hold-step | hold-step/@direction | hold-step/wait | quarter-turn | quarter-turn/@direction" mode="knows" />
-  <xsl:template match="map/group[shape]//settle[not(* or @*)] | map/group[shape]//cycle[not(*)] | cycle/@direction" mode="knows" />
+  <xsl:template match="map/group[shape]//settle[not(@*)] | settle/fall[not(*)] | settle/fall/@class | map/group[shape]//cycle[not(*)] | cycle/@direction" mode="knows" />
+  <xsl:template match="map/group[shape]//settle" mode="knows" priority="1"><xsl:if test="ancestor::group[shape]//settle[boolean(fall) != boolean(current()/fall)]">falling here and not there</xsl:if></xsl:template>
   <xsl:template match="map/group[shape]//slide" mode="knows" priority="2"><xsl:if test="@class or not(@direction)">of a class, by one of several parts</xsl:if></xsl:template>
   <xsl:template match="object/marks[landing] | marks/landing[not(*)] | landing/@object | landing/@class | map/group/@marks" mode="knows" />
   <xsl:template match="marks/*[not(self::landing)]" mode="knows" priority="-1">where nothing comes down</xsl:template>
@@ -263,6 +264,7 @@
 	void Game::settle(</xsl:text><xsl:value-of select="concat($type, '&amp; ', $one, ')&#10;&#9;{&#10;')" />
         <xsl:value-of select="concat('&#9;&#9;', $lying, '.splice(', $lying, '.end(), ', $one, '.parts);&#10;')" />
         <xsl:value-of select="concat('&#9;&#9;', $one, '.held.clear();&#10;&#9;&#9;despawn(', $one, ');&#10;')" />
+        <xsl:for-each select="(.//settle/fall)[1]"><xsl:text>&#9;&#9;fall</xsl:text><xsl:apply-templates select="ancestor::map/group[not(shape)][not(current()/@class) or @class = current()/@class]" mode="titles" /><xsl:text>();&#10;</xsl:text></xsl:for-each>
         <xsl:if test="../checks"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select=".." mode="check-name" />();&#10;</xsl:if>
         <xsl:text>&#9;}&#10;</xsl:text>
       </xsl:if>

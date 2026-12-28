@@ -188,7 +188,13 @@ namespace xge
 	// <settle /> - on a cell map: a shape's cells are left where they are as
 	// loose pieces of the map and the shape is gone; then the map's
 	// <checks> are asked. See Game::settle.
-	struct CmdSettle {};
+	// falls: the map's loose pieces (of `fallClass`, if named) come down
+	// first, each cell of the shape by itself.
+	struct CmdSettle
+	{
+		bool falls{ false };
+		Name fallClass{};
+	};
 
 	// <slide direction="down" /> - on a cell map: a cell at a time that way
 	// until the next is refused, all at once; the refusal is a touch.
@@ -198,6 +204,8 @@ namespace xge
 		// class=: every piece of that class on cells, the one nearest that
 		// way first; refused when none moved.
 		Name objClass{};
+		// <columns />: only whole columns, over the empty ones that way.
+		bool columns{ false };
 	};
 
 	// <clear /> - in a cell map's check: the pieces it found are taken out
@@ -585,14 +593,18 @@ namespace xge
 	// Cells about an object on a map of cells, for a <count> or a
 	// <trigger>: <here /> its own cell (on any map of cells laid in the
 	// same place), <around /> the eight cells round it (<straight />: only
-	// the four beside it), there too. <alike variable="v" /> in <around>:
-	// only pieces whose v is the object's own.
+	// the four beside it), there too, <beside direction="down-left" /> the
+	// one cell that way. <alike variable="v" /> in <around>: only pieces
+	// whose v is the object's own.
 	struct CellPlace
 	{
-		enum class Where { None, Here, Around };
+		enum class Where { None, Here, Around, Beside };
 		Where where{ Where::None };
 		bool straight{ false };
 		Name alike;
+		// <beside>: that way, a cell across and a cell down (0: none).
+		int across{};
+		int down{};
 		bool any() const noexcept { return where != Where::None; }
 	};
 
@@ -1318,6 +1330,12 @@ namespace xge
 	// <count class="..." into="..."><here /> or <around /></count>.
 	struct WrittenCount { CellPlace cells; static auto values(auto&) { return std::tie(); } };
 
+	// <settle><fall class="..." /></settle>.
+	struct WrittenSettle { bool falls{ false }; std::string fallClass; static auto values(auto&) { return std::tie(); } };
+
+	// <slide class><columns /></slide>: whole columns of it.
+	struct WrittenSlide { bool columns{ false }; static auto values(auto&) { return std::tie(); } };
+
 	// <match><anywhere /></match>: whether it compares anywhere, not by place
 	// (group= and with= are kept as the command's object and from).
 	struct WrittenMatch { bool anywhere{ false }; static auto values(auto&) { return std::tie(); } };
@@ -1328,7 +1346,7 @@ namespace xge
 	using WrittenOwn = std::variant<std::monostate, WrittenBounce, WrittenHop, WrittenSpawn,
 		WrittenInc, WrittenDec, WrittenSet, WrittenJump, WrittenKnock, WrittenPass, WrittenReveal, WrittenGo, WrittenWander, WrittenClimb,
 		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenAim, WrittenShift,
-		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenCount, WrittenMatch, WrittenPeople>;
+		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenCount, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople>;
 
 	// Each number among a verb's own parts that was written: a WrittenValue, or
 	// an optional one, or pair, that holds something.

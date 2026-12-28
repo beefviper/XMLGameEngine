@@ -1,0 +1,212 @@
+<!-- picnic.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 28, 2026 -->
+
+<!--
+  What Picnic should do.
+
+  The bugs come in at a random place of an edge; a test that needs one clears the meadow and
+  puts it there. Peas go 460 pixels a second, 326.6 each way on a slant.
+-->
+<tests game="picnic" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts the first wave, four ants and a wasp</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="status" variable="wave"><equal>1</equal><within>0.1</within></expect>
+    <expect class="cake" total="count"><equal>4</equal></expect>
+    <expect object="wasp" total="count"><equal>1</equal><within>1.5</within></expect>
+    <expect class="bug" total="count"><equal>5</equal><within>1</within></expect>
+  </test>
+
+  <test name="meadow">
+    <says>a meadow with one ant far off, and the cakes out of the way</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.05</wait>
+    <set variable="status.ants">0</set>
+    <set variable="status.wasps">0</set>
+    <set group="cakes" variable="x">600</set>
+    <set group="cakes" variable="y">480</set>
+    <spawn object="ant"><position><x>20</x><y>60</y></position></spawn>
+    <wait>0.02</wait>
+    <remember name="before" object="cat" />
+    <expect class="bug" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="walks" from="meadow">
+    <says>w a s d walk the cat, and it stays on the meadow</says>
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="cat" variable="x"><above><add><value>before.x</value><value>70</value></add></above></expect>
+    <expect object="cat" variable="y"><equal>before.y</equal></expect>
+    <press button="s" /> <wait>2.5</wait>
+    <expect object="cat" variable="y"><atleast>510</atleast></expect>
+    <expect object="cat" variable="y"><atmost>530</atmost></expect>
+  </test>
+
+  <test name="throws" from="meadow">
+    <says>an arrow held throws peas that way, again and again</says>
+    <press button="up" />
+    <expect object="pea.1"><shown /><within>0.3</within></expect>
+    <expect object="pea.1" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="pea.1" variable="velocity.y"><equal>-460</equal></expect>
+    <expect sound="throw" />
+    <expect object="pea" total="count"><atleast>3</atleast><within>0.5</within></expect>
+    <release button="up" /> <wait>0.2</wait>
+    <expect object="pea" total="count"><equal>0</equal><within>1.5</within></expect>
+  </test>
+
+  <test name="slant" from="meadow">
+    <says>two arrows throw on a slant, no faster</says>
+    <press button="right" /> <press button="down" />
+    <expect object="pea.1"><shown /><within>0.3</within></expect>
+    <expect object="pea.1" variable="velocity.x"><equal>326.6</equal></expect>
+    <expect object="pea.1" variable="velocity.y"><equal>326.6</equal></expect>
+  </test>
+
+  <test name="both" from="meadow">
+    <says>the cat walks one way and throws the other</says>
+    <press button="d" /> <press button="left" />
+    <expect object="pea.1"><shown /><within>0.3</within></expect>
+    <expect object="pea.1" variable="velocity.x"><equal>-460</equal></expect>
+    <expect object="pea.1" variable="velocity.y"><equal>0</equal></expect>
+    <wait>0.3</wait>
+    <expect object="cat" variable="x"><above><add><value>before.x</value><value>30</value></add></above></expect>
+  </test>
+
+  <test name="sticks" from="meadow">
+    <says>on a pad the left stick walks and the right stick throws, both at once</says>
+    <point stick="pad1"><x>-1</x><y>0</y></point>
+    <point stick="pad1.2"><x>1</x><y>0</y></point>
+    <expect object="pea.1"><shown /><within>0.3</within></expect>
+    <expect object="pea.1" variable="velocity.x"><equal>460</equal></expect>
+    <expect object="pea.1" variable="velocity.y"><equal>0</equal></expect>
+    <wait>0.3</wait>
+    <expect object="cat" variable="x"><below><subtract><value>before.x</value><value>30</value></subtract></below></expect>
+    <point stick="pad1.2"><x>0</x><y>-1</y></point>
+    <wait>0.4</wait>
+    <expect object="pea" variable="velocity.y" total="lowest"><equal>-460</equal></expect>
+    <point stick="pad1.2"><x>0</x><y>0</y></point>
+    <expect object="pea" total="count"><equal>0</equal><within>2</within></expect>
+  </test>
+
+  <test name="ant" from="meadow">
+    <says>a pea takes an ant, for 10</says>
+    <spawn object="ant"><position><x>cat.x</x><y><subtract><value>cat.y</value><value>130</value></subtract></y></position></spawn>
+    <wait>0.02</wait>
+    <expect object="ant.2"><shown /></expect>
+    <press button="up" />
+    <expect object="ant.2"><hidden /><within>0.8</within></expect>
+    <expect object="status" variable="score"><equal>10</equal></expect>
+  </test>
+
+  <test name="wasp" from="meadow">
+    <says>a wasp is 25</says>
+    <spawn object="wasp"><position><x>cat.x</x><y><subtract><value>cat.y</value><value>170</value></subtract></y></position></spawn>
+    <wait>0.02</wait>
+    <expect object="wasp.1"><shown /></expect>
+    <press button="up" />
+    <expect object="wasp.1"><hidden /><within>0.8</within></expect>
+    <expect object="status" variable="score"><equal>25</equal></expect>
+  </test>
+
+  <test name="cakes" from="meadow">
+    <says>each cake the cat gathers is worth more than the last</says>
+    <set variable="cherry.x">cat.x</set> <set variable="cherry.y">cat.y</set>
+    <expect object="cherry"><hidden /><within>0.1</within></expect>
+    <expect sound="cake" />
+    <expect object="status" variable="score"><equal>100</equal></expect>
+    <set variable="plum.x">cat.x</set> <set variable="plum.y">cat.y</set>
+    <expect object="plum"><hidden /><within>0.1</within></expect>
+    <expect object="status" variable="score"><equal>300</equal></expect>
+  </test>
+
+  <test name="carriedoff" from="meadow">
+    <says>a cake an ant finds is lost, and the ant goes on</says>
+    <set variable="lemon.x">ant.1.x</set> <set variable="lemon.y">ant.1.y</set>
+    <expect object="lemon"><hidden /><within>0.1</within></expect>
+    <expect sound="lost" />
+    <expect object="ant.1"><shown /></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="chases" from="meadow">
+    <says>a bug makes for the cat</says>
+    <wait>2</wait>
+    <expect object="ant.1" variable="x"><above>50</above></expect>
+    <expect object="ant.1" variable="y"><above>80</above></expect>
+  </test>
+
+  <test name="caught" from="meadow">
+    <says>a bug on the cat costs a life, and the wave comes again</says>
+    <set variable="cat.x">200</set>
+    <wait>0.05</wait>
+    <set variable="ant.1.x">200</set> <set variable="ant.1.y">cat.y</set>
+    <expect state="caught"><within>0.1</within></expect>
+    <expect sound="caught" />
+    <expect object="status" variable="lives"><equal>2</equal></expect>
+    <expect state="playing"><within>1.5</within></expect>
+    <wait>0.05</wait>
+    <expect object="cat" variable="x"><equal>before.x</equal></expect>
+    <expect object="status" variable="wave"><equal>1</equal></expect>
+    <expect class="bug" total="count"><equal>5</equal><within>2.5</within></expect>
+  </test>
+
+  <test name="nextwave" from="meadow">
+    <says>with no bug left the next wave has one more of each, and the cakes are back</says>
+    <die object="cakes" />
+    <set variable="status.cakes">3</set>
+    <die object="ant.1" />
+    <expect object="status" variable="wave"><equal>2</equal><within>0.2</within></expect>
+    <expect class="cake" total="count"><equal>4</equal></expect>
+    <expect object="status" variable="cakes"><equal>0</equal></expect>
+    <expect class="bug" total="count"><equal>7</equal><within>2.5</within></expect>
+  </test>
+
+  <test name="over" from="meadow">
+    <says>with no life left it is over</says>
+    <set variable="status.lives">1</set>
+    <set variable="status.caught">1</set>
+    <expect state="over"><within>2</within></expect>
+    <expect object="message"><shown /></expect>
+  </test>
+
+  <test name="newgame" from="over">
+    <says>space starts over</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.05</wait>
+    <expect object="status" variable="lives"><equal>3</equal></expect>
+    <expect object="status" variable="wave"><equal>1</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="pause" from="meadow">
+    <says>while it is paused nothing moves</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="held" object="ant.1" />
+    <press button="up" /> <wait>1</wait> <release button="up" />
+    <expect object="ant.1" variable="x"><equal>held.x</equal></expect>
+    <expect object="pea" total="count"><equal>0</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+
+  <test name="demoends" from="demo">
+    <says>any key ends it, and the title is back</says>
+    <tap button="x" />
+    <expect state="title" />
+  </test>
+</tests>

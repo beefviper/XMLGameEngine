@@ -128,6 +128,8 @@ namespace xge
 					pad.connected = true;
 					pad.x = fraction() * 2.0f - 1.0f;
 					pad.y = fraction() * 2.0f - 1.0f;
+					pad.x2 = fraction() * 2.0f - 1.0f;
+					pad.y2 = fraction() * 2.0f - 1.0f;
 				}
 			}
 		};

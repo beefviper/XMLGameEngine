@@ -202,7 +202,7 @@ namespace xge
 		controls.pointerY = at.y / scale;
 		controls.mouse = { IsMouseButtonDown(MOUSE_BUTTON_LEFT), IsMouseButtonDown(MOUSE_BUTTON_RIGHT), IsMouseButtonDown(MOUSE_BUTTON_MIDDLE) };
 
-		constexpr int buttons[padButtonCount] = {
+		constexpr int buttons[padReadCount] = {
 			GAMEPAD_BUTTON_RIGHT_FACE_DOWN, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT, GAMEPAD_BUTTON_RIGHT_FACE_LEFT, GAMEPAD_BUTTON_RIGHT_FACE_UP,
 			GAMEPAD_BUTTON_LEFT_TRIGGER_1, GAMEPAD_BUTTON_RIGHT_TRIGGER_1, GAMEPAD_BUTTON_MIDDLE_LEFT, GAMEPAD_BUTTON_MIDDLE_RIGHT,
 			GAMEPAD_BUTTON_LEFT_FACE_UP, GAMEPAD_BUTTON_LEFT_FACE_DOWN, GAMEPAD_BUTTON_LEFT_FACE_LEFT, GAMEPAD_BUTTON_LEFT_FACE_RIGHT,
@@ -212,12 +212,14 @@ namespace xge
 			if (!IsGamepadAvailable(pad)) { continue; }
 			Pad& now = controls.pads[static_cast<std::size_t>(pad)];
 			now.connected = true;
-			for (std::size_t button = 0; button < padButtonCount; ++button)
+			for (std::size_t button = 0; button < padReadCount; ++button)
 			{
 				now.buttons[button] = IsGamepadButtonDown(pad, buttons[button]);
 			}
 			now.x = GetGamepadAxisMovement(pad, GAMEPAD_AXIS_LEFT_X);
 			now.y = GetGamepadAxisMovement(pad, GAMEPAD_AXIS_LEFT_Y);
+			now.x2 = GetGamepadAxisMovement(pad, GAMEPAD_AXIS_RIGHT_X);
+			now.y2 = GetGamepadAxisMovement(pad, GAMEPAD_AXIS_RIGHT_Y);
 		}
 
 		return controls;

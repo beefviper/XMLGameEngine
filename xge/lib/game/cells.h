@@ -77,8 +77,9 @@ namespace xge
 		// touch) when none fits.
 		bool turnCells(Object& shape, bool clockwise);
 		// <settle />: a shape's cells are left as loose pieces and the shape
-		// is gone; then its map's checks are asked.
-		void settle(Object& mover);
+		// is gone; what is loose falls, if it says so; then its map's checks
+		// are asked.
+		void settle(Object& mover, const CmdSettle& settling = {});
 		// A held <move> on a cell map: one step on the press, then more while
 		// it is held (see CmdMove::wait); let go, it stops.
 		void holdCellMove(Object& object, const CmdMove& move, bool pressed);
@@ -103,6 +104,9 @@ namespace xge
 		// <slide class>: every piece of that class, nearest that way first;
 		// false when none moved.
 		bool slideClass(Name objClass, Direction way);
+		// <slide class><columns />: every column holding that class whole, as
+		// far as the empty columns beside it go; false when none moved.
+		bool slideColumns(Name objClass, Direction way);
 		// The pieces of that class (any, when empty) in the cells about
 		// `piece` that `place` names, on every map of cells laid where its
 		// own is, in reading order.
@@ -192,7 +196,9 @@ namespace xge
 		// A <trail>: a copy of its piece in the cell a piece stepped out
 		// of, if nothing is left there.
 		void leaveTrail(Object& mover, int column, int row);
-		void askLines(const Object::CellCheck& check, const Object::MapPlace& place, std::optional<std::pair<int, int>> moved, CommandExecutor& executor);
+		// A <line>, or a <connects> of so many: every one there is, its commands
+		// run once for all, and again on what they leave.
+		void askAlike(const Object::CellCheck& check, const Object::MapPlace& place, std::optional<std::pair<int, int>> moved, CommandExecutor& executor);
 		// Set by askChecks: a line with <take /> was made.
 		bool takeOwed{ false };
 		// <connects>: the first chain of its class's pieces, each beside the

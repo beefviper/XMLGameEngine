@@ -11,7 +11,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="map/group/kind | kind/@char | kind/@name | kind/@sprite" mode="knows" />
+  <xsl:template match="map/group/kind | kind/@char | kind/@name | kind/@sprite | sprite/@letter" mode="knows" />
   <!-- of which more is said than how they look -->
   <xsl:template match="map[cells or not(row)]/group/group" mode="knows" priority="5">that differ by more than their first look</xsl:template>
   <!-- each knows its letter, where something is told to those of one -->

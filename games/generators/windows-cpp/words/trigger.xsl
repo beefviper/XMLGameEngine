@@ -51,16 +51,17 @@
     </xsl:for-each>
   </xsl:template>
   <!-- every one of a class that is in its cell, or about it -->
-  <xsl:template match="trigger[@class][here or around][not(*[not(self::here or self::around)])]" mode="knows" priority="2">
+  <xsl:template match="trigger[@class][here or around or beside][not(*[not(self::here or self::around or self::beside)])]" mode="knows" priority="2">
     <xsl:variable name="map" select="ancestor::map" />
     <xsl:choose>
       <xsl:when test="not($map and (ancestor::action or ancestor::collision))">by a thing that stands in no cell</xsl:when>
       <xsl:when test="count($maps/group[@class = current()/@class][actions/action/@name = current()/@action]) != 1 or $maps/object/@class = @class">of a class that is on no map, or of several kinds</xsl:when>
+      <xsl:when test="beside and $map/cells/*">beside a cell that is not square</xsl:when>
       <xsl:when test="$maps[*/@class = current()/@class][normalize-space(tile) != normalize-space($map/tile) or normalize-space(position) != normalize-space($map/position)]">over a map laid in another place</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="trigger/@class | trigger/here | trigger/around" mode="knows" />
-  <xsl:template match="trigger[@class][here or around]" mode="statement" priority="2">
+  <xsl:template match="trigger/@class | trigger/here | trigger/around | trigger/beside | trigger/beside/@direction" mode="knows" />
+  <xsl:template match="trigger[@class][here or around or beside]" mode="statement" priority="2">
     <xsl:param name="thing" />
     <xsl:variable name="trigger" select="." />
     <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:variable>
@@ -452,7 +453,7 @@
     <xsl:variable name="name">
       <xsl:choose>
         <xsl:when test="starts-with($button, 'pad') and $part != ''">
-          <xsl:if test="contains(' a b x y lb rb back start up down left right ', concat(' ', $part, ' '))">
+          <xsl:if test="contains(' a b x y lb rb back start up down left right up2 down2 left2 right2 ', concat(' ', $part, ' '))">
             <xsl:choose>
               <xsl:when test="$part = 'lb' or $part = 'rb'"><xsl:value-of select="translate($part, $lower, $upper)" /></xsl:when>
               <xsl:otherwise><xsl:value-of select="concat(translate(substring($part, 1, 1), $lower, $upper), substring($part, 2))" /></xsl:otherwise>

@@ -238,19 +238,21 @@ namespace xge
 			}
 			if (!pads[pad]) { continue; }
 
-			constexpr SDL_GameControllerButton buttons[padButtonCount] = {
+			constexpr SDL_GameControllerButton buttons[padReadCount] = {
 				SDL_CONTROLLER_BUTTON_A, SDL_CONTROLLER_BUTTON_B, SDL_CONTROLLER_BUTTON_X, SDL_CONTROLLER_BUTTON_Y,
 				SDL_CONTROLLER_BUTTON_LEFTSHOULDER, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, SDL_CONTROLLER_BUTTON_BACK, SDL_CONTROLLER_BUTTON_START,
 				SDL_CONTROLLER_BUTTON_DPAD_UP, SDL_CONTROLLER_BUTTON_DPAD_DOWN, SDL_CONTROLLER_BUTTON_DPAD_LEFT, SDL_CONTROLLER_BUTTON_DPAD_RIGHT,
 			};
 			Pad& now = controls.pads[pad];
 			now.connected = true;
-			for (std::size_t button = 0; button < padButtonCount; ++button)
+			for (std::size_t button = 0; button < padReadCount; ++button)
 			{
 				now.buttons[button] = SDL_GameControllerGetButton(pads[pad], buttons[button]) != 0;
 			}
 			now.x = static_cast<float>(SDL_GameControllerGetAxis(pads[pad], SDL_CONTROLLER_AXIS_LEFTX)) / 32767.0f;
 			now.y = static_cast<float>(SDL_GameControllerGetAxis(pads[pad], SDL_CONTROLLER_AXIS_LEFTY)) / 32767.0f;
+			now.x2 = static_cast<float>(SDL_GameControllerGetAxis(pads[pad], SDL_CONTROLLER_AXIS_RIGHTX)) / 32767.0f;
+			now.y2 = static_cast<float>(SDL_GameControllerGetAxis(pads[pad], SDL_CONTROLLER_AXIS_RIGHTY)) / 32767.0f;
 		}
 
 		return controls;

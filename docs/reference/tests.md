@@ -49,7 +49,7 @@ FAIL  fourthhit: the fourth hit makes the ball faster
 | `<tap button="space" />` | presses a key, or a button of the mouse or a pad (`pad1.start`), and lets it go; `<tap button="w">3</tap>` does so three times. While the demo plays, a key ends it and does nothing else, as it does for a player |
 | `<press button="up" />`, `<release button="up" />` | holds a key down until it is let go |
 | `<point><x>430</x><y>330</y></point>` | moves the mouse there, in the game's own pixels; a click is `<tap button="mouse.left" />` |
-| `<point stick="pad1"><x>-0.5</x><y>0</y></point>` | pushes that pad's stick so far, each way from -1 (left, up) to 1, and leaves it there; past halfway it is that way's button too |
+| `<point stick="pad1"><x>-0.5</x><y>0</y></point>` | pushes that pad's stick so far, each way from -1 (left, up) to 1, and leaves it there; past halfway it is that way's button too. `stick="pad1.2"` is its right stick |
 | `<wait>0.5</wait>` | plays for so many seconds |
 | `<set variable="ball.x">60</set>` | gives an object's number a value, to begin from there |
 | `<set group="lambs" variable="y">20</set>` | the same for each member of a group |
@@ -115,7 +115,7 @@ Each names what it is about, since there is no object running it, and does what 
 
 ### Beginning from another board
 
-A `<map>` right after `<says>` gives one of the game's [maps](maps.md) other rows, and the test's game starts with those. A test `from=` this one starts with them too.
+A `<map>` right after `<says>` gives one of the game's [maps](maps.md) other rows, and the test's game starts with those: every map of that name, in whichever scene. A test `from=` this one starts with them too.
 
 ```xml
 <test name="chain" from="twoplayers">
@@ -208,7 +208,7 @@ What comes and goes (a shot, the pieces of a map) is in lists, each thing after 
 | `pass playing.players` | the turn goes on to the next |
 | `restart` | closed and started again: only what is kept is left |
 | `press num1`, `release num1`, `point 430 330` | a key down, a key up, the mouse there |
-| `stick pad1 -0.5 0` | that pad's stick pushed so far |
+| `stick pad1 -0.5 0` | that pad's stick pushed so far (`pad1.2`: its right one) |
 | `frame 0.0166667` | plays on for so many seconds |
 | `set playing.ball hits 3`, `word playing.stone.1 BASIL` | gives it that number, that word |
 | `die playing.fox`, `lay cards.9.2 playing.waste face` | takes it out of play, lays it on a holder |

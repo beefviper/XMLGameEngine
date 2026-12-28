@@ -718,8 +718,8 @@ namespace xge
 
 	void Engine::handleControls(const Controls& controls)
 	{
-		// A pad's buttons as keys: its d-pad and its stick pushed past halfway
-		// are one set of directions.
+		// A pad's buttons as keys: its d-pad and its left stick pushed past
+		// halfway are one set of directions, its right stick another.
 		std::array<std::array<bool, padButtonCount>, padCount> padDown{};
 		for (std::size_t pad = 0; pad < padCount; ++pad)
 		{
@@ -727,10 +727,19 @@ namespace xge
 			if (!now.connected) { continue; }
 			padDown[pad] = now.buttons;
 			constexpr float half = 0.5f;
-			padDown[pad][static_cast<std::size_t>(PadButton::Up)] = padDown[pad][static_cast<std::size_t>(PadButton::Up)] || now.y < -half;
-			padDown[pad][static_cast<std::size_t>(PadButton::Down)] = padDown[pad][static_cast<std::size_t>(PadButton::Down)] || now.y > half;
-			padDown[pad][static_cast<std::size_t>(PadButton::Left)] = padDown[pad][static_cast<std::size_t>(PadButton::Left)] || now.x < -half;
-			padDown[pad][static_cast<std::size_t>(PadButton::Right)] = padDown[pad][static_cast<std::size_t>(PadButton::Right)] || now.x > half;
+			const auto push = [&](PadButton button, bool pushed)
+			{
+				bool& down = padDown[pad][static_cast<std::size_t>(button)];
+				down = down || pushed;
+			};
+			push(PadButton::Up, now.y < -half);
+			push(PadButton::Down, now.y > half);
+			push(PadButton::Left, now.x < -half);
+			push(PadButton::Right, now.x > half);
+			push(PadButton::Up2, now.y2 < -half);
+			push(PadButton::Down2, now.y2 > half);
+			push(PadButton::Left2, now.x2 < -half);
+			push(PadButton::Right2, now.x2 > half);
 		}
 
 		// Where each control is, 0 to 1 across the window; -1 when it is not

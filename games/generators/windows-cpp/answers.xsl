@@ -65,6 +65,12 @@ static void maps([[maybe_unused]] Answers&lt;Opened&gt;&amp; it)
     <xsl:for-each select="$states/objects/map[row] | $maps[not(row)][not(@in)]">
       <xsl:value-of select="concat('&#9;it.map(&quot;', @name, '&quot;, ')" /><xsl:apply-templates select="." mode="field" /><xsl:text>);&#10;</xsl:text>
     </xsl:for-each>
+    <!-- one of each scene, and the letters of what comes and goes on them -->
+    <xsl:for-each select="$maps[@in]">
+      <xsl:value-of select="concat('&#9;it.mapOfScenes(&quot;', @name, '&quot;, ')" /><xsl:apply-templates select="." mode="of-rooms" /><xsl:text>, "</xsl:text>
+      <xsl:for-each select="group//@char | group/@char"><xsl:if test=". = '\' or . = '&quot;'">\</xsl:if><xsl:value-of select="." /></xsl:for-each>
+      <xsl:text>");&#10;</xsl:text>
+    </xsl:for-each>
     <xsl:text>}
 
 static void name(Answers&lt;Opened&gt;&amp; it, Opened&amp; game)
@@ -156,6 +162,9 @@ static void name(Answers&lt;Opened&gt;&amp; it, Opened&amp; game)
 </xsl:text>
       <xsl:call-template name="answers-of"><xsl:with-param name="it" select="'its'" /><xsl:with-param name="called" select="'one'" /><xsl:with-param name="field" select="'thing'" /><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:call-template>
       <xsl:text>	}, [&amp;]([[maybe_unused]] int kind) { return </xsl:text><xsl:if test="not(@copies)">&amp;</xsl:if><xsl:text>game.make</xsl:text><xsl:apply-templates select="." mode="title" />(<xsl:if test="@number">kind</xsl:if><xsl:text>); }</xsl:text><xsl:if test="@sides"><xsl:value-of select="concat(', ', @sides)" /></xsl:if><xsl:text>);&#10;</xsl:text>
+      <xsl:for-each select="sprite[@letter]">
+        <xsl:value-of select="concat('&#9;it.lays(&quot;', $group/../@name, '&quot;, ', &quot;'&quot;)" /><xsl:if test="@letter = '\' or @letter = &quot;'&quot;">\</xsl:if><xsl:value-of select="concat(@letter, &quot;', &quot;, '&quot;', $in, @name, '&quot;);&#10;')" />
+      </xsl:for-each>
     </xsl:for-each>
     <xsl:text>}
 

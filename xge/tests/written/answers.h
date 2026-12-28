@@ -142,8 +142,21 @@ public:
 	template <typename Map>
 	void map(const std::string& name, const Map& its)
 	{
-		maps[name] = { &its, &its.rows, its.rows, [&its](Thing& thing, int column, int row) { putOn(its, thing, column, row); }, {} };
+		maps[name] = { &its, &its.rows, its.rows, [&its](Thing& thing, int column, int row) { putOn(its, thing, column, row); }, {}, {}, {} };
 		if constexpr (requires { its.corner; its.tile; }) { maps[name].top = [&its](std::size_t row) { return its.corner.y + its.tile.y * static_cast<float>(row); }; }
+	}
+
+	// What a letter puts on a map that starts empty: one more of that kind.
+	void lays(const std::string& name, char letter, const std::string& kind) { maps[name].kinds[letter] = kind; }
+
+	// The same of a map each scene has rows of its own for: other rows are for all
+	// of them. `comesAndGoes` is the letters of what is there in any number.
+	template <typename Maps>
+	void mapOfScenes(const std::string& name, const Maps& its, const std::string& comesAndGoes)
+	{
+		listed.insert(comesAndGoes.begin(), comesAndGoes.end());
+		map(name, its.front());
+		for (std::size_t scene = 1; scene < its.size(); ++scene) { maps[name].others.push_back({ &its[scene].rows, its[scene].rows }); }
 	}
 
 	// How many of the cells of a map have that letter as the game starts.
@@ -259,6 +272,8 @@ private:
 		std::vector<std::string_view> asWritten;
 		std::function<void(Thing&, int, int)> putIn;
 		std::function<float(std::size_t)> top; // of a row
+		std::vector<std::pair<const std::vector<std::string_view>*, std::vector<std::string_view>>> others; // the later scenes' rows, now and as written
+		std::map<char, std::string> kinds; // by their letters, where the program lays none itself
 	};
 	struct Several
 	{
@@ -504,7 +519,7 @@ private:
 		if (asked == "begin") { begin(static_cast<unsigned>(std::stoul(name))); return "yes"; }
 		if (asked == "restart") { restart(); return "yes"; }
 		if (asked == "press" || asked == "release") { return press(name, asked == "press"); }
-		if (asked == "stick") { return stick(name == "pad2" ? 2 : 1, { std::stof(second), std::stof(third) }); }
+		if (asked == "stick") { return stick(name.starts_with("pad2") ? 2 : 1, name.ends_with(".2"), { std::stof(second), std::stof(third) }); }
 		if (asked == "point") { return point({ std::stof(name), std::stof(second) }); }
 		if (asked == "frame") { frame(std::stof(name)); return "yes"; }
 		if (asked == "quiet") { if constexpr (requires { game->heard; }) { game->heard.clear(); } return "yes"; }
@@ -950,7 +965,7 @@ private:
 		}
 		else if (button.compare(0, 3, "pad") == 0 && button.find('.') == 4)
 		{
-			static const std::vector<std::string> buttons{ "a", "b", "x", "y", "lb", "rb", "back", "start", "up", "down", "left", "right" };
+			static const std::vector<std::string> buttons{ "a", "b", "x", "y", "lb", "rb", "back", "start", "up", "down", "left", "right", "up2", "down2", "left2", "right2" };
 			const auto its = std::find(buttons.begin(), buttons.end(), button.substr(5));
 			if (its == buttons.end()) { return "?"; }
 			pad(button[3] - '0', static_cast<int>(its - buttons.begin()), pressed);
@@ -977,16 +992,16 @@ private:
 	}
 
 	// Past halfway it is that way's button too, as in the program's own window.
-	std::string stick(int number, sf::Vector2f to)
+	std::string stick(int number, bool second, sf::Vector2f to)
 	{
 		const auto ways = [](sf::Vector2f at) { return std::array{ at.y < -0.5f, at.y > 0.5f, at.x < -0.5f, at.x > 0.5f }; };
-		constexpr int up = 8; // then down, left and right
-		sf::Vector2f& at = sticks.at(static_cast<std::size_t>(number - 1));
+		const int up = second ? 12 : 8; // then down, left and right
+		sf::Vector2f& at = sticks.at(static_cast<std::size_t>(number - 1 + (second ? 2 : 0)));
 		const auto before = ways(at);
 		const auto now = ways(to);
 		at = to;
 		for (std::size_t way = 0; way < now.size(); ++way) { if (now[way] != before[way]) { pad(number, up + static_cast<int>(way), now[way]); } }
-		if constexpr (requires { game->padStick(number, to); }) { game->padStick(number, { (to.x + 1) / 2 * size.x, (to.y + 1) / 2 * size.y }); }
+		if constexpr (requires { game->padStick(number, to); }) { if (!second) { game->padStick(number, { (to.x + 1) / 2 * size.x, (to.y + 1) / 2 * size.y }); } }
 		nameLists();
 		takeOutSurplus();
 		return "yes";
@@ -1026,7 +1041,19 @@ private:
 		if constexpr (requires { putInCell(thing, map, { column, row }); }) { putInCell(thing, map, { column, row }); }
 	}
 
-	static void setRows(const Rows& map, const std::vector<std::string_view>& rows) { const_cast<std::vector<std::string_view>&>(*map.now) = rows; }
+	static void put(const std::vector<std::string_view>* now, const std::vector<std::string_view>& rows) { const_cast<std::vector<std::string_view>&>(*now) = rows; }
+
+	static void setRows(const Rows& map, const std::vector<std::string_view>& rows)
+	{
+		put(map.now, rows);
+		for (const auto& [now, asWritten] : map.others) { put(now, rows); }
+	}
+
+	static void setRowsAsWritten(const Rows& map)
+	{
+		put(map.now, map.asWritten);
+		for (const auto& [now, asWritten] : map.others) { put(now, asWritten); }
+	}
 
 	// The letters there are fewer of now, but for those of what comes and goes.
 	std::string leftOut(const std::vector<std::string_view>& before, const std::vector<std::string_view>& now) const
@@ -1037,6 +1064,24 @@ private:
 		std::string all;
 		for (const auto& [letter, many] : fewer) { if (many > 0 && !listed.contains(letter) && lettered.contains(letter)) { all.append(static_cast<std::size_t>(many), letter); } }
 		return all;
+	}
+
+	// The rows a test gave a map whose letters the program does not know.
+	void layRows()
+	{
+		for (const auto& [name, map] : maps)
+		{
+			if (map.kinds.empty()) { continue; }
+			const std::vector<std::string_view> rows = *map.now;
+			for (std::size_t row = 0; row < rows.size(); ++row)
+			{
+				for (std::size_t column = 0; column < rows[row].size(); ++column)
+				{
+					const auto kind = map.kinds.find(rows[row][column]);
+					if (kind != map.kinds.end()) { spawn({ "spawn", kind->second, "into", name, "column", std::to_string(column + 1), "row", std::to_string(row + 1) }); }
+				}
+			}
+		}
 	}
 
 	void takeOutSurplus()
@@ -1050,7 +1095,7 @@ private:
 
 	void begin(unsigned seed)
 	{
-		if (!rowsAreOthers) { for (const auto& [name, map] : maps) { setRows(map, map.asWritten); } rowsGiven.clear(); surplusBelow.reset(); }
+		if (!rowsAreOthers) { for (const auto& [name, map] : maps) { setRowsAsWritten(map); } rowsGiven.clear(); surplusBelow.reset(); }
 		rowsAreOthers = false;
 		if constexpr (std::is_constructible_v<Game, unsigned>) { game = std::make_unique<Game>(seed); }
 		else { game = std::make_unique<Game>(); }
@@ -1068,6 +1113,7 @@ private:
 		passing.clear();
 		names(*this, *game);
 		nameLists();
+		layRows();
 		takeOutSurplus();
 	}
 
@@ -1097,7 +1143,7 @@ private:
 	std::map<std::string, Rows> maps;
 	std::list<std::string> rowsGiven;
 	bool rowsAreOthers = false;
-	std::array<sf::Vector2f, 2> sticks{}; // how far each pad's is pushed, -1 to 1
+	std::array<sf::Vector2f, 4> sticks{}; // how far each pad's left one is pushed, -1 to 1, then each pad's right one
 	sf::Vector2f size; // of the window
 	std::set<char> lettered; // letters of the maps
 	std::set<char> listed; // those of what comes and goes

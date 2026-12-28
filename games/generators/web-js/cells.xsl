@@ -118,8 +118,17 @@
     <xsl:text>',&#10;</xsl:text>
   </xsl:template>
 
+  <!-- of several kinds, with a list each, that some rule names as one -->
+  <xsl:variable name="whole-kinds" select="$maps/group[group[not(group)][2]][not(shape)][@name = //trigger/@object or @class = //trigger/@class or @class = //count/@class or @class = //slide/@class]" />
+  <xsl:template match="group" mode="whole-kind">
+    <xsl:text>&#10;const </xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text> = () => [</xsl:text>
+    <xsl:call-template name="listed"><xsl:with-param name="things" select=".//group[not(group)]" /></xsl:call-template>
+    <xsl:text>];&#10;</xsl:text>
+  </xsl:template>
+
   <xsl:template match="map" mode="record">
     <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
+    <xsl:apply-templates select="$whole-kinds[parent::map[generate-id() = generate-id(current())]]" mode="whole-kind" />
     <xsl:text>&#10;</xsl:text>
     <xsl:if test="generate-id() = generate-id($maps[1])"><xsl:choose>
       <xsl:when test=".//@char"><xsl:text>// A map drawn by its rows, a letter a cell: what each letter stands for, and
@@ -174,7 +183,7 @@ function </xsl:text><xsl:apply-templates select="." mode="begin-name" /><xsl:tex
     <xsl:for-each select="object">
       <xsl:variable name="thing"><xsl:apply-templates select="." mode="called" /></xsl:variable>
       <xsl:if test="sprite[2]"><xsl:value-of select="concat('  ', $thing, &quot;.look = '&quot;, sprite[1]/@name, &quot;';&#10;&quot;)" /></xsl:if>
-      <xsl:for-each select="variables/variable[.//random or concat(current()/@name, '.', @name) = //*[self::inc or self::dec or self::set]/@variable]">
+      <xsl:for-each select="variables/variable[.//random or concat(current()/@name, '.', @name) = //*[self::inc or self::dec or self::set]/@variable or @name = ../..//*[self::inc or self::dec or self::set][@who = 'self']/@variable]">
         <xsl:value-of select="concat('  ', $thing, '.')" />
         <xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template>
         <xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
@@ -284,6 +293,22 @@ function layOut(map, only) {
         <xsl:text>
 function sameCell(one, other) {
   return one.column === other.column &amp;&amp; one.row === other.row;
+}
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="//count[@class]/beside or //trigger/beside">
+        <xsl:text>
+// Whether one is in the cell so far across and down from another's.
+function isAt(one, other, across, down) {
+  return one.column === other.column + across &amp;&amp; one.row === other.row + down;
+}
+</xsl:text>
+      </xsl:if>
+      <xsl:if test="//count[not(@class)]/beside">
+        <xsl:text>
+// What is in the cell so far across and down from a thing's, if anything.
+function thingAt(thing, across, down) {
+  return inCell(thing.map, thing.column + across, thing.row + down);
 }
 </xsl:text>
       </xsl:if>

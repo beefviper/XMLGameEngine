@@ -55,9 +55,10 @@ namespace xge
 		{
 			throw std::runtime_error("<hop> has direction=\"" + name + "\"; a diagonal is up-left, up-right, down-left or down-right");
 		}
-		const float distance = own.diagonal ? 0.0f : evaluate(*own.distance);
-		const float across = own.diagonal ? evaluate(own.diagonal->x) : distance;
-		const float down = own.diagonal ? evaluate(own.diagonal->y) : distance;
+		// Nothing written: one cell each way, on a cell map.
+		const float distance = own.diagonal ? 0.0f : valueOr(own.distance, 0.0f, evaluate);
+		const float across = own.diagonal ? evaluate(own.diagonal->x) : distance != 0.0f ? distance : 1.0f;
+		const float down = own.diagonal ? evaluate(own.diagonal->y) : distance != 0.0f ? distance : 1.0f;
 		CmdHop hop{ upDown, distance, {}, hopSeconds(own, evaluate), 0.0f, {} };
 		hop.arc = arcOf(own, "hop", hop.seconds, evaluate);
 		hop.step = { leftRight == Direction::Left ? -across : across, upDown == Direction::Up ? -down : down };

@@ -1460,7 +1460,7 @@ namespace xge
 		{
 			if (check.kind == "line") { (check.take ? board.takeLines : board.lines).push_back({ check.objClass, check.count, check.straight }); }
 			if (check.kind == "line" && check.take && check.spare) { board.spare = true; }
-			if (check.kind == "connects") { board.connects.push_back({ check.objClass, check.from, check.to }); }
+			if (check.kind == "connects" && !check.joinsSoMany()) { board.connects.push_back({ check.objClass, check.from, check.to }); }
 		}
 		if (!board.kinds[1]) { board.kinds[0] = nullptr; }
 		// What is on the board: in play, and put this frame (a piece put

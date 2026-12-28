@@ -19,7 +19,7 @@
   <xsl:variable name="going-on" select="($kinds | $outer-groups)/actions/action[@name = $ongoing/trigger/@action]" />
 
   <!-- and those of them that do so much of it -->
-  <xsl:variable name="by-time" select="$going-on[*[not(self::go)]]" />
+  <xsl:variable name="by-time" select="$going-on[*[not(self::go or self::set)]]" />
 
   <xsl:template match="input/@on" mode="knows">
     <xsl:choose>
