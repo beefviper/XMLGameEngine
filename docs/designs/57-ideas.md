@@ -12,6 +12,18 @@
   - Open: one layer or several, and a tile that fires a rule on entry (a trigger next to object collisions; suggested element names hitbox, map, tile).
   - Routes and branches are level data (named exits leading to regions), not a verb.
 
+### A first shape, to be talked over
+
+Suggested, not decided: this defines version 2, so the author wants to go through it again before any of it is built.
+
+- **A scene has its own world and camera.** `<world>` gives the size; left out, it is the window's, and today's games do not change. A state is what the player is doing, a scene where: an overworld, a town and a cave are scenes of `playing`, each its own size; an inventory is a state pushed over it.
+- **Every position is a world position.** The engine turns it into a screen one for drawing, and a pointer's back, so a game file never does.
+- **`edge=` is the world's edge.** The view's edge needs a word too: a shot that ends as it leaves the screen.
+- **Three cameras first:** following an object (with a still zone in the middle), a screen at a time, and flying a `<path>`. The camera stops at the world's edges by itself. Smoothing, shake, zoom and a split screen are optional words for later.
+- **What is off the screen keeps moving,** with a word for what waits until first seen.
+- **It needs layers with it,** or the score scrolls away with the world.
+- **Many scenes:** a scene is entered only by its name or a way, so Crates writes `next` and `again` in its rooms by hand. Entering the next one, this one again, or one by number would help games of one screen too.
+
 ## Targets and capability profiles (long term)
 
 - One game description, several **targets** with their own limits: resolution, color count and palette rules, sprites per frame and scanline, sprite size and colors, audio channels, input devices, memory.

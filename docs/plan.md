@@ -152,7 +152,7 @@ Each step brings its word and one original game that needs it, with the game's t
 
 ### A camera and scrolling
 
-**Version 2, on hold by the author's choice** ([ideas](designs/57-ideas.md)). Positions, screen edges and collisions all assume the window is the world, so the design is worth writing before much more code leans on that.
+**Version 2, on hold by the author's choice** ([ideas](designs/57-ideas.md)). Positions, screen edges and collisions all assume the window is the world, so the design is worth writing before much more code leans on that. [A first shape](designs/57-ideas.md#a-first-shape-to-be-talked-over) is noted; the author talks it over again before anything is built.
 
 ### Targets with limits
 
