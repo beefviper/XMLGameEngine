@@ -55,6 +55,8 @@ namespace xge
 #endif
 		};
 
+		double millisecondsOf(std::chrono::steady_clock::duration time) { return std::chrono::duration<double, std::milli>(time).count(); }
+
 		// Sleeping wakes late by a few milliseconds on some systems (Windows
 		// wakes on its own tick), so the last of the wait is spent yielding.
 		void waitFor(std::chrono::steady_clock::duration time)
@@ -223,28 +225,46 @@ namespace xge
 
 			const float seconds = std::min(std::chrono::duration<float>(now - last).count(), kLongestStep);
 			last = now;
+			const double windowBefore = windowTime;
 			input();
 			update(seconds);
+			if (!isWindowOpen()) { break; }
+
 			const Clock::time_point stepped = Clock::now();
-			if (isWindowOpen()) { render(); }
-			noteTiming(seconds, stepped - now, Clock::now() - stepped);
+			const std::size_t texturesBefore = window->texturesMade();
+			render();
+			const double windowTook = windowTime - windowBefore;
+			noteTiming(seconds, { millisecondsOf(stepped - now) - windowTook, windowTook, millisecondsOf(Clock::now() - stepped), window->texturesMade() - texturesBefore });
 		}
 	}
 
-	void Engine::noteTiming(float seconds, std::chrono::duration<double, std::milli> step, std::chrono::duration<double, std::milli> draw)
+	void Engine::noteTiming(float seconds, const SlowFrame& frame)
 	{
 		++timed.frames;
 		timed.seconds += static_cast<double>(seconds);
-		timed.stepping += step.count();
-		timed.longestStep = std::max(timed.longestStep, step.count());
-		timed.drawing += draw.count();
+		timed.stepping += frame.playing;
+		timed.longestStep = std::max(timed.longestStep, frame.playing);
+		timed.windowing += frame.window;
+		timed.longestWindow = std::max(timed.longestWindow, frame.window);
+		timed.drawing += frame.drawing;
 
 		// Twice as long as a frame may take: one a player sees.
-		const double frame = 1000.0 / std::max(1, mostFrames > 0 ? mostFrames : game.getWindowDesc().framerate);
-		if (game.isHeard() && step.count() + draw.count() > 2.0 * frame)
+		const double most = 2000.0 / std::max(1, mostFrames > 0 ? mostFrames : game.getWindowDesc().framerate);
+		if (game.isHeard() && frame.playing + frame.window + frame.drawing > most)
 		{
-			game.tell({ Topic::Speed, Did::Slow, {}, {}, 0, static_cast<float>(step.count()), static_cast<float>(draw.count()) });
+			Event slow{ Topic::Speed, Did::Slow };
+			slow.slow = &frame;
+			game.tell(slow);
 		}
+	}
+
+	template <typename Ask>
+	auto Engine::onWindow(Ask&& ask)
+	{
+		const auto asked = std::chrono::steady_clock::now();
+		auto answer = ask();
+		windowTime += millisecondsOf(std::chrono::steady_clock::now() - asked);
+		return answer;
 	}
 
 	void Engine::input(void)
@@ -254,7 +274,7 @@ namespace xge
 		auto events = std::move(pumpedKeys);
 		pumpedKeys.clear();
 
-		for (const auto& event : window->pollEvents())
+		for (const auto& event : onWindow([&] { return window->pollEvents(); }))
 		{
 			events.push_back(event);
 		}
@@ -275,7 +295,7 @@ namespace xge
 				else { handleKeyReleased(key); }
 			}
 		}
-		handleControls(window->controls());
+		handleControls(onWindow([&] { return window->controls(); }));
 	}
 
 	void Engine::update(float seconds)
@@ -294,7 +314,7 @@ namespace xge
 		{
 			stopDemo();
 		}
-		if (game.takeFullscreenRequest()) { window->toggleFullscreen(); }
+		if (game.takeFullscreenRequest()) { onWindow([&] { window->toggleFullscreen(); return true; }); }
 		if (game.takeDemoRequest() && !demoPlaying && game.getDemo().recorded)
 		{
 			startDemo();

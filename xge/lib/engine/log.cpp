@@ -25,6 +25,14 @@ namespace xge
 		constexpr const char* kValue = "value";
 		constexpr const char* kDidNotHold = "it did not hold: ";
 
+		std::string sentence(const SlowFrame& frame)
+		{
+			std::ostringstream text;
+			text << "a slow frame: " << frame.playing << " ms to play, " << frame.window << " ms on the window itself, " << frame.drawing << " ms to draw";
+			if (frame.newPictures > 0) { text << ", " << frame.newPictures << (frame.newPictures == 1 ? " new picture" : " new pictures"); }
+			return text.str();
+		}
+
 		std::string sentence(const Event& event)
 		{
 			const std::string who = event.who.str();
@@ -43,7 +51,7 @@ namespace xge
 			case Topic::Object: text << who << ' ' << did << (other.empty() ? "" : " " + other); break;
 			case Topic::Number: text << who << '.' << other << ' ' << event.before << " -> " << event.now; break;
 			case Topic::Sound: text << who << ' ' << did; break;
-			case Topic::Speed: text << "a slow frame: " << event.before << " ms to play, " << event.now << " ms to draw"; break;
+			case Topic::Speed: text << (event.slow ? sentence(*event.slow) : std::string()); break;
 			case Topic::Warning: text << (event.text ? *event.text : std::string()); break;
 			}
 			return text.str();

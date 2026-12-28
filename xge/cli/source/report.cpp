@@ -173,6 +173,7 @@ namespace xge
 		line(out, "  time:", withPlaces(played.seconds, 1) + " seconds, " + std::to_string(played.frames) + " frames");
 		line(out, "  a frame:", withPlaces(played.stepping / frames, 2) + " ms to play (longest " + withPlaces(played.longestStep, 2) + "), "
 			+ withPlaces(played.drawing / frames, 2) + " ms to draw and wait for the screen");
+		line(out, "  window:", withPlaces(played.windowing / frames, 2) + " ms a frame of its own (longest " + withPlaces(played.longestWindow, 2) + ", as when it is moved or resized)");
 		line(out, "  copies:", std::to_string(copies.made) + " made, " + std::to_string(copies.gone) + " gone");
 		const std::size_t pictures = game.resources().pictureCount();
 		line(out, "  pictures:", std::to_string(pictures) + ", " + std::to_string(pictures > start.pictures ? pictures - start.pictures : 0) + " of them drawn while playing");

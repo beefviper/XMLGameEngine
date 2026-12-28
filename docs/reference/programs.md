@@ -94,9 +94,11 @@ In a window it prints what it is made of and how it did, never the game's own co
 |---|---|
 | at once | the build (Debug or Release, and its compiler), the game's file, and the XML, window and sound library with their versions, one a line |
 | once loaded | how long each step of loading took; how many objects, kinds, pictures and sounds there are, and the memory the program holds |
-| once closed | how long was played; what a frame took to play and to draw; the copies made and gone; the pictures drawn while playing; the memory held beside what it began with, and how often a frame asked for more |
+| once closed | how long was played; what a frame took to play and to draw, and the window itself apart from both, since one being moved or resized may hold the game still until it is let go; the copies made and gone; the pictures drawn while playing; the memory held beside what it began with, and how often a frame asked for more |
 
 A game going along asks for memory a few times a frame at most. A large number, or memory that climbs as long as a game is played, says something is made over and over or never let go of. (The records Visual C++'s Debug library keeps to check iterators are its own, and left out: `allocations.cpp`.)
+
+The frame the window closes in is not counted, nor written in the log as a slow one: closing takes a while.
 
 `--frames` and `--check` print only their own line. A game that will not load prints a message to the error output saying where, and exits.
 
@@ -143,7 +145,7 @@ A line for each thing that happens, its parts separated by tabs: the steps playe
 | `object` | an object is spawned, gone, or becomes another look |
 | `number` | an object's variable changes |
 | `sound` | a sound is played, looped or stopped |
-| `speed` | in a window: a frame took twice as long as it may |
+| `speed` | in a window: a frame took twice as long as it may: how long to play, on the window itself (moved, resized, made full screen) and to draw, and how many pictures were drawn for the first time or again |
 | `warning` | the engine warns of something, loading included |
 
 - **What goes on every step is written once,** and once more when it stops: how many times, until which step, and for a number what it then was.

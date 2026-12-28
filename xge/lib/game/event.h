@@ -8,6 +8,7 @@
 #include "game/name.h"
 
 #include <array>
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -48,6 +49,15 @@ namespace xge
 		"went off", "spawned", "gone", "became", "changed", "played", "looped", "stopped", "slow", "warned" };
 	inline const char* wordFor(Did did) noexcept { return didWords[static_cast<std::size_t>(did)]; }
 
+	// Where the time of a slow frame went, in milliseconds.
+	struct SlowFrame
+	{
+		double playing{ 0 };  // the keys and the game
+		double window{ 0 };   // the window itself: moved, resized, made full screen
+		double drawing{ 0 };  // and waiting for the screen
+		std::size_t newPictures{ 0 }; // drawn for the first time, or again
+	};
+
 	// One thing that happened in a game as it played: small, and made only
 	// while someone listens (Game::isHeard).
 	struct Event
@@ -57,9 +67,10 @@ namespace xge
 		Name who{};    // the object, state, key or sound it is about
 		Name other{};  // what it touched, the look, action or variable; for a key, who pressed it
 		int line{ 0 }; // of what did it in the game file; 0 when not known
-		float before{ 0.0f }; // Number: what it was and is; Speed: milliseconds to play and to draw
+		float before{ 0.0f }; // Number: what it was and is
 		float now{ 0.0f };
 		const std::string* text{ nullptr }; // Warning: what it says, good only while it is heard
+		const SlowFrame* slow{ nullptr };   // Speed: the frame, good only while it is heard
 	};
 
 	// Told of what happens in a game (Game::listen): the log (engine/log.h),
