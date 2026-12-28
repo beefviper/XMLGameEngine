@@ -27,6 +27,7 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [V. A language version](#v-a-language-version) | a file that says which version it was written for | S, built once | on hold: the author's choice |
 | [W. The last words](#w-the-last-words) | a front page for the games, and the player's own keys and volume | M, twice | proposed |
 | [M. Maps that draw themselves](#m-maps-that-draw-themselves) | a map says where the walls are; the corners, ends and T shapes draw themselves | L, in steps | chosen |
+| [Q. Ways to show a map](#q-ways-to-show-a-map) | the same rows drawn straight down, with fronts, leaning or isometric, and switched as a game plays | L, in steps | chosen |
 | [N. The next scene](#n-the-next-scene) | on to the next scene, this one again, or one by number | S | proposed |
 | [A. What a thing notices](#a-what-a-thing-notices) | a cone of sight, noises, and a memory: stealth on one screen | M, in steps | chosen |
 | [F. Forces](#f-forces) | belts, wind, water and blasts that push | M, in steps | chosen |
@@ -104,6 +105,20 @@ Two pieces that each add a word to the language. Both words would be optional, s
 - [ ] **2. The outline (M).** Lines or a pattern, from the wall's edge inward, drawn by the engine. **Check:** a test holds the pixels of a bend, an end, a T, a cross and a thick block, and of a wall with a tile taken out.
 - [ ] **3. Written out by both generators (M).** **Check:** Crumbs' maze drawn by it, the same in the engine and both programs.
 - [ ] **4. A piece's own picture (M),** in place of the outline for that shape, turned to fit, in the engine and both generators. **Check:** a shipped game overrides one piece and another all of them, and every shape is tested.
+
+### Q. Ways to show a map
+
+**Why.** A game thinks in a flat grid, and how the grid is drawn can be a thing of its own: down with fronts, leaning, isometric or an uneven slant are [one feature](designs/60-views.md), three pairs of numbers. None needs a camera. Because nothing but the drawing changes, a game can switch views as it plays (the author). After block M, whose walls it draws.
+
+- [ ] **1. The author: the words,** and what a key means on a slant: along the grid, or up the screen. Suggested: along the grid, and a game may say otherwise.
+- [ ] **2. A map's view (M).** Named ones, and the numbers for any other. What is on the map is drawn where the view puts it, nearer things over further ones. **Check:** a shipped game passes its own tests, unchanged, in every view.
+- [ ] **3. Height (M).** Walls and ground that stand up, and the engine's own plain blocks from a color and a height; any piece may have its own picture instead, one a view if it likes.
+- [ ] **4. The mouse (S).** A click finds its tile in every view.
+- [ ] **5. Switched in play (S).** A command, at once or gliding over some seconds, the numbers moving from one view's to the other's. **Check:** the game's state is the same after a switch as without one.
+- [ ] **6. Written out by both generators (M).**
+- [ ] **7. A game** in which switching matters: something hidden behind a wall in one view is seen in another.
+
+The views that shrink with distance (a floor going away, a road, through the eyes) come after [the camera](designs/57-ideas.md).
 
 ### N. The next scene
 

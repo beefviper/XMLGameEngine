@@ -1,6 +1,6 @@
 # Views
 
-**Status:** Research. Nothing here is built, and the author has not chosen.
+**Status:** Views 2 to 5 chosen, not built ([plan, block Q](../plan.md#q-ways-to-show-a-map)); 8 to 10 wait for the camera.
 
 A map drawn as rows of characters could be shown in other ways than straight down or from the side. Which views are there, and do they all come from a grid?
 
@@ -35,6 +35,10 @@ A map drawn as rows of characters could be shown in other ways than straight dow
 - Height: `<altitude>` has it for a thing in the air, not for a wall or the ground.
 - A click turned back into a tile.
 - What a key means on a slant: along the grid, or up the screen.
+
+## Switching in play
+
+Only the drawing knows the view, so it can change while a game runs, and glide, as the numbers move from one view's to the other's (the author's idea). Plain blocks follow by themselves. A picture drawn for one slant looks wrong in another, so it needs one a view, or stays upright in all.
 
 ## Not views of a grid
 
