@@ -32,6 +32,9 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [F. Forces](#f-forces) | belts, wind, water and blasts that push | M, in steps | chosen |
 | [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
 | [X. Two ways to do one thing](#x-two-ways-to-do-one-thing) | a second physics (small fixed steps) and more searches, chosen as a window library is, and measured against the first | L, in steps | chosen |
+| [H. Drawn by the graphics card](#h-drawn-by-the-graphics-card) | turning, mirroring, tinting and fading done as things are drawn, with no copies; today's drawing kept as the software one | L, in steps | chosen |
+| [E. Light](#e-light) | darkness by degrees, soft and coloured light, shadows, a torch's beam, day and night | L, in steps | chosen |
+| [P. Particles](#p-particles) | sparks, smoke and rain by the hundred | M | chosen |
 | [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | **Better games** | | | |
@@ -163,6 +166,44 @@ A method is chosen as a window library is, by the program and later by a [target
 - [ ] **8. Written out (M).** A generator takes the method as an option and writes only that one.
 
 **Later, if the first are worth it:** a second search for boards (random play-outs beside negamax).
+
+### H. Drawn by the graphics card
+
+**Why.** The engine makes every picture, which is right: sizes are known when a game loads, everything is in one place ([`Resources`](designs/30-pictures.md)), and a game can be drawn and tested with no window. But it also makes a new picture for each whole degree a thing turns, up to 360 of one drawing, each a texture as well. A graphics card turns, mirrors, stretches, tints and fades a picture as it draws it, and every window library offers that.
+
+So two ways, as in [block X](#x-two-ways-to-do-one-thing), and compared like them:
+
+- **Software:** the engine does all of it, today's way. Kept for tests and frames with no window, and for hardware that cannot turn a sprite.
+- **Hardware:** the engine still loads or draws each picture once; the window is told how to show it.
+
+What to watch: nine of the shipped games turn things that touch by their **pixels**. A touch needs the turned shape whoever draws it, so it has to look the point up in the picture as it was, turned back, with no copy made.
+
+- [ ] **1. How a picture is shown (M).** A picture, a place, a size, a turn about a point, mirrored, a tint and an opacity, handed to the window as one thing. The software way carries it out. **Check:** every game's frames are the same as before, pixel for pixel.
+- [ ] **2. Touching with no copies (M).** The turned touch asks the unturned picture. **Check:** the nine games' tests pass; turned bitmaps are no longer kept for touching.
+- [ ] **3. One library first (S):** SFML, with a switch to choose the way. **Check:** a turning game makes one texture a drawing, and its frame is near the software one.
+- [ ] **4. The other libraries (L),** each saying what it can do; the engine does the rest for it. **Check:** the window test turns, mirrors, tints and fades in each.
+- [ ] **5. Compared (S),** in block X's page: textures made, memory, time a frame, for every game that turns something.
+- [ ] **6. A whole frame in software, shown as one picture (S):** the least a window library can be asked for.
+
+### E. Light
+
+**Why.** A `<dark>` thing is drawn or not drawn: no glow, no color, no half light. The words are suggestions.
+
+- [ ] **1. Opacity (S).** From 0 to 1, a live number: ghosts, fades, smoke. Block H's way of showing a picture carries it.
+- [ ] **2. How dark a place is (M).** A scene's own darkness and its color, live, so day and night is a number that moves. A light lifts it, bright in the middle and fading to its reach. `<dark>` stays for what is not to be seen at all.
+- [ ] **3. A light's color, flicker and shape (S):** the shape is [block A](#a-what-a-thing-notices)'s cone, for a torch.
+- [ ] **4. Shadows (M).** Walls cut the light, by the same shape as the cone cut off by walls. **Check:** no light past a wall's corner.
+- [ ] **5. Both ways of drawing (M).** Hardware blends it; software mixes it, at a smaller size if a full one is too slow. **Check:** the two are near each other.
+- [ ] **6. Dark Manor by real lantern light,** and both generators.
+
+### P. Particles
+
+**Why.** `<spawn>` with a `<count>` throws a few shards, each a whole object with rules. Sparks, smoke, rain and dust want hundreds that touch nothing.
+
+- [ ] **1. The author: the words.** Suggested: a named kind said once (how many, how long they live, their speed, spread and pull, and the colors, size and opacity they go through), then a steady stream from an object, or one burst by a command.
+- [ ] **2. The engine (M).** Not objects: no names, no rules, no touches. **Check:** a thousand at once cost a set part of a frame; the same seed gives the same ones.
+- [ ] **3. Written out by both generators (M).**
+- [ ] **4. The shipped games:** where a burst or smoke would suit one.
 
 ### L. Places that go on
 
