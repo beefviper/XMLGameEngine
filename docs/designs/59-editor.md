@@ -32,6 +32,24 @@ Two windows, each with one job (the author):
 
 An edit is played at once in the other window, as [today](53-gui.md#the-inspector), and changes only its own characters. Every panel can be moved, closed and put back.
 
+## Ways to read the rules
+
+The file stays XML; a view is only a way to look at it (the author's idea). Proposed for the editor, each beside the tree and the XML itself:
+
+| View | For | The ball meeting a paddle |
+|---|---|---|
+| Blocks | building with the mouse, as in Scratch: dropdowns of the file's own names, a palette of what fits | *when it touches any* `paddle`: *add 1 to* `ball.hits` |
+| Like C and JavaScript | whoever has programmed | `collision(class: paddle) { ball.hits++; play(paddle); }` |
+| Like BASIC | whoever would rather read words | `COLLISION class paddle`, `INC ball.hits`, `PLAY paddle`, `END COLLISION` |
+
+- **One thing in a view is one thing in the file.** The views use the file's own words and add none, so what is learned in one is known in all. Only values, tests and numbers changed are said another way: `ball.y + ball.size / 2 - 8`, `if (paddle.score >= 11)`, `score++`.
+- **An equation is a text box, in blocks too.** Sums built of nested blocks are the tags over again.
+- **It loses nothing.** Tried outside the repository on the 84 shipped games: each written in both text forms and read back gave the same elements, notes included, and every calculation came out as an equation. Brackets keep the nesting the author wrote.
+- **What has no short form is written plainly,** its tag, its attributes and its content, so no element is left out of a view.
+- **Not the written-out programs.** `windows-cpp` keeps what a game does, not how it was said: `<centered />` is by then `(windowWidth - ball.size.x) / 2`. Reading any program back into a game is a maybe for much later (the author).
+
+Blocks are not the nodes and wires refused below: they nest and read from the top down, as the file does.
+
 ## Why two
 
 A live thing is not a line in the file. A ball at 315, 355 is `<centered />` there; a brick is one of 112 made by a group; a piece may be taken by several states. An edit made to the live thing would have to find its way back and ask which was meant. In the editor there is nothing to ask: what is changed is the element itself, and the rule stays a rule.
