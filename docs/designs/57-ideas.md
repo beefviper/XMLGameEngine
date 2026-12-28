@@ -102,4 +102,3 @@ Large pieces weighed when [the plan's blocks](../plan.md) were proposed, and why
 - **Games in several languages:** the shipped games say few words, and text is one glyph after another, so many scripts could not be drawn anyway. An optional word can come after 1.0 without breaking a file.
 - **Phones and touch:** a target's job, not the engine's: `web-js` writes a page any phone opens, and what is missing is buttons to touch.
 - **Reading other description languages** (VGDL, PuzzleScript): their rules are find and replace on a grid or collisions alone, so what came in would be neither theirs nor good XML here.
-- **Bodies that stack, joints and ropes:** outside the games version 1 is about; one that needs them would bring the word.

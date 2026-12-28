@@ -15,7 +15,7 @@ It is in **blocks**, each one goal, and a block is in **steps**, each one commit
 - **Every test passes on Linux and on Windows,** the long ones and the written-out games among them.
 - **Version 1 is non-scrolling games.** A camera is [version 2](#a-camera-and-scrolling).
 
-Nothing is half done. What is left before 1.0 is the author's choices in blocks [V](#v-a-language-version), [W](#w-the-last-words), [M](#m-maps-that-draw-themselves) and [N](#n-the-next-scene), and [the release](#r-release-10) itself.
+Nothing is half done. What is left before 1.0 is [the blocks](#blocks) listed before it: whatever needs no camera may come first, and there is no hurry (the author).
 
 ## Blocks
 
@@ -29,6 +29,10 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | [M. Maps that draw themselves](#m-maps-that-draw-themselves) | a map says where the walls are; the corners, ends and T shapes draw themselves | L, in steps | chosen |
 | [N. The next scene](#n-the-next-scene) | on to the next scene, this one again, or one by number | S | proposed |
+| [A. What a thing notices](#a-what-a-thing-notices) | a cone of sight, noises, and a memory: stealth on one screen | M, in steps | chosen |
+| [F. Forces](#f-forces) | belts, wind, water and blasts that push | M, in steps | chosen |
+| [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
+| [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
 | **Better games** | | | |
 | [G. The generators' gaps](#g-the-generators-gaps) | a new game written out the first time, not only the shipped ones | M | proposed |
 | [K. Kinds of game still missing](#k-kinds-of-game-still-missing) | the standard one-screen games the language cannot say cleanly | L, in steps | 2 to 4 done, the rest proposed |
@@ -100,6 +104,47 @@ Two pieces that each add a word to the language. Both words would be optional, s
 
 - [ ] **1. The author: the words.** Suggested: `<enter><next /></enter>` and `<reset><current /></reset>`, in file order, and entering by a number for a choice of level.
 - [ ] **2. The commands (S),** in the engine and both generators. **Check:** Crates, Geode and Putt Park lose their hand-written ways and pass their tests.
+
+### A. What a thing notices
+
+**Why.** `<sees>` looks all round and as far as the screen, so a guard cannot be slipped past from behind. None of this needs a camera, so it comes before 1.0 (the author, for this block and the three after it). The words are suggestions.
+
+- [ ] **1. A cone of sight (S).** An angle and a reach in `<sees>`, about the way the watcher faces. **Check:** seen in front, not behind, not past the reach, not through a wall.
+- [ ] **2. The cone drawn (S),** cut off by walls, for a player to read. It shares its shape with a light that walls block.
+- [ ] **3. A noise (S).** Something done makes one with a reach, and what is near enough hears where it was; walls may dull it. **Check:** a running step is heard, a creeping one is not.
+- [ ] **4. Where it was last seen (S).** A place kept to `<hunt>` or `<chase>` toward once the quarry is out of sight. **Check:** a guard goes to the corner the player turned, not to the player.
+- [ ] **5. A stealth game** of one screen, original, that needs all four, with its tests and both generators.
+
+### F. Forces
+
+**Why.** The ground can drag and grip, but nothing carries what stands on it, and nothing blows.
+
+- [ ] **1. Ground that pushes (S).** A push in `<surface>`: a belt, a river, an escalator. **Check:** a thing left on a belt goes at the belt's speed and stops at its end; a walker against it is slowed.
+- [ ] **2. An area that pushes (S):** wind, a fan, a zone with a gravity of its own. **Check:** only what is inside is moved, a heavier thing less.
+- [ ] **3. Water (M).** Things float or sink by how heavy they are for their size, and are slowed. **Check:** a cork rises and rests at the top, a stone goes down.
+- [ ] **4. A blast (M).** Everything within a reach thrown outward and hurt, less the further off, and walls shelter. **Check:** a thing behind a wall is untouched.
+- [ ] **5. A game** of belts and fans, and one of the others in a game that suits it.
+
+### B. Bodies
+
+**Why.** `<knock>` meets things in pairs: they never turn from it, and one resting on another is held by special rules. A tower that topples, a crate on a crate, a bridge that sags and a rope that is cut need every touch and tie of a frame worked out together.
+
+It is the largest piece here, and both generators write it out as well, so it stays as small as it can be: circles, boxes and convex polygons, touches and ties, and nothing else.
+
+- [ ] **1. The design (M), and the author.** Written before any code: our own solver or a library (one must also be readable code in a written-out game, in C++ and in JavaScript); how it lives beside `<knock>`, `<land />` and `<ride />`, or takes their place; and how a pile keeps still at any frame rate, when [turns are swept and never sub-stepped](designs/25-tables-and-tracks.md).
+- [ ] **2. Bodies that turn (L).** A knock off centre spins it, friction rolls it, and it comes to rest on a side. **Check:** a box dropped on a corner ends flat.
+- [ ] **3. Piles (L).** **Check:** ten boxes stand still for a minute at 30, 60 and 144 frames a second, and fall when the lowest is taken.
+- [ ] **4. Ties (M):** a pin, a stiff rod, a spring, a rope of links; each may break past a strain. **Check:** a pendulum keeps its length; a cut rope drops its load.
+- [ ] **5. Both generators (L).** The same games pass their own tests.
+- [ ] **6. Games:** a tower to knock down, a rope to cut, a bridge to build.
+
+### L. Places that go on
+
+**Why.** A scene left stands still until entered again, so nobody can cross a town while the player is indoors.
+
+- [ ] **1. A scene that keeps running (S)** while another is current: unseen, unheard, its timers counting. **Check:** a candle burns down while the player is away.
+- [ ] **2. A character that takes a way (M)** by itself, out of one scene and into the next. **Check:** a cat leaves the hall and is found in the garden.
+- [ ] **3. A game** of a few rooms and people with places to be at certain hours.
 
 ### R. Release 1.0
 
