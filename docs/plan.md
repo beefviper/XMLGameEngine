@@ -35,6 +35,7 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [H. Drawn by the graphics card](#h-drawn-by-the-graphics-card) | turning, mirroring, tinting and fading done as things are drawn, with no copies; today's drawing kept as the software one | L, in steps | chosen |
 | [E. Light](#e-light) | darkness by degrees, soft and coloured light, shadows, a torch's beam, day and night | L, in steps | chosen |
 | [P. Particles](#p-particles) | sparks, smoke and rain by the hundred | M | chosen |
+| [I. Bars, menus and talk](#i-bars-menus-and-talk) | a gauge that follows a number, menus to move through, boxes of talk, things carried | L, in steps | proposed |
 | [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | **Better games** | | | |
@@ -204,6 +205,17 @@ What to watch: nine of the shipped games turn things that touch by their **pixel
 - [ ] **2. The engine (M).** Not objects: no names, no rules, no touches. **Check:** a thousand at once cost a set part of a frame; the same seed gives the same ones.
 - [ ] **3. Written out by both generators (M).**
 - [ ] **4. The shipped games:** where a burst or smoke would suit one.
+
+### I. Bars, menus and talk
+
+**Why.** Each is made by a trick, or not at all: Junk Storm's fuel gauge is a green strip with a black cover slid over it, a title's options are a key each, and nobody can say more than fits a line. The interface stays ordinary objects, drawn last; with a camera it is [a layer that does not move](designs/57-ideas.md#layers-right-after-the-camera). The words are suggestions.
+
+- [ ] **1. A bar (S).** A picture whose filled share follows a live number out of a most, in any of four directions, its color changing at a share; or a row of small pictures, so many full (hearts). **Check:** Junk Storm's gauge is one object.
+- [ ] **2. A menu (M).** A list of choices with one marked, moved by keys, a pad or the mouse, each with commands; one may step a value (a level, a volume); a menu under a menu is a state pushed over it. **Check:** a shipped title's options become one.
+- [ ] **3. Words that fill a box (M).** A width to break lines at, and letters shown one by one. **Check:** the same breaks in the engine and both written-out programs.
+- [ ] **4. Talk (M).** Who speaks, pages turned by a key, and answers to choose from (a menu), each with commands. Its frame can be [block M](#m-maps-that-draw-themselves)'s outline.
+- [ ] **5. Things carried (M).** An inventory as a holder, as cards have: so many places, like things counted together, one chosen to use. First tried with today's holders, to see what is missing.
+- [ ] **6. A small adventure** of one screen a room that uses them all, with its tests and both generators.
 
 ### L. Places that go on
 
