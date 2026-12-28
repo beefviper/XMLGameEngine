@@ -287,20 +287,19 @@ A camera that keeps several players in sight, or splits, comes with [the camera]
 
 ### D. An editor in xgegui
 
-**Why.** The File tab edits any value, but as rows of XML, and the Live tab's changes are forgotten. The author wants an edit mode with toolbars and a toolbox, the tree for live data only, and everything changeable in the easiest way. The layout and the reasons are in [the editor](designs/59-editor.md).
+**Why.** The File tab edits any value, but as rows of XML beside a game that wants the room. The author wants a real editor, with toolbars and a toolbox and everything changeable in the easiest way, in a window of its own. The tree beside the game shows live data only: changing it is for trying things as the game plays, and is never saved. The layout and the reasons are in [the editor](designs/59-editor.md).
 
 - [ ] **1. The author: the layout,** from the sketch.
-- [ ] **2. The new window (M).** Toolbar, live tree with the selected thing's details under it, panels that move and close. The File tab becomes a window opened by a button, as text or as a tree. **Check:** nothing the File tab does is lost.
-- [ ] **3. Where a value came from (L, split first).** Each live value knows its element in the file, through groups, `from=` and variables. **Check:** for every shipped game, each object leads back to the element that made it.
-- [ ] **4. Edit and Play (M).** Edit stands a state still and writes to the file; Play changes the running game, with Keep to write it. **Check:** a change in Play is gone after a reset, and one kept is not.
-- [ ] **5. Select and drag (M),** with snapping and the arrow keys: places, sizes, hitboxes, speeds. A place said by `<centered />` or an operation keeps its rule unless told otherwise. One of a group asks: this one, or all.
-- [ ] **6. The details (L).** Every element the schema allows, as fields; rules as sentences whose words can be changed. **Check:** every element of every shipped game can be reached and changed.
-- [ ] **7. Paint a picture (M).** A `<bitmap>` as a grid, its characters the inks. **Check:** paint, undo and save change only the rows painted.
-- [ ] **8. Paint a map (M),** the map's pieces as the paint.
-- [ ] **9. Paths (S)** by placing their points.
-- [ ] **10. The drawer (M).** Pieces dragged into the game, pictures, sounds to hear, numbers, problems, the log.
-- [ ] **11. Random worlds tried (S):** the seed or a number changed, and the map with it. After [block Z](#z-random-worlds).
-- [ ] **12. A new game (S)** from a small working one.
+- [ ] **2. Two windows (M).** The File tab moves into the editor, opened by a button, as text or as a tree; the game's window keeps the live tree, with the selected thing's details under it. **Check:** nothing the File tab does is lost.
+- [ ] **3. Live things by hand (M).** Click one in the game to select it, drag it, change any of its numbers as it plays. **Check:** a reset puts all of it back, and the file is untouched.
+- [ ] **4. From the game to the file (S).** A button opens the editor at the element of the selected object, by its name.
+- [ ] **5. Fields (L).** Every element the schema allows, as fields; rules as sentences whose words can be changed. **Check:** every element of every shipped game can be reached and changed.
+- [ ] **6. Paint a picture (M).** A `<bitmap>` as a grid, its characters the inks. **Check:** paint, undo and save change only the rows painted.
+- [ ] **7. Paint a map (M),** the map's pieces as the paint.
+- [ ] **8. Hitboxes and paths (M):** a box dragged over its picture, a path by its points.
+- [ ] **9. The drawer (M).** Pieces, pictures, sounds to hear, numbers, problems.
+- [ ] **10. Random worlds tried (S):** the seed or a number changed, and the map with it. After [block Z](#z-random-worlds).
+- [ ] **11. A new game (S)** from a small working one.
 
 ### S. Stop and go on later
 

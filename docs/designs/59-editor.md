@@ -11,7 +11,7 @@
 | Program | Taken from it |
 |---|---|
 | Unity | a tree of what is in the scene, an inspector that shows whatever is selected, play controls along the top |
-| Unreal | the tree above the details of what is selected, a drawer of content along the bottom, and *Keep Simulation Changes*: what was changed while playing is thrown away unless kept |
+| Unreal | the tree above the details of what is selected, a drawer of content along the bottom, and what is changed while playing is thrown away at the end |
 | Photoshop, paint programs | tools down the left, and one bar along the top that changes with the tool |
 | CAD | handles to drag, snapping, and the exact number always there to type |
 
@@ -19,29 +19,27 @@ They agree on nearly all of it: the work in the middle, tools left, what is sele
 
 ## The shape
 
-- **Middle:** the game, with handles, hitboxes, speeds and paths drawn over it.
-- **Left:** the toolbox: select, add, picture, map, hitbox, path, text. A bar above the game holds the chosen tool's options.
-- **Right:** the live tree above, and below it everything about the one thing selected. A click in the game selects in the tree, and the other way.
-- **Below:** the pieces, pictures, sounds and numbers of the game, to drag in or open; also what is wrong with the file, and the log.
-- **The game file** opens in a window of its own, as text or as today's tree, at what is selected.
-- Every panel can be moved, closed and put back.
+Two windows, each with one job (the author):
 
-## Where an edit goes
+**The game's window: what is happening now.** The game in the middle, play controls along the top, and on the right the live tree with everything about the one thing selected under it. A click in the game selects in the tree, and the other way. Things can be dragged and numbers changed while the game plays. All of it is to try things out: none of it reaches the file, and a reset puts it back.
 
-The live tree shows the running game, and a saved change has to reach the file. So there are two modes:
+**The editor: the game file.** Opened by a button, at what is selected in the game. Everything that is to last is done here.
 
-- **Edit:** the game stands still as a state begins. A change is written to the file at once, by [the same text model](53-gui.md#the-inspector) as today, so only its own characters change.
-- **Play:** a change is to the running game alone, is marked as such, and goes at a reset unless **Keep** writes it to the file.
+- **Middle:** what is selected, in the way that suits it: a picture or a map as a grid to paint, a hitbox over its picture, a path as points, a sound to hear, rules as sentences whose words can be changed. Text and today's tree of the whole file are always there as well.
+- **Left:** the toolbox, with a bar along the top for the chosen tool's options.
+- **Right:** the fields of the selected element.
+- **Below:** the game's pieces, pictures, sounds and numbers, and what is wrong with the file.
 
-This needs one thing the engine lacks: for each live value, the place in the file it came from.
+An edit is played at once in the other window, as [today](53-gui.md#the-inspector), and changes only its own characters. Every panel can be moved, closed and put back.
 
-## What makes it hard
+## Why two
 
-- **A value is often not a number.** A ball is `<centered />`, a wall's place is a sum. Dragging must not quietly put a number where a rule was: the field says how the place is said, and a drag offers to change its offset, or to replace it.
-- **One element is many things.** A brick is one of 112 made by a group, and a piece may be taken by several states. An edit asks which: this one, or all that share it. The language already says both, by a row, a column or `from=`.
-- **Rules are not places.** They read as sentences, each word that can change a field, made from the schema so that a new verb needs nothing here.
+A live thing is not a line in the file. A ball at 315, 355 is `<centered />` there; a brick is one of 112 made by a group; a piece may be taken by several states. An edit made to the live thing would have to find its way back and ask which was meant. In the editor there is nothing to ask: what is changed is the element itself, and the rule stays a rule.
+
+If a good way back is found, it can be added later.
 
 ## Rejected
 
+- **One window with an Edit and a Play mode,** a live change written to the file by a Keep button. For the reasons above, and left open.
 - **Nodes and wires for rules.** They hide what the XML says plainly, and a large game becomes a web.
 - **A project format of its own.** The game file stays the only thing saved, and stays as its author wrote it.
