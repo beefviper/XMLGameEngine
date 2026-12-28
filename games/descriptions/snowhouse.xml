@@ -27,8 +27,8 @@
   * The nights are the <scenes> of the playing state. The ice, the house
     and its door are pieces, taken by the first night; each later night is
     the one before (from=) with its own <variables>: how fast the ice
-    drifts and what a floe is worth. Waddling in through the door goes the
-    way "next".
+    drifts and what a floe is worth. Waddling in through the door goes to
+    the <next /> one, and after the last to the first again.
   * The ice is one <group> of four rows, each with two looks, white and
     blue, and a rule sprite="white" that turns its whole row blue and runs
     Pim's action "block": the score, the counts, a block of the house.
@@ -353,8 +353,12 @@
               <set variable="pim.blocks">0</set>
               <set variable="pim.blue">0</set>
               <reset object="thermometer" />
-              <reset way="next" />
-              <enter way="next" />
+              <reset><next /></reset>
+              <enter>
+                <next />
+                <!-- after the last night the first again -->
+                <otherwise><reset><number>1</number></reset><enter><number>1</number></enter></otherwise>
+              </enter>
               <play sound="home" />
               <reset />
             </action>
@@ -383,9 +387,6 @@
       </objects>
       <scenes>
         <scene name="night1">
-          <ways>
-            <way name="next" scene="night2" />
-          </ways>
           <variables>
             <variable name="drift">1</variable>
             <variable name="points">10</variable>
@@ -399,18 +400,12 @@
           </objects>
         </scene>
         <scene name="night2" from="night1">
-          <ways>
-            <way name="next" scene="night3" />
-          </ways>
           <variables>
             <variable name="drift">1.4</variable>
             <variable name="points">20</variable>
           </variables>
         </scene>
         <scene name="night3" from="night2">
-          <ways>
-            <way name="next" scene="night1" />
-          </ways>
           <variables>
             <variable name="drift">1.8</variable>
             <variable name="points">30</variable>

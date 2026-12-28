@@ -67,7 +67,7 @@ assert.strictEqual(hole(), 1);
 card.strokes = 2;
 roll(cup.x - 30, cup.y + 8, 120, 0);
 pass(1);
-assert.deepStrictEqual([hole(), card.total, card.strokes, card.sunk, card.hole], [2, 2, 0, 1, 2]);
+assert.deepStrictEqual([hole(), card.total, card.strokes, card.full], [2, 2, 0, 0]);
 near(assert, ball.y, 175, 0.001);
 
 // a wall at half a quarter turn sends it down
@@ -98,4 +98,4 @@ assert.ok(page.at('states.over === current()'));
 page.draw();
 page.tap('Space');
 page.frame(1 / 60);
-assert.deepStrictEqual([hole(), card.total, card.sunk], [1, 0, 0]);
+assert.deepStrictEqual([hole(), card.total, card.full], [1, 0, 0]);

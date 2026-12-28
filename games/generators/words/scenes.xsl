@@ -129,9 +129,9 @@
       <xsl:when test="$afresh"><xsl:apply-templates select="exsl:node-set($each-as-said)/*" mode="as-many" /></xsl:when>
       <xsl:otherwise><xsl:copy-of select="$each-as-said" /></xsl:otherwise>
     </xsl:choose></xsl:variable>
-    <xsl:variable name="gone-back-to" select="boolean(scenes/scene/ways/way[@name = (../..//enter | ../../../..//enter[not(ancestor::scene)])/@way][not(@scene = (../.. | ../../following-sibling::scene)/@name)] | scenes/scene//enter[@scene][not(@scene = ancestor::scene/following-sibling::scene/@name | ancestor::scene/@name)] | //enter[@numbered])" />
+    <xsl:variable name="gone-back-to" select="boolean(scenes/scene/ways/way[@name = (../..//enter | ../../../..//enter[not(ancestor::scene)])/@way][not(@scene = (../.. | ../../following-sibling::scene)/@name)] | .//enter[@scene][not(@scene = ancestor::scene/following-sibling::scene/@name | ancestor::scene/@name)] | //enter[@numbered])" />
     <xsl:variable name="as-left" select="scenes/scene//enter | ..//enter[not(ancestor::scene)]" />
-    <xsl:variable name="rooms" select="$gone-back-to and not($afresh) and ($enters-afresh or $as-left[not(preceding-sibling::*[1][self::reset]/@way = @way or preceding-sibling::*[1][self::reset]/@numbered = @numbered)])" />
+    <xsl:variable name="rooms" select="$gone-back-to and not($afresh) and ($enters-afresh or $as-left[not(preceding-sibling::*[1][self::reset]/@way = @way or preceding-sibling::*[1][self::reset]/@scene = @scene or preceding-sibling::*[1][self::reset]/@numbered = @numbered)])" />
     <xsl:variable name="numbers"><xsl:apply-templates select="exsl:node-set($as-said)/scene[not($rooms)]/objects/*[not(@name = ../../preceding-sibling::scene/objects/*/@name)]" mode="numbers-apart" /></xsl:variable>
     <xsl:variable name="made"><xsl:apply-templates select="exsl:node-set($as-said)/scene" mode="numbered"><xsl:with-param name="numbers" select="exsl:node-set($numbers)/number" /></xsl:apply-templates></xsl:variable>
     <xsl:variable name="scenes" select="exsl:node-set($made)/scene" />

@@ -20,7 +20,7 @@
     <expect object="arrow" sprite="ready"><within>0.1</within></expect>
     <expect object="ball" variable="x"><atleast><subtract><value><subtract><value>150</value><value><divide><value>ball.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="ball" variable="x"><atmost><add><value><subtract><value>150</value><value><divide><value>ball.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="ball" variable="y"><atleast><subtract><value><subtract><value>300</value><value><divide><value>ball.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="ball" variable="y"><atmost><add><value><subtract><value>300</value><value><divide><value>ball.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
     <expect object="arrow" variable="x"><atleast><subtract><value><subtract><value>150</value><value><divide><value>arrow.width</value><value>2</value></divide></value></subtract></value><value>1</value></subtract></atleast></expect> <expect object="arrow" variable="x"><atmost><add><value><subtract><value>150</value><value><divide><value>arrow.width</value><value>2</value></divide></value></subtract></value><value>1</value></add></atmost></expect> <expect object="arrow" variable="y"><atleast><subtract><value><subtract><value>300</value><value><divide><value>arrow.height</value><value>2</value></divide></value></subtract></value><value>1</value></subtract></atleast></expect> <expect object="arrow" variable="y"><atmost><add><value><subtract><value>300</value><value><divide><value>arrow.height</value><value>2</value></divide></value></subtract></value><value>1</value></add></atmost></expect>
-    <expect object="card" variable="hole"><equal>1</equal></expect>
+    <expect object="holeshown"><reads>HOLE 1</reads></expect>
   </test>
 
   <!-- putting -->
@@ -78,9 +78,10 @@
   <test name="sunk" from="playing">
     <says>straight at the cup it drops in, and on to the next tee</says>
     <set variable="arrow.power">70</set> <press button="space" /> <release button="space" />
-    <expect object="card" variable="sunk"><equal>1</equal><within>10</within></expect>
+    <expect scene="hole2"><within>10</within></expect>
     <expect sound="cup" />
-    <expect object="card" variable="hole"><equal>2</equal><within>0.1</within></expect>
+    <wait>0.1</wait>
+    <expect object="holeshown"><reads>HOLE 2</reads></expect>
     <expect object="card" variable="total"><equal>1</equal></expect>
     <expect object="card" variable="strokes"><equal>0</equal></expect>
     <expect object="ball" variable="x"><atleast><subtract><value><subtract><value>150</value><value><divide><value>ball.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="ball" variable="x"><atmost><add><value><subtract><value>150</value><value><divide><value>ball.width</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect> <expect object="ball" variable="y"><atleast><subtract><value><subtract><value>180</value><value><divide><value>ball.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></subtract></atleast></expect> <expect object="ball" variable="y"><atmost><add><value><subtract><value>180</value><value><divide><value>ball.height</value><value>2</value></divide></value></subtract></value><value>0.6</value></add></atmost></expect>
@@ -91,8 +92,7 @@
     <says>too fast, it runs across the cup</says>
     <set variable="arrow.power">100</set> <press button="space" /> <release button="space" />
     <expect object="ball" variable="x"><above>661</above><within>2</within></expect>
-    <expect object="card" variable="sunk"><equal>0</equal></expect>
-    <expect object="card" variable="hole"><equal>1</equal></expect>
+    <expect object="holeshown"><reads>HOLE 1</reads></expect>
   </test>
 
   <test name="bank" from="sunk">
@@ -105,7 +105,8 @@
   <test name="post" from="playing">
     <says>a post kicks the ball off faster than it came</says>
     <enter scene="hole3" />
-    <expect object="card" variable="hole"><equal>3</equal><within>0.1</within></expect>
+    <wait>0.1</wait>
+    <expect object="holeshown"><reads>HOLE 3</reads></expect>
     <expect object="arrow" sprite="ready"><within>0.1</within></expect>
     <set variable="arrow.power">80</set> <press button="space" /> <release button="space" />
     <repeat>
@@ -148,7 +149,8 @@
   <test name="cushion" from="playing">
     <says>a cushion takes the pace off the ball</says>
     <enter scene="hole6" />
-    <expect object="card" variable="hole"><equal>6</equal><within>0.1</within></expect>
+    <wait>0.1</wait>
+    <expect object="holeshown"><reads>HOLE 6</reads></expect>
     <wait>0.1</wait>
     <set variable="ball.x">500</set> <set variable="ball.y">310</set> <set variable="ball.velocity.x">240</set> <set variable="ball.velocity.y">0</set>
     <expect object="ball" variable="velocity.x"><below>0</below><within>1</within></expect>
@@ -174,8 +176,8 @@
   <test name="roundover" from="playing">
     <says>the sixth hole sunk is the end of the round</says>
     <enter scene="hole6" />
-    <expect object="card" variable="hole"><equal>6</equal><within>0.1</within></expect>
-    <set variable="card.sunk">5</set>
+    <wait>0.1</wait>
+    <expect object="holeshown"><reads>HOLE 6</reads></expect>
     <set variable="card.strokes">3</set>
     <wait>0.1</wait>
     <set variable="ball.x">470</set> <set variable="ball.y">325</set> <set variable="ball.velocity.x">60</set> <set variable="ball.velocity.y">0</set>
@@ -244,10 +246,10 @@
 
   <test name="numbers" from="playing">
     <says>every hole says its number</says>
-    <expect object="card" variable="hole"><equal>1</equal></expect>
-    <enter scene="hole4" /> <expect object="card" variable="hole"><equal>4</equal><within>0.2</within></expect>
-    <enter scene="hole5" /> <expect object="card" variable="hole"><equal>5</equal><within>0.2</within></expect>
-    <enter scene="hole6" /> <expect object="card" variable="hole"><equal>6</equal><within>0.2</within></expect>
+    <expect object="holeshown"><reads>HOLE 1</reads></expect>
+    <enter scene="hole4" /> <expect object="holeshown"><reads>HOLE 4</reads><within>0.2</within></expect>
+    <enter scene="hole5" /> <expect object="holeshown"><reads>HOLE 5</reads><within>0.2</within></expect>
+    <enter scene="hole6" /> <expect object="holeshown"><reads>HOLE 6</reads><within>0.2</within></expect>
   </test>
 
   <test name="lowside" from="playing">

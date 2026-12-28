@@ -116,7 +116,7 @@ Levels, waves and rooms played in turn are entered by their place in the file:
 - **From another state** (paused, a life lost, the title) they mean the scenes of the state under it, or of the first state in the file that has any.
 - A scene [made `from=`](#scenes) another counts where it stands.
 
-Geode's three caves and Crates' six rooms are played so; Crates' title starts in any room, and N and B go on and back.
+Geode's caves, Embers' waves and Putt Park's holes are played so, the last leading to the end of the game; Cannon Hill's fields go round to the first. Crates' title starts in any room, and N and B go on and back.
 
 ## Conditions
 

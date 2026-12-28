@@ -24,7 +24,6 @@ The number is the order, which may change; the letter is the block's name, which
 | | Block | What it gives | Size | Status |
 |---|---|---|---|---|
 | | **Words the others lean on** | | | |
-| 1 | [N. The next scene](#n-the-next-scene) | on to the next scene, back to the one before, this one again, or one by number, with nothing counted by hand | L, in steps | chosen |
 | 2 | [C. Which things](#c-which-things) | one way to ask what is near, in sight, that way or in an area, used in every condition and command | L, in steps | chosen |
 | 3 | [M. Maps that draw themselves](#m-maps-that-draw-themselves) | a map says where the walls are; the corners, ends and T shapes draw themselves | L, in steps | chosen |
 | | **What a game world does** | | | |
@@ -69,7 +68,7 @@ The number is the order, which may change; the letter is the block's name, which
 
 **Why this order.** It is a suggestion; the author picks.
 
-- **N, C and M first.** N is the smallest, and eleven games want it now. C changes words already in use, and A, F and B ask through it. M's walls are what Q draws.
+- **C and M first.** C changes words already in use, and A, F and B ask through it. M's walls are what Q draws.
 - **A before E:** a torch's beam is A's cone. **F** needs only C.
 - **X's first two steps, with B's design, before the rest of either.** B is the largest piece, so what it will be is best known early.
 - **H before Q, E and P:** heights, half-dark and smoke all want pictures stretched, tinted and faded as they are drawn.
@@ -94,29 +93,6 @@ The number is the order, which may change; the letter is the block's name, which
 **Before 1.0** is everything down to R. [The vision](designs/01-vision.md#version-1) says what 1.0 is: its words freeze. A change that breaks a file is then a new version; a new optional word is not.
 
 ## Words the others lean on
-
-### N. The next scene
-
-**Why.** Eleven games play their scenes one after another, and each says by hand what the file's order already says: 51 `<way>`s called `next` or `again`, the scene's number counted in a variable (six games), and the last scene's rule copied out only to end the game. Fifty levels would be fifty of each. What was looked at is in [the design](designs/12-scenes.md#one-after-another).
-
-```xml
-<enter><next /><otherwise><push state="over" /></otherwise></enter>   <!-- the last leads nowhere: the game is won -->
-<enter><previous /></enter>                                           <!-- back one -->
-<reset><current /></reset>                                            <!-- this one again -->
-<enter><number>title.room</number></enter>                            <!-- by its place in the file, from 1 -->
-<content>room </content><number><scene /></number>                    <!-- which one this is -->
-```
-
-Every step is made in the schema, the reader, the engine, both generators, the reference and the tests at once, and its first game moves with it.
-
-- [x] **1. The author: the words** above.
-- [x] **2. The next, the one before, and this one again (M).** `<next />`, `<previous />` and `<current />` in `<enter>` and `<reset>`, in the order written, a scene made `from=` another counted where it stands. Asked in a state pushed over the scenes (paused, over), they mean the state under it. A game with no scenes that says one stops the load. **Check:** Geode loses its five ways and its tests hold; `next` in the last scene, and `previous` in the first, do nothing and are said in the log.
-- [x] **3. When there is none (S).** `<otherwise>` in `<enter>`, as `<trigger>` has it in a key. **Check:** one `out` condition serves all of Geode's caves, the last among them.
-- [x] **4. Which one this is (M).** `<scene />`, a value as `<people />` is. **Check:** Geode's and Crates' counted variables go, and the number shown is right after a reset, a new game and an undo.
-- [x] **5. By number (S).** `<enter><number>` and `<reset><number>`, any value; one that no scene has is as the last's `next`. **Check:** Crates' title chooses a room to start in, N and B go on and back a room in play, and room 7 of 6 is refused.
-- [ ] **6. The games of waves (M).** Embers, Junk Storm, Coral Keep, Sky Shield, Night Wings and Cellar Pests. **Check:** their tests hold at every step length and seed (`build/long`), and in both written programs.
-- [ ] **7. The rest (S).** Putt Park; Cannon Hill and Snow House, whose last leads to the first again (`<otherwise>` enters number 1). **Check:** no way in any game is called `next` or `again`. Ways stay for places that lie beside each other: Dark Manor, Vine Run, Three Keys, Robot Halls.
-- [ ] **8. The odd pairs (S).** The next scene entered while something is carried, from a paused state, by a computer that looks ahead, in a demo, and just before an undo.
 
 ### C. Which things
 

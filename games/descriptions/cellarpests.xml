@@ -544,7 +544,7 @@
     </object>
     <!-- PHASE n, for a moment as a phase starts -->
     <object name="label">
-      <sprite><text style="text"><content>PHASE</content><number>phase</number></text></sprite>
+      <sprite><text style="text"><content>PHASE</content><number><scene /></number></text></sprite>
       <position><x><centered /></x><y><centered><offset>-24</offset></centered></y></position>
       <timers>
         <timer>
@@ -760,9 +760,7 @@
       </objects>
       <scenes>
         <scene name="phase1">
-          <ways><way name="next" scene="phase2" /></ways>
           <variables>
-            <variable name="phase">1</variable>
             <variable name="upto">4</variable>
           </variables>
           <objects>
@@ -786,7 +784,7 @@
             <condition name="cleared" object="tally" variable="kicked">
               <atleast>upto</atleast>
               <play sound="phase" />
-              <enter way="next" />
+              <enter><next /></enter>
             </condition>
           </conditions>
           <timers>
@@ -797,9 +795,7 @@
           </timers>
         </scene>
         <scene name="phase2" from="phase1">
-          <ways><way name="next" scene="phase3" /></ways>
           <variables>
-            <variable name="phase">2</variable>
             <variable name="upto">10</variable>
           </variables>
           <objects>
@@ -828,7 +824,6 @@
         </scene>
         <!-- COIN RUSH: ten coins and twenty seconds -->
         <scene name="phase3">
-          <ways><way name="next" scene="phase4" /></ways>
           <objects>
             <object name="label">
               <sprite><text style="text"><content>COIN RUSH!</content></text></sprite>
@@ -842,7 +837,7 @@
                 <timer name="left">
                   <after>20</after>
                   <play sound="phase" />
-                  <enter way="next" />
+                  <enter><next /></enter>
                 </timer>
               </timers>
             </object>
@@ -882,14 +877,12 @@
             <condition object="coins" total="count">
               <atmost>0</atmost>
               <play sound="phase" />
-              <enter way="next" />
+              <enter><next /></enter>
             </condition>
           </conditions>
         </scene>
         <scene name="phase4">
-          <ways><way name="next" scene="phase5" /></ways>
           <variables>
-            <variable name="phase">4</variable>
             <variable name="upto">14</variable>
           </variables>
           <objects>
@@ -911,7 +904,7 @@
             <condition name="cleared" object="tally" variable="kicked">
               <atleast>upto</atleast>
               <play sound="phase" />
-              <enter way="next" />
+              <enter><next /></enter>
             </condition>
           </conditions>
           <timers>
@@ -923,9 +916,7 @@
         </scene>
         <!-- rats, and two beetles after them -->
         <scene name="phase5" from="phase4">
-          <ways><way name="next" scene="phase6" /></ways>
           <variables>
-            <variable name="phase">5</variable>
             <variable name="upto">20</variable>
           </variables>
           <objects>
@@ -945,7 +936,6 @@
         <!-- frogs; the last pest kicked off wins -->
         <scene name="phase6">
           <variables>
-            <variable name="phase">6</variable>
             <variable name="upto">24</variable>
           </variables>
           <objects>

@@ -31,8 +31,9 @@
   * The third wave's moths have two looks, whole and singed: a hit turns
     the first into the second, and the next takes it out.
   * Every moth is of one class, so the lantern and the beam each have one
-    rule for them, and a wave's condition that none of the class is left
-    (which counts only the wave being played) <enter>s the next.
+    rule for them, and one condition that none of the class is left (which
+    counts only the wave being played) <enter>s the <next /> wave. After
+    the last there is none, and its <otherwise> wins.
   * Paused and the two endings draw the game still underneath (<show state>).
   * A lantern put out <spawn>s a wreck and <die>s: the wreck's puff of smoke
     plays <once /> and <then> counts the loss and <reveal>s it again. What
@@ -283,21 +284,6 @@
               </x></velocity></member>
             </group>
           </objects>
-          <conditions>
-            <condition name="cleared" class="moth">
-              <remaining>0</remaining>
-              <play sound="wave" />
-              <despawn object="spore" />
-              <despawn object="beam" />
-              <set variable="player.lives">
-                <smallest>
-                  <value>6</value>
-                  <value><add><value>player.lives</value><value>1</value></add></value>
-                </smallest>
-              </set>
-              <enter scene="wave2" />
-            </condition>
-          </conditions>
         </scene>
 
         <scene name="wave2">
@@ -336,22 +322,6 @@
             </group>
 
           </objects>
-          <conditions>
-            <!-- the moths and the mothlings they leave are one class -->
-            <condition name="cleared" class="moth">
-              <remaining>0</remaining>
-              <play sound="wave" />
-              <despawn object="spore" />
-              <despawn object="beam" />
-              <set variable="player.lives">
-                <smallest>
-                  <value>6</value>
-                  <value><add><value>player.lives</value><value>1</value></add></value>
-                </smallest>
-              </set>
-              <enter scene="wave3" />
-            </condition>
-          </conditions>
         </scene>
 
         <scene name="wave3">
@@ -394,14 +364,6 @@
               <member><position><x>480</x><y>190</y></position><velocity><x><multiply><value>speed</value><value>0.8</value></multiply></x></velocity></member>
             </group>
           </objects>
-          <conditions>
-            <condition class="moth">
-              <remaining>0</remaining>
-              <play sound="wave" />
-              <become object="over.message" sprite="won" />
-              <push state="over" />
-            </condition>
-          </conditions>
         </scene>
       </scenes>
       <inputs>
@@ -416,6 +378,24 @@
           <atmost>0</atmost>
           <become object="over.message" sprite="lost" />
           <push state="over" />
+        </condition>
+        <!-- a wave cleared, the mothlings too, for they are of the same class -->
+        <condition class="moth">
+          <remaining>0</remaining>
+          <play sound="wave" />
+          <despawn object="spore" />
+          <despawn object="beam" />
+          <set variable="player.lives">
+            <smallest>
+              <value>6</value>
+              <value><add><value>player.lives</value><value>1</value></add></value>
+            </smallest>
+          </set>
+          <enter>
+            <next />
+            <!-- after the last one the game is won -->
+            <otherwise><become object="over.message" sprite="won" /><push state="over" /></otherwise>
+          </enter>
         </condition>
       </conditions>
     </state>

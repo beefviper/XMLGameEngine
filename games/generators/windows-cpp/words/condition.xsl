@@ -412,9 +412,15 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
             <xsl:value-of select="concat(' }&#10;', $indent, 'else')" />
           </xsl:otherwise>
         </xsl:choose>
-        <xsl:value-of select="concat('&#10;', $indent, '{&#10;')" />
-        <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands[1]/otherwise/*" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="concat($indent, '&#9;')" /></xsl:call-template>
-        <xsl:value-of select="concat($indent, '}&#10;')" />
+        <xsl:variable name="others" select="$commands[1]/otherwise/*[count(. | $entered-next) != count($entered-next)]" />
+        <xsl:choose>
+          <xsl:when test="count($others) = 1 and not($others[self::condition or self::enter/otherwise])"><xsl:text> { </xsl:text><xsl:apply-templates select="$others" mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text> }&#10;</xsl:text></xsl:when>
+          <xsl:otherwise>
+            <xsl:value-of select="concat('&#10;', $indent, '{&#10;')" />
+            <xsl:call-template name="lines"><xsl:with-param name="commands" select="$others" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="concat($indent, '&#9;')" /></xsl:call-template>
+            <xsl:value-of select="concat($indent, '}&#10;')" />
+          </xsl:otherwise>
+        </xsl:choose>
         <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands[position() &gt; 1]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       </xsl:when>
       <!-- in a timer: what is in it is done if it holds, and then what comes after it -->

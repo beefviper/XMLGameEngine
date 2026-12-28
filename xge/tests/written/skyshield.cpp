@@ -50,7 +50,7 @@ TEST_CASE("meteors make for the hamlets, four of them in the first shower", "[sk
 	CHECK_THAT(std::hypot(meteor.velocity.x, meteor.velocity.y), WithinAbs(48, 0.01));
 	game.status.spent = 12;
 	play(game, 1);
-	CHECK(game.status.wave == 2);
+	CHECK(game.label.text == "SHOWER 2");
 	CHECK(game.status.spent == 0);
 	CHECK(game.more[1].visible);
 	CHECK_FALSE(game.most[1].visible);

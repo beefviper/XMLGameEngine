@@ -100,8 +100,6 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 | Geode | digging under rolling rocks | [`<beside>`](28-cell-puzzles.md), a `<count>` of anything, and the plain slanted `<hop>` |
 | Picnic | two sticks | [the right stick's buttons](08-input.md); its waves are timers |
 
-Geode's cave is put back by the state it is played in, not by the one that shows the badger caught: a way belongs to the scenes of its own state.
-
 ## Games written by another AI
 
 The author asked another AI to write three games (Robot Halls, Night Wings and Snow House came of them) from `xgedef.xsd` alone. All three passed the schema and loaded; none could be played. Every error was something the schema accepts where the engine does nothing:

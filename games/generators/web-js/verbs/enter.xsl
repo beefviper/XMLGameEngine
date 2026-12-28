@@ -54,6 +54,7 @@
     <xsl:param name="it" />
     <xsl:param name="indent" select="'  '" />
     <xsl:variable name="there"><xsl:apply-templates select="." mode="there" /></xsl:variable>
+    <xsl:variable name="others" select="otherwise/*[count(. | $entered-next) != count($entered-next)]" />
     <xsl:choose>
       <!-- if (!enterRoomNumber(first.room)) { ... } -->
       <xsl:when test="@numbered">
@@ -69,10 +70,10 @@
     </xsl:choose>
     <xsl:if test="otherwise">
       <xsl:choose>
-        <xsl:when test="otherwise[count(*) = 1 and not(condition)]"><xsl:apply-templates select="otherwise/*" mode="do"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:when>
+        <xsl:when test="count($others) = 1 and not($others/self::condition)"><xsl:apply-templates select="$others" mode="do"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:when>
         <xsl:otherwise>
           <xsl:text>{&#10;</xsl:text>
-          <xsl:call-template name="commands"><xsl:with-param name="things" select="otherwise/*" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:call-template>
+          <xsl:call-template name="commands"><xsl:with-param name="things" select="$others" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:call-template>
           <xsl:value-of select="concat($indent, '}')" />
         </xsl:otherwise>
       </xsl:choose>

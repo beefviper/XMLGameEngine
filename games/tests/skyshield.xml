@@ -135,7 +135,7 @@
     <set variable="status.spent">12</set>
     <expect scene="wave2"><within>0.1</within></expect>
     <expect object="status" variable="spent"><equal>0</equal></expect>
-    <expect object="status" variable="wave"><equal>2</equal></expect>
+    <expect object="label"><reads>SHOWER 2</reads></expect>
     <expect class="meteor" total="count"><equal>6</equal></expect>
   </test>
 

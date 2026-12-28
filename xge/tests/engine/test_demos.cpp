@@ -161,6 +161,31 @@ TEST_CASE("a demo given to Swarm Dive plays to its end, or until a key is presse
 	CHECK(stopped.object("best").drawn.picture->text == "70");
 }
 
+TEST_CASE("a demo goes through the scenes one after another, and its end is back in the first", "[crates][demo][scenes]")
+{
+	GameData data = readGame("descriptions/crates.xml");
+	WrittenDemo demo;
+	demo.recorded = true;
+	demo.seed = 1;
+	demo.seconds = 2;
+	demo.keys = { { "num1", true, 0.1 }, { "num1", false, 0.15 }, { "n", true, 0.5 }, { "n", false, 0.55 }, { "n", true, 1 }, { "n", false, 1.05 } };
+	data.demo = demo;
+
+	Play play(std::move(data));
+	play.game.requestDemo();
+	play.frames(20);
+	CHECK(play.object("roomlabel").drawn.picture->text == "room 1");
+	play.frames(20);
+	CHECK(play.object("roomlabel").drawn.picture->text == "room 2");
+	play.frames(30);
+	REQUIRE(play.engine.isPlayingDemo());
+	CHECK(play.object("roomlabel").drawn.picture->text == "room 3");
+	play.frames(60);
+	CHECK_FALSE(play.engine.isPlayingDemo());
+	CHECK(play.state() == "title");
+	CHECK(play.object("roomlabel").drawn.picture->text == "room 1");
+}
+
 TEST_CASE("a game recorded plays back the same as it was played", "[swarmdive][demo]")
 {
 	Play played("descriptions/swarmdive.xml");

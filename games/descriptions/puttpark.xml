@@ -26,7 +26,8 @@
     arrow on it and makes the arrow ready again.
   * The holes are scenes. Each takes the first hole's and gives its own
     walls, cup, tee and par; dropping into the cup counts the strokes and
-    enters the next, whose condition puts the ball on its tee.
+    enters the <next />, whose condition puts the ball on its tee; after the
+    last there is none, and its <otherwise> says the card is full.
   * The cup's <hitbox> is the hole less the ball's radius, so it is touched
     only once the ball's middle is over the hole, and its rule holds only
     below `drops` speed: a fast ball runs across it, as a real one hops out.
@@ -47,7 +48,6 @@
     <!-- the most speed a ball can drop into the cup at -->
     <variable name="drops">160</variable>
     <variable name="still">4.8</variable>
-    <variable name="holecount">6</variable>
   </variables>
   <styles>
     <style name="banner"><size>100</size><color>yellow</color></style>
@@ -109,14 +109,13 @@
         <!-- the score card: numbers only -->
         <object name="card">
           <variables>
-            <variable name="hole">1</variable>
             <variable name="strokes">0</variable>
             <variable name="total">0</variable>
-            <variable name="sunk">0</variable>
+            <variable name="full">0</variable>
           </variables>
         </object>
         <object name="holeshown">
-          <sprite><text style="hud"><content>HOLE</content><number>card.hole</number></text></sprite>
+          <sprite><text style="hud"><content>HOLE</content><number><scene /></number></text></sprite>
           <position><x>40</x><y>14</y></position>
         </object>
         <object name="strokesshown">
@@ -157,8 +156,7 @@
               <set who="self" variable="velocity.y">0</set>
               <set variable="card.total"><add><value>card.total</value><value>card.strokes</value></add></set>
               <set variable="card.strokes">0</set>
-              <inc variable="card.sunk" />
-              <enter way="next" />
+              <enter><next /><otherwise><set variable="card.full">1</set></otherwise></enter>
             </collision>
             <collision edge="all"><bounce>0.8</bounce></collision>
           </collisions>
@@ -215,9 +213,7 @@
       <scenes>
         <!-- 1: a straight run with its corners cut -->
         <scene name="hole1">
-          <ways><way name="next" scene="hole2" /></ways>
           <variables>
-            <variable name="number">1</variable>
             <variable name="teex">150</variable>
             <variable name="teey">300</variable>
             <variable name="par">2</variable>
@@ -255,7 +251,6 @@
               <set variable="ball.y"><subtract><value>teey</value><value>radius</value></subtract></set>
               <set variable="ball.velocity.x">0</set>
               <set variable="ball.velocity.y">0</set>
-              <set variable="card.hole">number</set>
               <set variable="arrow.rolling">1</set>
             </condition>
           </conditions>
@@ -263,9 +258,7 @@
 
         <!-- 2: out to the right, then down a 45 degree bank -->
         <scene name="hole2" from="hole1">
-          <ways><way name="next" scene="hole3" /></ways>
           <variables>
-            <variable name="number">2</variable>
             <variable name="teex">150</variable>
             <variable name="teey">180</variable>
             <variable name="par">3</variable>
@@ -289,9 +282,7 @@
 
         <!-- 3: three posts in the way -->
         <scene name="hole3" from="hole1">
-          <ways><way name="next" scene="hole4" /></ways>
           <variables>
-            <variable name="number">3</variable>
             <variable name="teex">130</variable>
             <variable name="teey">330</variable>
             <variable name="par">3</variable>
@@ -316,9 +307,7 @@
 
         <!-- 4: a diamond with a wedge in the middle -->
         <scene name="hole4" from="hole1">
-          <ways><way name="next" scene="hole5" /></ways>
           <variables>
-            <variable name="number">4</variable>
             <variable name="teex">150</variable>
             <variable name="teey">330</variable>
             <variable name="par">3</variable>
@@ -341,9 +330,7 @@
 
         <!-- 5: a zigzag between two slanted baffles -->
         <scene name="hole5" from="hole1">
-          <ways><way name="next" scene="hole6" /></ways>
           <variables>
-            <variable name="number">5</variable>
             <variable name="teex">140</variable>
             <variable name="teey">520</variable>
             <variable name="par">4</variable>
@@ -365,9 +352,7 @@
 
         <!-- 6: the cup ringed by soft cushions in an octagon -->
         <scene name="hole6" from="hole1">
-          <ways><way name="next" scene="hole6" /></ways>
           <variables>
-            <variable name="number">6</variable>
             <variable name="teex">140</variable>
             <variable name="teey">330</variable>
             <variable name="par">3</variable>
@@ -430,10 +415,8 @@
             </condition>
           </condition>
         </condition>
-        <condition object="card" variable="sunk">
-          <atleast>holecount</atleast>
-          <push state="over" />
-        </condition>
+        <!-- the last hole played -->
+        <condition object="card" variable="full"><equal>1</equal><push state="over" /></condition>
       </conditions>
     </state>
 

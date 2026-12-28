@@ -58,7 +58,7 @@ TEST_CASE("the ball waits on the first tee, the arrow on it", "[puttpark]")
 	CHECK(ready(game));
 	CHECK_THAT(game.arrow.position.x + game.arrow.size.x / 2, WithinAbs(150, 1));
 	CHECK_THAT(game.arrow.position.y + game.arrow.size.y / 2, WithinAbs(300, 1));
-	CHECK(game.card.hole == 1);
+	CHECK(game.holeshown.text == "HOLE 1");
 }
 
 TEST_CASE("the key held builds the putt up, let go it strikes along the arrow", "[puttpark]")
@@ -101,9 +101,9 @@ TEST_CASE("straight at the cup drops in, and the next hole's tee is played from"
 	Game game;
 	start(game);
 	putt(game, 35);
-	for (int i = 0; i < 600 && game.card.sunk == 0; ++i) { play(game, 1); }
+	for (int i = 0; i < 600 && game.card.total == 0; ++i) { play(game, 1); }
 	play(game, 2);
-	CHECK(game.card.hole == 2);
+	CHECK(game.holeshown.text == "HOLE 2");
 	CHECK(game.card.total == 1);
 	CHECK(game.card.strokes == 0);
 	CHECK(game.ball.position == sf::Vector2f{ 145, 175 });
@@ -127,5 +127,5 @@ TEST_CASE("a putt too fast runs across the cup", "[puttpark]")
 	putt(game, 120);
 	for (int i = 0; i < 120 && game.ball.position.x < 665; ++i) { play(game, 1); }
 	CHECK(game.ball.position.x >= 665);
-	CHECK(game.card.sunk == 0);
+	CHECK(game.holeshown.text == "HOLE 1");
 }

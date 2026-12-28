@@ -112,7 +112,7 @@ near(assert, at('cannon1.y + cannon1.height'), 470, 0.5);
 drop();
 until('current() === states.point', 1);
 until('current() === states.playing', 2);
-assert.equal(at('field.next'), 'field1');
+assert.equal(at('field.next'), undefined);
 wait(0.1);
 drop();
 until('current() === states.over', 4);

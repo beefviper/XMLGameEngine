@@ -174,6 +174,22 @@
     </expect>
   </test>
 
+  <test name="nothingback" from="shoves">
+    <says>a room just entered has nothing to undo: the last room's moves are not brought back</says>
+    <tap button="n" />
+    <tap button="u" />
+    <wait>0.1</wait>
+    <expect scene="room2" />
+    <expect object="roomlabel"><reads>room 2</reads></expect>
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+    <tap button="d" />
+    <expect object="status" variable="moves"><equal>1</equal></expect>
+    <tap button="u" />
+    <expect scene="room2" />
+    <expect object="roomlabel"><reads>room 2</reads></expect>
+    <expect object="status" variable="moves"><equal>0</equal></expect>
+  </test>
+
   <test name="firstofall" from="shoves">
     <says>there is no room before the first: b leaves it as it is</says>
     <tap button="b" />

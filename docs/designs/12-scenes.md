@@ -44,7 +44,7 @@ It had to need no XSLT to load, and pack nothing into strings.
 
 ## One after another
 
-**Chosen, being built** ([plan, block N](../plan.md#n-the-next-scene)). Ways suit places that lie beside each other. Levels, waves and holes only follow one another, and there a way repeats what the order of the file already says.
+Ways suit places that lie beside each other. Levels, waves and holes only follow one another, and there a way repeats what the order of the file already says.
 
 - **`<next />`, `<previous />`, `<current />` and `<number>` inside `<enter>` and `<reset>`,** as elements, since the engine provides them; an attribute would make `next` a reserved name.
 - **The last scene has no next.** Three ways to say what happens then:

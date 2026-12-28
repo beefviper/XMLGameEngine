@@ -874,6 +874,63 @@ TEST_CASE("a scene's own numbers read <scene /> as that scene's place, wherever 
 	CHECK(loaded.game.object("playing.room2.crowd").variable.at("enemies") == 20.0f);
 }
 
+TEST_CASE("what is carried goes along into the next scene and back, from a state pushed over it too", "[scenes][next][carry]")
+{
+	Loaded loaded(gameXml(
+		"<state name=\"playing\"><objects>" + box("hero", 100, 100, "<x>60</x>", "<collisions><collision class=\"item\"><carry /></collision></collisions>") + "</objects><scenes>"
+		"<scene name=\"room1\"><objects>" + box("sword", 105, 100, {}, "<collisions></collisions>", " class=\"item\"") + "</objects></scene>"
+		"<scene name=\"room2\" /><scene name=\"room3\" /></scenes>"
+		"<inputs><input button=\"n\"><enter><next /></enter></input></inputs></state>"
+		"<state name=\"paused\"><inputs><input button=\"n\"><enter><next /></enter></input><input button=\"b\"><enter><previous /></enter></input>"
+		"<input button=\"p\"><pop /></input></inputs></state>"));
+	Game& game = loaded.game;
+	loaded.frames(2);
+	Object& hero = game.object("playing.hero");
+	Object& sword = game.object("playing.room1.sword");
+	REQUIRE(game.carrying(hero) == "playing.room1.sword");
+	const float held = sword.position.x - hero.position.x;
+
+	press(loaded, KeyCode::N);
+	CHECK(sword.ownerScene == "playing.room2");
+	game.pushState("paused");
+	press(loaded, KeyCode::N);
+	CHECK(game.getCurrentState().name == "paused");
+	CHECK(game.currentScene("playing") == "playing.room3");
+	CHECK(sword.ownerScene == "playing.room3");
+	press(loaded, KeyCode::B);
+	CHECK(sword.ownerScene == "playing.room2");
+
+	press(loaded, KeyCode::P);
+	loaded.frames(10);
+	CHECK(game.carrying(hero) == "playing.room1.sword");
+	CHECK(sword.position.x - hero.position.x == Approx(held));
+}
+
+TEST_CASE("a game put back from a snapshot is in the scene it was in, though the next ones were tried", "[scenes][next][ahead]")
+{
+	Loaded loaded(rowOfRooms());
+	Game& game = loaded.game;
+	game.pushState("playing");
+	press(loaded, KeyCode::N);
+	loaded.frames(30);
+
+	Game::Snapshot snapshot;
+	game.takeSnapshot(snapshot);
+	press(loaded, KeyCode::N);
+	loaded.frames(30);
+	press(loaded, KeyCode::N);
+	REQUIRE(game.getCurrentState().name == "over");
+	game.backTo(snapshot);
+
+	CHECK(game.getCurrentState().name == "playing");
+	CHECK(game.currentScene("playing") == "playing.room2");
+	CHECK(labelOf(loaded) == "room 2");
+	CHECK(game.object("playing.room2.rock").position.x == Approx(130));
+	CHECK(game.object("playing.room3.rock").position.x == Approx(100));
+	press(loaded, KeyCode::N);
+	CHECK(labelOf(loaded) == "room 3");
+}
+
 TEST_CASE("mistakes with the next scene stop the load", "[scenes][next][errors]")
 {
 	const auto playing = [](const std::string& command) { return gameXml("<state name=\"playing\"><inputs><input button=\"n\">" + command + "</input></inputs></state>"); };

@@ -68,6 +68,7 @@
       <xsl:when test="@scene and not($scenes/scene/@name = @scene)">of no scene</xsl:when>
       <!-- where it leads is in the table of the scenes -->
       <xsl:when test="key('scene-number', concat('way-', @way)) and (preceding-sibling::reset[1]/@way = @way or preceding-sibling::reset[1]/@scene = @scene)" />
+      <xsl:when test="@scene and preceding-sibling::reset[1]/@scene = @scene" />
       <xsl:when test="@way and preceding-sibling::reset[1]/@way = @way and not($ways[count(. | $backward) != count($backward)])" />
       <xsl:when test="@way and $ways[count(. | $stays) != count($stays) or not($stays)][not(@scene = ../../following-sibling::scene/@name)] or @scene and not(ancestor::scene/following-sibling::scene/@name = @scene)">of one that was there before</xsl:when>
       <xsl:when test="$ways[count(. | $onward | $stays) != count($onward | $stays)]">that skips some</xsl:when>

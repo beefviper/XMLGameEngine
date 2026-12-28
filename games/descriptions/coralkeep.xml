@@ -32,12 +32,12 @@
   * A raider or a building hit <spawn>s a cloud where it was (boom, ruin):
     an animation played <once /> whose <then> despawns it.
   * The waves are the <scenes> of the playing state. The first has the
-    timer "launch" and a condition named "quota": enough raiders down this
-    wave <enter>s its way "next". The second is the first (from=), faster,
-    with its own numbers, its own raiders and its own "next". The third is
-    the second, and writes a "launch" and a "quota" of its own, which take
-    the copied ones' places: it launches into the top lane and the third at
-    once, and its quota wins.
+    timer "launch" and a condition: enough raiders down this wave <enter>s
+    the <next /> one, and after the last, by its <otherwise>, the game is
+    won. The second is the first (from=), faster, with its own numbers and
+    raiders. The third is the second, and writes a "launch" of its own,
+    which takes the copied one's place: it launches into the top lane and
+    the third at once.
   * Paused and the two endings draw the game still underneath (<show state>).
 -->
 
@@ -318,7 +318,6 @@
 
         <!-- an eel every three seconds; twelve down and on to the next wave -->
         <scene name="wave1">
-          <ways><way name="next" scene="wave2" /></ways>
           <variables>
             <variable name="speed">120</variable>
             <variable name="gap">3</variable>
@@ -331,13 +330,17 @@
             <object name="label" />
           </objects>
           <conditions>
-            <condition name="quota" object="tally" variable="downed">
+            <condition object="tally" variable="downed">
               <atleast>quota</atleast>
               <play sound="wave" />
               <reset object="tally" />
               <despawn object="bolt" />
               <despawn object="harpoons" />
-              <enter way="next" />
+              <enter>
+                <next />
+                <!-- after the last one the game is won -->
+                <otherwise><become object="over.message" sprite="won" /><push state="over" /></otherwise>
+              </enter>
             </condition>
           </conditions>
           <timers>
@@ -347,7 +350,6 @@
 
         <!-- the first wave, quicker: grey sharks -->
         <scene name="wave2" from="wave1">
-          <ways><way name="next" scene="wave3" /></ways>
           <variables>
             <variable name="speed">168</variable>
             <variable name="gap">2.2</variable>
@@ -367,7 +369,7 @@
           </objects>
         </scene>
 
-        <!-- the second, with red squid, launching two lanes at once; its quota wins -->
+        <!-- the second, with red squid, launching two lanes at once -->
         <scene name="wave3" from="wave2">
           <variables>
             <variable name="speed">210</variable>
@@ -384,14 +386,6 @@
               <sprite><text style="hud"><content>SQUID</content><color>red</color></text></sprite>
             </object>
           </objects>
-          <conditions>
-            <condition name="quota" object="tally" variable="downed">
-              <atleast>quota</atleast>
-              <play sound="wave" />
-              <become object="over.message" sprite="won" />
-              <push state="over" />
-            </condition>
-          </conditions>
           <timers>
             <timer name="launch">
               <every>gap</every>

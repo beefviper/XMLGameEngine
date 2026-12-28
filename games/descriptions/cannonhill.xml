@@ -471,7 +471,6 @@
       <scenes>
         <!-- 1: one hill between them -->
         <scene name="field1">
-          <ways><way name="next" scene="field2" /></ways>
           <!-- where each cannon's middle stands on the ground -->
           <variables>
             <variable name="x1">100</variable>
@@ -546,7 +545,6 @@
 
         <!-- 2: a tall peak, steep on the right -->
         <scene name="field2" from="field1">
-          <ways><way name="next" scene="field3" /></ways>
           <variables>
             <variable name="x1">120</variable>
             <variable name="y1">470</variable>
@@ -580,7 +578,6 @@
 
         <!-- 3: two hills and a valley, the cannons up on the hills -->
         <scene name="field3" from="field1">
-          <ways><way name="next" scene="field1" /></ways>
           <variables>
             <variable name="x1">150</variable>
             <variable name="y1">330</variable>
@@ -654,8 +651,12 @@
           <push state="over" />
         </condition>
         <condition object="table" sprite="point">
-          <reset way="next" />
-          <enter way="next" />
+          <reset><next /></reset>
+          <enter>
+            <next />
+            <!-- after the last field the first again -->
+            <otherwise><reset><number>1</number></reset><enter><number>1</number></enter></otherwise>
+          </enter>
           <become object="table" sprite="done" />
         </condition>
         <!-- the turn is over and the blast gone: the other player, a new wind -->
