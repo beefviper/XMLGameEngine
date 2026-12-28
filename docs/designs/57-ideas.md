@@ -44,6 +44,14 @@ Suggested, not decided, and talked over again with the camera: the two are close
 - **Drawing only.** What touches what is still said by class.
 - Open: which layer a thing is on that names none (suggested: one is marked the usual one).
 
+### A box to look through
+
+Wanted by the author with the camera: a text longer than its box, sliding through it. It is the camera again, smaller: something large, and a box that shows a part. So it should be one idea, a **view**, of which the window is the first.
+
+- A scrolling text: a story, what was said before, credits rolling, a ticker along one line.
+- A long list or menu, the marked one kept in sight; an inventory larger than its box.
+- A small map of the whole world, and a second player's half of the screen: a view of the world at another scale or place.
+
 ## Walls that draw themselves
 
 Suggested, for [the plan's block M](../plan.md#m-maps-that-draw-themselves). A map should say only where the walls are; corners, ends and T shapes come from which neighbours are walls too. The engine draws them, and any piece can be given a picture instead, as a picture anywhere is either drawn by the engine or brought by the game:

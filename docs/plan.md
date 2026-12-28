@@ -36,7 +36,7 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [E. Light](#e-light) | darkness by degrees, soft and coloured light, shadows, a torch's beam, day and night | L, in steps | chosen |
 | [P. Particles](#p-particles) | sparks, smoke and rain by the hundred | M | chosen |
 | [I. Bars, menus and talk](#i-bars-menus-and-talk) | a gauge that follows a number, menus to move through, boxes of talk, things carried | L, in steps | chosen |
-| [Y. Typed words](#y-typed-words) | a name typed in and kept, and words a game can look into: word games | L, in steps | proposed |
+| [Y. Words](#y-words) | a page of text laid out, a name typed in and kept, word games and text adventures | L, in steps | chosen |
 | [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | **Better games** | | | |
@@ -213,23 +213,36 @@ What to watch: nine of the shipped games turn things that touch by their **pixel
 
 - [ ] **1. A bar (S).** A picture whose filled share follows a live number out of a most, in any of four directions, its color changing at a share; or a row of small pictures, so many full (hearts). **Check:** Junk Storm's gauge is one object.
 - [ ] **2. A menu (M).** A list of choices with one marked, moved by keys, a pad or the mouse, each with commands; one may step a value (a level, a volume); a menu under a menu is a state pushed over it. **Check:** a shipped title's options become one.
-- [ ] **3. Words that fill a box (M).** A width to break lines at, and letters shown one by one. **Check:** the same breaks in the engine and both written-out programs.
-- [ ] **4. Talk (M).** Who speaks, pages turned by a key, and answers to choose from (a menu), each with commands. Its frame can be [block M](#m-maps-that-draw-themselves)'s outline.
-- [ ] **5. Things carried (M).** An inventory as a holder, as cards have: so many places, like things counted together, one chosen to use. First tried with today's holders, to see what is missing.
-- [ ] **6. A small adventure** of one screen a room that uses them all, with its tests and both generators.
+- [ ] **3. Talk (M).** Who speaks, in a box of [laid out text](#y-words), pages turned by a key, and answers to choose from (a menu), each with commands. Its frame can be [block M](#m-maps-that-draw-themselves)'s outline.
+- [ ] **4. Things carried (M).** An inventory as a holder, as cards have: so many places, like things counted together, one chosen to use. First tried with today's holders, to see what is missing.
+- [ ] **5. A small adventure** of one screen a room that uses them all, with its tests and both generators.
 
-### Y. Typed words
+### Y. Words
 
-**Why.** Swarm Dive takes three initials in three states, a letter at a time, up and down, and keeps each as a number. A name, a guess or an answer cannot be typed. The words are suggestions.
+**Why.** A text is one line: anything longer is broken by hand, a row an object. And a name, a guess or an answer cannot be typed: Swarm Dive takes three initials in three states, each letter turned up and down and kept as a number.
 
-- [ ] **1. Letters as typed (M).** A window reports the character typed beside the key pressed, since they are not the same on every keyboard. **Check:** the window test types a small letter, a capital and a digit in every library.
-- [ ] **2. A field to type in (M).** Words an object holds: at most so many letters, of which kinds, with a cursor and backspace, and commands when done; by a pad, letters turned up and down. **Check:** a test types, corrects and ends a name.
-- [ ] **3. Names kept (S).** What is held goes where a number does: into a table of the best, from one object to another, and into a save. **Check:** Swarm Dive's three states become one field.
-- [ ] **4. A word as a row of letters (M).** Its letters are members like any group's, so `<match>` tells which are right and which are only in it, a letter can be looked for, and a letter can lie on a cell. **Check:** a hidden-word game and a guess-in-six game, both original.
-- [ ] **5. Lists of words (S).** A named list, in the game or a file beside it, to draw from and to ask whether a word is in it.
-- [ ] **6. Two words as an order (M):** TAKE LAMP, a list of deeds and one of things, with others that mean the same. **Check:** a small text adventure.
+What a page can hold comes before 1.0. What is longer than its box and slides through it comes [with the camera](designs/57-ideas.md#a-box-to-look-through).
 
-No arithmetic on text: no cutting, joining or replacing. A game that needs one says so first.
+**A page of text**
+
+- [ ] **1. A width to fill (M).** Lines broken between words; left, right, centred, or both edges straight, the gaps between words stretched to fit; the space between lines and between paragraphs; a height, and what is too long for it goes to a next page. **Check:** the same breaks in the engine and both written-out programs.
+- [ ] **2. Letters shown one by one (S),** at a speed, a key showing the rest.
+- [ ] **3. A word of another color or font** inside a text (S).
+
+**Typing**
+
+- [ ] **4. Letters as typed (M).** A window reports the character typed beside the key pressed, since they are not the same on every keyboard. **Check:** the window test types a small letter, a capital and a digit in every library.
+- [ ] **5. A field to type in (M).** A word an object holds: at most so many letters, of which kinds, with a cursor and backspace, and commands when done; by a pad, letters turned up and down. **Check:** a test types, corrects and ends a name.
+- [ ] **6. Names kept (S).** What is held goes where a number does: into a table of the best, from one object to another, and into a save. **Check:** Swarm Dive's three states become one field, and `<letter>` (a number shown as a letter), which only it uses, goes: a letter is a word of one.
+- [ ] **7. Keys on the screen (S).** A [menu](#i-bars-menus-and-talk) laid out in rows, each choice typing its letter, for a mouse, a pad or a finger. Made of the game's own objects, so it looks like the game. **Check:** a name entered with a pad alone.
+
+**Word games**
+
+- [ ] **8. A word as a row of letters (M).** Its letters are members like any group's, so `<match>` tells which are right and which are only in it, a letter can be looked for, and a letter can lie on a cell. **Check:** a hidden-word game and a guess-in-six game, both original.
+- [ ] **9. Lists of words (S).** A named list, in the game or a file beside it, to draw from and to ask whether a word is in it.
+- [ ] **10. Two words as an order (M):** TAKE LAMP, a list of deeds and one of things, with others that mean the same. **Check:** a small text adventure: the page printed from the top down, an order typed under it, the screen cleared.
+
+The word is `<word>`, not string: it says what it is to someone who has never programmed. No arithmetic on text: no cutting, joining or replacing. A game that needs one says so first.
 
 ### L. Places that go on
 
@@ -328,7 +341,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 |---|---|
 | **Moves as timelines** (key sequences, blocking, hit-stun, rounds) | Animations that run once and a hitbox per frame are built; `sparring` proves them. Stop before combos |
 | **A deck of single cards**, each its own picture and numbers ([cards](designs/27-cards.md)) | Wait until a game cannot be written without it |
-| **Typed text, a word as data** | [Block Y](#y-typed-words) |
+| **Typed text, a word as data** | [Block Y](#y-words) |
 | **Sums among cards** (Cribbage's fifteens), **a partner's hand played for them** (Bridge) | One pattern word and one turn word, each for a single game: wait for the game |
 | **Standard kinds found missing** | [Block K](#k-kinds-of-game-still-missing) |
 
