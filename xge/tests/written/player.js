@@ -87,7 +87,7 @@ function withRows(script) {
     changed = changed.replace(ofScene, (_, before) => `${before}[${lines.map(line => `'${line.replaceAll('\\', '\\\\')}'`).join(', ')}]`);
     // a map that is empty as it starts, where the page has no way to lay it
     const start = new RegExp(`(\\nfunction start${name[0].toUpperCase()}${name.slice(1)}\\(\\) \\{(?:\\n  .*)*)\\n\\}`);
-    if (!/\.letters\[letter\]\?\./.test(script.match(start)?.[0])) {
+    if (!/\.letters\[letter\]\?\.|\n  layOut\(/.test(script.match(start)?.[0])) {
       changed = changed.replace(start, (_, before) => `${before}
   ${name}.rows.forEach((letters, row) => [...letters].forEach((letter, column) => {
     const thing = ${name}.letters?.[letter]?.();
