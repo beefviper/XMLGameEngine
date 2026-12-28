@@ -471,11 +471,11 @@ function touchesAny(thing, others) {
 // As meeting, where one or both are round. The middle of the ball goes against
 // the core of the other, all of it or, of another ball, its middle: they touch
 // when the two are `reach` apart.
-function roundMeeting(ball, other, seconds</xsl:text><xsl:if test="$newcomers and $met-in-cells">, anew</xsl:if><xsl:text>) {
+function roundMeeting(ball, other, seconds</xsl:text><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>) {
   const { x, y, reach, left, right, top, bottom } = towards(ball, other);
   const speedX = </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'ball'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text>;
   const speedY = </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'ball'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>;
-  if (speedX === 0 &amp;&amp; speedY === 0</xsl:text><xsl:if test="$newcomers and $met-in-cells"> &amp;&amp; !anew</xsl:if><xsl:text>) return undefined;
+  if (speedX === 0 &amp;&amp; speedY === 0</xsl:text><xsl:if test="$newcomers"> &amp;&amp; !anew</xsl:if><xsl:text>) return undefined;
   const way = wayApart(ball, other);
   if (way.depth > 1e-9) return { time: 0, side: sideFacing(way) };
   const across = overlapping(x, 0, speedX, left - reach, right - left + 2 * reach);
@@ -1063,7 +1063,7 @@ const opposite = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
 </xsl:text>// Two standing still do not<xsl:if test="$newcomers">, but when one of them has just been put there</xsl:if>.&#10;<xsl:text>function meeting(thing, other, seconds</xsl:text><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>) {
 </xsl:text>
       <xsl:if test="$round">
-        <xsl:variable name="told"><xsl:if test="$newcomers and $met-in-cells">, anew</xsl:if></xsl:variable>
+        <xsl:variable name="told"><xsl:if test="$newcomers">, anew</xsl:if></xsl:variable>
         <xsl:value-of select="concat('  if (thing.round) return roundMeeting(thing, other, seconds', $told, ');&#10;  if (other.round) {&#10;    const found = roundMeeting(other, thing, seconds', $told, ');')" /><xsl:text>
     return found &amp;&amp; { time: found.time, side: opposite[found.side] };
   }

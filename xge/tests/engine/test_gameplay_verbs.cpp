@@ -1147,12 +1147,12 @@ TEST_CASE("a condition can test a total over what it matches: how many, the sum,
 TEST_CASE("a condition can test how far each object it matches is from the nearest of another", "[conditions][distance]")
 {
 	// The ball (middle 55) is 50 from coin1 and coin2 (middles 5 and 105).
-	CHECK(Coins("object=\"ball\" distance=\"coin2\"><atmost>50</atmost>").fires());
-	CHECK_FALSE(Coins("object=\"ball\" distance=\"coin2\"><below>50</below>").fires());
-	CHECK(Coins("object=\"coin3\" distance=\"ball\"><equal>150</equal>").fires());
+	CHECK(Coins("object=\"ball\"><distance object=\"coin2\"><atmost>50</atmost></distance>").fires());
+	CHECK_FALSE(Coins("object=\"ball\"><distance object=\"coin2\"><below>50</below></distance>").fires());
+	CHECK(Coins("object=\"coin3\"><distance object=\"ball\"><equal>150</equal></distance>").fires());
 
 	// Any one of a class near enough is enough; one out of play is not near.
-	Coins nearby("class=\"coin\" distance=\"ball\"><below>60</below>");
+	Coins nearby("class=\"coin\"><distance object=\"ball\"><below>60</below></distance>");
 	CHECK(nearby.fires());
 	nearby.object("coin1").isVisible = false;
 	nearby.object("coin2").isVisible = false;
@@ -1160,27 +1160,34 @@ TEST_CASE("a condition can test how far each object it matches is from the neare
 
 	// To a group: the nearest member (the posts' middles are 305,105 and
 	// 505,105; coin3's is 205,5).
-	Coins posts("object=\"coin3\" distance=\"posts\"><below>142</below>");
+	Coins posts("object=\"coin3\"><distance object=\"posts\"><below>142</below></distance>");
 	CHECK(posts.fires());
 	posts.object("posts.1").isVisible = false; // the far one is 316 away
 	CHECK_FALSE(posts.fires());
 
 	// Moving closer.
-	Coins closing("object=\"coin3\" distance=\"ball\"><below>100</below>");
+	Coins closing("object=\"coin3\"><distance object=\"ball\"><below>100</below></distance>");
 	CHECK_FALSE(closing.fires());
 	closing.object("ball").position.x = 150.0f;
 	CHECK(closing.fires());
 
-	// With a total: the nearest or farthest of them all, so "none within
-	// 60" is the lowest above 60 (Void Drift's ship waiting for a clear middle).
-	CHECK(Coins("class=\"coin\" distance=\"ball\" total=\"lowest\"><equal>50</equal>").fires());
-	CHECK(Coins("class=\"coin\" distance=\"ball\" total=\"highest\"><equal>150</equal>").fires());
-	Coins clear("class=\"coin\" distance=\"ball\" total=\"lowest\"><above>60</above>");
+	// None within 60 (Void Drift's ship waiting for a clear middle).
+	Coins clear("class=\"coin\"><distance object=\"ball\"><atmost>60</atmost></distance><remaining>0</remaining>");
 	CHECK_FALSE(clear.fires());
 	clear.object("coin1").isVisible = false;
 	CHECK_FALSE(clear.fires());
 	clear.object("coin2").isVisible = false;
 	CHECK(clear.fires());
+
+	// Then a test of the ones that near: how many, or a variable of theirs.
+	CHECK(Coins("class=\"coin\" total=\"count\"><distance object=\"ball\"><below>60</below></distance><equal>2</equal>").fires());
+	CHECK(Coins("class=\"coin\" variable=\"v\"><distance object=\"ball\"><below>60</below></distance><equal>2</equal>").fires());
+	CHECK_FALSE(Coins("class=\"coin\" variable=\"v\"><distance object=\"ball\"><above>60</above></distance><equal>2</equal>").fires());
+
+	// Two of one place, a ring; and the nearest of what is left.
+	CHECK(Coins("object=\"coin3\"><distance object=\"ball\"><above>100</above></distance><distance object=\"ball\"><below>200</below></distance>").fires());
+	CHECK(Coins("class=\"coin\" total=\"count\"><nearest object=\"ball\">2</nearest><equal>2</equal>").fires());
+	CHECK(Coins("class=\"coin\" total=\"count\"><distance object=\"ball\"><above>60</above></distance><nearest object=\"ball\">2</nearest><equal>1</equal>").fires());
 }
 
 TEST_CASE("<any> holds when one check does, and they nest", "[conditions][join]")
@@ -1194,7 +1201,7 @@ TEST_CASE("<any> holds when one check does, and they nest", "[conditions][join]"
 	CHECK_FALSE(Coins("><any>" + no + "<any>" + no + no + "</any></any>").fires());
 
 	// Each check its own kind of test, read every frame.
-	Coins coins("><any><condition object=\"ball\" distance=\"coin1\"><above>60</above></condition>"
+	Coins coins("><any><condition object=\"ball\"><distance object=\"coin1\"><above>60</above></distance></condition>"
 		"<condition object=\"flag\" variable=\"n\"><equal>0</equal></condition></any>");
 	CHECK(coins.fires());
 	CHECK_FALSE(coins.fires()); // n is 1 now
@@ -1206,7 +1213,7 @@ TEST_CASE("totals, distances and <any> load with every XML library", "[condition
 	{
 		INFO(static_cast<int>(backend));
 		CHECK(Coins("><any><condition class=\"coin\" variable=\"v\" total=\"sum\"><atleast>1</atleast></condition>"
-			"<any><condition object=\"ball\" distance=\"coin1\"><below>60</below></condition></any></any>", backend).fires());
+			"<any><condition object=\"ball\"><distance object=\"coin1\"><below>60</below></distance></condition></any></any>", backend).fires());
 	}
 }
 
@@ -1222,9 +1229,11 @@ TEST_CASE("mistakes in totals, distances and <any> stop the load, saying where",
 	fails("class=\"coin\" total=\"count\" variable=\"v\"><atleast>1</atleast>", "reads no variable=");
 	fails("class=\"coin\" total=\"sum\"><atleast>1</atleast>", "needs variable=");
 	fails("class=\"coin\" total=\"sum\" variable=\"w\"><atleast>1</atleast>", "no object it looks at has a variable of that name");
-	fails("object=\"ball\" distance=\"coins\"><below>5</below>", "distance=\"coins\" names no object or group");
-	fails("object=\"ball\" distance=\"coin1\" variable=\"v\"><below>5</below>", "reads no variable=");
-	fails("object=\"ball\" distance=\"coin1\" total=\"count\"><below>5</below>", "measures no distance=");
+	fails("object=\"ball\"><distance object=\"coins\"><below>5</below></distance>", "object=\"coins\" names no object or group");
+	fails("object=\"ball\"><distance class=\"coins\"><below>5</below></distance>", "class=\"coins\": no object has that class");
+	fails("object=\"ball\"><distance><below>5</below></distance>", "it needs object=\"...\" or class=\"...\"");
+	fails("object=\"ball\"><distance object=\"coin1\" />", "distance: expected one of <atleast>");
+	fails("object=\"ball\"><nearest object=\"coin1\" /><distance object=\"coin1\"><below>5</below></distance>", "the nearest are taken last");
 	fails("class=\"coin\" total=\"count\"><remaining>1</remaining>", "<remaining> counts what is in play");
 	fails("object=\"ball\"><any><condition object=\"ball\" variable=\"n\"><below>5</below></condition></any>", "so the condition has no class=");
 	fails("><all><condition object=\"ball\" variable=\"n\"><below>5</below></condition></all>", "condition[1]: unexpected element <all>");

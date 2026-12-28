@@ -701,8 +701,9 @@ namespace xge
 		// a test that wants to see one before the frame is over.
 		const std::deque<Object>& justSpawned(void) const noexcept { return spawned; }
 
-		// A <condition> in an action: whether its test holds now.
-		bool testHolds(const Condition& condition, const Object* self, const Object* other) { return holdsFor(condition, self, other); }
+		// A <condition> in an action: whether its test holds now, and, with
+		// `found`, the things it found (Condition::finds).
+		bool testHolds(const Condition& condition, const Object* self, const Object* other, std::vector<Object*>* found = nullptr);
 
 		// The copy of an object's variables that texts read (load/calc), made
 		// what the object holds: after a reset puts them back.
@@ -913,9 +914,18 @@ namespace xge
 		// Whether `object` is right now touching any other object in play of
 		// this class - what a collision rule's unless= asks.
 		bool isTouchingClass(const Object& object, const Object& excluding, Name objClass);
-		// How many in play of class `objClass` overlap `object` now (a
-		// condition's touching=).
-		int touchingCount(const Object& object, Name objClass);
+		// What a condition with places is about: those it matches that are in
+		// play and in each of its places, the nearest of them last.
+		std::vector<const Object*> thingsIn(const Condition& condition);
+		// What a place is measured from, and how far a thing is from the
+		// nearest of those in play, middle to middle.
+		std::vector<const Object*> measuredFrom(const Condition& place);
+		std::optional<float> distanceTo(const std::vector<const Object*>& others, const Object& thing);
+		bool isIn(const Condition& place, const std::vector<const Object*>& others, const Object& thing);
+		// A <count> or a <distance> as a value (WrittenValue::asks), 0 when
+		// there is nothing to measure to.
+		float askedNumber(const WrittenCondition& written);
+		Condition askedNow(const WrittenCondition& written);
 
 		// Whether an edge rule with sprite= or unless= is passed over right
 		// now: the object shows another look, or touches that class.
@@ -1006,7 +1016,7 @@ namespace xge
 
 		// Whether it holds, tested by `self` (a rule's, an action's object):
 		// what says self in it is that one.
-		bool holdsFor(const Condition& condition, const Object* self, const Object* other = nullptr);
+		bool holdsFor(const Condition& condition, const Object* self, const Object* other = nullptr, std::vector<const Object*>* found = nullptr);
 		const Object* testing{ nullptr };
 		const Object* testingOther{ nullptr };
 		// A name in the condition, with self the object testing it.
@@ -1014,9 +1024,10 @@ namespace xge
 		// The parts of holds.
 		bool considers(const Condition& condition, const Object& object) const;
 		float comparedWith(const Condition& condition);
-		std::optional<float> measure(const Condition& condition, const Object& object);
-		bool holdsTotal(const Condition& condition, const std::vector<std::size_t>& candidates, float against);
-		bool holdsExtreme(const Condition& condition, const std::vector<std::size_t>& candidates, std::vector<const Object*>* who);
+		bool holdsAmong(const Condition& condition, const std::vector<const Object*>& things, float against, std::vector<const Object*>* who);
+		bool holdsTotal(const Condition& condition, const std::vector<const Object*>& candidates, float against);
+		bool holdsExtreme(const Condition& condition, const std::vector<const Object*>& candidates, std::vector<const Object*>* who);
+		bool holdsFinding(const Condition& condition, std::vector<const Object*>& found);
 
 		// Counts `seconds` on every object timer of what is shown and every
 		// timer of the current state, and runs the commands of the ones that

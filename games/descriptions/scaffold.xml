@@ -585,7 +585,7 @@
         </condition>
         <!-- a tyre underneath in a jump: scored on landing -->
         <condition object="builder" variable="jumped"><equal>1</equal>
-          <condition class="tyre" distance="builder"><below>64</below>
+          <condition class="tyre"><distance object="builder"><below>64</below></distance>
             <set variable="builder.jumped">0</set>
             <set variable="builder.over">1</set>
           </condition>

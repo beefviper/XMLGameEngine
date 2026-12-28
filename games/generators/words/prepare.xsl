@@ -7,6 +7,7 @@
 <!-- The game said more plainly before it is written: the same game, with what a
      thing takes from around it written out where it is.
 
+     - A question about where things are is asked of a number (places.xsl).
      - What takes a piece has all of it (pieces.xsl), a state made from another all
        of that (states.xsl), and what every scene has is written once (scenes.xsl).
      - What stands on the tiles of a map stands beside it (tiles.xsl).
@@ -39,6 +40,7 @@
   <xsl:include href="images.xsl" />
   <xsl:include href="lines.xsl" />
   <xsl:include href="pieces.xsl" />
+  <xsl:include href="places.xsl" />
   <xsl:include href="scenes.xsl" />
   <xsl:include href="states.xsl" />
   <xsl:include href="tiles.xsl" />

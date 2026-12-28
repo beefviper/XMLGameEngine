@@ -46,8 +46,9 @@
         </xsl:choose>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:variable name="named"><xsl:if test="//object/holds"><xsl:apply-templates select="node()" mode="told-by-number" /></xsl:if></xsl:variable>
-        <xsl:variable name="stated"><xsl:apply-templates select="node()[not(//object/holds)] | exsl:node-set($named)/node()" mode="states" /></xsl:variable>
+        <xsl:variable name="asked"><xsl:apply-templates select="node()" mode="places" /></xsl:variable>
+        <xsl:variable name="named"><xsl:if test="//object/holds"><xsl:apply-templates select="exsl:node-set($asked)/node()" mode="told-by-number" /></xsl:if></xsl:variable>
+        <xsl:variable name="stated"><xsl:apply-templates select="exsl:node-set($asked)/node()[not(//object/holds)] | exsl:node-set($named)/node()" mode="states" /></xsl:variable>
         <xsl:variable name="told"><xsl:apply-templates select="exsl:node-set($stated)/node()" mode="apart" /></xsl:variable>
         <xsl:apply-templates select="exsl:node-set($told)"><xsl:with-param name="apart" select="true()" /></xsl:apply-templates>
       </xsl:otherwise>

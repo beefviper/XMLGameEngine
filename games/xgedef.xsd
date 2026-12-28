@@ -87,6 +87,28 @@
       <xs:documentation>Value tags: the ways, besides one number or one name, to give a number.</xs:documentation>
     </xs:annotation>
     <xs:choice>
+      <xs:group ref="plainValueTag" />
+      <xs:element name="count" type="askedType">
+        <xs:annotation>
+          <xs:documentation>how many of class= or object= are in play, in the places it holds</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="distance" type="askedType">
+        <xs:annotation>
+          <xs:documentation><![CDATA[how far the nearest of class= or object= is, in the places it holds, from the object asking or from what a <nearest object="..." /> in it names; 0 with none]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:choice>
+  </xs:group>
+  <xs:complexType name="askedType">
+    <xs:group ref="place" minOccurs="0" maxOccurs="unbounded" />
+    <xs:attributeGroup ref="measuredFrom" />
+  </xs:complexType>
+  <xs:group name="plainValueTag">
+    <xs:annotation>
+      <xs:documentation>The value tags that stand where a place could come too, so a count or a distance there goes in an operation.</xs:documentation>
+    </xs:annotation>
+    <xs:choice>
       <xs:element name="random" type="randomType" />
       <xs:element name="window" type="windowMeasureType" />
       <xs:element name="people" type="emptyType" />
@@ -235,9 +257,11 @@
 
   <xs:complexType name="operandType" mixed="true">
     <xs:annotation>
-      <xs:documentation><![CDATA[An operand of an operation: text (a name or a number), <random>, a <window> measure or an operation, which contains operands in turn.]]></xs:documentation>
+      <xs:documentation><![CDATA[An operand of an operation: text (a name or a number), <random>, a <count> or a <distance>, a <window> measure or an operation, which contains operands in turn.]]></xs:documentation>
     </xs:annotation>
     <xs:choice minOccurs="0">
+      <xs:element name="count" type="askedType" />
+      <xs:element name="distance" type="askedType" />
       <xs:element name="random" type="randomType" />
       <xs:element name="window" type="windowMeasureType" />
       <xs:element name="people" type="emptyType" />
@@ -1825,33 +1849,121 @@
     <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
   </xs:complexType>
 
-  <xs:complexType name="aroundType">
+  <xs:attributeGroup name="measuredFrom">
     <xs:annotation>
-      <xs:documentation><![CDATA[
-        Cells about the object running a <count> or a <trigger>, on any map
-        of cells laid in the same place: here, its own; around, the eight round
-        it (<straight />: the four beside it), with <alike variable> only the
-        pieces whose number is the object's own; beside, the one cell that
-        way, slants too. A <count> with one of them and no class= counts any
-        piece there.
-      ]]></xs:documentation>
+      <xs:documentation>What a place is measured from: an object or a group by name, every object of a class, or self or other; with none of them, the object asking.</xs:documentation>
     </xs:annotation>
+    <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
+    <xs:attributeGroup ref="whoAttribute" />
+  </xs:attributeGroup>
+  <xs:complexType name="aroundType">
     <xs:sequence>
-      <xs:element name="straight" type="emptyType" minOccurs="0" />
+      <xs:element name="straight" type="emptyType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>only the four beside it</xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="alike" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>only those whose number is its own</xs:documentation>
+        </xs:annotation>
         <xs:complexType>
           <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
         </xs:complexType>
       </xs:element>
     </xs:sequence>
+    <xs:attributeGroup ref="measuredFrom" />
   </xs:complexType>
-  <xs:group name="cellPlace">
+  <xs:complexType name="sightType">
+    <xs:sequence>
+      <xs:element name="past" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>a class the line between the two must not cross</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attributeGroup ref="measuredFrom" />
+  </xs:complexType>
+  <xs:group name="numberTest">
     <xs:choice>
-      <xs:element name="here" type="emptyType" />
-      <xs:element name="around" type="aroundType" />
+      <xs:element name="atleast" type="compareType" />
+      <xs:element name="atmost" type="compareType" />
+      <xs:element name="above" type="compareType" />
+      <xs:element name="below" type="compareType" />
+      <xs:element name="equal" type="compareType" />
+      <xs:element name="unequal" type="compareType" />
+    </xs:choice>
+  </xs:group>
+  <xs:group name="place">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        Where a thing is, so which things a <condition> or a command is about: several of these must all hold, and <nearest> is taken last.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:choice>
+      <xs:element name="distance">
+        <xs:annotation>
+          <xs:documentation>how far it is, middle to middle, from the nearest of what the place names</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:group ref="numberTest" />
+          <xs:attributeGroup ref="measuredFrom" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="touching">
+        <xs:annotation>
+          <xs:documentation><![CDATA[overlapping what the place names (standing in fire); with a test, that many of them: <equal>0</equal> is none]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:group ref="numberTest" minOccurs="0" />
+          <xs:attributeGroup ref="measuredFrom" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="sees" type="sightType">
+        <xs:annotation>
+          <xs:documentation>it sees what the place names: the straight line between them crosses nothing of the classes past names (a wall)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="seen" type="sightType">
+        <xs:annotation>
+          <xs:documentation>what the place names sees it</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="here">
+        <xs:annotation>
+          <xs:documentation>in the same cell, on any map of cells laid in the same place</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attributeGroup ref="measuredFrom" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="around" type="aroundType">
+        <xs:annotation>
+          <xs:documentation>in one of the eight cells round it</xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="beside">
+        <xs:annotation>
+          <xs:documentation>in the one cell that way, slants too</xs:documentation>
+        </xs:annotation>
         <xs:complexType>
           <xs:attribute name="direction" type="hopDirectionType" use="required" />
+          <xs:attributeGroup ref="measuredFrom" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="nearest">
+        <xs:annotation>
+          <xs:documentation>only the nearest, or so many of the nearest, of those the places before it leave</xs:documentation>
+        </xs:annotation>
+        <xs:complexType mixed="true">
+          <xs:sequence>
+            <xs:group ref="valueTag" minOccurs="0" />
+          </xs:sequence>
+          <xs:attributeGroup ref="measuredFrom" />
         </xs:complexType>
       </xs:element>
     </xs:choice>
@@ -2038,6 +2150,14 @@
     <xs:attribute name="direction" type="directionType" use="required" />
   </xs:complexType>
 
+  <xs:attributeGroup name="whichOne">
+    <xs:annotation>
+      <xs:documentation>What to steer at: the nearest of object= or of class=, one of the two, in the places the command holds.</xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
+  </xs:attributeGroup>
+
   <xs:complexType name="huntType" mixed="true">
     <xs:annotation>
       <xs:documentation><![CDATA[
@@ -2048,10 +2168,12 @@
         <hop>, toward it.
       ]]></xs:documentation>
     </xs:annotation>
+    <xs:sequence>
+    <xs:group ref="place" minOccurs="0" maxOccurs="unbounded" />
     <xs:choice>
       <xs:element name="hop" type="huntHopType" />
       <xs:sequence>
-        <xs:group ref="valueTag" minOccurs="0" />
+        <xs:group ref="plainValueTag" minOccurs="0" />
         <xs:element name="ahead" type="valueType" minOccurs="0" />
         <xs:element name="with" minOccurs="0">
           <xs:complexType>
@@ -2074,7 +2196,8 @@
         </xs:element>
       </xs:sequence>
     </xs:choice>
-    <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+    </xs:sequence>
+    <xs:attributeGroup ref="whichOne" />
   </xs:complexType>
 
   <xs:complexType name="wanderType" mixed="true">
@@ -2091,10 +2214,11 @@
       <xs:documentation>chase: the object to head for, how fast as its value, and (if given) how near is near enough to stop.</xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:group ref="valueTag" minOccurs="0" />
+      <xs:group ref="place" minOccurs="0" maxOccurs="unbounded" />
+      <xs:group ref="plainValueTag" minOccurs="0" />
       <xs:element name="near" type="valueType" minOccurs="0" />
     </xs:sequence>
-    <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+    <xs:attributeGroup ref="whichOne" />
   </xs:complexType>
 
   <!--
@@ -2131,11 +2255,11 @@
       </xs:element>
       <xs:element name="count">
         <xs:annotation>
-          <xs:documentation><![CDATA[count: the variable into= (owner.variable) takes how many objects of that class are in play now; with <here />, <around /> or <beside />, only in those cells about the object running it, and of any class with no class=]]></xs:documentation>
+          <xs:documentation><![CDATA[count: the variable into= (owner.variable) takes how many objects of that class are in play now; with places (<around />, <distance>), only those there, and of any class with no class=]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:sequence>
-            <xs:group ref="cellPlace" minOccurs="0" />
+            <xs:group ref="place" minOccurs="0" maxOccurs="unbounded" />
           </xs:sequence>
           <xs:attribute name="class" type="xs:NMTOKEN" />
           <xs:attribute name="into" type="xs:NMTOKEN" use="required" />
@@ -2340,14 +2464,14 @@
       </xs:element>
       <xs:element name="trigger">
         <xs:complexType>
-          <!-- with <here /> or <around /> and class=: the action of each piece of that class in those cells about the object running it, each once a press however the actions call one another -->
+          <!-- with places and class=: the action of each thing of that class there, each once a press however the actions call one another -->
           <xs:choice minOccurs="0">
             <xs:element name="otherwise" type="stateCommandsType">
               <xs:annotation>
                 <xs:documentation><![CDATA[in a key's <input>: commands run only when the action it runs is refused (for now only there)]]></xs:documentation>
               </xs:annotation>
             </xs:element>
-            <xs:group ref="cellPlace" />
+            <xs:group ref="place" maxOccurs="unbounded" />
           </xs:choice>
           <xs:attributeGroup ref="whoAttribute" />
           <xs:attribute name="object" type="xs:NMTOKEN" use="optional">
@@ -2570,10 +2694,11 @@
     <xs:choice>
       <xs:element name="aim">
         <xs:annotation>
-          <xs:documentation><![CDATA[aim: face object=, so the next <fire> goes straight at it]]></xs:documentation>
+          <xs:documentation><![CDATA[aim: face object=, or the nearest of class= in the places it holds, so the next <fire> goes straight at it]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:sequence>
+            <xs:group ref="place" minOccurs="0" maxOccurs="unbounded" />
             <xs:element name="lined" type="valueType" minOccurs="0">
               <xs:annotation>
                 <xs:documentation>
@@ -2591,7 +2716,7 @@
               </xs:complexType>
             </xs:element>
           </xs:sequence>
-          <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+          <xs:attributeGroup ref="whichOne" />
         </xs:complexType>
       </xs:element>
       <xs:element name="chase" type="chaseType">
@@ -3011,18 +3136,12 @@
       <xs:documentation>
         One test of a condition: atleast / atmost / above / below /
         equal / unequal compare what is tested (the variable named by variable= of every
-        object that matches class and/or object; a total= over them; or each
-        one's distance= to the nearest of another) with a number or another
-        variable; remaining counts the matching objects still in play.
+        object that matches class and/or object, or a total= over them) with
+        a number or another variable; remaining counts the matching objects still in play.
       </xs:documentation>
     </xs:annotation>
     <xs:choice>
-      <xs:element name="atleast" type="compareType" />
-      <xs:element name="atmost" type="compareType" />
-      <xs:element name="above" type="compareType" />
-      <xs:element name="below" type="compareType" />
-      <xs:element name="equal" type="compareType" />
-      <xs:element name="unequal" type="compareType" />
+      <xs:group ref="numberTest" />
       <xs:element name="remaining" type="valueType" />
       <xs:element name="lowest" type="emptyType">
         <xs:annotation>
@@ -3030,21 +3149,6 @@
         </xs:annotation>
       </xs:element>
       <xs:element name="highest" type="emptyType" />
-      <xs:element name="sees">
-        <xs:annotation>
-          <xs:documentation>Holds for each one whose straight line to the nearest of object= crosses nothing of the classes its past elements name (a wall).</xs:documentation>
-        </xs:annotation>
-        <xs:complexType>
-          <xs:sequence>
-            <xs:element name="past" maxOccurs="unbounded">
-              <xs:complexType>
-                <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
-              </xs:complexType>
-            </xs:element>
-          </xs:sequence>
-          <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
-        </xs:complexType>
-      </xs:element>
     </xs:choice>
   </xs:group>
 
@@ -3061,10 +3165,13 @@
     <xs:annotation>
       <xs:documentation><![CDATA[
         A <condition> inside an <all>, an <any> or a <collision>: one test with what it tests, and no commands.
-        With sprite=, the test may be left out: showing that look is the test.
+        With sprite= or a place, the test may be left out: showing that look, or being there, is the test.
       ]]></xs:documentation>
     </xs:annotation>
-    <xs:group ref="conditionTest" minOccurs="0" />
+    <xs:sequence>
+      <xs:group ref="place" minOccurs="0" maxOccurs="unbounded" />
+      <xs:group ref="conditionTest" minOccurs="0" />
+    </xs:sequence>
     <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
     <xs:attributeGroup ref="whoAttribute" />
@@ -3072,16 +3179,6 @@
     <xs:attribute name="total" type="totalType" use="optional">
       <xs:annotation>
         <xs:documentation>count: how many are in play; sum, highest, lowest: of variable= over them</xs:documentation>
-      </xs:annotation>
-    </xs:attribute>
-    <xs:attribute name="distance" type="xs:NMTOKEN" use="optional">
-      <xs:annotation>
-        <xs:documentation>how far each is from the nearest in play of this object or group</xs:documentation>
-      </xs:annotation>
-    </xs:attribute>
-    <xs:attribute name="touching" type="xs:NMTOKEN" use="optional">
-      <xs:annotation>
-        <xs:documentation>how many in play of this class each one overlaps, every frame it does (standing in fire): 0 is touching none</xs:documentation>
       </xs:annotation>
     </xs:attribute>
     <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional">
@@ -3104,14 +3201,19 @@
   <xs:group name="conditionHead">
     <xs:annotation>
       <xs:documentation><![CDATA[
-        Checked every frame. One test (or an <any> of conditions; with sprite=,
-        none: showing that look is the test), then the commands to run when it holds; or, holding conditions
+        Checked every frame. The places what it is about must be in, if any,
+        and one test (or an <any> of conditions; with sprite= or a place,
+        none: showing that look, or being there, is the test), then the commands to run when it holds; or, holding conditions
         (checked in order only while it holds, the first that holds runs), a
         <first> run before them and an <otherwise> run when none of them does.
         Tests that must all hold are a condition in a condition.
       ]]></xs:documentation>
     </xs:annotation>
     <xs:choice>
+      <xs:sequence>
+        <xs:group ref="place" maxOccurs="unbounded" />
+        <xs:group ref="conditionTest" minOccurs="0" />
+      </xs:sequence>
       <xs:group ref="conditionTest" />
       <xs:element name="any" type="joinType" />
     </xs:choice>
@@ -3124,16 +3226,6 @@
     <xs:attribute name="total" type="totalType" use="optional">
       <xs:annotation>
         <xs:documentation>count: how many are in play; sum, highest, lowest: of variable= over them</xs:documentation>
-      </xs:annotation>
-    </xs:attribute>
-    <xs:attribute name="distance" type="xs:NMTOKEN" use="optional">
-      <xs:annotation>
-        <xs:documentation>how far each is from the nearest in play of this object or group</xs:documentation>
-      </xs:annotation>
-    </xs:attribute>
-    <xs:attribute name="touching" type="xs:NMTOKEN" use="optional">
-      <xs:annotation>
-        <xs:documentation>how many in play of this class each one overlaps, every frame it does (standing in fire): 0 is touching none</xs:documentation>
       </xs:annotation>
     </xs:attribute>
     <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional">

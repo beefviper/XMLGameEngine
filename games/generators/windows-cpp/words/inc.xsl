@@ -30,6 +30,7 @@
   <xsl:template match="inc/@who | dec/@who | set/@who | set/@group" mode="knows" />
 
   <!-- the only one a rule can be about -->
+  <xsl:template match="found//*" mode="the-other" priority="1">other</xsl:template>
   <xsl:template match="*" mode="the-other">
     <xsl:variable name="rule" select="ancestor::collision[last()]" />
     <xsl:variable name="met" select="($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object][count(. | $rule/../..) = 2]" />

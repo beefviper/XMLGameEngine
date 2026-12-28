@@ -31,7 +31,7 @@ namespace xge
 
 	// The object of that name or group whose middle is nearest `from`'s,
 	// leaving `from` out, among those `inPlay` takes; null if there is none.
-	// What <chase>, <aim>, <hunt>, <pull>, <seek> and distance= look for.
+	// What <chase>, <aim>, <hunt>, <pull>, <seek> and the places look for.
 	template <typename InPlay>
 	const Object* nearestInPlay(const std::vector<Object>& objects, const Object& from, Name name, InPlay inPlay)
 	{

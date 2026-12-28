@@ -81,10 +81,9 @@ namespace xge
 		// for that object or for each member of a group. Whether it ran and
 		// a verb in it was refused.
 		bool runAction(Object& object, Name actionName, bool keyPressed, bool byRule);
-		// A <trigger> with <here /> or <around />: the action of each piece of
-		// its class in those cells about `self`, each piece once however the
-		// actions it runs trigger more (aboutReached, aboutDepth).
-		void triggerAbout(Object& self, const CmdTriggerAction& trigger, bool byRule);
+		// A <trigger> with places: the action of each thing found, each once
+		// however the actions it runs trigger more (aboutReached, aboutDepth).
+		void triggerFound(const std::vector<Object*>& found, const CmdTriggerAction& trigger, bool byRule);
 
 
 		// A <through /> among the commands run: the refused cell step they
@@ -92,6 +91,10 @@ namespace xge
 		bool throughAsked{ false };
 
 	private:
+		// A condition among commands (CmdWhen): false when it is a command's
+		// own (WhenBody::ofCommand) and that is refused.
+		bool runWhen(const WhenBody& body, const Doer& doer);
+
 		bool lastTriggerRefused{ false };
 		std::vector<std::string> aboutReached;
 		int aboutDepth = 0;

@@ -253,7 +253,7 @@ Turn-by-turn puzzles (Crates, Doubles, Minefield) are cell pieces moved by keys 
 - **`<shove />`** in a rule for a refused step: the piece in the way is pushed one cell on (its whole shape if it is part of one), and the step goes on. A shove that is itself refused (a crate against a wall) leaves both where they were, so a worker pushes one crate, never two.
 - **`<merge variable="value" />`** in a rule: if the other piece's variable is equal, the other is despawned, this one's variable becomes the sum and the step goes on. A piece merges once a slide.
 - **Maps laid in the same place** (same tile and position) are layers: a piece meets only pieces of its own map, so the worker walks over the floor's spots.
-- **`<here />`, `<around>` and `<beside>`** in a `<count>` or a `<trigger class>` name cells: `<here />` this piece's cell, `<around>` the eight round it (`<straight />`: the four beside it; `<alike variable="value" />`: only pieces whose variable equals this one's), `<beside direction="down-left" />` the one cell that way, of eight. Every layer is looked at.
+- **`<here />`, `<around>` and `<beside>`** are [places](states.md#which-things), most used in a `<count>` or a `<trigger class>`, that name cells: `<here />` this piece's cell, `<around>` the eight round it (`<straight />`: the four beside it; `<alike variable="value" />`: only pieces whose variable equals this one's), `<beside direction="down-left" />` the one cell that way, of eight. Every layer is looked at.
 
 ```xml
 <count who="self" class="spot" into="home"><here /></count>

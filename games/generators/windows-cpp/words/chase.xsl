@@ -39,7 +39,7 @@
     <xsl:param name="self" />
     <xsl:variable name="lead" select="normalize-space(text()[normalize-space(.) != ''][1])" />
     <xsl:choose>
-      <xsl:when test="$lead = ''"><xsl:apply-templates select="*[1]" mode="operation"><xsl:with-param name="self" select="$self" /></xsl:apply-templates></xsl:when>
+      <xsl:when test="$lead = ''"><xsl:apply-templates select="*[not(self::distance or self::sees or self::seen)][1]" mode="operation"><xsl:with-param name="self" select="$self" /></xsl:apply-templates></xsl:when>
       <xsl:when test="string(number($lead)) != 'NaN'"><xsl:value-of select="$lead" /><xsl:if test="contains($lead, '.')">f</xsl:if></xsl:when>
       <xsl:when test="/game/variables/variable/@name = $lead"><xsl:call-template name="number-name"><xsl:with-param name="name" select="$lead" /></xsl:call-template></xsl:when>
       <xsl:when test="key('scene-number', $lead)"><xsl:call-template name="number-of-the-scene"><xsl:with-param name="name" select="$lead" /></xsl:call-template></xsl:when>
@@ -53,6 +53,7 @@
     <xsl:param name="thing" />
     <xsl:variable name="one" select="$objects[@name = $name]" />
     <xsl:choose>
+      <xsl:when test="count(. | $nearest-that) = count($nearest-that)"><xsl:call-template name="nearest-that"><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:when>
       <xsl:when test="$one">&amp;<xsl:apply-templates select="$one" mode="field" /></xsl:when>
       <xsl:otherwise>
         <xsl:value-of select="concat('nearest(', $thing, ', ')" />
@@ -75,8 +76,8 @@
   </xsl:template>
 
   <xsl:variable name="chasers-turned" select="$kinds[heading][.//chase]" />
-  <xsl:variable name="near-by" select="//chase | //seek | //aim | //pull | //condition[@distance] | //sees" />
-  <xsl:variable name="near-by-names" select="//chase/@object | //seek/@object | //aim/@object | //pull/@object | //condition/@distance | //sees/@object | ($kinds | $outer-groups)[@class = $nearest-of-class/@class][not(ancestor::group[@class = $nearest-of-class/@class])]/@name" />
+  <xsl:variable name="near-by" select="//chase | //seek | //aim | //pull | //condition[@distance] | //sees | //found | $far-off" />
+  <xsl:variable name="near-by-names" select="(//chase | //aim)[not(distance or sees or seen)]/@object | //seek/@object | //pull/@object | //condition/@distance | //sees/@object | ($kinds | $outer-groups)[@class = $nearest-of-class/@class][not(ancestor::group[@class = $nearest-of-class/@class])]/@name" />
   <xsl:template name="nearness">
     <xsl:if test="$near-by">
       <xsl:text>
@@ -91,6 +92,7 @@ inline float distance(const Thing&amp; from, const Thing&amp; to)
 	return std::hypot(way.x, way.y);
 }
 </xsl:text>
+      <xsl:call-template name="nearest-that-verb" />
       <xsl:if test="($kinds[self::group] | $outer-groups)/@name = $near-by-names">
         <xsl:text>
 // The nearest of them to that one that is in the game, leaving itself out;

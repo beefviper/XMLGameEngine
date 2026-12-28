@@ -21,7 +21,7 @@
   - showing another picture (look, animation frame, size, mirrored);
   - coming into play, or having its collisions turned on.
 - Each object keeps what the last frame left, so no list of verbs that move by place is needed (one would be missed). A load or a reset between frames is not a move (`placed`); a reset in the middle of a frame is.
-- Rejected: an `<always />` word on a rule checked every frame. No game wanted "while touching", and a condition's [`touching=`](21-collisions-open.md#known-weaknesses) says it.
+- Rejected: an `<always />` word on a rule checked every frame. No game wanted "while touching", and a condition's [`<touching>`](21-collisions-open.md#known-weaknesses) says it.
 - **Hops land before collisions** and are judged where they land: swept, a duckling hopping onto a log would first touch the water.
 
 ## Fewer checks

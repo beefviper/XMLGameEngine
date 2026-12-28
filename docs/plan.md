@@ -6,7 +6,7 @@ All of it is in **blocks**, each one goal, and a block is in **steps**, each one
 
 ## Where things stand
 
-- **84 games,** every one an original: arcade, grid puzzles, tables and tracks, boards, cards and dice ([the shipped games](reference/games.md)).
+- **85 games,** every one an original: arcade, grid puzzles, tables and tracks, boards, cards and dice ([the shipped games](reference/games.md)).
 - **Every game has tests in XML,** over 2,200 in all, played by the engine and by both written-out programs ([a game's tests](reference/tests.md)).
 - **Both generators write every game** as plain code, `windows-cpp` and `web-js`, and each written game passes its own tests ([generating](reference/programs.md#generating-a-program)).
 - **Computer players** are named in the game file: a search for boards, rules of thumb for cards and dice, and a computer that plays any game by looking ahead. Every arcade game ships a demo it made.
@@ -24,47 +24,46 @@ The number is the order, which may change; the letter is the block's name, which
 | | Block | What it gives | Size | Status |
 |---|---|---|---|---|
 | | **Words the others lean on** | | | |
-| 2 | [C. Which things](#c-which-things) | one way to ask what is near, in sight, that way or in an area, used in every condition and command | L, in steps | chosen |
-| 3 | [M. Maps that draw themselves](#m-maps-that-draw-themselves) | a map says where the walls are; the corners, ends and T shapes draw themselves | L, in steps | chosen |
+| 1 | [M. Maps that draw themselves](#m-maps-that-draw-themselves) | a map says where the walls are; the corners, ends and T shapes draw themselves | L, in steps | chosen |
 | | **What a game world does** | | | |
-| 4 | [A. What a thing notices](#a-what-a-thing-notices) | a cone of sight, noises, and a memory: stealth on one screen | M, in steps | chosen |
-| 5 | [F. Forces](#f-forces) | belts, wind, water and blasts that push | M, in steps | chosen |
-| 6 | [X. Two ways to do one thing](#x-two-ways-to-do-one-thing) | a second physics (small fixed steps) and more searches, chosen as a window library is, and measured against the first | L, in steps | chosen |
-| 7 | [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
+| 2 | [A. What a thing notices](#a-what-a-thing-notices) | a cone of sight, noises, and a memory: stealth on one screen | M, in steps | chosen |
+| 3 | [F. Forces](#f-forces) | belts, wind, water and blasts that push | M, in steps | chosen |
+| 4 | [X. Two ways to do one thing](#x-two-ways-to-do-one-thing) | a second physics (small fixed steps) and more searches, chosen as a window library is, and measured against the first | L, in steps | chosen |
+| 5 | [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
 | | **How it is drawn** | | | |
-| 8 | [H. Drawn by the graphics card](#h-drawn-by-the-graphics-card) | turning, mirroring, tinting and fading done as things are drawn, with no copies; today's drawing kept as the software one | L, in steps | chosen |
-| 9 | [Q. Ways to show a map](#q-ways-to-show-a-map) | the same rows drawn straight down, with fronts, leaning or isometric, and switched as a game plays | L, in steps | chosen |
-| 10 | [E. Light](#e-light) | darkness by degrees, soft and colored light, shadows, a torch's beam, day and night | L, in steps | chosen |
-| 11 | [P. Particles](#p-particles) | sparks, smoke and rain by the hundred | M | chosen |
+| 6 | [H. Drawn by the graphics card](#h-drawn-by-the-graphics-card) | turning, mirroring, tinting and fading done as things are drawn, with no copies; today's drawing kept as the software one | L, in steps | chosen |
+| 7 | [Q. Ways to show a map](#q-ways-to-show-a-map) | the same rows drawn straight down, with fronts, leaning or isometric, and switched as a game plays | L, in steps | chosen |
+| 8 | [E. Light](#e-light) | darkness by degrees, soft and colored light, shadows, a torch's beam, day and night | L, in steps | chosen |
+| 9 | [P. Particles](#p-particles) | sparks, smoke and rain by the hundred | M | chosen |
 | | **What a player reads, picks and types** | | | |
-| 12 | [Y. Words](#y-words) | a page of text laid out, a name typed in and kept, word games and text adventures | L, in steps | chosen |
-| 13 | [I. Bars, menus and talk](#i-bars-menus-and-talk) | a gauge that follows a number, menus to move through, boxes of talk, things carried | L, in steps | chosen |
-| 14 | [J. Joining in](#j-joining-in) | more pads, a button to join, teams, and a seat that anyone or anything can play | M, in steps | chosen |
+| 10 | [Y. Words](#y-words) | a page of text laid out, a name typed in and kept, word games and text adventures | L, in steps | chosen |
+| 11 | [I. Bars, menus and talk](#i-bars-menus-and-talk) | a gauge that follows a number, menus to move through, boxes of talk, things carried | L, in steps | chosen |
+| 12 | [J. Joining in](#j-joining-in) | more pads, a button to join, teams, and a seat that anyone or anything can play | M, in steps | chosen |
 | | **Larger games** | | | |
-| 15 | [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
-| 16 | [Z. Random worlds](#z-random-worlds) | mazes, caves and islands made by chance, from noise and methods that work together | L, in steps | chosen |
-| 17 | [S. Stop and go on later](#s-stop-and-go-on-later) | a game closed and gone on with, checkpoints, places to save; the base for rewind | L, in steps | chosen |
-| 18 | [T. Rewind](#t-rewind) | play run backward a step at a time | L | the author's idea; proposed |
+| 13 | [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
+| 14 | [Z. Random worlds](#z-random-worlds) | mazes, caves and islands made by chance, from noise and methods that work together | L, in steps | chosen |
+| 15 | [S. Stop and go on later](#s-stop-and-go-on-later) | a game closed and gone on with, checkpoints, places to save; the base for rewind | L, in steps | chosen |
+| 16 | [T. Rewind](#t-rewind) | play run backward a step at a time | L | the author's idea; proposed |
 | | **What is still missing** | | | |
-| 19 | [K. Kinds of game still missing](#k-kinds-of-game-still-missing) | the standard one-screen games the language cannot say cleanly | L, in steps | steps 2 to 4 done, the rest proposed |
-| 20 | [O. Small gaps in the words](#o-small-gaps-in-the-words) | what games so far did without: timers, pieces, scenes, cards, sound | M, in steps | proposed |
+| 17 | [K. Kinds of game still missing](#k-kinds-of-game-still-missing) | the standard one-screen games the language cannot say cleanly | L, in steps | steps 2 to 4 done, the rest proposed |
+| 18 | [O. Small gaps in the words](#o-small-gaps-in-the-words) | what games so far did without: timers, pieces, scenes, cards, sound | M, in steps | proposed |
 | | **Making and releasing them** | | | |
-| 21 | [W. The last words](#w-the-last-words) | a front page for the games, and the player's own keys and volume | M, twice | proposed |
-| 22 | [D. An editor in xgegui](#d-an-editor-in-xgegui) | a game built and changed by hand: an editor in its own window with a toolbox, and a live tree to try things as it plays | L, in steps | chosen |
-| 23 | [G. The generators' gaps](#g-the-generators-gaps) | a new game written out the first time, not only the shipped ones | M | proposed |
-| 24 | [U. The programs' loose ends](#u-the-programs-loose-ends) | the Qt window's pace, the schema built in, packing from the menu, exact demos | M, in steps | proposed |
-| 25 | [V. A language version](#v-a-language-version) | a file that says which version it was written for | S, built once | on hold: the author's choice |
-| 26 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
+| 19 | [W. The last words](#w-the-last-words) | a front page for the games, and the player's own keys and volume | M, twice | proposed |
+| 20 | [D. An editor in xgegui](#d-an-editor-in-xgegui) | a game built and changed by hand: an editor in its own window with a toolbox, and a live tree to try things as it plays | L, in steps | chosen |
+| 21 | [G. The generators' gaps](#g-the-generators-gaps) | a new game written out the first time, not only the shipped ones | M | proposed |
+| 22 | [U. The programs' loose ends](#u-the-programs-loose-ends) | the Qt window's pace, the schema built in, packing from the menu, exact demos | M, in steps | proposed |
+| 23 | [V. A language version](#v-a-language-version) | a file that says which version it was written for | S, built once | on hold: the author's choice |
+| 24 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | | **Version 2** | | | |
-| 27 | [2A. The camera](#2a-the-camera) | a world larger than the window, and what follows whom | L | on hold; step 1 proposed for before 1.0 |
-| 28 | [2B. Layers](#2b-layers) | far hills that move slowly, and a score that stays put | M | on hold |
-| 29 | [2C. A box to look through](#2c-a-box-to-look-through) | scrolling text, long lists, a small map, a split screen | L | on hold |
-| 30 | [2D. Views that shrink with distance](#2d-views-that-shrink-with-distance) | a floor going away, a road, through the eyes | L | on hold |
-| 31 | [2E. Games that show it](#2e-games-that-show-it) | a platformer, a shooter, a kart race, an adventure | L | proposed |
+| 25 | [2A. The camera](#2a-the-camera) | a world larger than the window, and what follows whom | L | on hold; step 1 proposed for before 1.0 |
+| 26 | [2B. Layers](#2b-layers) | far hills that move slowly, and a score that stays put | M | on hold |
+| 27 | [2C. A box to look through](#2c-a-box-to-look-through) | scrolling text, long lists, a small map, a split screen | L | on hold |
+| 28 | [2D. Views that shrink with distance](#2d-views-that-shrink-with-distance) | a floor going away, a road, through the eyes | L | on hold |
+| 29 | [2E. Games that show it](#2e-games-that-show-it) | a platformer, a shooter, a kart race, an adventure | L | proposed |
 | | **Any time after** | | | |
-| 32 | [3A. Smarter computer players](#3a-smarter-computer-players) | bots that team up or learn, and no wait while they think | L, in steps | proposed |
-| 33 | [3B. Two machines](#3b-two-machines) | the same game played from two places | L, in steps | proposed |
-| 34 | [3C. Targets with limits](#3c-targets-with-limits) | what of a game would not fit an old machine | M | proposed |
+| 30 | [3A. Smarter computer players](#3a-smarter-computer-players) | bots that team up or learn, and no wait while they think | L, in steps | proposed |
+| 31 | [3B. Two machines](#3b-two-machines) | the same game played from two places | L, in steps | proposed |
+| 32 | [3C. Targets with limits](#3c-targets-with-limits) | what of a game would not fit an old machine | M | proposed |
 
 **Why this order.** It is a suggestion; the author picks.
 
@@ -93,17 +92,6 @@ The number is the order, which may change; the letter is the block's name, which
 **Before 1.0** is everything down to R. [The vision](designs/01-vision.md#version-1) says what 1.0 is: its words freeze. A change that breaks a file is then a new version; a new optional word is not.
 
 ## Words the others lean on
-
-### C. Which things
-
-**Why.** How far, in sight, in the next cell and the nearest few are each asked in words of their own, and only where a game first needed them. One way to say [which things](designs/61-which-things.md) (what kind, where, how many) replaces them, used in every condition, count, command and aim (the author). It comes before blocks A and F, which ask the same questions, and before the words freeze.
-
-- [ ] **1. The words (M), and the author.** Tried on paper against every use in the shipped games, and on what blocks A and F need, before any code.
-- [ ] **2. The question (M),** in one place in the engine: kind, distance, area, direction, sight, cells, touching; all, the nearest, the nearest few. **Check:** a test for each, and for two together.
-- [ ] **3. In conditions and counts (M).** `distance=`, `touching=`, `<sees>`, `<here />`, `<around>` and `<beside>` move to it. **Check:** the games moved pass their tests unchanged, and the old words are refused with a message.
-- [ ] **4. In commands (M).** A command acts on the things found; what is chased, sought, pulled at or followed is found the same way. **Check:** one rule hurts every enemy within a reach, and leaves the one behind a wall.
-- [ ] **5. What conditions still cannot ask (M).** A total or a distance used as a value; each object of a class compared with a number of its own; conditions on an object ([states and conditions](designs/07-states-and-conditions.md)). Done here where the new words say them, and moved to [block O](#o-small-gaps-in-the-words) where they do not.
-- [ ] **6. Both generators (L).**
 
 ### M. Maps that draw themselves
 
@@ -360,7 +348,8 @@ Each step brings its word and one original game that needs it, with the game's t
 - [ ] **7. Cards (S)** ([cards](designs/27-cards.md)). `<picked>` and `<starts>` in more forms; a trick following any variable; named values in rows.
 - [ ] **8. Pictures (S)** ([pictures](designs/30-pictures.md), [looks](designs/31-animation-and-looks.md)). Decals; a hole the shape of a bitmap.
 - [ ] **9. Sound (S)** ([sound](designs/33-sound.md)). A state's music silenced while it is current; the faint pulse where a loop meets its start.
-- [ ] **10. Baseline serves in turn (S),** as tennis does. It serves to the near end every time now, and that end loses five matches in six when the computer plays both.
+- [ ] **10. Conditions (S)** ([states and conditions](designs/07-states-and-conditions.md)). Each object of a class compared with a number of its own; conditions written on an object.
+- [ ] **11. Baseline serves in turn (S),** as tennis does. It serves to the near end every time now, and that end loses five matches in six when the computer plays both.
 
 ## Making and releasing them
 
@@ -370,7 +359,7 @@ Two pieces that each add a word to the language. Both words would be optional, s
 
 #### A front page for the games
 
-**Why.** 84 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
+**Why.** 85 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
 
 - [ ] **1. The author: the words.** Suggested: an optional `<about>` at the top of a game with `<kind>`, `<players>` and one sentence, the kinds a fixed list.
 - [ ] **2. The word (S).** Schema, reader, reference, and every shipped game. **Check:** a test holds that every shipped game has one, and that the table in the reference agrees.
@@ -406,7 +395,7 @@ Two pieces that each add a word to the language. Both words would be optional, s
 
 **Why.** Both generators write every shipped game, and so know every word, but not every use of one: a use no shipped game makes may be refused, by name. Each target's stylesheets hold those refusals (the templates with `mode="knows"` that say something), and nobody has looked at which of them a new game would soon meet.
 
-- [ ] **1. The list (S).** The refusals of both targets gathered in one table, by word, and which of the two makes each. **The author** says which matter.
+- [ ] **1. The list (S).** The refusals of both targets gathered in one table, by word, and which of the two makes each. [Places](reference/states.md#which-things) are the newest: a condition on cells (Geode's variables would go), `<touching>` or `<nearest>` beside another place, and several kinds of thing in one class are not written yet. **The author** says which matter.
 - [ ] **2. Games never seen (M).** Five or six small games of known words, written as a newcomer would (the guide's Rally already writes out with both), each written, built and played by its tests. What is refused or plays wrong is filled in, a word at a time. **Check:** they join `xge/tests/written/descriptions/` with nothing added for them.
 - [ ] **3. The worst of the list (M, in steps)** as the author picked.
 
@@ -524,7 +513,7 @@ What only eyes and ears can judge; everything a test can ask is asked. Whoever l
 
 **Do they look and feel right?**
 
-- **Games new since mid December:** Belfry, Burrow, Corner Hop, Crosswise, Crownfall, Fenceline, Foxfold, Hailword, Homefold, Millward, Mowline, Ravine, Sapper, Short Order, Starleap, Sunwell, Tin Row, Tumblers and Wicket; and since then Bramble, Geode, Picnic and Tidepool. Also Three Keys' magpie and marsh, Quadfall's hold and landing mark, Bead Drop's chains and Swarm Dive's looping queens.
+- **Games new since mid December:** Belfry, Burrow, Corner Hop, Crosswise, Crownfall, Fenceline, Foxfold, Hailword, Homefold, Millward, Mowline, Ravine, Sapper, Short Order, Starleap, Sunwell, Tin Row, Tumblers and Wicket; and since then Bramble, Geode, Lampkeeper, Picnic and Tidepool. Also Three Keys' magpie and marsh, Quadfall's hold and landing mark, Bead Drop's chains and Swarm Dive's looping queens.
 - **Boards, cards and dice:** Backgammon's stacks, cursor and bar; Five Dice's card and gold kept dice; Klondike's draw of one or three, undo and automatic finish; a knock in Gin.
 - **Cannon Hill and Putt Park:** the computer lands near you in still air and misses by the wind; the cup feels fair.
 - **The computer's pace:** Five Dice, Hold'em and Backgammon feel like a person playing, and their turns are easy to follow.

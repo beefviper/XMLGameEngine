@@ -170,7 +170,7 @@ TEST_CASE("<sees>: the line from each one to the nearest of another crosses noth
 	CHECK_THROWS_WITH(xge::Game(bad.path), Catch::Matchers::ContainsSubstring("<past class=\"wal\">: no object has that class"));
 }
 
-TEST_CASE("touching= counts what of a class each one overlaps, every frame it does", "[conditions][touching]")
+TEST_CASE("<touching> counts what each one overlaps, every frame it does", "[conditions][touching]")
 {
 	const auto fire = [](const std::string& name, float x)
 	{
@@ -182,8 +182,8 @@ TEST_CASE("touching= counts what of a class each one overlaps, every frame it do
 			+ fire("one", 95) + fire("two", 105) + fire("far", 300),
 		"<pop />",
 		"<conditions>"
-		"<condition object=\"walker\" touching=\"fire\"><atleast>2</atleast><set variable=\"walker.both\">1</set></condition>"
-		"<condition object=\"walker\" touching=\"fire\"><atleast>1</atleast><inc variable=\"walker.burnt\" /></condition>"
+		"<condition object=\"walker\"><touching class=\"fire\"><atleast>2</atleast></touching><set variable=\"walker.both\">1</set></condition>"
+		"<condition object=\"walker\"><touching class=\"fire\" /><inc variable=\"walker.burnt\" /></condition>"
 		"</conditions>");
 	played::Played play(file.path);
 	play.frames(1);
@@ -197,8 +197,8 @@ TEST_CASE("touching= counts what of a class each one overlaps, every frame it do
 	CHECK(play.get("walker").variable.at("burnt") == 5.0f);
 
 	const played::Scratch bad(played::box("walker", 0, 0), "<pop />",
-		"<conditions><condition object=\"walker\" touching=\"fyre\"><atleast>1</atleast><pop /></condition></conditions>");
-	CHECK_THROWS_WITH(xge::Game(bad.path), Catch::Matchers::ContainsSubstring("touching=\"fyre\": no object has that class"));
+		"<conditions><condition object=\"walker\"><touching class=\"fyre\" /><pop /></condition></conditions>");
+	CHECK_THROWS_WITH(xge::Game(bad.path), Catch::Matchers::ContainsSubstring("class=\"fyre\": no object has that class"));
 }
 
 TEST_CASE("on=\"start\" runs a condition the frame it starts holding, on=\"end\" the frame it stops", "[conditions][on]")

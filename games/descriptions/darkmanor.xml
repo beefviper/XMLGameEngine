@@ -47,7 +47,7 @@
     parts are <dark>unseen</dark>: once a light has found one it stays on
     the map, as a fog of war.
   * The win is a condition of all three parts found and the candle back at
-    the door it came in by (<condition distance=>).
+    the door it came in by (a <distance>).
 -->
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
@@ -121,7 +121,7 @@
       <dark>unseen</dark>
       <collisions>
         <collision object="player">
-          <condition object="key" distance="player"><below>tile</below></condition>
+          <condition object="key"><distance object="player"><below>tile</below></distance></condition>
           <die />
           <play sound="unlock" />
         </collision>
@@ -597,7 +597,7 @@
       <conditions>
         <!-- the whole locket, carried back to the door it came in by -->
         <condition object="player" variable="parts"><atleast>3</atleast>
-          <condition object="player" distance="entrance"><below><multiply><value>tile</value><value>1.5</value></multiply></below>
+          <condition object="player"><distance object="entrance"><below><multiply><value>tile</value><value>1.5</value></multiply></below></distance>
             <become object="over.message" sprite="won" />
             <push state="over" />
           </condition>

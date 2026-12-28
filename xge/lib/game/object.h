@@ -2705,6 +2705,11 @@ namespace xge
 	// WrittenCollisionRule::touchable), and refuses one that can touch nothing.
 	void nameOther(std::vector<WrittenObject>& objects);
 
+	// The same for the conditions in states' and scenes' timers whose commands
+	// name other, the things they find (WrittenCondition::finds).
+	struct WrittenState;
+	void nameFound(std::vector<WrittenState>& states, const std::vector<WrittenObject>& objects);
+
 	// Whether a command, or a test, says anything of other.
 	bool namesOther(const WrittenCommand& command);
 	bool namesOther(const WrittenCondition& condition);

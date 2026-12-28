@@ -1,0 +1,171 @@
+<!-- lampkeeper.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 28, 2026 -->
+
+<!--
+  What Lampkeeper should do.
+
+  The moths come in at a random place of a side; a test that needs one clears the garden and
+  puts it there. The keeper is 24 across, a moth 16 by 12, so the middle of the
+  one is that of the other when its x is 4 more and its y 6 more.
+-->
+<tests game="lampkeeper" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts the first night: eight moths, one at a time</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="status" variable="night"><equal>1</equal><within>0.1</within></expect>
+    <expect class="lamp" total="count"><equal>4</equal></expect>
+    <expect class="moth" total="count"><equal>1</equal><within>1</within></expect>
+    <expect class="moth" total="count"><equal>2</equal><within>1</within></expect>
+  </test>
+
+  <test name="garden">
+    <says>a garden with no moth yet, the keeper in the middle and the owl out of the way</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.05</wait>
+    <set variable="status.moths">0</set>
+    <set variable="owl.x">690</set>
+    <set variable="owl.y">515</set>
+    <set variable="keeper.x">348</set>
+    <set variable="keeper.y">258</set>
+  </test>
+
+  <test name="walks" from="garden">
+    <says>w a s d and the arrows walk the keeper, and a hedge stops it</says>
+    <press button="d" /> <wait>0.4</wait> <release button="d" />
+    <expect object="keeper" variable="x"><above>400</above></expect>
+    <press button="right" /> <wait>1</wait> <release button="right" />
+    <expect object="keeper" variable="x"><atleast>478</atleast></expect>
+    <expect object="keeper" variable="x"><atmost>481</atmost></expect>
+  </test>
+
+  <test name="close" from="garden">
+    <says>a flash sends off every moth close by, 10 points each</says>
+    <spawn object="moth"><position><x>380</x><y>264</y></position></spawn>
+    <spawn object="moth"><position><x>330</x><y>264</y></position></spawn>
+    <wait>0.02</wait>
+    <expect class="moth" total="count"><equal>2</equal></expect>
+    <tap button="space" />
+    <expect class="moth" total="count"><equal>0</equal><within>0.1</within></expect>
+    <expect object="status" variable="score"><atleast>20</atleast></expect>
+    <expect sound="flash" />
+    <expect sound="startled" />
+  </test>
+
+  <test name="less-further-off" from="garden">
+    <says>one further off keeps some of its nerve, the more the further, and one out of reach all of it</says>
+    <spawn object="moth"><position><x>352</x><y>174</y></position></spawn>
+    <spawn object="moth"><position><x>462</x><y>264</y></position></spawn>
+    <spawn object="moth"><position><x>232</x><y>174</y></position></spawn>
+    <wait>0.02</wait>
+    <tap button="space" />
+    <wait>0.05</wait>
+    <expect object="moth.1" variable="nerve"><above>0.7</above></expect>
+    <expect object="moth.1" variable="nerve"><below>1.3</below></expect>
+    <expect object="moth.2" variable="nerve"><above>1.3</above></expect>
+    <expect object="moth.2" variable="nerve"><below>1.8</below></expect>
+    <expect object="moth.3" variable="nerve"><equal>3</equal></expect>
+  </test>
+
+  <test name="behind-a-hedge" from="garden">
+    <says>the light does not pass a hedge: of two as far off only the one in plain sight feels it</says>
+    <set variable="keeper.x">470</set>
+    <spawn object="moth"><position><x>530</x><y>264</y></position></spawn>
+    <spawn object="moth"><position><x>418</x><y>264</y></position></spawn>
+    <wait>0.02</wait>
+    <tap button="space" />
+    <wait>0.05</wait>
+    <expect object="moth.1" variable="nerve"><equal>3</equal></expect>
+    <expect class="moth" total="count"><atmost>2</atmost></expect>
+    <expect object="moth.2" variable="nerve"><below>3</below></expect>
+  </test>
+
+  <test name="again" from="garden">
+    <says>the flash takes a moment to be ready again</says>
+    <tap button="space" />
+    <expect object="keeper" sprite="spent" />
+    <spawn object="moth"><position><x>380</x><y>264</y></position></spawn>
+    <wait>0.1</wait>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="moth.1" variable="nerve"><equal>3</equal></expect>
+    <expect object="keeper" sprite="ready"><within>0.8</within></expect>
+    <tap button="space" />
+    <wait>0.05</wait>
+    <expect object="keeper" sprite="spent" />
+  </test>
+
+  <test name="nearest-lamp" from="garden">
+    <says>a moth goes for the lamp nearest it, and for the next one when that is out</says>
+    <spawn object="moth"><position><x>300</x><y>40</y></position></spawn>
+    <expect object="moth.1" variable="velocity.x"><below>0</below><within>0.6</within></expect>
+    <expect object="moth.1" variable="velocity.y"><above>0</above></expect>
+    <die object="lamp1" />
+    <expect object="moth.1" variable="velocity.x"><above>0</above><within>0.6</within></expect>
+  </test>
+
+  <test name="dimmed" from="garden">
+    <says>a moth that gets to a lamp dims it and is gone; the third puts it out</says>
+    <spawn object="moth"><position><x>20</x><y>264</y></position></spawn>
+    <spawn object="moth"><position><x>134</x><y>126</y></position></spawn>
+    <expect object="lamp1" sprite="dim"><within>0.1</within></expect>
+    <expect sound="dimmed" />
+    <expect object="moth" total="count"><equal>1</equal><within>0.1</within></expect>
+    <spawn object="moth"><position><x>134</x><y>126</y></position></spawn>
+    <expect object="lamp1" sprite="low"><within>0.1</within></expect>
+    <spawn object="moth"><position><x>134</x><y>126</y></position></spawn>
+    <expect object="lamp1"><hidden /><within>0.1</within></expect>
+    <expect sound="out" />
+    <expect class="lamp" total="count"><equal>3</equal></expect>
+  </test>
+
+  <test name="owl" from="garden">
+    <says>the owl flies at the nearest moth it can see, not at a nearer one behind a hedge</says>
+    <set variable="owl.x">440</set>
+    <set variable="owl.y">264</set>
+    <spawn object="moth"><position><x>560</x><y>268</y></position></spawn>
+    <spawn object="moth"><position><x>300</x><y>268</y></position></spawn>
+    <expect object="owl" variable="velocity.x"><below>-60</below><within>0.4</within></expect>
+    <expect object="moth.2"><hidden /><within>3</within></expect>
+    <expect object="status" variable="score"><equal>5</equal></expect>
+  </test>
+  <test name="owl-waits" from="garden">
+    <says>with none it can see the owl stays where it is</says>
+    <set variable="owl.x">440</set>
+    <set variable="owl.y">264</set>
+    <spawn object="moth"><position><x>560</x><y>268</y></position></spawn>
+    <wait>0.6</wait>
+    <expect object="owl" variable="x"><equal>440</equal></expect>
+    <expect object="owl" variable="velocity.x"><equal>0</equal></expect>
+  </test>
+
+  <test name="dawn" from="garden">
+    <says>with no moth left the night is over: 50 for each lamp burning, all of them filled, and more moths</says>
+    <die object="lamp1" />
+    <wait>0.1</wait>
+    <expect object="status" variable="night"><atleast>2</atleast></expect>
+    <expect object="status" variable="score"><atleast>150</atleast></expect>
+    <expect class="lamp" total="count"><equal>4</equal></expect>
+  </test>
+
+  <test name="over" from="garden">
+    <says>with no lamp burning it is over, and Space plays again</says>
+    <spawn object="moth"><position><x>20</x><y>264</y></position></spawn>
+    <die object="lamp1" /> <die object="lamp2" /> <die object="lamp3" /> <die object="lamp4" />
+    <expect state="over"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect state="title"><within>0.1</within></expect>
+  </test>
+
+  <test name="pause" from="playing">
+    <says>Pause stops the night, and again goes on</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+</tests>

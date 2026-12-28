@@ -95,6 +95,9 @@ namespace xge
 		const Name* action{ nullptr };
 		// In a cell map's check: what it found.
 		const Object::CellMatch* match{ nullptr };
+		// In a condition that finds things: them all, for the commands run
+		// once about them (WrittenCommand::aboutFound).
+		const std::vector<Object*>* found{ nullptr };
 		// What runs it, and the game it runs in (CommandExecutor::run).
 		CommandExecutor* executor{ nullptr };
 
@@ -235,9 +238,6 @@ namespace xge
 	// <onto class="hslot" />, one or more and nothing else: the cells a hop
 	// or a track on cells may go to.
 	void readOnto(const XmlNode& node, const std::string& here, std::vector<std::string>& onto);
-	// A <count>'s or <trigger>'s cells: one <here /> or <around>, the latter
-	// holding <straight /> and an <alike variable> if wanted.
-	CellPlace readCellPlace(const XmlNode& node, const std::string& where);
 
 	// The <next />, <previous />, <current /> or <number> in an <enter> or a
 	// <reset>, kept as the command's own; with none, nothing.
@@ -298,7 +298,4 @@ namespace xge
 	// What a <hop> says as printed: its distance or diagonal, its seconds
 	// and arc.
 	void printHopParts(std::ostream& out, const WrittenHop& hop);
-	// A <count>'s or <trigger>'s cells as printed: ", here", ", around
-	// straight alike hue", or nothing for none.
-	std::string cellPlaceText(const CellPlace& place);
 }

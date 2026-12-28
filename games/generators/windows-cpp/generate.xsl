@@ -57,6 +57,7 @@
   <xsl:include href="words/field.xsl" />
   <xsl:include href="words/fire.xsl" />
   <xsl:include href="words/follow.xsl" />
+  <xsl:include href="words/found.xsl" />
   <xsl:include href="words/friction.xsl" />
   <xsl:include href="words/fullscreen.xsl" />
   <xsl:include href="words/go.xsl" />

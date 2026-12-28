@@ -176,6 +176,7 @@ namespace xge
 	{
 		seedRandom();
 		makeHeld(writtenObjects);
+		askedAmong = &writtenObjects;
 		placeStarts(writtenStates, writtenObjects);
 
 		checkColor(windowDesc.background, "<window> > <background>");
@@ -193,6 +194,7 @@ namespace xge
 		{
 			for (CollisionRule& rule : object.kind->collisionData.others) { std::vector<std::vector<Command>>().swap(rule.loadChecks); }
 		}
+		askedAmong = nullptr;
 		shareKinds(objects);
 		shareLooks(objects);
 		clock.done("make its states, sounds and paths");
@@ -493,6 +495,15 @@ namespace xge
 				object->kind->collisionData.others[i].check = makeTest(check, where, where, objects);
 				otherName = was;
 			}
+			for (std::size_t i = 0; i < writtenObject.writtenCollisionData.others.size(); ++i)
+			{
+				const std::vector<std::string>& touchable = writtenObject.writtenCollisionData.others[i].touchable;
+				const std::string was = std::exchange(otherName, touchable.empty() ? std::string() : touchable.front());
+				makeWhenTests(object->kind->collisionData.others[i].commands, where, objects);
+				for (std::vector<Command>& made : object->kind->collisionData.others[i].loadChecks) { makeWhenTests(made, where, objects); }
+				otherName = was;
+			}
+			for (auto& edge : object->kind->collisionData.edges) { makeWhenTests(edge.commands, where, objects); }
 			for (std::size_t edge = 0; edge < writtenObject.writtenCollisionData.edges.size(); ++edge)
 			{
 				const std::vector<EdgeGuard>& guards = writtenObject.writtenCollisionData.edges[edge].guards;
@@ -516,8 +527,13 @@ namespace xge
 		{
 			auto* when = std::get_if<CmdWhen>(&command);
 			if (!when || !when->body) { continue; }
-			if (!when->body->tries) { when->body->test = makeTest(*when->body->written, here + " > <condition>", here, objects); }
-			makeWhenTests(when->body->commands, here + " > <condition>", objects);
+			const std::string inside = when->body->ofCommand ? here : here + " > <condition>";
+			const std::string was = otherName;
+			if (!when->body->written->finds.empty()) { otherName = when->body->written->finds.front(); }
+			if (!when->body->tries) { when->body->test = makeTest(*when->body->written, inside, here, objects); }
+			makeWhenTests(when->body->commands, inside, objects);
+			for (std::vector<Command>& made : when->body->loadChecks) { makeWhenTests(made, inside, objects); }
+			otherName = was;
 			makeWhenTests(when->body->otherwise, here, objects);
 		}
 	}
@@ -546,7 +562,8 @@ namespace xge
 						throw std::runtime_error(where + " > <input button=\"" + writtenAction.first + "\">: there is no key named '" + writtenAction.first + "'"
 							+ didYouMean(writtenAction.first, keyNames()) + ". The keys are: " + listOf(keyNames()));
 					}
-					(*state.keyMaps()[moment])[key] = processCommands(writtenAction.second, where);
+					std::vector<Command>& commands = (*state.keyMaps()[moment])[key] = processCommands(writtenAction.second, where);
+					makeWhenTests(commands, where, objects);
 				}
 			}
 			for (const auto& [button, seats] : writtenState.seats) { state.seats[keyCodeFromString(button)] = seats; }
@@ -999,6 +1016,12 @@ namespace xge
 			return answer;
 		}
 
+		case WrittenValue::Kind::Asked:
+			if (!loading) { return askGame ? askGame(*value.asks) : 0.0f; }
+			if (!commandValues) { throw std::runtime_error(where.said() + ": a <count> or a <distance> changes as the game runs, and this number is worked out once as it loads (update=\"live\" works one out every frame)"); }
+			checkAsked(*value.asks, where.said());
+			return 0.0f;
+
 		case WrittenValue::Kind::Centered:
 			throw std::runtime_error(where.said() + ": <centered> is only for an object's <position>");
 
@@ -1036,6 +1059,8 @@ namespace xge
 			{
 				return Answer{ evaluate(operand.value, here), isLate(operand.value.text) };
 			}
+
+			if (operand.value.kind == WrittenValue::Kind::Asked) { return Answer{ evaluate(operand.value, here), true }; }
 
 			// An operation nested in another is part of the same sum.
 			if (operand.value.kind == WrittenValue::Kind::Formula) { return evaluateOperation(operand.value.operations->front(), here); }
@@ -1234,8 +1259,32 @@ namespace xge
 		return found->second;
 	}
 
+	void Evaluator::checkAsked(const WrittenCondition& asked, const std::string& where) const
+	{
+		if (!askedAmong) { return; }
+		if (!asked.filterClass.empty() && std::none_of(askedAmong->begin(), askedAmong->end(), [&](const WrittenObject& object) { return object.objClass == asked.filterClass; }))
+		{
+			throw std::runtime_error(where + ": class=\"" + asked.filterClass + "\": no object has that class");
+		}
+		if (asked.filterObject == "@self" && selfName.empty())
+		{
+			throw std::runtime_error(where + ": says nothing to measure from; with no object of its own here, it needs a <nearest object=\"...\" /> to say");
+		}
+		if (!asked.filterObject.empty() && asked.filterObject.front() != '@'
+			&& std::none_of(askedAmong->begin(), askedAmong->end(), [&](const WrittenObject& object) { return object.named(asked.filterObject); }))
+		{
+			throw std::runtime_error(where + ": object=\"" + asked.filterObject + "\" names no object or group");
+		}
+		for (const WrittenCondition& place : asked.places) { checkAsked(place, where); }
+	}
+
 	bool Evaluator::namesLive(const WrittenValue& value) const
 	{
+		if (value.asks) { return true; }
+		if (value.operations && std::any_of(value.operations->begin(), value.operations->end(), [&](const WrittenOperation& operation)
+			{
+				return std::any_of(operation.operands.begin(), operation.operands.end(), [&](const WrittenOperand& operand) { return operand.value.kind != WrittenValue::Kind::Expression && namesLive(operand.value); });
+			})) { return true; }
 		for (const std::string* text : value.expressions())
 		{
 			if (text->empty()) { continue; }
@@ -1314,8 +1363,27 @@ namespace xge
 					auto body = std::make_shared<WhenBody>();
 					body->written = each.test;
 					body->tries = each.test->tries;
+					body->ofCommand = each.test->ofCommand;
 					commandValues = false;
-					body->commands = processCommands(each.test->commands, each.test->tries ? where : where + " > <condition>");
+					// Those that name other are about each thing it finds: made
+					// for the first, and as the game loads, to be checked, for each.
+					const std::string inside = each.test->tries || each.test->ofCommand ? where : where + " > <condition>";
+					const std::vector<std::string>& finds = each.test->finds;
+					const std::string was = otherName;
+					if (!finds.empty()) { otherName = finds.front(); }
+					body->commands = processCommands(each.test->commands, inside);
+					std::vector<WrittenCommand> aboutEach;
+					for (const WrittenCommand& inner : each.test->commands)
+					{
+						body->aboutFound.push_back(!finds.empty() && namesOther(inner));
+						if (body->aboutFound.back()) { aboutEach.push_back(inner); }
+					}
+					for (std::size_t i = 1; loading && !aboutEach.empty() && i < finds.size(); ++i)
+					{
+						otherName = finds[i];
+						body->loadChecks.push_back(processCommands(aboutEach, inside + ", finding '" + otherName + "'"));
+					}
+					otherName = was;
 					body->otherwise = processCommands(each.test->unheld, where);
 					commandValues = true;
 					commands.push_back(CmdWhen{ std::move(body) });

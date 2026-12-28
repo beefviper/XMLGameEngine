@@ -76,7 +76,7 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 
 ### Coming back
 
-- **A hit ship returns when it is safe** (Void Drift): the nearest hazard over 150 away, `distance=` with `total="lowest"`.
+- **A hit ship returns when it is safe** (Void Drift): no hazard within 150 of it, a `<distance>` and `<remaining>` 0.
 - **A crack holds the game** (Prism Fall): a state over it, still, popped by an `<after>` timer.
 - **A lander** (Touchdown) is one rule about the nests, slower than `safespeed` and nearly upright. The next pod is the same one reset, so its fuel is copied out and back.
 
@@ -99,6 +99,7 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 | Bramble | a patch picked off a heap | [bare columns closed up](28-cell-puzzles.md); the patch itself was a flood already |
 | Geode | digging under rolling rocks | [`<beside>`](28-cell-puzzles.md), a `<count>` of anything, and the plain slanted `<hop>` |
 | Picnic | two sticks | [the right stick's buttons](08-input.md); its waves are timers |
+| Lampkeeper | things found by where they are | [places](61-which-things.md), commands on each `other` found, a distance and a count as numbers |
 
 ## Games written by another AI
 

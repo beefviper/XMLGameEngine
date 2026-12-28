@@ -78,7 +78,7 @@
           </condition>
         </condition>
         <condition object="hook2" variable="line"><atleast>1</atleast>
-          <condition object="hook2" distance="shark"><above>200</above>
+          <condition object="hook2"><distance object="shark"><above>200</above></distance>
             <hold button="up" />
           </condition>
         </condition>
@@ -99,7 +99,7 @@
           </condition>
         </condition>
         <condition object="hook1" variable="line"><atleast>1</atleast>
-          <condition object="hook1" distance="shark"><above>200</above>
+          <condition object="hook1"><distance object="shark"><above>200</above></distance>
             <hold button="w" />
           </condition>
         </condition>

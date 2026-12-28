@@ -115,6 +115,22 @@ The window's numbers are a tag, `<window>`, anywhere a value or an operand goes,
 <x><subtract><value><window><right /></window></value><value>4</value></subtract></x>
 ```
 
+### Counts and distances
+
+How many things there are, or how far one is, are numbers too, anywhere a value or an operand goes:
+
+```xml
+<inc variable="status.score"><multiply><value>50</value><value><count class="lamp" /></value></multiply></inc>
+<set who="self" variable="fear"><subtract><value>100</value><value><distance object="hero" /></value></subtract></set>
+```
+
+- `<count class="lamp" />` is how many are in play, `<distance object="hero" />` how far the nearest is, middle to middle, from the object whose action, timer or rule it is. Both take `class=` or `object=`, and `<distance>` also `who="other"`.
+- Either may hold [places](states.md#which-things), which say which: `<count class="moth"><distance object="keeper"><below>100</below></distance></count>`.
+- A `<nearest object="hero" />` in a `<distance>` says what it is measured from.
+- With nothing there to measure to, a distance is 0.
+
+### How many people play
+
 **`<people />`** is a value too: how many people play, as the last [`<people>N</people>`](input.md#seats) said (1 at first). A text's `<by>` reads a name, so a win screen keeps it in a live variable and picks its words by that:
 
 ```xml

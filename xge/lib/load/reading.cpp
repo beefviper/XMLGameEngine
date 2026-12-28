@@ -4,6 +4,7 @@
 // date: Nov 10, 2026
 
 #include "load/reading.h"
+#include "load/places.h"
 
 #include "picture/font.h"
 
@@ -206,6 +207,11 @@ namespace xge
 				if (!text.empty() || inside->getNextSibling()) { fail(there + " > <" + end + ">", "holds a <" + inside->getName() + "> and something more; an end is a number, a name or an operation"); }
 				operand.value = WrittenValue::expression(named);
 			}
+			else if (inside && isAskedNumber(inside->getName()))
+			{
+				if (!text.empty() || inside->getNextSibling()) { fail(there + " > <" + end + ">", "holds a <" + inside->getName() + "> and something more; an end is a number, a name or an operation"); }
+				operand.value = readAskedNumber(*inside, there + " > <" + end + ">");
+			}
 			else if (inside)
 			{
 				const std::string at = there + " > <" + end + ">";
@@ -290,6 +296,8 @@ namespace xge
 
 		if (tag->getName() == "random") { return readRandom(*tag, here); }
 		if (const std::string named = engineName(*tag, here); !named.empty()) { return WrittenValue::expression(named); }
+
+		if (isAskedNumber(tag->getName())) { return readAskedNumber(*tag, here); }
 
 		const OperationShape* shape = operationShape(tag->getName());
 		if (!shape) { fail(here, "has <" + tag->getName() + ">, which is not an operation; expected a name, a number, <random>, <window>, <self>, <other>, <others>, " + operationTags()); }
@@ -390,6 +398,7 @@ namespace xge
 		if (tagName == "random") { return readRandom(*tag, here); }
 		if (const std::string named = engineName(*tag, here); !named.empty()) { return WrittenValue::expression(named); }
 		if (isOperation(tagName)) { return readOperation(*tag, here); }
+		if (isAskedNumber(tagName)) { return readAskedNumber(*tag, here); }
 		if (tagName == "centered")
 		{
 			WrittenValue value = WrittenValue::expression(writtenText(readText(*tag), here + " > <centered>"));
@@ -478,7 +487,8 @@ namespace xge
 		for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child != nullptr; child = child->getNextSibling())
 		{
 			const std::string tag = child->getName();
-			if (tag == "random" || tag == "window" || tag == "people" || tag == "scene" || isPronoun(tag) || isOperation(tag))
+			if (tag == "random" || tag == "window" || tag == "people" || tag == "scene" || isPronoun(tag) || isOperation(tag)
+				|| (isAskedNumber(tag) && std::none_of(parts.begin(), parts.end(), [&](const char* part) { return tag == part; })))
 			{
 				if (!valueTagName.empty()) { fail(here, "holds more than one value tag"); }
 				valueTagName = tag;
@@ -495,6 +505,7 @@ namespace xge
 		if (!valueTag && text.empty()) { fail(here, "has no value; its number goes between its tags"); }
 		if (!valueTag) { return WrittenValue::expression(writtenText(text, here)); }
 		if (valueTag->getName() == "random") { return readRandom(*valueTag, here); }
+		if (isAskedNumber(valueTag->getName())) { return readAskedNumber(*valueTag, here); }
 		if (const std::string named = engineName(*valueTag, here); !named.empty()) { return WrittenValue::expression(named); }
 		return readOperation(*valueTag, here);
 	}

@@ -5,6 +5,7 @@
 
 #include "game/object.h"
 #include "game/parts.h"
+#include "game/states.h"
 #include "verbs/verb.h"
 
 #include "picture/color.h"
@@ -706,6 +707,14 @@ namespace xge
 		{
 			if (saysOwner(*text, owner)) { return true; }
 		}
+		if (value.asks)
+		{
+			const std::function<bool(const WrittenCondition&)> about = [&](const WrittenCondition& asked)
+			{
+				return asked.filterObject == owner || saysOwner(asked.threshold, owner) || std::any_of(asked.places.begin(), asked.places.end(), about);
+			};
+			if (about(*value.asks)) { return true; }
+		}
 		if (!value.operations) { return false; }
 		return std::any_of(value.operations->begin(), value.operations->end(), [&](const WrittenOperation& operation)
 		{
@@ -741,24 +750,23 @@ namespace xge
 
 		// A rule's or an action's test: self, as a name or in front of a
 		// variable (self.worth), is the object running it, as it is in its
-		// commands; a test naming nothing is about that object.
+		// commands; a test naming nothing is about that object, and a place
+		// naming nothing measured from it.
 		void nameSelfInCheck(WrittenCondition& condition, const std::string& name)
 		{
 			for (WrittenCondition& part : condition.parts) { nameSelfInCheck(part, name); }
+			for (WrittenCondition& place : condition.places) { nameSelfInCheck(place, name); }
 			if (condition.join != WrittenCondition::Join::None) { return; }
 
 			const std::string own = "@self.";
-			for (std::string* each : { &condition.filterObject, &condition.distance, &condition.sees })
-			{
-				if (*each == "@self") { *each = name; }
-			}
+			if (condition.filterObject == "@self") { condition.filterObject = name; }
 			if (condition.variableName.compare(0, own.size(), own) == 0 && condition.filterClass.empty()
 				&& (condition.filterObject.empty() || condition.filterObject == name))
 			{
 				condition.variableName.erase(0, own.size());
 			}
 			nameSelfInValue(condition.threshold, name);
-			if (condition.filterClass.empty() && condition.filterObject.empty())
+			if (condition.filterClass.empty() && condition.filterObject.empty() && !condition.ofCommand)
 			{
 				condition.filterObject = name;
 			}
@@ -770,6 +778,10 @@ namespace xge
 		}
 	}
 
+	// `from` made `to` in a test: the object it is about or measured from,
+	// its variable, its number and what it holds.
+	static bool nameOwnerInTest(WrittenCondition& condition, const std::string& from, const std::string& to);
+
 	bool renameInValue(WrittenValue& each, const std::string& from, const std::string& to)
 	{
 		if (!saysOwner(each, from)) { return false; }
@@ -778,6 +790,13 @@ namespace xge
 		for (std::string* text : { &each.text, &each.min, &each.max, &each.offset })
 		{
 			changed = renameStart(*text, from, to) || changed;
+		}
+		if (each.asks)
+		{
+			auto asks = std::make_shared<WrittenCondition>(*each.asks);
+			nameOwnerInTest(*asks, from, to);
+			each.asks = std::move(asks);
+			changed = true;
 		}
 		if (each.operations)
 		{
@@ -860,18 +879,13 @@ namespace xge
 
 	namespace
 	{
-		// `from` made `to` in a test: the object it is about or measures to, its
-		// variable, its number, and what it holds.
 		bool renameObjectInCheck(WrittenCondition& condition, const std::string& from, const std::string& to)
 		{
 			bool changed = false;
-			for (std::string* each : { &condition.filterObject, &condition.distance, &condition.sees })
-			{
-				if (*each == from) { *each = to; changed = true; }
-			}
+			if (condition.filterObject == from) { condition.filterObject = to; changed = true; }
 			changed = renameStart(condition.variableName, from, to) || changed;
 			changed = renameInValue(condition.threshold, from, to) || changed;
-			for (std::vector<WrittenCondition>* list : { &condition.parts, &condition.inner })
+			for (std::vector<WrittenCondition>* list : { &condition.places, &condition.parts, &condition.inner })
 			{
 				for (WrittenCondition& part : *list) { changed = renameObjectInCheck(part, from, to) || changed; }
 			}
@@ -881,6 +895,8 @@ namespace xge
 			return changed;
 		}
 	}
+
+	static bool nameOwnerInTest(WrittenCondition& condition, const std::string& from, const std::string& to) { return renameObjectInCheck(condition, from, to); }
 
 	bool renameObjectIn(std::vector<WrittenCommand>& list, const std::string& from, const std::string& to)
 	{
@@ -906,26 +922,129 @@ namespace xge
 		return changed;
 	}
 
+	const WrittenCondition* finderOf(const WrittenCondition& condition)
+	{
+		if (condition.join == WrittenCondition::Join::Any) { return nullptr; }
+		for (auto part = condition.parts.rbegin(); part != condition.parts.rend(); ++part)
+		{
+			if (const WrittenCondition* found = finderOf(*part)) { return found; }
+		}
+		const bool named = !condition.filterClass.empty() || (!condition.filterObject.empty() && condition.filterObject.front() != '@');
+		const bool total = !condition.total.empty() || condition.test == WrittenCondition::Test::Remaining;
+		return condition.join == WrittenCondition::Join::None && named && !total ? &condition : nullptr;
+	}
+
+	namespace
+	{
+		// Whether a condition in a list names other before it has found
+		// anything itself: what it finds is then what other means in it.
+		// `found` becomes true once it has.
+		bool namesOtherBefore(const WrittenCondition& condition, bool& found)
+		{
+			for (const WrittenCondition& part : condition.parts)
+			{
+				if (namesOtherBefore(part, found)) { return true; }
+				if (found) { return false; }
+			}
+			WrittenCondition test = condition;
+			test.commands.clear();
+			test.unheld.clear();
+			test.parts.clear();
+			if (namesOther(test)) { return true; }
+			found = condition.join == WrittenCondition::Join::None && finderOf(condition);
+			return false;
+		}
+
+		bool namesOtherInWhen(const WrittenCondition& condition)
+		{
+			const auto command = [](const WrittenCommand& each) { return namesOther(each); };
+			bool found = false;
+			return namesOtherBefore(condition, found) || std::any_of(condition.unheld.begin(), condition.unheld.end(), command)
+				|| (!found && std::any_of(condition.commands.begin(), condition.commands.end(), command));
+		}
+	}
+
 	bool namesOther(const WrittenCommand& command)
 	{
 		const WrittenHunt* hunt = std::get_if<WrittenHunt>(&command.own);
 		return command.object == "@other" || (hunt && (hunt->partner == "@other" || hunt->retreat == "@other"))
-			|| saysOwnerIn(command, "@other") || (command.test && namesOther(*command.test));
+			|| saysOwnerIn(command, "@other") || (command.test && namesOtherInWhen(*command.test));
 	}
 
 	bool namesOther(const WrittenCondition& condition)
 	{
 		const auto test = [](const WrittenCondition& part) { return namesOther(part); };
 		const auto command = [](const WrittenCommand& each) { return namesOther(each); };
-		return condition.filterObject == "@other" || condition.distance == "@other" || condition.sees == "@other"
+		return condition.filterObject == "@other"
 			|| saysOwner(condition.variableName, "@other") || saysOwner(condition.threshold, "@other")
-			|| std::any_of(condition.parts.begin(), condition.parts.end(), test) || std::any_of(condition.inner.begin(), condition.inner.end(), test)
+			|| std::any_of(condition.places.begin(), condition.places.end(), test) || std::any_of(condition.parts.begin(), condition.parts.end(), test) || std::any_of(condition.inner.begin(), condition.inner.end(), test)
 			|| std::any_of(condition.first.begin(), condition.first.end(), command) || std::any_of(condition.commands.begin(), condition.commands.end(), command);
 	}
 
 	void nameOtherInTest(WrittenCondition& condition, const std::string& name)
 	{
 		renameObjectInCheck(condition, "@other", name);
+	}
+
+	namespace
+	{
+		// WrittenCondition::finds, for each condition among an object's
+		// commands: what of the game matches the test that finds, in the
+		// object's state or in none.
+		void nameFoundIn(std::vector<WrittenCommand>& list, const std::string& state, const std::vector<WrittenObject>& objects, const std::string& where)
+		{
+			for (WrittenCommand& command : list)
+			{
+				if (!command.test) { continue; }
+				auto test = std::make_shared<WrittenCondition>(*command.test);
+				const WrittenCondition* finder = finderOf(*test);
+				const bool said = std::any_of(test->commands.begin(), test->commands.end(), [](const WrittenCommand& each) { return namesOther(each); })
+					|| std::any_of(test->parts.begin(), test->parts.end(), [](const WrittenCondition& part) { return namesOther(part); });
+				if (finder && said)
+				{
+					for (const WrittenObject& each : objects)
+					{
+						if (!finder->filterClass.empty() && each.objClass != finder->filterClass) { continue; }
+						if (!finder->filterObject.empty() && !each.named(finder->filterObject)) { continue; }
+						if (!each.ownerState.empty() && !state.empty() && each.ownerState != state) { continue; }
+						test->finds.push_back(each.name);
+					}
+					if (test->finds.empty())
+					{
+						throw std::runtime_error(where + ": " + (test->ofCommand ? "a <" + test->commands.front().verb + "> looks" : std::string("a condition's commands name other, and it looks")) + " for what is not there: nothing "
+							+ (finder->filterClass.empty() ? "named \"" + finder->filterObject : "of class \"" + finder->filterClass) + "\"");
+					}
+				}
+				nameFoundIn(test->commands, state, objects, where);
+				nameFoundIn(test->unheld, state, objects, where);
+				command.test = std::move(test);
+			}
+		}
+
+		void nameFound(std::vector<WrittenObject>& objects)
+		{
+			for (WrittenObject& object : objects)
+			{
+				const std::string where = "object '" + object.name + "'";
+				const auto in = [&](std::vector<WrittenCommand>& list) { nameFoundIn(list, object.ownerState, objects, where); };
+				for (auto& edge : object.writtenCollisionData.edges) { in(edge.commands); }
+				for (WrittenCollisionRule& rule : object.writtenCollisionData.others) { in(rule.commands); }
+				for (WrittenTimer& timer : object.timers) { in(timer.commands); }
+				for (auto& [name, list] : object.action) { in(list); }
+			}
+		}
+	}
+
+	void nameFound(std::vector<WrittenState>& states, const std::vector<WrittenObject>& objects)
+	{
+		for (WrittenState& state : states)
+		{
+			for (WrittenTimer& timer : state.timers) { nameFoundIn(timer.commands, state.name, objects, "state '" + state.name + "' > <timer>"); }
+			for (WrittenScene& scene : state.scenes)
+			{
+				for (WrittenTimer& timer : scene.timers) { nameFoundIn(timer.commands, state.name, objects, "scene '" + state.name + "." + scene.name + "' > <timer>"); }
+			}
+		}
 	}
 
 	void nameOther(std::vector<WrittenObject>& objects)
@@ -962,6 +1081,7 @@ namespace xge
 			}
 			object.writtenCollisionData.others = std::move(rules);
 		}
+		nameFound(objects);
 	}
 
 	void nameSelf(std::vector<WrittenObject>& objects)
@@ -1049,9 +1169,8 @@ namespace xge
 		const std::function<void(WrittenCondition&)> check = [&](WrittenCondition& condition)
 		{
 			for (WrittenCondition& part : condition.parts) { check(part); }
+			for (WrittenCondition& place : condition.places) { check(place); }
 			exact(condition.filterObject);
-			exact(condition.distance);
-			exact(condition.sees);
 			value(condition.threshold);
 		};
 		std::function<void(std::vector<WrittenCommand>&)> commands = [&](std::vector<WrittenCommand>& list)

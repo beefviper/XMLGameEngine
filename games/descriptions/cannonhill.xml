@@ -35,7 +35,7 @@
   * Where a turn is, is the table's look: aiming, flying, landed, done,
     a point; each look's rules sit inside one condition on it.
     The blast that a landing leaves says whether a cannon was hit, by a
-    distance= condition.
+    condition on its <distance>.
   * The three fields are scenes; each point won puts the next one back as
     it was, its hill whole, and goes there.
   * The computer plays seat 2 by holding its keys, as a person would: it
@@ -623,14 +623,14 @@
       <conditions>
         <!-- landed by a cannon: the other player's point (a shell of your own counts too); wide, the turn is over once its blast is out -->
         <condition object="table" sprite="landed">
-          <condition object="cannon1" distance="blast"><below>reach</below>
+          <condition object="cannon1"><distance object="blast"><below>reach</below></distance>
             <inc variable="table.score2" />
             <become object="table" sprite="point" />
             <become object="pointshown" sprite="two" />
             <play sound="point" />
             <push state="point" />
           </condition>
-          <condition object="cannon2" distance="blast"><below>reach</below>
+          <condition object="cannon2"><distance object="blast"><below>reach</below></distance>
             <inc variable="table.score1" />
             <become object="table" sprite="point" />
             <become object="pointshown" sprite="one" />

@@ -75,7 +75,7 @@
   </xsl:template>
 
   <!-- The value of a verb that says how besides: 90 in <hunt>90<search /></hunt>. -->
-  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //hunt/with | //hunt/retreat | //chase/near | //hop/seconds | //light/past | //hole/rough | //move/wait" />
+  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //hunt/with | //hunt/retreat | //chase/near | //chase/*[self::distance or self::sees or self::seen] | //hop/seconds | //light/past | //hole/rough | //move/wait" />
   <xsl:template match="hunt | wander | chase | hop | light | hole | move[wait]" mode="lead-value">
     <xsl:variable name="value" select="*[count(. | $hows) != count($hows)][1]" />
     <xsl:variable name="text" select="normalize-space(text()[normalize-space(.) != ''][1])" />

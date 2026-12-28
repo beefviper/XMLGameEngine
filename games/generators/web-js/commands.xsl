@@ -21,6 +21,7 @@
     <xsl:for-each select="$things[not($after) or following-sibling::*[generate-id() = generate-id($asked)]]">
       <xsl:choose>
         <xsl:when test="self::condition"><xsl:apply-templates select="." mode="if"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:when>
+        <xsl:when test="self::found"><xsl:apply-templates select="." mode="lines"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:when>
         <!-- entering a scene starts it (verbs/enter.xsl) -->
         <xsl:when test="count(. | $entered-next) = count($entered-next)" />
         <!-- for each of the others, all that is set of them -->

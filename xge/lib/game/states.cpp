@@ -26,6 +26,24 @@ namespace xge
 		return false;
 	}
 
+	Compare compareOf(WrittenCondition::Test test) noexcept
+	{
+		switch (test)
+		{
+		case WrittenCondition::Test::AtLeast: return Compare::AtLeast;
+		case WrittenCondition::Test::AtMost:  return Compare::AtMost;
+		case WrittenCondition::Test::Above:   return Compare::Above;
+		case WrittenCondition::Test::Below:   return Compare::Below;
+		case WrittenCondition::Test::Equal:   return Compare::Equal;
+		case WrittenCondition::Test::Unequal: return Compare::Unequal;
+		case WrittenCondition::Test::Shows:   return Compare::Shows;
+		case WrittenCondition::Test::Lowest:  return Compare::Lowest;
+		case WrittenCondition::Test::Highest: return Compare::Highest;
+		case WrittenCondition::Test::Remaining: break; // Condition::remaining
+		}
+		return Compare::AtLeast;
+	}
+
 	std::vector<WrittenCondition> flattened(const std::vector<WrittenCondition>& conditions)
 	{
 		std::vector<WrittenCondition> out;
@@ -70,6 +88,46 @@ namespace xge
 		return out;
 	}
 
+	namespace
+	{
+		// " within a distance of hero < 80, nearest 2": each of its places.
+		std::string placesText(const Condition& condition)
+		{
+			using Where = WrittenCondition::Where;
+			static const char* const signs[] = { " >= ", " <= ", " > ", " < ", " = ", "", "", "", " != " };
+			std::ostringstream text;
+			for (const Condition& place : condition.places)
+			{
+				text << (&place == &condition.places.front() ? " " : ", ");
+				const std::string from = !place.filterObject.empty() ? place.filterObject.str() : place.filterClass.str();
+				switch (place.place)
+				{
+				case Where::Distance: text << "at a distance from " << from; break;
+				case Where::Touching: text << "touching " << from; break;
+				case Where::Sees: text << "that sees " << from; break;
+				case Where::Seen: text << "seen by " << from; break;
+				case Where::Nearest: text << "nearest " << from; break;
+				case Where::Cells:
+					if (place.cells.where == CellPlace::Where::Beside)
+					{
+						text << "in the cell " << (place.cells.down < 0 ? "up" : place.cells.down > 0 ? "down" : "") << (place.cells.down != 0 && place.cells.across != 0 ? "-" : "")
+							<< (place.cells.across < 0 ? "left" : place.cells.across > 0 ? "right" : "") << " of ";
+					}
+					else { text << (place.cells.where == CellPlace::Where::Here ? "in the cell of " : place.cells.straight ? "straight around " : "around "); }
+					text << from;
+					break;
+				case Where::None: break;
+				}
+				for (const Name past : place.past) { text << " past " << past; }
+				if (place.compare == Compare::Shows) { continue; }
+				text << (place.place == Where::Nearest ? ", " : signs[static_cast<std::size_t>(place.compare)]);
+				if (place.live) { text << valueText(*place.live); }
+				else { text << place.value; }
+			}
+			return text.str();
+		}
+	}
+
 	std::string describe(const Condition& condition)
 	{
 		if (condition.on != WrittenCondition::Moment::Every)
@@ -94,16 +152,11 @@ namespace xge
 		std::string what = condition.filterObject.empty() ? condition.filterClass : condition.filterObject;
 		if (condition.compare == Compare::Shows)
 		{
-			text << (what.empty() ? "anything" : what) << " shows " << condition.sprite;
+			text << (what.empty() ? "anything" : what) << (condition.sprite.empty() ? std::string() : " shows " + condition.sprite) << placesText(condition);
 			return text.str();
 		}
 		if (!condition.sprite.empty()) { what += " showing " + condition.sprite; }
-		if (!condition.sees.empty())
-		{
-			text << (what.empty() ? "anything" : what) << " sees " << condition.sees << " past";
-			for (const std::string& past : condition.past) { text << " " << past; }
-			return text.str();
-		}
+		if (!condition.places.empty()) { what = (what.empty() ? "anything" : what) + placesText(condition); }
 		if (condition.remaining)
 		{
 			text << "remaining of " << (what.empty() ? "anything" : what) << " <= " << *condition.remaining;
@@ -113,11 +166,7 @@ namespace xge
 		static const char* const signs[] = { " >= ", " <= ", " > ", " < ", " = ", "", " lowest", " highest", " != " };
 		static const char* const totals[] = { "", "count of ", "sum of ", "highest of ", "lowest of " };
 		text << totals[static_cast<std::size_t>(condition.total)];
-		if (!condition.distanceTo.empty())
-		{
-			text << "distance from " << (what.empty() ? "anything" : what) << " to " << condition.distanceTo;
-		}
-		else if (condition.total == Total::Count)
+		if (condition.total == Total::Count)
 		{
 			text << (what.empty() ? "anything" : what);
 		}

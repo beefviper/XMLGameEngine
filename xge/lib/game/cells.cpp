@@ -2149,7 +2149,7 @@ namespace xge
 	std::vector<Object*> CellMaps::piecesAbout(const Object& piece, Name objClass, const CellPlace& place)
 	{
 		std::vector<Object*> found;
-		if (!piece.onCells || !place.any()) { return found; }
+		if (!piece.onCells || place.where == CellPlace::Where::None) { return found; }
 
 		// The cells, in reading order.
 		static constexpr std::array<std::pair<int, int>, 1> itsOwn{};

@@ -47,6 +47,7 @@ namespace xge
 		nameGroup(data.objects);
 		nameSelf(data.objects);
 		nameOther(data.objects);
+		nameFound(data.states, data.objects);
 		centerOnOwnSize(data.objects);
 		windowDesc = std::move(data.window);
 		writtenVariables = std::move(data.variables);
@@ -78,6 +79,7 @@ namespace xge
 		expr.finishLoading();
 		for (std::size_t i = 0; i < objects.size(); ++i) { objectParts.placeAt(objects[i].id, i); }
 		expr.whenLiveRead = [this] { refreshLive(); };
+		expr.askGame = [this](const WrittenCondition& asked) { return askedNumber(asked); };
 		workOutLiveVariables();
 		keep(keeps);
 		relabelAll();
@@ -427,6 +429,14 @@ namespace xge
 				whens(was->body->otherwise, now->body->otherwise);
 			}
 		};
+		for (std::size_t i = 0; namedIt && i < made.kind->collisionData.others.size() && i < original.kind->collisionData.others.size(); ++i)
+		{
+			whens(original.kind->collisionData.others[i].commands, made.kind->collisionData.others[i].commands);
+		}
+		for (std::size_t edge = 0; namedIt && edge < made.kind->collisionData.edges.size(); ++edge)
+		{
+			whens(original.kind->collisionData.edges[edge].commands, made.kind->collisionData.edges[edge].commands);
+		}
 		for (auto& [actionName, list] : made.kind->action)
 		{
 			if (!namedIt) { break; }
@@ -2553,23 +2563,124 @@ namespace xge
 			});
 	}
 
-	int Game::touchingCount(const Object& object, Name objClass)
+	std::vector<const Object*> Game::measuredFrom(const Condition& place)
 	{
-		int count = 0;
-		for (const std::size_t index : matching(objClass, Name{}))
+		// The one asking, even one spawned this frame.
+		if (place.saysSelf && place.filterClass.empty())
 		{
-			const Object& other = objects[index];
-			if (&other != &object && other.isVisible && isShown(other) && other.collisionsOn && objectsOverlap(object, other)) { ++count; }
+			if (place.filterObject == words::self && testing) { return { testing }; }
+			if (place.filterObject == words::other && testingOther) { return { testingOther }; }
 		}
-		return count;
+		std::vector<const Object*> from;
+		for (const std::size_t index : matching(place.filterClass, selfIn(place, place.filterObject))) { from.push_back(&objects[index]); }
+		return from;
+	}
+
+	std::optional<float> Game::distanceTo(const std::vector<const Object*>& others, const Object& thing)
+	{
+		std::optional<float> nearest;
+		for (const Object* from : others)
+		{
+			if (from == &thing || !isShown(*from)) { continue; }
+			const float apart = lengthOf((from->position + from->size * 0.5f) - (thing.position + thing.size * 0.5f));
+			if (!nearest || apart < *nearest) { nearest = apart; }
+		}
+		return nearest;
+	}
+
+	bool Game::isIn(const Condition& place, const std::vector<const Object*>& others, const Object& thing)
+	{
+		const auto counts = [&](const Object* other) { return other != &thing && isShown(*other); };
+		switch (place.place)
+		{
+		case WrittenCondition::Where::Distance:
+		{
+			const std::optional<float> distance = distanceTo(others, thing);
+			return distance && passes(place.compare, *distance, comparedWith(place));
+		}
+		case WrittenCondition::Where::Touching:
+		{
+			const auto count = std::count_if(others.begin(), others.end(), [&](const Object* other) { return counts(other) && other->collisionsOn && objectsOverlap(thing, *other); });
+			return place.compare == Compare::Shows ? count > 0 : passes(place.compare, static_cast<float>(count), comparedWith(place));
+		}
+		case WrittenCondition::Where::Sees:
+		case WrittenCondition::Where::Seen:
+		{
+			return std::any_of(others.begin(), others.end(), [&](const Object* other) { return counts(other) && seesPast(thing, *other, place.past); });
+		}
+		case WrittenCondition::Where::Cells:
+		{
+			for (const Object* from : others)
+			{
+				const std::vector<Object*> about = cellMapping.piecesAbout(*from, thing.objClass, place.cells);
+				if (std::find(about.begin(), about.end(), &thing) != about.end()) { return true; }
+			}
+			return false;
+		}
+		case WrittenCondition::Where::Nearest:
+		case WrittenCondition::Where::None: break;
+		}
+		return true;
+	}
+
+	std::vector<const Object*> Game::thingsIn(const Condition& condition)
+	{
+		std::vector<const Object*> things;
+		const Name named = selfIn(condition, condition.filterObject);
+		// In cells: what lies there, in the cells' order.
+		const auto cells = std::find_if(condition.places.begin(), condition.places.end(), [](const Condition& place) { return place.place == WrittenCondition::Where::Cells; });
+		if (cells != condition.places.end())
+		{
+			for (const Object* from : measuredFrom(*cells))
+			{
+				for (const Object* piece : cellMapping.piecesAbout(*from, condition.filterClass, cells->cells))
+				{
+					if ((named.empty() || piece->named(named)) && (condition.sprite.empty() || piece->lookName() == condition.sprite)
+						&& std::find(things.begin(), things.end(), piece) == things.end()) { things.push_back(piece); }
+				}
+			}
+		}
+		else
+		{
+			for (const std::size_t index : matching(condition.filterClass, named))
+			{
+				const Object& object = objects[index];
+				if (isShown(object) && considers(condition, object)) { things.push_back(&object); }
+			}
+			// What was spawned this frame is there too.
+			for (const Object& each : spawned)
+			{
+				if (each.exists && each.isVisible && matchesClassOrObjectFilter(condition.filterClass, named, each) && considers(condition, each)) { things.push_back(&each); }
+			}
+		}
+		for (const Condition& place : condition.places)
+		{
+			if (&place == (cells == condition.places.end() ? nullptr : &*cells)) { continue; }
+			const std::vector<const Object*> others = measuredFrom(place);
+			if (place.place != WrittenCondition::Where::Nearest)
+			{
+				std::erase_if(things, [&](const Object* thing) { return !isIn(place, others, *thing); });
+				continue;
+			}
+			std::vector<std::pair<float, const Object*>> apart;
+			for (const Object* thing : things)
+			{
+				if (const std::optional<float> distance = distanceTo(others, *thing)) { apart.emplace_back(*distance, thing); }
+			}
+			std::stable_sort(apart.begin(), apart.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+			const float many = place.compare == Compare::Shows ? 1.0f : comparedWith(place);
+			apart.resize(std::min(apart.size(), static_cast<std::size_t>(std::max(0.0f, many))));
+			things.clear();
+			for (const auto& [distance, thing] : apart) { things.push_back(thing); }
+		}
+		return things;
 	}
 
 	void Game::retargetCheck(Condition& check, Name from, Name to)
 	{
 		for (Condition& part : check.parts) { retargetCheck(part, from, to); }
+		for (Condition& place : check.places) { retargetCheck(place, from, to); }
 		if (check.filterObject == from) { check.filterObject = to; }
-		if (check.distanceTo == from) { check.distanceTo = to; }
-		if (check.sees == from) { check.sees = to; }
 		if (check.live)
 		{
 			WrittenValue renamed = *check.live;
@@ -3102,45 +3213,50 @@ namespace xge
 		return against;
 	}
 
-	// What is tested of one object: how far it is from the nearest of
-	// the other (both in play), or its variable.
-	std::optional<float> Game::measure(const Condition& condition, const Object& object)
+	Condition Game::askedNow(const WrittenCondition& written)
 	{
-		if (!condition.sees.empty())
+		Condition asked;
+		const auto named = [&](const std::string& name) -> Name
 		{
-			if (!object.isVisible || !isShown(object)) { return std::nullopt; }
-			const Object* nearest = nearestInPlay(object, selfIn(condition, condition.sees));
-			if (!nearest) { return std::nullopt; }
-			return seesPast(object, *nearest, condition.past) ? 1.0f : 0.0f;
-		}
-		if (!condition.touching.empty())
-		{
-			if (!object.isVisible || !isShown(object)) { return std::nullopt; }
-			return static_cast<float>(touchingCount(object, condition.touching));
-		}
-		if (condition.distanceTo.empty()) { return numberOf(objectParts, object, condition.variableName); }
-		if (!object.isVisible || !isShown(object)) { return std::nullopt; }
-		const Object* nearest = nearestInPlay(object, selfIn(condition, condition.distanceTo));
-		if (!nearest) { return std::nullopt; }
-		const Vector2f apart = (nearest->position + nearest->size * 0.5f) - (object.position + object.size * 0.5f);
-		return lengthOf(apart);
+			if (name == "@self") { return expr.selfNow ? Name::of(*expr.selfNow) : testing ? testing->name : Name{}; }
+			if (name == "@other") { return expr.otherNow ? Name::of(*expr.otherNow) : testingOther ? testingOther->name : Name{}; }
+			return Name::of(name);
+		};
+		asked.filterClass = Name::of(written.filterClass);
+		asked.filterObject = named(written.filterObject);
+		asked.sprite = Name::of(written.sprite);
+		asked.place = written.where;
+		asked.cells = written.cells;
+		asked.past = NameStore::program().of(written.past);
+		asked.compare = compareOf(written.test);
+		if (asked.compare != Compare::Shows) { asked.value = evaluateNow(written.threshold, std::string{}); }
+		for (const WrittenCondition& place : written.places) { asked.places.push_back(askedNow(place)); }
+		return asked;
+	}
+
+	float Game::askedNumber(const WrittenCondition& written)
+	{
+		const Condition asked = askedNow(written);
+		const std::vector<const Object*> things = thingsIn(asked);
+		if (written.total == "count") { return static_cast<float>(things.size()); }
+		return things.empty() ? 0.0f : distanceTo(measuredFrom(asked.places.back()), *things.front()).value_or(0.0f);
 	}
 
 	// A total over everything that matches and is in play.
-	bool Game::holdsTotal(const Condition& condition, const std::vector<std::size_t>& candidates, float against)
+	bool Game::holdsTotal(const Condition& condition, const std::vector<const Object*>& candidates, float against)
 	{
 		float total = 0.0f;
 		std::size_t counted = 0;
-		for (const std::size_t index : candidates)
+		for (const Object* candidate : candidates)
 		{
-			const Object& object = objects[index];
-			if (!object.isVisible || !considers(condition, object)) { continue; }
+			const Object& object = *candidate;
+			if (!object.isVisible && condition.places.empty()) { continue; }
 			if (condition.total == Total::Count)
 			{
 				++counted;
 				continue;
 			}
-			const std::optional<float> number = measure(condition, object);
+			const std::optional<float> number = numberOf(objectParts, object, condition.variableName);
 			if (!number) { continue; }
 			const float value = *number;
 			if (condition.total == Total::Sum) { total += value; }
@@ -3161,15 +3277,14 @@ namespace xge
 	}
 
 	// The lowest or highest of them: the first that has it.
-	bool Game::holdsExtreme(const Condition& condition, const std::vector<std::size_t>& candidates, std::vector<const Object*>* who)
+	bool Game::holdsExtreme(const Condition& condition, const std::vector<const Object*>& candidates, std::vector<const Object*>* who)
 	{
 		const Object* best = nullptr;
 		float extreme = 0.0f;
-		for (const std::size_t index : candidates)
+		for (const Object* candidate : candidates)
 		{
-			const Object& object = objects[index];
-			if (!considers(condition, object)) { continue; }
-			const std::optional<float> number = measure(condition, object);
+			const Object& object = *candidate;
+			const std::optional<float> number = numberOf(objectParts, object, condition.variableName);
 			if (!number) { continue; }
 			if (!best || (condition.compare == Compare::Lowest ? *number < extreme : *number > extreme))
 			{
@@ -3189,13 +3304,65 @@ namespace xge
 		return name;
 	}
 
-	bool Game::holdsFor(const Condition& condition, const Object* self, const Object* other)
+	bool Game::testHolds(const Condition& condition, const Object* self, const Object* other, std::vector<Object*>* found)
+	{
+		if (!found) { return holdsFor(condition, self, other); }
+		std::vector<const Object*> things;
+		const bool held = holdsFor(condition, self, other, &things);
+		for (const Object* thing : things) { found->push_back(const_cast<Object*>(thing)); } // the game's own
+		return held;
+	}
+
+	// Its checks in turn: one that can find things says which, and one after
+	// it that names other keeps those of them it holds for.
+	bool Game::holdsFinding(const Condition& condition, std::vector<const Object*>& found)
+	{
+		if (condition.join == WrittenCondition::Join::All)
+		{
+			return std::all_of(condition.parts.begin(), condition.parts.end(), [&](const Condition& part) { return holdsFinding(part, found); });
+		}
+		if (condition.saysOther && !found.empty())
+		{
+			std::erase_if(found, [&](const Object* each)
+				{
+					const Object* was = std::exchange(testingOther, each);
+					const bool held = holds(condition);
+					testingOther = was;
+					return !held;
+				});
+			return !found.empty();
+		}
+		if (!condition.finds) { return holds(condition); }
+		std::vector<const Object*> who;
+		const bool held = holds(condition, &who);
+		found = std::move(who);
+		return held;
+	}
+
+	bool Game::holdsFor(const Condition& condition, const Object* self, const Object* other, std::vector<const Object*>* found)
 	{
 		const Object* was = std::exchange(testing, self);
 		const Object* wasOther = std::exchange(testingOther, other);
-		const bool held = holds(condition);
+		const bool held = found ? holdsFinding(condition, *found) : holds(condition);
 		testing = was;
 		testingOther = wasOther;
+		return held;
+	}
+
+	// What the condition tests of the things it is about.
+	bool Game::holdsAmong(const Condition& condition, const std::vector<const Object*>& things, float against, std::vector<const Object*>* who)
+	{
+		if (condition.total != Total::None) { return holdsTotal(condition, things, against); }
+		if (condition.compare == Compare::Lowest || condition.compare == Compare::Highest) { return holdsExtreme(condition, things, who); }
+		bool held = false;
+		for (const Object* thing : things)
+		{
+			const std::optional<float> tested = condition.compare == Compare::Shows ? std::optional<float>{ 0.0f } : numberOf(objectParts, *thing, condition.variableName);
+			if (!tested || !passes(condition.compare, *tested, against)) { continue; }
+			held = true;
+			if (!who) { return true; }
+			who->push_back(thing);
+		}
 		return held;
 	}
 
@@ -3218,9 +3385,16 @@ namespace xge
 				});
 		}
 
-		// Only the objects the filter matches are looked at (matching).
+		// Only the objects the filter matches are looked at (matching), and
+		// with places those that are in them all.
 		const std::vector<std::size_t>& candidates = matching(condition.filterClass, selfIn(condition, condition.filterObject));
 		const float against = comparedWith(condition);
+		if (!condition.places.empty())
+		{
+			const std::vector<const Object*> things = thingsIn(condition);
+			if (condition.remaining) { return static_cast<float>(things.size()) <= (condition.live ? against : *condition.remaining); }
+			return holdsAmong(condition, things, against, who);
+		}
 
 		// "No more than N of them left": everything that matches, still
 		// in play.
@@ -3240,8 +3414,12 @@ namespace xge
 			return static_cast<float>(stillIn + coming) <= (condition.live ? against : *condition.remaining);
 		}
 
-		if (condition.total != Total::None) { return holdsTotal(condition, candidates, against); }
-		if (condition.compare == Compare::Lowest || condition.compare == Compare::Highest) { return holdsExtreme(condition, candidates, who); }
+		if (condition.total != Total::None || condition.compare == Compare::Lowest || condition.compare == Compare::Highest)
+		{
+			std::vector<const Object*> things;
+			for (const std::size_t index : candidates) { if (considers(condition, objects[index])) { things.push_back(&objects[index]); } }
+			return holdsAmong(condition, things, against, who);
+		}
 
 		bool held = false;
 		for (const std::size_t index : candidates)
@@ -3252,7 +3430,7 @@ namespace xge
 				continue;
 			}
 
-			const std::optional<float> tested = condition.compare == Compare::Shows ? std::optional<float>{ 0.0f } : measure(condition, object);
+			const std::optional<float> tested = condition.compare == Compare::Shows ? std::optional<float>{ 0.0f } : numberOf(objectParts, object, condition.variableName);
 			if (tested && passes(condition.compare, *tested, against))
 			{
 				if (!who) { return true; }

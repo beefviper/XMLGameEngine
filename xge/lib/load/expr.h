@@ -407,6 +407,12 @@ namespace xge
 		void noteLiveRead(const std::string& name, float& number);
 		std::function<void()> whenLiveRead;
 
+		// A value that asks about the things of the game (<count>, <distance>),
+		// worked out by the Game; as it loads, only that what it names is there.
+		std::function<float(const WrittenCondition&)> askGame;
+		void checkAsked(const WrittenCondition& asked, const std::string& where) const;
+		const std::vector<WrittenObject>* askedAmong{ nullptr };
+
 		// The texts already found to name none of liveNumbers while loading,
 		// so a text many objects share (a map's pieces) is looked through once.
 		std::set<std::string> loadCheckedTexts;

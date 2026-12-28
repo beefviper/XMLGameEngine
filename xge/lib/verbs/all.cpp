@@ -5,6 +5,7 @@
 
 #include "verbs/verb.h"
 
+#include "load/places.h"
 #include "load/reading.h"
 #include "play/executor.h"
 
@@ -127,19 +128,6 @@ namespace xge
 		for (const std::string& onto : hop.onto) { out << ", onto " << onto; }
 	}
 
-	std::string cellPlaceText(const CellPlace& place)
-	{
-		if (!place.any()) { return {}; }
-		if (place.where == CellPlace::Where::Beside)
-		{
-			return std::string(", beside ") + (place.down < 0 ? "up" : place.down > 0 ? "down" : "") + (place.down != 0 && place.across != 0 ? "-" : "") + (place.across < 0 ? "left" : place.across > 0 ? "right" : "");
-		}
-		std::string text = place.where == CellPlace::Where::Here ? ", here" : ", around";
-		if (place.straight) { text += " straight"; }
-		if (!place.alike.empty()) { text += " alike " + place.alike; }
-		return text;
-	}
-
 	// The tag read, readCommand without the line.
 	static WrittenCommand readCommandHere(const XmlNode& node, const std::string& where);
 
@@ -152,6 +140,7 @@ namespace xge
 
 	static WrittenCommand readCommandHere(const XmlNode& node, const std::string& where)
 	{
+		if (isAboutFound(node)) { return readAboutFound(node, where); }
 		WrittenCommand command;
 		command.verb = node.getName();
 		command.line = node.line();
@@ -277,42 +266,6 @@ namespace xge
 		}
 		return which.way.empty() ? "scene " + which.scene : "way " + which.way;
 	}
-
-	CellPlace readCellPlace(const XmlNode& node, const std::string& where)
-	{
-		CellPlace cells;
-		std::unique_ptr<XmlNode> place = node.getFirstChild();
-		if (!place || place->getNextSibling() || (place->getName() != "here" && place->getName() != "around" && place->getName() != "beside"))
-		{
-			fail(where, "holds <" + (place ? place->getName() : std::string()) + ">; expected one <here />, <around /> or <beside />");
-		}
-		if (place->getName() == "beside")
-		{
-			const std::string way = requireAttribute(*place, "direction", where + " > <beside>");
-			cells.where = CellPlace::Where::Beside;
-			for (std::size_t from = 0; from <= way.size();)
-			{
-				const std::size_t end = std::min(way.find('-', from), way.size());
-				const std::string part = way.substr(from, end - from);
-				if (part == "up" || part == "down") { cells.down = part == "up" ? -1 : 1; }
-				else if (part == "left" || part == "right") { cells.across = part == "left" ? -1 : 1; }
-				else { fail(where + " > <beside>", "has direction=\"" + way + "\"; expected up, down, left, right, up-left, up-right, down-left or down-right"); }
-				from = end + 1;
-			}
-			return cells;
-		}
-		cells.where = place->getName() == "here" ? CellPlace::Where::Here : CellPlace::Where::Around;
-		for (std::unique_ptr<XmlNode> child = place->getFirstChild(); child != nullptr; child = child->getNextSibling())
-		{
-			const std::string tag = child->getName();
-			if (cells.where == CellPlace::Where::Here) { fail(where + " > <here>", "holds <" + tag + ">; it is empty"); }
-			if (tag == "straight" && !cells.straight) { cells.straight = true; continue; }
-			if (tag == "alike" && cells.alike.empty()) { cells.alike = requireAttribute(*child, "variable", where + " > <around> > <alike>"); continue; }
-			fail(where + " > <around>", "holds <" + tag + ">; expected <straight /> and <alike variable=\"...\" />, each once if wanted");
-		}
-		return cells;
-	}
-
 
 	void readSendHeld(const XmlNode& node, const std::string& where, WrittenCommand& command, bool takesAll)
 	{

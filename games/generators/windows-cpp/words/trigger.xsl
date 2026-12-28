@@ -149,7 +149,7 @@
     <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="@action" /></xsl:call-template></xsl:variable>
     <!-- what it met does -->
     <xsl:if test="@who = 'other'">
-      <xsl:variable name="rule" select="ancestor::collision[last()]" />
+      <xsl:variable name="rule" select="(ancestor::collision[last()] | ancestor::found[1])[last()]" />
       <xsl:variable name="met"><xsl:apply-templates select="." mode="the-other" /></xsl:variable>
       <xsl:for-each select="($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object or member/@name = $rule/@object][1]/ancestor-or-self::*[actions/action/@name = $does-of][1]">
         <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template>

@@ -33,7 +33,7 @@
     none. A timer on the awake look turns a bug to its eyes, to which only
     bedrock and stones are walls, hunting straight for the mole; after a
     while the eyes look for a way out, and a bug with no soil within a tile
-    of it (<condition distance="soil">) is awake again, in a tunnel.
+    of it (a <distance> from the soil) is awake again, in a tunnel.
   * A puff is a shot <fire>d from the mole's nose; soil, stones and bedrock
     stop it. Each puff a bug takes counts in its hits, and a timer on the
     dazed look brings it round.
@@ -284,7 +284,7 @@
               <!-- out into a tunnel: no soil within a tile -->
               <timer sprite="surfacing">
                 <every>0.1</every>
-                <condition distance="soil"><atleast>30</atleast>
+                <condition><distance object="soil"><atleast>30</atleast></distance>
                   <become sprite="awake" />
                 </condition>
               </timer>

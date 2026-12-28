@@ -23,35 +23,23 @@ namespace xge
 	{
 		requireAttribute(node, "action", where);
 		const std::unique_ptr<XmlNode> child = node.getFirstChild();
-		if (child && child->getName() != "here" && child->getName() != "around" && child->getName() != "beside")
-		{
-			fail(where + " > <trigger>", "holds <" + child->getName() + ">; for now only a trigger in a key's <input> holds an <otherwise>, and one with class= a <here />, an <around /> or a <beside />");
-		}
 		if (child)
 		{
-			command.own.emplace<WrittenTrigger>().cells = readCellPlace(node, where + " > <trigger>");
-			requireAttribute(node, "class", where + " > <trigger> with <" + child->getName() + ">");
-			if (!command.object.empty()) { fail(where + " > <trigger>", "with <" + child->getName() + "> runs the action of pieces about the object running it, so it names no object="); }
+			fail(where + " > <trigger>", "holds <" + child->getName() + ">; for now only a trigger in a key's <input> holds an <otherwise>, and one with class= places (<around />, <distance>)");
 		}
-		else if (!command.objClass.empty()) { fail(where + " > <trigger class>", "class= picks the pieces in a <here />, an <around /> or a <beside />; give one, or leave class= out"); }
+		if (!command.objClass.empty()) { fail(where + " > <trigger class>", "class= picks the things in a place (<around />, <distance>); give one, or leave class= out"); }
 	}
 
 	static Command makeTrigger(const WrittenCommand& written, const ValueEvaluator&)
 	{
 		const WrittenTrigger& own = ownOf<WrittenTrigger>(written);
-		return CmdTriggerAction{ written.object, written.action, written.from, own.otherwise, written.objClass, own.cells };
+		return CmdTriggerAction{ written.object, written.action, written.from, own.otherwise, written.aboutFound };
 	}
 
 	static void checkTrigger(const CmdTriggerAction& trigger, const Checking& checking)
 	{
 		const std::vector<Object>& objects = checking.objects;
-		if (trigger.place.any())
-		{
-			// About the cells round it: some piece of the class has the action.
-			const bool any = std::any_of(objects.begin(), objects.end(), [&](const Object& object) { return object.objClass == trigger.objClass && object.kind->action.count(trigger.action); });
-			if (!any) { throw std::runtime_error(checking.where + ": <trigger action=\"" + trigger.action + "\" class=\"" + trigger.objClass + "\">: no object of that class has an action of that name"); }
-			return;
-		}
+		if (trigger.aboutFound) { return; } // with what it finds (load/check.cpp)
 		if (trigger.object.empty())
 		{
 			throw std::runtime_error(checking.where + ": <trigger action=\"" + trigger.action + "\" /> needs object=\"...\" here; only an object's own rules, actions and timers can leave it out");
@@ -89,14 +77,14 @@ namespace xge
 	{
 		CommandExecutor& executor = *doer.executor;
 		// Another action, of this object or another, as part of this.
-		if (!trigger.place.any()) { executor.triggerObjectAction(trigger.object, trigger.action, doer.pressed, doer.byRule, trigger.from); }
-		else if (doer.self && doer.pressed) { executor.triggerAbout(*doer.self, trigger, doer.byRule); }
+		if (!trigger.aboutFound) { executor.triggerObjectAction(trigger.object, trigger.action, doer.pressed, doer.byRule, trigger.from); }
+		else if (doer.found && doer.pressed) { executor.triggerFound(*doer.found, trigger, doer.byRule); }
 		return true;
 	}
 
 	static void printTrigger(std::ostream& o, const CmdTriggerAction& triggerAction)
 	{
-		o << "action(" << triggerAction.object << "," << triggerAction.action << (triggerAction.from.empty() ? std::string{} : "," + triggerAction.from) << (triggerAction.objClass.empty() ? std::string{} : ", " + triggerAction.objClass) << cellPlaceText(triggerAction.place) << ")";
+		o << "action(" << triggerAction.object << "," << triggerAction.action << (triggerAction.from.empty() ? std::string{} : "," + triggerAction.from) << (triggerAction.aboutFound ? ", found" : "") << ")";
 	}
 
 	extern const Verb triggerVerb;

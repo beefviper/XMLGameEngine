@@ -90,22 +90,7 @@ namespace xge
 		// refused; else the next case's.
 		if (const auto* when = std::get_if<CmdWhen>(&current))
 		{
-			if (when->body && when->body->tries)
-			{
-				const auto allDone = [&](const std::vector<Command>& list) { return std::all_of(list.begin(), list.end(), [&](const Command& inner) { return run(inner, doer); }); };
-				const bool done = allDone(when->body->commands);
-				// A let-go key lets go of what either held.
-				if (!done || !doer.pressed) { allDone(when->body->otherwise); }
-				return true;
-			}
-			if (!when->body || !when->body->test) { return true; }
-			const bool holds = game.testHolds(*when->body->test, doer.self, doer.other);
-			if (game.isHeard()) { game.tell({ Topic::Condition, holds ? Did::Held : Did::NotHeld, doer.self ? doer.self->name : Name{}, {}, when->body->test->line }); }
-			for (const Command& inner : holds ? when->body->commands : when->body->otherwise)
-			{
-				if (!run(inner, doer)) { break; }
-			}
-			return true;
+			return !when->body || runWhen(*when->body, doer);
 		}
 
 		// <track /> answers a pointing control (Verb::point), <hold> and
@@ -120,6 +105,59 @@ namespace xge
 		const bool done = verb->run(current, here);
 		if (doer.pressed) { game.tell({ Topic::Verb, done ? Did::Ran : Did::Refused, doing, Name::of(verb->name) }); }
 		return done;
+	}
+
+	bool CommandExecutor::runWhen(const WhenBody& body, const Doer& doer)
+	{
+		const auto allDone = [&](const std::vector<Command>& list) { return std::all_of(list.begin(), list.end(), [&](const Command& inner) { return run(inner, doer); }); };
+		if (body.tries)
+		{
+			const bool done = allDone(body.commands);
+			// A let-go key lets go of what either held.
+			if (!done || !doer.pressed) { allDone(body.otherwise); }
+			return true;
+		}
+		if (!body.test) { return true; }
+
+		const bool asksWhich = body.ofCommand || std::find(body.aboutFound.begin(), body.aboutFound.end(), true) != body.aboutFound.end();
+		std::vector<Object*> found;
+		const bool holds = game.testHolds(*body.test, doer.self, doer.other, asksWhich ? &found : nullptr);
+		if (game.isHeard() && !body.ofCommand) { game.tell({ Topic::Condition, holds ? Did::Held : Did::NotHeld, doer.self ? doer.self->name : Name{}, {}, body.test->line }); }
+		if (!asksWhich)
+		{
+			allDone(holds ? body.commands : body.otherwise);
+			return true;
+		}
+		if (!holds && !body.ofCommand)
+		{
+			allDone(body.otherwise);
+			return true;
+		}
+
+		// About each thing found, those that name it; then the rest once.
+		bool done = true;
+		for (Object* each : found)
+		{
+			if (!each->exists) { continue; }
+			Doer about = doer;
+			about.other = each;
+			about.touch = nullptr;
+			for (std::size_t i = 0; i < body.commands.size(); ++i)
+			{
+				if (body.aboutFound[i] && !run(body.commands[i], about)) { done = false; break; }
+			}
+		}
+		Doer once = doer;
+		if (body.ofCommand) { once.found = &found; }
+		for (std::size_t i = 0; i < body.commands.size(); ++i)
+		{
+			if (!body.aboutFound[i] && !run(body.commands[i], once)) { done = false; break; }
+		}
+		if (!body.ofCommand) { return true; }
+
+		// An <aim> with <lined> at nothing is not lined up.
+		const auto* aim = found.empty() ? std::get_if<CmdAim>(&shapeOf(body.commands.front())) : nullptr;
+		return done && !(aim && aim->lined);
 	}
 
 	bool CommandExecutor::executeHeldInput(const Command& held)
@@ -183,14 +221,14 @@ namespace xge
 		lastTriggerRefused = refused;
 	}
 
-	void CommandExecutor::triggerAbout(Object& self, const CmdTriggerAction& trigger, bool byRule)
+	void CommandExecutor::triggerFound(const std::vector<Object*>& found, const CmdTriggerAction& trigger, bool byRule)
 	{
 		// The outermost one starts afresh; those it leads to share its list
 		// of pieces reached, so each runs once and a flood ends.
 		if (aboutDepth == 0) { aboutReached.clear(); }
 		++aboutDepth;
 		lastTriggerRefused = false;
-		for (Object* piece : game.cellMaps().piecesAbout(self, trigger.objClass, trigger.place))
+		for (Object* piece : found)
 		{
 			if (!trigger.from.empty() && piece->lookName() != trigger.from) { continue; }
 			if (std::find(aboutReached.begin(), aboutReached.end(), piece->name) != aboutReached.end()) { continue; }

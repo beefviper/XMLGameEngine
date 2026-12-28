@@ -64,6 +64,18 @@ namespace xge
 				changed = renameStart(*text, from, to) || changed;
 			}
 			command.forEachValue([&](WrittenValue& each) { changed = renameInValue(each, from, to) || changed; });
+			// One about things found, measured from it: about it too.
+			if (command.test && from == "@self")
+			{
+				auto test = std::make_shared<WrittenCondition>(*command.test);
+				for (WrittenCondition& place : test->places)
+				{
+					if (place.filterObject != from && !(place.filterObject.empty() && place.filterClass.empty())) { continue; }
+					place.filterObject = to;
+					changed = true;
+				}
+				command.test = std::move(test);
+			}
 			return changed;
 		}
 
@@ -124,9 +136,25 @@ namespace xge
 		// One about self is made, and checked, for the object being made;
 		// as it is tested, it is about the object testing it.
 		// The same for other, in a rule about touching: the one touched.
-		const bool own = !selfName.empty() && (writtenCondition.filterObject == "@self" || writtenCondition.distance == "@self" || writtenCondition.sees == "@self"
-			|| saysSelf(writtenCondition.threshold));
-		const bool theirs = !otherName.empty() && namesOther(writtenCondition);
+		const bool own = !selfName.empty() && (writtenCondition.filterObject == "@self" || saysSelf(writtenCondition.threshold));
+		const bool theirs = !otherName.empty() && (writtenCondition.filterObject == "@other" || saysOwner(writtenCondition.variableName, "@other") || saysOwner(writtenCondition.threshold, "@other"));
+		// Its places are made as they are written: each may name either too.
+		if (!writtenCondition.places.empty())
+		{
+			WrittenCondition anywhere = writtenCondition;
+			anywhere.places.clear();
+			Condition made = makeTestHere(anywhere, where, owner, objects);
+			for (const WrittenCondition& place : writtenCondition.places)
+			{
+				if (place.filterClass.empty() && (place.filterObject.empty() || (place.filterObject == "@self" && selfName.empty())))
+				{
+					throw std::runtime_error(where + ": has a place that says nothing to measure from; with no object of its own to measure from here, it needs object=\"...\" or class=\"...\"");
+				}
+				made.places.push_back(makeTest(place, where, owner, objects));
+			}
+			made.saysOther = made.saysOther || (!otherName.empty() && namesOther(writtenCondition));
+			return made;
+		}
 		if (own || theirs)
 		{
 			WrittenCondition named = writtenCondition;
@@ -135,12 +163,10 @@ namespace xge
 			Condition made = makeTestHere(named, where, owner, objects);
 			made.saysSelf = true;
 			if (own) { made.madeFor = selfName; }
-			if (theirs) { made.madeAgainst = otherName; }
+			if (theirs) { made.madeAgainst = otherName; made.saysOther = true; }
 			for (const char* name : { "@self", "@other" })
 			{
 				if (writtenCondition.filterObject == name) { made.filterObject = name; }
-				if (writtenCondition.distance == name) { made.distanceTo = name; }
-				if (writtenCondition.sees == name) { made.sees = name; }
 			}
 			if (saysSelf(writtenCondition.threshold) || (theirs && namesLive(writtenCondition.threshold)))
 			{
@@ -180,6 +206,9 @@ namespace xge
 
 		condition.filterClass = writtenCondition.filterClass;
 		condition.filterObject = writtenCondition.filterObject;
+		condition.finds = finderOf(writtenCondition) != nullptr || writtenCondition.ofCommand;
+		condition.place = writtenCondition.where;
+		condition.cells = writtenCondition.cells;
 
 		// What it looks at is something the game has: a misspelt class or
 		// object would match nothing, and the condition would quietly
@@ -197,11 +226,8 @@ namespace xge
 			throw std::runtime_error(where + ": object=\"" + condition.filterObject + "\" names no object or group" + didYouMean(condition.filterObject, objectNames(objects)));
 		}
 		condition.variableName = writtenCondition.variableName;
-		condition.distanceTo = writtenCondition.distance;
 		condition.sprite = writtenCondition.sprite;
-		condition.sees = writtenCondition.sees;
 		condition.past = NameStore::program().of(writtenCondition.past);
-		condition.touching = NameStore::program().of(writtenCondition.touching);
 		if (writtenCondition.total == "count") { condition.total = Total::Count; }
 		else if (writtenCondition.total == "sum") { condition.total = Total::Sum; }
 		else if (writtenCondition.total == "highest") { condition.total = Total::Highest; }
@@ -210,8 +236,7 @@ namespace xge
 		// A number that names something that changes is worked out again
 		// each time the condition is tested (Game::testHolds); now, it
 		// may read where things are as 0, as a command's values may.
-		const bool shows = writtenCondition.test == WrittenCondition::Test::Shows || writtenCondition.test == WrittenCondition::Test::Lowest || writtenCondition.test == WrittenCondition::Test::Highest
-			|| writtenCondition.test == WrittenCondition::Test::Sees;
+		const bool shows = writtenCondition.test == WrittenCondition::Test::Shows || writtenCondition.test == WrittenCondition::Test::Lowest || writtenCondition.test == WrittenCondition::Test::Highest;
 		const bool live = !shows && namesLive(writtenCondition.threshold);
 		commandValues = live;
 		const float threshold = shows ? 0.0f : evaluate(writtenCondition.threshold, where);
@@ -239,21 +264,9 @@ namespace xge
 				}
 			}
 		}
-		switch (writtenCondition.test)
-		{
-		case WrittenCondition::Test::AtLeast:   condition.compare = Compare::AtLeast; break;
-		case WrittenCondition::Test::AtMost:    condition.compare = Compare::AtMost; break;
-		case WrittenCondition::Test::Above:     condition.compare = Compare::Above; break;
-		case WrittenCondition::Test::Below:     condition.compare = Compare::Below; break;
-		case WrittenCondition::Test::Equal:     condition.compare = Compare::Equal; break;
-		case WrittenCondition::Test::Unequal:   condition.compare = Compare::Unequal; break;
-		case WrittenCondition::Test::Remaining: condition.remaining = threshold; break;
-		case WrittenCondition::Test::Shows:     condition.compare = Compare::Shows; break;
-		case WrittenCondition::Test::Lowest:    condition.compare = Compare::Lowest; break;
-		case WrittenCondition::Test::Highest:   condition.compare = Compare::Highest; break;
-		case WrittenCondition::Test::Sees:      condition.compare = Compare::Equal; break;
-		}
-		condition.value = writtenCondition.test == WrittenCondition::Test::Sees ? 1.0f : threshold;
+		condition.compare = compareOf(writtenCondition.test);
+		if (writtenCondition.test == WrittenCondition::Test::Remaining) { condition.remaining = threshold; }
+		condition.value = threshold;
 
 		checkTestNames(writtenCondition, condition, where, owner, objects);
 		return condition;
@@ -263,11 +276,8 @@ namespace xge
 	// the way, a look, a distance, a variable) is something the game has.
 	void Evaluator::checkTestNames(const WrittenCondition& writtenCondition, const Condition& condition, const std::string& where, const std::string& owner, const std::vector<Object>& objects)
 	{
-		// <sees>: what is looked for is there, and so is each class in the way.
-		if (!condition.sees.empty() && !findObject(objects, condition.sees))
-		{
-			throw std::runtime_error(where + ": <sees object=\"" + condition.sees + "\"> names no object or group" + didYouMean(condition.sees, objectNames(objects)));
-		}
+		// A place's test is of where things are; <sees>: each class in the
+		// way is one the game has.
 		const auto someHave = [&](const std::string& objClass, const std::string& said)
 		{
 			if (std::none_of(objects.begin(), objects.end(), [&](const Object& object) { return object.objClass == objClass; }))
@@ -278,7 +288,7 @@ namespace xge
 			}
 		};
 		for (const std::string& past : condition.past) { someHave(past, "<past class=\"" + past + "\">"); }
-		if (!condition.touching.empty()) { someHave(condition.touching, "touching=\"" + condition.touching + "\""); }
+		if (condition.place != WrittenCondition::Where::None) { return; }
 
 		// A look by name: something it looks at has a look of that name.
 		if (!condition.sprite.empty())
@@ -295,14 +305,8 @@ namespace xge
 			}
 		}
 
-		if (!condition.distanceTo.empty() && !findObject(objects, condition.distanceTo))
-		{
-			throw std::runtime_error(where + ": distance=\"" + condition.distanceTo + "\" names no object or group" + didYouMean(condition.distanceTo, objectNames(objects)));
-		}
-
 		// A total of a variable: some object it can count has it.
 		if ((condition.total == Total::Sum || condition.total == Total::Highest || condition.total == Total::Lowest)
-			&& condition.distanceTo.empty()
 			&& std::none_of(objects.begin(), objects.end(), [&](const Object& object) { return matchesFilter(writtenCondition, object) && numberOf(*parts, object, condition.variableName); }))
 		{
 			throw std::runtime_error(where + ": total=\"" + writtenCondition.total + "\" of variable=\"" + condition.variableName + "\", and no object it looks at has a variable of that name");
@@ -311,7 +315,7 @@ namespace xge
 		// One object's variable: something it looks at has it, as a
 		// variable of its own or as a number the engine keeps (x,
 		// moves, ...). A misspelt one was never there to compare.
-		if (condition.total == Total::None && !condition.remaining && condition.distanceTo.empty() && !condition.variableName.empty()
+		if (condition.total == Total::None && !condition.remaining && !condition.variableName.empty()
 			&& std::none_of(objects.begin(), objects.end(), [&](const Object& object) { return matchesFilter(writtenCondition, object) && numberOf(*parts, object, condition.variableName); }))
 		{
 			std::set<std::string> own;
@@ -346,6 +350,7 @@ namespace xge
 		if (!forMatched(probe, "@self_", { "@others_" }))
 		{
 			condition.commands = processCommands(writtenCondition.commands, where);
+			makeWhenTests(condition.commands, where, objects);
 			return condition;
 		}
 		const WrittenCondition* test = &writtenCondition;
@@ -378,8 +383,10 @@ namespace xge
 			std::vector<WrittenCommand> commands = eachOne;
 			forMatched(commands, self, others);
 			condition.each.push_back({ self, processCommands(commands, where) });
+			makeWhenTests(condition.each.back().commands, where, objects);
 		}
 		condition.commands = processCommands(once, where);
+		makeWhenTests(condition.commands, where, objects);
 		return condition;
 	}
 	Condition Evaluator::makeCondition(const WrittenCondition& writtenCondition, const std::string& where, const std::string& owner, const std::string& stateName, const std::vector<Object>& objects)

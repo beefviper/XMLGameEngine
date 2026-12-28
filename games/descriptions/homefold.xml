@@ -17,7 +17,7 @@
   How it is written:
   * A lamb follows by <chase> with <near>: straight at the shepherd, and
     still once within the step it keeps. It follows only while the
-    shepherd is close: its timer holds a condition on distance=.
+    shepherd is close: its timer holds a condition on its <distance>.
   * A taken lamb is a look of its own, <untouchable /> so nothing else
     meets it, and gone a moment later, out of that look first: a condition
     on a look sees what has died too. While it shows that look, a state
@@ -126,7 +126,7 @@
           </collisions>
           <timers>
             <timer sprite="lamb"><every>0.1</every>
-              <condition distance="shepherd"><below>calling</below>
+              <condition><distance object="shepherd"><below>calling</below></distance>
                 <chase object="shepherd">trot<near>heel</near></chase>
               </condition>
             </timer>

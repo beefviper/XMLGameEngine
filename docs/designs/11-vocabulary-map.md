@@ -56,7 +56,7 @@ A verb that means "behave like one particular game" shows that its parameters we
 
 ## Rare words
 
-How often a word is used says little about its worth, with 84 games written of the thousands it should cover. The test is whether two words do the same job; then they become one. Words used by one game or none were judged that way; only those that changed, or were looked at and kept apart, are listed.
+How often a word is used says little about its worth, with 85 games written of the thousands it should cover. The test is whether two words do the same job; then they become one. Words used by one game or none were judged that way; only those that changed, or were looked at and kept apart, are listed.
 
 | Word | Verdict |
 |---|---|

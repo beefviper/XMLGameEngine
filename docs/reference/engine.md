@@ -144,6 +144,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `load/expr.cpp` | values, operations, building `Object`s and `State`s; the loading stages in order (`Evaluator::init`) |
 | | `load/build.cpp` | one `Object` from its `WrittenObject` (`makeObject`), a step per part: looks, numbers, motion, timers, rules, actions, holder, moves |
 | | `load/conditions.cpp` | conditions and their tests, as states, rules and holders use them |
+| | `load/places.cpp` | [which things](states.md#which-things): the place tags, and the commands and values that hold them |
 | | `load/pictures.cpp` | pictures (`buildPicture`, `drawPicture`), animations, styles and palettes, cell layout |
 | | `load/calc.cpp` | a value's text: one number or one name, bound once |
 | | `load/tests.cpp`, `engine/testplay.cpp`, `engine/tests.cpp` | a game's [tests](tests.md) read, one played, and a file of them |

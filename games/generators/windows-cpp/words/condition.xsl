@@ -363,7 +363,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
       <xsl:when test="$test = ''">
         <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       </xsl:when>
-      <xsl:when test="count($commands) &lt; 2 and not($commands[self::condition or self::collision or self::enter/otherwise])">
+      <xsl:when test="count($commands) &lt; 2 and not($commands[self::condition or self::collision or self::found or self::enter/otherwise])">
         <xsl:value-of select="concat($indent, $word, 'if (', $test, ') { ')" />
         <xsl:apply-templates select="$commands" mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates>
         <xsl:text> }&#10;</xsl:text>
@@ -392,6 +392,10 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
         <xsl:variable name="puts"><xsl:apply-templates select="$commands[1]" mode="puts"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:variable><xsl:value-of select="str:replace(normalize-space($puts), '; ', concat(';&#10;', $indent, '&#9;'))" /><xsl:text>&#10;</xsl:text>
         <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands[position() &gt; 1]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="concat($indent, '&#9;')" /></xsl:call-template>
         <xsl:value-of select="concat($indent, '}&#10;')" />
+      </xsl:when>
+      <xsl:when test="$commands[1][self::found]">
+        <xsl:apply-templates select="$commands[1]" mode="lines"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+        <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands[position() &gt; 1]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       </xsl:when>
       <xsl:when test="$commands[1][self::collision]">
         <xsl:for-each select="$commands[1]">
@@ -509,7 +513,7 @@ auto which(Things&amp; things, Test test)
   <xsl:template name="whose-part">
     <xsl:param name="part" />
     <xsl:variable name="condition" select="ancestor::condition[@object or @class][1]" />
-    <xsl:variable name="rule" select="ancestor::collision[last()][current()/@who = 'other']" />
+    <xsl:variable name="rule" select="(ancestor::collision[last()] | ancestor::found[1])[last()][current()/@who = 'other']" />
     <xsl:choose>
       <xsl:when test="$rule"><xsl:apply-templates select="($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object or member/@name = $rule/@object][1]" mode="part"><xsl:with-param name="part" select="$part" /></xsl:apply-templates></xsl:when>
       <xsl:when test="ancestor::object or ancestor::group"><xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="part"><xsl:with-param name="part" select="$part" /></xsl:apply-templates></xsl:when>

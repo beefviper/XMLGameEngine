@@ -75,7 +75,7 @@
   </xsl:template>
 
   <!-- countOf(slicesThings, [](const Slice* slice) { return slice->look == Slice::Look::Served; }) -->
-  <xsl:template match="condition" mode="total">
+  <xsl:template match="condition | count" mode="total">
     <xsl:variable name="asked" select="." />
     <xsl:variable name="tests" select="(atleast | atmost | above | below | equal | unequal)[current()/remaining]" />
     <xsl:variable name="whole" select="$outer-groups[count(. | $listed) = count($listed)][@name = current()/@object or @class = current()/@class][not(ancestor::group[@class = current()/@class])]" />
@@ -139,7 +139,7 @@ bool allOf(const Things&amp; things, Test test)
 	return !things.empty() &amp;&amp; std::all_of(things.begin(), things.end(), test);
 }
 </xsl:if>
-    <xsl:if test="$totals[not(@total = 'sum')] or //count[@into]">
+    <xsl:if test="$totals[not(@total = 'sum')] or //count[@into or @class or @object]">
 // How many of them that is so of.
 template &lt;typename Things, typename Test&gt;
 int countOf(const Things&amp; things, Test test)

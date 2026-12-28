@@ -207,6 +207,12 @@ namespace xge
 		case WrittenValue::Kind::Formula:
 			return value.operations && !value.operations->empty() ? operationText(value.operations->front()) : "";
 
+		case WrittenValue::Kind::Asked:
+		{
+			const WrittenCondition& asks = *value.asks;
+			return (asks.total == "count" ? "count of " : "distance to ") + (asks.filterObject.empty() ? asks.filterClass.empty() ? "anything" : asks.filterClass : asks.filterObject);
+		}
+
 		case WrittenValue::Kind::Expression:
 			break;
 		}

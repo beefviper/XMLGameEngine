@@ -7,34 +7,34 @@
 #include "game/game.h"
 #include "load/reading.h"
 
+#include <stdexcept>
+
 namespace xge
 {
 	// <count>: How many of a class there are, or lie about it, into a
 	// variable.
-	static void readCount(const XmlNode& node, const std::string& where, WrittenCommand& command)
+	static void readCount(const XmlNode& node, const std::string& where, WrittenCommand&)
 	{
-		// Any piece in the cells it names, with no class=.
-		if (!node.getFirstChild()) { requireAttribute(node, "class", where); }
 		requireAttribute(node, "into", where);
-		if (node.getFirstChild()) { command.own.emplace<WrittenCount>().cells = readCellPlace(node, where + " > <count>"); }
 	}
 
 	static Command makeCount(const WrittenCommand& written, const ValueEvaluator&)
 	{
-		return CmdCount{ written.objClass, VariableName::of(written.into), ownOf<WrittenCount>(written).cells };
+		if (written.objClass.empty() && !written.aboutFound) { throw std::runtime_error("<count> needs class=\"...\", or a place (<around />, <distance>) that says where"); }
+		return CmdCount{ written.objClass, VariableName::of(written.into), written.aboutFound };
 	}
 
 	static bool runCount(const CmdCount& count, const Doer& doer)
 	{
 		Game& game = doer.game();
-		if (!count.place.any()) { game.setNumber(count.target, game.cellMaps().countClass(count.objClass)); }
-		else if (doer.self) { game.setNumber(count.target, static_cast<float>(game.cellMaps().piecesAbout(*doer.self, count.objClass, count.place).size())); }
+		if (!count.aboutFound) { game.setNumber(count.target, game.cellMaps().countClass(count.objClass)); }
+		else if (doer.found) { game.setNumber(count.target, static_cast<float>(doer.found->size())); }
 		return true;
 	}
 
 	static void printCount(std::ostream& o, const CmdCount& count)
 	{
-		o << "count(" << (count.objClass.empty() ? std::string("any") : std::string(count.objClass)) << ", " << count.target.written() << cellPlaceText(count.place) << ")";
+		o << "count(" << (count.aboutFound ? std::string("found") : std::string(count.objClass)) << ", " << count.target.written() << ")";
 	}
 
 	extern const Verb countVerb;

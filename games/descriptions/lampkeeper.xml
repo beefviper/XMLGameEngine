@@ -1,0 +1,519 @@
+<!-- lampkeeper.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 28, 2026 -->
+
+<!--
+  Lampkeeper, an original arena game: four lamps burn in a garden at night,
+  and moths come in over every edge, each for the lamp nearest it. A moth
+  that gets there dims the lamp and is gone; the third puts it out. The
+  keeper has a flash that startles every moth near enough, and one close by
+  more than one further off, but its light does not pass the hedges. The
+  keeper's owl helps: it flies at the nearest moth it can see, the hedges in
+  its way too. Every moth sent off is 10 points, one the owl takes 5. When
+  no moth is left the night is over: 50 points for each lamp still burning,
+  the lamps are filled, and the next night has more moths and faster. With
+  no lamp burning the game is over.
+
+  W A S D or the arrows walk, Space flashes (it takes a moment to be ready
+  again: the keeper's hat turns yellow), 1 starts, Space plays again, Pause
+  pauses.
+
+  How it is written:
+  * The flash is a condition in the keeper's action that asks which moths:
+    those less than <distance> reach from the keeper and <seen> <past> the
+    hedges. What it does, it does to each it finds, by the name other.
+  * How much a moth is startled is a number worked out for each: the less
+    the greater its <distance who="other" />.
+  * The moths <chase class="lamp">, whichever is nearest, and a lamp that is
+    out is none of them. The owl's <chase class="moth"> asks for one that is
+    <seen>; with none, it stays where it is.
+  * The lamps still burning are a number too, <count class="lamp" />, in the
+    points of a night.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Lampkeeper">
+    <width>720</width>
+    <height>540</height>
+    <background>black</background>
+  </window>
+  <variables>
+    <variable name="walk">150</variable>
+    <!-- how far a flash is felt, and how near one is enough -->
+    <variable name="reach">130</variable>
+    <variable name="close">50</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>64</size><color>gold</color></style>
+    <style name="prompt"><size>28</size></style>
+    <style name="help"><size>19</size><color>lightgrey</color></style>
+    <style name="hud"><size>26</size></style>
+  </styles>
+  <objects>
+    <!-- the light of a flash, gone in a moment -->
+    <object name="glare" class="glare">
+      <sprite><circle><radius>reach</radius><color>darkgrey</color></circle></sprite>
+      <timers>
+        <timer><after>0.08</after><despawn /></timer>
+      </timers>
+    </object>
+    <!-- a moth comes in at a side of the garden -->
+    <object name="moth" class="moth">
+      <sprite><bitmap from="moth" /></sprite>
+      <position>
+        <x><multiply><value>696</value><value><compare><value><random><min>0</min><max>2</max></random></value><below>1</below></compare></value></multiply></x>
+        <y><random><min>50</min><max>510</max></random></y>
+      </position>
+      <collisions>
+        <collision class="lamp"><despawn /></collision>
+        <collision object="owl">
+          <inc variable="status.score">5</inc>
+          <play sound="caught" />
+          <despawn />
+        </collision>
+      </collisions>
+      <actions>
+        <action name="startle">
+          <condition variable="nerve">
+            <atmost>0</atmost>
+            <inc variable="status.score">10</inc>
+            <play sound="startled" />
+            <despawn />
+          </condition>
+        </action>
+      </actions>
+      <variables><variable name="nerve">3</variable></variables>
+      <timers>
+        <timer><every>0.4</every><chase class="lamp"><add><value>30</value><value><multiply><value>6</value><value>status.night</value></multiply></value></add></chase></timer>
+      </timers>
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>LAMPKEEPER</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-120</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>3</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-30</offset></centered></y></position>
+          <row number="1"><sprite><text><content>keep the moths off the lamps: w a s d or the arrows walk</content></text></sprite></row>
+          <row number="2"><sprite><text><content>space flashes, but the light does not pass a hedge</content></text></sprite></row>
+          <row number="3"><sprite><text><content>the owl flies at any moth it can see, pause key pauses</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>110</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <!-- a night: so many moths to come, the lamps filled again -->
+            <action name="next">
+              <inc variable="status.night" />
+              <set variable="status.moths"><add><value>6</value><value><multiply><value>2</value><value>status.night</value></multiply></value></add></set>
+              <reset object="lamps" />
+              <play sound="night" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="night">0</variable>
+            <variable name="moths">0</variable>
+          </variables>
+        </object>
+        <object name="scorelabel">
+          <sprite><text style="hud"><content>score </content><number>status.score</number></text></sprite>
+          <position><x>16</x><y>6</y></position>
+        </object>
+        <object name="nightlabel">
+          <sprite><text style="hud"><content>night </content><number>status.night</number></text></sprite>
+          <position><x>620</x><y>6</y></position>
+        </object>
+        <group name="hedges" class="hedge">
+          <collisions />
+          <member name="west">
+            <sprite><rectangle><width>16</width><height>130</height><color>darkgreen</color></rectangle></sprite>
+            <position><x>200</x><y>205</y></position>
+          </member>
+          <member name="east">
+            <sprite><rectangle><width>16</width><height>130</height><color>darkgreen</color></rectangle></sprite>
+            <position><x>504</x><y>205</y></position>
+          </member>
+          <member name="north">
+            <sprite><rectangle><width>140</width><height>16</height><color>darkgreen</color></rectangle></sprite>
+            <position><x>290</x><y>130</y></position>
+          </member>
+          <member name="south">
+            <sprite><rectangle><width>140</width><height>16</height><color>darkgreen</color></rectangle></sprite>
+            <position><x>290</x><y>400</y></position>
+          </member>
+        </group>
+        <group name="lamps" class="lamp">
+          <sprite name="bright"><circle><radius>12</radius><color>yellow</color></circle></sprite>
+          <sprite name="dim"><circle><radius>12</radius><color>orange</color></circle></sprite>
+          <sprite name="low"><circle><radius>12</radius><color>brown</color></circle></sprite>
+          <collisions>
+            <collision class="moth" sprite="bright"><become sprite="dim" /><play sound="dimmed" /></collision>
+            <collision class="moth" sprite="dim"><become sprite="low" /><play sound="dimmed" /></collision>
+            <collision class="moth" sprite="low"><play sound="out" /><die /></collision>
+          </collisions>
+          <member name="lamp1"><position><x>130</x><y>120</y></position></member>
+          <member name="lamp2"><position><x>566</x><y>120</y></position></member>
+          <member name="lamp3"><position><x>130</x><y>396</y></position></member>
+          <member name="lamp4"><position><x>566</x><y>396</y></position></member>
+        </group>
+        <object name="owl">
+          <sprite><bitmap from="owl" /></sprite>
+          <position><x>345</x><y>170</y></position>
+          <collisions />
+          <!-- still, unless there is a moth it can see -->
+          <timers>
+            <timer><every>0.2</every><stop /><chase class="moth">70<seen><past class="hedge" /></seen></chase></timer>
+          </timers>
+        </object>
+        <object name="keeper">
+          <sprite name="ready"><bitmap from="keeper" /></sprite>
+          <sprite name="spent"><bitmap from="keeper"><color char="h">grey</color></bitmap></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+          <collisions>
+            <collision edge="all"><stick /></collision>
+            <collision class="hedge"><stick /></collision>
+          </collisions>
+          <actions>
+            <action name="up"><move direction="up">walk</move></action>
+            <action name="down"><move direction="down">walk</move></action>
+            <action name="left"><move direction="left">walk</move></action>
+            <action name="right"><move direction="right">walk</move></action>
+            <action name="press">
+              <condition object="keeper" sprite="ready">
+                <become sprite="spent" />
+                <spawn object="glare">
+                  <position>
+                    <x><subtract><value><add><value>keeper.x</value><value>12</value></add></value><value>reach</value></subtract></x>
+                    <y><subtract><value><add><value>keeper.y</value><value>12</value></add></value><value>reach</value></subtract></y>
+                  </position>
+                </spawn>
+                <play sound="flash" />
+                <trigger action="flash" />
+              </condition>
+            </action>
+            <!-- every moth near, with no hedge between: all its nerve close by, a third of it at the reach -->
+            <action name="flash">
+              <condition class="moth">
+                <distance><below>reach</below></distance>
+                <seen><past class="hedge" /></seen>
+                <dec who="other" variable="nerve">
+                  <subtract>
+                    <value>3</value>
+                    <value><divide>
+                      <value><largest><value>0</value><value><subtract><value><distance who="other" /></value><value>close</value></subtract></value></largest></value>
+                      <value>40</value>
+                    </divide></value>
+                  </subtract>
+                </dec>
+                <trigger who="other" action="startle" />
+              </condition>
+            </action>
+          </actions>
+          <timers>
+            <timer sprite="spent"><after>0.8</after><become sprite="ready" /></timer>
+          </timers>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="keeper" action="up" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="keeper" action="down" /></input>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="keeper" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="keeper" action="right" /></input>
+        <input><button>space</button><button>pad1.a</button><trigger object="keeper" action="press" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition class="lamp">
+          <remaining>0</remaining>
+          <push state="over" />
+        </condition>
+        <!-- none left and none to come: a lamp's points each, and the next night -->
+        <condition class="moth" total="count">
+          <equal>0</equal>
+          <condition object="status" variable="moths">
+            <equal>0</equal>
+            <condition object="status" variable="night"><above>0</above>
+              <inc variable="status.score"><multiply><value>50</value><value><count class="lamp" /></value></multiply></inc>
+              <trigger object="status" action="next" />
+            </condition>
+            <condition object="status" variable="night"><equal>0</equal><trigger object="status" action="next" /></condition>
+          </condition>
+        </condition>
+      </conditions>
+      <!-- they come in one at a time, till the night has sent all it has -->
+      <timers>
+        <timer>
+          <every>0.7</every>
+          <condition object="status" variable="moths"><above>0</above><dec variable="status.moths" /><spawn object="moth" /></condition>
+        </timer>
+      </timers>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>LIGHTS OUT</content><color>red</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="flash" wave="noise"><volume>0.3</volume><note pitch="C6">0.05</note></sound>
+    <sound name="startled" wave="triangle"><volume>0.4</volume><note pitch="E5" to="E6">0.08</note></sound>
+    <sound name="caught" wave="triangle"><volume>0.3</volume><note pitch="G4">0.06</note></sound>
+    <sound name="dimmed"><volume>0.3</volume><note pitch="E3">0.12</note></sound>
+    <sound name="out"><volume>0.4</volume><note pitch="E3" to="E2">0.4</note></sound>
+    <sound name="night"><volume>0.3</volume><note pitch="C4">0.08</note><note pitch="G4">0.14</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="keeper">
+      <row>..hhhh..</row>
+      <row>.hhhhhh.</row>
+      <row>..pppp..</row>
+      <row>..pppp..</row>
+      <row>.******.</row>
+      <row>.******.</row>
+      <row>..****..</row>
+      <row>..*..*..</row>
+      <scale>3</scale>
+      <color>blue</color>
+      <color char="h">yellow</color>
+      <color char="p">peach</color>
+    </bitmap>
+    <bitmap name="moth">
+      <row>**....**</row>
+      <row>***bb***</row>
+      <row>.**bb**.</row>
+      <row>..*bb*..</row>
+      <row>.**bb**.</row>
+      <row>.*.bb.*.</row>
+      <scale>2</scale>
+      <color>lightgrey</color>
+      <color char="b">grey</color>
+    </bitmap>
+    <bitmap name="owl">
+      <row>*......*</row>
+      <row>.******.</row>
+      <row>.ew**we.</row>
+      <row>**e**e**</row>
+      <row>***yy***</row>
+      <row>.******.</row>
+      <row>..*..*..</row>
+      <scale>3</scale>
+      <color>brown</color>
+      <color char="e">gold</color>
+      <color char="w">white</color>
+      <color char="y">orange</color>
+    </bitmap>
+  </pictures>
+  <demo>
+    <seed>51702469</seed>
+    <seconds>30</seconds>
+    <press button="num1">0.5</press>
+    <release button="num1">0.567</release>
+    <press button="a">0.7</press>
+    <press button="s">0.7</press>
+    <release button="a">2.233</release>
+    <release button="s">2.233</release>
+    <press button="w">2.233</press>
+    <press button="a">2.417</press>
+    <release button="a">3.1</release>
+    <release button="w">3.1</release>
+    <press button="space">3.1</press>
+    <release button="space">3.25</release>
+    <press button="w">3.3</press>
+    <release button="w">4.083</release>
+    <press button="s">4.083</press>
+    <press button="space">4.083</press>
+    <release button="space">4.1</release>
+    <release button="s">4.4</release>
+    <press button="a">4.5</press>
+    <release button="a">4.7</release>
+    <press button="space">4.7</press>
+    <release button="space">4.85</release>
+    <press button="a">4.9</press>
+    <release button="a">5.417</release>
+    <press button="w">5.85</press>
+    <press button="space">5.85</press>
+    <release button="w">5.9</release>
+    <release button="space">5.9</release>
+    <press button="d">5.9</press>
+    <release button="d">6.3</release>
+    <press button="w">6.3</press>
+    <press button="d">6.5</press>
+    <release button="w">7.5</release>
+    <press button="s">7.5</press>
+    <release button="s">9.683</release>
+    <press button="w">9.683</press>
+    <release button="d">9.7</release>
+    <release button="w">10.1</release>
+    <press button="s">10.1</press>
+    <release button="s">10.3</release>
+    <press button="a">10.3</press>
+    <release button="a">10.7</release>
+    <press button="space">10.7</press>
+    <release button="space">10.85</release>
+    <press button="s">10.9</press>
+    <press button="d">11.1</press>
+    <release button="d">11.3</release>
+    <release button="s">11.3</release>
+    <press button="s">11.7</press>
+    <release button="s">11.9</release>
+    <press button="a">11.9</press>
+    <release button="a">12.1</release>
+    <press button="d">12.1</press>
+    <release button="d">12.3</release>
+    <press button="a">12.3</press>
+    <release button="a">12.45</release>
+    <press button="d">12.5</press>
+    <press button="space">12.5</press>
+    <release button="space">12.7</release>
+    <press button="w">12.7</press>
+    <release button="d">12.9</release>
+    <release button="w">12.9</release>
+    <press button="a">12.9</press>
+    <release button="a">13.1</release>
+    <press button="w">13.1</press>
+    <press button="d">13.3</press>
+    <release button="d">14</release>
+    <release button="w">14</release>
+    <press button="s">14</press>
+    <press button="space">14</press>
+    <release button="s">14.033</release>
+    <release button="space">14.033</release>
+    <press button="d">14.033</press>
+    <press button="w">14.033</press>
+    <release button="d">14.1</release>
+    <release button="w">14.1</release>
+    <press button="space">14.1</press>
+    <release button="space">14.25</release>
+    <press button="d">14.3</press>
+    <release button="d">15.033</release>
+    <press button="s">15.033</press>
+    <press button="space">15.033</press>
+    <release button="s">15.3</release>
+    <release button="space">15.45</release>
+    <press button="w">15.5</press>
+    <release button="w">16.1</release>
+    <press button="s">16.1</press>
+    <release button="s">16.5</release>
+    <press button="w">16.5</press>
+    <press button="space">16.5</press>
+    <release button="space">16.9</release>
+    <press button="a">16.9</press>
+    <release button="a">18.05</release>
+    <press button="space">18.05</press>
+    <release button="w">18.467</release>
+    <release button="space">18.467</release>
+    <press button="d">18.467</press>
+    <release button="d">18.517</release>
+    <press button="a">18.517</press>
+    <press button="s">18.517</press>
+    <release button="a">19.183</release>
+    <release button="s">19.183</release>
+    <press button="w">19.183</press>
+    <press button="a">19.45</press>
+    <release button="a">19.567</release>
+    <press button="d">19.567</press>
+    <release button="d">19.9</release>
+    <press button="a">19.9</press>
+    <release button="a">21.183</release>
+    <release button="w">21.183</release>
+    <press button="d">21.183</press>
+    <press button="s">21.183</press>
+    <release button="d">21.583</release>
+    <release button="s">21.583</release>
+    <press button="a">21.583</press>
+    <press button="space">21.583</press>
+    <release button="space">22.167</release>
+    <press button="w">22.167</press>
+    <release button="w">22.55</release>
+    <press button="space">22.55</press>
+    <release button="space">22.567</release>
+    <press button="s">22.567</press>
+    <release button="a">23.717</release>
+    <press button="d">23.717</press>
+    <release button="d">23.833</release>
+    <release button="s">23.833</release>
+    <press button="w">23.833</press>
+    <press button="space">23.833</press>
+    <release button="space">23.933</release>
+    <press button="d">23.933</press>
+    <release button="w">24.25</release>
+    <press button="s">24.25</press>
+    <release button="d">24.9</release>
+    <press button="a">24.9</press>
+    <release button="a">25.7</release>
+    <release button="s">25.7</release>
+    <press button="d">25.7</press>
+    <press button="s">25.9</press>
+    <release button="d">26.1</release>
+    <release button="s">26.1</release>
+    <press button="space">26.1</press>
+    <release button="space">26.25</release>
+    <press button="space">26.3</press>
+    <release button="space">26.5</release>
+    <press button="s">26.5</press>
+    <release button="s">26.55</release>
+    <press button="d">26.7</press>
+    <release button="d">27.3</release>
+    <press button="a">27.3</press>
+    <press button="w">27.3</press>
+    <release button="a">27.633</release>
+    <press button="d">27.633</press>
+    <release button="w">27.7</release>
+    <press button="s">27.7</press>
+    <release button="s">28.9</release>
+    <release button="d">30</release>
+  </demo>
+</game>

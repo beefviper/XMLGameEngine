@@ -1,6 +1,6 @@
 # The shipped games
 
-84 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
+85 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
 
 ## The key convention
 
@@ -41,6 +41,7 @@ The tables list only keys beyond that.
 | `subhunt` | A/D, Space rolls barrels | barrels off both sides, submarines laying mines, 90 seconds |
 | `hivebreaker` | W A S D fly, Space fires | a guard bee that [`<seek>`](objects.md#parts-of-an-object)s, the comb a moving map |
 | `picnic` | W A S D walk, the arrows throw; on a pad the left stick walks, the right one throws | an original arena shooter of the two-stick kind: a cat with a picnic, ants and wasps from every side, peas thrown eight ways while walking any other, by the [right stick](input.md#keys)'s four buttons; its computer plays the demo |
+| `lampkeeper` | W A S D or arrows walk, Space flashes | an original arena game: moths make for the lamp nearest each ([`<chase class>`](commands.md#steering)), and a flash startles every one [near and in sight](states.md#which-things), less the further off, but none behind a hedge; an owl flies at the nearest it can see; a night's points [count the lamps](format.md#counts-and-distances) still burning |
 | `mossworm` | W A S D move the gardener, Space throws a seed | an original garden shooter: a worm, a [chain](maps.md#cells) that [splits](maps.md#cells) where hit, through a bed of stones; an unseen line holding the gardener in the patch; a beetle zigzagging across it now and then, eating stones |
 
 ## Crossing, catching, duelling
@@ -70,7 +71,7 @@ The tables list only keys beyond that.
 | `cellarpests` | A/D walk, W or Space jumps; title 1 one player, 2 for Bess on the arrows | an original pest-bumping game for one or two: a knock through a shelf, [`<poses>`](pictures.md#poses-mirror-grip-and-blinking), a window [`<scale>`](format.md#window), [palette swaps](format.md#palette-swap), six phases |
 | `vinerun` | A/D run, Space jumps, W/S climb | an original explorer game: screens built from [pieces](objects.md#pieces-and-from), stone wheels, mud, hippos, four relics |
 | `robothalls` | W A S D walk and face, Space fires | an original robot-maze shooter: rooms as [maps](maps.md), robots that line up and fire, a warden that cannot be shot |
-| `threekeys` | W A S D walk, Space drops | an original quest: seven rooms, [`<carry />`](commands.md#touching), three trolls that wake (not Moss while the hero is in the reeds: [`touching=`](states.md#conditions)), a magpie that steals, three keys |
+| `threekeys` | W A S D walk, Space drops | an original quest: seven rooms, [`<carry />`](commands.md#touching), three trolls that wake (not Moss while the hero is in the reeds: [`<touching>`](states.md#which-things)), a magpie that steals, three keys |
 | `darkmanor` | W A S D walk, Space strikes a match | an original search: a manor seen only by [light](pictures.md#light-and-dark), a locket in three parts |
 | `cubehop` | W D S A hop up-right, down-right, down-left, up-left | an original hop-and-colour game: a stack of blocks drawn as a [map](maps.md), timed hops with an `<arc>`, a hornet hunting by hops, balloons |
 | `crumbs` | W A S D steer | an original maze chase: a mouse, crumbs and cheese in a kitchen maze drawn as a [map](maps.md), four cats hunting their own ways ([hunting](commands.md#hunting)); their schedule is a holder of waves in order ([a list](cards.md#the-pack)) |

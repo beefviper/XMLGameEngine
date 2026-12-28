@@ -34,7 +34,7 @@
     whose pieces fly apart <once /> and <then> despawn, goes out of play
     and brings in "centre", a pictureless mark at the middle; two seconds
     on, it is ready, and the ship comes back there once no hazard is within
-    150 of it (distance= with total="lowest": the nearest one).
+    150 of it (<distance>, and <remaining> none of those there).
   * A hunter falls due on a timer of the playing state, with a luck drawn
     (kept on "hunting"); a condition sends the small one when the luck is
     below the score over 40000, else the big one, and only when neither is
@@ -454,11 +454,7 @@
         </condition>
         <!-- the middle clear: the ship comes back -->
         <condition object="centre" variable="ready"><equal>1</equal>
-          <condition>
-            <any>
-              <condition class="hazard"><remaining>0</remaining></condition>
-              <condition class="hazard" distance="centre" total="lowest"><above>150</above></condition>
-            </any>
+          <condition class="hazard"><distance object="centre"><atmost>150</atmost></distance><remaining>0</remaining>
             <reveal object="ship" />
             <reset object="centre" />
           </condition>

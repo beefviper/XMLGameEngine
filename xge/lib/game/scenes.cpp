@@ -296,6 +296,13 @@ namespace xge
 			{
 				switch (value.kind)
 				{
+				case WrittenValue::Kind::Asked:
+				{
+					std::vector<WrittenCondition> one{ *value.asks };
+					conditions(one, context);
+					value.asks = std::make_shared<const WrittenCondition>(std::move(one.front()));
+					break;
+				}
 				case WrittenValue::Kind::Expression:
 				case WrittenValue::Kind::Centered:
 					value.text = names_.expression(value.text, context);
@@ -422,9 +429,8 @@ namespace xge
 				for (WrittenCondition& condition : conditions)
 				{
 					condition.filterObject = names_.object(condition.filterObject, context);
-					condition.distance = names_.object(condition.distance, context);
-					condition.sees = names_.object(condition.sees, context);
 					value(condition.threshold, context);
+					this->conditions(condition.places, context);
 					this->conditions(condition.parts, context);
 					this->conditions(condition.inner, context);
 					commands(condition.first, context);

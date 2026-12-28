@@ -22,7 +22,7 @@ A state is a **mode**: menu, play, pause, game over. It says what is shown, whic
 - **The number is content**, read as the game runs when it names something that changes (`<above>gun2.score</above>`, `Condition::live`). It replaced `object=`/`variable=` on the test tag, which read ambiguously.
 - **`<any>`** of `<condition>`s, one test each, since the tests of a real "or" are about different things. An "and" is a condition in a condition (below), so there is no `<all>`. Rejected: `and=`/`or=` chains, `<not>` (each test has its opposite).
 - **`total=`** (count, sum, highest, lowest) makes one number over everything matched, so "at least three bullets in flight" needs nothing new.
-- **`distance=`** measures to the nearest of a name; with `total="lowest"`, "nothing near" is one test (Void Drift's respawn).
+- **Where things are** is asked by [places](61-which-things.md) before the test (`<distance>`, `<touching>`, `<seen>`), so "nothing near" is a place and `<remaining>0</remaining>` (Void Drift's respawn). They took the place of `distance=` and `touching=`, attributes that each worked in a condition only.
 
 ### Conditions in conditions
 

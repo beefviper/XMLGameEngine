@@ -453,7 +453,8 @@ function speedOf(thing) {
   </xsl:template>
 
   <xsl:template name="conditions">
-    <xsl:if test="//condition/sees">
+    <xsl:if test="(//found/distance or //distance[not(*)]) and not(//aim or //chase or //seek or //pull)"><xsl:call-template name="aiming" /></xsl:if>
+    <xsl:if test="//sees | //seen">
       <xsl:text>
 // Whether the straight line from the middle of a thing to that of another goes
 // through none of the walls.
@@ -470,7 +471,7 @@ function canSee(thing, other, walls) {
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="//condition/sees or $dark and $shaded">
+    <xsl:if test="//sees or //seen or $dark and $shaded">
       <xsl:text>
 // Whether a wall lies on the straight way from a place, so far across and down.
 function isAcross(wall, x, y, across, down) {

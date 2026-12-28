@@ -29,8 +29,9 @@ namespace xge
 	// filters empty matches any object, same as an unfiltered collision rule.
 	//
 	// What is tested can also be a total over the matching objects in play
-	// (total="count", "sum", "highest", "lowest") or, per matching object,
-	// how far it is from the nearest of another (distance="name"). And a
+	// (total="count", "sum", "highest", "lowest"). Which objects those are,
+	// `places` says further: each keeps only the ones that are so (near
+	// something, in sight of it, in the cells round it). And a
 	// condition can be <all> or <any> of several <condition>s (each a test of
 	// its own, with no commands), which can hold <all>s and <any>s in turn:
 	// then `join` says which, the checks are `parts`, and the condition's own
@@ -44,7 +45,12 @@ namespace xge
 	// plain list the engine checks.
 	struct WrittenCondition
 	{
-		enum class Test { AtLeast, AtMost, Remaining, Above, Below, Equal, Shows, Lowest, Highest, Unequal, Sees };
+		enum class Test { AtLeast, AtMost, Remaining, Above, Below, Equal, Shows, Lowest, Highest, Unequal };
+		// Where a thing is, measured from what the place's own class= and
+		// object= name, or from the object asking when it names neither:
+		// <distance>, <touching>, <sees> (it sees that), <seen> (that sees
+		// it), <here />, <around> or <beside> (its cells), <nearest>.
+		enum class Where { None, Distance, Touching, Sees, Seen, Cells, Nearest };
 		enum class Join { None, All, Any };
 		// on="start": only the frame it starts holding; on="end": only the
 		// frame it stops; left out, every frame it holds.
@@ -55,13 +61,14 @@ namespace xge
 		std::string filterObject;
 		std::string variableName;
 		std::string total;    // total="...": "" (each object), count, sum, highest, lowest
-		std::string distance; // distance="...": the object or group measured to, or ""
 		std::string sprite;   // sprite="...": only those showing this look
-		// <sees object="player"><past class="wall" /></sees>: what each one
-		// looks for, and the classes the line to it must not cross.
-		std::string sees;
-		std::vector<std::string> past;
-		std::string touching; // touching="...": a class, or ""
+		// The places its things have to be in, all of them: each is a
+		// condition that says `where`, and whose test is of the distance, of
+		// how many are touched, or of how many of the nearest are kept.
+		std::vector<WrittenCondition> places;
+		Where where{ Where::None };
+		std::vector<std::string> past; // <sees>, <seen>: classes the line must not cross
+		CellPlace cells;               // Where::Cells
 		Test test{ Test::AtLeast };
 		WrittenValue threshold;      // the test tag's number
 		Join join{ Join::None };
@@ -77,7 +84,19 @@ namespace xge
 		// <enter> with an <otherwise>: no test; its commands are tried, and
 		// `unheld` runs when one of them is refused.
 		bool tries{ false };
+		// A command that holds places (<count>, <trigger class>, <chase>):
+		// its things are looked for once and it is run about them, with no
+		// condition written, so none is told of.
+		bool ofCommand{ false };
+		// In an action, a timer or a rule, when its commands name other: the
+		// names of what it can find.
+		std::vector<std::string> finds;
 	};
+
+	// The test in a condition of an action that finds things for its commands
+	// to name as other: the innermost that says class= or names an object
+	// other than self and other. Null when it has none.
+	const WrittenCondition* finderOf(const WrittenCondition& condition);
 
 	// Conditions holding conditions, as the plain list the engine checks in
 	// order: each inner one as an <all> of its holder's test and its own,
@@ -89,18 +108,17 @@ namespace xge
 	// against `against` that way.
 	enum class Compare { AtLeast, AtMost, Above, Below, Equal, Shows, Lowest, Highest, Unequal };
 	bool passes(Compare compare, float variable, float against) noexcept;
-
+	Compare compareOf(WrittenCondition::Test test) noexcept;
 
 	// What a condition tests: each matching object's variable, a total over
-	// the matching objects in play, or each one's distance to another.
+	// the matching objects in play, or nothing but that there are any.
 	enum class Total { None, Count, Sum, Highest, Lowest };
 
 	struct Condition
 	{
 		int line{ 0 }; // WrittenCondition::line
 		Name filterClass;
-		// "self": the object testing it (a rule's, an action's), as are
-		// distanceTo and sees; `selfReads` are the variables of its own a
+		// "self": the object testing it (a rule's, an action's); `selfReads` are the variables of its own a
 		// live number reads (self.worth).
 		Name filterObject;
 		bool saysSelf{ false };
@@ -110,16 +128,16 @@ namespace xge
 		std::vector<Name> selfReads;
 		Name variableName;
 		Total total{ Total::None };
-		Name distanceTo; // measured to the nearest one in play of this name or group
 		Name sprite;     // only those showing this look
-		// <sees>: each one holds while the straight line from its middle to
-		// the middle of the nearest of `sees` in play crosses nothing in play
-		// of a class in `past` (measured as 1, or 0 when it crosses).
-		Name sees;
+		// WrittenCondition::places, `where` (here `place`), `past` and `cells`.
+		std::vector<Condition> places;
+		WrittenCondition::Where place{ WrittenCondition::Where::None };
 		std::vector<Name> past;
-		// touching=: how many things in play of this class each one
-		// overlaps, this frame (standing in fire).
-		Name touching;
+		CellPlace cells;
+		// In an action: whether what it matches is what comes after it can
+		// call other (finderOf), and whether it says other itself.
+		bool finds{ false };
+		bool saysOther{ false };
 		WrittenCondition::Join join{ WrittenCondition::Join::None };
 		std::vector<Condition> parts;
 		Compare compare{ Compare::AtLeast };
@@ -172,6 +190,11 @@ namespace xge
 		std::shared_ptr<const WrittenCondition> written;
 		std::optional<Condition> test;
 		bool tries{ false }; // WrittenCondition::tries
+		bool ofCommand{ false }; // WrittenCondition::ofCommand
+		std::vector<bool> aboutFound;   // which commands name other: run for each thing found, the rest once after
+		// Its commands made, so checked, for each other thing it can find
+		// (WrittenCondition::finds), only until the load's checks.
+		std::vector<std::vector<Command>> loadChecks;
 		std::vector<Command> commands;
 		std::vector<Command> otherwise; // when it does not hold: WrittenCondition::unheld
 	};

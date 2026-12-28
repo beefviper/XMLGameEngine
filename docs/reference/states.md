@@ -144,13 +144,11 @@ It has no `self` unless it matches a class (below), so it names what it compares
 - **`variable="score"`** is the object's variable or, if none, one of its live numbers: `x`, `y`, `velocity.x`, `velocity.y`, `heading`, `altitude`, `rise`, `light`, `blink`; on cells `column`, `row`, `moves`; on a holder its [card numbers](cards.md#holders).
 - **The number is read as the game runs** when it names something that changes: `<above>gun2.score</above>`.
 - **`total=`**: one number over everything matched and in play: `count` (no variable), `sum`, `highest`, `lowest`.
-- **`distance="hero"`**: how far each matched object is from the nearest `hero`, middle to middle. With a total, over them all: `class="hazard" distance="centre" total="lowest"` with `<above>150</above>` is "nothing within 150 of the middle".
-- **`touching="reeds"`**: how many things in play of that class each matched object overlaps, every frame it does, not only the frame a touch starts (a collision rule's). What is touched needs its `<collisions />`. Three Keys' Moss wakes only while the hero is touching none: `<condition object="hero" touching="reeds"><equal>0</equal>`.
-- **`<sees object="player"><past class="wall" /></sees>`** in place of a number test: holds for each matched object whose straight line, middle to middle, to the nearest `player` crosses nothing in play of a `<past>` class. Of type `pixel`, a wall blocks only where it is drawn. Robot Halls' robots fire only at a scout they can see.
+- **Where the things are** is asked by [places](#which-things): `<distance>`, `<touching>`, `<sees>` and their fellows, before the test.
 - **Tests that must all hold** are a [condition in a condition](#conditions-in-conditions): the first test on the outer, the next inside it.
 
 ```xml
-<condition object="dragon" distance="hero"><below>160</below>
+<condition object="dragon"><distance object="hero"><below>160</below></distance>
   <condition object="dragon" sprite="asleep">
     <become object="dragon" sprite="awake" />
   </condition>
@@ -160,17 +158,64 @@ It has no `self` unless it matches a class (below), so it names what it compares
 - **`<any>`** holds when one of its tests does. Inside it a `<condition>` is a test alone, with no commands; an `<any>` can hold another. There is no `<all>`: an "or" whose choice needs two tests is two conditions, one for each way (Baseline: five points, or four against thirty or less).
 
 ```xml
-<condition>                                  <!-- Void Drift: the field clear, or the shards far from the middle -->
+<condition>                                  <!-- Picnic: a throw while either way is pressed -->
   <any>
-    <condition class="hazard"><remaining>0</remaining></condition>
-    <condition class="hazard" distance="centre" total="lowest"><above>150</above></condition>
+    <condition variable="aimx"><unequal>0</unequal></condition>
+    <condition variable="aimy"><unequal>0</unequal></condition>
   </any>
-  <reveal object="ship" />
+  <trigger action="throw" />
 </condition>
 ```
 
 - **`sprite="settling"`** looks only at the matched objects showing that look. With no test tag, showing it is the test: `<condition object="table" sprite="settling">` holds while the table shows `settling`. A look none of them has stops the load. Where a game is in its turn (betting, playing, settling) is best kept as a look of one object, changed with `<become>`, not as a number.
 - **`<lowest />` and `<highest />`** are tests too: they hold for the one matched whose variable is lowest (or highest) of all those matched, the first of a tie.
+
+### Which things
+
+A `class=` or `object=` says what kind of thing; a **place** says which of them, by where they are. Places stand first in what holds them, and each leaves only the things it is so of:
+
+| Place | Leaves those that |
+|---|---|
+| `<distance object="hero"><below>80</below></distance>` | are so far from the nearest `hero`, middle to middle; any of the number tests |
+| `<touching class="reeds" />`, with a number test `<equal>0</equal>` | overlap one, or so many, in play now, and not only as a touch starts (a collision rule's). What is touched needs its `<collisions />` |
+| `<sees object="hero"><past class="wall" /></sees>` | have the nearest `hero` in plain sight: the straight line, middle to middle, crosses nothing in play of a `<past>` class. Of type `pixel`, a wall blocks only where it is drawn |
+| `<seen object="guard"><past class="wall" /></seen>` | the nearest `guard` has in plain sight |
+| `<here />`, `<around>`, `<beside direction="down" />` | are in [those cells](maps.md#pushing-merging-and-counting) of a map |
+| `<nearest object="hero" />`, `<nearest>2</nearest>` | are the nearest one, or so many. It comes last, of those the others leave |
+
+- **Measured from** `object=`, `class=` or `who=`; with none of them, from the object whose action, timer or rule it is. A state has no such object, so there one is named.
+- **Then the test**, if there is one, is asked of the things left: `<remaining>0</remaining>` is "none of them there". Void Drift's ship comes back when no hazard is near the middle:
+
+```xml
+<condition class="hazard"><distance object="centre"><atmost>150</atmost></distance><remaining>0</remaining>
+  <reveal object="ship" />
+</condition>
+```
+
+They go in:
+
+| In | Which means |
+|---|---|
+| a `<condition>` | it holds for the things left, and with none it does not hold |
+| `<count>`, as a command or a [value](format.md#counts-and-distances) | how many are left |
+| `<distance>` as a [value](format.md#counts-and-distances) | how far the nearest of them is |
+| `<trigger class="..." action="..." />` | the action is run by each |
+| `<chase>`, `<aim>`, `<hunt>` | it goes for the nearest of them: `<chase class="moth">70<seen><past class="hedge" /></seen></chase>`; with none it is refused |
+
+**What a command does to them.** In an action or a timer, what a condition with a place finds is `other` to its commands, which run once for each. Lampkeeper's flash reaches every moth near it, but none behind a hedge:
+
+```xml
+<action name="flash">
+  <condition class="moth">
+    <distance><below>reach</below></distance>
+    <seen><past class="hedge" /></seen>
+    <dec who="other" variable="nerve">2</dec>
+    <trigger who="other" action="startle" />
+  </condition>
+</action>
+```
+
+All are found first, and then each is dealt with. In a state's condition they are [`self`](#self-and-others-in-a-condition). In a collision rule `other` is what was touched, so a condition there only asks; the rule triggers an action to find more.
 
 ### self and others in a condition
 

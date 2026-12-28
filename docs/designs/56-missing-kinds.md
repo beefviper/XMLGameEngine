@@ -21,9 +21,9 @@ Each was written as a small game and played with no window.
 
 | Kind | Said today by |
 |---|---|
-| Colouring lines round boxes (Amidar, Pepper II) | dots of a class that go when walked over, and one condition for every box: `<condition class="box" touching="plain"><equal>0</equal>` |
+| Colouring lines round boxes (Amidar, Pepper II) | dots of a class that go when walked over, and one condition for every box: `<condition class="box"><touching class="plain"><equal>0</equal></touching>` |
 | A maze made at random (Maze Craze, Amazing) | a map with every wall in it, and each room's `<random>` choosing which of two walls a small spawned object takes away. A hunter with `<search />` finds its way through. Walls spawned later are no walls to a walker, so take away, do not add |
-| Keys that go to the player nearest the ball | `<condition class="blue" distance="ball"><lowest />` gives `self` one look and `others` another, and the keys' trigger says `from=` that look |
+| Keys that go to the player nearest the ball | `<condition class="blue"><nearest object="ball" />` gives `self` one look and `others` another, and the keys' trigger says `from=` that look |
 | Bursting the colour group pressed | a flood, `<trigger class="tile"><around><straight /><alike variable="hue" /></around></trigger>`, then `<slide class="tile" direction="down" />` |
 
 ## Built since

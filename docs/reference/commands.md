@@ -70,8 +70,8 @@ An object out of play does nothing when its action is pressed or triggered; lett
 
 | Command | Does |
 |---|---|
-| `<chase object="hero">90<near>100</near></chase>` | heads straight for the nearest of that name at that speed, stopping within `<near>`, inside the step it is run in if it gets there. It acts once, so a timer repeats it |
-| `<aim object="man" />` | its next `<fire>`s go straight at where that one was. `<lined>8</lined>`: only along one of eight ways, within 8 pixels, else refused. `<lead object="shot" />`: at where it will be when a shot of that piece's speed meets it, if it keeps going as it goes (Void Drift's small hunter) |
+| `<chase object="hero">90<near>100</near></chase>`, `<chase class="lamp">40</chase>` | heads straight for the nearest of that name or class, or of [those some places leave](states.md#which-things), at that speed, stopping within `<near>`, inside the step it is run in if it gets there. It acts once, so a timer repeats it |
+| `<aim object="man" />`, `<aim class="raider" />` | its next `<fire>`s go straight at where that one was. `<lined>8</lined>`: only along one of eight ways, within 8 pixels, else refused. `<lead object="shot" />`: at where it will be when a shot of that piece's speed meets it, if it keeps going as it goes (Void Drift's small hunter) |
 | `<follow path="dive" />` | flies a [path](timers.md#paths); `object="aliens"` sends every one, `<stagger>0.15</stagger>` apart; `<nearest>2</nearest>` only the two nearest |
 | `<shift object="aliens"><x>sway.way</x></shift>` | moves those objects, and the places they fly home to; a reset puts them back |
 | `<go direction="left">speed</go>` | a [maze walker](maps.md#walking-a-map) turns that way at the first tile it can; on cells, keeps stepping |
@@ -132,7 +132,7 @@ What stands in a `<hunt>`, after its speed, says what the walker heads for inste
 | `<dec variable="duckling.lives" />` | takes 1, or the amount, off; may go below 0 |
 | `<set variable="target">value</set>`, `<set group="dice" variable="kept">0</set>` | an object's variable or a live number (`x`, `y`, `velocity.x`, `velocity.y`, `heading`, `altitude`, `rise`, `light`, `blink`). With `group=`, every member's: `variable=` is then the members' own name for it |
 | `<copy variable="ship.score" into="best.score" />` | the second takes the first's number now |
-| `<count class="black" into="score.black" />` | how many of that class are in play; with [`<here />`, `<around>` or `<beside>`](maps.md#pushing-merging-and-counting), how many in those cells, of anything with no `class=` |
+| `<count class="black" into="score.black" />` | how many of that class are in play; with [places](states.md#which-things) in it, how many of those they leave (in cells, of anything with no `class=`) |
 | `<match group="dials" with="setting" variable="hue" into="status.right" />` | how many members of the two hold the same `hue` at the same place, the first with the first and so on; with `<anywhere />` inside, how many numbers the two share wherever they are, each member counted once (Tumblers: right is the by-place count, the near ones are anywhere less right). Each is a group (its members in order) or a [holder](cards.md#holders) (its items from the bottom) |
 | `<rank variable="entry.score" into="table" />` | the entry takes its place in a [table of the best](states.md#a-table-of-the-best) |
 
@@ -171,7 +171,7 @@ An object with **`<words>`** holds one of them, drawn at random as it comes into
 | `<push state="paused" />` | puts that state over the current one |
 | `<pop />` | back to the state below (never past the first) |
 | `<pop state="over" />` | this state goes and that one takes its place |
-| `<trigger object="ship" action="fire" />` | runs an object's action as one press. On a group, each member. `from="normal"` only those showing that look (on a key, the look at the press). In an object's own places `object=` may be left out. In a key's input it may hold an [`<otherwise>`](input.md#keys). `class="square"` with [`<around />`](maps.md#pushing-merging-and-counting): those of the class in the cells round it |
+| `<trigger object="ship" action="fire" />` | runs an object's action as one press. On a group, each member. `from="normal"` only those showing that look (on a key, the look at the press). In an object's own places `object=` may be left out. In a key's input it may hold an [`<otherwise>`](input.md#keys). `class="square"` with [`<around />`](maps.md#pushing-merging-and-counting): those of the class in the cells round it, or in any other [places](states.md#which-things) |
 | `<alternate>`, `<pass />`, `<out />` | players taking turns, [each with a game of their own](states.md#alternating-games); `<pass />` also hands on a [players group](states.md#players-as-a-group)'s turn |
 | `<people>2</people>` | how many [seats](input.md#seats) people take |
 | `<undo />` | takes back the [last press that changed the game](maps.md#pushing-merging-and-counting) |
@@ -205,7 +205,7 @@ A condition there can hold conditions, with a `<first>` and an `<otherwise>`, ru
 </action>
 ```
 
-In an object's timer the test is about the object, as in an action: Homefold's lambs follow, every tenth of a second, while the shepherd is near. A state's or scene's timer has no object, so its condition names what it tests.
+In an object's timer the test is about the object, as in an action: Homefold's lambs follow, every tenth of a second, while the shepherd is near. A state's or scene's timer has no object, so its condition names what it tests. One with a [place](states.md#which-things) in it does its commands to each thing found, as `other`.
 
 ## Mistakes the loader catches
 

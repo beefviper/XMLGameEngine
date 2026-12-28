@@ -590,8 +590,8 @@ namespace xge
 		Name projectileName;
 	};
 
-	// Cells about an object on a map of cells, for a <count> or a
-	// <trigger>: <here /> its own cell (on any map of cells laid in the
+	// Cells about an object on a map of cells, a place a thing can be in:
+	// <here /> its own cell (on any map of cells laid in the
 	// same place), <around /> the eight cells round it (<straight />: only
 	// the four beside it), there too, <beside direction="down-left" /> the
 	// one cell that way. <alike variable="v" /> in <around>: only pieces
@@ -605,7 +605,6 @@ namespace xge
 		// <beside>: that way, a cell across and a cell down (0: none).
 		int across{};
 		int down{};
-		bool any() const noexcept { return where != Where::None; }
 	};
 
 	// <trigger object="objectName" action="actionName" /> - only ever appears in a
@@ -619,11 +618,9 @@ namespace xge
 		// In a key's commands: how many after it are its <otherwise>, run
 		// only when its action is refused (Engine::runAsPress).
 		int otherwise{ 0 };
-		// <here /> or <around /> with class=: each piece of that class in
-		// those cells about the object running it, each one once a press
+		// With places: each thing found (Doer::found), each one once a press
 		// however the actions call one another (Minesweeper's flood).
-		Name objClass{};
-		CellPlace place{};
+		bool aboutFound{ false };
 	};
 
 	// <reset object="objectName" /> - only ever appears in a State's <input> or
@@ -865,9 +862,8 @@ namespace xge
 	{
 		Name objClass;
 		VariableName target;
-		// <here /> or <around />: only those in those cells about the
-		// object running it.
-		CellPlace place;
+		// With places: how many were found (Doer::found).
+		bool aboutFound{ false };
 	};
 
 	// <match group="guess" with="code" variable="hue" into="board.right" />:
@@ -995,6 +991,7 @@ namespace xge
 	// --- What the XML says, before any of it is evaluated.
 
 	struct WrittenOperation;
+	struct WrittenCondition;
 
 	// A value in the XML: an element's content wherever a number is wanted.
 	// A text (one number or one name), a <random>, an operation (Formula),
@@ -1004,7 +1001,7 @@ namespace xge
 	// and one in load/expr's evaluate.
 	struct WrittenValue
 	{
-		enum class Kind { Expression, Random, Formula, Centered };
+		enum class Kind { Expression, Random, Formula, Centered, Asked };
 
 		Kind kind{ Kind::Expression };
 
@@ -1036,6 +1033,12 @@ namespace xge
 		// of two operands, `min` and `max` (each an expression or an operation),
 		// and min and max above left empty.
 		std::shared_ptr<const std::vector<WrittenOperation>> operations;
+
+		// Asked: <count class="enemy" /> or <distance object="hero" />, of the
+		// things this condition is about (its places too): how many they are
+		// (its total is count), or how far the nearest is from what its last
+		// place, a <nearest>, is measured from.
+		std::shared_ptr<const WrittenCondition> asks;
 
 		// update="live": worked out again every frame from what it reads, not
 		// once as the game loads. Only an object's <variable>, the halves of
@@ -1338,10 +1341,9 @@ namespace xge
 
 	// <trigger>: in a key's input, how many commands after it are its
 	// <otherwise>; with class=, the cells about the one running it.
-	struct WrittenTrigger { int otherwise{ 0 }; CellPlace cells; static auto values(auto&) { return std::tie(); } };
+	struct WrittenTrigger { int otherwise{ 0 }; static auto values(auto&) { return std::tie(); } };
 
 	// <count class="..." into="..."><here /> or <around /></count>.
-	struct WrittenCount { CellPlace cells; static auto values(auto&) { return std::tie(); } };
 
 	// <settle><fall class="..." /></settle>.
 	struct WrittenSettle { bool falls{ false }; std::string fallClass; static auto values(auto&) { return std::tie(); } };
@@ -1363,7 +1365,7 @@ namespace xge
 	using WrittenOwn = std::variant<std::monostate, WrittenBounce, WrittenHop, WrittenSpawn,
 		WrittenInc, WrittenDec, WrittenSet, WrittenJump, WrittenKnock, WrittenPass, WrittenReveal, WrittenGo, WrittenWander, WrittenClimb,
 		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenAim, WrittenShift,
-		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenCount, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace>;
+		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace>;
 
 	// Each number among a verb's own parts that was written: a WrittenValue, or
 	// an optional one, or pair, that holds something.
@@ -1412,6 +1414,7 @@ namespace xge
 		std::string scene;     // enter, reset
 		std::string way;       // enter, reset: a way of the current scene
 		std::string from;      // become, trigger: only one showing this look
+		bool aboutFound{ false }; // count, trigger: run once about all its condition found (WrittenCondition::ofCommand)
 		// condition (a <condition> in an action): its test, and its commands
 		// as the test's own (shared; copied before it is changed). An <enter>
 		// with an <otherwise> is one too (WrittenCondition::tries).

@@ -7,6 +7,7 @@
 
 #include "engine/keys.h"
 #include "load/merge.h"
+#include "load/places.h"
 #include "load/reading.h"
 #include "load/spelling.h"
 #include "verbs/verb.h"
@@ -1145,7 +1146,7 @@ namespace xge
 			for (std::unique_ptr<XmlNode> node = std::move(first); node != nullptr; node = node->getNextSibling())
 			{
 				std::unique_ptr<XmlNode> otherwise = node->getName() == "trigger" ? node->getFirstChild() : nullptr;
-				if (!otherwise)
+				if (!otherwise || isPlace(otherwise->getName()))
 				{
 					commands.push_back(readCommand(*node, where));
 					continue;
@@ -3250,45 +3251,21 @@ namespace xge
 			}
 			written.variableName = node.getAttribute("variable");
 			written.total = node.getAttribute("total");
-			written.distance = node.getAttribute("distance");
-			written.touching = node.getAttribute("touching");
-			if (!written.distance.empty() && !written.touching.empty()) { fail(here, "has distance= and touching=; a condition measures one"); }
-			// distance= and touching= each measure something of every one in place of a variable.
-			const std::string& measured = written.distance.empty() ? written.touching : written.distance;
 			written.sprite = node.getAttribute("sprite");
 
-			std::unique_ptr<XmlNode> test = node.getFirstChild();
-
-			// <sees object>: the line from each one to the nearest of that
-			// crosses nothing of the classes its <past>s name.
-			if (test && test->getName() == "sees")
-			{
-				const std::string seesHere = here + " > <sees>";
-				if (!written.variableName.empty() || !written.total.empty() || !measured.empty())
-				{
-					fail(here, "<sees> looks along a line, so the condition has no variable=, total= or distance=");
-				}
-				written.test = WrittenCondition::Test::Sees;
-				// One or more <past class>es (the schema).
-				written.sees = test->getAttribute("object");
-				for (std::unique_ptr<XmlNode> past = test->getFirstChild(); past != nullptr; past = past->getNextSibling())
-				{
-					written.past.push_back(past->getAttribute("class"));
-				}
-				return test->getNextSibling();
-			}
+			std::unique_ptr<XmlNode> test = readPlaces(node, here, written.places);
 
 			// No test tag: with sprite=, showing that look is the test; with
-			// class= or object= alone, being there is (each of them, for
-			// commands that name self).
+			// class=, object= or a place alone, being there is (each of them,
+			// for commands that name self).
 			static const std::set<std::string> tests{ "atleast", "atmost", "above", "below", "equal", "unequal", "remaining", "lowest", "highest", "all", "any" };
-			const bool named = !written.filterClass.empty() || !written.filterObject.empty();
+			const bool named = !written.filterClass.empty() || !written.filterObject.empty() || !written.places.empty();
 			if (named && (!test || !tests.contains(test->getName()))
-				&& (!written.sprite.empty() || (written.variableName.empty() && written.total.empty() && measured.empty())))
+				&& (!written.sprite.empty() || (written.variableName.empty() && written.total.empty())))
 			{
-				if (!written.variableName.empty() || !written.total.empty() || !measured.empty())
+				if (!written.variableName.empty() || !written.total.empty())
 				{
-					fail(here, "has variable=, total= or distance= but no test of them; add an <atleast>, <atmost>, <above>, <below> or <equal>");
+					fail(here, "has variable= or total= but no test of them; add an <atleast>, <atmost>, <above>, <below> or <equal>");
 				}
 				written.test = WrittenCondition::Test::Shows;
 				return test;
@@ -3300,20 +3277,15 @@ namespace xge
 			// <any>: several checks, each a test of its own.
 			if (testName == "any")
 			{
-				if (!written.filterClass.empty() || !written.filterObject.empty() || !written.variableName.empty() || !written.total.empty() || !measured.empty() || !written.sprite.empty())
+				if (!written.filterClass.empty() || !written.filterObject.empty() || !written.variableName.empty() || !written.total.empty() || !written.places.empty() || !written.sprite.empty())
 				{
-					fail(here, "<" + testName + "> says what is tested in each of its <condition>s, so the condition has no class=, object=, variable=, total=, distance= or sprite=");
+					fail(here, "<" + testName + "> says what is tested in each of its <condition>s, so the condition has no class=, object=, variable=, total=, sprite= or place");
 				}
 				readJoin(*test, here + " > <" + testName + ">", written);
 				return test->getNextSibling();
 			}
 
-			if (testName == "atleast") { written.test = WrittenCondition::Test::AtLeast; }
-			else if (testName == "atmost") { written.test = WrittenCondition::Test::AtMost; }
-			else if (testName == "above") { written.test = WrittenCondition::Test::Above; }
-			else if (testName == "below") { written.test = WrittenCondition::Test::Below; }
-			else if (testName == "equal") { written.test = WrittenCondition::Test::Equal; }
-			else if (testName == "unequal") { written.test = WrittenCondition::Test::Unequal; }
+			if (isNumberTest(testName, written.test)) {}
 			else if (testName == "remaining") { written.test = WrittenCondition::Test::Remaining; }
 			else if (testName == "lowest") { written.test = WrittenCondition::Test::Lowest; }
 			else if (testName == "highest") { written.test = WrittenCondition::Test::Highest; }
@@ -3323,16 +3295,14 @@ namespace xge
 			if (written.test == WrittenCondition::Test::Lowest || written.test == WrittenCondition::Test::Highest)
 			{
 				if (!written.total.empty()) { fail(here, "<" + testName + " /> holds for one of those matched, so it takes no total= (total=\"" + testName + "\" is the number itself)"); }
-				if (written.variableName.empty() && measured.empty()) { fail(here, "<" + testName + " /> compares a variable, so it needs variable=\"...\""); }
+				if (written.variableName.empty()) { fail(here, "<" + testName + " /> compares a variable, so it needs variable=\"...\""); }
 				return test->getNextSibling();
 			}
 
 			const bool remaining = written.test == WrittenCondition::Test::Remaining;
-			if (written.total == "count" && !measured.empty()) { fail(here, "total=\"count\" counts the objects in play, so it measures no distance="); }
-			if (remaining && (!written.total.empty() || !measured.empty())) { fail(here, "<remaining> counts what is in play, so it takes no total= or distance="); }
-			if (!measured.empty() && !written.variableName.empty()) { fail(here, "distance= and touching= are measured in place of a variable, so the condition reads no variable="); }
+			if (remaining && !written.total.empty()) { fail(here, "<remaining> counts what is in play, so it takes no total="); }
 			if (written.total == "count" && !written.variableName.empty()) { fail(here, "total=\"count\" counts the objects in play, so it reads no variable="); }
-			if (!remaining && written.variableName.empty() && written.total != "count" && measured.empty())
+			if (!remaining && written.variableName.empty() && written.total != "count")
 			{
 				fail(here, "<" + testName + "> reads a variable, so it needs variable=\"...\"");
 			}
@@ -3373,7 +3343,7 @@ namespace xge
 			static const std::set<std::string> attributes{ "class", "object", "who", "variable", "total", "distance", "touching", "sprite" };
 			const std::unique_ptr<XmlNode> head = condition.getFirstChild();
 			const bool tests = std::any_of(attributes.begin(), attributes.end(), [&](const std::string& each) { return !condition.getAttribute(each).empty(); })
-				|| (head && (head->getName() == "any" || head->getName() == "sees" || head->getName() == "atleast" || head->getName() == "atmost" || head->getName() == "above"
+				|| (head && (head->getName() == "any" || isPlace(head->getName()) || head->getName() == "atleast" || head->getName() == "atmost" || head->getName() == "above"
 					|| head->getName() == "below" || head->getName() == "equal" || head->getName() == "unequal" || head->getName() == "remaining"));
 			bool holding = false;
 			for (std::unique_ptr<XmlNode> each = condition.getFirstChild(); each; each = each->getNextSibling())

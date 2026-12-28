@@ -156,8 +156,8 @@ namespace xge
 			path.push_back(step);
 			for (const Command& command : found->second)
 			{
-				// One about the cells round it may come round: each piece runs
-				// at most once a press (Game::triggerAbout).
+				// One about things found may come round: each runs at most once
+				// a press (CommandExecutor::triggerFound).
 				if (const auto* when = std::get_if<CmdWhen>(&command); when && when->body)
 				{
 					std::vector<Command> both = when->body->commands;
@@ -165,11 +165,11 @@ namespace xge
 					for (const Command& inner : both)
 					{
 						const auto* nested = std::get_if<CmdTriggerAction>(&shapeOf(inner));
-						if (nested && !nested->place.any()) { checkTriggerLoop(objects, nested->object, nested->action, path, where); }
+						if (nested && !nested->aboutFound) { checkTriggerLoop(objects, nested->object, nested->action, path, where); }
 					}
 				}
 				const auto* trigger = std::get_if<CmdTriggerAction>(&shapeOf(command));
-				if (trigger && !trigger->place.any())
+				if (trigger && !trigger->aboutFound)
 				{
 					checkTriggerLoop(objects, trigger->object, trigger->action, path, where);
 				}
@@ -384,15 +384,40 @@ namespace xge
 		// middle of play.
 		void checkCommand(const Command& command, const Checking& checking)
 		{
+			// A <trigger> about things found: some of what it looks for has
+			// the action.
+			const auto checkFoundAct = [](const WhenBody& body, const Checking& among)
+			{
+				const auto* trigger = std::get_if<CmdTriggerAction>(&shapeOf(body.commands.front()));
+				if (!trigger) { return; }
+				const WrittenCondition& sought = *body.written;
+				const bool any = std::any_of(among.objects.begin(), among.objects.end(), [&](const Object& object)
+					{
+						return (sought.filterClass.empty() || object.objClass == sought.filterClass) && (sought.filterObject.empty() || object.named(sought.filterObject))
+							&& object.kind->action.count(trigger->action) != 0;
+					});
+				if (any) { return; }
+				throw std::runtime_error(among.where + ": <trigger action=\"" + trigger->action + "\""
+					+ (sought.filterClass.empty() ? " object=\"" + sought.filterObject + "\">: nothing of that name" : " class=\"" + sought.filterClass + "\">: no object of that class") + " has an action of that name");
+			};
 			if (const auto* when = std::get_if<CmdWhen>(&command))
 			{
 				if (!when->body) { return; }
-				const std::string inside = checking.where + " > <condition>";
+				const std::string inside = when->body->ofCommand ? checking.where : checking.where + " > <condition>";
+				if (when->body->ofCommand) { checkFoundAct(*when->body, checking); }
 				for (const Command& inner : when->body->commands)
 				{
 					checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts });
 				}
+				for (const std::vector<Command>& made : std::exchange(when->body->loadChecks, {}))
+				{
+					for (const Command& inner : made) { checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts }); }
+				}
 				for (const Command& inner : when->body->otherwise) { checkCommand(inner, checking); }
+				if (!when->body->test && !when->body->tries)
+				{
+					throw std::runtime_error(checking.where + ": a command here cannot look for things by where they are; it can in an action, a timer, a key, a <condition> or a <collision>");
+				}
 				return;
 			}
 			const Verb* verb = verbOf(command);

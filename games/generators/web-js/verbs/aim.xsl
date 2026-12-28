@@ -55,10 +55,12 @@
     <xsl:param name="it" />
     <xsl:variable name="named" select="$kinds[ancestor-or-self::*[self::object or self::group]/@name = current()/@object] | $objects[self::member][@name = current()/@object]" />
     <xsl:choose>
-      <xsl:when test="count($named) = 1 and $named[self::object or self::member] and count(($named/self::object | $named/self::member/parent::group) | $dying) != count($dying)"><xsl:apply-templates select="$named" mode="called" /></xsl:when>
+      <xsl:when test="not(not(self::sees) and (distance or sees or seen)) and count($named) = 1 and $named[self::object or self::member] and count(($named/self::object | $named/self::member/parent::group) | $dying) != count($dying)"><xsl:apply-templates select="$named" mode="called" /></xsl:when>
       <xsl:otherwise>
         <xsl:value-of select="concat('nearest(', $it, ', ')" />
         <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$named" /></xsl:call-template>
+        <!-- of those that are where it asks -->
+        <xsl:if test="not(self::sees) and (distance or sees or seen)"><xsl:text>.filter(other =&gt; </xsl:text><xsl:call-template name="where-it-is"><xsl:with-param name="one" select="'other'" /><xsl:with-param name="it" select="$it" /></xsl:call-template><xsl:text>)</xsl:text></xsl:if>
         <xsl:text>)</xsl:text>
       </xsl:otherwise>
     </xsl:choose>

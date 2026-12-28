@@ -9,7 +9,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:key name="seen-past" match="sees/past" use="@class" />
+  <xsl:key name="seen-past" match="sees/past | seen/past" use="@class" />
   <!-- groups of groups of a class, those not in one of them, and the things alone -->
   <xsl:variable name="in-sight" select="($outer-groups | $kinds)[key('seen-past', @class)]" />
 
@@ -28,9 +28,14 @@
   <xsl:template match="sees" mode="test">
     <xsl:param name="thing" />
     <xsl:variable name="to"><xsl:call-template name="nearest-of"><xsl:with-param name="name" select="@object" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:variable>
+    <xsl:call-template name="sees-past"><xsl:with-param name="one" select="$thing" /><xsl:with-param name="to" select="$to" /></xsl:call-template>
+  </xsl:template>
+  <xsl:template name="sees-past">
+    <xsl:param name="one" />
+    <xsl:param name="to" />
     <xsl:for-each select="$in-sight[@class = current()/past/@class]">
       <xsl:if test="position() &gt; 1"> &amp;&amp; </xsl:if>
-      <xsl:value-of select="concat('sees(', $thing, ', ', $to, ', ')" />
+      <xsl:value-of select="concat('sees(', $one, ', ', $to, ', ')" />
       <xsl:choose>
         <xsl:when test="group"><xsl:apply-templates select="." mode="list" /></xsl:when>
         <xsl:otherwise><xsl:call-template name="all-of" /></xsl:otherwise>
@@ -61,7 +66,8 @@ inline bool crosses(sf::Vector2f from, sf::Vector2f way, const Thing&amp; thing)
 }
 </xsl:template>
 
-  <xsl:template match="sees" mode="verb">
+  <xsl:template match="seen" mode="verb"><xsl:if test="not(//sees)"><xsl:call-template name="sees-verb" /></xsl:if></xsl:template>
+  <xsl:template match="sees" mode="verb" name="sees-verb">
     <xsl:if test="not($darks and $opaque)"><xsl:call-template name="crossing" /></xsl:if>
     <xsl:variable name="arrays" select="$in-sight[columns or rows]" />
     <xsl:variable name="few" select="$in-sight[not(group or columns or rows)]" />
