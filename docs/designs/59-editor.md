@@ -34,7 +34,7 @@ An edit is played at once in the other window, as [today](53-gui.md#the-inspecto
 
 ## Ways to read the rules
 
-The file stays XML; a view is only a way to look at it (the author's idea). Chosen for the editor, from a mockup: two views side by side, always in step, beside the tree and the XML itself. The wording of the two text ones is still open.
+The file stays XML; a view is only a way to look at it (the author's idea). Chosen for the editor, from [a mockup](mockups/editor-views.html) to open in a browser: two views side by side, always in step, beside the tree and the XML itself. The wording of the two text ones is still open.
 
 | View | For | The ball meeting a paddle |
 |---|---|---|
