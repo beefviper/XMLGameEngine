@@ -35,7 +35,8 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [H. Drawn by the graphics card](#h-drawn-by-the-graphics-card) | turning, mirroring, tinting and fading done as things are drawn, with no copies; today's drawing kept as the software one | L, in steps | chosen |
 | [E. Light](#e-light) | darkness by degrees, soft and coloured light, shadows, a torch's beam, day and night | L, in steps | chosen |
 | [P. Particles](#p-particles) | sparks, smoke and rain by the hundred | M | chosen |
-| [I. Bars, menus and talk](#i-bars-menus-and-talk) | a gauge that follows a number, menus to move through, boxes of talk, things carried | L, in steps | proposed |
+| [I. Bars, menus and talk](#i-bars-menus-and-talk) | a gauge that follows a number, menus to move through, boxes of talk, things carried | L, in steps | chosen |
+| [Y. Typed words](#y-typed-words) | a name typed in and kept, and words a game can look into: word games | L, in steps | proposed |
 | [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | **Better games** | | | |
@@ -208,7 +209,7 @@ What to watch: nine of the shipped games turn things that touch by their **pixel
 
 ### I. Bars, menus and talk
 
-**Why.** Each is made by a trick, or not at all: Junk Storm's fuel gauge is a green strip with a black cover slid over it, a title's options are a key each, and nobody can say more than fits a line. The interface stays ordinary objects, drawn last; with a camera it is [a layer that does not move](designs/57-ideas.md#layers-right-after-the-camera). The words are suggestions.
+**Why.** Each is made by a trick, or not at all: Junk Storm's fuel gauge is a green strip with a black cover slid over it, a title's options are a key each, and nobody can say more than fits a line. The interface stays ordinary objects, with no word or layer of its own; with a camera, any object may [keep its place in the window](designs/57-ideas.md#layers-right-after-the-camera). The words are suggestions.
 
 - [ ] **1. A bar (S).** A picture whose filled share follows a live number out of a most, in any of four directions, its color changing at a share; or a row of small pictures, so many full (hearts). **Check:** Junk Storm's gauge is one object.
 - [ ] **2. A menu (M).** A list of choices with one marked, moved by keys, a pad or the mouse, each with commands; one may step a value (a level, a volume); a menu under a menu is a state pushed over it. **Check:** a shipped title's options become one.
@@ -216,6 +217,19 @@ What to watch: nine of the shipped games turn things that touch by their **pixel
 - [ ] **4. Talk (M).** Who speaks, pages turned by a key, and answers to choose from (a menu), each with commands. Its frame can be [block M](#m-maps-that-draw-themselves)'s outline.
 - [ ] **5. Things carried (M).** An inventory as a holder, as cards have: so many places, like things counted together, one chosen to use. First tried with today's holders, to see what is missing.
 - [ ] **6. A small adventure** of one screen a room that uses them all, with its tests and both generators.
+
+### Y. Typed words
+
+**Why.** Swarm Dive takes three initials in three states, a letter at a time, up and down, and keeps each as a number. A name, a guess or an answer cannot be typed. The words are suggestions.
+
+- [ ] **1. Letters as typed (M).** A window reports the character typed beside the key pressed, since they are not the same on every keyboard. **Check:** the window test types a small letter, a capital and a digit in every library.
+- [ ] **2. A field to type in (M).** Words an object holds: at most so many letters, of which kinds, with a cursor and backspace, and commands when done; by a pad, letters turned up and down. **Check:** a test types, corrects and ends a name.
+- [ ] **3. Names kept (S).** What is held goes where a number does: into a table of the best, from one object to another, and into a save. **Check:** Swarm Dive's three states become one field.
+- [ ] **4. A word as a row of letters (M).** Its letters are members like any group's, so `<match>` tells which are right and which are only in it, a letter can be looked for, and a letter can lie on a cell. **Check:** a hidden-word game and a guess-in-six game, both original.
+- [ ] **5. Lists of words (S).** A named list, in the game or a file beside it, to draw from and to ask whether a word is in it.
+- [ ] **6. Two words as an order (M):** TAKE LAMP, a list of deeds and one of things, with others that mean the same. **Check:** a small text adventure.
+
+No arithmetic on text: no cutting, joining or replacing. A game that needs one says so first.
 
 ### L. Places that go on
 
@@ -314,7 +328,7 @@ Not ordered and not decided. Each item points at the design file that holds the 
 |---|---|
 | **Moves as timelines** (key sequences, blocking, hit-stun, rounds) | Animations that run once and a hitbox per frame are built; `sparring` proves them. Stop before combos |
 | **A deck of single cards**, each its own picture and numbers ([cards](designs/27-cards.md)) | Wait until a game cannot be written without it |
-| **Typed text, a word as data** (Hangman's hidden word asked for any letter, word games, initials beyond `<letter>`) | Small genre, large addition: version 2 unless the author says otherwise |
+| **Typed text, a word as data** | [Block Y](#y-typed-words) |
 | **Sums among cards** (Cribbage's fifteens), **a partner's hand played for them** (Bridge) | One pattern word and one turn word, each for a single game: wait for the game |
 | **Standard kinds found missing** | [Block K](#k-kinds-of-game-still-missing) |
 

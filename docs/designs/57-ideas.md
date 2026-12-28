@@ -38,7 +38,8 @@ Suggested, not decided, and talked over again with the camera: the two are close
 ```
 
 - **A name and an optional number** (the author's idea, after BASIC's line numbers): the name is what a game calls it, the number where it is drawn. Left out, the engine numbers them as written. Gaps let a scene put a layer of its own between two of the game's.
-- **`<scroll>`** is the share of the camera's movement it follows: 1 left out, less for hills far off, 0 for a score that stays put, so a HUD is a layer and no system of its own.
+- **`<scroll>`** is the share of the camera's movement it follows: 1 left out, less for hills far off, 0 for one that never moves.
+- **Nothing is reserved for a HUD** (the author): any object on any layer may be told to keep its place in the window, and one that does is a display. The layer's names are the game's own.
 - **`<repeat />`** tiles it without end.
 - **Drawing only.** What touches what is still said by class.
 - Open: which layer a thing is on that names none (suggested: one is marked the usual one).
