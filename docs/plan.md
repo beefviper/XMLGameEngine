@@ -92,11 +92,11 @@ The number is the order, which may change; the letter is the block's name, which
 
 ### A. What a thing notices
 
-**Why.** `<sees>` looks all round and as far as the screen, so a guard cannot be slipped past from behind. The words are suggestions.
+**Why.** `<sees>` looks all round and as far as the screen, so a guard cannot be slipped past from behind. The words proposed, and why, are in [the design](designs/63-noticing.md), which ends with three questions **for the author**; nothing is built before the answers.
 
-- [ ] **1. A cone of sight (S).** An angle and a reach in `<sees>`, about the way the watcher faces. **Check:** seen in front, not behind, not past the reach, not through a wall.
+- [ ] **1. A cone of sight (S).** A `<sight>` with an angle and a reach, about the way the watcher faces. **Check:** seen in front, not behind, not past the reach, not through a wall.
 - [ ] **2. The cone drawn (S),** cut off by walls, for a player to read. It shares its shape with a light that walls block.
-- [ ] **3. A noise (S).** Something done makes one with a reach, and what is near enough hears where it was; walls may dull it. **Check:** a running step is heard, a creeping one is not.
+- [ ] **3. A noise (S).** Something done makes one with a reach, and what is near enough hears where it was; walls stop it. **Check:** a running step is heard, a creeping one is not.
 - [ ] **4. Where it was last seen (S).** A place kept to `<hunt>` or `<chase>` toward once the quarry is out of sight. **Check:** a guard goes to the corner the player turned, not to the player.
 - [ ] **5. A stealth game** of one screen, original, that needs all four, with its tests and both generators.
 
