@@ -43,6 +43,18 @@ Suggested, not decided, and talked over again with the camera: the two are close
 - **Drawing only.** What touches what is still said by class.
 - Open: which layer a thing is on that names none (suggested: one is marked the usual one).
 
+## Walls that draw themselves
+
+Suggested, for [the plan's block M](../plan.md#m-maps-that-draw-themselves). A map should say only where the walls are; corners, ends and T shapes come from which neighbours are walls too. Two ways, as a picture is either drawn by the engine or brought by the game:
+
+- **An outline, drawn by the engine** (the author's idea: neon lines, or a pattern bent round the corners). It is worked out from the edge of the whole wall inward: lines of a thickness and a color, one inside the other, then a fill; or a small pattern of characters whose first row lies along the edge, repeated along it.
+  - Measuring from the edge is what makes it one rule: a bend, an end, a T and a block three tiles thick need nothing of their own. Tried on Crumbs' maze, all three came out right.
+  - A margin keeps the wall in from its tile, and a radius rounds the corners.
+  - A pattern's length should divide the tile, or it does not meet itself; at a T or a tight bend it breaks a little.
+- **Pictures the game brings:** a `<meets class="wall">` naming a look each for alone, end, straight, bend, tee and cross, turned to fit, so six cover all 16 cases. Areas with a shore need the diagonal neighbours too: later.
+- Either is drawn again where a wall is taken away.
+- `<joins>` (Capsules) already picks a look by where the other half lies; see whether the two can be one word.
+
 ## Targets and capability profiles (long term)
 
 - One game description, several **targets** with their own limits: resolution, color count and palette rules, sprites per frame and scanline, sprite size and colors, audio channels, input devices, memory.

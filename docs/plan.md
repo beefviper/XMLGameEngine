@@ -15,7 +15,7 @@ It is in **blocks**, each one goal, and a block is in **steps**, each one commit
 - **Every test passes on Linux and on Windows,** the long ones and the written-out games among them.
 - **Version 1 is non-scrolling games.** A camera is [version 2](#a-camera-and-scrolling).
 
-Nothing is half done. What is left before 1.0 is the author's choices in [block V](#v-a-language-version) and [block W](#w-the-last-words), and [the release](#r-release-10) itself.
+Nothing is half done. What is left before 1.0 is the author's choices in blocks [V](#v-a-language-version), [W](#w-the-last-words), [M](#m-maps-that-draw-themselves) and [N](#n-the-next-scene), and [the release](#r-release-10) itself.
 
 ## Blocks
 
@@ -27,6 +27,8 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [V. A language version](#v-a-language-version) | a file that says which version it was written for | S, built once | on hold: the author's choice |
 | [W. The last words](#w-the-last-words) | a front page for the games, and the player's own keys and volume | M, twice | proposed |
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
+| [M. Maps that draw themselves](#m-maps-that-draw-themselves) | a map says where the walls are; the corners, ends and T shapes draw themselves | M to L | proposed |
+| [N. The next scene](#n-the-next-scene) | on to the next scene, this one again, or one by number | S | proposed |
 | **Better games** | | | |
 | [G. The generators' gaps](#g-the-generators-gaps) | a new game written out the first time, not only the shipped ones | M | proposed |
 | [K. Kinds of game still missing](#k-kinds-of-game-still-missing) | the standard one-screen games the language cannot say cleanly | L, in steps | 2 to 4 done, the rest proposed |
@@ -82,6 +84,22 @@ Two pieces that each add a word to the language. Both words would be optional, s
 - [ ] **2. The author: the word** for "the key for this action" in a text, since the screens name keys (SPACE TO PLAY AGAIN).
 - [ ] **3. That word (M),** in the shipped games' texts. **Check:** a remapped game's title names the new key.
 - [ ] **4. Colours (M).** Another set of the engine's colours, swapped in the one place they are read. **The author** picks which.
+
+### M. Maps that draw themselves
+
+**Why.** A rounded maze has every tile spelled out by hand: a character and a picture for each corner, bend, T and end. A map should say `#`. It needs no camera, so the author wants it weighed for before 1.0. What was looked at is in [the ideas](designs/57-ideas.md#walls-that-draw-themselves).
+
+- [ ] **1. The author: the words,** and whether both ways come before 1.0 or the outline alone.
+- [ ] **2. The outline (M).** Lines or a pattern, from the wall's edge inward, drawn by the engine. **Check:** a test holds the pixels of a bend, an end, a T, a cross and a thick block, and of a wall with a tile taken out.
+- [ ] **3. Written out by both generators (M).** **Check:** Crumbs' maze drawn by it, the same in the engine and both programs.
+- [ ] **4. Pictures of the game's own (M).** Six looks, turned to fit. **Check:** a shipped game uses them, and all 16 cases are tested.
+
+### N. The next scene
+
+**Why.** A scene is entered only by its name or a way, so Crates writes `next` and `again` in each of its rooms by hand. Fifty levels would be fifty of each. It needs no camera either.
+
+- [ ] **1. The author: the words.** Suggested: `<enter><next /></enter>` and `<reset><current /></reset>`, in file order, and entering by a number for a choice of level.
+- [ ] **2. The commands (S),** in the engine and both generators. **Check:** Crates, Geode and Putt Park lose their hand-written ways and pass their tests.
 
 ### R. Release 1.0
 
