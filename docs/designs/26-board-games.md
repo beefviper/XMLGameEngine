@@ -112,4 +112,4 @@ The search is of the turn, not of moves ahead: every way to play the dice that u
 
 ## Open
 
-What is open here is in [the plan's backlog](../plan.md#backlog).
+What is open here is in [the plan](../plan.md).

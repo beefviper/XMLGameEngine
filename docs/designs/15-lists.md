@@ -57,4 +57,4 @@ Tumblers needs two counts over two rows: how many are the same at the same place
 
 ## Open
 
-What is open here is in [the plan's backlog](../plan.md#backlog).
+What is open here is in [the plan](../plan.md).

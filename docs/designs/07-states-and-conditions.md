@@ -66,4 +66,4 @@ A state is a **mode**: menu, play, pause, game over. It says what is shown, whic
 
 ## Open
 
-What is open here is in [the plan's backlog](../plan.md#backlog).
+What is open here is in [the plan](../plan.md).

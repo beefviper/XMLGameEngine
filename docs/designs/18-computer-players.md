@@ -1,6 +1,6 @@
 # Computer players
 
-**Status:** Built: computer players are said in the file, with the engine holding only the parts. Reference: [named computers](../reference/states.md#named-computers). What is still open is in [the plan's backlog](../plan.md#backlog).
+**Status:** Built: computer players are said in the file, with the engine holding only the parts. Reference: [named computers](../reference/states.md#named-computers). What is still open is in [the plan](../plan.md).
 
 ## Four kinds
 

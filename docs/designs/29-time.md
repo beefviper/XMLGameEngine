@@ -68,4 +68,4 @@ With steps of any length, the sums must give the same answer however a second is
 
 ## Open
 
-What is open here is in [the plan's backlog](../plan.md#backlog).
+What is open here is in [the plan](../plan.md).

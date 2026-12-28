@@ -52,4 +52,4 @@ An operation's operands hold operations, so the schema's types contain themselve
 
 ## Open
 
-What is open here is in [the plan's backlog](../plan.md#backlog).
+What is open here is in [the plan](../plan.md).

@@ -55,4 +55,4 @@ A test's name says little of what it would notice, so two sets are compared by b
 
 ## Open
 
-What is open here is in [the plan's backlog](../plan.md#backlog).
+What is open here is in [the plan](../plan.md).

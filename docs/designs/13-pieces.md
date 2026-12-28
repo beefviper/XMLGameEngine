@@ -37,4 +37,4 @@ The wish: define objects once, up top, and customize them lower down.
 
 ## Open
 
-What is open here is in [the plan's backlog](../plan.md#backlog).
+What is open here is in [the plan](../plan.md).
