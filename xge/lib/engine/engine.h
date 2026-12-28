@@ -7,6 +7,7 @@
 
 #include "audio/audio.h"
 #include "game/command.h"
+#include "game/event.h"
 #include "play/executor.h"
 #include "game/game.h"
 #include "engine/keys.h"
@@ -65,14 +66,18 @@ namespace xge
 		void run(void);
 
 		// What run() has played so far, its times in milliseconds: the steps
-		// (the keys, then the game), and the drawing, which on a window that
-		// waits for the screen's refresh holds the wait too.
+		// (the keys, then the game), the window's own work (its events, during which
+		// it may stand still while moved or resized), and the drawing, which on a window
+		// that waits for the screen's refresh holds the wait too. The frame
+		// the window closed in is left out.
 		struct Timing
 		{
 			unsigned long frames{ 0 };
 			double seconds{ 0 };
 			double stepping{ 0 };
 			double longestStep{ 0 };
+			double windowing{ 0 };
+			double longestWindow{ 0 };
 			double drawing{ 0 };
 		};
 		const Timing& timing(void) const noexcept { return timed; }
@@ -225,7 +230,12 @@ namespace xge
 		std::array<unsigned long, static_cast<std::size_t>(KeyCode::Count)> pressedInState{};
 
 		Timing timed;
-		void noteTiming(float seconds, std::chrono::duration<double, std::milli> step, std::chrono::duration<double, std::milli> draw);
+		// How long the window has taken when asked for its events, the mouse
+		// and pads, or the full screen, in milliseconds; and asking it.
+		double windowTime{ 0 };
+		template <typename Ask>
+		auto onWindow(Ask&& ask);
+		void noteTiming(float seconds, const SlowFrame& frame);
 
 		// Runs the current state's on="hold" bindings of the keys down.
 		void playHeldKeys(void);

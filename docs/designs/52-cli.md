@@ -19,6 +19,7 @@
 The libraries before the window opens, the loading steps once loaded, the play once closed. It used to print the whole game as read, thousands of lines nobody read; the author asked for what helps to find a fault or a slow place instead.
 
 - The engine times its own steps (`StepClock`), so the times are of the work itself and any program can show them.
+- **A slow frame says whose time it was:** the game's, the window's or the drawing's. Moving or resizing a window can stop the program in the middle of asking it for events, and closing it takes a tenth of a second; counted as play, either hid how long the game itself ever took.
 - Memory asked for is counted by `xgecli`'s own `operator new`, not the engine's, so a program using the engine keeps its own.
 
 ## Playing without a window
