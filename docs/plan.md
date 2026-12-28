@@ -350,6 +350,11 @@ Each step brings its word and one original game that needs it, with the game's t
 - [ ] **9. Sound (S)** ([sound](designs/33-sound.md)). A state's music silenced while it is current; the faint pulse where a loop meets its start.
 - [ ] **10. Conditions (S)** ([states and conditions](designs/07-states-and-conditions.md)). Each object of a class compared with a number of its own; conditions written on an object.
 - [ ] **11. Baseline serves in turn (S),** as tennis does. It serves to the near end every time now, and that end loses five matches in six when the computer plays both.
+- [ ] **12. A refused command that does not end its list (S to look, then split; the author's, in no set order).** Today [what is written after a refused command is not done](reference/commands.md#a-press-that-cannot-be-done). It was made so that a `<fire>` with no shot left plays no firing sound ([why](designs/08-input.md#a-press-that-cannot-be-done)), but nothing in the file says that the sound hangs on the shot. The list would run on, and what depends on a command would say so.
+  - **First, who leans on it.** A rough count of the shipped files: about 240 places in 60 of the 84 games have something after a command that can be refused, mostly a `<send>`, `<spawn>`, `<hop>`, `<pick>`, `<place>` or `<fire>`, and mostly a sound or a change of look. Many of them may never be refused in play. Running every game's tests with the stop turned off finds the ones that matter.
+  - **Then the form.** A `<condition>` round the command and its answers works where the game can ask first (how many shots are out). Whether a move is legal, only the command knows: there an answer held by the command itself, as the `<otherwise>` of a key's `<trigger>` and of `<enter>` is, may fit.
+  - **It is uneven today:** a refusal inside a `<condition>` in an action ends only that condition's list, and the action goes on.
+  - **Check:** the games changed pass their tests, in the engine and both written-out programs.
 
 ## Making and releasing them
 
