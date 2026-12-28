@@ -38,6 +38,7 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [I. Bars, menus and talk](#i-bars-menus-and-talk) | a gauge that follows a number, menus to move through, boxes of talk, things carried | L, in steps | chosen |
 | [Y. Words](#y-words) | a page of text laid out, a name typed in and kept, word games and text adventures | L, in steps | chosen |
 | [Z. Random worlds](#z-random-worlds) | mazes, caves and islands made by chance, from noise and methods that work together | L, in steps | chosen |
+| [J. Joining in](#j-joining-in) | more pads, a button to join, teams, and a seat that anyone or anything can play | M, in steps | chosen |
 | [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | **Better games** | | | |
@@ -262,6 +263,21 @@ The word is `<word>`, not string: it says what it is to someone who has never pr
 
 **After these:** tiles by who may lie beside whom, a plan of keys and locks before the rooms, rivers and plants that grow, noise that moves with time for water and fire.
 
+### J. Joining in
+
+**Why.** Four seats, but two pads, each tied to its seat. More than that, the author wants every part to work with every other: a game should never know or care who plays a seat.
+
+So one rule holds this block and [two machines](#two-machines) together: **a seat is presses, and anything that presses can sit in it.** A keyboard, a pad, the game's own computer, a recording, a program outside, a player far away. Any mix of them, changed while a game runs.
+
+- [ ] **1. One way in for presses (M).** Each kind above behind the same small interface, a seat holding one at a time. **Check:** one recorded play gives the same game from each of them.
+- [ ] **2. More pads (S),** as many as there are seats, in every window library.
+- [ ] **3. A button to join (M).** The pad or half of the keyboard that presses gets the next free seat, on a title or in play; leaving, or a pad pulled out, gives the seat back to the computer. **Check:** a test joins, leaves and joins again on another pad.
+- [ ] **4. Teams (M).** Seats on one side: a score between them, no harm to each other if the game says so, the last side standing. **Check:** two against two, and all against the computer.
+- [ ] **5. A program outside in a seat (S):** told what is in play, answering with presses, over the pipe the written-out games' tests use. For a player's own bots. **Check:** a small one plays Volley.
+- [ ] **6. A party game** for four, original, each seat filled any way.
+
+A camera that keeps several players in sight, or splits, comes with [the camera](designs/57-ideas.md#a-box-to-look-through).
+
 ### L. Places that go on
 
 **Why.** A scene left stands still until entered again, so nobody can cross a town while the player is indoors.
@@ -347,7 +363,12 @@ Each step brings its word and one original game that needs it, with the game's t
 
 ### Two machines
 
-**Proposed.** Seats already split a game's keys by player, and a demo already writes a game as a seed and timed presses. A game played by turns needs only those presses sent, so board games are the start. An action game cannot do the same: each machine plays steps of its own length and drifts apart, so one would have to play and the other show it. Cards need the hidden hands kept from the other machine.
+**Proposed.** A demo already writes a game as a seed and timed presses, and by [block J](#j-joining-in) a player far away is one more thing in a seat.
+
+- **Games by turns first:** only the presses are sent. Cards need the hidden hands kept from the other machine.
+- **Action games** cannot do that today: each machine plays steps of its own length and drifts apart. Either one plays and the others show it, or all play the same whole-number steps ([block X](#x-two-ways-to-do-one-thing)) and send only presses.
+- **To oneself (the author).** One machine can be both ends: two games in one program joined by a pretend line, with a delay and losses to choose, or two programs by a real one. So all of it can be tested with nobody there.
+- **With bots.** Any seat of a shared game may be the computer's or a program's, on whichever machine, as shooters have always let you fill a server.
 
 ## Backlog
 
