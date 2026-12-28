@@ -394,12 +394,13 @@ Two pieces that each add a word to the language. Both words would be optional, s
 - [ ] **3. Live things by hand (M).** Click one in the game to select it, drag it, change any of its numbers as it plays. **Check:** a reset puts all of it back, and the file is untouched.
 - [ ] **4. From the game to the file (S).** A button opens the editor at the element of the selected object, by its name.
 - [ ] **5. Fields (L).** Every element the schema allows, as fields; rules as sentences whose words can be changed. **Check:** every element of every shipped game can be reached and changed.
-- [ ] **6. Paint a picture (M).** A `<bitmap>` as a grid, its characters the inks. **Check:** paint, undo and save change only the rows painted.
-- [ ] **7. Paint a map (M),** the map's pieces as the paint.
-- [ ] **8. Hitboxes and paths (M):** a box dragged over its picture, a path by its points.
-- [ ] **9. The drawer (M).** Pieces, pictures, sounds to hear, numbers, problems, and [the log](designs/52-cli.md) as the game plays, which only `xgecli` can show now.
-- [ ] **10. Random worlds tried (S):** the seed or a number changed, and the map with it. After [block Z](#z-random-worlds).
-- [ ] **11. A new game (S)** from a small working one.
+- [ ] **6. The rules in other words (L).** [Blocks, like C, and like BASIC](designs/59-editor.md#ways-to-read-the-rules), beside the XML, any two at once and always in step. Only the edits that make sense in one (the author). The exact wording of the two text ones is settled with the author first. [The mockup](designs/mockups/editor-views.html) shows how they work together, and is deleted when this step is done. **Check:** every element of every shipped game shows in each, and an edit made in one changes only its own characters in the file.
+- [ ] **7. Paint a picture (M).** A `<bitmap>` as a grid, its characters the inks. **Check:** paint, undo and save change only the rows painted.
+- [ ] **8. Paint a map (M),** the map's pieces as the paint.
+- [ ] **9. Hitboxes and paths (M):** a box dragged over its picture, a path by its points.
+- [ ] **10. The drawer (M).** Pieces, pictures, sounds to hear, numbers, problems, and [the log](designs/52-cli.md) as the game plays, which only `xgecli` can show now.
+- [ ] **11. Random worlds tried (S):** the seed or a number changed, and the map with it. After [block Z](#z-random-worlds).
+- [ ] **12. A new game (S)** from a small working one.
 
 ### G. The generators' gaps
 
