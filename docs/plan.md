@@ -37,6 +37,7 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [P. Particles](#p-particles) | sparks, smoke and rain by the hundred | M | chosen |
 | [I. Bars, menus and talk](#i-bars-menus-and-talk) | a gauge that follows a number, menus to move through, boxes of talk, things carried | L, in steps | chosen |
 | [Y. Words](#y-words) | a page of text laid out, a name typed in and kept, word games and text adventures | L, in steps | chosen |
+| [Z. Random worlds](#z-random-worlds) | mazes, caves and islands made by chance, from noise and methods that work together | L, in steps | chosen |
 | [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | **Better games** | | | |
@@ -244,6 +245,22 @@ What a page can hold comes before 1.0. What is longer than its box and slides th
 - [ ] **11. An order picked, not typed (S).** The same deeds and things chosen from a panel of deeds and from what is on the screen, so one adventure can be played either way. Made of block I's menus.
 
 The word is `<word>`, not string: it says what it is to someone who has never programmed. No arithmetic on text: no cutting, joining or replacing. A game that needs one says so first.
+
+### Z. Random worlds
+
+**Why.** A thing can start at a place drawn by chance, but a map cannot be made by it, but for a trick: every wall there, and some knocked out. [The methods](designs/58-random-worlds.md) are sorted by what they pass between them: a map of characters, and a field of numbers.
+
+- [ ] **1. The author: the words,** and which methods come first. Suggested: those named in the steps.
+- [ ] **2. The same everywhere (S).** Draws with a seed of their own, whole numbers, the same in the engine and both written-out programs. **Check:** one seed, three programs, the same thousand numbers.
+- [ ] **3. Mazes (M).** Backtracker, Kruskal, division and sidewinder, and any of them with its dead ends opened. **Check:** every tile reached, one way only until the loops are opened, for a hundred seeds each.
+- [ ] **4. Rooms and caves (M).** Rooms by division, cell rules, a random walk; loose parts joined or filled. **Check:** every open tile reached.
+- [ ] **5. Noise (M).** Value, gradient, cell and midpoint; layered, ridged and warped; mixed by nesting; cut into a map's characters by levels.
+- [ ] **6. Placing (S).** Evenly apart, by a field, or far from something.
+- [ ] **7. Rooms drawn by hand, joined by chance (M),** and a check that it can be played: the key not behind its own door.
+- [ ] **8. Compared (S):** work and memory of each, on [block X](#x-two-ways-to-do-one-thing)'s page. Eller's and the sidewinder need one row in memory, which is what a small machine has.
+- [ ] **9. Two games,** original: a maze new each time, and an island to explore.
+
+**After these:** tiles by who may lie beside whom, a plan of keys and locks before the rooms, rivers and plants that grow, noise that moves with time for water and fire.
 
 ### L. Places that go on
 
