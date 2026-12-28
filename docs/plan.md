@@ -24,38 +24,54 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | Block | What it gives | Size | Status |
 |---|---|---|---|
 | **Before 1.0** | | | |
-| [V. A language version](#v-a-language-version) | a file that says which version it was written for | S, built once | on hold: the author's choice |
-| [W. The last words](#w-the-last-words) | a front page for the games, and the player's own keys and volume | M, twice | proposed |
-| [M. Maps that draw themselves](#m-maps-that-draw-themselves) | a map says where the walls are; the corners, ends and T shapes draw themselves | L, in steps | chosen |
-| [Q. Ways to show a map](#q-ways-to-show-a-map) | the same rows drawn straight down, with fronts, leaning or isometric, and switched as a game plays | L, in steps | chosen |
+| *1. Words other blocks lean on* | | | |
 | [N. The next scene](#n-the-next-scene) | on to the next scene, this one again, or one by number | S | proposed |
 | [C. Which things](#c-which-things) | one way to ask what is near, in sight, that way or in an area, used in every condition and command | L, in steps | chosen |
+| [M. Maps that draw themselves](#m-maps-that-draw-themselves) | a map says where the walls are; the corners, ends and T shapes draw themselves | L, in steps | chosen |
+| *2. What a game world does* | | | |
 | [A. What a thing notices](#a-what-a-thing-notices) | a cone of sight, noises, and a memory: stealth on one screen | M, in steps | chosen |
 | [F. Forces](#f-forces) | belts, wind, water and blasts that push | M, in steps | chosen |
-| [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
 | [X. Two ways to do one thing](#x-two-ways-to-do-one-thing) | a second physics (small fixed steps) and more searches, chosen as a window library is, and measured against the first | L, in steps | chosen |
+| [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
+| *3. How it is drawn* | | | |
 | [H. Drawn by the graphics card](#h-drawn-by-the-graphics-card) | turning, mirroring, tinting and fading done as things are drawn, with no copies; today's drawing kept as the software one | L, in steps | chosen |
+| [Q. Ways to show a map](#q-ways-to-show-a-map) | the same rows drawn straight down, with fronts, leaning or isometric, and switched as a game plays | L, in steps | chosen |
 | [E. Light](#e-light) | darkness by degrees, soft and coloured light, shadows, a torch's beam, day and night | L, in steps | chosen |
 | [P. Particles](#p-particles) | sparks, smoke and rain by the hundred | M | chosen |
-| [I. Bars, menus and talk](#i-bars-menus-and-talk) | a gauge that follows a number, menus to move through, boxes of talk, things carried | L, in steps | chosen |
+| *4. What a player reads, picks and types* | | | |
 | [Y. Words](#y-words) | a page of text laid out, a name typed in and kept, word games and text adventures | L, in steps | chosen |
-| [Z. Random worlds](#z-random-worlds) | mazes, caves and islands made by chance, from noise and methods that work together | L, in steps | chosen |
+| [I. Bars, menus and talk](#i-bars-menus-and-talk) | a gauge that follows a number, menus to move through, boxes of talk, things carried | L, in steps | chosen |
 | [J. Joining in](#j-joining-in) | more pads, a button to join, teams, and a seat that anyone or anything can play | M, in steps | chosen |
+| *5. Larger games* | | | |
 | [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
-| [D. An editor in xgegui](#d-an-editor-in-xgegui) | a game built and changed by hand on the screen: an edit mode, a toolbox, everything editable | L, in steps | chosen |
+| [Z. Random worlds](#z-random-worlds) | mazes, caves and islands made by chance, from noise and methods that work together | L, in steps | chosen |
 | [S. Stop and go on later](#s-stop-and-go-on-later) | a game closed and gone on with, checkpoints, places to save; the base for rewind | L, in steps | chosen |
+| *6. Making and releasing them* | | | |
+| [D. An editor in xgegui](#d-an-editor-in-xgegui) | a game built and changed by hand: an editor in its own window with a toolbox, and a live tree to try things as it plays | L, in steps | chosen |
+| [W. The last words](#w-the-last-words) | a front page for the games, and the player's own keys and volume | M, twice | proposed |
+| [V. A language version](#v-a-language-version) | a file that says which version it was written for | S, built once | on hold: the author's choice |
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
-| **Better games** | | | |
+| **Better games,** at any time | | | |
 | [G. The generators' gaps](#g-the-generators-gaps) | a new game written out the first time, not only the shipped ones | M | proposed |
 | [K. Kinds of game still missing](#k-kinds-of-game-still-missing) | the standard one-screen games the language cannot say cleanly | L, in steps | 2 to 4 done, the rest proposed |
 
-**Suggested first:** N and M, small and wanted by games there already; C before A and F, which ask through it; B's design early, as the largest; R last.
+**Why this order.** It is a suggestion; the author picks.
+
+- **N, C and M first.** N is small and Crates wants it now. C changes words already in use, and A, F and B ask through it. M's walls are what Q draws.
+- **A before E:** a torch's beam is A's cone. **F** needs only C.
+- **X's first two steps, with B's design, before the rest of either.** B is the largest piece, so what it will be is best known early.
+- **H before Q, E and P:** heights, half-dark and smoke all want pictures stretched, tinted and faded as they are drawn.
+- **Y's page of text before I:** a box of talk holds one. Y's last step (orders picked from a panel) waits for I's menus.
+- **S after Z and I:** a random world is saved as its seed, and the saves are picked from a menu.
+- **D late,** when the words it edits have settled; its two windows (step 2) stand alone and can come at any time.
+- **V, then R, last.** The words freeze there, so [the camera](#a-camera-and-scrolling) is drawn up on paper before it.
 
 **Working a block:**
 
 - Do its steps in order, one commit each, and tick the step's box in that commit. When every box is ticked, delete the block here and its row above. What it leaves open goes in [the backlog](#backlog).
 - **A step is done** when its **Check** holds, `ctest` passes and there are no warnings. A step that cannot leave the tests green is too big: split it here first.
 - **A step marked "the author" stops for the author.**
+- **What is built joins up with what is there** (the author): any seat, view, map, light or save with any other that makes sense. Each block ends with a try of the odd pairs.
 - When a word is removed, the reader refuses it with a message that names the new form, and a test holds that message.
 - When many games change, one is moved first as the proof, then the rest in groups of about ten.
 - **Sizes:** **S** under two hours, **M** half a day, **L** more than a day.
@@ -65,61 +81,6 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 ## Before 1.0
 
 [The vision](designs/01-vision.md#version-1) says what 1.0 is: its words freeze. A change that breaks a file is then a new version; a new optional word is not.
-
-### V. A language version
-
-**Why.** A file says which version it was written for, and each breaking change ships a stylesheet that upgrades older files.
-
-**On hold.** The author is not sure about version numbers. All of it was built in commit `63b6b9b` and taken out again; `git cherry-pick 63b6b9b` brings it back, though the tree has moved since. Without it 1.0 can still be released, and a file with no version then reads as version 1 for good.
-
-- [ ] **1. The author:** in or out for 1.0.
-- [ ] **2. The attribute (S).** `<game version="1">`, a whole number, on every shipped game; a file with none is version 1; a newer one is refused with a message. **Check:** a test loads a game with, without and with a newer version.
-- [ ] **3. The upgrade (S).** `xgecli <game> --upgrade` runs the stylesheets in `games/upgrades/` from the file's version to the current one, each file kept byte for byte where nothing changes. **Check:** a test upgrades a copy of a game and loads it.
-- [ ] **4. Docs (S).** [The game file](reference/format.md), [programs](reference/programs.md), [file-format](designs/02-file-format.md).
-
-### W. The last words
-
-Two pieces that each add a word to the language. Both words would be optional, so either can also come after 1.0 without breaking a file. They are here because a first release is where a player looks for them.
-
-#### A front page for the games
-
-**Why.** 84 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
-
-- [ ] **1. The author: the words.** Suggested: an optional `<about>` at the top of a game with `<kind>`, `<players>` and one sentence, the kinds a fixed list.
-- [ ] **2. The word (S).** Schema, reader, reference, and every shipped game. **Check:** a test holds that every shipped game has one, and that the table in the reference agrees.
-- [ ] **3. The page (M).** `xgegui` with no game named shows each game's picture (drawn as `--picture` does), its sentence and its best score. **Check:** it opens any of them.
-
-#### The player's own settings
-
-**Why.** Nothing belongs to the player: no volume, no keys of their own, nothing for someone who cannot tell two colours apart. A left-handed player, or one whose laptop has no Pause key, edits the game file. Keys are only labels on actions, so one table remaps every game with no game changed.
-
-- [ ] **1. Volume and keys (M).** A settings file beside the programs with a volume and a button for button table, used by `xgecli` and `xgegui`. **Check:** a test plays Volley with other keys, and a demo still plays with its own.
-- [ ] **2. The author: the word** for "the key for this action" in a text, since the screens name keys (SPACE TO PLAY AGAIN).
-- [ ] **3. That word (M),** in the shipped games' texts. **Check:** a remapped game's title names the new key.
-- [ ] **4. Colours (M).** Another set of the engine's colours, swapped in the one place they are read. **The author** picks which.
-
-### M. Maps that draw themselves
-
-**Why.** A rounded maze has every tile spelled out by hand: a character and a picture for each corner, bend, T and end. A map should say `#`. It needs no camera, so it comes before 1.0 (the author). What was looked at is in [the ideas](designs/57-ideas.md#walls-that-draw-themselves).
-
-- [ ] **1. The author: the words.**
-- [ ] **2. The outline (M).** Lines or a pattern, from the wall's edge inward, drawn by the engine. **Check:** a test holds the pixels of a bend, an end, a T, a cross and a thick block, and of a wall with a tile taken out.
-- [ ] **3. Written out by both generators (M).** **Check:** Crumbs' maze drawn by it, the same in the engine and both programs.
-- [ ] **4. A piece's own picture (M),** in place of the outline for that shape, turned to fit, in the engine and both generators. **Check:** a shipped game overrides one piece and another all of them, and every shape is tested.
-
-### Q. Ways to show a map
-
-**Why.** A game thinks in a flat grid, and how the grid is drawn can be a thing of its own: down with fronts, leaning, isometric or an uneven slant are [one feature](designs/60-views.md), three pairs of numbers. None needs a camera. Because nothing but the drawing changes, a game can switch views as it plays (the author). After block M, whose walls it draws.
-
-- [ ] **1. The author: the words,** and what a key means on a slant: along the grid, or up the screen. Suggested: along the grid, and a game may say otherwise.
-- [ ] **2. A map's view (M).** Named ones, and the numbers for any other. What is on the map is drawn where the view puts it, nearer things over further ones. **Check:** a shipped game passes its own tests, unchanged, in every view.
-- [ ] **3. Height (M).** Walls and ground that stand up, and the engine's own plain blocks from a color and a height; any piece may have its own picture instead, one a view if it likes.
-- [ ] **4. The mouse (S).** A click finds its tile in every view.
-- [ ] **5. Switched in play (S).** A command, at once or gliding over some seconds, the numbers moving from one view's to the other's. **Check:** the game's state is the same after a switch as without one.
-- [ ] **6. Written out by both generators (M).**
-- [ ] **7. A game** in which switching matters: something hidden behind a wall in one view is seen in another.
-
-The views that shrink with distance (a floor going away, a road, through the eyes) come after [the camera](designs/57-ideas.md).
 
 ### N. The next scene
 
@@ -138,9 +99,18 @@ The views that shrink with distance (a floor going away, a road, through the eye
 - [ ] **4. In commands (M).** A command acts on the things found; what is chased, sought, pulled at or followed is found the same way. **Check:** one rule hurts every enemy within a reach, and leaves the one behind a wall.
 - [ ] **5. Both generators (L).**
 
+### M. Maps that draw themselves
+
+**Why.** A rounded maze has every tile spelled out by hand: a character and a picture for each corner, bend, T and end. A map should say `#`. It needs no camera, so it comes before 1.0 (the author). What was looked at is in [the ideas](designs/57-ideas.md#walls-that-draw-themselves).
+
+- [ ] **1. The author: the words.**
+- [ ] **2. The outline (M).** Lines or a pattern, from the wall's edge inward, drawn by the engine. **Check:** a test holds the pixels of a bend, an end, a T, a cross and a thick block, and of a wall with a tile taken out.
+- [ ] **3. Written out by both generators (M).** **Check:** Crumbs' maze drawn by it, the same in the engine and both programs.
+- [ ] **4. A piece's own picture (M),** in place of the outline for that shape, turned to fit, in the engine and both generators. **Check:** a shipped game overrides one piece and another all of them, and every shape is tested.
+
 ### A. What a thing notices
 
-**Why.** `<sees>` looks all round and as far as the screen, so a guard cannot be slipped past from behind. None of this needs a camera, so it comes before 1.0 (the author, for this block and the three after it). The words are suggestions.
+**Why.** `<sees>` looks all round and as far as the screen, so a guard cannot be slipped past from behind. None of this needs a camera, so it comes before 1.0 (the author, for this block and F, B and L). The words are suggestions.
 
 - [ ] **1. A cone of sight (S).** An angle and a reach in `<sees>`, about the way the watcher faces. **Check:** seen in front, not behind, not past the reach, not through a wall.
 - [ ] **2. The cone drawn (S),** cut off by walls, for a player to read. It shares its shape with a light that walls block.
@@ -157,19 +127,6 @@ The views that shrink with distance (a floor going away, a road, through the eye
 - [ ] **3. Water (M).** Things float or sink by how heavy they are for their size, and are slowed. **Check:** a cork rises and rests at the top, a stone goes down.
 - [ ] **4. A blast (M).** Everything within a reach thrown outward and hurt, less the further off, and walls shelter. **Check:** a thing behind a wall is untouched.
 - [ ] **5. A game** of belts and fans, and one of the others in a game that suits it.
-
-### B. Bodies
-
-**Why.** `<knock>` meets things in pairs: they never turn from it, and one resting on another is held by special rules. A tower that topples, a crate on a crate, a bridge that sags and a rope that is cut need every touch and tie of a frame worked out together.
-
-It is the largest piece here, and both generators write it out as well, so it stays as small as it can be: circles, boxes and convex polygons, touches and ties, and nothing else.
-
-- [ ] **1. The design (M), and the author.** Written before any code, together with [block X](#x-two-ways-to-do-one-thing): how piles and ties are worked out in each of the two physics, or in the stepped one alone; our own solver or a library (one must also be readable code in a written-out game, in C++ and in JavaScript); and how it lives beside `<knock>`, `<land />` and `<ride />`, or takes their place.
-- [ ] **2. Bodies that turn (L).** A knock off centre spins it, friction rolls it, and it comes to rest on a side. **Check:** a box dropped on a corner ends flat.
-- [ ] **3. Piles (L).** **Check:** ten boxes stand still for a minute at 30, 60 and 144 frames a second, and fall when the lowest is taken.
-- [ ] **4. Ties (M):** a pin, a stiff rod, a spring, a rope of links; each may break past a strain. **Check:** a pendulum keeps its length; a cut rope drops its load.
-- [ ] **5. Both generators (L).** The same games pass their own tests.
-- [ ] **6. Games:** a tower to knock down, a rope to cut, a bridge to build.
 
 ### X. Two ways to do one thing
 
@@ -196,6 +153,19 @@ A method is chosen as a window library is, by the program and later by a [target
 
 **Later, if the first are worth it:** a second search for boards (random play-outs beside negamax).
 
+### B. Bodies
+
+**Why.** `<knock>` meets things in pairs: they never turn from it, and one resting on another is held by special rules. A tower that topples, a crate on a crate, a bridge that sags and a rope that is cut need every touch and tie of a frame worked out together.
+
+It is the largest piece here, and both generators write it out as well, so it stays as small as it can be: circles, boxes and convex polygons, touches and ties, and nothing else.
+
+- [ ] **1. The design (M), and the author.** Written before any code, together with [block X](#x-two-ways-to-do-one-thing): how piles and ties are worked out in each of the two physics, or in the stepped one alone; our own solver or a library (one must also be readable code in a written-out game, in C++ and in JavaScript); and how it lives beside `<knock>`, `<land />` and `<ride />`, or takes their place.
+- [ ] **2. Bodies that turn (L).** A knock off centre spins it, friction rolls it, and it comes to rest on a side. **Check:** a box dropped on a corner ends flat.
+- [ ] **3. Piles (L).** **Check:** ten boxes stand still for a minute at 30, 60 and 144 frames a second, and fall when the lowest is taken.
+- [ ] **4. Ties (M):** a pin, a stiff rod, a spring, a rope of links; each may break past a strain. **Check:** a pendulum keeps its length; a cut rope drops its load.
+- [ ] **5. Both generators (L).** The same games pass their own tests.
+- [ ] **6. Games:** a tower to knock down, a rope to cut, a bridge to build.
+
 ### H. Drawn by the graphics card
 
 **Why.** The engine makes every picture, which is right: sizes are known when a game loads, everything is in one place ([`Resources`](designs/30-pictures.md)), and a game can be drawn and tested with no window. But it also makes a new picture for each whole degree a thing turns, up to 360 of one drawing, each a texture as well. A graphics card turns, mirrors, stretches, tints and fades a picture as it draws it, and every window library offers that.
@@ -213,6 +183,20 @@ What to watch: nine of the shipped games turn things that touch by their **pixel
 - [ ] **4. The other libraries (L),** each saying what it can do; the engine does the rest for it. **Check:** the window test turns, mirrors, tints and fades in each.
 - [ ] **5. Compared (S),** in block X's page: textures made, memory, time a frame, for every game that turns something.
 - [ ] **6. A whole frame in software, shown as one picture (S):** the least a window library can be asked for.
+
+### Q. Ways to show a map
+
+**Why.** A game thinks in a flat grid, and how the grid is drawn can be a thing of its own: down with fronts, leaning, isometric or an uneven slant are [one feature](designs/60-views.md), three pairs of numbers. None needs a camera. Because nothing but the drawing changes, a game can switch views as it plays (the author). After block M, whose walls it draws.
+
+- [ ] **1. The author: the words,** and what a key means on a slant: along the grid, or up the screen. Suggested: along the grid, and a game may say otherwise.
+- [ ] **2. A map's view (M).** Named ones, and the numbers for any other. What is on the map is drawn where the view puts it, nearer things over further ones. **Check:** a shipped game passes its own tests, unchanged, in every view.
+- [ ] **3. Height (M).** Walls and ground that stand up, and the engine's own plain blocks from a color and a height; any piece may have its own picture instead, one a view if it likes.
+- [ ] **4. The mouse (S).** A click finds its tile in every view.
+- [ ] **5. Switched in play (S).** A command, at once or gliding over some seconds, the numbers moving from one view's to the other's. **Check:** the game's state is the same after a switch as without one.
+- [ ] **6. Written out by both generators (M).**
+- [ ] **7. A game** in which switching matters: something hidden behind a wall in one view is seen in another.
+
+The views that shrink with distance (a floor going away, a road, through the eyes) come after [the camera](designs/57-ideas.md).
 
 ### E. Light
 
@@ -233,16 +217,6 @@ What to watch: nine of the shipped games turn things that touch by their **pixel
 - [ ] **2. The engine (M).** Not objects: no names, no rules, no touches. **Check:** a thousand at once cost a set part of a frame; the same seed gives the same ones.
 - [ ] **3. Written out by both generators (M).**
 - [ ] **4. The shipped games:** where a burst or smoke would suit one.
-
-### I. Bars, menus and talk
-
-**Why.** Each is made by a trick, or not at all: Junk Storm's fuel gauge is a green strip with a black cover slid over it, a title's options are a key each, and nobody can say more than fits a line. The interface stays ordinary objects, with no word or layer of its own; with a camera, any object may [keep its place in the window](designs/57-ideas.md#layers-right-after-the-camera). The words are suggestions.
-
-- [ ] **1. A bar (S).** A picture whose filled share follows a live number out of a most, in any of four directions, its color changing at a share; or a row of small pictures, so many full (hearts). **Check:** Junk Storm's gauge is one object.
-- [ ] **2. A menu (M).** A list of choices with one marked, moved by keys, a pad or the mouse, each with commands; one may step a value (a level, a volume); a menu under a menu is a state pushed over it. **Check:** a shipped title's options become one.
-- [ ] **3. Talk (M).** Who speaks, in a box of [laid out text](#y-words), pages turned by a key, and answers to choose from (a menu), each with commands. Its frame can be [block M](#m-maps-that-draw-themselves)'s outline.
-- [ ] **4. Things carried (M).** An inventory as a holder, as cards have: so many places, like things counted together, one chosen to use. First tried with today's holders, to see what is missing.
-- [ ] **5. A small adventure** of one screen a room that uses them all, with its tests and both generators.
 
 ### Y. Words
 
@@ -272,21 +246,15 @@ What a page can hold comes before 1.0. What is longer than its box and slides th
 
 The word is `<word>`, not string: it says what it is to someone who has never programmed. No arithmetic on text: no cutting, joining or replacing. A game that needs one says so first.
 
-### Z. Random worlds
+### I. Bars, menus and talk
 
-**Why.** A thing can start at a place drawn by chance, but a map cannot be made by it, but for a trick: every wall there, and some knocked out. [The methods](designs/58-random-worlds.md) are sorted by what they pass between them: a map of characters, and a field of numbers.
+**Why.** Each is made by a trick, or not at all: Junk Storm's fuel gauge is a green strip with a black cover slid over it, a title's options are a key each, and nobody can say more than fits a line. The interface stays ordinary objects, with no word or layer of its own; with a camera, any object may [keep its place in the window](designs/57-ideas.md#layers-right-after-the-camera). The words are suggestions.
 
-- [ ] **1. The author: the words,** and which methods come first. Suggested: those named in the steps.
-- [ ] **2. The same everywhere (S).** Draws with a seed of their own, whole numbers, the same in the engine and both written-out programs. **Check:** one seed, three programs, the same thousand numbers.
-- [ ] **3. Mazes (M).** Backtracker, Kruskal, division and sidewinder, and any of them with its dead ends opened. **Check:** every tile reached, one way only until the loops are opened, for a hundred seeds each.
-- [ ] **4. Rooms and caves (M).** Rooms by division, cell rules, a random walk; loose parts joined or filled. **Check:** every open tile reached.
-- [ ] **5. Noise (M).** Value, gradient, cell and midpoint; layered, ridged and warped; mixed by nesting; cut into a map's characters by levels.
-- [ ] **6. Placing (S).** Evenly apart, by a field, or far from something.
-- [ ] **7. Rooms drawn by hand, joined by chance (M),** and a check that it can be played: the key not behind its own door.
-- [ ] **8. Compared (S):** work and memory of each, on [block X](#x-two-ways-to-do-one-thing)'s page. Eller's and the sidewinder need one row in memory, which is what a small machine has.
-- [ ] **9. Two games,** original: a maze new each time, and an island to explore.
-
-**After these:** tiles by who may lie beside whom, a plan of keys and locks before the rooms, rivers and plants that grow, noise that moves with time for water and fire.
+- [ ] **1. A bar (S).** A picture whose filled share follows a live number out of a most, in any of four directions, its color changing at a share; or a row of small pictures, so many full (hearts). **Check:** Junk Storm's gauge is one object.
+- [ ] **2. A menu (M).** A list of choices with one marked, moved by keys, a pad or the mouse, each with commands; one may step a value (a level, a volume); a menu under a menu is a state pushed over it. **Check:** a shipped title's options become one.
+- [ ] **3. Talk (M).** Who speaks, in a box of [laid out text](#y-words), pages turned by a key, and answers to choose from (a menu), each with commands. Its frame can be [block M](#m-maps-that-draw-themselves)'s outline.
+- [ ] **4. Things carried (M).** An inventory as a holder, as cards have: so many places, like things counted together, one chosen to use. First tried with today's holders, to see what is missing.
+- [ ] **5. A small adventure** of one screen a room that uses them all, with its tests and both generators.
 
 ### J. Joining in
 
@@ -311,6 +279,33 @@ A camera that keeps several players in sight, or splits, comes with [the camera]
 - [ ] **2. A character that takes a way (M)** by itself, out of one scene and into the next. **Check:** a cat leaves the hall and is found in the garden.
 - [ ] **3. A game** of a few rooms and people with places to be at certain hours.
 
+### Z. Random worlds
+
+**Why.** A thing can start at a place drawn by chance, but a map cannot be made by it, but for a trick: every wall there, and some knocked out. [The methods](designs/58-random-worlds.md) are sorted by what they pass between them: a map of characters, and a field of numbers.
+
+- [ ] **1. The author: the words,** and which methods come first. Suggested: those named in the steps.
+- [ ] **2. The same everywhere (S).** Draws with a seed of their own, whole numbers, the same in the engine and both written-out programs. **Check:** one seed, three programs, the same thousand numbers.
+- [ ] **3. Mazes (M).** Backtracker, Kruskal, division and sidewinder, and any of them with its dead ends opened. **Check:** every tile reached, one way only until the loops are opened, for a hundred seeds each.
+- [ ] **4. Rooms and caves (M).** Rooms by division, cell rules, a random walk; loose parts joined or filled. **Check:** every open tile reached.
+- [ ] **5. Noise (M).** Value, gradient, cell and midpoint; layered, ridged and warped; mixed by nesting; cut into a map's characters by levels.
+- [ ] **6. Placing (S).** Evenly apart, by a field, or far from something.
+- [ ] **7. Rooms drawn by hand, joined by chance (M),** and a check that it can be played: the key not behind its own door.
+- [ ] **8. Compared (S):** work and memory of each, on [block X](#x-two-ways-to-do-one-thing)'s page. Eller's and the sidewinder need one row in memory, which is what a small machine has.
+- [ ] **9. Two games,** original: a maze new each time, and an island to explore.
+
+**After these:** tiles by who may lie beside whom, a plan of keys and locks before the rooms, rivers and plants that grow, noise that moves with time for water and fire.
+
+### S. Stop and go on later
+
+**Why.** A long card or board game is lost when the window closes: a save holds numbers and looks, not places. Rewind and starting a bug report from the moment it happened want the same thing, a whole game kept and put back. `Game::Snapshot` already does it, but only in memory.
+
+- [ ] **1. A game written out (L, split first).** A snapshot as XML, read back by the same game (`xgecli --save`, `--load`), refused with a message when the game file has changed since. **Check:** for every game: play, save, load, play on, and the dump is the same as without the save.
+- [ ] **2. The programs offer to go on (S).** Suggested: the program's own, with no word in the game file. **The author** says.
+- [ ] **3. A checkpoint (S).** A command that keeps the game as it is, and one that goes back to it when a life is lost. **The author:** the words, and what is not put back (the score, the lives).
+- [ ] **4. Places to save (M).** Several saves with a menu to pick from ([block I](#i-bars-menus-and-talk)); the game may say where saving is allowed.
+- [ ] **5. A random world saved (S)** as its seed and what has changed since. After [block Z](#z-random-worlds).
+- [ ] **6. Rewind (L)** is its own block after this ([backlog](#language-and-engine)).
+
 ### D. An editor in xgegui
 
 **Why.** The File tab edits any value, but as rows of XML beside a game that wants the room. The author wants a real editor, with toolbars and a toolbox and everything changeable in the easiest way, in a window of its own. The tree beside the game shows live data only: changing it is for trying things as the game plays, and is never saved. The layout and the reasons are in [the editor](designs/59-editor.md).
@@ -327,16 +322,37 @@ A camera that keeps several players in sight, or splits, comes with [the camera]
 - [ ] **10. Random worlds tried (S):** the seed or a number changed, and the map with it. After [block Z](#z-random-worlds).
 - [ ] **11. A new game (S)** from a small working one.
 
-### S. Stop and go on later
+### W. The last words
 
-**Why.** A long card or board game is lost when the window closes: a save holds numbers and looks, not places. Rewind and starting a bug report from the moment it happened want the same thing, a whole game kept and put back. `Game::Snapshot` already does it, but only in memory.
+Two pieces that each add a word to the language. Both words would be optional, so either can also come after 1.0 without breaking a file. They are here because a first release is where a player looks for them.
 
-- [ ] **1. A game written out (L, split first).** A snapshot as XML, read back by the same game (`xgecli --save`, `--load`), refused with a message when the game file has changed since. **Check:** for every game: play, save, load, play on, and the dump is the same as without the save.
-- [ ] **2. The programs offer to go on (S).** Suggested: the program's own, with no word in the game file. **The author** says.
-- [ ] **3. A checkpoint (S).** A command that keeps the game as it is, and one that goes back to it when a life is lost. **The author:** the words, and what is not put back (the score, the lives).
-- [ ] **4. Places to save (M).** Several saves with a menu to pick from ([block I](#i-bars-menus-and-talk)); the game may say where saving is allowed.
-- [ ] **5. A random world saved (S)** as its seed and what has changed since. After [block Z](#z-random-worlds).
-- [ ] **6. Rewind (L)** is its own block after this ([backlog](#language-and-engine)).
+#### A front page for the games
+
+**Why.** 84 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
+
+- [ ] **1. The author: the words.** Suggested: an optional `<about>` at the top of a game with `<kind>`, `<players>` and one sentence, the kinds a fixed list.
+- [ ] **2. The word (S).** Schema, reader, reference, and every shipped game. **Check:** a test holds that every shipped game has one, and that the table in the reference agrees.
+- [ ] **3. The page (M).** `xgegui` with no game named shows each game's picture (drawn as `--picture` does), its sentence and its best score. **Check:** it opens any of them.
+
+#### The player's own settings
+
+**Why.** Nothing belongs to the player: no volume, no keys of their own, nothing for someone who cannot tell two colours apart. A left-handed player, or one whose laptop has no Pause key, edits the game file. Keys are only labels on actions, so one table remaps every game with no game changed.
+
+- [ ] **1. Volume and keys (M).** A settings file beside the programs with a volume and a button for button table, used by `xgecli` and `xgegui`. **Check:** a test plays Volley with other keys, and a demo still plays with its own.
+- [ ] **2. The author: the word** for "the key for this action" in a text, since the screens name keys (SPACE TO PLAY AGAIN).
+- [ ] **3. That word (M),** in the shipped games' texts. **Check:** a remapped game's title names the new key.
+- [ ] **4. Colours (M).** Another set of the engine's colours, swapped in the one place they are read. **The author** picks which.
+
+### V. A language version
+
+**Why.** A file says which version it was written for, and each breaking change ships a stylesheet that upgrades older files.
+
+**On hold.** The author is not sure about version numbers. All of it was built in commit `63b6b9b` and taken out again; `git cherry-pick 63b6b9b` brings it back, though the tree has moved since. Without it 1.0 can still be released, and a file with no version then reads as version 1 for good.
+
+- [ ] **1. The author:** in or out for 1.0.
+- [ ] **2. The attribute (S).** `<game version="1">`, a whole number, on every shipped game; a file with none is version 1; a newer one is refused with a message. **Check:** a test loads a game with, without and with a newer version.
+- [ ] **3. The upgrade (S).** `xgecli <game> --upgrade` runs the stylesheets in `games/upgrades/` from the file's version to the current one, each file kept byte for byte where nothing changes. **Check:** a test upgrades a copy of a game and loads it.
+- [ ] **4. Docs (S).** [The game file](reference/format.md), [programs](reference/programs.md), [file-format](designs/02-file-format.md).
 
 ### R. Release 1.0
 
@@ -388,7 +404,18 @@ Each step brings its word and one original game that needs it, with the game's t
 
 ### A camera and scrolling
 
-**Version 2, on hold by the author's choice** ([ideas](designs/57-ideas.md)). Positions, screen edges and collisions all assume the window is the world, so the design is worth writing before much more code leans on that. [A first shape](designs/57-ideas.md#a-first-shape-to-be-talked-over) is noted, and [layers](designs/57-ideas.md#layers-right-after-the-camera) to follow right after the camera; the author talks both over again before anything is built.
+**Version 2 is the camera and all that needs one, on hold by the author's choice.** Positions, screen edges and collisions all assume the window is the world. In this order:
+
+1. **On paper (proposed), before 1.0 freezes the words:** the camera and the layers written out, so that no frozen word stands in their way. The author talks both over again first.
+2. **[The camera](designs/57-ideas.md#a-first-shape-to-be-talked-over):** a world and a camera for each scene; following, a screen at a time, or along a path.
+3. **[Layers](designs/57-ideas.md#layers-right-after-the-camera),** right after it.
+4. **[A box to look through](designs/57-ideas.md#a-box-to-look-through):** text and lists that scroll, a small map, a split screen.
+5. **[The views that shrink with distance](designs/60-views.md):** a floor going away, a road, through the eyes.
+6. **Games that show it (proposed):** a scrolling platformer, a scrolling shooter, a kart race on a floor going away, a dungeon new each time, and a large adventure that uses nearly everything.
+
+### Smarter computer players
+
+**Proposed; not discussed yet.** Bots that work as a team, or that learn from playing. A bot from outside in a seat ([block J](#j-joining-in)) is a way to try them.
 
 ### Targets with limits
 

@@ -16,7 +16,7 @@
 
 Suggested, not decided: this defines version 2, so the author wants to go through it again before any of it is built.
 
-- **A scene has its own world and camera.** `<world>` gives the size; left out, it is the window's, and today's games do not change. A state is what the player is doing, a scene where: an overworld, a town and a cave are scenes of `playing`, each its own size; an inventory is a state pushed over it.
+- **A scene has its own world and camera.** `<world>` gives the size; left out, it is the window's, and today's games do not change. A state is what the player is doing, a scene where (`scene` keeps its name for now, the author): an overworld, a town and a cave are scenes of `playing`, each its own size; an inventory is a state pushed over it.
 - **Every position is a world position.** The engine turns it into a screen one for drawing, and a pointer's back, so a game file never does.
 - **`edge=` is the world's edge.** The view's edge needs a word too: a shot that ends as it leaves the screen.
 - **Three cameras first:** following an object (with a still zone in the middle), a screen at a time, and flying a `<path>`. The camera stops at the world's edges by itself. Smoothing, shake, zoom and a split screen are optional words for later.
