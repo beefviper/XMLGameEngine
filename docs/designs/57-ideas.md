@@ -22,7 +22,7 @@ Suggested, not decided: this defines version 2, so the author wants to go throug
 - **Three cameras first:** following an object (with a still zone in the middle), a screen at a time, and flying a `<path>`. The camera stops at the world's edges by itself. Smoothing, shake, zoom and a split screen are optional words for later.
 - **What is off the screen keeps moving,** with a word for what waits until first seen.
 - **[Layers](#layers-right-after-the-camera) come right after it:** without them the score scrolls away with the world.
-- **Many scenes:** a scene is entered only by its name or a way, so Crates writes `next` and `again` in its rooms by hand. Entering the next one, this one again, or one by number would help games of one screen too.
+- **Many scenes** that follow one another are [a matter of their own](12-scenes.md#one-after-another), of use to games of one screen too.
 
 ### Layers, right after the camera
 

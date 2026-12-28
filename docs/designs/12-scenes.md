@@ -42,6 +42,22 @@ It had to need no XSLT to load, and pack nothing into strings.
 - **What a condition counts:** a class, or a name every scene shares, counts what is in play; a path (`room2.robots`) counts that scene wherever the game is. Rejected: a `scene=` attribute (a second way to say the path), counting every scene for a class (breaks every wave game).
 - `<random>` is drawn again when its object comes back into play, not on entering a scene, which finds the scene as it was left.
 
+## One after another
+
+**Suggested, not built** ([plan, block N](../plan.md#n-the-next-scene)). Ways suit places that lie beside each other. Levels, waves and holes only follow one another, and there a way repeats what the order of the file already says.
+
+- **`<next />`, `<current />` and `<number>` inside `<enter>` and `<reset>`,** as elements, since the engine provides them; an attribute would make `next` a reserved name.
+- **The last scene has no next.** Three ways to say what happens then:
+
+| Option | Verdict |
+|---|---|
+| The last scene writes its own condition in place of the copied one | What the games do: the whole rule again, for one command |
+| A test for "this is the last" | Three blocks (first, the test, otherwise) where one command is meant |
+| **`<otherwise>` in the `<enter>`** | Suggested: said where it happens, a word `<trigger>` has already, and it also says "round to the first" |
+
+- **`<scene />` is a value,** this scene's place from 1, so a game need not count beside the engine and drift from it.
+- **Left out:** a `<previous />` (`<number>` says it) and how many scenes there are, until a game wants them; entering a scene as new in one command (`<reset>`, then `<enter>`, says it).
+
 ## Open
 
 What is open here is in [the plan](../plan.md).
