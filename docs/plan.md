@@ -29,6 +29,7 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [M. Maps that draw themselves](#m-maps-that-draw-themselves) | a map says where the walls are; the corners, ends and T shapes draw themselves | L, in steps | chosen |
 | [Q. Ways to show a map](#q-ways-to-show-a-map) | the same rows drawn straight down, with fronts, leaning or isometric, and switched as a game plays | L, in steps | chosen |
 | [N. The next scene](#n-the-next-scene) | on to the next scene, this one again, or one by number | S | proposed |
+| [C. Which things](#c-which-things) | one way to ask what is near, in sight, that way or in an area, used in every condition and command | L, in steps | chosen |
 | [A. What a thing notices](#a-what-a-thing-notices) | a cone of sight, noises, and a memory: stealth on one screen | M, in steps | chosen |
 | [F. Forces](#f-forces) | belts, wind, water and blasts that push | M, in steps | chosen |
 | [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
@@ -48,7 +49,7 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [G. The generators' gaps](#g-the-generators-gaps) | a new game written out the first time, not only the shipped ones | M | proposed |
 | [K. Kinds of game still missing](#k-kinds-of-game-still-missing) | the standard one-screen games the language cannot say cleanly | L, in steps | 2 to 4 done, the rest proposed |
 
-**Suggested first:** N and M, small and wanted by games there already; B's design early, as the largest; R last.
+**Suggested first:** N and M, small and wanted by games there already; C before A and F, which ask through it; B's design early, as the largest; R last.
 
 **Working a block:**
 
@@ -126,6 +127,16 @@ The views that shrink with distance (a floor going away, a road, through the eye
 
 - [ ] **1. The author: the words.** Suggested: `<enter><next /></enter>` and `<reset><current /></reset>`, in file order, and entering by a number for a choice of level.
 - [ ] **2. The commands (S),** in the engine and both generators. **Check:** Crates, Geode and Putt Park lose their hand-written ways and pass their tests.
+
+### C. Which things
+
+**Why.** How far, in sight, in the next cell and the nearest few are each asked in words of their own, and only where a game first needed them. One way to say [which things](designs/61-which-things.md) (what kind, where, how many) replaces them, used in every condition, count, command and aim (the author). It comes before blocks A and F, which ask the same questions, and before the words freeze.
+
+- [ ] **1. The words (M), and the author.** Tried on paper against every use in the shipped games, and on what blocks A and F need, before any code.
+- [ ] **2. The question (M),** in one place in the engine: kind, distance, area, direction, sight, cells, touching; all, the nearest, the nearest few. **Check:** a test for each, and for two together.
+- [ ] **3. In conditions and counts (M).** `distance=`, `touching=`, `<sees>`, `<here />`, `<around>` and `<beside>` move to it. **Check:** the games moved pass their tests unchanged, and the old words are refused with a message.
+- [ ] **4. In commands (M).** A command acts on the things found; what is chased, sought, pulled at or followed is found the same way. **Check:** one rule hurts every enemy within a reach, and leaves the one behind a wall.
+- [ ] **5. Both generators (L).**
 
 ### A. What a thing notices
 
