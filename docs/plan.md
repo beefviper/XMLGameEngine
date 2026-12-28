@@ -143,7 +143,7 @@ It is the largest piece here, and both generators write it out as well, so it st
 
 **Why.** This is a research project as much as an engine (the author): the same game played by two methods shows what each costs and where each fails. It is also for small machines. A processor with no multiply or divide may do many easy sums every frame more smoothly than a few hard ones that come in bursts.
 
-A method is chosen as a window library is, by the program and later by a [target](#targets-with-limits), with its own numbers. A game file does not change with it, and with none chosen a game plays as today.
+A method is chosen as a window library is, by the program and later by a [target](#targets-with-limits), with its own numbers. A game file does not change with it, and with none chosen a game plays as today. If some games turn out to want one, the file may later say so as a **hint**, never an order: the engine may carry out a game any way it likes (the author).
 
 **The two physics.** *Swept*, today's and the default: one step of the time that passed, each touch found at its moment. *Stepped*: many small steps of one length (200 a second, say), each moving everything a little, then pushing apart what overlaps. It is a second way beside [real delta time](designs/29-time.md), not in place of it.
 
