@@ -232,15 +232,16 @@ What a page can hold comes before 1.0. What is longer than its box and slides th
 **Typing**
 
 - [ ] **4. Letters as typed (M).** A window reports the character typed beside the key pressed, since they are not the same on every keyboard. **Check:** the window test types a small letter, a capital and a digit in every library.
-- [ ] **5. A field to type in (M).** A word an object holds: at most so many letters, of which kinds, with a cursor and backspace, and commands when done; by a pad, letters turned up and down. **Check:** a test types, corrects and ends a name.
+- [ ] **5. A field to type in (M).** A word an object holds: at most so many letters, of which kinds, with a cursor and backspace, and commands when done. The field says what is wanted and the engine how it is entered: a keyboard where there is one, else step 7's. It may ask for the arcade's way, a few letters each turned up and down, which suits three initials and nothing longer. **Check:** a test types, corrects and ends a name.
 - [ ] **6. Names kept (S).** What is held goes where a number does: into a table of the best, from one object to another, and into a save. **Check:** Swarm Dive's three states become one field, and `<letter>` (a number shown as a letter), which only it uses, goes: a letter is a word of one.
-- [ ] **7. Keys on the screen (S).** A [menu](#i-bars-menus-and-talk) laid out in rows, each choice typing its letter, for a mouse, a pad or a finger. Made of the game's own objects, so it looks like the game. **Check:** a name entered with a pad alone.
+- [ ] **7. An on-screen keyboard, the engine's own (M),** for systems with no keyboard (the author). It opens when a field is typed in with a pad, a mouse or a finger, shows only the letters the field takes, and closes when done; a game may give it a style and a place, and need not. Where a system has one of its own (a phone's), a written-out game uses that. **Check:** a name entered with a pad alone, in the engine and both programs, in a game that says nothing of a keyboard.
 
 **Word games**
 
 - [ ] **8. A word as a row of letters (M).** Its letters are members like any group's, so `<match>` tells which are right and which are only in it, a letter can be looked for, and a letter can lie on a cell. **Check:** a hidden-word game and a guess-in-six game, both original.
 - [ ] **9. Lists of words (S).** A named list, in the game or a file beside it, to draw from and to ask whether a word is in it.
 - [ ] **10. Two words as an order (M):** TAKE LAMP, a list of deeds and one of things, with others that mean the same. **Check:** a small text adventure: the page printed from the top down, an order typed under it, the screen cleared.
+- [ ] **11. An order picked, not typed (S).** The same deeds and things chosen from a panel of deeds and from what is on the screen, so one adventure can be played either way. Made of block I's menus.
 
 The word is `<word>`, not string: it says what it is to someone who has never programmed. No arithmetic on text: no cutting, joining or replacing. A game that needs one says so first.
 
