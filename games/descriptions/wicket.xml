@@ -140,7 +140,7 @@
           <row>###############</row>
 
           <group name="hedges" char="#" class="hedge">
-            <sprite><bitmap from="hedge" /></sprite>
+            <sprite><outline from="hedge" /></sprite>
           </group>
           <group name="clover" char="." class="clover">
             <sprite><circle><radius>3</radius><color>green</color></circle></sprite>
@@ -443,19 +443,64 @@
       <color char="e">black</color>
       <color char="w">white</color>
     </bitmap>
-    <bitmap name="hedge">
-      <row>*-******</row>
-      <row>****-***</row>
-      <row>**-****-</row>
-      <row>******-*</row>
-      <row>-***-***</row>
-      <row>***-****</row>
-      <row>*-*****-</row>
-      <row>****-***</row>
-      <scale>4</scale>
-      <color>darkgreen</color>
-      <color char="-">forestgreen</color>
-    </bitmap>
+    <!-- a hedge: leaves along its edge; a block of it, trimmed at the corners -->
+    <outline name="hedge">
+      <margin>4</margin>
+      <radius>12</radius>
+      <bitmap>
+        <row>-*--*--*</row>
+        <row>***-****</row>
+        <scale>4</scale>
+        <color>darkgreen</color>
+        <color char="-">forestgreen</color>
+      </bitmap>
+      <band><color>darkgreen</color></band>
+      <corner>
+        <bitmap>
+          <row>........</row>
+          <row>...--*--</row>
+          <row>..-***-*</row>
+          <row>.-****-*</row>
+          <row>.-**-***</row>
+          <row>.**-****</row>
+          <row>.-*****-</row>
+          <row>.-**-***</row>
+          <scale>4</scale>
+          <color>darkgreen</color>
+          <color char="-">forestgreen</color>
+        </bitmap>
+      </corner>
+      <side>
+        <bitmap>
+          <row>........</row>
+          <row>-*--*--*</row>
+          <row>***-****</row>
+          <row>******-*</row>
+          <row>-***-***</row>
+          <row>***-****</row>
+          <row>*-*****-</row>
+          <row>****-***</row>
+          <scale>4</scale>
+          <color>darkgreen</color>
+          <color char="-">forestgreen</color>
+        </bitmap>
+      </side>
+      <middle>
+        <bitmap>
+          <row>*-******</row>
+          <row>****-***</row>
+          <row>**-****-</row>
+          <row>******-*</row>
+          <row>-***-***</row>
+          <row>***-****</row>
+          <row>*-*****-</row>
+          <row>****-***</row>
+          <scale>4</scale>
+          <color>darkgreen</color>
+          <color char="-">forestgreen</color>
+        </bitmap>
+      </middle>
+    </outline>
     <bitmap name="carrot">
       <row>...g.g..</row>
       <row>....g...</row>

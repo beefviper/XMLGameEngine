@@ -16,6 +16,7 @@ A `<sprite>` holds one shape. A `name` is needed only when an object has several
 | `<drawing from="rock" />` | | lines or polygons of the `<pictures>` ([drawings](#drawings)) |
 | `<polygon>`s | each three or more `<point>`s, `<color>` | [filled shapes](#polygons) |
 | `<bitmap>` | `<row>`s, `<scale>`, `<color>`s, `<flip>`; `style=`; or `from=` a picture of the `<pictures>` | a [picture written as text](#bitmaps) |
+| `<outline>` | `<margin>`, `<radius>`, `<band>`s; `class=`; or `from=` one of the `<pictures>` | a [wall of a map](#outlines), its corners, ends and Ts worked out by the engine |
 | `<svg>` | `<path>`, a part, `<scale>`, `<hide>`s, `<flip>` | part of an [SVG file](#svg-pictures) |
 | `<tether from="a" to="b">` | `<thickness>`, `<color>` | a line between two objects' middles, redrawn every frame; in play while both are (a fishing line, a missile's trail) |
 
@@ -103,6 +104,65 @@ A bitmap is written once, by name, in the game's `<pictures>` at the bottom of t
 - Each character is a `<scale>` by `<scale>` block (whole, default 1): the picture above is 45 by 20.
 - Rows must be equally long and hold only named characters; anything else stops the load (`row 3 of a bitmap has 'o' as character 2`).
 - Scale and colours can come from a [style](format.md#styles); `<flip>horizontal</flip>` or `vertical` mirrors it.
+
+### Outlines
+
+A map says only where a wall is, `#` on every tile, and an `<outline>` says how it looks, from the wall's edge inward. The engine joins each tile to those beside it and draws the bends, ends and Ts.
+
+```xml
+<group name="cupboards" char="#" class="wall">
+  <sprite>
+    <outline>
+      <margin>5</margin>
+      <radius>19</radius>
+      <band><thickness>2</thickness><color>gold</color></band>
+      <band><thickness>2</thickness><color>orange</color></band>
+      <band><color>brown</color></band>
+    </outline>
+  </sprite>
+</group>
+```
+
+| Tag | Says | Left out |
+|---|---|---|
+| `<margin>` | how far the wall keeps in from the edge of its tiles | 0 |
+| `<radius>` | how round its corners are | 0, square |
+| `<band>` | a line along the whole edge, of a `<thickness>` and a `<color>` | white |
+| `<band>` with no `<thickness>` | everything still inside; it comes last | the inside is clear |
+| `<gap>` | so many pixels left clear before the next band | |
+| `<bitmap>` | a pattern in place of a band: its first row lies along the edge, and it repeats along it | |
+
+- **The bands keep their distances** round every corner. So a corner that is round at all is at least as round as its bands are deep, or the inner ones would come to a point; and it is never rounder than its tile has room for.
+- **Where two walls meet,** the corner is as round as the margin: a wall with no margin meets in a sharp one.
+- **A wall goes on into** its own group, or with `<outline class="wall">` into anything of that class. The edge of the map ends it. One taken away (`<die />`, `<despawn />`) is drawn round at once.
+- **It stands only on a map,** and fills its tile: that is its size and its touch, whatever its margin. It does not turn, so its object has no `<heading>`.
+- **As looks,** several outlines of one wall are joined alike: a maze that flashes when it is cleared is a second one and a `<become>`.
+- **From the pictures,** `<outline name="hedge">` there is taken by `<outline from="hedge" />`. What the take gives replaces that part; any band it gives replaces them all.
+- A pattern's length should divide its tile, or it does not meet itself.
+
+**A picture for one shape** comes after the bands, and holds what a sprite may. Tiles of that shape show it, and the rest keep the bands:
+
+```xml
+<outline>
+  <band><thickness>4</thickness><color>grey</color></band>
+  <bend><bitmap from="elbow" /></bend>
+</outline>
+```
+
+| Shape | Its wall goes on | Drawn going on |
+|---|---|---|
+| `<alone>` | nowhere | |
+| `<end>` | one way | to the right |
+| `<straight>` | two ways, opposite | left and right |
+| `<bend>` | two ways, round a corner | right and down |
+| `<tee>` | three ways | left, right and down |
+| `<cross>` | four ways | |
+| `<corner>`, `<side>`, `<middle>` | as a bend, a tee and a cross, in a block two or more tiles thick | as those |
+
+- **Each is drawn once** and turned by quarters to fit, never mirrored, its middle on the middle of the tile.
+- **A thick shape left out** takes the thin one's picture, if there is one: six pictures cover every wall. A tile thick on one side and thin on another counts as thin.
+
+Snake's pipe has one picture, its elbow; Crates' planks are all pictures; Wicket's hedge is a pattern of leaves, with pictures for its blocks.
 
 ### SVG pictures
 

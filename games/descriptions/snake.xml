@@ -14,6 +14,8 @@
   How it is written:
   * The field is a <map> of <cells />, drawn by its rows: # wall, the
     snake as it starts (o its body, @ its head), f the first food.
+  * The wall is a pipe, an <outline> the engine draws along it, with a
+    picture of its own where it bends.
   * <go> on cells keeps the head going a cell at a time until told again;
     <chain object="body" /> brings the body after it along its trail,
     and <grow /> adds a piece at the tail on the next step.
@@ -112,7 +114,15 @@
           <row>################################</row>
 
           <group name="walls" class="wall" char="#">
-            <sprite><rectangle><width>cell</width><height>cell</height><color>darkgrey</color></rectangle></sprite>
+            <sprite>
+              <outline>
+                <margin>2</margin>
+                <band><thickness>2</thickness><color>darkgrey</color></band>
+                <band><thickness>3</thickness><color>grey</color></band>
+                <band><color>lightgrey</color></band>
+                <bend><bitmap from="elbow" /></bend>
+              </outline>
+            </sprite>
           </group>
           <group name="body" class="body" char="o">
             <sprite><rectangle><width><subtract><value>cell</value><value>2</value></subtract></width><height><subtract><value>cell</value><value>2</value></subtract></height><color>forestgreen</color></rectangle></sprite>
@@ -210,6 +220,34 @@
       <note pitch="E4" to="E1">0.7</note>
     </sound>
   </sounds>
+  <pictures>
+    <!-- where the pipe round the field turns: from the right, down -->
+    <bitmap name="elbow">
+      <row>................kkkk</row>
+      <row>................k**k</row>
+      <row>................k**k</row>
+      <row>.............kkkk**k</row>
+      <row>...........kkkkkk**k</row>
+      <row>.........kkkk***k**k</row>
+      <row>........kkk*****kwwk</row>
+      <row>.......kkk******kwwk</row>
+      <row>......kkk*****wwkwwk</row>
+      <row>.....kkk****wwwwkwwk</row>
+      <row>.....kk****wwwwwkwwk</row>
+      <row>....kk****wwwwwwkwwk</row>
+      <row>....kk***wwwwwwwkwwk</row>
+      <row>...kk****wwwwwwwkwwk</row>
+      <row>...kk***wwwwwwwwk**k</row>
+      <row>...kk***wwwwwww*k**k</row>
+      <row>kkkkkkkkkkkkkkkk....</row>
+      <row>k*****wwwwwwww**....</row>
+      <row>k*****wwwwwwww**....</row>
+      <row>kkkkkkkkkkkkkkkk....</row>
+      <color>grey</color>
+      <color char="k">darkgrey</color>
+      <color char="w">lightgrey</color>
+    </bitmap>
+  </pictures>
   <demo>
     <seed>33166146</seed>
     <seconds>30</seconds>

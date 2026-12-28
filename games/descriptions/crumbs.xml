@@ -5,12 +5,12 @@
 
 <!--
   Crumbs, an original maze chase: a mouse runs a kitchen maze of
-  cupboards, 280 crumbs and four wedges of cheese. Four cats hunt it, each
+  cupboards, 202 crumbs and four wedges of cheese. Four cats hunt it, each
   its own way; cheese makes the cats take fright for a while, and a
   frightened cat the mouse runs into is chased off, for 200, 400, 800 and
   then 1600 points. Its eyes hurry back to the basket, and it comes out
-  again. A treat shows under the basket after 80 crumbs and again after
-  190: a cookie for 100 the first round, then a muffin for 300, a pie for
+  again. A treat shows under the basket after 60 crumbs and again after
+  130: a cookie for 100 the first round, then a muffin for 300, a pie for
   500, and a cake for 700 from the fourth round on. Clear the maze and the next round starts, the cats a little faster
   and frightened for less long. A cat that catches the mouse costs a life,
   and a life is won at 10,000 points; with none left it is game over. The
@@ -23,8 +23,9 @@
     the file shows the maze as it looks. Every group and object on the map
     picks a character with char=: a group has a member on each tile of it
     (the crumbs, a cupboard), an object starts on its one tile, or half a
-    tile on with between="right" (the mouse, the treat). The cupboards are whole tiles, one
-    group of class wall.
+    tile on with between="right" (the mouse, the treat, the cats).
+  * The cupboards only say where they stand. How they look is one <outline>,
+    bands from the edge inward, and the engine draws every end, corner and T.
   * The mouse and the cats walk the map (<maze map="maze">): they keep to
     the middle of a lane, turn only in the middle of a tile, and never go
     onto a tile whose object is a wall to them. The basket's flap is a wall
@@ -36,7 +37,7 @@
     (to its own corner) and chase: Ginger makes for the mouse; Smoke for
     four tiles in front of it; Patch for two in front of it, doubled from
     Ginger (<with>), so the two close in from both sides; Socks for the
-    mouse until it is within eight tiles, then its corner.
+    mouse until it is within six tiles, then its corner.
   * Which of the two is the mode object's look: scatter 7, chase 20,
     scatter 7, chase 20, scatter 5, chase 20, scatter 5, then chase for
     good. The lengths are a schedule: a holder of waves in order, each
@@ -47,8 +48,8 @@
     and a lost life starts the round's schedule over. Each switch turns the normal cats round
     and sends them the new mode (<trigger from="normal">); a cat normal
     again asks the mode which it is (<trigger from="scatter">).
-  * Ginger starts out; Smoke comes out at once, Patch after 30 crumbs and
-    Socks after 60 more. Four seconds with no crumb eaten counts as 30.
+  * Ginger starts out; Smoke comes out at once, Patch after 20 crumbs and
+    Socks after 40 more. Four seconds with no crumb eaten counts as 20.
   * The cats go at half speed in the tunnel (<slow class="tunnel">).
   * The cats' moods are their looks, and timers that follow a look
     (<timer sprite="scared">) count only while the cat shows it. Cheese
@@ -75,18 +76,20 @@
 
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
   <window name="Crumbs">
-    <width>448</width>
-    <height>576</height>
+    <width>480</width>
+    <height>768</height>
   </window>
   <variables>
-    <variable name="tile">16</variable>
-    <variable name="top"><multiply><value>3</value><value>tile</value></multiply></variable>
-    <variable name="mousespeed">120</variable>
-    <variable name="frightspeed">60</variable>
-    <variable name="eyesspeed">240</variable>
-    <variable name="pathspeed">60</variable>
+    <variable name="tile">24</variable>
+    <variable name="top"><multiply><value>2</value><value>tile</value></multiply></variable>
+    <variable name="mousespeed">160</variable>
+    <variable name="frightspeed">80</variable>
+    <variable name="eyesspeed">320</variable>
+    <variable name="pathspeed">80</variable>
+    <!-- where LIVES stands, a tile from the right -->
+    <variable name="livesat"><subtract><value><window><right /></window></value><value>104</value></subtract></variable>
     <!-- where the basket's way out ends, above the flap -->
-    <variable name="out"><multiply><value>3</value><value>tile</value></multiply></variable>
+    <variable name="out"><multiply><value>2</value><value>tile</value></multiply></variable>
   </variables>
   <paths>
     <!-- out of the basket, each cat from its own place: back to it, over
@@ -155,7 +158,7 @@
               <content>CRUMBS</content>
             </text>
           </sprite>
-          <position><x><centered /></x><y>90</y></position>
+          <position><x><centered /></x><y>130</y></position>
         </object>
         <!-- the four cats, each in its own colour -->
         <group name="cast">
@@ -166,10 +169,10 @@
             </text>
           </sprite>
           <position><x><centered /></x></position>
-          <member><position><y>200</y></position></member>
-          <member><sprite><text><content>SMOKE</content><color>lightgrey</color></text></sprite><position><y>235</y></position></member>
-          <member><sprite><text><content>PATCH</content><color>white</color></text></sprite><position><y>270</y></position></member>
-          <member><sprite><text><content>SOCKS</content><color>gold</color></text></sprite><position><y>305</y></position></member>
+          <member><position><y>270</y></position></member>
+          <member><sprite><text><content>SMOKE</content><color>lightgrey</color></text></sprite><position><y>315</y></position></member>
+          <member><sprite><text><content>PATCH</content><color>white</color></text></sprite><position><y>360</y></position></member>
+          <member><sprite><text><content>SOCKS</content><color>gold</color></text></sprite><position><y>405</y></position></member>
         </group>
         <object name="points">
           <sprite>
@@ -177,7 +180,7 @@
               <content>crumb 10   cheese 50</content>
             </text>
           </sprite>
-          <position><x><centered /></x><y>365</y></position>
+          <position><x><centered /></x><y>490</y></position>
         </object>
         <object name="start">
           <sprite>
@@ -185,7 +188,7 @@
               <content>1 to start</content>
             </text>
           </sprite>
-          <position><x><centered /></x><y>440</y></position>
+          <position><x><centered /></x><y>590</y></position>
         </object>
       </objects>
       <shows>
@@ -215,7 +218,7 @@
             <variable name="dying">0</variable>
             <variable name="worth">200</variable>
             <variable name="round">1</variable>
-            <variable name="pace">112.5</variable>
+            <variable name="pace">150</variable>
             <variable name="fright">6</variable>
             <!-- crumbs eaten since the round began or a life was lost, and
                  how many of Smoke, Patch and Socks they have let out -->
@@ -291,13 +294,13 @@
           <position><x>0</x><y>0</y></position>
           <holds class="wave" />
         </object>
-        <!-- four seconds with no crumb eaten counts as thirty, so a cat
+        <!-- four seconds with no crumb eaten counts as twenty, so a cat
              still comes out (each crumb puts it back to the start) -->
         <object name="nudge">
           <timers>
             <timer>
               <every>4</every>
-              <set variable="status.eaten"><add><value>status.eaten</value><value>30</value></add></set>
+              <set variable="status.eaten"><add><value>status.eaten</value><value>20</value></add></set>
             </timer>
           </timers>
         </object>
@@ -305,9 +308,9 @@
         <group name="corners">
           <sprite><rectangle><width>1</width><height>1</height><color>black</color></rectangle></sprite>
           <hidden />
-          <member name="topright"><position><x><multiply><value>25</value><value>tile</value></multiply></x><y>0</y></position></member>
+          <member name="topright"><position><x><multiply><value>17</value><value>tile</value></multiply></x><y>0</y></position></member>
           <member name="topleft"><position><x><multiply><value>2</value><value>tile</value></multiply></x><y>0</y></position></member>
-          <member name="bottomright"><position><x><multiply><value>27</value><value>tile</value></multiply></x><y><subtract><value><window><bottom /></window></value><value>1</value></subtract></y></position></member>
+          <member name="bottomright"><position><x><multiply><value>19</value><value>tile</value></multiply></x><y><subtract><value><window><bottom /></window></value><value>1</value></subtract></y></position></member>
           <member name="bottomleft"><position><x>0</x><y><subtract><value><window><bottom /></window></value><value>1</value></subtract></y></position></member>
         </group>
         <map name="maze">
@@ -316,41 +319,48 @@
             <height>tile</height>
           </tile>
           <position><x>0</x><y>top</y></position>
-          <row>############################</row>
-          <row>#.....#..............#.....#</row>
-          <row>#.###.#.####.##.####.#.###.#</row>
-          <row>#o###...####.##.####...###o#</row>
-          <row>#.###.######.##.######.###.#</row>
-          <row>#..........................#</row>
-          <row>#.###.#.####.##.####.#.###.#</row>
-          <row>#.###.#.####.##.####.#.###.#</row>
-          <row>#..........................#</row>
-          <row>######.##.########.##.######</row>
-          <row>,,,,,#.##.########.##.#,,,,,</row>
-          <row>,,,,,#.       G      .#,,,,,</row>
-          <row>,,,,,#.## ###==### ##.#,,,,,</row>
-          <row>######.## #   h  # ##.######</row>
-          <row>tttttt.   # A S K#   .tttttt</row>
-          <row>######.## #      # ##.######</row>
-          <row>,,,,,#.## ######## ##.#,,,,,</row>
-          <row>,,,,,#.      f       .#,,,,,</row>
-          <row>,,,,,#.##.########.##.#,,,,,</row>
-          <row>######.##.########.##.######</row>
-          <row>#..........................#</row>
-          <row>#.####.#####.##.#####.####.#</row>
-          <row>#o####.#####.##.#####.####o#</row>
-          <row>#..###.......@ .......###..#</row>
-          <row>##.##..##.########.##..##.##</row>
-          <row>##.##.###.########.###.##.##</row>
-          <row>#.....#....#....#....#.....#</row>
-          <row>#.###.#.##.#.##.#.##.#.###.#</row>
-          <row>#.###.#.##.#.##.#.##.#.###.#</row>
-          <row>#..........................#</row>
-          <row>############################</row>
-          <!-- the cupboards: whole tiles; the basket's flap a wall piece of its own class -->
+          <row>####################</row>
+          <row>#..................#</row>
+          <row>#.###.########.###.#</row>
+          <row>#o###.########.###o#</row>
+          <row>#.###....##....###.#</row>
+          <row>#.###.##.##.##.###.#</row>
+          <row>#.....##.##.##.....#</row>
+          <row>#.###.##.##.##.###.#</row>
+          <row>#.....##.##.##.....#</row>
+          <row>#####.   G    .#####</row>
+          <row>#####.###==###.#####</row>
+          <row>ttttt.#A ShK #.ttttt</row>
+          <row>#####.########.#####</row>
+          <row>#####.   f    .#####</row>
+          <row>#####.########.#####</row>
+          <row>#####.########.#####</row>
+          <row>#..................#</row>
+          <row>#.###.##.##.##.###.#</row>
+          <row>#.###.##.##.##.###.#</row>
+          <row>#.###.##.##.##.###.#</row>
+          <row>#........@ ........#</row>
+          <row>#.###.########.###.#</row>
+          <row>#o###.########.###o#</row>
+          <row>#.###.########.###.#</row>
+          <row>#..................#</row>
+          <row>#.###.##.##.##.###.#</row>
+          <row>#.###....##....###.#</row>
+          <row>#.###.########.###.#</row>
+          <row>#..................#</row>
+          <row>####################</row>
+          <!-- the cupboards, drawn round the edge of wherever they stand; the basket's flap a wall piece of its own class -->
           <group name="walls" class="wall">
             <group name="cupboards" char="#">
-              <sprite><bitmap from="cupboard" /></sprite>
+              <sprite>
+                <outline>
+                  <margin>5</margin>
+                  <radius>19</radius>
+                  <band><thickness>2</thickness><color>gold</color></band>
+                  <band><thickness>2</thickness><color>orange</color></band>
+                  <band><color>brown</color></band>
+                </outline>
+              </sprite>
             </group>
             <group name="flap" char="=" class="door">
               <sprite><rectangle><width>tile</width><height>4</height><color>peach</color></rectangle></sprite>
@@ -566,7 +576,7 @@
               </timer>
             </timers>
             <!-- Ginger goes straight for the mouse -->
-            <group name="ginger" char="G">
+            <group name="ginger" char="G" between="right">
               <sprite name="normal"><bitmap><color>orange</color></bitmap></sprite>
               <actions>
                 <action name="out"><follow path="gingerout" /></action>
@@ -575,7 +585,7 @@
               </actions>
             </group>
             <!-- Smoke makes for four tiles in front of it -->
-            <group name="smoke" char="S">
+            <group name="smoke" char="S" between="right">
               <sprite name="normal"><bitmap><color>lightgrey</color></bitmap></sprite>
               <actions>
                 <action name="out"><follow path="smokeout" /></action>
@@ -590,7 +600,7 @@
               </timers>
             </group>
             <!-- Patch closes in from the other side to Ginger -->
-            <group name="patch" char="A">
+            <group name="patch" char="A" between="right">
               <sprite name="normal"><bitmap><color>white</color></bitmap></sprite>
               <actions>
                 <action name="out"><follow path="patchout" /></action>
@@ -599,12 +609,12 @@
               </actions>
             </group>
             <!-- Socks backs off to its corner when it gets near -->
-            <group name="socks" char="K">
+            <group name="socks" char="K" between="right">
               <sprite name="normal"><bitmap><color>gold</color></bitmap></sprite>
               <actions>
                 <action name="out"><follow path="socksout" /></action>
                 <action name="scatter"><hunt object="bottomleft">status.pace</hunt></action>
-                <action name="chase"><hunt object="mouse">status.pace<retreat object="bottomleft">8</retreat></hunt></action>
+                <action name="chase"><hunt object="mouse">status.pace<retreat object="bottomleft">6</retreat></hunt></action>
               </actions>
             </group>
           </group>
@@ -625,15 +635,23 @@
           </sprite>
           <position><x>tile</x><y>22</y></position>
         </object>
-        <object name="livesvalue">
+        <object name="liveslabel">
           <sprite>
             <text style="hud">
               <content>LIVES</content>
+              <color>peach</color>
+            </text>
+          </sprite>
+          <position><x>livesat</x><y>2</y></position>
+        </object>
+        <object name="livesvalue">
+          <sprite>
+            <text style="hud">
               <number>status.lives</number>
               <color>peach</color>
             </text>
           </sprite>
-          <position><x><multiply><value>2</value><value>tile</value></multiply></x><y><subtract><value><window><bottom /></window></value><value>24</value></subtract></y></position>
+          <position><x>livesat</x><y>22</y></position>
         </object>
       </objects>
       <!-- the schedule, in order -->
@@ -699,8 +717,8 @@
           <reset object="mode" />
           <set variable="status.pace">
             <smallest>
-              <value>127.5</value>
-              <value><add><value>status.pace</value><value>3.75</value></add></value>
+              <value>170</value>
+              <value><add><value>status.pace</value><value>5</value></add></value>
             </smallest>
           </set>
           <set variable="status.fright">
@@ -711,24 +729,24 @@
           </set>
           <push state="caught" />
         </condition>
-        <!-- Patch comes out after thirty crumbs, Socks after sixty more -->
-        <condition object="status" variable="eaten"><atleast>30</atleast>
+        <!-- Patch comes out after twenty crumbs, Socks after forty more -->
+        <condition object="status" variable="eaten"><atleast>20</atleast>
           <condition object="status" variable="released"><equal>1</equal>
             <inc variable="status.released" />
             <trigger object="patch" action="out" />
           </condition>
         </condition>
-        <condition object="status" variable="eaten"><atleast>90</atleast>
+        <condition object="status" variable="eaten"><atleast>60</atleast>
           <condition object="status" variable="released"><equal>2</equal>
             <inc variable="status.released" />
             <trigger object="socks" action="out" />
           </condition>
         </condition>
-        <!-- the treat, after 80 crumbs and after 190 -->
-        <condition name="cookie" class="food" total="count" on="start"><atmost>204</atmost>
+        <!-- the treat, after 60 crumbs and after 130 -->
+        <condition name="cookie" class="food" total="count" on="start"><atmost>146</atmost>
           <trigger object="treat" action="show" />
         </condition>
-        <condition name="secondcookie" class="food" total="count" on="start"><atmost>94</atmost>
+        <condition name="secondcookie" class="food" total="count" on="start"><atmost>76</atmost>
           <trigger object="treat" action="show" />
         </condition>
         <!-- a life at 10,000 points -->
@@ -804,7 +822,7 @@
           <position><x><centered /></x><y><centered>
             <add>
               <value>top</value>
-              <value><multiply><value>17.5</value><value>tile</value></multiply></value>
+              <value><multiply><value>13.5</value><value>tile</value></multiply></value>
             </add>
           </centered></y></position>
         </object>
@@ -870,7 +888,7 @@
           <position><x><centered /></x><y><centered>
             <add>
               <value>top</value>
-              <value><multiply><value>17.5</value><value>tile</value></multiply></value>
+              <value><multiply><value>13.5</value><value>tile</value></multiply></value>
             </add>
           </centered></y></position>
         </object>
@@ -998,21 +1016,6 @@
     </sound>
   </sounds>
   <pictures>
-    <!-- a cupboard: a whole tile, a door line and a knob -->
-    <bitmap name="cupboard">
-      <row>********</row>
-      <row>*ddddd**</row>
-      <row>*d***d**</row>
-      <row>*d***dk*</row>
-      <row>*d***d**</row>
-      <row>*d***d**</row>
-      <row>*ddddd**</row>
-      <row>********</row>
-      <scale>2</scale>
-      <color>brown</color>
-      <color char="d">orange</color>
-      <color char="k">gold</color>
-    </bitmap>
     <!-- a wedge of cheese, and nothing, in turn -->
     <animation name="cheese">
       <seconds>0.17</seconds>
@@ -1303,85 +1306,103 @@
     <seconds>30</seconds>
     <press button="num1">0.5</press>
     <release button="num1">0.567</release>
-    <press button="w">5</press>
-    <release button="w">5.05</release>
-    <press button="d">5.8</press>
-    <release button="d">5.85</release>
-    <press button="s">7.817</press>
-    <press button="w">7.817</press>
-    <release button="s">8.017</release>
-    <release button="w">8.017</release>
-    <press button="d">9.05</press>
-    <press button="a">9.667</press>
-    <release button="d">9.9</release>
-    <release button="a">10.1</release>
-    <press button="d">11.517</press>
-    <press button="s">11.517</press>
-    <release button="d">12.417</release>
-    <release button="s">12.417</release>
-    <press button="a">12.733</press>
-    <release button="a">13.6</release>
-    <press button="s">13.6</press>
-    <release button="s">14.25</release>
-    <press button="a">14.25</press>
-    <press button="d">14.25</press>
-    <release button="a">14.567</release>
-    <release button="d">14.567</release>
-    <press button="s">14.567</press>
-    <release button="s">14.65</release>
-    <press button="a">14.65</press>
-    <release button="a">14.717</release>
-    <press button="a">14.967</press>
-    <press button="d">14.967</press>
-    <release button="a">15</release>
-    <press button="s">15</press>
-    <release button="d">15.717</release>
-    <release button="s">15.717</release>
-    <press button="d">15.75</press>
-    <release button="d">16.217</release>
-    <press button="d">18.467</press>
-    <press button="w">18.467</press>
-    <release button="d">18.767</release>
-    <press button="a">18.767</press>
-    <release button="a">19.65</release>
-    <release button="w">19.65</release>
-    <press button="a">20</press>
-    <press button="s">20</press>
-    <release button="s">20.2</release>
-    <release button="a">20.25</release>
-    <press button="w">20.8</press>
-    <release button="w">20.85</release>
-    <press button="a">21.7</press>
-    <release button="a">21.817</release>
-    <press button="d">21.817</press>
-    <press button="w">21.817</press>
-    <release button="w">22</release>
-    <press button="a">22</press>
-    <release button="a">22.967</release>
-    <release button="d">22.967</release>
-    <press button="d">23.483</press>
-    <press button="w">23.483</press>
-    <release button="d">23.6</release>
-    <release button="w">23.6</release>
-    <press button="a">25.2</press>
-    <press button="d">25.2</press>
-    <release button="a">25.583</release>
-    <release button="d">25.583</release>
-    <press button="w">26.033</press>
-    <release button="w">26.2</release>
-    <press button="a">26.2</press>
-    <release button="a">26.25</release>
-    <press button="s">29.067</press>
-    <press button="w">29.067</press>
-    <release button="s">29.1</release>
-    <release button="w">29.1</release>
-    <press button="a">29.483</press>
-    <press button="d">29.483</press>
-    <release button="a">29.733</release>
-    <release button="d">29.733</release>
-    <press button="d">29.85</press>
-    <press button="s">29.85</press>
+    <press button="s">6.017</press>
+    <release button="s">6.2</release>
+    <press button="d">6.2</press>
+    <release button="d">6.567</release>
+    <press button="w">7.4</press>
+    <release button="w">7.45</release>
+    <press button="w">8</press>
+    <release button="w">8.15</release>
+    <press button="w">8.3</press>
+    <release button="w">8.55</release>
+    <press button="w">8.8</press>
+    <release button="w">9.45</release>
+    <press button="w">9.6</press>
+    <release button="w">9.65</release>
+    <press button="a">9.8</press>
+    <release button="a">9.85</release>
+    <press button="w">10</press>
+    <release button="w">10.15</release>
+    <press button="w">10.2</press>
+    <release button="w">10.35</release>
+    <press button="w">10.4</press>
+    <release button="w">10.55</release>
+    <press button="w">10.6</press>
+    <release button="w">10.85</release>
+    <press button="w">11</press>
+    <release button="w">11.05</release>
+    <press button="a">12.267</press>
+    <release button="a">12.783</release>
+    <press button="d">12.783</press>
+    <press button="w">12.783</press>
+    <release button="d">12.8</release>
+    <press button="a">12.8</press>
+    <release button="a">13.5</release>
+    <release button="w">13.5</release>
+    <press button="a">13.967</press>
+    <press button="d">13.967</press>
+    <release button="a">15.117</release>
+    <release button="d">15.117</release>
+    <press button="s">15.117</press>
+    <release button="s">15.2</release>
+    <press button="a">15.2</press>
+    <release button="a">15.35</release>
+    <press button="a">15.85</press>
+    <press button="d">15.85</press>
+    <release button="a">15.867</release>
+    <release button="d">15.867</release>
+    <press button="s">16.6</press>
+    <release button="s">16.65</release>
+    <press button="a">17.383</press>
+    <press button="w">17.383</press>
+    <release button="a">18.3</release>
+    <release button="w">18.3</release>
+    <press button="d">18.3</press>
+    <release button="d">18.633</release>
+    <press button="a">18.633</press>
+    <release button="a">18.983</release>
+    <press button="s">19.4</press>
+    <release button="s">19.45</release>
+    <press button="a">20.667</press>
+    <release button="a">20.967</release>
+    <press button="d">21.25</press>
+    <press button="s">21.25</press>
+    <release button="d">21.35</release>
+    <release button="s">21.35</release>
+    <press button="a">21.617</press>
+    <press button="d">21.617</press>
+    <release button="d">22.183</release>
+    <press button="w">22.183</press>
+    <release button="a">22.2</release>
+    <release button="w">22.2</release>
+    <press button="s">22.2</press>
+    <release button="s">22.25</release>
+    <press button="d">23.067</press>
+    <release button="d">23.433</release>
+    <press button="s">23.683</press>
+    <release button="s">23.717</release>
+    <press button="d">23.717</press>
+    <press button="w">23.717</press>
+    <release button="d">24.517</release>
+    <release button="w">24.517</release>
+    <press button="a">24.95</press>
+    <press button="d">24.95</press>
+    <release button="d">25.6</release>
+    <press button="w">25.6</press>
+    <release button="a">25.767</release>
+    <press button="s">25.767</press>
+    <release button="s">26.183</release>
+    <release button="w">26.183</release>
+    <press button="a">26.583</press>
+    <release button="a">27.4</release>
+    <press button="s">27.4</press>
+    <release button="s">27.7</release>
+    <press button="s">28.8</press>
+    <release button="s">28.85</release>
+    <press button="a">29.867</press>
+    <press button="d">29.867</press>
+    <release button="a">30</release>
     <release button="d">30</release>
-    <release button="s">30</release>
   </demo>
 </game>

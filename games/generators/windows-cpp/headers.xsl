@@ -18,6 +18,7 @@
     <header name="array" of="array" />
     <header name="cmath" of="abs atan2 ceil cos exp exp2 floor fmod hypot log lround pow remainder round sin sqrt tan trunc" />
     <header name="compare" of="strong_ordering partial_ordering weak_ordering" />
+    <header name="cstdint" of="uint8_t" />
     <header name="filesystem" of="filesystem" />
     <header name="fstream" of="ifstream ofstream" />
     <header name="functional" of="function greater less less_equal hash reference_wrapper" />

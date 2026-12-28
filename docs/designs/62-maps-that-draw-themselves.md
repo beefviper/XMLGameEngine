@@ -1,6 +1,6 @@
 # Maps that draw themselves
 
-**Status:** Words proposed, waiting for the author's yes; nothing is built ([plan, block M](../plan.md#m-maps-that-draw-themselves)).
+**Status:** Built, with the words the author agreed, in the engine and both generators. What each does is in [outlines](../reference/pictures.md#outlines).
 
 ## What is wanted
 
@@ -8,7 +8,7 @@ A map should say only where the walls are. The engine sees which neighbors are w
 
 ## The words
 
-One new shape for a `<sprite>`, beside `<rectangle>` and `<bitmap>`: an `<outline>`. It is written from the wall's edge inward.
+One new shape for a `<sprite>`, beside `<rectangle>` and `<bitmap>`: an `<outline>`, written from the wall's edge inward.
 
 ```xml
 <group name="cupboards" char="#" class="wall">
@@ -24,81 +24,33 @@ One new shape for a `<sprite>`, beside `<rectangle>` and `<bitmap>`: an `<outlin
 </group>
 ```
 
-| Tag | Says | Left out |
-|---|---|---|
-| `<margin>` | how far the wall keeps in from the edge of its tiles | 0 |
-| `<radius>` | how round the corners are | 0, square |
-| `<band>` | a line along the whole edge, of a `<thickness>` and a `<color>` | |
-| `<band>` with no `<thickness>` | everything still inside; it comes last | the inside is clear |
-| `<gap>` | so many pixels left clear before the next band | |
-| `<bitmap>` | a pattern in place of a band: its first row lies along the edge, and it repeats along it | |
-
-Three colors, one inside the other, then a fill:
-
-```xml
-<outline>
-  <margin>2</margin><radius>4</radius>
-  <band><thickness>1</thickness><color>magenta</color></band>
-  <band><thickness>1</thickness><color>orange</color></band>
-  <band><thickness>1</thickness><color>cyan</color></band>
-  <band><color>navy</color></band>
-</outline>
-```
-
-Bricks: `<outline><bitmap from="bricks" /><band><color>brown</color></band></outline>`.
-
-### A picture for one shape
-
-Any shape can be named after the bands, with whatever a sprite may hold. Tiles of that shape show the picture, and the rest keep the outline:
-
-```xml
-<outline>
-  <band><thickness>4</thickness><color>grey</color></band>
-  <bend><bitmap from="elbow" /></bend>
-  <end><image><path>assets/images/cap.png</path></image></end>
-</outline>
-```
-
-| Shape | Its wall goes on | Drawn |
-|---|---|---|
-| `<alone>` | nowhere | as it is |
-| `<end>` | one way | going on to the right |
-| `<straight>` | two ways, opposite | left and right |
-| `<bend>` | two ways, round a corner | right and down |
-| `<tee>` | three ways | left, right and down |
-| `<cross>` | four ways | as it is |
-| `<corner>`, `<side>`, `<middle>` | as a bend, a tee and a cross, with the tiles between those ways walls too: a block two or more thick | as the bend, tee and cross |
-
-- **Each is drawn once** and turned by quarters to fit, never mirrored.
-- **A shape left out** keeps the outline. A thick shape left out takes the thin one's picture if there is one, so six pictures cover every wall. A tile thick on one side and thin on another counts as thin.
-- **A wall all in pictures** is an outline with no bands and the six shapes.
-
-### What a wall goes on into
-
-- **Its own group,** when nothing is said. `<outline class="wall">` goes on into anything of that class, so a door can close the line.
-- **Only what is in play:** where a wall is taken away, those beside it are drawn again.
-- **The edge of the map** ends a wall.
-
-### Named, and as a look
-
-- An outline can be written once in the game's `<pictures>` and taken with `<outline from="neon" />`, as a bitmap is, with a `<band>` or a shape changed.
-- An outline is one sprite, so a wall can have several as [looks](31-animation-and-looks.md): a maze that flashes white when it is cleared is a second outline and a `<become>`.
-- What a wall is does not change: its size is still its whole tile, and so is its touch, unless its collision type is `pixel`.
+- **A band with no thickness** fills what is left, so a fill needs no word of its own. A `<bitmap>` among the bands is a pattern, as deep as it has rows.
+- **Any one shape can be a picture,** `<bend><bitmap from="elbow" /></bend>`, drawn once and turned to fit. The author wants a game's writer always able to add detail to what the engine does by itself, a piece at a time.
+- **Nine shapes, not six:** a block two or more tiles thick has a corner, a side and a middle, which are not a bend, a T and a cross to look at. Left out, they take the thin one's picture, so six still cover every wall.
+- **It goes on into its own group,** the thing already written together; `class=` when a door or another group should close the line.
+- **The edge of the map ends a wall** (the author). Run on past it, a maze's border would lose its outer line.
+- **An outline is one sprite,** so a wall can still have several as [looks](31-animation-and-looks.md).
 
 ## Why measured from the edge
 
 One rule then draws every shape: a bend, a T, an end and a block three tiles thick need nothing of their own. It was drawn outside the engine for part of Crumbs' maze and for all nine shapes, and each came out right.
 
+**The corners flow** (the author): every band curves with the others and keeps its distance. A bend's outside turns about a point inside the wall and its inside about one outside, so the bands between are parts of circles round one middle. A radius smaller than the bands are deep would leave the inner ones square within a round one, so a round corner is made at least that round; the margin gives the inner side the room it turns in.
+
+**Smoothed once.** Each tile is drawn with sixteen samples a pixel and kept, one picture for each way its neighbors can lie that comes up. A wall costs no more to show than a bitmap.
+
 A pattern is the weak case: its length should divide the tile, or it does not meet itself, and at a T or a tight bend it breaks a little.
 
 ## In the games
 
-| Game | Walls now | With an outline |
-|---|---|---|
-| Crumbs | a cupboard picture on every tile | the first to have one, as the plan says |
-| Dark Manor, Crates, Snake | plain brown or grey squares | a wall with an edge, from a few lines |
-| Geode | a stone picture on every tile | one picture replaced, for the plan's fourth step |
-| Robot Halls | `+`, `-` and `\|`, with a size for each | not a fit: its walls are thinner than its tiles, and of two tile sizes |
+| Game | Drawn by |
+|---|---|
+| Crumbs | two lines and a fill, very round |
+| Snake | a pipe of three greys, one picture for its bend |
+| Wicket | a hedge: a pattern of leaves, and pictures for the three thick shapes |
+| Crates | planks: a picture for each of the six shapes, no bands |
+
+Robot Halls is not a fit: its walls are thinner than its tiles, and of two tile sizes.
 
 ## Looked at and left
 
@@ -109,8 +61,6 @@ A pattern is the weak case: its length should divide the tile, or it does not me
 | `<fill>` for the inside | it is a command (Mowline), and a band with no thickness says it |
 | A character for each shape | what this block is to end |
 
-## Questions for the author
+## Open
 
-1. **`<outline>` and `<band>`:** are these the names?
-2. **The edge of the map** ends a wall, as in the pictures drawn so far. The other choice is to run on past it.
-3. **Thick blocks:** are three more shape names wanted now, or only the six until a game needs them?
+What the generators do not write yet is in [the plan](../plan.md#g-the-generators-gaps).

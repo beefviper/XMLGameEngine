@@ -57,7 +57,7 @@
           <xsl:otherwise><xsl:attribute name="many"><xsl:value-of select="string-length($rows) - string-length(translate($rows, @char, ''))" /></xsl:attribute></xsl:otherwise>
         </xsl:choose>
         <xsl:attribute name="map"><xsl:value-of select="$map/@name" /></xsl:attribute>
-        <xsl:copy-of select="@char" />
+        <xsl:copy-of select="@char | @between" />
       </xsl:if>
       <xsl:apply-templates select="@*[not(name() = 'name' or name() = 'class' or name() = 'char' or name() = 'between')] | node()[not(self::position)]" mode="laid" />
       <position>

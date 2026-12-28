@@ -223,6 +223,7 @@ namespace xge
 		follow();
 		// Positions made from a text's size, from the text it shows now.
 		resolveSizeDependentPositions();
+		joinOutlines();
 		clock.done("put everything in its place");
 	}
 
@@ -287,6 +288,7 @@ namespace xge
 		settle();
 		cellMapping.showJoins();
 		cellMapping.layStacks();
+		joinOutlines();
 		placeByResizedTexts();
 	}
 

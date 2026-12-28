@@ -39,6 +39,7 @@
   <xsl:include href="holders.xsl" />
   <xsl:include href="images.xsl" />
   <xsl:include href="lines.xsl" />
+  <xsl:include href="outlines.xsl" />
   <xsl:include href="pieces.xsl" />
   <xsl:include href="places.xsl" />
   <xsl:include href="scenes.xsl" />

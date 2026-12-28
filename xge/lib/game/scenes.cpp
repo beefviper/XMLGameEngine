@@ -398,6 +398,17 @@ namespace xge
 						value(point.y, context);
 					}
 				}
+				for (WrittenOutline& outline : sprite.outline)
+				{
+					if (outline.margin) { value(*outline.margin, context); }
+					if (outline.radius) { value(*outline.radius, context); }
+					for (WrittenOutline::Band& band : outline.bands)
+					{
+						if (band.thickness) { value(*band.thickness, context); }
+						for (WrittenSprite& pattern : band.pattern) { this->sprite(pattern, context); }
+					}
+					for (auto& shape : outline.shapes) { this->sprite(shape.second, context); }
+				}
 				if (sprite.scale) { value(*sprite.scale, context); }
 				if (sprite.svgRegion)
 				{

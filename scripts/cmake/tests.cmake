@@ -122,6 +122,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_steering.cpp"
 	"xge/tests/engine/test_hitbox.cpp"
 	"xge/tests/engine/test_maps.cpp"
+	"xge/tests/engine/test_outlines.cpp"
 	"xge/tests/engine/test_thinking.cpp"
 	"xge/tests/engine/test_refused.cpp"
 	"xge/tests/engine/test_holes.cpp"

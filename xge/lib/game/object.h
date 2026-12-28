@@ -6,6 +6,7 @@
 #pragma once
 
 #include "picture/bitmap.h"
+#include "picture/outline.h"
 #include "game/command.h"
 #include "game/condition.h"
 #include "game/name.h"
@@ -270,6 +271,8 @@ namespace xge
 		// Word (<word />): the letters of its object's word still to type.
 	};
 
+	struct WrittenOutline;
+
 	struct WrittenSprite
 	{
 		std::string kind;
@@ -280,6 +283,10 @@ namespace xge
 
 		std::vector<WrittenLine> lines;  // line: one or more
 		std::vector<WrittenPolygon> polygons; // polygon: one or more
+
+		// outline: the one it is, its tile's size in `width` and `height`
+		// (given as it is put on its map, see placeOnMap).
+		std::vector<WrittenOutline> outline;
 
 		std::vector<std::string> bitmapRows; // bitmap: the <row>s, top to bottom
 		// bitmap: each <color char="w">: the character and the name of its
@@ -362,6 +369,25 @@ namespace xge
 		// before it), and the commands it runs then.
 		std::string thenSprite;
 		std::vector<WrittenCommand> thenCommands;
+	};
+
+	// An <outline> as written: a wall drawn from its edge inward, and the
+	// pictures given for its shapes, by their tags.
+	struct WrittenOutline
+	{
+		// A <band>, a <gap> (no color, `clear`) or a <bitmap>'s pattern.
+		struct Band
+		{
+			std::optional<WrittenValue> thickness;   // none: everything still inside
+			std::string color;
+			bool clear{ false };
+			std::vector<WrittenSprite> pattern;      // the one bitmap, for a pattern
+		};
+		std::string objClass;   // what the wall goes on into; "": its own group
+		std::optional<WrittenValue> margin;
+		std::optional<WrittenValue> radius;
+		std::vector<Band> bands;
+		std::vector<std::pair<std::string, WrittenSprite>> shapes;
 	};
 
 	// An <animation> as written: its name (empty for an object's one
@@ -2124,6 +2150,8 @@ namespace xge
 			Name name;
 			HeldPicture picture;
 			PictureId bitmap;
+			// Drawn by what is beside it, as Drawn::outline.
+			std::shared_ptr<const Outline> outline;
 			// A look that moves: its frames (none for a still look).
 			HeldFrames frames;
 			// <then>: the look to go to when it ends, in place of the look
@@ -2501,6 +2529,10 @@ namespace xge
 			// collision of type pixel tests it; null for every other shape. Shared,
 			// not copied, with every copy of the object.
 			PictureId bitmap;
+
+			// A wall's <outline>, for a sprite that is one: `bitmap` is its
+			// picture for the walls beside it now (Game::joinOutlines).
+			std::shared_ptr<const Outline> outline;
 
 			// True until the active Window backend has built (or rebuilt) this
 			// object's own visual - set again whenever something changes what

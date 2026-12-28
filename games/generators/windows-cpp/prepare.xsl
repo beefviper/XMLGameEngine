@@ -703,10 +703,10 @@
   <!-- groups of a group that have one tile each: one thing each, of its own name -->
   <xsl:template match="group/group[@many = '1'][@map][@only or not(ancestor::*/@in)][not(columns or @placed)][not(../group[not(@many = '1' and @map)])]" mode="alike" priority="9">
     <group>
-      <xsl:copy-of select="@*[not(name() = 'many' or name() = 'map' or name() = 'char' or name() = 'placed')]" />
+      <xsl:copy-of select="@*[not(name() = 'many' or name() = 'map' or name() = 'char' or name() = 'between' or name() = 'placed')]" />
       <member><position>
-        <x><centered><on-tile axis="x" map="{@map}" char="{@char}" /></centered></x>
-        <y><centered><on-tile axis="y" map="{@map}" char="{@char}" /></centered></y>
+        <x><centered><on-tile axis="x" map="{@map}" char="{@char}"><xsl:copy-of select="@between" /></on-tile></centered></x>
+        <y><centered><on-tile axis="y" map="{@map}" char="{@char}"><xsl:copy-of select="@between" /></on-tile></centered></y>
       </position></member>
       <xsl:apply-templates select="*[not(self::columns or self::position)]" mode="alike" />
     </group>

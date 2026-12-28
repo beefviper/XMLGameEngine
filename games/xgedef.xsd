@@ -746,6 +746,128 @@
     <xs:attribute name="from" type="xs:NMTOKEN" use="required" />
   </xs:complexType>
 
+  <xs:complexType name="outlineType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        A wall that draws itself, for a group on a <map>: written from the wall's
+        edge inward, each piece drawn by which pieces beside it are the same wall
+        (its own group, or everything of class=). <margin> is how far it keeps in
+        from the edge of its tiles, <radius> how round its corners are, as far as
+        there is room (each 0 when left out). Then its bands, in order; then a
+        picture for any one shape, turned to fit, in place of the bands there.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="margin" type="valueType" minOccurs="0" />
+      <xs:element name="radius" type="valueType" minOccurs="0" />
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="band">
+          <xs:annotation>
+            <xs:documentation><![CDATA[a line all along the edge; the last may leave out its <thickness>, and fills everything still inside]]></xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="thickness" type="valueType" minOccurs="0" />
+              <xs:element name="color" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="gap" type="valueType">
+          <xs:annotation>
+            <xs:documentation>so many pixels left clear</xs:documentation>
+          </xs:annotation>
+        </xs:element>
+        <xs:element name="bitmap">
+          <xs:annotation>
+            <xs:documentation>a pattern: its first row lies along the edge, and it repeats along it</xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="row" type="xs:string" minOccurs="0" maxOccurs="unbounded" />
+              <xs:element name="scale" type="valueType" minOccurs="0" />
+              <xs:element name="color" type="bitmapColorType" minOccurs="0" maxOccurs="unbounded" />
+              <xs:element name="flip" type="flipType" minOccurs="0" />
+            </xs:sequence>
+            <xs:attribute name="style" type="xs:NMTOKEN" use="optional" />
+            <xs:attribute name="from" type="xs:NMTOKEN" use="optional" />
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+      <xs:element name="alone" type="outlineShapeType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>goes on nowhere</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="end" type="outlineShapeType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>goes on one way: drawn going on to the right</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="straight" type="outlineShapeType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>goes on two ways, opposite: drawn left and right</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="bend" type="outlineShapeType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>goes on two ways, round a corner: drawn right and down</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="tee" type="outlineShapeType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>goes on three ways: drawn left, right and down</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="cross" type="outlineShapeType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>goes on all four ways</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="corner" type="outlineShapeType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>a bend with the tile between its ways a wall too, a corner of a thick block; left out, the bend</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="side" type="outlineShapeType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>a tee with the tiles between its ways walls too; left out, the tee</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="middle" type="outlineShapeType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>a cross with the tiles between its ways walls too; left out, the cross</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="class" type="xs:NMTOKEN" use="optional">
+      <xs:annotation>
+        <xs:documentation>what the wall goes on into: everything of that class on its map; left out, its own group</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="name" type="xs:NMTOKEN" use="optional">
+      <xs:annotation>
+        <xs:documentation><![CDATA[in the <pictures>, what a sprite takes it by]]></xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="from" type="xs:NMTOKEN" use="optional">
+      <xs:annotation>
+        <xs:documentation><![CDATA[in a sprite, an <outline> of the <pictures>, changed by what this one gives]]></xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="outlineShapeType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[The picture for one shape of an <outline>: anything a sprite may show but a text or a tether.]]></xs:documentation>
+    </xs:annotation>
+    <xs:choice>
+      <xs:group ref="shape" />
+      <xs:element name="line" type="lineType" maxOccurs="unbounded" />
+      <xs:element name="polygon" type="polygonType" maxOccurs="unbounded" />
+      <xs:element name="drawing" type="drawingFromType" />
+    </xs:choice>
+  </xs:complexType>
+
   <xs:complexType name="spriteType">
     <xs:annotation>
       <xs:documentation>A sprite is named when an object has several, so an animation can pick them out.</xs:documentation>
@@ -760,6 +882,7 @@
           <xs:documentation><![CDATA[the <pictures> drawing of that name: its lines, or its polygons]]></xs:documentation>
         </xs:annotation>
       </xs:element>
+      <xs:element name="outline" type="outlineType" />
     </xs:choice>
     <xs:attribute name="name" type="xs:NMTOKEN" use="optional" />
   </xs:complexType>
@@ -868,6 +991,7 @@
           <xs:documentation><![CDATA[the <pictures> drawing of that name: its lines, or its polygons]]></xs:documentation>
         </xs:annotation>
       </xs:element>
+      <xs:element name="outline" type="outlineType" />
     </xs:choice>
     <xs:attribute name="name" type="xs:NMTOKEN" use="optional" />
   </xs:complexType>
@@ -4126,6 +4250,11 @@
     <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
     <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="char" type="mapCharType" use="optional" />
+    <xs:attribute name="between" type="betweenType" use="optional">
+      <xs:annotation>
+        <xs:documentation>each starts half a tile on from its tile, as an object does (not on a map with cells)</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="mapType">
@@ -4838,6 +4967,11 @@
                   </xs:choice>
                   <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
                 </xs:complexType>
+              </xs:element>
+              <xs:element name="outline" type="outlineType">
+                <xs:annotation>
+                  <xs:documentation><![CDATA[a wall's outline a sprite takes with <outline from="name" />; name= is needed]]></xs:documentation>
+                </xs:annotation>
               </xs:element>
               <xs:element name="sheet">
                 <xs:complexType>

@@ -15,7 +15,7 @@
   <!-- Each color the game names, once. -->
   <xsl:key name="color" match="color | background" use="normalize-space(.)" />
   <xsl:key name="color" match="object/field/*" use="normalize-space(.)" />
-  <xsl:variable name="colored" select="//rectangle/color | //circle/color | //text | //style | $bitmaps" />
+  <xsl:variable name="colored" select="//rectangle/color | //circle/color | //text | //style | $bitmaps | $outlines" />
 
   <xsl:template match="window/background | rectangle/color | circle/color | style/color | text/color | bitmap/color" mode="knows">
     <xsl:if test="not(contains($colors, concat(' ', normalize-space(.), '=')))">the color <xsl:value-of select="." /></xsl:if>

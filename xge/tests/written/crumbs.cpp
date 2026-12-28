@@ -59,12 +59,12 @@ TEST_CASE("a game of crumbs begins behind GET READY", "[crumbs]")
 	Game game(1);
 	tap(game, Key::Num1);
 	CHECK(game.screen() == Screen::Ready);
-	CHECK(game.crumbs.size() == 280);
+	CHECK(game.crumbs.size() == 202);
 	CHECK(game.cheese.size() == 4);
 	play(game, 260);
 	CHECK(game.screen() == Screen::Playing);
-	CHECK(game.mouse_.velocity.x == -120);
-	CHECK(game.livesvalue.text == "LIVES 3");
+	CHECK(game.mouse_.velocity.x == -160);
+	CHECK(game.livesvalue.text == "3");
 }
 
 TEST_CASE("a key held through GET READY counts", "[crumbs]")
@@ -74,7 +74,7 @@ TEST_CASE("a key held through GET READY counts", "[crumbs]")
 	game.key(Key::Right, true);
 	begin(game);
 	play(game, 2);
-	CHECK(game.mouse_.velocity.x == 120);
+	CHECK(game.mouse_.velocity.x == 160);
 }
 
 TEST_CASE("a crumb eaten counts ten, and the cats come out by the crumbs", "[crumbs]")
@@ -88,7 +88,7 @@ TEST_CASE("a crumb eaten counts ten, and the cats come out by the crumbs", "[cru
 	CHECK_FALSE(game.crumbs.front().visible);
 	CHECK(game.status.released == 1);
 	CHECK_FALSE(game.patch.path);
-	game.status.eaten = 30;
+	game.status.eaten = 20;
 	play(game, 1);
 	CHECK(game.status.released == 2);
 	CHECK(game.patch.path);
@@ -134,7 +134,7 @@ TEST_CASE("cheese frightens the cats, and one chased off goes home as its eyes",
 		home = game.ginger.look == Cat::Look::Normal;
 	}
 	CHECK(home);
-	CHECK(near(game.ginger, game.basket, 32));
+	CHECK(near(game.ginger, game.basket, 48));
 	CHECK(game.ginger.path);
 	play(game, 360);
 	CHECK(game.smoke.look == Cat::Look::Normal);
@@ -149,7 +149,7 @@ TEST_CASE("a cat goes at half its pace in the tunnel", "[crumbs]")
 	put(game.ginger, game.tunnel.at(2));
 	game.ginger.walk = hunting;
 	play(game, 3);
-	CHECK(std::abs(game.ginger.velocity.x) == 112.5f / 2);
+	CHECK(std::abs(game.ginger.velocity.x) == 75);
 }
 
 TEST_CASE("a cat catches the mouse, and at the last life the game is over", "[crumbs]")
@@ -183,7 +183,7 @@ TEST_CASE("a clear maze begins a faster round of shorter waves", "[crumbs]")
 	for (Thing& wedge : game.cheese) { wedge.visible = false; }
 	play(game, 3); // the treats begin first
 	CHECK(game.status.round_ == 2);
-	CHECK(game.status.pace == 116.25f);
+	CHECK(game.status.pace == 155);
 	CHECK(game.status.fright == 5);
 	CHECK(game.schedule.held() == 5);
 	CHECK(game.schedule.top().seconds == 5);
@@ -191,12 +191,12 @@ TEST_CASE("a clear maze begins a faster round of shorter waves", "[crumbs]")
 	CHECK(game.screen() == Screen::Caught);
 }
 
-TEST_CASE("the treat shows when 80 are eaten", "[crumbs]")
+TEST_CASE("the treat shows when 60 are eaten", "[crumbs]")
 {
 	Game game(1);
 	begin(game);
 	CHECK(game.treat.look == Treat::Look::None);
-	for (std::size_t i = 0; i < 80; ++i) { game.crumbs[i].visible = false; }
+	for (std::size_t i = 0; i < 60; ++i) { game.crumbs[i].visible = false; }
 	play(game, 1);
 	CHECK(game.treat.look == Treat::Look::Cookie);
 	put(game.mouse_, game.treat);

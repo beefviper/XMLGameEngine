@@ -21,6 +21,8 @@
     (walls, crates, the worker) and the floor under it (the spots). A
     piece only meets pieces of its own map, so the worker walks over a
     spot.
+  * The rows say only where the walls are: an <outline> has a picture for
+    each shape a wall can take, and the engine picks and turns them.
   * A step into a crate is refused, and is a touch: the worker's rule
     <shove />s the crate a cell on, and the step goes on. A crate against
     a wall or another crate cannot go, so neither does the worker.
@@ -61,7 +63,7 @@
       <position><x>left</x><y>top</y></position>
       <cells />
       <group name="walls" class="wall" char="#">
-        <sprite><rectangle><width>cell</width><height>cell</height><color>brown</color></rectangle></sprite>
+        <sprite><outline from="timber" /></sprite>
       </group>
       <group name="crates" class="crate" char="$">
         <sprite name="crate"><rectangle><width><subtract><value>cell</value><value>6</value></subtract></width><height><subtract><value>cell</value><value>6</value></subtract></height><color>peach</color></rectangle></sprite>
@@ -491,4 +493,209 @@
     <sound name="push"><note pitch="C3">0.05</note></sound>
     <sound name="done"><note pitch="C5">0.08</note><note pitch="E5">0.08</note><note pitch="G5">0.08</note><note pitch="C6">0.16</note></sound>
   </sounds>
+  <pictures>
+    <!-- a wall of planks, bolted where they meet: a picture for each shape, turned to fit -->
+    <outline name="timber">
+      <alone>
+        <bitmap>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>.......eeeeeeeeee.......</row>
+          <row>......ee********ee......</row>
+          <row>.....ee**********ee.....</row>
+          <row>....ee**pppppppp**ee....</row>
+          <row>....e**pppppppppp**e....</row>
+          <row>....e**ppbppppbpp**e....</row>
+          <row>....e**pppppppppp**e....</row>
+          <row>....e**pppppppppp**e....</row>
+          <row>....e**pppppppppp**e....</row>
+          <row>....e**pppppppppp**e....</row>
+          <row>....e**ppbppppbpp**e....</row>
+          <row>....e**pppppppppp**e....</row>
+          <row>....ee**pppppppp**ee....</row>
+          <row>.....ee**********ee.....</row>
+          <row>......ee********ee......</row>
+          <row>.......eeeeeeeeee.......</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <scale>2</scale>
+          <color>brown</color>
+          <color char="e">orange</color>
+          <color char="p">grey</color>
+          <color char="b">lightgrey</color>
+        </bitmap>
+      </alone>
+      <end>
+        <bitmap>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>.......eeeeeeeeeeeeeeeee</row>
+          <row>......ee****************</row>
+          <row>.....ee*****************</row>
+          <row>....ee******************</row>
+          <row>....e*******************</row>
+          <row>....edddddddddd**ddddddd</row>
+          <row>....e*******************</row>
+          <row>....e**bb***************</row>
+          <row>....e**bb***************</row>
+          <row>....e*******************</row>
+          <row>....edddd**dddddddddd**d</row>
+          <row>....e*******************</row>
+          <row>....ee******************</row>
+          <row>.....ee*****************</row>
+          <row>......ee****************</row>
+          <row>.......eeeeeeeeeeeeeeeee</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <scale>2</scale>
+          <color>brown</color>
+          <color char="e">orange</color>
+          <color char="d">black</color>
+          <color char="b">lightgrey</color>
+        </bitmap>
+      </end>
+      <straight>
+        <bitmap>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>eeeeeeeeeeeeeeeeeeeeeeee</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>ddd**dddddddddd**ddddddd</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>ddddddddd**dddddddddd**d</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>eeeeeeeeeeeeeeeeeeeeeeee</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <scale>2</scale>
+          <color>brown</color>
+          <color char="e">orange</color>
+          <color char="d">black</color>
+        </bitmap>
+      </straight>
+      <bend>
+        <bitmap>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>.......eeeeeeeeeeeeeeeee</row>
+          <row>......ee****************</row>
+          <row>.....ee*****************</row>
+          <row>....ee**pppppppp********</row>
+          <row>....e**pppppppppp*******</row>
+          <row>....e**ppbppppbpp***dddd</row>
+          <row>....e**pppppppppp*******</row>
+          <row>....e**pppppppppp*******</row>
+          <row>....e**pppppppppp*******</row>
+          <row>....e**pppppppppp*******</row>
+          <row>....e**ppbppppbpp***dddd</row>
+          <row>....e**pppppppppp*******</row>
+          <row>....e***pppppppp********</row>
+          <row>....e*******************</row>
+          <row>....e*******************</row>
+          <row>....e**************eeeee</row>
+          <row>....e****d****d****e....</row>
+          <row>....e****d****d****e....</row>
+          <row>....e****d****d****e....</row>
+          <row>....e****d****d****e....</row>
+          <scale>2</scale>
+          <color>brown</color>
+          <color char="e">orange</color>
+          <color char="d">black</color>
+          <color char="p">grey</color>
+          <color char="b">lightgrey</color>
+        </bitmap>
+      </bend>
+      <tee>
+        <bitmap>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>........................</row>
+          <row>eeeeeeeeeeeeeeeeeeeeeeee</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>********pppppppp********</row>
+          <row>*******pppppppppp*******</row>
+          <row>dddd***ppbppppbpp***dddd</row>
+          <row>*******pppppppppp*******</row>
+          <row>*******pppppppppp*******</row>
+          <row>*******pppppppppp*******</row>
+          <row>*******pppppppppp*******</row>
+          <row>dddd***ppbppppbpp***dddd</row>
+          <row>*******pppppppppp*******</row>
+          <row>********pppppppp********</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>eeeee**************eeeee</row>
+          <row>....e****d****d****e....</row>
+          <row>....e****d****d****e....</row>
+          <row>....e****d****d****e....</row>
+          <row>....e****d****d****e....</row>
+          <scale>2</scale>
+          <color>brown</color>
+          <color char="e">orange</color>
+          <color char="d">black</color>
+          <color char="p">grey</color>
+          <color char="b">lightgrey</color>
+        </bitmap>
+      </tee>
+      <cross>
+        <bitmap>
+          <row>....e****d****d****e....</row>
+          <row>....e****d****d****e....</row>
+          <row>....e****d****d****e....</row>
+          <row>....e****d****d****e....</row>
+          <row>eeeee**************eeeee</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>********pppppppp********</row>
+          <row>*******pppppppppp*******</row>
+          <row>dddd***ppbppppbpp***dddd</row>
+          <row>*******pppppppppp*******</row>
+          <row>*******pppppppppp*******</row>
+          <row>*******pppppppppp*******</row>
+          <row>*******pppppppppp*******</row>
+          <row>dddd***ppbppppbpp***dddd</row>
+          <row>*******pppppppppp*******</row>
+          <row>********pppppppp********</row>
+          <row>************************</row>
+          <row>************************</row>
+          <row>eeeee**************eeeee</row>
+          <row>....e****d****d****e....</row>
+          <row>....e****d****d****e....</row>
+          <row>....e****d****d****e....</row>
+          <row>....e****d****d****e....</row>
+          <scale>2</scale>
+          <color>brown</color>
+          <color char="e">orange</color>
+          <color char="d">black</color>
+          <color char="p">grey</color>
+          <color char="b">lightgrey</color>
+        </bitmap>
+      </cross>
+    </outline>
+  </pictures>
 </game>

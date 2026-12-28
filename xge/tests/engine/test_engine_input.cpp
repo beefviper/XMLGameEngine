@@ -393,10 +393,10 @@ TEST_CASE("The mouse of Crumbs sets off left as GET READY ends, or the way a key
 		return game.object("playing.mouse").position.x - start;
 	};
 
-	// About ten frames at his speed of 2, from where he stood (a held key
+	// About ten frames at 160 a second, from where he stood (a held key
 	// takes over a frame after READY! ends).
-	CHECK(setOff(false) < -16.0f);
-	CHECK(setOff(false) > -24.0f);
-	CHECK(setOff(true) > 16.0f);
-	CHECK(setOff(true) < 24.0f);
+	CHECK(setOff(false) < -22.0f);
+	CHECK(setOff(false) > -32.0f);
+	CHECK(setOff(true) > 22.0f);
+	CHECK(setOff(true) < 32.0f);
 }

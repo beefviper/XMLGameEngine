@@ -448,6 +448,7 @@ namespace xge
 			FirstPass first;
 			first.picture = firstPassPictures.at(writtenObject.name);
 			first.bitmap = firstPassBitmaps[writtenObject.name];
+			first.outline = outlineOf(first.bitmap);
 			first.turned = firstPassTurned[writtenObject.name];
 			first.animation = firstPassAnimation[writtenObject.name];
 			first.animationTurned = firstPassAnimationTurned[writtenObject.name];
@@ -768,6 +769,7 @@ namespace xge
 		FirstPass first;
 		first.picture = from.looks.all().empty() ? from.drawn.picture : from.looks.all().front().picture;
 		first.bitmap = from.looks.all().empty() ? from.drawn.bitmap : from.looks.all().front().bitmap;
+		first.outline = from.looks.all().empty() ? from.drawn.outline : from.looks.all().front().outline;
 		if (from.animation.frames.shows().bitmaps.empty())
 		{
 			if (!from.drawn.turnables.empty()) { first.turned = from.drawn.turnables.front(); }

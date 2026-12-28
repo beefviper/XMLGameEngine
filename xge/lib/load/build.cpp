@@ -97,6 +97,7 @@ namespace xge
 				look.picture = buildPicture(writtenLook, where + " > <sprite name=\"" + writtenLook.name + "\">", &look.bitmap,
 					writtenObject.writtenHeading ? &turned : nullptr);
 				if (turned) { look.turnables = { turned }; }
+				look.outline = outlineOf(look.bitmap);
 				if (!writtenLook.frames.empty())
 				{
 					// A look that moves: its pictures, all one size, and how long each shows.
@@ -118,6 +119,7 @@ namespace xge
 			// the very same picture.
 			looks.front().picture = picture;
 			looks.front().bitmap = first.bitmap;
+			looks.front().outline = first.outline;
 			if (!looks.front().frames.shows().bitmaps.empty()) { looks.front().frames.edit().bitmaps.front() = first.bitmap; }
 			if (first.turned && looks.front().frames.shows().bitmaps.empty()) { looks.front().turnables = { first.turned }; }
 
@@ -146,6 +148,7 @@ namespace xge
 	{
 		object.drawn.picture = picture;
 		object.drawn.bitmap = first.bitmap;
+		object.drawn.outline = first.outline;
 		if (first.turned) { object.drawn.turnables = { first.turned }; }
 
 		if (writtenObject.hasAnimation)

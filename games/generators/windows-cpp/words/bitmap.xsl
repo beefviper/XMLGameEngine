@@ -23,8 +23,10 @@
   <!-- those of lines (line.xsl), and those in rows -->
   <xsl:variable name="in-rows" select="$bitmaps[row or key('picture', @from)/row or $pixels and (polygon or key('picture', @from)/polygon)]" />
   <xsl:key name="picture-made" match="objects//sprite/bitmap[not(@scene)] | look/bitmap" use="concat(@from, @drawing, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char)" />
-  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap[not(@scene)] | $scenes/scene/look/bitmap | $animated/frame/bitmap" />
-  <xsl:variable name="made-pictures" select="$bitmaps[not(@from) or @style or row or scale or color or flip][generate-id() = generate-id(key('picture-made', concat(@from, @drawing, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]) or parent::frame]" />
+  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap[not(@scene)] | $scenes/scene/look/bitmap | $animated/frame/bitmap | $outline-pictures" />
+  <!-- those a thing shows; a wall has its own way to -->
+  <xsl:variable name="shown-pictures" select="$bitmaps[not(ancestor::outline)]" />
+  <xsl:variable name="made-pictures" select="$bitmaps[not(@from) or @style or row or scale or color or flip][generate-id() = generate-id(key('picture-made', concat(@from, @drawing, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]) or parent::frame or ancestor::outline]" />
   <xsl:variable name="flips" select="$made-pictures/flip | pictures/bitmap/flip" />
 
   <!-- rocketPicture; gateOpenPicture for one look of the gate -->
@@ -81,7 +83,7 @@
        says as in a style. -->
   <xsl:template match="bitmap[line]" mode="constant" priority="1"><xsl:call-template name="lines-constant" /></xsl:template>
   <xsl:template match="bitmap" mode="constant">
-    <xsl:variable name="from" select="self::*[parent::sprite or parent::frame or parent::look]/@from" />
+    <xsl:variable name="from" select="self::*[parent::sprite or parent::frame or parent::look or ancestor::outline]/@from" />
     <xsl:variable name="picture" select="key('picture', $from)" />
     <xsl:variable name="style" select="/game/styles/style[@name = current()/@style]" />
     <xsl:variable name="its-style" select="/game/styles/style[@name = $picture/@style]" />
@@ -249,7 +251,7 @@ inline std::vector&lt;std::string&gt; upsideDown(std::vector&lt;std::string&gt; 
     </xsl:if>
   </xsl:template>
   <xsl:template match="bitmap" mode="verb">
-    <xsl:if test="$bitmaps">
+    <xsl:if test="$shown-pictures">
       <xsl:text>
 // Drawn as that picture, as big as its squares make it.
 inline void show(Thing&amp; thing, const Picture&amp; picture)

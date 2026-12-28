@@ -16,7 +16,7 @@
   <xsl:variable name="tile-maps" select="/game/states/objects/map[not(cells)] | $states/objects/map[not(cells)]" />
 
   <xsl:template match="state/objects/map[row] | states/objects/map[row][not(cells)] | group/@map | group/@char | group/@most | centered/on-tile | on-tile/@axis | on-tile/@map | on-tile/@char" mode="knows" />
-  <xsl:template match="object/position//on-tile/@between" mode="knows" />
+  <xsl:template match="object/position//on-tile/@between | member/position//on-tile/@between" mode="knows" />
 
   <xsl:template match="map[not(cells)]" mode="record">
     <xsl:text>&#10;&#9;// A letter a tile, for what starts there.&#10;</xsl:text>

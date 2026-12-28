@@ -8,13 +8,12 @@ A `<map>` is level data drawn as text: each `<row>` is a row of tiles, one chara
 <map name="maze">
   <tile><width>tile</width><height>tile</height></tile>
   <position><x>0</x><y>top</y></position>
-  <row>r--------T--------7</row>
-  <row>|o.......|.......o|</row>
-  <row>|.[].[-].u.[-].[].|</row>
+  <row>####################</row>
+  <row>#..................#</row>
+  <row>#.###.########.###.#</row>
   ...
-  <group name="walls" class="wall">
-    <group name="across" char="-"> <sprite>...</sprite> </group>
-    <group name="corner" char="r"> <sprite>...</sprite> </group>
+  <group name="walls" char="#" class="wall">
+    <sprite><outline> ... </outline></sprite>
   </group>
   <group name="dots" char="." class="food"> ... </group>
   <object name="mouse" char="@"> ... </object>
@@ -22,10 +21,11 @@ A `<map>` is level data drawn as text: each `<row>` is a row of tiles, one chara
 ```
 
 - `<tile>` is a tile's size, `<position>` the map's top left. Rows must be equally wide.
+- **How walls join** is not in the rows: an [`<outline>`](pictures.md#outlines) draws a wall's corners, ends and Ts.
 - **A group** with `char="x"` has a member in the middle of every tile of that character, named under the map in reading order (`maze.dots.1`). It has no position or members of its own, but everything else a group has, inner groups too.
 - **An object** picks a character found on exactly one tile, where it starts, in the middle by its first look (its largest, when the first is empty).
-- **`between="right"`** or `between="down"` starts it half a tile on, between that tile and the next: Crumbs' mouse, `<object name="mouse" char="@" between="right">`. Not on a cell map, where a piece is always on a cell.
-- A character nothing picks is an empty tile; two pieces may not pick one character. Rows are trimmed, so an empty tile at an end is a character nobody picks (Crumbs' `,`), not a space.
+- **`between="right"`** or `between="down"` starts it half a tile on, between that tile and the next, and each member of a group: Crumbs' mouse, `<object name="mouse" char="@" between="right">`. Not on a cell map, where a piece is always on a cell.
+- A character nothing picks is an empty tile; two pieces may not pick one character. Rows are trimmed, so an empty tile at an end is a character nobody picks (a `,`, say), not a space.
 - The map's name means everything on it (`<reset object="maze" />`).
 - **A map piece.** Maps that share their tile, place and pieces (Robot Halls' rooms) take one map piece and give only what differs, usually the rows: `<map name="maze"><row>+-+x+-+</row> ... </map>`.
 

@@ -31,11 +31,11 @@ const looks = () => [...cats].map(cat => cat.look);
 page.draw();
 page.tap('Digit1');
 assert.strictEqual(state(), 'ready');
-assert.deepStrictEqual([crumbs.length + cheese.length, status.lives, schedule.has.length], [284, 3, 7]);
-const from = mouse.x;
+assert.deepStrictEqual([crumbs.length + cheese.length, status.lives, schedule.has.length], [206, 3, 7]);
+const from = { x: mouse.x, y: mouse.y };
 pass(4.4);
 assert.strictEqual(state(), 'playing');
-assert.ok(mouse.x < from && mouse.velocityX === -120 && mouse.heading === 270);
+assert.ok(mouse.x < from.x && mouse.velocityX === -160 && mouse.heading === 270);
 
 // a crumb eaten counts, and is gone
 pass(0.3);
@@ -56,7 +56,7 @@ status.lives = 9;
 let way;
 for (let i = 0; i < 420 && mode.look === 'scatter'; ++i) {
   way = ginger.facing;
-  Object.assign(mouse, { x: 208, y: 400, velocityX: 0, velocityY: 0, walk: undefined });
+  Object.assign(mouse, from, { velocityX: 0, velocityY: 0, walk: undefined });
   page.frame(1 / 60);
 }
 assert.deepStrictEqual([mode.look, schedule.has.length, ginger.walk.quarry === mouse], ['chase', 6, true]);
@@ -69,9 +69,9 @@ page.at('modeChase')(mode);
 mouse.facing = 'left';
 const [x, y] = middle(mouse);
 assert.deepStrictEqual(goal(ginger), [x, y]);
-assert.deepStrictEqual(goal(smoke), [x - 64, y]);
+assert.deepStrictEqual(goal(smoke), [x - 96, y]);
 const [gingerX, gingerY] = middle(ginger);
-assert.deepStrictEqual(goal(patch), [2 * (x - 32) - gingerX, 2 * y - gingerY]);
+assert.deepStrictEqual(goal(patch), [2 * (x - 48) - gingerX, 2 * y - gingerY]);
 const [socksX, socksY] = [socks.x, socks.y];
 putOn(socks, mouse);
 socks.y -= 100;
@@ -86,12 +86,12 @@ page.frame(1 / 60);
 near(assert, ginger.velocityX, -status.pace / 2);
 
 // cheese: the cats turn blue and slow, and each caught is worth twice the one before
-Object.assign(ginger, { x: 14, y: 60 });
+putOn(ginger, crumbs[10]);
 moveOnto(cheese[0]);
 page.frame(1 / 60);
 assert.deepStrictEqual(looks(), ['scared', 'scared', 'scared', 'scared']);
 page.frame(1 / 60);
-near(assert, Math.hypot(ginger.velocityX, ginger.velocityY), 60);
+near(assert, Math.hypot(ginger.velocityX, ginger.velocityY), 80);
 let before = status.score;
 for (const [cat, worth] of [[ginger, 200], [smoke, 400]]) {
   moveOnto(cat);
@@ -103,17 +103,17 @@ for (const [cat, worth] of [[ginger, 200], [smoke, 400]]) {
 // only its eyes hurry home, and there it is a cat again that goes back out
 let back = 0;
 while (ginger.look === 'eyes' && back++ < 600) {
-  Object.assign(mouse, { x: 208, y: 400, walk: undefined, velocityX: 0, velocityY: 0 });
+  Object.assign(mouse, from, { walk: undefined, velocityX: 0, velocityY: 0 });
   page.frame(1 / 60);
 }
 assert.ok(back < 600 && ginger.look === 'normal' && ginger.onPath);
 
-// the treat shows with 204 left, and is worth 100 in the first round
+// the treat shows with 146 left, and is worth 100 in the first round
 const eat = left => {
   const there = [...crumbs, ...cheese].filter(one => one.visible);
   there.slice(left).forEach(one => { one.visible = false; });
 };
-eat(204);
+eat(146);
 page.frame(1 / 60);
 assert.strictEqual(treat.look, 'cookie');
 for (const cat of cats) cat.look = 'eyes';
@@ -140,7 +140,7 @@ near(assert, ginger.x, ginger.home.x);
 pass(2.1);
 eat(0);
 page.frame(1 / 60);
-assert.deepStrictEqual([status.round, status.pace, status.fright, schedule.has.length], [2, 116.25, 5, 5]);
+assert.deepStrictEqual([status.round, status.pace, status.fright, schedule.has.length], [2, 155, 5, 5]);
 assert.ok([...crumbs, ...cheese].every(one => one.visible) && state() === 'caught');
 
 // the last life

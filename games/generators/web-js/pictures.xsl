@@ -37,7 +37,9 @@
   <xsl:variable name="in-rows" select="$bitmaps[row or key('picture', @from)/row] | $filled-in" />
   <xsl:template match="bitmap/@by" mode="knows" />
 
-  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap | //objects//frame/bitmap | /game/pictures/animation[@name = //objects//animation/@from]/frame/bitmap" />
+  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap | //objects//frame/bitmap | /game/pictures/animation[@name = //objects//animation/@from]/frame/bitmap | $outline-patterns | $outline-shapes" />
+  <!-- those a thing shows; a wall has its own way to -->
+  <xsl:variable name="shown-pictures" select="$bitmaps[not(ancestor::outline)]" />
 
   <!-- An animation: so many seconds a picture, round and round. -->
   <xsl:template match="pictures/animation | animation/@name | sprite/animation | animation/@from | animation/width | animation/height" mode="knows" />
@@ -108,7 +110,7 @@
   <xsl:variable name="flips" select="boolean(//bitmap[not(@drawing)]/flip)" />
 
   <xsl:key name="picture" match="pictures/bitmap" use="@name" />
-  <xsl:key name="shown" match="sprite/bitmap | frame/bitmap" use="@from" />
+  <xsl:key name="shown" match="sprite/bitmap | frame/bitmap | outline/bitmap | outline/*/bitmap" use="@from" />
   <!-- Those of a picture that says no scale itself, but has the same wherever it shows. -->
   <xsl:variable name="scale-shared" select="//objects//bitmap[@from][scale][not(key('picture', @from)/scale)][count(key('shown', @from)) = count(key('shown', @from)[string(scale) = string(key('shown', @from)[1]/scale)])]" />
 

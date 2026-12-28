@@ -15,10 +15,13 @@
 #include "picture/color.h"
 #include "engine/keys.h"
 #include "load/spelling.h"
+#include "picture/outline.h"
+#include "picture/shapes.h"
 #include "picture/svg.h"
 #include "play/numbers.h"
 #include "audio/wave.h"
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
@@ -277,6 +280,14 @@ namespace xge
 			picture.size = { static_cast<float>(drawn->width), static_cast<float>(drawn->height) };
 			if (bitmap) { *bitmap = std::move(drawn); }
 		}
+		else if (sprite.kind == "outline")
+		{
+			if (turnable) { throw std::runtime_error(where + " > <outline>: does not turn, and its object has a <heading>"); }
+			const PictureId alone = drawOutlineOf(sprite, where + " > <outline>");
+			picture.kind = ShapeKind::Line;
+			picture.size = { static_cast<float>(alone->width), static_cast<float>(alone->height) };
+			if (bitmap) { *bitmap = alone; }
+		}
 		else if (sprite.kind == "circle")
 		{
 			picture.kind = ShapeKind::Circle;
@@ -346,6 +357,84 @@ namespace xge
 		return picture;
 	}
 
+
+	PictureId Evaluator::drawOutlineOf(const WrittenSprite& sprite, const std::string& where)
+	{
+		const WrittenOutline& written = sprite.outline.front();
+		if (sprite.width.kind == WrittenValue::Kind::Expression && sprite.width.text.empty())
+		{
+			throw std::runtime_error(where + ": is for a piece of a <map>, whose tile it fills; this is on none");
+		}
+
+		// A picture given for a shape, or a pattern: any the engine draws.
+		const auto pictureIn = [&](const WrittenSprite& given, const std::string& here)
+		{
+			PictureId bitmap;
+			const Picture picture = buildPicture(given, here, &bitmap);
+			if (picture.kind == ShapeKind::Image) { return picture.image; }
+			const Color color = colorFromName(picture.color);
+			const std::string shape = keyNumber(picture.size.x) + "," + keyNumber(picture.size.y) + "," + keyNumber(picture.radius) + "|" + colorKey(color);
+			if (picture.kind == ShapeKind::Circle) { return resources.picture("round|" + shape, [&] { return drawCircle(picture.radius, color); }); }
+			if (picture.kind == ShapeKind::Rectangle) { return resources.picture("square|" + shape, [&] { return drawRectangle(picture.size.x, picture.size.y, color); }); }
+			if (!bitmap || given.kind == "tether") { throw std::runtime_error(here + ": a <" + given.kind + "> cannot be part of a wall"); }
+			return bitmap;
+		};
+
+		auto outline = std::make_shared<Outline>();
+		outline->objClass = written.objClass;
+		OutlineDrawing& drawing = outline->drawing;
+		drawing.width = static_cast<int>(std::lround(evaluate(sprite.width, where)));
+		drawing.height = static_cast<int>(std::lround(evaluate(sprite.height, where)));
+		if (written.margin) { drawing.margin = evaluate(*written.margin, where + " > <margin>"); }
+		if (written.radius) { drawing.radius = evaluate(*written.radius, where + " > <radius>"); }
+		std::string key = "outline|" + written.objClass + "|" + std::to_string(drawing.width) + "x" + std::to_string(drawing.height)
+			+ "|" + keyNumber(drawing.margin) + "|" + keyNumber(drawing.radius);
+
+		for (const WrittenOutline::Band& each : written.bands)
+		{
+			OutlineBand band;
+			band.clear = each.clear;
+			if (!each.pattern.empty())
+			{
+				const PictureId pattern = pictureIn(each.pattern.front(), where);
+				band.pattern = *pattern;
+				band.thickness = static_cast<float>(pattern->height);
+				key += "|pattern " + std::to_string(pattern.index());
+			}
+			else
+			{
+				const std::string here = where + (each.clear ? " > <gap>" : " > <band>");
+				if (each.thickness)
+				{
+					band.thickness = evaluate(*each.thickness, here);
+					if (!(band.thickness > 0.0f)) { throw std::runtime_error(here + ": is " + formatDisplayNumber(band.thickness) + " thick; expected a number of pixels above 0"); }
+				}
+				const std::string color = each.color.empty() ? "white" : each.color;
+				checkColor(color, here);
+				band.color = colorFromName(color);
+				key += (each.clear ? "|gap " : "|band ") + keyNumber(band.thickness) + "," + colorKey(band.color);
+			}
+			drawing.bands.push_back(std::move(band));
+		}
+
+		static const std::array<const char*, kOutlineShapes> names{ "alone", "end", "straight", "bend", "tee", "cross", "corner", "side", "middle" };
+		for (const auto& [tag, given] : written.shapes)
+		{
+			const auto shape = std::find(names.begin(), names.end(), tag);
+			const PictureId picture = pictureIn(given, where + " > <" + tag + ">");
+			outline->shapes[static_cast<std::size_t>(shape - names.begin())] = picture;
+			key += "|" + tag + " " + std::to_string(picture.index());
+		}
+		outline->key = key;
+
+		// Drawn even where the shapes given cover every wall, so that a
+		// mistake in it stops the load and not the game.
+		try { static_cast<void>(drawOutline(drawing, 0)); }
+		catch (const std::exception& error) { throw std::runtime_error(where + ": " + error.what()); }
+		const PictureId alone = outline->joined(resources, 0);
+		outlines.try_emplace(alone, std::move(outline));
+		return alone;
+	}
 
 	// buildPicture's steps 1 to 3 for a line, polygon, cell, svg or bitmap:
 	// read, drawn into a Bitmap and flipped; a line's segments kept to turn.

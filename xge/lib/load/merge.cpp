@@ -530,6 +530,7 @@ namespace xge
 	{
 		std::map<std::string, ElementPtr> bitmaps;
 		std::map<std::string, ElementPtr> drawings;
+		std::map<std::string, ElementPtr> outlines;
 		std::map<std::string, ElementPtr> animations;
 		for (const ElementPtr& child : game->children)
 		{
@@ -548,6 +549,13 @@ namespace xge
 					const std::string name = picture->attribute("name");
 					if (name.empty()) { fail("<pictures> > <drawing>", "needs a name=, which a sprite's <drawing from=\"...\" /> takes it by"); }
 					if (!drawings.emplace(name, picture).second) { fail("<pictures>", "two <drawing>s are called '" + name + "'"); }
+					continue;
+				}
+				if (picture->name == "outline")
+				{
+					const std::string name = picture->attribute("name");
+					if (name.empty()) { fail("<pictures> > <outline>", "needs a name=, which a sprite's <outline from=\"...\" /> takes it by"); }
+					if (!outlines.emplace(name, picture).second) { fail("<pictures>", "two <outline>s are called '" + name + "'"); }
 					continue;
 				}
 				if (picture->name != "bitmap") { continue; }
@@ -602,6 +610,30 @@ namespace xge
 			return ElementPtr(made);
 		};
 
+		// <outline from="neon">: the pictures' outline of that name, its bands
+		// all replaced by any this one gives, the rest one by one.
+		const auto outlined = [&](const ElementPtr& over)
+		{
+			const std::string name = over->attribute("from");
+			const auto found = outlines.find(name);
+			if (found == outlines.end()) { fail("<outline from=\"" + name + "\">", "names no <outline> of the <pictures>"); }
+			Made made = std::make_shared<Element>(*found->second);
+			dropAttribute(*made, "name");
+			if (const std::string into = over->attribute("class"); !into.empty()) { setAttribute(*made, "class", into); }
+			made->line = over->line;
+
+			const auto partOf = [](const ElementPtr& child) { return child->name == "gap" || child->name == "bitmap" ? std::string("band") : child->name; };
+			Children children;
+			for (const char* part : { "margin", "radius", "band", "alone", "end", "straight", "bend", "tee", "cross", "corner", "side", "middle" })
+			{
+				const auto isPart = [&](const ElementPtr& child) { return partOf(child) == part; };
+				const ElementPtr& from = std::any_of(over->children.begin(), over->children.end(), isPart) ? over : found->second;
+				std::copy_if(from->children.begin(), from->children.end(), std::back_inserter(children), isPart);
+			}
+			made->children = std::move(children);
+			return ElementPtr(made);
+		};
+
 		std::function<ElementPtr(const ElementPtr&)> walk;
 
 		// <animation from="wisp" />: the pictures' animation of that name in
@@ -628,12 +660,13 @@ namespace xge
 			if (element->name == "pictures") { return element; }
 			if (element->name == "animation" && !element->attribute("from").empty()) { return animated(element); }
 			if (element->name == "bitmap" && !element->attribute("from").empty()) { return taken(element); }
+			if (element->name == "outline" && !element->attribute("from").empty()) { return walk(outlined(element)); }
 			Children children;
 			bool any = false;
 			for (const ElementPtr& child : element->children)
 			{
 				// <drawing from="rock" />: the drawing's lines (or polygons) in its place
-				if (child->name == "drawing" && (element->name == "sprite" || element->name == "frame"))
+				if (child->name == "drawing" && !child->attribute("from").empty())
 				{
 					const std::string name = child->attribute("from");
 					const auto found = drawings.find(name);

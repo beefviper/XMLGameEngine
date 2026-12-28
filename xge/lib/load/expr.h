@@ -75,6 +75,7 @@ namespace xge
 		{
 			Picture picture;
 			PictureId bitmap;
+			std::shared_ptr<const Outline> outline;
 			std::shared_ptr<const Turnable> turned;
 			std::vector<PictureId> animation;
 			std::vector<std::shared_ptr<const Turnable>> animationTurned;
@@ -154,6 +155,9 @@ namespace xge
 		// buildPicture's steps 1 to 3 for a line, polygon, cell, svg or bitmap:
 		// read, drawn into a Bitmap and flipped; a line's segments kept to turn.
 		PictureId drawPicture(const WrittenSprite& sprite, const std::string& where, const std::string& color, const std::shared_ptr<Turnable>& kept);
+		// An <outline>'s picture for a wall on its own, the outline kept for
+		// what is beside each piece of it (outlineOf).
+		PictureId drawOutlineOf(const WrittenSprite& sprite, const std::string& where);
 		// A copy of `from` spawned while the game runs, from `written` (what
 		// the file says of `from`, under the copy's name): its names
 		// made known to the expressions (its variables, where it is, its
@@ -313,6 +317,15 @@ namespace xge
 
 		// Every picture the game has loaded or made, each held once.
 		Resources resources;
+
+		// The game's outlines, each by its picture for a wall on its own;
+		// none for any other picture.
+		std::map<PictureId, std::shared_ptr<const Outline>> outlines;
+		std::shared_ptr<const Outline> outlineOf(PictureId alone) const
+		{
+			const auto found = outlines.find(alone);
+			return found == outlines.end() ? nullptr : found->second;
+		}
 
 		// The game's handles and parts (Game::parts), which each object made
 		// joins.

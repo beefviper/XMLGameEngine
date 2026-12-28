@@ -57,6 +57,7 @@ struct Cell
     </xsl:if>
     <xsl:call-template name="box-type" />
     <xsl:call-template name="picture-type" />
+    <xsl:call-template name="outline-type" />
     <xsl:call-template name="sheet-type" />
     <xsl:call-template name="path-type" />
     <xsl:call-template name="ground-type" />
@@ -86,7 +87,8 @@ struct Thing
     <xsl:if test="$reshaped">&#9;const Picture* showed = nullptr; // and as what&#10;</xsl:if>
     <xsl:if test="$colored">&#9;sf::Color color = sf::Color::White;&#10;</xsl:if>
     <xsl:if test="$rounds">&#9;bool round = false;&#10;</xsl:if>
-    <xsl:if test="$bitmaps">&#9;const Picture* picture = nullptr; // drawn as that when it has one&#10;</xsl:if>
+    <xsl:if test="$shown-pictures">&#9;const Picture* picture = nullptr; // drawn as that when it has one&#10;</xsl:if>
+    <xsl:call-template name="outline-field" />
     <xsl:call-template name="palette-field" />
     <xsl:call-template name="blink-field" />
     <xsl:call-template name="sheet-field" />
@@ -200,6 +202,7 @@ constexpr float slack = 0.0001f;
     </xsl:if>
     <xsl:call-template name="word-lists" />
     <xsl:call-template name="picture-constants" />
+    <xsl:call-template name="outline-constants" />
     <xsl:call-template name="palette-constants" />
     <xsl:call-template name="pattern-constants" />
     <xsl:call-template name="ranking-constant" />
@@ -735,6 +738,7 @@ void prepare(sf::RenderWindow&amp; window);
     <xsl:apply-templates select="$words" mode="window-prototype"><xsl:sort select="name()" /></xsl:apply-templates>
     <xsl:call-template name="sheet-prototype" />
     <xsl:call-template name="drawing-prototype" />
+    <xsl:call-template name="outline-prototypes" />
     <xsl:text>void draw(sf::RenderWindow&amp; window, const Thing&amp; thing);&#10;</xsl:text>
     <xsl:call-template name="pad-prototypes" />
     <xsl:choose>
@@ -822,9 +826,9 @@ int main(int, char* argv[])
       <xsl:apply-templates select="." mode="color" />
     </xsl:for-each>
     <xsl:text>);
-		for (const Thing* thing : game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>)
+</xsl:text><xsl:if test="$outlines">&#9;&#9;const Walls walls = wallsAmong(game.things<xsl:if test="$screens">()</xsl:if>);&#10;</xsl:if><xsl:text>		for (const Thing* thing : game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>)
 		{
-			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>) { draw(window, *thing); }
+			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>) { </xsl:text><xsl:if test="$outlines">thing->outline ? drawWall(window, *thing, walls) : </xsl:if><xsl:text>draw(window, *thing); }
 		}
 		window.display();
 	}
@@ -854,6 +858,7 @@ void prepare(sf::RenderWindow&amp; window)
     <xsl:apply-templates select="$words" mode="window"><xsl:sort select="name()" /></xsl:apply-templates>
     <xsl:call-template name="sheet-window" />
     <xsl:call-template name="drawing-window" />
+    <xsl:call-template name="outline-window" />
     <xsl:text>
 void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 {
@@ -875,7 +880,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
     </xsl:if>
     <xsl:call-template name="draw-patches" />
     <xsl:call-template name="draw-lines" />
-    <xsl:if test="$painted">
+    <xsl:if test="$painted and $shown-pictures">
       <xsl:text>	if (thing.picture)
 	{
 		sf::Sprite sprite(painted(*thing.picture</xsl:text><xsl:if test="$palettes">, thing.wears</xsl:if><xsl:text>));

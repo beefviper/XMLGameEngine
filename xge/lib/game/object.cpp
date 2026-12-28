@@ -106,6 +106,7 @@ namespace xge
 		looks.shown = index;
 		drawn.picture = looks.all()[index].picture;
 		drawn.bitmap = facingPicture(looks.all()[index].bitmap);
+		drawn.outline = looks.all()[index].outline;
 		animation.frames = looks.all()[index].frames;
 		animation.done = false;
 		animation.elapsed = 0.0;
@@ -240,6 +241,19 @@ namespace xge
 		object.cell.hex = map.hex;
 		object.cell.gaps = map.gaps;
 		object.cell.edges = map.edges;
+		// An outline fills the tile it is on.
+		const auto fillTile = [&](WrittenSprite& sprite)
+		{
+			if (sprite.outline.empty()) { return; }
+			if (map.hex || map.cellWidth > 1 || map.cellHeight > 1)
+			{
+				throw std::runtime_error("object '" + object.name + "': an <outline> is for a map of single square tiles, and map '" + map.name + "' has " + (map.hex ? "hexagons" : "cells of several tiles"));
+			}
+			sprite.width = object.cell.tileWidth;
+			sprite.height = object.cell.tileHeight;
+		};
+		fillTile(object.sprite);
+		for (WrittenSprite& look : object.looks) { fillTile(look); }
 		if (std::find(object.outerGroups.begin(), object.outerGroups.end(), map.name) == object.outerGroups.end())
 		{
 			object.outerGroups.insert(object.outerGroups.begin(), map.name);
@@ -317,8 +331,16 @@ namespace xge
 	{
 		for (WrittenObject& object : objects)
 		{
-			const auto apply = [&](WrittenSprite& sprite)
+			const auto apply = [&](const auto& self, WrittenSprite& sprite) -> void
 			{
+				for (WrittenOutline& outline : sprite.outline)
+				{
+					for (WrittenOutline::Band& band : outline.bands)
+					{
+						for (WrittenSprite& pattern : band.pattern) { self(self, pattern); }
+					}
+					for (auto& shape : outline.shapes) { self(self, shape.second); }
+				}
 				if (sprite.kind == "bitmap")
 				{
 					if (sprite.style.empty()) { return; }
@@ -364,14 +386,14 @@ namespace xge
 					throw std::runtime_error("object '" + object.name + "': a <text> needs a <size>, or a style= whose <style> has one");
 				}
 			};
-			apply(object.sprite);
+			apply(apply, object.sprite);
 			for (WrittenSprite& look : object.looks)
 			{
-				apply(look);
-				for (WrittenSprite& frame : look.frames) { apply(frame); }
+				apply(apply, look);
+				for (WrittenSprite& frame : look.frames) { apply(apply, frame); }
 			}
-			for (WrittenSprite& frame : object.animation.frames) { apply(frame); }
-			apply(object.cell.slot);
+			for (WrittenSprite& frame : object.animation.frames) { apply(apply, frame); }
+			apply(apply, object.cell.slot);
 		}
 	}
 

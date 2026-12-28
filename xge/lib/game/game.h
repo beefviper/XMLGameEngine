@@ -139,6 +139,10 @@ namespace xge
 		// Object::Layout.
 		void resolveSizeDependentPositions(void);
 
+		// Gives every piece of a wall with an <outline> its picture, by what
+		// is beside it now (game/outlines.cpp).
+		void joinOutlines();
+
 		WindowDesc& getWindowDesc(void) noexcept;
 
 		// How long each step of its loading took, in order; what plays it
@@ -758,6 +762,9 @@ namespace xge
 		};
 		RulePace rulePace;
 		CellMaps cellMapping{ *this };
+		// What the outlines were last joined by, told from what they are now
+		// by one number.
+		std::uint64_t outlinesJoined{ 0 };
 		Holders itemHolders{ *this };
 		Undoing undoKept{ *this };
 		friend class Undoing;

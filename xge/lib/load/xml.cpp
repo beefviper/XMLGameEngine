@@ -420,11 +420,59 @@ namespace xge
 
 		bool isPictureTag(const std::string& name)
 		{
-			return name == "line" || name == "polygon" || isShapeTag(name);
+			return name == "line" || name == "polygon" || name == "outline" || isShapeTag(name);
+		}
+
+		// An <outline>: a wall's bands from its edge inward, and the pictures
+		// given for its shapes.
+		WrittenOutline readOutline(const XmlNode& node, const std::string& where)
+		{
+			const std::string here = where + " > <outline>";
+			WrittenOutline outline;
+			outline.objClass = node.getAttribute("class");
+			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child != nullptr; child = child->getNextSibling())
+			{
+				const std::string tag = child->getName();
+				if (tag == "margin") { outline.margin = readValue(*child, here); }
+				else if (tag == "radius") { outline.radius = readValue(*child, here); }
+				else if (tag == "band" || tag == "gap" || tag == "bitmap")
+				{
+					if (!outline.bands.empty() && !outline.bands.back().thickness && outline.bands.back().pattern.empty())
+					{
+						fail(here, "has a <" + tag + "> after a <band> with no <thickness>, which fills everything inside: that one comes last");
+					}
+					WrittenOutline::Band band;
+					band.clear = tag == "gap";
+					if (band.clear) { band.thickness = readValue(*child, here + " > <gap>"); }
+					else if (tag == "bitmap") { onLineOf(*child, [&] { readShape(*child, band.pattern.emplace_back(), here); }); }
+					else
+					{
+						if (auto thickness = findChild(child.get(), "thickness")) { band.thickness = readValue(*thickness, here + " > <band>"); }
+						if (auto color = findChild(child.get(), "color")) { band.color = readText(*color); }
+					}
+					outline.bands.push_back(std::move(band));
+				}
+				else
+				{
+					std::unique_ptr<XmlNode> picture = child->getFirstChild();
+					if (!picture || !isPictureTag(picture->getName())) { fail(here + " > <" + tag + ">", "holds the picture for that shape, as a <sprite> does"); }
+					WrittenSprite shape;
+					readPicture(picture, shape, here + " > <" + tag + ">");
+					outline.shapes.emplace_back(tag, std::move(shape));
+				}
+			}
+			return outline;
 		}
 
 		void readPicture(std::unique_ptr<XmlNode>& first, WrittenSprite& sprite, const std::string& here)
 		{
+			if (first->getName() == "outline")
+			{
+				sprite.kind = "outline";
+				sprite.outline = { readOutline(*first, here) };
+				first = first->getNextSibling();
+				return;
+			}
 			if (first->getName() == "line")
 			{
 				// A drawing: every <line>, drawn in the order written.
@@ -457,7 +505,7 @@ namespace xge
 		WrittenSprite changeSprite(const XmlNode& spriteNode, const WrittenSprite& base, const std::string& where)
 		{
 			const std::unique_ptr<XmlNode> shape = spriteNode.getFirstChild();
-			if (!shape || shape->getName() != base.kind || base.kind == "line" || base.kind == "polygon" || base.kind == "cell") { return readSprite(spriteNode, where); }
+			if (!shape || shape->getName() != base.kind || base.kind == "line" || base.kind == "polygon" || base.kind == "cell" || base.kind == "outline") { return readSprite(spriteNode, where); }
 
 			const std::string here = where + " > <sprite> > <" + base.kind + ">";
 			WrittenSprite sprite = base;
@@ -1995,6 +2043,17 @@ namespace xge
 			return character[0];
 		}
 
+		// between="right" or "down" of a piece on a map: half a tile on.
+		WrittenCell::Between readBetween(const XmlNode& node, const MapLayout& map, const std::string& where)
+		{
+			const std::string between = node.getAttribute("between");
+			if (between.empty()) { return WrittenCell::Between::None; }
+			if (map.cells) { fail(where, "between=\"" + between + "\": on a map with <cells /> a piece is always on a cell"); }
+			if (between == "right") { return WrittenCell::Between::Right; }
+			if (between == "down") { return WrittenCell::Between::Down; }
+			fail(where, "between=\"" + between + "\": it starts between its tile and the next right or down");
+		}
+
 		// An object on a map starts on the one tile of the character it picks.
 		// On a cell map, one on no tile (or picking none) waits to be spawned.
 		void placeObjectOnMap(const XmlNode& node, const MapLayout& map, WrittenObject& object, const std::string& where)
@@ -2005,13 +2064,10 @@ namespace xge
 				return;
 			}
 			const char character = readMapCharacter(node, map, where, where);
-			const std::string between = node.getAttribute("between");
-			if (!between.empty() && map.cells) { fail(where, "between=\"" + between + "\": on a map with <cells /> a piece is always on a cell"); }
+			const WrittenCell::Between between = readBetween(node, map, where);
 			if (startOnMap(object, map, character))
 			{
-				if (between == "right") { object.cell.between = WrittenCell::Between::Right; }
-				else if (between == "down") { object.cell.between = WrittenCell::Between::Down; }
-				else if (!between.empty()) { fail(where, "between=\"" + between + "\": it starts between its tile and the next right or down"); }
+				object.cell.between = between;
 				return;
 			}
 			const auto tiles = tilesOf(map, character);
@@ -2545,6 +2601,7 @@ namespace xge
 			}
 			if (own.character != '\0') { fail(where, "picks a character, and so does a group around it; give it to one of them"); }
 			const char character = readMapCharacter(group, map, where, where);
+			const WrittenCell::Between between = readBetween(group, map, where);
 			if (map.cells && tilesOf(map, character).empty())
 			{
 				waiting(character);
@@ -2566,6 +2623,7 @@ namespace xge
 				WrittenObject& member = out.emplace_back(*first);
 				member.name = memberName;
 				placeOnMap(member, map, column, row, character);
+				member.cell.between = between;
 			}
 			if (count == 0) { fail(where, "picks '" + std::string(1, character) + "', which is on no tile of map '" + map.name + "'"); }
 			return;

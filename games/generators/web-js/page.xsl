@@ -53,6 +53,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="styles" />
     <xsl:call-template name="value-functions" />
     <xsl:call-template name="pictures" />
+    <xsl:call-template name="outlines" />
     <xsl:call-template name="sheets" />
     <xsl:call-template name="objects" />
     <xsl:call-template name="paths" />
@@ -274,6 +275,18 @@ function play(now) {
       </xsl:when>
       <xsl:otherwise>
         <xsl:choose>
+          <xsl:when test="$outlines">
+            <xsl:choose>
+              <xsl:when test="$states/shows/show/@state"><xsl:text>  const state = current();
+  const shown = [...(state.behind ?? []).flatMap(name => states[name].things), ...state.things]</xsl:text></xsl:when>
+              <xsl:when test="$staged"><xsl:text>  const shown = current().things</xsl:text></xsl:when>
+              <xsl:otherwise><xsl:text>  const shown = things</xsl:text></xsl:otherwise>
+            </xsl:choose>
+            <xsl:value-of select="$flat" /><xsl:text>;
+  joinWalls(shown);
+  shown.forEach(drawThing);
+</xsl:text>
+          </xsl:when>
           <xsl:when test="$states/shows/show/@state">
             <xsl:text>  const state = current();
   for (const name of state.behind ?? []) states[name].things</xsl:text><xsl:value-of select="$flat" /><xsl:text>.forEach(drawThing);
@@ -315,7 +328,8 @@ function drawThing(thing) {
           <xsl:variable name="fields">
             <xsl:if test="$shapes or $tethers">, color</xsl:if>
             <xsl:if test="$circles and not($round-looks)">, round</xsl:if>
-            <xsl:if test="$bitmaps and not($animations)">, picture</xsl:if>
+            <xsl:if test="$shown-pictures and not($animations)">, picture</xsl:if>
+            <xsl:if test="$outlines">, outline</xsl:if>
             <xsl:if test="$images">, image</xsl:if>
             <xsl:if test="$cuts">, sheet, cell</xsl:if>
             <xsl:if test="$texts">, words, style</xsl:if>
@@ -331,16 +345,23 @@ function drawThing(thing) {
           <xsl:if test="$animations"><xsl:text>  const picture = pictureOf(thing);&#10;</xsl:text></xsl:if>
         </xsl:if>
         <xsl:choose>
-          <xsl:when test="$texts and not($shapes or $bitmaps or $images or $cuts or $tethers)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
+          <xsl:when test="$texts and not($shapes or $shown-pictures or $outlines or $images or $cuts or $tethers)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
           <xsl:otherwise>
             <xsl:if test="//objects//sprite[@name][not(*)] or $kinds[timers][not(sprite or member/sprite or ancestor::group/sprite)]">
               <xsl:text>  if (!(</xsl:text>
-              <xsl:variable name="ways"><xsl:if test="$shapes"> || color</xsl:if><xsl:if test="$bitmaps"> || picture</xsl:if><xsl:if test="$texts"> || words</xsl:if><xsl:if test="$images"> || image</xsl:if><xsl:if test="$cuts"> || sheet</xsl:if></xsl:variable>
+              <xsl:variable name="ways"><xsl:if test="$shapes"> || color</xsl:if><xsl:if test="$shown-pictures"> || picture</xsl:if><xsl:if test="$outlines"> || outline</xsl:if><xsl:if test="$texts"> || words</xsl:if><xsl:if test="$images"> || image</xsl:if><xsl:if test="$cuts"> || sheet</xsl:if></xsl:variable>
               <xsl:value-of select="substring($ways, 5)" /><xsl:text>)) return;&#10;</xsl:text>
             </xsl:if>
             <xsl:if test="$texts">
               <xsl:text>  if (words) {
     write(thing, words(), style);
+    return;
+  }
+</xsl:text>
+            </xsl:if>
+            <xsl:if test="$outlines">
+              <xsl:text>  if (outline) {
+    drawWall(thing);
     return;
   }
 </xsl:text>
@@ -354,14 +375,14 @@ function drawThing(thing) {
 </xsl:text>
             </xsl:if>
             <xsl:choose>
-              <xsl:when test="$bitmaps and $shapes">
+              <xsl:when test="$shown-pictures and $shapes">
                 <xsl:text>  if (picture) {
     </xsl:text><xsl:value-of select="$drawing-picture" /><xsl:text>
     return;
   }
 </xsl:text>
               </xsl:when>
-              <xsl:when test="$bitmaps"><xsl:value-of select="concat('  ', $drawing-picture, '&#10;')" /></xsl:when>
+              <xsl:when test="$shown-pictures"><xsl:value-of select="concat('  ', $drawing-picture, '&#10;')" /></xsl:when>
             </xsl:choose>
             <xsl:if test="$colored and $shapes"><xsl:text>  pen.fillStyle = color;&#10;</xsl:text></xsl:if>
             <xsl:if test="$circles">
@@ -379,6 +400,7 @@ function drawThing(thing) {
         <xsl:text>}&#10;</xsl:text>
         <xsl:call-template name="lines" />
         <xsl:call-template name="cell-drawing" />
+        <xsl:call-template name="outline-drawing" />
         <xsl:if test="$kinds/heading and $squared">
           <xsl:text>
 // One with a heading is turned about its middle, clockwise.
