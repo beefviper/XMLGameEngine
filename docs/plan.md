@@ -27,7 +27,7 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [V. A language version](#v-a-language-version) | a file that says which version it was written for | S, built once | on hold: the author's choice |
 | [W. The last words](#w-the-last-words) | a front page for the games, and the player's own keys and volume | M, twice | proposed |
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
-| [M. Maps that draw themselves](#m-maps-that-draw-themselves) | a map says where the walls are; the corners, ends and T shapes draw themselves | M to L | proposed |
+| [M. Maps that draw themselves](#m-maps-that-draw-themselves) | a map says where the walls are; the corners, ends and T shapes draw themselves | L, in steps | chosen |
 | [N. The next scene](#n-the-next-scene) | on to the next scene, this one again, or one by number | S | proposed |
 | **Better games** | | | |
 | [G. The generators' gaps](#g-the-generators-gaps) | a new game written out the first time, not only the shipped ones | M | proposed |
@@ -87,12 +87,12 @@ Two pieces that each add a word to the language. Both words would be optional, s
 
 ### M. Maps that draw themselves
 
-**Why.** A rounded maze has every tile spelled out by hand: a character and a picture for each corner, bend, T and end. A map should say `#`. It needs no camera, so the author wants it weighed for before 1.0. What was looked at is in [the ideas](designs/57-ideas.md#walls-that-draw-themselves).
+**Why.** A rounded maze has every tile spelled out by hand: a character and a picture for each corner, bend, T and end. A map should say `#`. It needs no camera, so it comes before 1.0 (the author). What was looked at is in [the ideas](designs/57-ideas.md#walls-that-draw-themselves).
 
-- [ ] **1. The author: the words,** and whether both ways come before 1.0 or the outline alone.
+- [ ] **1. The author: the words.**
 - [ ] **2. The outline (M).** Lines or a pattern, from the wall's edge inward, drawn by the engine. **Check:** a test holds the pixels of a bend, an end, a T, a cross and a thick block, and of a wall with a tile taken out.
 - [ ] **3. Written out by both generators (M).** **Check:** Crumbs' maze drawn by it, the same in the engine and both programs.
-- [ ] **4. Pictures of the game's own (M).** Six looks, turned to fit. **Check:** a shipped game uses them, and all 16 cases are tested.
+- [ ] **4. A piece's own picture (M),** in place of the outline for that shape, turned to fit, in the engine and both generators. **Check:** a shipped game overrides one piece and another all of them, and every shape is tested.
 
 ### N. The next scene
 

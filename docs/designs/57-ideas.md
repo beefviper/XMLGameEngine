@@ -45,14 +45,17 @@ Suggested, not decided, and talked over again with the camera: the two are close
 
 ## Walls that draw themselves
 
-Suggested, for [the plan's block M](../plan.md#m-maps-that-draw-themselves). A map should say only where the walls are; corners, ends and T shapes come from which neighbours are walls too. Two ways, as a picture is either drawn by the engine or brought by the game:
+Suggested, for [the plan's block M](../plan.md#m-maps-that-draw-themselves). A map should say only where the walls are; corners, ends and T shapes come from which neighbours are walls too. The engine draws them, and any piece can be given a picture instead, as a picture anywhere is either drawn by the engine or brought by the game:
 
 - **An outline, drawn by the engine** (the author's idea: neon lines, or a pattern bent round the corners). It is worked out from the edge of the whole wall inward: lines of a thickness and a color, one inside the other, then a fill; or a small pattern of characters whose first row lies along the edge, repeated along it.
   - Measuring from the edge is what makes it one rule: a bend, an end, a T and a block three tiles thick need nothing of their own. Tried on Crumbs' maze, all three came out right.
   - A margin keeps the wall in from its tile, and a radius rounds the corners.
   - A pattern's length should divide the tile, or it does not meet itself; at a T or a tight bend it breaks a little.
-- **Pictures the game brings:** a `<meets class="wall">` naming a look each for alone, end, straight, bend, tee and cross, turned to fit, so six cover all 16 cases. Areas with a shore need the diagonal neighbours too: later.
-- Either is drawn again where a wall is taken away.
+- **A piece's own picture, over the outline** (the author's idea: always let more be said). Name a piece, such as the corner, and give it any picture (a file, an SVG, a bitmap of characters); every tile of that shape takes it, turned to fit, and the rest keep the outline. A connector on each corner of a plain pipe is one override; a wall all in pictures is every piece overridden, so there is one system, not two.
+  - The pieces: alone, end, straight, bend, tee and cross for walls one tile thick. A thick block also has a side and an inside, which only the diagonal neighbours tell from a tee and a cross.
+  - A picture fills its tile and has to meet the lines at the tile's edge; that is the artist's to match.
+  - One tile alone is already sayable: a character of its own, in the same class.
+- It is drawn again where a wall is taken away.
 - `<joins>` (Capsules) already picks a look by where the other half lies; see whether the two can be one word.
 
 ## Targets and capability profiles (long term)
