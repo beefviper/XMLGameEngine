@@ -95,9 +95,9 @@ The number is the order, which may change; the letter is the block's name, which
 
 ### M. Maps that draw themselves
 
-**Why.** A rounded maze has every tile spelled out by hand: a character and a picture for each corner, bend, T and end. A map should say `#`. What was looked at is in [the ideas](designs/57-ideas.md#walls-that-draw-themselves).
+**Why.** A rounded maze has every tile spelled out by hand: a character and a picture for each corner, bend, T and end. A map should say `#`. The words proposed, and why, are in [the design](designs/62-maps-that-draw-themselves.md).
 
-- [ ] **1. The author: the words.**
+- [ ] **1. The author: the words.** The design ends with three questions.
 - [ ] **2. The outline (M).** Lines or a pattern, from the wall's edge inward, drawn by the engine. **Check:** a test holds the pixels of a bend, an end, a T, a cross and a thick block, and of a wall with a tile taken out.
 - [ ] **3. Written out by both generators (M).** **Check:** Crumbs' maze drawn by it, the same in the engine and both programs.
 - [ ] **4. A piece's own picture (M),** in place of the outline for that shape, turned to fit, in the engine and both generators. **Check:** a shipped game overrides one piece and another all of them, and every shape is tested.
