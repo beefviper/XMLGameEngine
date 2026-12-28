@@ -40,13 +40,12 @@ In the order suggested. **Chosen** is the author's word to go; **proposed** wait
 | [Z. Random worlds](#z-random-worlds) | mazes, caves and islands made by chance, from noise and methods that work together | L, in steps | chosen |
 | [J. Joining in](#j-joining-in) | more pads, a button to join, teams, and a seat that anyone or anything can play | M, in steps | chosen |
 | [L. Places that go on](#l-places-that-go-on) | a scene that keeps running while the player is elsewhere, and characters who come and go | M | chosen |
+| [D. An editor in xgegui](#d-an-editor-in-xgegui) | a game built and changed by hand on the screen: an edit mode, a toolbox, everything editable | L, in steps | chosen |
+| [S. Stop and go on later](#s-stop-and-go-on-later) | a game closed and gone on with, checkpoints, places to save; the base for rewind | L, in steps | chosen |
 | [R. Release 1.0](#r-release-10) | a tag, and a download that plays with nothing installed | S | chosen; the download proposed |
 | **Better games** | | | |
 | [G. The generators' gaps](#g-the-generators-gaps) | a new game written out the first time, not only the shipped ones | M | proposed |
 | [K. Kinds of game still missing](#k-kinds-of-game-still-missing) | the standard one-screen games the language cannot say cleanly | L, in steps | 2 to 4 done, the rest proposed |
-| **After 1.0** | | | |
-| [D. Drawing in xgegui](#d-drawing-in-xgegui) | pictures, maps and places edited by hand | L | proposed |
-| [S. Stop and go on later](#s-stop-and-go-on-later) | a game closed and gone on with; the base for rewind | L | proposed |
 
 **Suggested first:** N and M, small and wanted by games there already; B's design early, as the largest; R last.
 
@@ -286,6 +285,34 @@ A camera that keeps several players in sight, or splits, comes with [the camera]
 - [ ] **2. A character that takes a way (M)** by itself, out of one scene and into the next. **Check:** a cat leaves the hall and is found in the garden.
 - [ ] **3. A game** of a few rooms and people with places to be at certain hours.
 
+### D. An editor in xgegui
+
+**Why.** The File tab edits any value, but as rows of XML, and the Live tab's changes are forgotten. The author wants an edit mode with toolbars and a toolbox, the tree for live data only, and everything changeable in the easiest way. The layout and the reasons are in [the editor](designs/59-editor.md).
+
+- [ ] **1. The author: the layout,** from the sketch.
+- [ ] **2. The new window (M).** Toolbar, live tree with the selected thing's details under it, panels that move and close. The File tab becomes a window opened by a button, as text or as a tree. **Check:** nothing the File tab does is lost.
+- [ ] **3. Where a value came from (L, split first).** Each live value knows its element in the file, through groups, `from=` and variables. **Check:** for every shipped game, each object leads back to the element that made it.
+- [ ] **4. Edit and Play (M).** Edit stands a state still and writes to the file; Play changes the running game, with Keep to write it. **Check:** a change in Play is gone after a reset, and one kept is not.
+- [ ] **5. Select and drag (M),** with snapping and the arrow keys: places, sizes, hitboxes, speeds. A place said by `<centered />` or an operation keeps its rule unless told otherwise. One of a group asks: this one, or all.
+- [ ] **6. The details (L).** Every element the schema allows, as fields; rules as sentences whose words can be changed. **Check:** every element of every shipped game can be reached and changed.
+- [ ] **7. Paint a picture (M).** A `<bitmap>` as a grid, its characters the inks. **Check:** paint, undo and save change only the rows painted.
+- [ ] **8. Paint a map (M),** the map's pieces as the paint.
+- [ ] **9. Paths (S)** by placing their points.
+- [ ] **10. The drawer (M).** Pieces dragged into the game, pictures, sounds to hear, numbers, problems, the log.
+- [ ] **11. Random worlds tried (S):** the seed or a number changed, and the map with it. After [block Z](#z-random-worlds).
+- [ ] **12. A new game (S)** from a small working one.
+
+### S. Stop and go on later
+
+**Why.** A long card or board game is lost when the window closes: a save holds numbers and looks, not places. Rewind and starting a bug report from the moment it happened want the same thing, a whole game kept and put back. `Game::Snapshot` already does it, but only in memory.
+
+- [ ] **1. A game written out (L, split first).** A snapshot as XML, read back by the same game (`xgecli --save`, `--load`), refused with a message when the game file has changed since. **Check:** for every game: play, save, load, play on, and the dump is the same as without the save.
+- [ ] **2. The programs offer to go on (S).** Suggested: the program's own, with no word in the game file. **The author** says.
+- [ ] **3. A checkpoint (S).** A command that keeps the game as it is, and one that goes back to it when a life is lost. **The author:** the words, and what is not put back (the score, the lives).
+- [ ] **4. Places to save (M).** Several saves with a menu to pick from ([block I](#i-bars-menus-and-talk)); the game may say where saving is allowed.
+- [ ] **5. A random world saved (S)** as its seed and what has changed since. After [block Z](#z-random-worlds).
+- [ ] **6. Rewind (L)** is its own block after this ([backlog](#language-and-engine)).
+
 ### R. Release 1.0
 
 - [x] **1. Suites green (S)** on Linux and on Windows, a Release build with no warnings.
@@ -331,25 +358,6 @@ Each step brings its word and one original game that needs it, with the game's t
 - [ ] **8. A loop that catches (M).** What a line drawn any way has closed round (Quantum's kind). **Check:** one inside is caught, one outside is not.
 
 **Trial games, probably with no new word:** a team sport (soccer or hockey on one screen), a sowing game (Awari's kind), a mirror puzzle on cells, a ruling game (Hamurabi's kind). Each is an M; what one cannot say comes back here.
-
-## After 1.0
-
-### D. Drawing in xgegui
-
-**Why.** The File tab edits any value, but as text: a bitmap is rows of characters, a level is a map of characters, a place is two numbers. Most of the games hold one or the other.
-
-- [ ] **1. Paint a bitmap (M).** Selecting a `<bitmap>` opens a grid, its characters the inks, written back through `XmlText` so only those rows change. **Check:** paint, undo and save change only the rows painted; the result plays.
-- [ ] **2. Paint a map (M).** The same with the map's pieces as the paint.
-- [ ] **3. Drag an object (M)** on a paused game. Only a place written as two plain numbers moves; one said by `<centered />`, an operation or a group's columns shows where it is said instead.
-- [ ] **4. Hear a sound (S).** A button that plays a `<sound>`.
-
-### S. Stop and go on later
-
-**Why.** A long card or board game is lost when the window closes: a save holds numbers and looks, not places. Rewind and starting a bug report from the moment it happened want the same thing, a whole game kept and put back. `Game::Snapshot` already does it, but only in memory.
-
-- [ ] **1. A game written out (L, split first).** A snapshot as XML, read back by the same game (`xgecli --save`, `--load`), refused with a message when the game file has changed since. **Check:** for every game: play, save, load, play on, and the dump is the same as without the save.
-- [ ] **2. The programs offer to go on (S).** Suggested: the program's own, with no word in the game file. **The author** says.
-- [ ] **3. Rewind (L)** is its own block after this ([backlog](#language-and-engine)).
 
 ## Further off
 
@@ -418,7 +426,6 @@ What [a playtest](reference/programs.md#the-playtest-report) of the shipped game
 
 - **The log from xgegui** ([the command line](designs/52-cli.md)): `xgecli` writes it and `xgegui` does not; a tab that follows it as the game plays, and an item that saves it, would show the author what `--log` shows.
 - **Memory that only grows a little:** Ravine's turned bitmaps, kept a degree at a time (about 33 MB after half a minute); a window's textures of pictures the game has let go of; the objects as written, kept for as long as the game is.
-- **xgegui's File tab:** the Live tab's own editors could go once File covers them.
 - **The schema inside the programs:** the engine reads `games/xgedef.xsd` from the disk and loads no game without it. Built into the programs as well, it could be used, or written out again, when the file is gone.
 - **Packed games** ([packages](designs/55-packages.md)): a Pack item in `xgegui`'s File menu; two games of one file name share one file in `saves/`, packed or not.
 - **xgegui's Qt window on Windows** (the author): slow and uneven on some games, docked more than popped out, while SFML and SDL2 play them smoothly. The step, draw and paint times under the frame rate say where it goes: the author's numbers are wanted.

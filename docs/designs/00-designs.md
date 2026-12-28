@@ -62,6 +62,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [build-and-layout](51-build-and-layout.md) | CMake, output, folders, pipeline | Built |
 | [game-tests](42-game-tests.md) | A game's tests in XML: why a file and a schema of their own, and words any way of running a game can answer | Built |
 | [cli](52-cli.md), [gui](53-gui.md) | `xgecli`; `xgegui` | Built |
+| [editor](59-editor.md) | An edit mode for `xgegui`: the layout, and where an edit goes | Proposed |
 | [games](54-games.md) | What each game forced, and three written from the schema alone | Built |
 | [packages](55-packages.md) | A game in one `.xge` file: what is in it, how it is made and read | Built |
 | [missing kinds](56-missing-kinds.md) | A survey of single-screen games, and which kinds the language cannot say | Ideas |
