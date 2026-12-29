@@ -11,6 +11,7 @@
 #include "game/states.h"
 #include "load/steps.h"
 #include "picture/image.h"
+#include "play/physics.h"
 
 #include <string>
 #include <utility>
@@ -45,6 +46,7 @@ namespace xge
 	{
 		std::string file; // it was read from; empty when from none
 		WindowDesc window;
+		Physics physics;
 		std::vector<std::pair<std::string, WrittenValue>> variables;
 		std::vector<WrittenState> states;
 		std::vector<WrittenObject> objects;

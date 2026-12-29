@@ -37,6 +37,8 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="hunt/@object | hunt/search | hunt/ahead" mode="knows" />
+  <!-- Every search but Dijkstra's takes the way breadth first does, which is the one written. -->
+  <xsl:template match="search/@method" mode="knows"><xsl:if test=". = 'dijkstra'">by what the ground costs</xsl:if></xsl:template>
   <xsl:template match="maze/slow" mode="knows"><xsl:if test="$upright or ../slow[2] or ../../descendant::slow[normalize-space(.) != normalize-space(current())]">of several, or seen from the side</xsl:if></xsl:template>
   <xsl:template match="slow/@class" mode="knows" />
   <!-- with one that closes in from the other side, and backing off when it is near -->

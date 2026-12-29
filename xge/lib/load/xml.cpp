@@ -3875,6 +3875,19 @@ namespace xge
 			windowDesc.framerate = framerate ? std::stoi(readText(*framerate)) : 60;
 		}
 
+		// <physics method="stepped"> (optional) and its <rate>.
+		void readPhysics(const Children& top, Physics& physics)
+		{
+			const XmlNode* node = top.find("physics");
+			if (!node) { return; }
+			physics.method = readNamed(*node, "method", kPhysicsNames, Physics::Method::Swept, "<physics>");
+			if (const auto rate = findChild(node, "rate"))
+			{
+				if (physics.method == Physics::Method::Swept) { fail("<physics>", "swept has no small steps, so no <rate>"); }
+				physics.rate = std::stof(readText(*rate));
+			}
+		}
+
 		// <styles> (optional): what a <text> or a <bitmap> can take by style="...".
 		void readStyles(const Children& top, std::vector<WrittenStyle>& writtenStyles)
 		{
@@ -4148,6 +4161,7 @@ namespace xge
 		std::unique_ptr<XmlNode> objectsNode = findChild(states, "objects"); // none: every object is a state's own
 
 		readWindow(*window, windowDesc);
+		readPhysics(top, data.physics);
 
 		// load variables
 		readVariables(variablesNode, "<variables>", writtenVariables);

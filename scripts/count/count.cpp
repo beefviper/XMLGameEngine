@@ -92,11 +92,11 @@ int main(int argc, char** argv)
 	for (; argc > 1; --argc, ++argv)
 	{
 		const std::string way = argv[1];
-		if (way == "stepped") { xge::setUsualPhysics({ xge::Physics::Method::Stepped }); }
-		else if (way == "whole") { xge::setUsualPhysics({ xge::Physics::Method::Whole }); }
-		else if (way == "dijkstra") { xge::setUsualSearch(xge::WaySearch::Dijkstra); }
-		else if (way == "astar") { xge::setUsualSearch(xge::WaySearch::AStar); }
-		else if (way == "shared") { xge::setUsualSearch(xge::WaySearch::Shared); }
+		if (way == "stepped") { xge::givePhysics(xge::Physics{ xge::Physics::Method::Stepped }); }
+		else if (way == "whole") { xge::givePhysics(xge::Physics{ xge::Physics::Method::Whole }); }
+		else if (way == "dijkstra") { xge::giveSearch(xge::WaySearch::Dijkstra); }
+		else if (way == "astar") { xge::giveSearch(xge::WaySearch::AStar); }
+		else if (way == "shared") { xge::giveSearch(xge::WaySearch::Shared); }
 		else { break; }
 	}
 	if (argc < 5)

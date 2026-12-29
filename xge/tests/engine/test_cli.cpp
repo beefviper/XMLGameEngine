@@ -356,19 +356,19 @@ TEST_CASE("frames plays with no window and no sound and seed fixes the numbers",
 
 TEST_CASE("physics picks how things move, and measure asks for what it took", "[cli][stepped][work]")
 {
-	CHECK(parseCommandLine({ "volley" }).physics.method == Physics::Method::Swept);
-	CHECK(parseCommandLine({ "volley", "--physics", "swept" }).physics.method == Physics::Method::Swept);
+	CHECK_FALSE(parseCommandLine({ "volley" }).physics);
+	CHECK(parseCommandLine({ "volley", "--physics", "swept" }).physics->method == Physics::Method::Swept);
 	const CliOptions stepped = parseCommandLine({ "volley", "--physics", "stepped" });
-	CHECK(stepped.physics.method == Physics::Method::Stepped);
-	CHECK(stepped.physics.rate == 200.0f);
-	CHECK(parseCommandLine({ "volley", "--physics-rate", "400", "--physics", "stepped" }).physics.rate == 400.0f);
-	CHECK(parseCommandLine({ "volley", "--physics", "whole", "--physics-rate", "400" }).physics.method == Physics::Method::Whole);
+	CHECK(stepped.physics->method == Physics::Method::Stepped);
+	CHECK(stepped.physics->rate == 200.0f);
+	CHECK(parseCommandLine({ "volley", "--physics-rate", "400", "--physics", "stepped" }).physics->rate == 400.0f);
+	CHECK(parseCommandLine({ "volley", "--physics", "whole", "--physics-rate", "400" }).physics->method == Physics::Method::Whole);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "guessed" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics-rate", "400" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "stepped", "--physics-rate", "0" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "stepped", "--physics", "swept" }), CliError);
 
-	CHECK(parseCommandLine({ "volley" }).search == WaySearch::Breadth);
+	CHECK_FALSE(parseCommandLine({ "volley" }).search);
 	CHECK(parseCommandLine({ "crumbs", "--search", "astar" }).search == WaySearch::AStar);
 	CHECK_THROWS_AS(parseCommandLine({ "crumbs", "--search", "luck" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "crumbs", "--search", "shared", "--search", "shared" }), CliError);

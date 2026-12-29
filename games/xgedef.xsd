@@ -25,6 +25,29 @@
 
   <!-- The words an attribute may hold. -->
 
+  <xs:simpleType name="physicsMethodType">
+    <xs:annotation>
+      <xs:documentation>swept: each touch found at its moment; stepped: many small steps; whole: those in whole numbers</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="swept" />
+      <xs:enumeration value="stepped" />
+      <xs:enumeration value="whole" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="searchMethodType">
+    <xs:annotation>
+      <xs:documentation>breadth: out from the target; dijkstra: slow ground counts as further; astar: toward the hunter first; shared: one map for all who hunt the same</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="breadth" />
+      <xs:enumeration value="dijkstra" />
+      <xs:enumeration value="astar" />
+      <xs:enumeration value="shared" />
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="edgeType">
     <xs:restriction base="xs:string">
       <xs:enumeration value="left" />
@@ -2377,9 +2400,11 @@
         </xs:element>
         <xs:element name="search" minOccurs="0">
           <xs:annotation>
-            <xs:documentation>The first step of the shortest way through the maze to the target's tile, not the next tile nearest it.</xs:documentation>
+            <xs:documentation>The first step of the shortest way through the maze to the target's tile, not the next tile nearest it; method: how that is worked out, breadth when left out</xs:documentation>
           </xs:annotation>
-          <xs:complexType />
+          <xs:complexType>
+            <xs:attribute name="method" type="searchMethodType" />
+          </xs:complexType>
         </xs:element>
       </xs:sequence>
     </xs:choice>
@@ -4684,6 +4709,21 @@
               <xs:element name="framerate" type="xs:positiveInteger" minOccurs="0" />
             </xs:sequence>
             <xs:attribute name="name" type="xs:string" use="required" />
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="physics" minOccurs="0">
+          <xs:annotation>
+            <xs:documentation>how everything is moved and its touches found; left out: swept</xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="rate" type="xs:positiveInteger" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>stepped or whole: at least so many small steps a second; left out: 200</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="method" type="physicsMethodType" use="required" />
           </xs:complexType>
         </xs:element>
         <xs:element name="variables" type="variablesType" />

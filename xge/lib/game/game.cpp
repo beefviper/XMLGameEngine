@@ -51,6 +51,7 @@ namespace xge
 		nameFound(data.states, data.objects);
 		centerOnOwnSize(data.objects);
 		windowDesc = std::move(data.window);
+		ownPhysics = data.physics;
 		writtenVariables = std::move(data.variables);
 		writtenStates = std::move(data.states);
 		writtenObjects = std::move(data.objects);

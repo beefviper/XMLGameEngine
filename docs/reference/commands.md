@@ -93,6 +93,8 @@ What stands in a `<hunt>`, after its speed, says what the walker heads for inste
 | `<retreat object="corner">8</retreat>` | the corner, while within 8 tiles of the quarry |
 | `<search />`, last | the same, by the shortest way through the maze rather than the nearest next tile (Dark Manor's rat) |
 
+`<search method="astar" />` picks how that way is found, for this hunter alone: `breadth` (the same as none), `dijkstra`, `astar` or `shared` ([four searches](engine.md#four-searches)). All find the same way but `dijkstra`, which goes round ground the walker is slow on when that is quicker.
+
 `<go>`, `<hunt>` and `<wander>` steer a [field's rider](maps.md#fields-of-lines) too, along the field's lines.
 
 ## Touching

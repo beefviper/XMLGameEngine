@@ -141,7 +141,7 @@ TEST_CASE("a game's tests hold in the stepped physics too", "[.long][tests][owns
 {
 	struct UsualAgain
 	{
-		~UsualAgain() { setUsualPhysics({}); }
+		~UsualAgain() { givePhysics(std::nullopt); }
 	} usualAgain;
 	for (const std::string& file : gameFilesIn("tests"))
 	{
@@ -151,7 +151,7 @@ TEST_CASE("a game's tests hold in the stepped physics too", "[.long][tests][owns
 			for (const Physics::Method method : { Physics::Method::Stepped, Physics::Method::Whole })
 			{
 				const std::string name = method == Physics::Method::Whole ? "-whole-" : "-stepped-";
-				setUsualPhysics({ method });
+				givePhysics(Physics{ method });
 				for (const float step : { 1.0f / 60.0f, 1.0f / 20.0f, 1.0f / 200.0f })
 				{
 					INFO(name << " step " << step);

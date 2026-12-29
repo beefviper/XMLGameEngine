@@ -434,7 +434,7 @@ namespace xge
 				// An untouchable wall is still a wall to an upright one: it
 				// plans over the maze as it was built, and falls into a hole.
 				planning = upright();
-				const std::optional<Direction> way = rules.searcher().firstStep(rules.searching(), Seen(*this), { column, row }, there, choices);
+				const std::optional<Direction> way = rules.searcher().firstStep(rules.searching().value_or(maze.walk.hunt.method), Seen(*this), { column, row }, there, choices);
 				planning = false;
 				return way;
 			}

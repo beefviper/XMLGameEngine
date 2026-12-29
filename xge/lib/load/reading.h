@@ -101,6 +101,22 @@ namespace xge
 
 	std::string requireAttribute(const XmlNode& node, const std::string& name, const std::string& where);
 
+	// What an attribute picks from a table of names and what they mean; left
+	// out, `otherwise`.
+	template <typename Table, typename Picked>
+	Picked readNamed(const XmlNode& node, const std::string& attribute, const Table& table, Picked otherwise, const std::string& where)
+	{
+		const std::string given = node.getAttribute(attribute);
+		if (given.empty()) { return otherwise; }
+		std::string known;
+		for (const auto& [name, meaning] : table)
+		{
+			if (name == given) { return meaning; }
+			known += (known.empty() ? "" : ", ") + std::string(name);
+		}
+		fail(where, attribute + "=\"" + given + "\" is none of " + known);
+	}
+
 	// The text of a simple element such as <color>red</color>.
 	std::string readText(const XmlNode& node);
 

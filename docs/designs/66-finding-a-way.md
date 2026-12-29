@@ -4,7 +4,7 @@
 
 ## What was wanted
 
-The author: two or more ways to do one thing, side by side, to see what each costs and where each fails, on a fast machine and a small one. As with [the two physics](65-two-physics.md), the program picks and the game file never does.
+The author: two or more ways to do one thing, side by side, to see what each costs and where each fails, on a fast machine and a small one. The game file picks: `<search method>`, on the tag it is about, so two hunters in one maze can search in two ways. As with [the two physics](65-two-physics.md), a program can say otherwise for all of them, to compare.
 
 ## The four
 

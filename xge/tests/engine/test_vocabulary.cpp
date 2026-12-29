@@ -70,6 +70,8 @@ namespace
 	// Words no game uses, and why each stays for now, until a game takes it up
 	// or it goes from the schema.
 	const std::map<std::string, std::string> kUnused{
+		{ "physics", "each shipped game plays the same by any of them, and is written out as swept" },
+		{ "rate", "physics' own" },
 	};
 }
 

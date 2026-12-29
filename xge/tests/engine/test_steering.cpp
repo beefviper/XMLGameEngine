@@ -414,4 +414,10 @@ TEST_CASE("a <hunt> with <search /> takes the shortest way to a target behind a 
 	};
 	CHECK_FALSE(arrives(""));
 	CHECK(arrives("<search />"));
+	for (const char* method : { "breadth", "dijkstra", "astar", "shared" })
+	{
+		INFO(method);
+		CHECK(arrives(std::string("<search method=\"") + method + "\" />"));
+	}
+	CHECK_THROWS(arrives("<search method=\"luck\" />"));
 }

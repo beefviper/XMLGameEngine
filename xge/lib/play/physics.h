@@ -5,11 +5,14 @@
 
 #pragma once
 
+#include <optional>
+#include <string_view>
+#include <utility>
+
 namespace xge
 {
-	// How a game's things are moved and their touches found. A game file does
-	// not say: it is the program's choice, as its window library is, and what
-	// a touch does is the same under each.
+	// How a game's things are moved and their touches found: a game's <physics>.
+	// What a touch does is the same under each.
 	struct Physics
 	{
 		enum class Method
@@ -24,8 +27,11 @@ namespace xge
 		float rate{ 200.0f };
 	};
 
-	// What every game made from now on is played by, unless it is told
-	// otherwise (Game::playBy).
-	Physics usualPhysics() noexcept;
-	void setUsualPhysics(const Physics& physics) noexcept;
+	inline constexpr std::pair<std::string_view, Physics::Method> kPhysicsNames[]{
+		{ "swept", Physics::Method::Swept }, { "stepped", Physics::Method::Stepped }, { "whole", Physics::Method::Whole } };
+
+	// What every game made from now on is played by, whatever its file says
+	// (xgecli --physics); none: as each file says.
+	std::optional<Physics> givenPhysics() noexcept;
+	void givePhysics(const std::optional<Physics>& physics) noexcept;
 }

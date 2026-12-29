@@ -66,12 +66,12 @@ namespace xge
 		Game(Game&&) = delete;
 		Game& operator=(Game&&) = delete;
 
-		// How its things are moved from now on, in place of usualPhysics().
-		void playBy(const Physics& how) noexcept { movedBy = how; }
-		Physics physics() const noexcept override { return movedBy; }
-		// How its hunters search a maze from now on, in place of usualSearch().
-		void searchBy(WaySearch how) noexcept { searchedBy = how; }
-		WaySearch searching() const noexcept override { return searchedBy; }
+		// How its things are moved from now on, in place of what its file says.
+		void playBy(const std::optional<Physics>& how) noexcept { movedBy = how; }
+		Physics physics() const noexcept override { return movedBy.value_or(ownPhysics); }
+		// How its hunters search a maze from now on, in place of what each says.
+		void searchBy(std::optional<WaySearch> how) noexcept { searchedBy = how; }
+		std::optional<WaySearch> searching() const noexcept override { return searchedBy; }
 
 		// Plays one step of `seconds` (playOneFrame).
 		void updateObjects(float seconds);
@@ -918,8 +918,9 @@ namespace xge
 		int people = 1;
 		float stepSeconds = kSixtieth;
 
-		Physics movedBy{ usualPhysics() };
-		WaySearch searchedBy{ usualSearch() };
+		Physics ownPhysics; // its file's <physics>
+		std::optional<Physics> movedBy{ givenPhysics() };
+		std::optional<WaySearch> searchedBy{ givenSearch() };
 
 		// FrameRules: what the game file says, asked by playOneFrame.
 		bool inPlay(const Object& object) override { return isShown(object); }

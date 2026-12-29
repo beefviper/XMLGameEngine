@@ -9,6 +9,7 @@
 #include "game/name.h"
 #include "game/types.h"
 #include "picture/bitmap.h"
+#include "play/search.h"
 
 #include <functional>
 #include <map>
@@ -442,8 +443,9 @@ namespace xge
 		Name retreatTo;
 		float retreatWithin{};
 		// <search />: the first step of the shortest way to the target's tile
-		// (play/maze.h's mazeDistances), not the next tile nearest it.
+		// (play/search.h), not the next tile nearest it, and how it is found.
 		bool search{ false };
+		WaySearch method{ WaySearch::Breadth };
 	};
 
 	// <noise>120<past class="wall" /></noise> - heard this once, at the end
@@ -1336,6 +1338,7 @@ namespace xge
 		std::string retreat;
 		WrittenValue retreatWithin;
 		bool search{ false };
+		WaySearch method{ WaySearch::Breadth };
 		static auto values(auto& own) { return std::tie(own.speed, own.ahead, own.retreatWithin); }
 	};
 

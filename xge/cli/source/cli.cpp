@@ -51,18 +51,6 @@ namespace xge
 			AudioBackend backend;
 		};
 
-		struct SearchName
-		{
-			std::string_view name;
-			WaySearch backend;
-		};
-
-		struct PhysicsName
-		{
-			std::string_view name;
-			Physics::Method backend;
-		};
-
 		// The names accepted on the command line, lower case. The first one
 		// in each table is the default.
 		constexpr WindowName windowNames[] = {
@@ -76,19 +64,6 @@ namespace xge
 			{ "direct3d11", WindowBackend::Direct3D11 },
 			{ "direct3d12", WindowBackend::Direct3D12 },
 			{ "none",   WindowBackend::None },
-		};
-
-		constexpr PhysicsName physicsNames[] = {
-			{ "swept",   Physics::Method::Swept },
-			{ "stepped", Physics::Method::Stepped },
-			{ "whole",   Physics::Method::Whole },
-		};
-
-		constexpr SearchName searchNames[] = {
-			{ "breadth",  WaySearch::Breadth },
-			{ "dijkstra", WaySearch::Dijkstra },
-			{ "astar",    WaySearch::AStar },
-			{ "shared",   WaySearch::Shared },
 		};
 
 		constexpr XmlName xmlNames[] = {
@@ -150,8 +125,6 @@ namespace xge
 		bool isBuilt(WindowBackend backend) { return WindowFactory::available(backend); }
 		bool isBuilt(XmlBackend backend) { return XmlDocumentFactory::available(backend); }
 		bool isBuilt(AudioBackend backend) { return AudioFactory::available(backend); }
-		bool isBuilt(Physics::Method) { return true; }
-		bool isBuilt(WaySearch) { return true; }
 
 		// The names of the libraries this program was built with, in the table's order.
 		template <typename Table>
@@ -190,6 +163,20 @@ namespace xge
 			}
 
 			throw CliError("unknown " + what + " '" + value + "' (choose one of: " + namesOf(table) + ")");
+		}
+
+		// One of the methods a game file can name too.
+		template <typename Table>
+		auto methodNamed(const Table& table, const std::string& what, const std::string& value)
+		{
+			const std::string wanted = lowerCase(value);
+			std::string known;
+			for (const auto& [name, method] : table)
+			{
+				if (name == wanted) { return method; }
+				known += (known.empty() ? "" : ", ") + std::string(name);
+			}
+			throw CliError("unknown " + what + " '" + value + "' (choose one of: " + known + ")");
 		}
 
 		// Which option an argument is, and the value stuck to it if any.
@@ -288,6 +275,7 @@ namespace xge
 		bool haveGenerate = false;
 		bool haveOutput = false;
 		bool haveFrames = false;
+		Physics physics;
 		bool havePhysics = false;
 		bool haveSearch = false;
 		bool haveRate = false;
@@ -418,7 +406,7 @@ namespace xge
 				{
 					throw CliError("--physics was given more than once");
 				}
-				options.physics.method = lookUp(physicsNames, "physics", value);
+				physics.method = methodNamed(kPhysicsNames, "physics", value);
 				havePhysics = true;
 				break;
 			case 'R':
@@ -426,7 +414,7 @@ namespace xge
 				{
 					throw CliError("--physics-rate was given more than once");
 				}
-				options.physics.rate = static_cast<float>(wholeNumber(value, "--physics-rate", 1));
+				physics.rate = static_cast<float>(wholeNumber(value, "--physics-rate", 1));
 				haveRate = true;
 				break;
 			case 'H':
@@ -434,7 +422,7 @@ namespace xge
 				{
 					throw CliError("--search was given more than once");
 				}
-				options.search = lookUp(searchNames, "search", value);
+				options.search = methodNamed(kSearchNames, "search", value);
 				haveSearch = true;
 				break;
 			case 'k':
@@ -741,10 +729,11 @@ namespace xge
 		{
 			throw CliError("--step is the length of each step --frames, --test or --playtest plays; give one of them too");
 		}
-		if (haveRate && options.physics.method == Physics::Method::Swept)
+		if (haveRate && physics.method == Physics::Method::Swept)
 		{
 			throw CliError("--physics-rate is how many steps a second --physics stepped or whole takes; give one of them too");
 		}
+		if (havePhysics) { options.physics = physics; }
 		if (options.measure && (options.check || options.test || options.makeDemo || options.pack || haveGenerate))
 		{
 			throw CliError("--measure times a game as it plays: in a window, with --frames or with --playtest");
@@ -875,13 +864,15 @@ namespace xge
 			"  --frames <n>         play n steps as fast as they go, with no window and no\n"
 			"                       sound, then stop\n"
 			"  --step <seconds>     with --frames or --test, how long each step is (default 1/60)\n"
-			"  --physics <name>     how things move and touch: swept (each touch found at its\n"
-			"                       moment, the default), stepped (many small steps) or\n"
+			"  --physics <name>     how things move and touch, in place of the game's <physics>:\n"
+			"                       swept (each touch found at its moment, the usual one),\n"
+			"                       stepped (many small steps) or\n"
 			"                       whole (those in whole numbers)\n"
 			"  --physics-rate <n>   with --physics stepped or whole, at least n steps a second\n"
 			"                       (default 200)\n"
-			"  --search <name>      how a hunter that searches finds its way through a maze:\n"
-			"                       breadth (out from its target, the default), dijkstra (slow\n"
+			"  --search <name>      how every hunter that searches finds its way through a maze,\n"
+			"                       in place of what its <search> says:\n"
+			"                       breadth (out from its target, the usual one), dijkstra (slow\n"
 			"                       ground counts as further), astar (toward the hunter first)\n"
 			"                       or shared (one map for all who hunt the same)\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"

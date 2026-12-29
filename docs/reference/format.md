@@ -10,6 +10,7 @@ One `<game>` root, its children in this order (the schema enforces it):
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="../xgedef.xsd">
   <window name="Volley"> ... </window>   <!-- size, scale, background, frame rate -->
+  <physics method="stepped" />         <!-- optional: how things are moved -->
   <variables> ... </variables>         <!-- numbers the whole game uses -->
   <paths> ... </paths>                 <!-- optional: routes objects fly -->
   <styles> ... </styles>               <!-- optional: named text and bitmap looks -->
@@ -258,6 +259,22 @@ Names are dotted, and every dot means "inside":
 | `<background>` | `black` | a [colour](#colours) |
 | `<fullscreen />` | a window | starts on the whole screen; the [`<fullscreen />` command](commands.md#flow) goes to it and back |
 | `<framerate>` | 60 | the most frames a second, 1 or more. Each frame plays the time that passed, so the game's speed does not change with it; a slow game keeps 60 and steps on a timer |
+
+## Physics
+
+How everything is moved and its touches found. Optional, after the window:
+
+```xml
+<physics method="stepped"><rate>400</rate></physics>
+```
+
+| `method=` | How |
+|---|---|
+| `swept`, the same as no `<physics>` | each touch found at its moment, however fast a thing goes |
+| `stepped` | many small steps, after each of which what overlaps has touched |
+| `whole` | the same in whole numbers, as an old machine would |
+
+`<rate>`, for the last two, is at least how many small steps a second (200 when left out). Rules mean the same under each; what differs is in [two physics](engine.md#two-physics). `xgecli --physics` plays any game by another.
 
 ## Variables
 

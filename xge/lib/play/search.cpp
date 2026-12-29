@@ -19,7 +19,7 @@ namespace xge
 {
 	namespace
 	{
-		std::atomic<WaySearch> usual{ WaySearch::Breadth };
+		std::atomic<std::optional<WaySearch>> given{ std::nullopt };
 
 		// As many as hunt at once in any game yet, each its own target.
 		constexpr std::size_t kMostKept = 8;
@@ -66,14 +66,14 @@ namespace xge
 		}
 	}
 
-	WaySearch usualSearch() noexcept
+	std::optional<WaySearch> givenSearch() noexcept
 	{
-		return usual;
+		return given;
 	}
 
-	void setUsualSearch(WaySearch search) noexcept
+	void giveSearch(std::optional<WaySearch> search) noexcept
 	{
-		usual = search;
+		given = search;
 	}
 
 	Tile Tile::next(Direction way) const noexcept

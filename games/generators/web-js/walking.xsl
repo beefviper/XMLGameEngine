@@ -154,6 +154,9 @@ function tilesOf({ x, y, tileWidth, tileHeight, rows }, letter) {
     <xsl:if test="not(ancestor::*[self::object or self::group][.//maze or rides])">by what walks no map</xsl:if>
   </xsl:template>
 
+  <!-- Every search but Dijkstra's takes the way breadth first does, which is the one written. -->
+  <xsl:template match="search/@method" mode="knows"><xsl:if test=". = 'dijkstra'">by what the ground costs</xsl:if></xsl:template>
+
   <xsl:template match="hunt" mode="do">
     <xsl:param name="it" />
     <xsl:variable name="quarry" select="$objects[@name = current()/@object]" />

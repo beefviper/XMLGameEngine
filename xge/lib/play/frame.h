@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -144,8 +145,9 @@ namespace xge
 		// How things are moved and their touches found.
 		virtual Physics physics() const noexcept { return {}; }
 
-		// How its hunters look for a way through a maze.
-		virtual WaySearch searching() const noexcept { return WaySearch::Breadth; }
+		// How every hunter looks for a way through a maze, in place of what
+		// its own <search> says; none: as that says.
+		virtual std::optional<WaySearch> searching() const noexcept { return std::nullopt; }
 
 		// Whether the object is in play: shown in the current state and not
 		// dead. Nothing else is animated, moved, pulled or touched.

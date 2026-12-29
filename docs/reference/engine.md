@@ -51,7 +51,7 @@ An object is **in play** when it is not out of play (`<waiting />`, dead, despaw
 
 ### Two physics
 
-How things are moved and their touches found (step 6) is one of two, the second with fractions or in whole numbers, picked by the program (`Game::playBy`, `setUsualPhysics`; [`--physics`](programs.md)), never by the game file:
+How things are moved and their touches found (step 6) is one of two, the second with fractions or in whole numbers. A game picks with [`<physics>`](format.md#physics); a program can say otherwise for every game (`givePhysics`, [`--physics`](programs.md)) or for one (`Game::playBy`):
 
 | | Swept, the default | Stepped |
 |---|---|---|
@@ -67,7 +67,7 @@ Design: [two physics](../designs/65-two-physics.md).
 
 ### Four searches
 
-How a hunter with [`<search />`](commands.md#steering) finds the shortest way through its maze is one of four, picked by the program (`Game::searchBy`, `setUsualSearch`; [`--search`](programs.md)), never by the game file. All go out from the target, and where ways are equal all take the same one:
+How a hunter with [`<search />`](commands.md#steering) finds the shortest way through its maze is one of four, picked by its [`method=`](commands.md#hunting), each hunter its own; a program can say otherwise for every hunter (`giveSearch`, [`--search`](programs.md), `Game::searchBy`). All go out from the target, and where ways are equal all take the same one:
 
 | Name | How |
 |---|---|

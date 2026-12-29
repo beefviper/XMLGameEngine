@@ -11,6 +11,8 @@
 #include "game/game.h"
 #include "game/random.h"
 #include "play/search.h"
+#include "played.h"
+#include "scratch.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -213,4 +215,43 @@ TEST_CASE("the shipped games that search a maze play the same by every search", 
 			CHECK((looked > 0 || name == "crumbs"));
 		}
 	}
+}
+
+TEST_CASE("each <search> picks its own method, and the program can pick one for all", "[search][maze]")
+{
+	// Two hunters of one prey in one open room, asked for the tiles they looked at.
+	const auto looked = [](const std::string& first, const std::string& second, std::optional<WaySearch> given)
+	{
+		const auto hunter = [](const std::string& name, const std::string& letter, const std::string& search)
+		{
+			return "<object name=\"" + name + "\" char=\"" + letter + "\"><sprite><rectangle><width>10</width><height>10</height></rectangle></sprite>"
+				"<maze map=\"room\"><wall class=\"wall\" /></maze><actions><action name=\"go\"><hunt object=\"prey\">60" + search + "</hunt></action></actions></object>";
+		};
+		std::string rows = "<row>A............B</row>";
+		for (int row = 0; row < 10; ++row) { rows += "<row>..............</row>"; }
+		rows += "<row>.......P......</row>";
+		const played::Scratch file("<map name=\"room\"><tile><width>20</width><height>20</height></tile><position><x>0</x><y>0</y></position>" + rows +
+			"<object name=\"prey\" char=\"P\"><sprite><rectangle><width>10</width><height>10</height></rectangle></sprite></object>" +
+			hunter("one", "A", first) + hunter("two", "B", second) + "</map>",
+			"<trigger object=\"one\" action=\"go\" /><trigger object=\"two\" action=\"go\" />");
+		played::Played play(file.path);
+		play.game.searchBy(given);
+		unsigned long long tiles = 0;
+		Work work;
+		work.each = [&](const Work::Frame& frame) { tiles += frame.deeds[static_cast<std::size_t>(Deed::Tiles)]; };
+		play.engine.measure(&work);
+		play.tap(KeyCode::Space);
+		play.frames(30);
+		play.engine.measure(nullptr);
+		return tiles;
+	};
+	const std::string breadth = "<search />";
+	const std::string toward = "<search method=\"astar\" />";
+	const unsigned long long both = looked(breadth, breadth, std::nullopt);
+	const unsigned long long one = looked(breadth, toward, std::nullopt);
+	const unsigned long long none = looked(toward, toward, std::nullopt);
+	CHECK(none < one);
+	CHECK(one < both);
+	CHECK(looked(breadth, breadth, WaySearch::AStar) == none);
+	CHECK(looked(toward, toward, WaySearch::Breadth) == both);
 }

@@ -24,7 +24,7 @@ The number is the order, which may change; the letter is the block's name, which
 | | Block | What it gives | Size | Status |
 |---|---|---|---|---|
 | | **What a game world does** | | | |
-| 1 | [X. Two ways to do one thing](#x-two-ways-to-do-one-thing) | a second physics (small fixed steps) and more searches, chosen as a window library is, and measured against the first | L, in steps | chosen |
+| 1 | [X. Two ways to do one thing](#x-two-ways-to-do-one-thing) | a second physics (small fixed steps) and more searches, picked in the game file, and measured against the first | L, in steps | chosen |
 | 2 | [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
 | | **How it is drawn** | | | |
 | 3 | [H. Drawn by the graphics card](#h-drawn-by-the-graphics-card) | turning, mirroring, tinting and fading done as things are drawn, with no copies; today's drawing kept as the software one | L, in steps | chosen |
@@ -91,7 +91,7 @@ The number is the order, which may change; the letter is the block's name, which
 
 **Why.** This is a research project as much as an engine (the author): the same game played by two methods shows what each costs and where each fails. It is also for small machines. A processor with no multiply or divide may do many easy sums every frame more smoothly than a few hard ones that come in bursts.
 
-A method is chosen as a window library is, by the program and later by a [target](#3c-targets-with-limits), with its own numbers. A game file does not change with it, and with none chosen a game plays as today. If some games turn out to want one, the file may later say so as a **hint**, never an order: the engine may carry out a game any way it likes (the author).
+**A method is picked in the game file** (the author): by an attribute on the tag it is about (`<search method>`), or by a tag of its own (`<physics method>`), with its own numbers. All the standard ones stay, side by side, the weaker ones too. With none named a game plays as today. A program can say otherwise for a game (`xgecli --physics`, `--search`), and later a [target](#3c-targets-with-limits), to compare.
 
 **The two physics.** *Swept*, the default, and *stepped*: many small steps a second, each only comparing places, with fractions or in whole numbers. How they differ, and what each costs, is in [their design](designs/65-two-physics.md).
 
@@ -107,11 +107,13 @@ A method is chosen as a window library is, by the program and later by a [target
 - [x] **5. The searches:** `xgecli --search`, breadth first, Dijkstra, A* and a shared map ([finding a way](designs/66-finding-a-way.md)). The six games that search a maze play the same under each; A* looks at the fewest tiles.
 - [ ] **6. Finding what is near (S):** every pair, as now, against a grid and against a list sorted by place, up to thousands of objects ([collisions](designs/21-collisions-open.md)).
 - [ ] **7. The comparison (M),** a page in the designs: every game under each method, the mean, the worst frame and what played differently.
-- [ ] **8. Written out (M).** A generator takes the method as an option and writes only that one.
-- [ ] **9. The old machines' tricks (M).** Early games seemed to do more than their machines could. Each trick is tried beside the plain way, and kept only where the count drops and nothing plays differently:
-  - look only at what is near, or at one row of the screen at a time;
+- [ ] **8. Written out (M).** A generator writes the method the game names, and only that one. Today both write swept and breadth first: they refuse the other physics and Dijkstra, and write breadth first for A* and a shared map, which take the same way.
+- [ ] **9. The old machines' ways (M).** What early games really did, each a method a game can pick, so that a game studied from its own machine finds its parts here (the author). Heading for the nearest tile (`<hunt>` with no search), small steps and whole numbers are in already. Each says its cost and what plays differently:
+  - places with one byte for the pixel and one for its fraction, coarser than [today's whole numbers](designs/65-two-physics.md#in-whole-numbers);
   - tables worked out before play, for sines, square roots and angles;
-  - work spread over frames: a search a few tiles at a time, half the crowd thinking in each frame;
+  - random numbers from a shift register, the same row of them every time;
+  - look only at what is near: the tile a thing stands on in place of every pair, or one row of the screen at a time;
+  - work spread over frames: one of a formation moved in each, half the crowd thinking, a search a few tiles at a time;
   - a whole formation moved by one place, as `<lockstep />` things already could be;
   - stop redrawing what has not changed, starting with Dockside's rope.
 - [ ] **10. In xgegui (S):** the physics picked in Options, and what a frame takes shown live as a game plays.

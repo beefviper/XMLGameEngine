@@ -6,7 +6,8 @@
 
 The author: this is research as much as an engine, so keep two methods side by side and compare them. A processor with no multiply or divide may do many easy sums every frame more smoothly than a few hard ones that come in bursts.
 
-- **The program picks, never the game file.** A description says what happens; how it is worked out is the engine's own, as its window library is. A file may one day carry a hint, never an order.
+- **The game file picks,** with a tag of its own, `<physics method>`: how things move is the whole game's, so no other tag could carry it. First built as a program's choice alone, as a window library is. The author wants the standard methods side by side and every one of them reachable from a description, the weaker ones too: comparing them is the point.
+- **A program can say otherwise** (`--physics`), so any game is tried under each with its file as it is.
 - **Swept stays the default.** It misses nothing, however fast a thing or long a frame.
 - **This is not a fixed time step.** A frame is still the time that passed ([time](29-time.md)); stepped cuts that into equal parts. A frame of any length ends exactly where it should, and nothing waits for a next tick.
 

@@ -128,3 +128,21 @@ TEST_CASE("windows-cpp lists each word it cannot write, once, and writes nothing
 	CHECK(said.find(pick) == said.rfind(pick));
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
+
+TEST_CASE("windows-cpp writes a game that names the physics and search it writes, and refuses the others", "[generate]")
+{
+	const auto written = [](const std::string& game, const std::string& before, const std::string& with)
+	{
+		TempFolder folder("xge_test_generate_methods");
+		std::string text = readFile(shipped(game));
+		text.replace(text.find(before), before.size(), with);
+		std::ofstream(folder.path / "picked.xml", std::ios::binary) << text;
+		try { write(folder.path / "picked.xml", folder.path / "out"); }
+		catch (const GenerateError& error) { return std::string(error.what()); }
+		return std::string();
+	};
+	CHECK(written("volley_min", "</window>", "</window><physics method=\"swept\" />").empty());
+	CHECK(written("volley_min", "</window>", "</window><physics method=\"stepped\"><rate>300</rate></physics>").find("<physics> in <game>: of small steps") != std::string::npos);
+	CHECK(written("darkmanor", "54<search />", "54<search method=\"astar\" />").empty());
+	CHECK(written("darkmanor", "54<search />", "54<search method=\"dijkstra\" />").find("by what the ground costs") != std::string::npos);
+}

@@ -11,6 +11,7 @@
 #include "cli.h"
 #include "engine/playtest.h"
 #include "engine/work.h"
+#include "file_text.h"
 #include "load/xml.h"
 #include "play/geometry.h"
 #include "play/physics.h"
@@ -25,6 +26,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -45,7 +47,7 @@ namespace
 
 	struct PlayedBy : played::Played
 	{
-		PlayedBy(const played::Scratch& written, Physics::Method method, float rate = 200.0f) : Played(written.path) { game.playBy({ method, rate }); }
+		PlayedBy(const played::Scratch& written, Physics::Method method, float rate = 200.0f) : Played(written.path) { game.playBy(Physics{ method, rate }); }
 	};
 
 	std::vector<std::string> linesIn(const std::string& path)
@@ -107,7 +109,7 @@ TEST_CASE("a frame is cut into at least so many small steps, and a copy of a gam
 	CHECK(stepsIn(1.0f / 1000.0f) == 1);
 	CHECK(stepsIn(0.1f) == 20);
 	// In whole numbers a frame is halved, and halved again.
-	play.game.playBy({ Physics::Method::Whole });
+	play.game.playBy(Physics{ Physics::Method::Whole });
 	CHECK(stepsIn(1.0f / 60.0f) == 4);
 	CHECK(stepsIn(1.0f / 200.0f) == 1);
 	CHECK(stepsIn(0.1f) == 32);
@@ -115,7 +117,7 @@ TEST_CASE("a frame is cut into at least so many small steps, and a copy of a gam
 	play.game.playBy({});
 	CHECK(stepsIn(1.0f / 60.0f) == 0);
 
-	play.game.playBy({ Physics::Method::Stepped, 300.0f });
+	play.game.playBy(Physics{ Physics::Method::Stepped, 300.0f });
 	play.game.copyFrom(copiesOf(game.path, XmlDocumentFactory::defaultBackend()));
 	CHECK(play.game.makeCopy()->physics().rate == 300.0f);
 }
@@ -148,6 +150,35 @@ TEST_CASE("in whole numbers a box and a round thing leave each other as in a swe
 	CHECK(whole.get("ball").velocity.x < 300.0f);
 	CHECK_THAT(whole.get("ball").position.x, WithinAbs(swept.get("ball").position.x, 0.5));
 	CHECK_THAT(whole.get("ball").position.y, WithinAbs(swept.get("ball").position.y, 0.5));
+}
+
+TEST_CASE("a game's <physics> says how it is played, and the program can say otherwise", "[stepped][load]")
+{
+	const auto with = [](const std::string& physics)
+	{
+		const played::Scratch game(played::box("ball", 100, 100, ""), "");
+		std::ifstream in(game.path);
+		std::string file = fileText(in);
+		in.close();
+		file.insert(file.find("</window>") + 9, physics);
+		std::ofstream(game.path) << file;
+		return Game(game.path).physics();
+	};
+	CHECK(with("").method == Physics::Method::Swept);
+	CHECK(with("<physics method=\"swept\" />").method == Physics::Method::Swept);
+	CHECK(with("<physics method=\"whole\" />").method == Physics::Method::Whole);
+	const Physics stepped = with("<physics method=\"stepped\"><rate>400</rate></physics>");
+	CHECK(stepped.method == Physics::Method::Stepped);
+	CHECK(stepped.rate == 400.0f);
+	CHECK_THROWS(with("<physics method=\"guessed\" />"));
+	CHECK_THROWS(with("<physics method=\"swept\"><rate>400</rate></physics>"));
+
+	struct AsFilesSay
+	{
+		~AsFilesSay() { givePhysics(std::nullopt); }
+	} asFilesSay;
+	givePhysics(Physics{ Physics::Method::Swept });
+	CHECK(with("<physics method=\"whole\" />").method == Physics::Method::Swept);
 }
 
 TEST_CASE("a climb down begins from just over the ladder's top, however short the step", "[ladders][steps]")

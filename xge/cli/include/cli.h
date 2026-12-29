@@ -95,9 +95,9 @@ namespace xge
 
 		// --physics NAME, --physics-rate N: how things are moved and their
 		// touches found, in every game this run plays.
-		Physics physics;
+		std::optional<Physics> physics;
 		// --search NAME: how a hunter finds its way through a maze.
-		WaySearch search{ WaySearch::Breadth };
+		std::optional<WaySearch> search;
 
 		// --measure: what each frame takes and does (Work, engine/work.h) is
 		// shown once the play is over; --measure-to file, written there too as

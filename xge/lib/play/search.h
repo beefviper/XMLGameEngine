@@ -9,12 +9,14 @@
 
 #include <cstddef>
 #include <optional>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace xge
 {
-	// How a hunter that searches (<search />) finds its way through a maze.
-	// As with Physics, the program picks and a game file does not say.
+	// How a hunter that searches (<search method="...">) finds its way through
+	// a maze.
 	enum class WaySearch
 	{
 		Breadth,    // out from the target a step at a time, over the whole map
@@ -23,8 +25,13 @@ namespace xge
 		Shared      // breadth first, its map of distances kept for the next hunter while nothing in it changes
 	};
 
-	WaySearch usualSearch() noexcept;
-	void setUsualSearch(WaySearch search) noexcept;
+	inline constexpr std::pair<std::string_view, WaySearch> kSearchNames[]{
+		{ "breadth", WaySearch::Breadth }, { "dijkstra", WaySearch::Dijkstra }, { "astar", WaySearch::AStar }, { "shared", WaySearch::Shared } };
+
+	// What every hunter that searches does in a game made from now on, whatever
+	// its file says (xgecli --search); none: as each <search> says.
+	std::optional<WaySearch> givenSearch() noexcept;
+	void giveSearch(std::optional<WaySearch> search) noexcept;
 
 	// The four ways in the order a tie between them goes to the first, as
 	// the classic maze chases break one.

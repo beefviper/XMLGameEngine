@@ -5,24 +5,26 @@
 
 #include "play/physics.h"
 
+#include <optional>
+
 namespace xge
 {
 	namespace
 	{
-		Physics& usual() noexcept
+		std::optional<Physics>& given() noexcept
 		{
-			static Physics physics;
+			static std::optional<Physics> physics;
 			return physics;
 		}
 	}
 
-	Physics usualPhysics() noexcept
+	std::optional<Physics> givenPhysics() noexcept
 	{
-		return usual();
+		return given();
 	}
 
-	void setUsualPhysics(const Physics& physics) noexcept
+	void givePhysics(const std::optional<Physics>& physics) noexcept
 	{
-		usual() = physics;
+		given() = physics;
 	}
 }
