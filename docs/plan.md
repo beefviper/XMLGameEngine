@@ -93,7 +93,7 @@ The number is the order, which may change; the letter is the block's name, which
 
 A method is chosen as a window library is, by the program and later by a [target](#3c-targets-with-limits), with its own numbers. A game file does not change with it, and with none chosen a game plays as today. If some games turn out to want one, the file may later say so as a **hint**, never an order: the engine may carry out a game any way it likes (the author).
 
-**The two physics.** *Swept*, the default, and *stepped*: many small steps a second, each only comparing places. How they differ, and what each costs, is in [their design](designs/65-two-physics.md).
+**The two physics.** *Swept*, the default, and *stepped*: many small steps a second, each only comparing places, with fractions or in whole numbers. How they differ, and what each costs, is in [their design](designs/65-two-physics.md).
 
 - [x] **1. A count of the work:** `xgecount` ([Counting the work](reference/engine.md#counting-the-work)). What the 88 games said, besides the physics:
 
@@ -103,7 +103,7 @@ A method is chosen as a window library is, by the program and later by a [target
 - [x] **2. The seam.** Moving things and finding touches behind one interface, the rules a touch runs shared. Nothing plays differently.
 - [x] **3. Stepped,** with fractions: `xgecli --physics stepped`. Every game's own tests hold under it.
 - [x] **3b. Measuring in every build:** `xgecli --measure`, each part of a frame timed, its memory and its work counted ([what a frame takes](reference/programs.md#what-a-frame-takes)).
-- [ ] **4. Stepped with whole numbers (M):** fixed point, and shifts for multiplies, as an old machine would do it.
+- [x] **4. Stepped with whole numbers:** `xgecli --physics whole`, places in parts of a pixel and shifts for multiplies. Every game's own tests hold under it. Most hard sums left are in what every physics shares: how far each thing goes in a frame, and which pairs are near enough to meet.
 - [ ] **5. The searches (M).** For `<search />` in a maze: breadth first (today's, out from the target over the whole map at each choice), Dijkstra (ground that costs more), A* (one target, fewer tiles looked at), and one map of distances shared by every hunter of the same target. Where ways are equal all take the same one, so a game plays the same under each. **Check:** they agree on every maze shipped, and each says how many tiles it looked at.
 - [ ] **6. Finding what is near (S):** every pair, as now, against a grid and against a list sorted by place, up to thousands of objects ([collisions](designs/21-collisions-open.md)).
 - [ ] **7. The comparison (M),** a page in the designs: every game under each method, the mean, the worst frame and what played differently.

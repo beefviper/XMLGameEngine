@@ -15,10 +15,11 @@ namespace xge
 		enum class Method
 		{
 			Swept,     // one step of the time that passed, each touch found at its moment
-			Stepped    // many small steps, each moving everything a little and looking for what overlaps
+			Stepped,   // many small steps, each moving everything a little and looking for what overlaps
+			Whole      // the same in whole numbers: adds, shifts and compares
 		};
 		Method method{ Method::Swept };
-		// Stepped: at least so many steps a second. A frame is cut into equal
+		// Stepped and whole: at least so many steps a second. A frame is cut into equal
 		// ones, however long it is.
 		float rate{ 200.0f };
 	};

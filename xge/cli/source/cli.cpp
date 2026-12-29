@@ -75,6 +75,7 @@ namespace xge
 		constexpr PhysicsName physicsNames[] = {
 			{ "swept",   Physics::Method::Swept },
 			{ "stepped", Physics::Method::Stepped },
+			{ "whole",   Physics::Method::Whole },
 		};
 
 		constexpr XmlName xmlNames[] = {
@@ -715,9 +716,9 @@ namespace xge
 		{
 			throw CliError("--step is the length of each step --frames, --test or --playtest plays; give one of them too");
 		}
-		if (haveRate && options.physics.method != Physics::Method::Stepped)
+		if (haveRate && options.physics.method == Physics::Method::Swept)
 		{
-			throw CliError("--physics-rate is how many steps a second --physics stepped takes; give that too");
+			throw CliError("--physics-rate is how many steps a second --physics stepped or whole takes; give one of them too");
 		}
 		if (options.measure && (options.check || options.test || options.makeDemo || options.pack || haveGenerate))
 		{
@@ -850,8 +851,9 @@ namespace xge
 			"                       sound, then stop\n"
 			"  --step <seconds>     with --frames or --test, how long each step is (default 1/60)\n"
 			"  --physics <name>     how things move and touch: swept (each touch found at its\n"
-			"                       moment, the default) or stepped (many small steps)\n"
-			"  --physics-rate <n>   with --physics stepped, at least n steps a second\n"
+			"                       moment, the default), stepped (many small steps) or\n"
+			"                       whole (those in whole numbers)\n"
+			"  --physics-rate <n>   with --physics stepped or whole, at least n steps a second\n"
 			"                       (default 200)\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"
 			"                       game's <framerate>; each plays the time that passed\n"

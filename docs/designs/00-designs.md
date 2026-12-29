@@ -72,7 +72,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [maps that draw themselves](62-maps-that-draw-themselves.md) | A wall drawn from its edge inward; a picture for any one shape | Built |
 | [noticing](63-noticing.md) | A cone of sight, noises, and where something was last seen | Built |
 | [forces](64-forces.md) | Belts, wind, water and blasts | Built |
-| [two physics](65-two-physics.md) | A move swept from touch to touch, or made in many small steps; what each costs | Built |
+| [two physics](65-two-physics.md) | A move swept from touch to touch, or made in many small steps, with fractions or in whole numbers; what each costs | Built |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |
 
 ## Keeping these files

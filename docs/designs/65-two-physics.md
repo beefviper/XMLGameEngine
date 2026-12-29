@@ -1,6 +1,6 @@
 # Two physics
 
-**Status:** Built: swept (the default) and stepped with fractions. Whole numbers next ([plan](../plan.md#x-two-ways-to-do-one-thing)). Reference: [two physics](../reference/engine.md#two-physics).
+**Status:** Built: swept (the default), stepped with fractions, and stepped in whole numbers. Next: [plan](../plan.md#x-two-ways-to-do-one-thing). Reference: [two physics](../reference/engine.md#two-physics).
 
 ## Why a second
 
@@ -28,26 +28,37 @@ What made the games play the same under both:
 - **Along a side is not into it.** By that same hair a walker would catch on the join of two floor tiles, so an overlap thinner than a rounding is none.
 - **By pixels, the moment is searched for** between the step's start and end, halving.
 
+## In whole numbers
+
+As an old machine would do it, with no multiply in a step:
+
+- **A place is 65,536ths of a pixel,** in 64 bits so that a thing far off the screen is still somewhere. A number with a fraction goes over, and back, by one add.
+- **A frame is halved, and halved again,** until its steps are short enough, so a step is a shift: 4 at 60 frames a second, not whatever 200 a second comes to. What the halving loses is kept and added back, so a slow thing still moves and a frame ends exactly where it should.
+- **Two boxes are looked at** with adds and compares alone. How long ago they touched is found in 256ths of a step, by eight shifts and subtracts; the way they met is put right exactly, by how far in they are.
+- **Fractions stay** for what turns, for round things and for drawn pixels, once their boxes overlap, and for the rules, which are the game's own sums. Tables for sines and roots are [a later step](../plan.md#x-two-ways-to-do-one-thing).
+- **A round thing is put back to not quite touch.** The nearest 256th could leave it a thousandth of a pixel in, and a key a hero had picked up touched the hero for ever.
+
 ## What differs in kind
 
 - **Thin and fast.** Something that goes further in a step than the two are thick together can pass through. More steps a second meet it. At 200 no shipped game's tests show it.
 - **Many at one moment.** A rack of balls struck at once is met in another order, so the balls part a little differently. Neither order is the true one.
 
-Every game's own tests hold under both, at frames from a twentieth of a second to a two hundredth.
+Every game's own tests hold under all three, at frames from a twentieth of a second to a two hundredth.
 
 ## What each costs
 
-Counted with `xgecount` over the 88 games, one play each by the computer and by random keys, 60 frames a second, 200 steps. A hard sum is a multiply, a divide or a square root. Finding touches, stepped against swept, in the 43 games where that is more than a hundred hard sums a frame:
+Counted with `xgecount` over the 88 games, one play each by the computer and by random keys, 60 frames a second, 200 steps. A hard sum is a multiply, a divide or a square root. Moving and finding touches, against swept, in the 43 games where that is more than a hundred hard sums a frame:
 
-| | Usual frame | Worst frame |
-|---|---|---|
-| Hard sums | 19% fewer; fewer in 38 games | 27% fewer; fewer in 41 |
-| Adds | the same | the same |
-| Comparisons | 35% more | about the same |
+| | Stepped, usual frame | Worst frame | Whole numbers, usual frame | Worst frame |
+|---|---|---|---|---|
+| Hard sums | 19% fewer; fewer in 38 games | 27% fewer; fewer in 41 | 26% fewer; fewer in 40 | 30% fewer; fewer in 41 |
+| Adds | the same | the same | 5% more | the same |
+| Comparisons | 35% more | about the same | 12% more | 10% fewer |
+
+The count is of sums with a fraction, so the whole-number ones are not in it: up to eight adds and four compares for each pair of boxes looked at in a step, and two adds and two shifts for each thing that moves.
 
 - **It is what was hoped for, and less of it.** Stepped trades hard sums for easy ones, and the busier the frame the more it saves. Scaffold's worst frame drops by a third.
 - **Pinball and Ravine cost more:** they touch by pixels, and the moment is searched for by trying the pictures again.
 - **The larger saving was in neither.** The first count showed both doing sums for things that stand still. Seeing first that a speed is nothing, by comparing, took the usual game from about 770 hard sums a frame to 200.
 - **On a PC there is no difference to feel.** Either is a small part of a millisecond.
-
-Not yet known: what whole numbers do to the picture, where a multiply becomes a shift and a rounding is a fixed size.
+- **Whole numbers save little more,** because most of what is left is shared by all three: how far each thing goes in the frame, and the boxes that say which pairs are near enough to meet. Those are the next to go over, if a small machine is to have no hard sums at all.

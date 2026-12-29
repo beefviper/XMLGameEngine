@@ -126,4 +126,8 @@ namespace xge
 	// everything goes a step, and what then overlaps is put back to where it
 	// touched. Only what is thinner than a step is long can be passed through.
 	void moveStepped(FrameMoves& frame, float rate);
+
+	// The same in whole numbers: places are counted in parts of a pixel, and
+	// a step adds, shifts and compares.
+	void moveWhole(FrameMoves& frame, float rate);
 }

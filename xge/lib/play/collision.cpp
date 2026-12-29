@@ -47,20 +47,22 @@ namespace xge
 		// A part's box. An inset hitbox is the picture's box pulled in, left
 		// and right swapped while the picture is drawn mirrored; a shape is
 		// placed from the picture's right instead while it is.
-		Box boxOf(const Object& object, std::size_t part = picture) noexcept
+		Box boxFrom(const Object& object, const Vector2f& place, std::size_t part) noexcept
 		{
-			if (part == picture) { return { object.position, object.size }; }
+			if (part == picture) { return { place, object.size }; }
 			const Hitbox& hitbox = hitboxAt(object, part);
 			if (hitbox.inset)
 			{
 				const float left = object.mirror.flipped ? hitbox.right : hitbox.left;
 				const float right = object.mirror.flipped ? hitbox.left : hitbox.right;
-				return { object.position + Vector2f{ left, hitbox.top },
+				return { place + Vector2f{ left, hitbox.top },
 					{ std::max(0.0f, object.size.x - left - right), std::max(0.0f, object.size.y - hitbox.top - hitbox.bottom) } };
 			}
 			const float x = object.mirror.flipped ? object.size.x - hitbox.offset.x - hitbox.size.x : hitbox.offset.x;
-			return { object.position + Vector2f{ x, hitbox.offset.y }, hitbox.size };
+			return { place + Vector2f{ x, hitbox.offset.y }, hitbox.size };
 		}
+
+		Box boxOf(const Object& object, std::size_t part = picture) noexcept { return boxFrom(object, object.position, part); }
 
 		bool isRound(const Object& object, std::size_t part = picture)
 		{
@@ -389,6 +391,15 @@ namespace xge
 			return false;
 		});
 		return earliest;
+	}
+
+	void eachTouchPart(const Object& object, bool byPicture, const std::function<void(const Box&, bool curved)>& each)
+	{
+		for (std::size_t i = 0; i < partsOf(object, byPicture); ++i)
+		{
+			const std::size_t part = partOf(object, byPicture, i);
+			each(boxFrom(object, {}, part), isRound(object, part));
+		}
 	}
 
 	std::optional<SweepHit> turnedInto(const Object& a, const Vector2f& stepA, float turnA, const Object& b, const Vector2f& stepB, float turnB)

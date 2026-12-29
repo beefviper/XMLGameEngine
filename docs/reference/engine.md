@@ -51,15 +51,17 @@ An object is **in play** when it is not out of play (`<waiting />`, dead, despaw
 
 ### Two physics
 
-How things are moved and their touches found (step 6) is one of two, picked by the program (`Game::playBy`, `setUsualPhysics`; [`--physics`](programs.md)), never by the game file:
+How things are moved and their touches found (step 6) is one of two, the second with fractions or in whole numbers, picked by the program (`Game::playBy`, `setUsualPhysics`; [`--physics`](programs.md)), never by the game file:
 
 | | Swept, the default | Stepped |
 |---|---|---|
 | A frame | one move; the first touch is found at its moment, its rules run, and on from there | cut into equal small steps, at least 200 a second; after each, what overlaps is put back to where it touched and its rules run |
 | Fast and thin things | never passed through | passed through when one step is longer than the two are thick together |
-| Files | `play/swept.cpp` | `play/stepped.cpp` |
+| Files | `play/swept.cpp` | `play/steps.cpp`, `play/stepped.cpp`, `play/whole.cpp` |
 
-Everything else is shared: which pairs are looked at, what a touch is, its rules, and every other part of the frame (`FrameMoves`, `play/moves.cpp`). Every game's own tests hold under both.
+**In whole numbers** (`--physics whole`) the small steps are the same, made as an old machine would: a place is counted in 65,536ths of a pixel, and a frame is halved until its steps are short enough (4 at 60 frames a second). Moving by a step and looking for overlapping boxes adds, shifts and compares. What turns, is round or touches by its drawn pixels is looked at closer with fractions.
+
+Everything else is shared: which pairs are looked at, what a touch is, its rules, and every other part of the frame (`FrameMoves`, `play/moves.cpp`). Every game's own tests hold under all three.
 
 Design: [two physics](../designs/65-two-physics.md).
 
@@ -138,7 +140,7 @@ output/Debug/xgecli lilyrun
 With Visual Studio add `-C Debug`. The long ones are every game:
 
 - on random keys, 20,000 frames from two seeds, and with its file damaged 40 ways;
-- by [its own tests](tests.md), on steps of three lengths and from two seeds, and in stepped physics; its demo, on its own steps and on uneven ones; and some played through whole;
+- by [its own tests](tests.md), on steps of three lengths and from two seeds, and in both kinds of the stepped physics; its demo, on its own steps and on uneven ones; and some played through whole;
 - loaded by each XML library and compared, and changed seven ways to hold the light schema checker against Xerces;
 - timed: loads, frames, the memory asked for, and the pace by the clock.
 
@@ -152,7 +154,7 @@ With Visual Studio add `-C Debug`. The long ones are every game:
 cmake -S . -B build/count -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang \
 	-DXGE_COUNT=ON -DXGE_OUTPUT_ROOT=$PWD/build/count/output
 cmake --build build/count --target xgecount
-cd games && ../build/count/output/Release/xgecount 1 20 0.0166667 descriptions/volley.xml   # seeds, seconds, step, games; `stepped` before them for that physics
+cd games && ../build/count/output/Release/xgecount 1 20 0.0166667 descriptions/volley.xml   # seeds, seconds, step, games; `stepped` or `whole` before them for that physics
 ```
 
 A game is played as `--playtest` plays it, and its title's frames are left out. A line is the game, the part of the frame, the sum, the frames, then the mean, the middle, the 99th in a hundred and the worst frame. The parts are `moves`, `touches`, `maze`, `rules`, `other`, `computer` (all a computer player tries out) and `game`, which is all but the computer's. The same seed gives the same counts.
@@ -194,7 +196,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `game/players.*`, `game/sounds.*` | players as a group taking turns (`Players`); the sounds asked for and looping, which `Engine` plays (`Sounds`) |
 | | `game/think.*` | the board-game search (`Thinker`). The game holds one of each of these, and they read it through its public functions |
 | the frame | `play/frame.cpp` | `playOneFrame`: the order of a frame and the moving |
-| | `play/moves.cpp`, `play/swept.cpp`, `play/stepped.cpp` | the move, by either of the [two physics](#two-physics) (`play/physics.h`): what they share, then each |
+| | `play/moves.cpp`, `play/swept.cpp`, `play/steps.cpp`, `play/stepped.cpp`, `play/whole.cpp` | the move, by either of the [two physics](#two-physics) (`play/physics.h`): what they share, the sweep, then the small steps, with fractions and in whole numbers |
 | | `play/geometry.cpp`, `play/collision.cpp` | touching (box, circle, swept, pixel walk, `contactOf`) and the verbs' arithmetic |
 | | `play/verbs.cpp`, `play/executor.cpp` | what several verbs and the frame do to an object; running a list of commands by their verbs |
 | | `play/maze.cpp` | walking a map's tiles |

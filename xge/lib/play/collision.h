@@ -9,6 +9,7 @@
 #include "play/geometry.h"
 #include "game/object.h"
 
+#include <functional>
 #include <optional>
 
 namespace xge
@@ -71,6 +72,10 @@ namespace xge
 	// two of which one turned, by that many degrees.
 	std::optional<SweepHit> steppedInto(const Object& a, const Vector2f& stepA, const Object& b, const Vector2f& stepB, bool byPicture = false);
 	std::optional<SweepHit> turnedInto(const Object& a, const Vector2f& stepA, float turnA, const Object& b, const Vector2f& stepB, float turnB);
+
+	// Each box the object touches with (its hitboxes, or its picture), from
+	// its own place, and whether it is round.
+	void eachTouchPart(const Object& object, bool byPicture, const std::function<void(const Box&, bool curved)>& each);
 
 	// The box what the object touches with covers over this move
 	// (sweptBox): two whose boxes do not meet (boxesMeet) cannot touch.

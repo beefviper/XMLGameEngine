@@ -3,9 +3,8 @@
 // author: beefviper
 // date: Dec 29, 2026
 
-#include "play/moves.h"
+#include "play/steps.h"
 
-#include "engine/work.h"
 #include "play/collision.h"
 #include "play/geometry.h"
 
@@ -19,48 +18,20 @@ namespace xge
 {
 	namespace
 	{
-		// One frame's move in small steps. Most of a step is adding and
-		// comparing: how far each goes in a step is worked out as the frame
-		// starts and when a touch changes it, and sums that divide are done
-		// only where two have met.
-		class Steps
+		// With fractions. Most of a step is adding and comparing: how far
+		// each goes in a step is worked out as the frame starts and when a
+		// touch changes it, and sums that divide are done only where two
+		// have met.
+		class FractionSteps : public Steps
 		{
 		public:
-			Steps(FrameMoves& moves, float rate) :
-				frame(moves), all(moves.objects()), pairs(moves.pairs()),
-				count(std::max(1, static_cast<int>(std::ceil(moves.seconds() * rate - 0.01f)))),
-				share(1.0f / static_cast<float>(count))
-			{
-				lists.pairs.begin(pairs, frame.things());
-				step.resize(all.size());
-				for (std::size_t i = 0; i < all.size(); ++i) { paceOf(i); }
-				lists.pairs.keepAwake([&](std::size_t p) { return isNear(pairs[p]); });
-			}
-
-			void play()
-			{
-				for (int each = 1; each <= count; ++each)
-				{
-					played = each == count ? 1.0f : static_cast<float>(each) * share;
-					if (each == count) { frame.advanceTo(1.0f); }
-					else { goOn(); }
-					went = step;
-					meet();
-				}
-			}
+			FractionSteps(FrameMoves& moves, float rate) : Steps(moves, stepsIn(moves.seconds(), rate)) { step.resize(all.size()); }
 
 		private:
-			FrameMoves& frame;
-			std::vector<Object>& all;
-			const std::vector<MovePair>& pairs;
-			StepLists& lists{ frame.stepLists() };
 			std::vector<Vector2f>& step{ lists.step };   // how far each goes in one
 			std::vector<Vector2f>& went{ lists.went };   // how far it did in this one
-			int count;
-			float share;
-			float played{ 0.0f };
 
-			void paceOf(std::size_t i)
+			void paceOf(std::size_t i) override
 			{
 				step[i] = {};
 				if (!frame.isPlaying(i)) { return; }
@@ -68,29 +39,31 @@ namespace xge
 				if (whole.x != 0.0f || whole.y != 0.0f) { step[i] = whole * share; }
 			}
 
-			// Everything a step on: one that turns, from where it began.
-			void goOn()
+			// One that turns, from where it began.
+			void goOn(bool last) override
 			{
-				frame.reached(played);
-				for (std::size_t i = 0; i < all.size(); ++i)
+				if (last) { frame.advanceTo(1.0f); }
+				else
 				{
-					if (frame.isPlaying(i) && frame.spinning(i)) { frame.advance(i, played); }
-					else if (step[i].x != 0.0f || step[i].y != 0.0f) { all[i].position += step[i]; }
+					for (std::size_t i = 0; i < all.size(); ++i)
+					{
+						if (frame.isPlaying(i) && frame.spinning(i)) { frame.advance(i, played); }
+						else if (step[i].x != 0.0f || step[i].y != 0.0f) { all[i].position += step[i]; }
+					}
 				}
+				went = step;
 			}
 
-			bool turns(const MovePair& pair) const { return frame.spinning(pair.i) || (pair.second && frame.spinning(pair.j)); }
-
-			// Whether the two could meet in what is left of the frame.
-			bool isNear(const MovePair& pair)
+			// Two that touch at once in a sweep (a floor stood on, a thing
+			// stood in) are a rounding apart here: near enough is at once.
+			std::optional<StepLists::Met> hitOf(std::size_t pair) override
 			{
-				if (!frame.canMeet(pair)) { return false; }
-				const Box& one = frame.reachOf(pair.i, frame.motion(pair.i));
-				if (!pair.second) { return !insideWindow(one, frame.windowSize()); }
-				return boxesMeet(one, frame.reachOf(pair.j, frame.motion(pair.j)));
+				const std::optional<SweepHit> hit = touchOf(pairs[pair]);
+				if (!hit) { return std::nullopt; }
+				return StepLists::Met{ pair, *hit, static_cast<int>(hit->time * 256.0f + 0.5f) };
 			}
 
-			std::optional<SweepHit> hitOf(const MovePair& pair) const
+			std::optional<SweepHit> touchOf(const MovePair& pair) const
 			{
 				const Object& a = *pair.first;
 				if (!pair.second)
@@ -125,53 +98,6 @@ namespace xge
 				return past < going ? past / going : 0.0f;
 			}
 
-			// Two that touch at once in a sweep (a floor stood on, a thing
-			// stood in) are a rounding apart here.
-			static int orderOf(const SweepHit& hit) { return static_cast<int>(hit.time * 256.0f + 0.5f); }
-
-			// What overlaps after a step meets, the first to have touched
-			// first; what a reaction put right meets no more.
-			void meet()
-			{
-				std::vector<StepLists::Met>& met = lists.met;
-				met.clear();
-				countWork(Deed::Steps);
-				countWork(Deed::Tests, lists.pairs.awake.size());
-				for (const std::size_t p : lists.pairs.awake)
-				{
-					if (const std::optional<SweepHit> hit = hitOf(pairs[p])) { met.push_back({ p, *hit, orderOf(*hit) }); }
-				}
-				while (!met.empty())
-				{
-					const auto first = std::min_element(met.begin(), met.end(), [](const StepLists::Met& one, const StepLists::Met& other)
-					{
-						return one.order != other.order ? one.order < other.order : other.hit.corner != one.hit.corner ? other.hit.corner : one.pair < other.pair;
-					});
-					const StepLists::Met now = *first;
-					met.erase(first);
-					std::vector<std::size_t>& changed = lists.pairs.changed;
-					changed.clear();
-					react(pairs[now.pair], now.hit, changed);
-					lists.pairs.done(now.pair);
-					if (changed.empty()) { continue; }
-
-					// What it changed may meet others now, where it now is.
-					for (const std::size_t i : changed) { paceOf(i); }
-					lists.pairs.wake();
-					lists.pairs.keepAwake([&](std::size_t p) { return !lists.pairs.isWoken(p) || isNear(pairs[p]); });
-					const auto isChanged = [&](std::size_t p)
-					{
-						return std::any_of(changed.begin(), changed.end(), [&](std::size_t i) { return i == pairs[p].i || i == pairs[p].j; });
-					};
-					std::erase_if(met, [&](const StepLists::Met& other) { return isChanged(other.pair); });
-					for (const std::size_t p : lists.pairs.awake)
-					{
-						if (!isChanged(p)) { continue; }
-						if (const std::optional<SweepHit> hit = hitOf(pairs[p])) { met.push_back({ p, *hit, orderOf(*hit) }); }
-					}
-				}
-			}
-
 			// How much of the last step two tested by their drawn pixels have
 			// been touching for: looked for between its start and its end.
 			float sinceDrawnTouch(const MovePair& pair)
@@ -202,12 +128,10 @@ namespace xge
 				return touching;
 			}
 
-			// Each back to where it was when they touched, and their rules
-			// run there. One they leave as it was goes on from where the
-			// step took it; one they changed goes the rest of the step its
-			// new way.
-			void react(const MovePair& pair, const SweepHit& hit, std::vector<std::size_t>& changed)
+			void react(const StepLists::Met& met, std::vector<std::size_t>& changed) override
 			{
+				const MovePair& pair = pairs[met.pair];
+				const SweepHit& hit = met.hit;
 				float back = 0.0f;
 				Contact contact;
 				if (!pair.second) { back = sharePast(pair); }
@@ -249,12 +173,13 @@ namespace xge
 				};
 				goesOn(pair.i, wentA);
 				if (pair.second) { goesOn(pair.j, wentB); }
+				for (const std::size_t i : changed) { paceOf(i); }
 			}
 		};
 	}
 
 	void moveStepped(FrameMoves& frame, float rate)
 	{
-		Steps(frame, rate).play();
+		FractionSteps(frame, rate).play();
 	}
 }

@@ -899,8 +899,12 @@ namespace xge
 
 			const Physics physics = rules.physics();
 			FrameMoves frame(all, window, rules, seconds);
-			if (physics.method == Physics::Method::Stepped) { moveStepped(frame, physics.rate); }
-			else { moveSwept(frame); }
+			switch (physics.method)
+			{
+			case Physics::Method::Swept:   moveSwept(frame); break;
+			case Physics::Method::Stepped: moveStepped(frame, physics.rate); break;
+			case Physics::Method::Whole:   moveWhole(frame, physics.rate); break;
+			}
 		}
 	}
 

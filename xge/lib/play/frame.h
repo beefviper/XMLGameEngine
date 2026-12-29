@@ -12,7 +12,9 @@
 #include "play/geometry.h"
 #include "play/physics.h"
 
+#include <array>
 #include <cstddef>
+#include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
@@ -68,6 +70,26 @@ namespace xge
 		Edge screenEdge = Edge::Top;
 	};
 
+	// What a move in whole numbers (moveWhole) keeps of each object.
+	struct WholeThing
+	{
+		// In 65,536ths of a pixel (play/whole.cpp): a box it touches with,
+		// from its place.
+		struct Part
+		{
+			std::int64_t left{}, top{}, right{}, bottom{};
+			bool round{ false };
+		};
+		std::array<std::vector<Part>, 2> parts;   // its hitboxes; its picture
+		std::int64_t x{}, y{};                    // where it is
+		std::int64_t fromX{}, fromY{};            // where it went on from,
+		std::int64_t paceX{}, paceY{};            // how far it goes from there in the frame,
+		std::int64_t sumX{}, sumY{};              // that, added up each step
+		std::int64_t wentX{}, wentY{};            // in the last step
+		bool known{ false };                      // its place and parts are the object's
+		bool fractions{ false };                  // it is moved with fractions
+	};
+
 	// What a move in small steps (moveStepped) keeps besides: how far each
 	// goes in one, the pairs near enough to meet, and those that have.
 	struct StepLists
@@ -76,12 +98,14 @@ namespace xge
 		{
 			std::size_t pair{};
 			SweepHit hit;
-			int order{};   // by when it touched, near enough to call two at once
+			int order{};             // by when it touched, near enough to call two at once
+			std::int64_t depth{};    // in whole numbers, how far in from the side it met at
 		};
 		std::vector<Vector2f> step;
 		std::vector<Vector2f> went;
 		SweepLists pairs;
 		std::vector<Met> met;
+		std::vector<WholeThing> whole;
 	};
 
 	// What a frame's move keeps about each object, and the pairs it sweeps:

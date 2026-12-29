@@ -3,9 +3,9 @@
 // author: beefviper
 // date: Dec 29, 2026
 //
-// The second physics (play/stepped.cpp): many small steps, each looking for
-// what overlaps. What a touch does is the same as in a sweep; what is missed
-// is not. And what is measured of a frame (engine/work.h), which counts them.
+// The other physics (play/steps.cpp): many small steps, each looking for what
+// overlaps, with fractions or in whole numbers. What a touch does is the same
+// as in a sweep; what is missed is not. And what is measured of a frame (engine/work.h), which counts them.
 
 #include "allocations.h"
 #include "cli.h"
@@ -18,6 +18,7 @@
 #include "scratch.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 #include <algorithm>
@@ -58,9 +59,10 @@ namespace
 
 TEST_CASE("a ball bounces in small steps where it does in a sweep", "[stepped]")
 {
+	const Physics::Method method = GENERATE(Physics::Method::Stepped, Physics::Method::Whole);
 	const played::Scratch game(ballAndWall(400), "");
 	PlayedBy swept(game, Physics::Method::Swept);
-	PlayedBy stepped(game, Physics::Method::Stepped);
+	PlayedBy stepped(game, method);
 	for (int frame = 0; frame < 60; ++frame)
 	{
 		swept.frames(1);
@@ -72,6 +74,7 @@ TEST_CASE("a ball bounces in small steps where it does in a sweep", "[stepped]")
 
 TEST_CASE("what goes further in a small step than two things are wide is missed, and more steps meet it", "[stepped]")
 {
+	const Physics::Method small = GENERATE(Physics::Method::Stepped, Physics::Method::Whole);
 	const played::Scratch game(ballAndWall(12000), "");
 	const auto bounces = [&](Physics::Method method, float rate)
 	{
@@ -81,8 +84,8 @@ TEST_CASE("what goes further in a small step than two things are wide is missed,
 	};
 	CHECK(bounces(Physics::Method::Swept, 200.0f));
 	// 100 a step, from 100: at 300, then 400.
-	CHECK_FALSE(bounces(Physics::Method::Stepped, 100.0f));
-	CHECK(bounces(Physics::Method::Stepped, 1000.0f));
+	CHECK_FALSE(bounces(small, 100.0f));
+	CHECK(bounces(small, 1000.0f));
 }
 
 TEST_CASE("a frame is cut into at least so many small steps, and a copy of a game plays as it does", "[stepped][work]")
@@ -103,6 +106,11 @@ TEST_CASE("a frame is cut into at least so many small steps, and a copy of a gam
 	CHECK(stepsIn(1.0f / 200.0f) == 1);
 	CHECK(stepsIn(1.0f / 1000.0f) == 1);
 	CHECK(stepsIn(0.1f) == 20);
+	// In whole numbers a frame is halved, and halved again.
+	play.game.playBy({ Physics::Method::Whole });
+	CHECK(stepsIn(1.0f / 60.0f) == 4);
+	CHECK(stepsIn(1.0f / 200.0f) == 1);
+	CHECK(stepsIn(0.1f) == 32);
 
 	play.game.playBy({});
 	CHECK(stepsIn(1.0f / 60.0f) == 0);
@@ -110,6 +118,36 @@ TEST_CASE("a frame is cut into at least so many small steps, and a copy of a gam
 	play.game.playBy({ Physics::Method::Stepped, 300.0f });
 	play.game.copyFrom(copiesOf(game.path, XmlDocumentFactory::defaultBackend()));
 	CHECK(play.game.makeCopy()->physics().rate == 300.0f);
+}
+
+TEST_CASE("in whole numbers a slow thing goes as far as it should, and the furthest place is kept", "[stepped]")
+{
+	const std::string velocity = "<velocity><x>0.3</x><y>-0.01</y></velocity>";
+	const played::Scratch game(played::box("slow", 100, 100, velocity) + played::box("far", 100, 200, "<velocity><x>900000</x></velocity>"), "");
+	PlayedBy whole(game, Physics::Method::Whole);
+	whole.frames(600);
+	CHECK_THAT(whole.get("slow").position.x, WithinAbs(103.0, 0.02));
+	CHECK_THAT(whole.get("slow").position.y, WithinAbs(99.9, 0.02));
+	CHECK_THAT(whole.get("far").position.x, WithinAbs(9000100.0, 100.0));
+}
+
+TEST_CASE("in whole numbers a box and a round thing leave each other as in a sweep", "[stepped]")
+{
+	const auto disc = [](const std::string& name, int x, int y, const std::string& more)
+	{
+		return "<object name=\"" + name + "\"><sprite><circle><radius>10</radius><color>white</color></circle></sprite><position><x>" +
+			std::to_string(x) + "</x><y>" + std::to_string(y) + "</y></position>" + more + "</object>";
+	};
+	const std::string bounces = "<collisions><collision object=\"wall\"><bounce /></collision></collisions>";
+	const played::Scratch game(disc("ball", 100, 100, "<velocity><x>300</x><y>40</y></velocity>" + bounces) +
+		played::box("wall", 350, 135, "<collisions />"), "");
+	PlayedBy swept(game, Physics::Method::Swept);
+	PlayedBy whole(game, Physics::Method::Whole);
+	swept.frames(90);
+	whole.frames(90);
+	CHECK(whole.get("ball").velocity.x < 300.0f);
+	CHECK_THAT(whole.get("ball").position.x, WithinAbs(swept.get("ball").position.x, 0.5));
+	CHECK_THAT(whole.get("ball").position.y, WithinAbs(swept.get("ball").position.y, 0.5));
 }
 
 TEST_CASE("a climb down begins from just over the ladder's top, however short the step", "[ladders][steps]")

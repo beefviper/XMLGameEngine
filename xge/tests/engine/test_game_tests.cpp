@@ -137,26 +137,30 @@ TEST_CASE("a game's tests hold on steps of another length and from other random 
 	}
 }
 
-TEST_CASE("a game's tests hold in stepped physics too", "[.long][tests][ownsteps]")
+TEST_CASE("a game's tests hold in the stepped physics too", "[.long][tests][ownsteps]")
 {
-	struct Stepped
+	struct UsualAgain
 	{
-		Stepped() { setUsualPhysics({ Physics::Method::Stepped }); }
-		~Stepped() { setUsualPhysics({}); }
-	} stepped;
+		~UsualAgain() { setUsualPhysics({}); }
+	} usualAgain;
 	for (const std::string& file : gameFilesIn("tests"))
 	{
 		DYNAMIC_SECTION(std::filesystem::path(file).stem().string())
 		{
 			const GameTests tests = readTests(file);
-			for (const float step : { 1.0f / 60.0f, 1.0f / 20.0f, 1.0f / 200.0f })
+			for (const Physics::Method method : { Physics::Method::Stepped, Physics::Method::Whole })
 			{
-				INFO("step " << step);
-				TestPace pace{ step, 2 };
-				pace.evidence = evidenceFolderOf("descriptions/" + tests.game + ".xml") + "-stepped-" + std::to_string(std::lround(1.0f / step));
-				const std::string problems = problemsOf(playTests(tests, "descriptions/" + tests.game + ".xml", XmlDocumentFactory::defaultBackend(), pace));
-				INFO(problems);
-				CHECK(problems.empty());
+				const std::string name = method == Physics::Method::Whole ? "-whole-" : "-stepped-";
+				setUsualPhysics({ method });
+				for (const float step : { 1.0f / 60.0f, 1.0f / 20.0f, 1.0f / 200.0f })
+				{
+					INFO(name << " step " << step);
+					TestPace pace{ step, 2 };
+					pace.evidence = evidenceFolderOf("descriptions/" + tests.game + ".xml") + name + std::to_string(std::lround(1.0f / step));
+					const std::string problems = problemsOf(playTests(tests, "descriptions/" + tests.game + ".xml", XmlDocumentFactory::defaultBackend(), pace));
+					INFO(problems);
+					CHECK(problems.empty());
+				}
 			}
 		}
 	}
