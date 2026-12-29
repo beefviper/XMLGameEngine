@@ -58,6 +58,10 @@ if (XGE_SANITIZE AND MSVC)
 	message(FATAL_ERROR "XGE_SANITIZE is for GCC and Clang; MSVC has only /fsanitize=address, which this option does not set")
 endif()
 
+# The engine built to count the multiplies, divides and other sums it does, and
+# xgecount, which plays games and prints them (count.cmake).
+option(XGE_COUNT "Build the engine to count its sums, and xgecount (Clang only)" OFF)
+
 # Which window, sound and XML backends are built into the engine. The default
 # is one of each, SFML 3 (window and sound) and Xerces (XML), which is all a
 # game needs and the least there is to find, fetch and compile. The others are

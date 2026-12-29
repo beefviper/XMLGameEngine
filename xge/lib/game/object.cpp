@@ -339,7 +339,7 @@ namespace xge
 					{
 						for (WrittenSprite& pattern : band.pattern) { self(self, pattern); }
 					}
-					for (auto& shape : outline.shapes) { self(self, shape.second); }
+					for (auto& shape : outline.shapes) { self(self, shape.sprite); }
 				}
 				if (sprite.kind == "bitmap")
 				{

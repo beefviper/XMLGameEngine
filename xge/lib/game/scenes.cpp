@@ -407,7 +407,7 @@ namespace xge
 						if (band.thickness) { value(*band.thickness, context); }
 						for (WrittenSprite& pattern : band.pattern) { this->sprite(pattern, context); }
 					}
-					for (auto& shape : outline.shapes) { this->sprite(shape.second, context); }
+					for (auto& shape : outline.shapes) { this->sprite(shape.sprite, context); }
 				}
 				if (sprite.scale) { value(*sprite.scale, context); }
 				if (sprite.svgRegion)

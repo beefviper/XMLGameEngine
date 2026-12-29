@@ -101,7 +101,16 @@ A method is chosen as a window library is, by the program and later by a [target
 | Fast and thin things | never passed through | passed through when a step is longer than the thing is thick |
 | Piles and ropes | hard: touches without end in one frame | what it is best at |
 
-- [ ] **1. A count of the work (S).** Multiplies, divides, square roots and comparisons a frame, the mean and the worst. A fast PC's clock hides what a small machine would feel. **Check:** the same seed gives the same counts.
+- [x] **1. A count of the work.** `xgecount` ([Counting the work](reference/engine.md#counting-the-work)).
+
+  What it says of the 88 games, at 60 frames a second (multiplies, divides and square roots together):
+
+  - In the middle game a frame takes about 760, and its worst about 4,000. In 28 games the usual frame is under 500; in five it is over 10,000.
+  - Nearly all of it is finding touches. Its worst frame is about three times its usual one.
+  - A swept step costs the same however short it is, so sweeping 200 times a second costs over three times as much. The stepped one pays only if its step takes less than a third of the sums: comparing places, and no working out of when.
+  - Dockside's rope, drawn again every frame, takes more than any game's touches: that is [drawing](#h-drawn-by-the-graphics-card), not physics.
+  - Six games search a maze. In the four whose demos do, it is one to four times a second, each time over the whole map.
+
 - [ ] **2. The seam (M).** What moves things and finds touches behind one interface; the rules a touch runs stay shared. **Check:** nothing plays differently.
 - [ ] **3. Stepped (L).** Its rate a number to choose. **Check:** every game's own tests, run under it; each that fails is explained, as a difference in kind or a fault.
 - [ ] **4. Stepped with whole numbers (M):** fixed point, and shifts for multiplies, as an old machine would do it.

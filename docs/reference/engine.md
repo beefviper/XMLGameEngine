@@ -130,6 +130,21 @@ With Visual Studio add `-C Debug`. The long ones are every game:
 
 **Sanitizers** (GCC and Clang, off unless asked for): `-DXGE_SANITIZE=address` checks memory and undefined behaviour, `-DXGE_SANITIZE=thread` data races. Only the project's own targets are instrumented, unoptimized and without the strict warnings, which would make GCC take minutes to hours a file. Use a build type of its own (`RelWithDebInfo`) so `output/Release` is left alone, and run with `ASAN_OPTIONS=detect_container_overflow=0`, since the fetched libraries are not instrumented.
 
+### Counting the work
+
+How many adds, multiplies, divides, square roots, curves (sines, powers) and comparisons of numbers with a fraction each frame of a game takes: what a small machine would feel and a fast PC's clock hides. It needs Clang and LLVM's headers of the same version (`llvm-18-dev`), on Linux or a Mac.
+
+```
+cmake -S . -B build/count -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang \
+	-DXGE_COUNT=ON -DXGE_OUTPUT_ROOT=$PWD/build/count/output
+cmake --build build/count --target xgecount
+cd games && ../build/count/output/Release/xgecount 1 20 0.0166667 descriptions/volley.xml   # seeds, seconds, step, games
+```
+
+A game is played as `--playtest` plays it, and its title's frames are left out. A line is the game, the part of the frame, the sum, the frames, then the mean, the middle, the 99th in a hundred and the worst frame. The parts are `moves`, `touches`, `maze`, `rules`, `other`, `computer` (all a computer player tries out) and `game`, which is all but the computer's. The same seed gives the same counts.
+
+The compiler puts the counting in (`scripts/count/pass.cpp`) after it has made the code fast, so what is counted is what is done, and the engine's source holds nothing for it. Which function begins which part is in `scripts/count/parts.h`. Whole numbers are not counted: nearly all of those sums are a container's own.
+
 Design: [build-and-layout](../designs/51-build-and-layout.md).
 
 ## Source map

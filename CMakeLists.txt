@@ -272,6 +272,10 @@ set_target_properties(xgelib PROPERTIES UNITY_BUILD ON UNITY_BUILD_MODE GROUP)
 
 include(scripts/cmake/executables.cmake)
 
+if (XGE_COUNT)
+	include(scripts/cmake/count.cmake)
+endif()
+
 if (BUILD_TESTING)
 	include(scripts/cmake/tests.cmake)
 endif()

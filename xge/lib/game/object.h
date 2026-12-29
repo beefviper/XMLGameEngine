@@ -395,7 +395,12 @@ namespace xge
 		std::optional<WrittenValue> margin;
 		std::optional<WrittenValue> radius;
 		std::vector<Band> bands;
-		std::vector<std::pair<std::string, WrittenSprite>> shapes;
+		struct Shape
+		{
+			std::string tag;
+			WrittenSprite sprite;
+		};
+		std::vector<Shape> shapes;
 	};
 
 	// An <animation> as written: its name (empty for an object's one

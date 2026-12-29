@@ -493,7 +493,7 @@ namespace xge
 					if (!picture || !isPictureTag(picture->getName())) { fail(here + " > <" + tag + ">", "holds the picture for that shape, as a <sprite> does"); }
 					WrittenSprite shape;
 					readPicture(picture, shape, here + " > <" + tag + ">");
-					outline.shapes.emplace_back(tag, std::move(shape));
+					outline.shapes.push_back({ tag, std::move(shape) });
 				}
 			}
 			return outline;
