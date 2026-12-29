@@ -50,6 +50,7 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--picture-every <n>` | with `--log`: a picture every n frames, beside the log and named after it (`play-000060.png`) |
 | `--physics <name>` | in place of the game's [`<physics>`](format.md#physics), to compare: `swept`, `stepped` or `whole` ([two physics](engine.md#two-physics)) |
 | `--physics-rate <n>` | with `--physics stepped` or `whole`: at least n small steps a second (default 200) |
+| `--nearby <name>` | in place of the game's [`<nearby>`](format.md#physics), to compare: `pairs`, `grid` or `sorted` ([what is near](engine.md#what-is-near)) |
 | `--search <name>` | in place of what each [`<search>`](commands.md#hunting) says, to compare: `breadth`, `dijkstra`, `astar` or `shared` ([four searches](engine.md#four-searches)) |
 | `--measure` | [what each frame takes and does](#what-a-frame-takes), as a table once the play is over. In a window, with `--frames` or with `--playtest` |
 | `--measure-to <file>` | the same, and each frame a line in the file, with commas between, for a spreadsheet (`.csv`). Not with `--playtest` |
@@ -180,7 +181,7 @@ xgecli scaffold --playtest 2 --measure           # over all the plays, the title
 | `the rest` | what lies between: copies joining, sounds asked for |
 
 - **For each part:** its milliseconds a frame, the longest in one, and how often it asked for memory. A part begun inside another counts as its own, so together they are the whole frame. Drawing is not in it; a window's own line says that.
-- **What is counted,** a frame and the most in one: pairs that could touch, tests for a touch, pixels compared, small steps, touches, maze tiles searched, verbs run, conditions looked at. What a computer player tries is not counted.
+- **What is counted,** a frame and the most in one: pairs that could touch, looks for what is near, tests for a touch, pixels compared, small steps, touches, maze tiles searched, verbs run, conditions looked at. What a computer player tries is not counted.
 - **The longest frame's number** is given: it is the step number in the [log](#the-log) of the same play, which says what happened then.
 - **The first frame is left out** of the table, since it makes what the others use again. The file has it.
 

@@ -10,6 +10,7 @@
 #include "game/parts.h"
 #include "game/types.h"
 #include "play/geometry.h"
+#include "play/nearby.h"
 #include "play/physics.h"
 #include "play/search.h"
 
@@ -19,6 +20,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace xge
@@ -132,6 +134,19 @@ namespace xge
 		std::vector<MovePair> pairs;
 		SweepLists sweep;
 		StepLists step;
+
+		// For a grid or a sorted list: what could touch as the frame began,
+		// and each thing's pairs so far, one linked to the next.
+		Nearby nearby;
+		std::vector<char> touchable;
+		std::vector<std::size_t> lastPair;
+		struct Earlier
+		{
+			std::size_t ofFirst{}, ofSecond{};
+		};
+		std::vector<Earlier> earlier;
+		std::vector<unsigned long long> paired;   // by thing: the last one its pair with was looked up for
+		unsigned long long lookups{ 0 };
 	};
 
 	// What a game says should happen, asked by playOneFrame as each moment
@@ -144,6 +159,8 @@ namespace xge
 
 		// How things are moved and their touches found.
 		virtual Physics physics() const noexcept { return {}; }
+		// How the pairs near enough to touch are found.
+		virtual NearWay nearWay() const noexcept { return {}; }
 
 		// How every hunter looks for a way through a maze, in place of what
 		// its own <search> says; none: as that says.
@@ -243,6 +260,10 @@ namespace xge
 		// pictures (touchesByPicture); good once partners has been asked.
 		const std::vector<std::vector<char>>& partnersByPicture() const noexcept { return pictureLists; }
 
+		// The same of two alone, asked the first time they are near.
+		enum class Answer : char { None, Touches, ByPicture };
+		Answer answerFor(const std::vector<Object>& objects, std::size_t i, std::size_t j);
+
 		// The room the frame's move works in, kept from frame to frame.
 		MoveLists& moveLists() noexcept { return roomToMove; }
 		// What finds ways through a maze, and the maps it has kept.
@@ -269,6 +290,7 @@ namespace xge
 		// more objects before.
 		std::vector<std::vector<std::size_t>> partnerLists;
 		std::vector<std::vector<char>> pictureLists;
+		std::unordered_map<std::uint64_t, Answer> answersKept;
 		// The answers partners finds, by a pair of groups answered alike.
 		std::vector<signed char> answered;
 		std::map<std::string, MazeGrid> mazeGrids;

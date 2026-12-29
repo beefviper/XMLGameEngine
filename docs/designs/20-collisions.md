@@ -33,7 +33,7 @@ Scaffold lagged: about 50,000 pairs compared each frame. Kept every touch and it
 3. a pair too far apart sleeps until a reaction moves one of them;
 4. being in play is cached until the stage changes.
 
-A screen grid was rejected: it needs a cell size per game, and what is left after pruning is a few hundred cheap tests. Open: a grid if a game has thousands of movers; `nearest` searches still look at everything.
+What is left after pruning is a few hundred cheap tests in most games, so every pair is still looked at by default. A crowd picks a [grid or a sorted list](65-two-physics.md#what-is-near). `nearest` searches still look at everything.
 
 ## Riding, carrying, unless
 

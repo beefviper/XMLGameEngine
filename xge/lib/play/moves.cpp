@@ -8,12 +8,18 @@
 #include "engine/work.h"
 #include "play/verbs.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <vector>
 
 namespace xge
 {
+	namespace
+	{
+		constexpr std::size_t kNoPair = static_cast<std::size_t>(-1);
+	}
+
 	bool isMoving(const Object& object) noexcept
 	{
 		const Vector2f motion = motionOf(object, 1.0f);
@@ -36,7 +42,7 @@ namespace xge
 	}
 
 	FrameMoves::FrameMoves(std::vector<Object>& objects, const WindowDesc& windowDesc, FrameRules& frameRules, float seconds)
-		: all(objects), window(windowDesc), rules(frameRules), t(seconds), lists(frameRules.moveLists())
+		: all(objects), window(windowDesc), rules(frameRules), t(seconds), lists(frameRules.moveLists()), finds(frameRules.nearWay().method != NearWay::Method::Pairs)
 	{
 		const std::size_t count = objects.size();
 		playing.assign(count, 0);
@@ -79,12 +85,22 @@ namespace xge
 		}
 	}
 
-	const std::vector<MovePair>& FrameMoves::pairs()
+	const std::vector<MovePair>& FrameMoves::pairs(SweepLists& sweep)
+	{
+		lists.pairs.clear();
+		if (finds) { addNearPairs(); }
+		else { addEveryPair(); }
+		addEdgePairs();
+		countWork(Deed::Pairs, lists.pairs.size());
+		if (finds) { sweep.beginLinked(lists.pairs.size()); }
+		else { sweep.begin(lists.pairs, things()); }
+		return lists.pairs;
+	}
+
+	void FrameMoves::addEveryPair()
 	{
 		const std::vector<std::vector<std::size_t>>& partners = rules.partners(all);
 		const std::vector<std::vector<char>>& byPicture = rules.partnersByPicture();
-		std::vector<MovePair>& found = lists.pairs;
-		found.clear();
 		for (std::size_t i = 0; i < all.size(); ++i)
 		{
 			if (!playing[i])
@@ -97,10 +113,37 @@ namespace xge
 				const std::size_t j = partners[i][k];
 				if (playing[j] && canTouch(all[i], all[j]))
 				{
-					found.push_back({ &all[i], &all[j], i, j, byPicture[i][k] != 0 });
+					lists.pairs.push_back({ &all[i], &all[j], i, j, byPicture[i][k] != 0 });
 				}
 			}
 		}
+	}
+
+	void FrameMoves::addNearPairs()
+	{
+		lists.touchable.resize(all.size());
+		lists.lastPair.assign(all.size(), kNoPair);
+		lists.earlier.clear();
+		lists.paired.resize(all.size(), 0);
+		for (std::size_t i = 0; i < all.size(); ++i)
+		{
+			lists.touchable[i] = playing[i] && all[i].collisionsOn && !all[i].isAirborne() ? 1 : 0;
+			if (lists.touchable[i]) { reachOf(i, motion(i)); }
+		}
+		lists.nearby.begin(rules.nearWay(), reach, lists.touchable, windowSize());
+		std::size_t looks = 0;
+		lists.nearby.everyPair([&](std::size_t i, std::size_t j)
+		{
+			++looks;
+			if (boxesMeet(reach[i], reach[j])) { addNear(std::min(i, j), std::max(i, j)); }
+		});
+		countWork(Deed::Looks, looks);
+		std::sort(lists.pairs.begin(), lists.pairs.end(), [](const MovePair& one, const MovePair& other) { return one.i != other.i ? one.i < other.i : one.j < other.j; });
+		for (std::size_t p = 0; p < lists.pairs.size(); ++p) { link(p); }
+	}
+
+	void FrameMoves::addEdgePairs()
+	{
 		for (std::size_t i = 0; i < all.size(); ++i)
 		{
 			if (!playing[i] || !sweptAtEdges(all[i])) { continue; }
@@ -108,12 +151,72 @@ namespace xge
 			{
 				if (!all[i].kind->collisionData.edges[edgeIndex(edge)].commands.empty())
 				{
-					found.push_back({ &all[i], nullptr, i, all.size() + edgeIndex(edge), false, edge });
+					lists.pairs.push_back({ &all[i], nullptr, i, all.size() + edgeIndex(edge), false, edge });
+					if (finds) { link(lists.pairs.size() - 1); }
 				}
 			}
 		}
-		countWork(Deed::Pairs, found.size());
-		return found;
+	}
+
+	void FrameMoves::addNear(std::size_t i, std::size_t j)
+	{
+		if (!canTouch(all[i], all[j])) { return; }
+		const FrameRules::Answer answer = rules.answerFor(all, i, j);
+		if (answer == FrameRules::Answer::None) { return; }
+		lists.pairs.push_back({ &all[i], &all[j], i, j, answer == FrameRules::Answer::ByPicture });
+	}
+
+	void FrameMoves::link(std::size_t p)
+	{
+		const MovePair& pair = lists.pairs[p];
+		lists.earlier.push_back({ lists.lastPair[pair.i], pair.second ? lists.lastPair[pair.j] : kNoPair });
+		lists.lastPair[pair.i] = p;
+		if (pair.second) { lists.lastPair[pair.j] = p; }
+	}
+
+	void FrameMoves::wake(SweepLists& sweep, float left)
+	{
+		if (!finds)
+		{
+			sweep.wake();
+			return;
+		}
+		sweep.woken.clear();
+		for (const std::size_t i : sweep.changed)
+		{
+			if (!lists.touchable[i] || !playing[i]) { continue; }
+			reachOf(i, motion(i) * left);
+			lists.nearby.moved(i);
+		}
+		std::size_t looks = 0;
+		for (const std::size_t i : sweep.changed)
+		{
+			++lists.lookups;
+			for (std::size_t p = lists.lastPair[i]; p != kNoPair; p = lists.pairs[p].i == i ? lists.earlier[p].ofFirst : lists.earlier[p].ofSecond)
+			{
+				const MovePair& pair = lists.pairs[p];
+				if (pair.second) { lists.paired[pair.i == i ? pair.j : pair.i] = lists.lookups; }
+				if (sweep.asleep[p])
+				{
+					sweep.asleep[p] = 0;
+					sweep.woken.push_back(p);
+				}
+			}
+			if (!lists.touchable[i] || !playing[i]) { continue; }
+			lists.nearby.around(i, [&](std::size_t j)
+			{
+				++looks;
+				if (lists.paired[j] == lists.lookups || !boxesMeet(reach[i], reach[j])) { return; }
+				const std::size_t had = lists.pairs.size();
+				addNear(std::min(i, j), std::max(i, j));
+				if (lists.pairs.size() == had) { return; }
+				link(had);
+				sweep.asleep.push_back(0);
+				sweep.woken.push_back(had);
+			});
+		}
+		countWork(Deed::Looks, looks);
+		sweep.rouse([&](std::size_t one, std::size_t other) { return comesBefore(one, other); });
 	}
 
 	void FrameMoves::advance(std::size_t i, float total)

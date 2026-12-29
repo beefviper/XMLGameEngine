@@ -17,14 +17,13 @@
 namespace xge
 {
 	Steps::Steps(FrameMoves& moves, int steps) :
-		frame(moves), all(moves.objects()), pairs(moves.pairs()), lists(moves.stepLists()),
+		frame(moves), all(moves.objects()), pairs(moves.pairs(moves.stepLists().pairs)), lists(moves.stepLists()),
 		count(steps), share(1.0f / static_cast<float>(steps))
 	{
 	}
 
 	void Steps::play()
 	{
-		lists.pairs.begin(pairs, frame.things());
 		for (std::size_t i = 0; i < all.size(); ++i) { paceOf(i); }
 		lists.pairs.keepAwake([&](std::size_t p) { return isNear(pairs[p]); });
 		for (int each = 1; each <= count; ++each)
@@ -60,9 +59,9 @@ namespace xge
 		}
 		while (!met.empty())
 		{
-			const auto first = std::min_element(met.begin(), met.end(), [](const StepLists::Met& one, const StepLists::Met& other)
+			const auto first = std::min_element(met.begin(), met.end(), [&](const StepLists::Met& one, const StepLists::Met& other)
 			{
-				return one.order != other.order ? one.order < other.order : other.hit.corner != one.hit.corner ? other.hit.corner : one.pair < other.pair;
+				return one.order != other.order ? one.order < other.order : other.hit.corner != one.hit.corner ? other.hit.corner : frame.comesBefore(one.pair, other.pair);
 			});
 			const StepLists::Met now = *first;
 			met.erase(first);
@@ -73,7 +72,7 @@ namespace xge
 			if (changed.empty()) { continue; }
 
 			// What it changed may meet others now, where it now is.
-			lists.pairs.wake();
+			frame.wake(lists.pairs, 1.0f);
 			lists.pairs.keepAwake([&](std::size_t p) { return !lists.pairs.isWoken(p) || isNear(pairs[p]); });
 			const auto isChanged = [&](std::size_t p)
 			{

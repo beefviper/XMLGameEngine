@@ -914,6 +914,7 @@ namespace xge
 		keptFor = objects.data();
 		keptCount = objects.size();
 		partnersFound = false;
+		answersKept.clear();
 		for (auto& [map, grid] : mazeGrids) { grid.forget(); }
 	}
 
@@ -990,6 +991,17 @@ namespace xge
 			partnersFound = true;
 		}
 		return partnerLists;
+	}
+
+	FrameRules::Answer FrameRules::answerFor(const std::vector<Object>& objects, std::size_t i, std::size_t j)
+	{
+		keepFor(objects);
+		const auto [kept, isNew] = answersKept.try_emplace((static_cast<std::uint64_t>(i) << 32) | j, Answer::None);
+		if (isNew && (hasRules(objects[i]) || hasRules(objects[j])) && canCollide(objects[i], objects[j]))
+		{
+			kept->second = touchesByPicture(objects[i], objects[j]) ? Answer::ByPicture : Answer::Touches;
+		}
+		return kept->second;
 	}
 
 	const MazeGrid& FrameRules::mazeGrid(const std::vector<Object>& objects, const std::string& map)

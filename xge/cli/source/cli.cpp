@@ -211,6 +211,7 @@ namespace xge
 			if (arg == "--physics") return 'Y';
 			if (arg == "--physics-rate") return 'R';
 			if (arg == "--search") return 'H';
+			if (arg == "--nearby") return 'N';
 			if (arg == "--measure") return 'W';
 			if (arg == "--measure-to") return 'X';
 			if (arg == "--keys")   return 'k';
@@ -416,6 +417,13 @@ namespace xge
 				}
 				physics.rate = static_cast<float>(wholeNumber(value, "--physics-rate", 1));
 				haveRate = true;
+				break;
+			case 'N':
+				if (options.nearWay)
+				{
+					throw CliError("--nearby was given more than once");
+				}
+				options.nearWay = NearWay{ methodNamed(kNearNames, "nearby", value) };
 				break;
 			case 'H':
 				if (haveSearch)
@@ -870,6 +878,9 @@ namespace xge
 			"                       whole (those in whole numbers)\n"
 			"  --physics-rate <n>   with --physics stepped or whole, at least n steps a second\n"
 			"                       (default 200)\n"
+			"  --nearby <name>      how the pairs near enough to touch are found, in place of the\n"
+			"                       game's <nearby>: pairs (each looked at, the usual one), grid or\n"
+			"                       sorted (a list from left to right)\n"
 			"  --search <name>      how every hunter that searches finds its way through a maze,\n"
 			"                       in place of what its <search> says:\n"
 			"                       breadth (out from its target, the usual one), dijkstra (slow\n"

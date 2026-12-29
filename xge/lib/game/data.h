@@ -47,6 +47,7 @@ namespace xge
 		std::string file; // it was read from; empty when from none
 		WindowDesc window;
 		Physics physics;
+		NearWay nearWay;
 		std::vector<std::pair<std::string, WrittenValue>> variables;
 		std::vector<WrittenState> states;
 		std::vector<WrittenObject> objects;

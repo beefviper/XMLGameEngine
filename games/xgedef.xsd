@@ -36,6 +36,17 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="nearMethodType">
+    <xs:annotation>
+      <xs:documentation>pairs: each two that could touch looked at; grid: those that share a cell of the window; sorted: those that overlap in a list by their left sides</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="pairs" />
+      <xs:enumeration value="grid" />
+      <xs:enumeration value="sorted" />
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="searchMethodType">
     <xs:annotation>
       <xs:documentation>breadth: out from the target; dijkstra: slow ground counts as further; astar: toward the hunter first; shared: one map for all who hunt the same</xs:documentation>
@@ -4722,8 +4733,27 @@
                   <xs:documentation>stepped or whole: at least so many small steps a second; left out: 200</xs:documentation>
                 </xs:annotation>
               </xs:element>
+              <xs:element name="nearby" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>how the pairs near enough to touch are found; the game plays the same by any; left out: pairs</xs:documentation>
+                </xs:annotation>
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="cell" type="xs:positiveInteger" minOccurs="0">
+                      <xs:annotation>
+                        <xs:documentation>grid: how wide and high a cell is, in pixels; left out: twice the size of what is there</xs:documentation>
+                      </xs:annotation>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="method" type="nearMethodType" use="required" />
+                </xs:complexType>
+              </xs:element>
             </xs:sequence>
-            <xs:attribute name="method" type="physicsMethodType" use="required" />
+            <xs:attribute name="method" type="physicsMethodType">
+              <xs:annotation>
+                <xs:documentation>left out: swept</xs:documentation>
+              </xs:annotation>
+            </xs:attribute>
           </xs:complexType>
         </xs:element>
         <xs:element name="variables" type="variablesType" />

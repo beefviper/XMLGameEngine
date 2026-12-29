@@ -364,6 +364,10 @@ TEST_CASE("physics picks how things move, and measure asks for what it took", "[
 	CHECK(parseCommandLine({ "volley", "--physics-rate", "400", "--physics", "stepped" }).physics->rate == 400.0f);
 	CHECK(parseCommandLine({ "volley", "--physics", "whole", "--physics-rate", "400" }).physics->method == Physics::Method::Whole);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "guessed" }), CliError);
+	CHECK_FALSE(parseCommandLine({ "volley" }).nearWay);
+	CHECK(parseCommandLine({ "volley", "--nearby", "grid" }).nearWay->method == NearWay::Method::Grid);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--nearby", "guessed" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--nearby", "grid", "--nearby", "sorted" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics-rate", "400" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "stepped", "--physics-rate", "0" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "stepped", "--physics", "swept" }), CliError);

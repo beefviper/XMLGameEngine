@@ -39,7 +39,32 @@ As an old machine would do it, with no multiply in a step:
 - **Fractions stay** for what turns, for round things and for drawn pixels, once their boxes overlap, and for the rules, which are the game's own sums. Tables for sines and roots are [a later step](../plan.md#x-two-ways-to-do-one-thing).
 - **A round thing is put back to not quite touch.** The nearest 256th could leave it a thousandth of a pixel in, and a key a hero had picked up touched the hero for ever.
 
+## What is near
+
+Both physics first set aside the pairs too far apart to meet. Comparing every pair for that is quick for few things and hopeless for many: twice the things are four times the pairs. So two standard ways stand beside it, picked by `<nearby>` in a game's `<physics>`:
+
+- **A grid of cells** needs a size. It is worked out from the things (twice their average), or given.
+- **A list sorted by the left side** (sweep and prune) needs none. It stays nearly in order from one frame to the next, so sorting it again is a few swaps.
+
+**They change the cost and nothing else.** What each names is a hint: the same boxes are compared after it, and the pairs are met in the order all pairs would be. All 88 games play to the same last digit under every one, in each physics. So the generators write every game as with `pairs`, and a [target](../plan.md#3c-targets-with-limits) may take another way.
+
+Boxes of 8 by 8 going every way and bouncing off each other, spread as thinly whatever their number; milliseconds a frame spent moving, on a PC:
+
+| Things | `pairs` | `grid` | `sorted` |
+|---|---|---|---|
+| 100 | 0.16 | 0.02 | 0.02 |
+| 300 | 1.7 | 0.11 | 0.11 |
+| 1,000 | 22 | 0.8 | 0.8 |
+| 3,000 | 260 | 11 | 10 |
+| 20, among 2,980 that stand still | 2.5 | 0.7 | 0.8 |
+
+- **The two are as quick as each other,** though the list compares 15 to 25 times as many: one compare of the next in a list is about the cheapest thing a machine does.
+- **In the shipped games it hardly matters.** Added up over all 88, a frame's moving is 0.63 ms with pairs, 0.66 with the grid and 0.53 with the list. Short Order, the busiest, goes from 0.09 to 0.02; most have too few things to gain. So `pairs` stays the default.
+- **What is left at 3,000** is mostly the 95 touches of a frame, each followed by a look at every object for what its rules changed.
+
 ## What differs in kind
+
+**A difference is noted here, not chased** (the author): the least change in the code can make even Volley play out another way. What must hold is that each physics does what the rules say. Known so far:
 
 - **Thin and fast.** Something that goes further in a step than the two are thick together can pass through. More steps a second meet it. At 200 no shipped game's tests show it.
 - **Many at one moment.** A rack of balls struck at once is met in another order, so the balls part a little differently. Neither order is the true one.

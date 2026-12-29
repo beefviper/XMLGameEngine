@@ -96,6 +96,9 @@ namespace xge
 		// --physics NAME, --physics-rate N: how things are moved and their
 		// touches found, in every game this run plays.
 		std::optional<Physics> physics;
+		// How the near pairs of every game are found, in place of what its
+		// file says (--nearby).
+		std::optional<NearWay> nearWay;
 		// --search NAME: how a hunter finds its way through a maze.
 		std::optional<WaySearch> search;
 

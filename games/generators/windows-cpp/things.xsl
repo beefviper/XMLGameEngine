@@ -28,8 +28,8 @@
       | object/variables | group/variables | group | group/@name | group/@class | member
       | object/hidden | group/hidden | member/hidden | position/x/left | position/x/right | position/y/top | position/y/bottom
       | position/*/*[self::left or self::right or self::top or self::bottom]/offset | group[not(group)]/@class" mode="knows" />
-  <xsl:template match="game/physics" mode="knows"><xsl:if test="@method != 'swept'">of small steps</xsl:if></xsl:template>
-  <xsl:template match="physics/@method | physics/rate" mode="knows" />
+  <xsl:template match="game/physics" mode="knows"><xsl:if test="@method and @method != 'swept'">of small steps</xsl:if></xsl:template>
+  <xsl:template match="physics/@method | physics/rate | physics/nearby | physics/nearby/@method | physics/nearby/cell" mode="knows" />
   <xsl:template match="object" mode="knows">
     <xsl:choose>
       <xsl:when test="not(sprite) and (not(variables/variable) and not(timers) and not(holds) or *[not(self::variables or self::timers or self::actions or self::holds)])">an object with no &lt;sprite&gt; that has more than numbers and timers</xsl:when>

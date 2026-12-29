@@ -58,7 +58,7 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 | in and out of play | `die`, `reveal`, `fire`, `drop`, `spawn` (`member`), `despawn`, `untouchable`, `touchable`, `reset`; `waiting` (`ready`), `hidden` on an object | [in and out of play](reference/commands.md#in-and-out-of-play), [spawn](reference/objects.md#spawn-and-despawn) |
 | places | `centered` (`offset`), `left`, `right`, `top`, `bottom` (`offset` in from the side) in a position | [places](reference/objects.md#places) |
 | the window | `window` (`width`, `height`, `right`, `bottom`, `x` or `y` with `center`) in a value | [the window's numbers](reference/format.md#the-windows-numbers) |
-| physics | `physics` (`method=`, `rate`) | [physics](reference/format.md#physics) |
+| physics | `physics` (`method=`, `rate`), `nearby` (`method=`, `cell`) | [physics](reference/format.md#physics) |
 | pronouns | `self`, `other`, `others` in a value; `who=` (also `group`), and `as=` on a `become` | [pronouns](reference/format.md#pronouns) |
 | which things | `distance`, `touching`, `sees` and `seen` (`past`), `here`, `around`, `beside`, `nearest`; `count` and `distance` as values; `past` in a `light` | [which things](reference/states.md#which-things), [counts and distances](reference/format.md#counts-and-distances), [light and dark](reference/pictures.md#light-and-dark) |
 | hitboxes | `hitbox` (`name=`, picked by a rule's `hitbox=` and `by=`) with `all`, `horizontal`, `vertical`, `top`, `bottom`, `left`, `right` (in from the picture's sides), or a `rectangle` or `circle` and `position` | [how a touch is found](reference/collisions.md#hitboxes) |

@@ -142,6 +142,7 @@ TEST_CASE("windows-cpp writes a game that names the physics and search it writes
 		return std::string();
 	};
 	CHECK(written("volley_min", "</window>", "</window><physics method=\"swept\" />").empty());
+	CHECK(written("volley_min", "</window>", "</window><physics><nearby method=\"grid\"><cell>40</cell></nearby></physics>").empty());
 	CHECK(written("volley_min", "</window>", "</window><physics method=\"stepped\"><rate>300</rate></physics>").find("<physics> in <game>: of small steps") != std::string::npos);
 	CHECK(written("darkmanor", "54<search />", "54<search method=\"astar\" />").empty());
 	CHECK(written("darkmanor", "54<search />", "54<search method=\"dijkstra\" />").find("by what the ground costs") != std::string::npos);

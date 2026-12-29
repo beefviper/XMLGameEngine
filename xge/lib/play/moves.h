@@ -52,8 +52,16 @@ namespace xge
 
 		// Only the pairs a rule answers for (partners), and of those the
 		// ones that can touch now; and each object with each side of the
-		// window it has rules for.
-		const std::vector<MovePair>& pairs();
+		// window it has rules for. Those near enough to meet, when they are
+		// found by a grid or a sorted list. All of them awake in `sweep`.
+		const std::vector<MovePair>& pairs(SweepLists& sweep);
+
+		// What a reaction changed may meet others in the `left` of the frame:
+		// its pairs are awake again, and any it was not near before join.
+		void wake(SweepLists& sweep, float left);
+
+		// Whether the first of two pairs goes first when they touch at once.
+		bool comesBefore(std::size_t one, std::size_t other) const { return orderOf(one) < orderOf(other); }
 
 		// The things the pairs name: the objects, then the four sides.
 		std::size_t things() const { return all.size() + 4; }
@@ -100,12 +108,26 @@ namespace xge
 	private:
 		float facingAt(std::size_t i, float total) const;
 
+		void addEveryPair();
+		void addNearPairs();
+		void addEdgePairs();
+		void addNear(std::size_t i, std::size_t j);
+		void link(std::size_t pair);
+		// In the order all pairs would be listed: by the first thing and then
+		// by the second, and the window's sides last.
+		std::uint64_t orderOf(std::size_t pair) const
+		{
+			const MovePair& one = lists.pairs[pair];
+			return one.second ? (static_cast<std::uint64_t>(one.i) << 32) | one.j : (std::uint64_t{ 1 } << 63) | pair;
+		}
+
 		std::vector<Object>& all;
 		const WindowDesc& window;
 		FrameRules& rules;
 		// The step's length in seconds.
 		float t;
 		MoveLists& lists;
+		bool finds;   // the near pairs, in place of looking at all
 		std::vector<char>& playing{ lists.playing };
 		std::vector<Vector2f>& origin{ lists.origin };
 		std::vector<float>& since{ lists.since };

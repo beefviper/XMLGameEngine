@@ -65,6 +65,20 @@ Everything else is shared: which pairs are looked at, what a touch is, its rules
 
 Design: [two physics](../designs/65-two-physics.md).
 
+### What is near
+
+The pairs a closer look is worth are found in one of three ways (`play/nearby.cpp`), picked by a game's [`<nearby>`](format.md#physics); a program can say otherwise (`giveNearWay`, [`--nearby`](programs.md), `Game::findBy`):
+
+| Name | How | Costs most with |
+|---|---|---|
+| `pairs`, the default | the pairs a rule answers for are listed as the game loads, and again when something is spawned; each is compared every frame | many things |
+| `grid` | each thing is put in every cell its move covers; what is past the window is in the cells at its sides | many things in one cell, or off the window |
+| `sorted` | one list by the left sides, kept from frame to frame, so nearly in order already | many things one above another |
+
+What a touch changes is looked up again where it now is. The pairs, and the order they are met in, are the same under all three, in each physics.
+
+Design: [two physics](../designs/65-two-physics.md#what-is-near).
+
 ### Four searches
 
 How a hunter with [`<search />`](commands.md#steering) finds the shortest way through its maze is one of four, picked by its [`method=`](commands.md#hunting), each hunter its own; a program can say otherwise for every hunter (`giveSearch`, [`--search`](programs.md), `Game::searchBy`). All go out from the target, and where ways are equal all take the same one:

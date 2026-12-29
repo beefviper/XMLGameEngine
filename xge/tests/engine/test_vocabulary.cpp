@@ -72,6 +72,7 @@ namespace
 	const std::map<std::string, std::string> kUnused{
 		{ "physics", "each shipped game plays the same by any of them, and is written out as swept" },
 		{ "rate", "physics' own" },
+		{ "nearby", "physics' own; it matters to a crowd larger than any game has" },
 	};
 }
 

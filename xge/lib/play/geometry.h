@@ -434,6 +434,14 @@ namespace xge
 			}
 		}
 
+		// So many pairs, all awake, whose things are known elsewhere.
+		void beginLinked(std::size_t pairs)
+		{
+			awake.resize(pairs);
+			for (std::size_t p = 0; p < pairs; ++p) { awake[p] = p; }
+			asleep.assign(pairs, 0);
+		}
+
 		// Those `stays` does not hold for sleep.
 		template <typename Stays>
 		void keepAwake(Stays stays)
@@ -452,6 +460,17 @@ namespace xge
 
 		// What the reaction changed may now meet what it was far from.
 		void wake();
+		// The `woken` are awake again, among the others by comesBefore.
+		template <typename Before>
+		void rouse(Before comesBefore)
+		{
+			if (woken.empty()) { return; }
+			std::sort(woken.begin(), woken.end(), comesBefore);
+			merged.resize(awake.size() + woken.size());
+			std::merge(awake.begin(), awake.end(), woken.begin(), woken.end(), merged.begin(), comesBefore);
+			awake.swap(merged);
+			std::sort(woken.begin(), woken.end());
+		}
 		bool isWoken(std::size_t p) const { return std::binary_search(woken.begin(), woken.end(), p); }
 	};
 
@@ -477,11 +496,9 @@ namespace xge
 	// A pair found far apart is not swept again until a reaction changes one
 	// of its two (what is left of the frame only gets shorter), so a busy
 	// frame with many reactions sweeps only the pairs near each other again.
-	template <typename Pair, typename Sweep, typename Advance, typename React>
-	void playFrame(const std::vector<Pair>& pairs, std::size_t things, SweepLists& lists, Sweep sweep, Advance advanceTo, React react)
+	template <typename Pair, typename Sweep, typename Advance, typename React, typename Wake>
+	void playFrame(const std::vector<Pair>& pairs, SweepLists& lists, Sweep sweep, Advance advanceTo, React react, Wake wake)
 	{
-		lists.begin(pairs, things);
-
 		float played = 0.0f;
 		for (std::size_t reactions = 0; reactions <= pairs.size() && played < 1.0f; ++reactions)
 		{
@@ -513,7 +530,7 @@ namespace xge
 
 			lists.changed.clear();
 			react(pairs[*next], nextHit.edgeOfSecond, played, lists.changed);
-			lists.wake();
+			wake(1.0f - played);
 		}
 
 		advanceTo(1.0f);

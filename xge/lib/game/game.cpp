@@ -52,6 +52,7 @@ namespace xge
 		centerOnOwnSize(data.objects);
 		windowDesc = std::move(data.window);
 		ownPhysics = data.physics;
+		ownNearWay = data.nearWay;
 		writtenVariables = std::move(data.variables);
 		writtenStates = std::move(data.states);
 		writtenObjects = std::move(data.objects);
@@ -220,7 +221,7 @@ namespace xge
 		runsInTopStage.assign(objects.size(), 0);
 		// Which objects' rules answer which others, found while loading
 		// rather than in the first frame.
-		partners(objects);
+		if (nearWay().method == NearWay::Method::Pairs) { partners(objects); }
 		// What follows something, from where everything starts.
 		follow();
 		// Positions made from a text's size, from the text it shows now.
@@ -286,6 +287,7 @@ namespace xge
 		if (made)
 		{
 			made->playBy(movedBy);
+			made->findBy(foundBy);
 			made->searchBy(searchedBy);
 		}
 		return made;

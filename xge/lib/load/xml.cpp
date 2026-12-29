@@ -3875,8 +3875,8 @@ namespace xge
 			windowDesc.framerate = framerate ? std::stoi(readText(*framerate)) : 60;
 		}
 
-		// <physics method="stepped"> (optional) and its <rate>.
-		void readPhysics(const Children& top, Physics& physics)
+		// <physics method="stepped"> (optional), its <rate> and its <nearby>.
+		void readPhysics(const Children& top, Physics& physics, NearWay& nearWay)
 		{
 			const XmlNode* node = top.find("physics");
 			if (!node) { return; }
@@ -3885,6 +3885,15 @@ namespace xge
 			{
 				if (physics.method == Physics::Method::Swept) { fail("<physics>", "swept has no small steps, so no <rate>"); }
 				physics.rate = std::stof(readText(*rate));
+			}
+			if (const auto way = findChild(node, "nearby"))
+			{
+				nearWay.method = readNamed(*way, "method", kNearNames, NearWay::Method::Pairs, "<nearby>");
+				if (const auto cell = findChild(way.get(), "cell"))
+				{
+					if (nearWay.method != NearWay::Method::Grid) { fail("<nearby>", "only a grid has a <cell>"); }
+					nearWay.cell = std::stof(readText(*cell));
+				}
 			}
 		}
 
@@ -4161,7 +4170,7 @@ namespace xge
 		std::unique_ptr<XmlNode> objectsNode = findChild(states, "objects"); // none: every object is a state's own
 
 		readWindow(*window, windowDesc);
-		readPhysics(top, data.physics);
+		readPhysics(top, data.physics, data.nearWay);
 
 		// load variables
 		readVariables(variablesNode, "<variables>", writtenVariables);

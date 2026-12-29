@@ -24,6 +24,7 @@ namespace xge
 	enum class Deed
 	{
 		Pairs,       // two that could touch, one of them moving or not
+		Looks,       // two compared for being near, with a grid or a sorted list
 		Tests,       // looks at whether, or when, two touch
 		Pixels,      // pixels compared
 		Steps,       // small steps, in stepped physics
@@ -32,7 +33,7 @@ namespace xge
 		Commands,    // verbs run
 		Conditions   // conditions looked at
 	};
-	inline constexpr std::size_t kDeeds = 8;
+	inline constexpr std::size_t kDeeds = 9;
 
 	// What the frames of a game took and did (Engine::measure): each stage's
 	// time and how often it asked for memory, and how many of each deed. A

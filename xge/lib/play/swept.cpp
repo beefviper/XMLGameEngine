@@ -58,13 +58,15 @@ namespace xge
 
 	void moveSwept(FrameMoves& frame)
 	{
-		playFrame(frame.pairs(), frame.things(), frame.sweepLists(),
+		SweepLists& lists = frame.sweepLists();
+		playFrame(frame.pairs(lists), lists,
 			[&](const MovePair& pair, float left) { return sweep(frame, pair, left); },
 			[&](float total) { frame.advanceTo(total); },
 			[&](const MovePair& pair, Edge edgeOfSecond, float at, std::vector<std::size_t>& changed)
 			{
 				// What the touch was, found once, before anything answers it.
 				frame.react(pair, pair.second ? contactBetween(*pair.first, *pair.second, edgeOfSecond, at, pair.byPicture) : Contact{}, changed);
-			});
+			},
+			[&](float left) { frame.wake(lists, left); });
 	}
 }

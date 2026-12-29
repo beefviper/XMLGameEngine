@@ -69,6 +69,9 @@ namespace xge
 		// How its things are moved from now on, in place of what its file says.
 		void playBy(const std::optional<Physics>& how) noexcept { movedBy = how; }
 		Physics physics() const noexcept override { return movedBy.value_or(ownPhysics); }
+		// How its near pairs are found from now on, in place of what its file says.
+		void findBy(const std::optional<NearWay>& how) noexcept { foundBy = how; }
+		NearWay nearWay() const noexcept override { return foundBy.value_or(ownNearWay); }
 		// How its hunters search a maze from now on, in place of what each says.
 		void searchBy(std::optional<WaySearch> how) noexcept { searchedBy = how; }
 		std::optional<WaySearch> searching() const noexcept override { return searchedBy; }
@@ -920,6 +923,8 @@ namespace xge
 
 		Physics ownPhysics; // its file's <physics>
 		std::optional<Physics> movedBy{ givenPhysics() };
+		NearWay ownNearWay; // and its <nearby>
+		std::optional<NearWay> foundBy{ givenNearWay() };
 		std::optional<WaySearch> searchedBy{ givenSearch() };
 
 		// FrameRules: what the game file says, asked by playOneFrame.

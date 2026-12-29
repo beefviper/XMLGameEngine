@@ -10,8 +10,8 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="game/window | game/window/@name | game/window/width | game/window/height" mode="knows" />
-  <xsl:template match="game/physics" mode="knows"><xsl:if test="@method != 'swept'">of small steps</xsl:if></xsl:template>
-  <xsl:template match="physics/@method | physics/rate" mode="knows" />
+  <xsl:template match="game/physics" mode="knows"><xsl:if test="@method and @method != 'swept'">of small steps</xsl:if></xsl:template>
+  <xsl:template match="physics/@method | physics/rate | physics/nearby | physics/nearby/@method | physics/nearby/cell" mode="knows" />
   <!-- the most frames a second: a browser shows as many as the screen does -->
   <xsl:template match="window/framerate" mode="knows"><xsl:if test="number(.) &lt; 60">below 60</xsl:if></xsl:template>
   <!-- so many pixels of the screen to one of the game -->

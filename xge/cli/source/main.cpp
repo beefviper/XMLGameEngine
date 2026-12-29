@@ -49,6 +49,7 @@ int main(int argc, char* argv[])
 		}
 
 		xge::givePhysics(options.physics);
+		xge::giveNearWay(options.nearWay);
 		xge::giveSearch(options.search);
 
 		// The games folder (descriptions/ and assets/) is looked for in the
