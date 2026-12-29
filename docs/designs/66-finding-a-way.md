@@ -47,6 +47,10 @@ Tiles taken up by the search in a usual frame, from `xgecli --measure` over 30 s
 - **A tile costs more in Dijkstra and A\*,** which keep a sorted heap; breadth first only adds to the end of a list.
 - **On a PC there is no difference to feel:** a frame's mazes take a few thousandths of a millisecond by any of them.
 
+## Written out
+
+A program holds the searches its game names and no other, each a function of its own (`breadthFirst`, `sharedMap`, `dijkstra`, `aStar`), so that a game studied from an old machine can come out close to how it was first written (the author). Dijkstra's and A* are one loop told what a step costs and what is still to go, which is the whole difference between them. The small game Ferrets has all four at once, and mud that only Dijkstra's goes round.
+
 ## Looked at and left
 
 - **From the hunter outward.** Four searches, or one that must remember its first step, and nothing to share.

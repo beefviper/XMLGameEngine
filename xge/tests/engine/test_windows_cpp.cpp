@@ -14,6 +14,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <sstream>
 #include <string>
 
@@ -54,9 +55,11 @@ namespace
 		return text.str();
 	}
 
-	GeneratedProgram write(const fs::path& game, const fs::path& output)
+	GeneratedProgram write(const fs::path& game, const fs::path& output, std::optional<WaySearch> search = std::nullopt, std::optional<Physics> physics = std::nullopt)
 	{
 		GenerateRequest request;
+		request.search = search;
+		request.physics = physics;
 		request.gameFile = game;
 		request.target = "windows-cpp";
 		request.generators = fs::current_path() / "generators";
@@ -129,7 +132,24 @@ TEST_CASE("windows-cpp lists each word it cannot write, once, and writes nothing
 	CHECK_FALSE(fs::exists(folder.path / "out"));
 }
 
-TEST_CASE("windows-cpp writes a game that names the physics and search it writes, and refuses the others", "[generate]")
+TEST_CASE("a program holds the search it is asked for in place of the game's, and no other", "[generate]")
+{
+	TempFolder folder("xge_test_generate_asked");
+	const auto holds = [&](const std::string& game, std::optional<WaySearch> search, const std::string& name)
+	{
+		write(shipped(game), folder.path / "out", search);
+		return readFile(folder.path / "out" / "source" / "verbs.h").find(name + "(") != std::string::npos;
+	};
+	CHECK(holds("sapper", std::nullopt, "breadthFirst"));
+	CHECK_FALSE(holds("sapper", std::nullopt, "aStar"));
+	CHECK(holds("sapper", WaySearch::AStar, "aStar"));
+	CHECK_FALSE(holds("sapper", WaySearch::AStar, "breadthFirst"));
+	CHECK(holds("sapper", WaySearch::Shared, "sharedMap"));
+	CHECK_FALSE(holds("sapper", WaySearch::Dijkstra, "aStar"));
+	CHECK_THROWS_AS(write(shipped("volley_min"), folder.path / "other", std::nullopt, Physics{ Physics::Method::Whole }), GenerateError);
+}
+
+TEST_CASE("windows-cpp writes a game that names the methods it writes, and refuses the others", "[generate]")
 {
 	const auto written = [](const std::string& game, const std::string& before, const std::string& with)
 	{
@@ -145,5 +165,5 @@ TEST_CASE("windows-cpp writes a game that names the physics and search it writes
 	CHECK(written("volley_min", "</window>", "</window><physics><nearby method=\"grid\"><cell>40</cell></nearby></physics>").empty());
 	CHECK(written("volley_min", "</window>", "</window><physics method=\"stepped\"><rate>300</rate></physics>").find("<physics> in <game>: of small steps") != std::string::npos);
 	CHECK(written("darkmanor", "54<search />", "54<search method=\"astar\" />").empty());
-	CHECK(written("darkmanor", "54<search />", "54<search method=\"dijkstra\" />").find("by what the ground costs") != std::string::npos);
+	CHECK(written("darkmanor", "54<search />", "54<search method=\"dijkstra\" />").empty());
 }

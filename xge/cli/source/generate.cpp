@@ -10,11 +10,13 @@
 #include "picture/font.h"
 
 #include <cctype>
+#include <cmath>
 #include <cstddef>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <string>
 #include <system_error>
 
 #if XGE_WITH_XSLT
@@ -337,6 +339,73 @@ namespace xge
 			return names;
 		}
 
+		template <typename Table, typename Method>
+		std::string nameIn(const Table& table, Method method)
+		{
+			for (const auto& [name, meaning] : table)
+			{
+				if (meaning == method) { return std::string(name); }
+			}
+			return {};
+		}
+
+		xmlNode* childNamed(xmlNode* parent, const char* name)
+		{
+			for (xmlNode* node = parent->children; node; node = node->next)
+			{
+				if (node->type == XML_ELEMENT_NODE && xmlStrEqual(node->name, xml(name))) { return node; }
+			}
+			return nullptr;
+		}
+
+		void dropChild(xmlNode* parent, const char* name)
+		{
+			if (xmlNode* child = childNamed(parent, name))
+			{
+				xmlUnlinkNode(child);
+				xmlFreeNode(child);
+			}
+		}
+
+		void sayMethod(xmlNode* node, const std::string& method) { xmlSetProp(node, xml("method"), xml(method)); }
+
+		void saySearches(xmlNode* from, const std::string& method)
+		{
+			for (xmlNode* node = from->children; node; node = node->next)
+			{
+				if (node->type != XML_ELEMENT_NODE) { continue; }
+				if (xmlStrEqual(node->name, xml("search")) && xmlStrEqual(from->name, xml("hunt"))) { sayMethod(node, method); }
+				saySearches(node, method);
+			}
+		}
+
+		// The methods asked for, written into the game in place of its own.
+		void sayMethods(const GenerateRequest& request, xmlNode* game)
+		{
+			if (request.search) { saySearches(game, nameIn(kSearchNames, *request.search)); }
+			if (!request.physics && !request.nearWay) { return; }
+
+			xmlNode* physics = childNamed(game, "physics");
+			if (!physics) { physics = xmlAddNextSibling(childNamed(game, "window"), xmlNewNode(nullptr, xml("physics"))); }
+			if (request.physics)
+			{
+				sayMethod(physics, nameIn(kPhysicsNames, request.physics->method));
+				dropChild(physics, "rate");
+				if (request.physics->method != Physics::Method::Swept)
+				{
+					xmlNode* rate = xmlNewNode(nullptr, xml("rate"));
+					xmlNodeSetContent(rate, xml(std::to_string(std::lround(request.physics->rate))));
+					if (physics->children) { xmlAddPrevSibling(physics->children, rate); }
+					else { xmlAddChild(physics, rate); }
+				}
+			}
+			if (request.nearWay)
+			{
+				dropChild(physics, "nearby");
+				sayMethod(xmlNewChild(physics, nullptr, xml("nearby"), nullptr), nameIn(kNearNames, request.nearWay->method));
+			}
+		}
+
 		// Runs the stylesheet on the game and copies in what its list names.
 		GeneratedProgram transform(const GenerateRequest& request, const std::filesystem::path& gameFile, const std::filesystem::path& output)
 		{
@@ -352,6 +421,8 @@ namespace xge
 			{
 				throw GenerateError(withMessages("could not read " + gameFile.string(), messages));
 			}
+
+			sayMethods(request, xmlDocGetRootElement(game.get()));
 
 			// A target may first put the game in the shape it writes from
 			// (prepare.xsl): the same game, said more plainly.

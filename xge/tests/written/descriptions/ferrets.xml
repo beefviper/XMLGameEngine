@@ -1,0 +1,77 @@
+<!-- ferrets.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 29, 2026 -->
+
+<!--
+  Ferrets: four ways to look for the shortest way, side by side. Between the
+  ferrets and the rabbit is mud; the way round is dry, and longer. Three of them
+  go by steps alone, each finding its way by another search, and wade through.
+  The fourth counts what the ground costs, and goes round. Space starts again.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Ferrets">
+    <width>220</width>
+    <height>120</height>
+  </window>
+  <variables>
+    <variable name="pace">100</variable>
+  </variables>
+  <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <variables><variable name="found">0</variable></variables>
+        </object>
+        <map name="field">
+          <tile><width>20</width><height>20</height></tile>
+          <position><x>0</x><y>20</y></position>
+          <row>###########</row>
+          <row>#.........#</row>
+          <row>#.#######.#</row>
+          <row>#abcdmmmm@#</row>
+          <row>###########</row>
+          <group name="hedge" class="hedge" char="#">
+            <sprite><rectangle><width>20</width><height>20</height><color>darkgreen</color></rectangle></sprite>
+          </group>
+          <group name="mud" class="mud" char="m">
+            <sprite><rectangle><width>20</width><height>20</height><color>brown</color></rectangle></sprite>
+          </group>
+          <object name="rabbit" char="@">
+            <sprite><rectangle><width>16</width><height>16</height><color>white</color></rectangle></sprite>
+            <collisions />
+          </object>
+          <group name="ferrets" class="ferret">
+            <sprite><rectangle><width>16</width><height>16</height><color>gold</color></rectangle></sprite>
+            <maze map="field">
+              <wall class="hedge" />
+              <slow class="mud">0.2</slow>
+            </maze>
+            <collisions>
+              <collision object="rabbit"><inc variable="status.found">1</inc><die /></collision>
+            </collisions>
+            <group name="wide" char="a">
+              <timers><timer><after>0.5</after><hunt object="rabbit">pace<search /></hunt></timer></timers>
+            </group>
+            <group name="aimed" char="b">
+              <timers><timer><after>0.5</after><hunt object="rabbit">pace<search method="astar" /></hunt></timer></timers>
+            </group>
+            <group name="sharing" char="c">
+              <timers><timer><after>0.5</after><hunt object="rabbit">pace<search method="shared" /></hunt></timer></timers>
+            </group>
+            <group name="careful" char="d">
+              <timers><timer><after>0.5</after><hunt object="rabbit">pace<search method="dijkstra" /></hunt></timer></timers>
+            </group>
+          </group>
+        </map>
+      </objects>
+      <inputs>
+        <input button="space"><reset /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

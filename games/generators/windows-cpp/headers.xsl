@@ -34,6 +34,7 @@
     <header name="numeric" of="accumulate iota" />
     <header name="optional" of="nullopt optional" />
     <header name="ostream" of="ostream" />
+    <header name="queue" of="priority_queue" />
     <header name="random" of="mt19937 random_device uniform_int_distribution uniform_real_distribution" />
     <header name="ranges" of="views" />
     <header name="set" of="set" />

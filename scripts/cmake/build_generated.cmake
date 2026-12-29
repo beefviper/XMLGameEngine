@@ -12,6 +12,7 @@
 #     cmake -DGENERATE=<windows-cpp | web-js> -DGAME=<game.xml> -DXGECLI=<xgecli>
 #           -DOUTPUT=<folder> -DCHECKS=<xge/tests/written>
 #           [-DNODE=<node>]                                       for web-js
+#           [-DMETHODS=<--search astar>]                          asked for in place of the game's
 #           [-DPLAYED=ON]                                         its own tests played in it too
 #           -DLIBRARIES=<folder> and as build_libraries.cmake     for windows-cpp
 #           -P build_generated.cmake
@@ -19,10 +20,11 @@
 include("${CMAKE_CURRENT_LIST_DIR}/run_cmake.cmake")
 
 get_filename_component(name "${GAME}" NAME_WE)
+separate_arguments(methods UNIX_COMMAND "${METHODS}")
 get_filename_component(xgecli_dir "${XGECLI}" DIRECTORY)
 file(REMOVE_RECURSE "${OUTPUT}")
 execute_process(
-	COMMAND "${XGECLI}" "${GAME}" --generate ${GENERATE} -o "${OUTPUT}"
+	COMMAND "${XGECLI}" "${GAME}" --generate ${GENERATE} ${methods} -o "${OUTPUT}"
 	WORKING_DIRECTORY "${xgecli_dir}"
 	RESULT_VARIABLE result OUTPUT_VARIABLE said ERROR_VARIABLE said)
 if (NOT result EQUAL 0)

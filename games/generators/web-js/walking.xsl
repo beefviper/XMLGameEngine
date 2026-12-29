@@ -154,8 +154,16 @@ function tilesOf({ x, y, tileWidth, tileHeight, rows }, letter) {
     <xsl:if test="not(ancestor::*[self::object or self::group][.//maze or rides])">by what walks no map</xsl:if>
   </xsl:template>
 
-  <!-- Every search but Dijkstra's takes the way breadth first does, which is the one written. -->
-  <xsl:template match="search/@method" mode="knows"><xsl:if test=". = 'dijkstra'">by what the ground costs</xsl:if></xsl:template>
+  <!-- how each looks for its way: only what some game names is written -->
+  <xsl:template match="search/@method" mode="knows" />
+  <xsl:variable name="breadths" select="//hunt/search[not(@method) or @method = 'breadth']" />
+  <xsl:variable name="shareds" select="//hunt/search[@method = 'shared']" />
+  <xsl:variable name="dijkstras" select="//hunt/search[@method = 'dijkstra']" />
+  <xsl:variable name="astars" select="//hunt/search[@method = 'astar']" />
+  <xsl:variable name="searches-differ" select="number(boolean($breadths)) + number(boolean($shareds)) + number(boolean($dijkstras)) + number(boolean($astars)) &gt; 1" />
+  <xsl:template match="search" mode="function">
+    <xsl:choose><xsl:when test="@method = 'shared'">sharedMap</xsl:when><xsl:when test="@method = 'dijkstra'">dijkstra</xsl:when><xsl:when test="@method = 'astar'">aStar</xsl:when><xsl:otherwise>breadthFirst</xsl:otherwise></xsl:choose>
+  </xsl:template>
 
   <xsl:template match="hunt" mode="do">
     <xsl:param name="it" />
@@ -171,6 +179,7 @@ function tilesOf({ x, y, tileWidth, tileHeight, rows }, letter) {
       <xsl:for-each select="ahead | with | retreat | search">
         <xsl:if test="position() &gt; 1">, </xsl:if>
         <xsl:choose>
+          <xsl:when test="self::search and $searches-differ and $walkers"><xsl:text>search: </xsl:text><xsl:apply-templates select="." mode="function" /></xsl:when>
           <xsl:when test="self::search">search: true</xsl:when>
           <xsl:when test="self::with"><xsl:text>partner: </xsl:text><xsl:apply-templates select="$objects[@name = current()/@object]" mode="called" /></xsl:when>
           <xsl:when test="self::retreat"><xsl:text>corner: </xsl:text><xsl:apply-templates select="$objects[@name = current()/@object]" mode="called" /><xsl:text>, within: </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:when>
@@ -189,7 +198,7 @@ function tilesOf({ x, y, tileWidth, tileHeight, rows }, letter) {
     </xsl:choose>
   </xsl:template>
   <!-- what a hunt may say besides -->
-  <xsl:variable name="how" select="//hunt/ahead or //hunt/with or //hunt/retreat or //hunt/search and //hunt[not(search)]" />
+  <xsl:variable name="how" select="//hunt/ahead or //hunt/with or //hunt/retreat or //hunt/search and //hunt[not(search)] or $searches-differ and $walkers" />
   <xsl:variable name="aimed" select="//hunt/with or //hunt/retreat" />
   <xsl:template match="wander" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('wander(', $it, ', ')" /><xsl:apply-templates select="." mode="lead-value" /><xsl:text>);</xsl:text></xsl:template>
 
@@ -468,13 +477,14 @@ function chooseWay(walker, tile) {
         <xsl:if test="$hunts">
           <xsl:if test="$hides"><xsl:text>  if (!quarry.visible) return moving &amp;&amp; open.includes(facing) ? facing : open[0];&#10;</xsl:text></xsl:if>
           <xsl:if test="$searches">
-            <xsl:text>  </xsl:text>
-            <xsl:if test="$nears"><xsl:text>if (walker.walk.search) {&#10;    </xsl:text></xsl:if>
-            <xsl:variable name="indent"><xsl:if test="$nears"><xsl:text>  </xsl:text></xsl:if></xsl:variable>
-            <xsl:text>const steps = stepsTo(</xsl:text><xsl:choose><xsl:when test="$upright">walker, tileUnder(map, quarry)</xsl:when><xsl:otherwise>map, tileUnder(map, quarry), shut</xsl:otherwise></xsl:choose><xsl:text>);&#10;  </xsl:text>
-            <xsl:value-of select="$indent" /><xsl:text>const stepsBy = way => steps.get(`${nextTile(tile, way)}`) ?? Infinity;&#10;  </xsl:text>
-            <xsl:value-of select="$indent" /><xsl:text>if (open.some(way => stepsBy(way) &lt; Infinity)) return leastOf(open, stepsBy);&#10;</xsl:text>
-            <xsl:if test="$nears"><xsl:text>  }&#10;</xsl:text></xsl:if>
+            <xsl:variable name="planning"><xsl:choose><xsl:when test="$planned">shutTiles(walker, true)</xsl:when><xsl:otherwise>shut</xsl:otherwise></xsl:choose></xsl:variable>
+            <xsl:text>  const shortest = </xsl:text>
+            <xsl:choose>
+              <xsl:when test="$searches-differ">walker.walk.search<xsl:if test="$nears">?.</xsl:if></xsl:when>
+              <xsl:otherwise><xsl:if test="$nears">walker.walk.search &amp;&amp; </xsl:if><xsl:apply-templates select="$searches[1]/search" mode="function" /></xsl:otherwise>
+            </xsl:choose>
+            <xsl:value-of select="concat('(walker, tile, tileUnder(map, quarry), open, ', $planning, ');&#10;')" />
+            <xsl:text>  if (shortest) return shortest;&#10;</xsl:text>
           </xsl:if>
           <xsl:text>  const [column, row] = tile;
   const [toX, toY] = </xsl:text>
@@ -541,46 +551,131 @@ function aheadOf(thing, tiles = 0) {
 }
 </xsl:text>
       </xsl:if>
-      <xsl:if test="$searches and $upright">
-        <xsl:text>
-// How many steps it is to a tile from every one that leads there: back from it, a
-// step at a time, by the ways the walker may go.
-function stepsTo(walker, to) {
-  const shut = shutTiles(walker</xsl:text><xsl:if test="$planned">, true</xsl:if><xsl:text>);
+      <xsl:if test="$searches"><xsl:call-template name="searches"><xsl:with-param name="from-in"><xsl:text>
+      const from = nextTile(tile, back[way]);
+      if (!isTile(map, from) || shut.has(`${from}`)</xsl:text><xsl:if test="$upright"> || !canStep(walker, from, way, shut)</xsl:if><xsl:text>) continue;
+</xsl:text></xsl:with-param></xsl:call-template></xsl:if>
+    </xsl:if>
+  </xsl:template>
+
+  <xsl:template name="searches">
+    <xsl:param name="from-in" /><!-- each tile whose step leads onto this one -->
+    <xsl:if test="$breadths | $shareds">
+      <xsl:text>
+// How many steps it is to a tile from every one that leads there: out from it, a
+// step at a time</xsl:text><xsl:if test="$upright">, by the ways the walker may go</xsl:if><xsl:text>.
+function stepsTo(</xsl:text><xsl:if test="$upright">walker, </xsl:if><xsl:text>map, to, shut) {
   const steps = new Map([[`${to}`, 0]]);
   const reached = [to];
   for (const tile of reached) {
-    for (const way of Object.keys(ways)) {
-      const from = nextTile(tile, back[way]);
-      if (!isTile(walker.map, from) || shut.has(`${from}`) || steps.has(`${from}`)) continue;
-      if (!canStep(walker, from, way, shut)) continue;
+    for (const way of Object.keys(ways)) {</xsl:text><xsl:value-of select="$from-in" /><xsl:text>      if (steps.has(`${from}`)) continue;
       steps.set(`${from}`, steps.get(`${tile}`) + 1);
       reached.push(from);
     }
   }
   return steps;
 }
-</xsl:text>
-      </xsl:if>
-      <xsl:if test="$searches and not($upright)">
-        <xsl:text>
-// How many steps it is to a tile from every one that leads there: out from it, a
-// step at a time.
-function stepsTo(map, to, shut) {
-  const steps = new Map([[`${to}`, 0]]);
-  const reached = [to];
-  for (const tile of reached) {
-    for (const way of Object.keys(ways)) {
-      const next = nextTile(tile, way);
-      if (!isTile(map, next) || shut.has(`${next}`) || steps.has(`${next}`)) continue;
-      steps.set(`${next}`, steps.get(`${tile}`) + 1);
-      reached.push(next);
-    }
-  }
-  return steps;
+
+// The way of some onto the tile with the fewest steps still to go; none when none
+// leads there.
+function fewestSteps(steps, tile, open) {
+  const stepsBy = way => steps.get(`${nextTile(tile, way)}`) ?? Infinity;
+  const way = leastOf(open, stepsBy);
+  return stepsBy(way) &lt; Infinity ? way : undefined;
 }
 </xsl:text>
+    </xsl:if>
+    <xsl:variable name="steps-given"><xsl:if test="$upright">walker, </xsl:if>map, to, shut</xsl:variable>
+    <xsl:if test="$breadths">
+      <xsl:text>
+// The first step of the shortest way to a tile, looked for out from it over the
+// whole map.
+function breadthFirst(walker, tile, to, open, shut) {
+  </xsl:text><xsl:if test="$upright">const { map } = walker;
+  </xsl:if><xsl:text>return fewestSteps(stepsTo(</xsl:text><xsl:choose><xsl:when test="$upright">walker, map</xsl:when><xsl:otherwise>walker.map</xsl:otherwise></xsl:choose><xsl:text>, to, shut), tile, open);
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$shareds">
+      <xsl:text>
+// The same by one map of steps, kept for whoever goes for the same tile while the
+// maze is as it was.
+const keptSteps = new Map();
+function sharedMap(walker, tile, to, open, shut) {
+  const { map } = walker;
+  const looks = [map.x, map.y, map.rows.length, to, ...shut</xsl:text>
+      <xsl:if test="$upright">
+        <xsl:text>, 'held by', ...walker.ladders()</xsl:text>
+        <xsl:if test="$stood-on"><xsl:text>, ...walker.stands</xsl:text><xsl:if test="$walkers/maze[not(stand)]">?.</xsl:if><xsl:text>().filter(one => one !== walker)</xsl:text><xsl:if test="$walkers/maze[not(stand)]"> ?? []</xsl:if></xsl:if>
       </xsl:if>
+      <xsl:text>]</xsl:text>
+      <xsl:if test="$upright"><xsl:text>
+    .filter(one => !(one.visible === false))
+    .map(one => one.width === undefined ? one : tileUnder(map, one))</xsl:text></xsl:if>
+      <xsl:text>.join(' ');
+  if (!keptSteps.has(looks)) {
+    if (keptSteps.size === 8) keptSteps.delete(keptSteps.keys().next().value);
+    keptSteps.set(looks, stepsTo(</xsl:text><xsl:value-of select="$steps-given" /><xsl:text>));
+  }
+  return fewestSteps(keptSteps.get(looks), tile, open);
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$dijkstras | $astars">
+      <xsl:text>
+// The first step of the way that costs least to a tile: out from it, the tile
+// first by which a way promises to cost least, until none could lead to a better one.
+function cheapestWay(walker, here, to, open, shut, stepCost, toGo) {
+  const { map } = walker;
+  if (!isTile(map, to)) return undefined;
+  const costs = new Map([[`${to}`, 0]]);
+  const costBy = way => {
+    const next = nextTile(here, way);
+    return costs.has(`${next}`) ? costs.get(`${next}`) + stepCost(here, next) : Infinity;
+  };
+  const promiseOf = tile => costs.get(`${tile}`) + toGo(tile);
+  const reached = [to];
+  while (reached.length) {
+    const tile = leastOf(reached, promiseOf);
+    if (promiseOf(tile) > costBy(leastOf(open, costBy))) break;
+    reached.splice(reached.indexOf(tile), 1);
+    for (const way of Object.keys(ways)) {</xsl:text><xsl:value-of select="$from-in" /><xsl:text>      const cost = costs.get(`${tile}`) + stepCost(from, tile);
+      if (cost >= (costs.get(`${from}`) ?? Infinity)) continue;
+      costs.set(`${from}`, cost);
+      reached.push(from);
+    }
+  }
+  const best = leastOf(open, costBy);
+  return costBy(best) &lt; Infinity ? best : undefined;
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$dijkstras">
+      <xsl:text>
+// Dijkstra's: every tile by what it costs to come so far</xsl:text><xsl:if test="$slowed">, more where the walker is
+// slowed</xsl:if><xsl:text>.
+function dijkstra(walker, tile, to, open, shut) {
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$slowed"><xsl:text>  const slow = new Set((walker.slows</xsl:text><xsl:if test="$walkers/maze[not(slow)]">?.</xsl:if><xsl:text>()</xsl:text><xsl:if test="$walkers/maze[not(slow)]"> ?? []</xsl:if><xsl:text>).map(one => `${tileUnder(walker.map, one)}`));
+  const half = on => slow.has(`${on}`) ? Math.floor(128 / Math.max(walker.slowed, 0.01)) : 128;
+  return cheapestWay(walker, tile, to, open, shut, (from, onto) => half(from) + half(onto), () => 0);
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>  return cheapestWay(walker, tile, to, open, shut, () => 1, () => 0);
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$astars">
+      <xsl:text>
+// A*: the tiles that lead toward the hunter first, by the steps still to go if
+// nothing were in the way.
+function aStar(walker, tile, to, open, shut) {
+  const toGo = from => Math.abs(from[0] - tile[0]) + Math.abs(from[1] - tile[1]);
+  return cheapestWay(walker, tile, to, open, shut, () => 1, toGo);
+}
+</xsl:text>
     </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

@@ -1,0 +1,24 @@
+<!-- ferrets.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 29, 2026 -->
+
+<!-- What Ferrets should do. -->
+<tests game="ferrets" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="ways">
+    <says>three set off through the mud, and the one that counts what it costs the other way</says>
+    <wait>0.6</wait>
+    <expect object="wide.1" variable="velocity.x"><above>0</above></expect>
+    <expect object="aimed.1" variable="velocity.x"><above>0</above></expect>
+    <expect object="sharing.1" variable="velocity.x"><above>0</above></expect>
+    <expect object="careful.1" variable="velocity.x"><below>0</below></expect>
+  </test>
+
+  <test name="found">
+    <says>the one that went round is there first, and in the end they all are</says>
+    <expect object="status" variable="found"><equal>1</equal><within>4</within></expect>
+    <expect object="careful.1"><hidden /></expect>
+    <expect object="status" variable="found"><equal>4</equal><within>4</within></expect>
+  </test>
+</tests>

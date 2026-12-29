@@ -186,6 +186,9 @@ int main(int argc, char* argv[])
 		request.gameFile = filename;
 		request.target = options.generate;
 		request.answers = options.answers;
+		request.physics = options.physics;
+		request.nearWay = options.nearWay;
+		request.search = options.search;
 		request.generators = base / "generators";
 		request.dataFolder = base;
 		request.engineFolder = XGE_ENGINE_FOLDER;

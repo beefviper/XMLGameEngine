@@ -281,6 +281,7 @@ Design: [gui](../designs/53-gui.md).
 ```
 xgecli volley_min --generate windows-cpp                # writes volley_min-windows-cpp/
 xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder named
+xgecli sapper --generate web-js --search astar          # with that search, whatever its file says
 ```
 
 | Target | Writes |
@@ -291,6 +292,14 @@ xgecli volley_min --generate windows-cpp -o out/volley  # or into the folder nam
 **A written game does what the engine does,** not to the last decimal, and uses none of its code.
 
 **Every shipped game is written by both,** and since every word of the language is in one of them, both know every word. `ctest --test-dir build/generated` writes each out, builds it and plays [the game's own tests](tests.md) in it.
+
+**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics` and `--nearby` say otherwise for one program, as they do for a game played.
+
+| | Written |
+|---|---|
+| [`<search method=>`](commands.md#hunting) | all four; hunters may differ in one game |
+| [`<physics method=>`](format.md#physics) | `swept`; the others are refused |
+| `<nearby method=>` | as `pairs`, whichever it names: it plays the same |
 
 **A use of a word no shipped game makes may still be refused:** a `<chain>` beside another on one map, say, or a `<heading>` on something that is no picture. Nothing is written then, and each such use is listed with what is not known of it:
 
