@@ -14,6 +14,7 @@
 #pragma once
 
 #include "scratch.h"
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>

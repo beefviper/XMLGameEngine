@@ -2778,7 +2778,7 @@ namespace xge
 
 	// The same for the conditions in states' and scenes' timers whose commands
 	// name other, the things they find (WrittenCondition::finds).
-	struct WrittenState;
+	class WrittenState;
 	void nameFound(std::vector<WrittenState>& states, const std::vector<WrittenObject>& objects);
 
 	// Whether a command, or a test, says anything of other.
