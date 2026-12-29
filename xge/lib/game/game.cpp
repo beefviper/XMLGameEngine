@@ -3431,9 +3431,13 @@ namespace xge
 
 		if (condition.total != Total::None || condition.compare == Compare::Lowest || condition.compare == Compare::Highest)
 		{
-			std::vector<const Object*> things;
+			// A maze's dots, counted every frame: in the same room each time.
+			std::vector<const Object*> things = std::exchange(roomToCount, {});
+			things.clear();
 			for (const std::size_t index : candidates) { if (considers(condition, objects[index])) { things.push_back(&objects[index]); } }
-			return holdsAmong(condition, things, against, who);
+			const bool held = holdsAmong(condition, things, against, who);
+			roomToCount = std::move(things);
+			return held;
 		}
 
 		bool held = false;

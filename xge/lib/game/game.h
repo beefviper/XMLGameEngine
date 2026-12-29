@@ -647,6 +647,8 @@ namespace xge
 		// matches passing it; with `who`, every object its test holds for
 		// (the last test of an <all>'s), for commands that name self.
 		bool holds(const Condition& condition, std::vector<const Object*>* who = nullptr);
+		// What a total is counted among, kept from one count to the next.
+		std::vector<const Object*> roomToCount;
 
 		// Called just before a player's game is put away, so whatever the
 		// keys held are doing to it (a ship moving) stops there and does not
