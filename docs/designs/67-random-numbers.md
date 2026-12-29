@@ -1,0 +1,51 @@
+# Random numbers
+
+**Status:** A draft for [the plan's block M](../plan.md#m-collections-of-methods), step 1; nothing here is built, and the words are not agreed.
+
+Today every draw comes from one Mersenne Twister, which takes 2.5 KB of memory. Early games drew from a byte or two, and some were made of it: Pitfall's 255 screens are [a shift register's bytes](https://evoniuk.github.io/posts/pitfall.html), stored nowhere. So the usual ways stand side by side, and a game names the one it is made with.
+
+## The words
+
+Generators are named near the top of a file, where `<physics>` is:
+
+```xml
+<random name="fen" method="register">
+  <bits>8</bits>
+  <tap>4</tap><tap>5</tap><tap>6</tap><tap>8</tap>
+  <seed>196</seed>
+</random>
+<random name="pieces" method="bag"><min>1</min><max>7</max></random>
+```
+
+| `method=` | What it is | Its own numbers | Memory |
+|---|---|---|---|
+| `twister` | today's, the one used when none is named | | 2.5 KB |
+| `register` | a shift register: the taps of the last number make the bit pushed in | `<bits>`, a `<tap>` each | its bits |
+| `congruential` | multiply, add, keep the remainder, as C's `rand()` often is | `<multiply>`, `<add>`, `<modulo>` | one number |
+| `table` | a list read in order, then again, [as in Doom](https://doomwiki.org/wiki/Random) | a `<number>` each | the list, one place in it |
+| `bag` | deals every number once before any comes again | `<min>`, `<max>` | what is left in it |
+
+- **`<seed>`** gives the same numbers in every game. Without one, each game's are new.
+- **With no `name=`** it is the game's usual one, which every plain `<random>`, spawn and shuffle draws from.
+- **`<random from="fen">`** draws from the named one, between a `<min>` and `<max>` or, with neither, the number itself.
+- **`fen`** as a value is its number now, with nothing drawn.
+- **`<draw random="fen"><next /></draw>`** steps it on, `<previous />` back; `<times>3</times>` does so three times. Only a register and a table step back.
+- **`<bits>`** in a value reads chosen bits of a number as a number of their own.
+
+A game may have several, so that one more spark in play does not change the next screen.
+
+## Fenlight, the game that shows it
+
+A post carrier crosses a marsh at night, with ten letters to bring to lit huts before dawn. 128 by 64 pixels in two colors, for the smallest machines. Each of its 255 screens is one byte, with Pitfall's taps and seed; walking right draws the next, walking left the one before, and a drain in the ground comes out three screens on.
+
+![The first twelve screens](mockups/fenlight.png)
+
+| Bits | Say |
+|---|---|
+| 1, 4, 7 | the ground: open, a pool or two, stepping stones, a raft, an adder in the reeds, a wisp, a rock |
+| 2, 5, 8 | a hut (32 screens), a drain (64), or neither |
+| 3, 6 | what is behind: moon, stars, hills, pines |
+
+- **Bits read apart, not side by side.** A register moves its bits along by one, so three neighbors keep two of theirs: after each kind of ground only two kinds could come. Bits 1, 4 and 7 let all eight follow.
+- **Drains always lead somewhere new:** 255 divides by three, so going only by drains is a ring of 85 screens, and walking one screen changes ring.
+- **Ten huts are 51 screens at the least,** about three and a half minutes at four seconds a screen.

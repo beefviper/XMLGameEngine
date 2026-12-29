@@ -15,7 +15,7 @@ All of it is in **blocks**, each one goal, and a block is in **steps**, each one
 - **Every test passes on Linux and on Windows,** the long ones and the written-out games among them.
 - **Version 1 is non-scrolling games.** A camera is [version 2](#version-2).
 
-Only block K is part done. Whatever needs no camera may come before 1.0, and there is no hurry (the author).
+Blocks X and K are part done. Whatever needs no camera may come before 1.0, and there is no hurry (the author).
 
 ## Blocks
 
@@ -138,7 +138,7 @@ It uses the same test of sight as `<sees>`.
 
 Each step: the ways, each picked by name; what each costs in time and in memory; and a game that shows them apart. The first two are the ones to begin with.
 
-- [ ] **1. Random numbers (M).** Today: a Mersenne Twister, which takes 2.5 KB of memory. Beside it: a shift register (its width and taps given, stepped forward and back, its bits read as numbers), linear congruential, a fixed table as in Doom, and a shuffled bag that deals every one before any comes again. A game may have several going at once, one for its map and one for its play. **Check:** a small original game of 255 screens, none of them stored, that can be walked both ways.
+- [ ] **1. Random numbers (M).** Today: a Mersenne Twister, which takes 2.5 KB of memory. Beside it: a shift register (its width and taps given, stepped forward and back, its bits read as numbers), linear congruential, a fixed table as in Doom, and a shuffled bag that deals every one before any comes again. A game may have several going at once, one for its map and one for its play. The words are [drafted](designs/67-random-numbers.md), for the author to agree. **Check:** Fenlight, a small original game of 255 screens, none of them stored, that can be walked both ways.
 - [ ] **2. Board players (M).** Today: negamax with alpha-beta. Beside it: plain minimax, greedy (one move ahead), and random play-outs (Monte Carlo). **Check:** each plays each at every board game shipped, and the scores are kept.
 - [ ] **3. Chasing and crowds (M).** Today: straight at it, and the nearest tile. Beside it: heading it off, keeping apart and together as a flock does, a field of ways that a whole crowd follows, and rounds walked from a table.
 - [ ] **4. Sight (M),** with [Light](#e-light). Today: a straight line to each thing. Beside it: shadows cast tile by tile, a line walked over tiles (Bresenham), and a ray stepped by how near the nearest wall is.
