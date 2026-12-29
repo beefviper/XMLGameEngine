@@ -119,9 +119,10 @@ inline sf::Vector2f speedAt(const Thing&amp; thing, sf::Vector2f point)
   <!-- before touching() -->
   <xsl:template name="turning-meeting">
     <xsl:if test="$swinging">
-// As touching, of two of which one swings: looked for at every half pixel of what goes
-// furthest, and from there closer and closer.
-inline std::optional&lt;Meeting&gt; turningMeeting(const Thing&amp; one, const Thing&amp; other, float seconds)
+// As touching, of two of which one swings: looked for <xsl:choose><xsl:when test="$small-steps">closer and closer, back from where they
+// are now.</xsl:when><xsl:otherwise>at every half pixel of what goes
+// furthest, and from there closer and closer.</xsl:otherwise></xsl:choose>
+inline std::optional&lt;Meeting&gt; turningMeeting(const Thing&amp; one, const Thing&amp; other, <xsl:value-of select="$span-given" />)
 {
 	const Box allOfOne{ {}, one.size };
 	const Box allOfOther{ {}, other.size };
@@ -152,14 +153,14 @@ inline std::optional&lt;Meeting&gt; turningMeeting(const Thing&amp; one, const T
 		return false;
 	};
 
-	const auto arc = [](const Thing&amp; thing)
+<xsl:if test="not($small-steps)">	const auto arc = [](const Thing&amp; thing)
 	{
 		const float reach = std::hypot(thing.size.x, thing.size.y) / 2<xsl:if test="$hinged"> + std::hypot(thing.pivot.x, thing.pivot.y)</xsl:if>;
 		return std::abs(thing.spin) * std::numbers::pi_v&lt;float&gt; / 180 * reach;
 	};
-	const sf::Vector2f speed = speedAt(one, other.position + other.size / 2.0f) - speedAt(other, one.position + one.size / 2.0f);
+</xsl:if>	const sf::Vector2f speed = speedAt(one, other.position + other.size / 2.0f) - speedAt(other, one.position + one.size / 2.0f);
 	const Side side = std::abs(speed.x) > std::abs(speed.y) ? (speed.x > 0 ? Side::Right : Side::Left) : (speed.y > 0 ? Side::Bottom : Side::Top);
-	if (touch(0)) { return Meeting{ 0, side }; }
+<xsl:choose><xsl:when test="$small-steps"><xsl:call-template name="stepped-turning" /></xsl:when><xsl:otherwise>	if (touch(0)) { return Meeting{ 0, side }; }
 
 	const sf::Vector2f apart = one.velocity - other.velocity;
 	const float furthest = (std::hypot(apart.x, apart.y) + arc(one) + arc(other)) * seconds;
@@ -178,7 +179,7 @@ inline std::optional&lt;Meeting&gt; turningMeeting(const Thing&amp; one, const T
 	}
 	return std::nullopt;
 }
-</xsl:if>
+</xsl:otherwise></xsl:choose></xsl:if>
   </xsl:template>
 
   <xsl:template match="swing" mode="verb">

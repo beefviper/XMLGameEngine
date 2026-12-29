@@ -146,10 +146,50 @@ TEST_CASE("a program holds the search it is asked for in place of the game's, an
 	CHECK_FALSE(holds("sapper", WaySearch::AStar, "breadthFirst"));
 	CHECK(holds("sapper", WaySearch::Shared, "sharedMap"));
 	CHECK_FALSE(holds("sapper", WaySearch::Dijkstra, "aStar"));
-	CHECK_THROWS_AS(write(shipped("volley_min"), folder.path / "other", std::nullopt, Physics{ Physics::Method::Whole }), GenerateError);
 }
 
-TEST_CASE("windows-cpp writes a game that names the methods it writes, and refuses the others", "[generate]")
+TEST_CASE("a program holds the physics it is asked for, and no other", "[generate]")
+{
+	TempFolder folder("xge_test_generate_physics");
+	const auto verbs = [&](std::optional<Physics> physics)
+	{
+		write(shipped("volley_min"), folder.path / "out", std::nullopt, physics);
+		return readFile(folder.path / "out" / "source" / "verbs.h");
+	};
+	const auto holds = [](const std::string& text, const std::string& name) { return text.find(name + "(") != std::string::npos; };
+	const std::string swept = verbs(std::nullopt);
+	CHECK_FALSE(holds(swept, "stepsIn"));
+	CHECK_FALSE(holds(swept, "halvingsIn"));
+	const std::string stepped = verbs(Physics{ Physics::Method::Stepped });
+	CHECK(holds(stepped, "stepsIn"));
+	CHECK_FALSE(holds(stepped, "halvingsIn"));
+	const std::string whole = verbs(Physics{ Physics::Method::Whole });
+	CHECK(holds(whole, "halvingsIn"));
+	CHECK_FALSE(holds(whole, "stepsIn"));
+}
+
+TEST_CASE("a program finds what is near as its game names it", "[generate]")
+{
+	TempFolder folder("xge_test_generate_nearby");
+	const auto verbs = [&](const std::string& nearby)
+	{
+		std::string text = readFile(shipped("shortorder"));
+		text.replace(text.find("</window>"), 9, "</window>" + nearby);
+		std::ofstream(folder.path / "picked.xml", std::ios::binary) << text;
+		write(folder.path / "picked.xml", folder.path / "out");
+		return readFile(folder.path / "out" / "source" / "verbs.h");
+	};
+	const auto holds = [](const std::string& text, const std::string& words) { return text.find(words) != std::string::npos; };
+	CHECK_FALSE(holds(verbs(""), "class Nearby"));
+	const std::string grid = verbs("<physics><nearby method=\"grid\"><cell>40</cell></nearby></physics>");
+	CHECK(holds(grid, "cell = 40;"));
+	CHECK(holds(grid, "cellsOf("));
+	const std::string sorted = verbs("<physics><nearby method=\"sorted\" /></physics>");
+	CHECK(holds(sorted, "class Nearby"));
+	CHECK_FALSE(holds(sorted, "cellsOf("));
+}
+
+TEST_CASE("windows-cpp writes a game that names its methods", "[generate]")
 {
 	const auto written = [](const std::string& game, const std::string& before, const std::string& with)
 	{
@@ -163,7 +203,8 @@ TEST_CASE("windows-cpp writes a game that names the methods it writes, and refus
 	};
 	CHECK(written("volley_min", "</window>", "</window><physics method=\"swept\" />").empty());
 	CHECK(written("volley_min", "</window>", "</window><physics><nearby method=\"grid\"><cell>40</cell></nearby></physics>").empty());
-	CHECK(written("volley_min", "</window>", "</window><physics method=\"stepped\"><rate>300</rate></physics>").find("<physics> in <game>: of small steps") != std::string::npos);
+	CHECK(written("volley_min", "</window>", "</window><physics method=\"stepped\"><rate>300</rate></physics>").empty());
+	CHECK(written("volley_min", "</window>", "</window><physics method=\"whole\" />").empty());
 	CHECK(written("darkmanor", "54<search />", "54<search method=\"astar\" />").empty());
 	CHECK(written("darkmanor", "54<search />", "54<search method=\"dijkstra\" />").empty());
 }

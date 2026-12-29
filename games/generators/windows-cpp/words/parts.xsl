@@ -68,19 +68,18 @@ struct Hitbox
   <xsl:template name="parts-touching">
 // The first moment that a part of one meets a part of the other in the next
 // `seconds`, if any does. Two standing still do not.
-inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&amp; other, float seconds)
+inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&amp; other, <xsl:value-of select="$span-given" />)
 {
 <xsl:if test="$dying">	if (!one.visible || !other.visible) { return std::nullopt; } // out of the game
 </xsl:if><xsl:if test="$rooms">	if (!one.here || !other.here) { return std::nullopt; }
 </xsl:if><xsl:if test="$untouched">	if (!one.touchable || !other.touchable) { return std::nullopt; }
 </xsl:if>	if (<xsl:call-template name="still"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> &amp;&amp; <xsl:call-template name="still"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>) { return std::nullopt; }
-	const sf::Vector2f speed = <xsl:call-template name="motion"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> - <xsl:call-template name="motion"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>;
-	std::optional&lt;Meeting&gt; first;
+<xsl:call-template name="past-each-other" />	std::optional&lt;Meeting&gt; first;
 	eachPart(one, [&amp;](Part, const Box&amp; its)
 	{
 		eachPart(other, [&amp;](Part, const Box&amp; others)
 		{
-			const auto met = meeting(its, others, speed, seconds);
+			const auto met = meeting(its, others, <xsl:value-of select="$passing" />, <xsl:value-of select="$span" />);
 			if (met &amp;&amp; (!first || met->time &lt; first->time)) { first = met; }
 		});
 	});

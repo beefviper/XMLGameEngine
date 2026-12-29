@@ -163,7 +163,7 @@ output/Debug/xgecli lilyrun
 |---|---|
 | `cd build && ctest -j16` | the ordinary tests, each case its own run. `output/Debug/xgetest` runs them in one, with Catch2's filters: `"[embers]"` |
 | `ctest --test-dir build/long -j16` | the long ones, minutes, that the others skip (`[.long]`) |
-| `ctest --test-dir build/generated -j16` | every game written out, built, and played by its own tests. `-R "^windows-cpp"` or `-R "^web-js"` for one target; a page is played by Node.js, where it is found |
+| `ctest --test-dir build/generated -j16` | every game written out, built, and played by its own tests. A few games are written once more for each search and physics (`web-js: sapper, astar`). `-R "^windows-cpp"` or `-R "^web-js"` for one target; a page is played by Node.js, where it is found |
 | `xvfb-run -a output/Debug/xgetest "[window]"` | opens every window backend (no `xvfb-run` on Windows) |
 
 With Visual Studio add `-C Debug`. The long ones are every game:

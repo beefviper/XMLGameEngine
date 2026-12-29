@@ -179,7 +179,7 @@ function middleOfBox({ x, y, width, height }) {
 
 // As touching, of two of which one swings: looked for at every half pixel of what goes
 // furthest, and from there closer and closer.
-function turningMeeting(thing, other, seconds) {
+function turningMeeting(thing, other, </xsl:text><xsl:value-of select="$span" /><xsl:text>) {
   const after = (one, time) => {
     const later = { ...one };
     moveOn(later, time);
@@ -190,15 +190,22 @@ function turningMeeting(thing, other, seconds) {
     hang(later, hinge.x, hinge.y);
     return later;
   };
-  const touch = time => areOver(after(thing, time), after(other, time));
-  const speed = speedAt(thing, middleOfBox(other));
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$small-steps"><xsl:call-template name="stepped-turning" /></xsl:when>
+        <xsl:otherwise><xsl:text>  const touch = time => areOver(after(thing, time), after(other, time));&#10;</xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>  const speed = speedAt(thing, middleOfBox(other));
   const otherSpeed = speedAt(other, middleOfBox(thing));
   const across = speed.x - otherSpeed.x;
   const down = speed.y - otherSpeed.y;
   const side = Math.abs(across) > Math.abs(down)
     ? (across > 0 ? 'right' : 'left')
     : (down > 0 ? 'bottom' : 'top');
-  if (touch(0)) return { time: 0, side };
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$small-steps"><xsl:call-template name="stepped-turning-time" /></xsl:when>
+        <xsl:otherwise><xsl:text>  if (touch(0)) return { time: 0, side };
 
   // how far the tip of what swings goes in a second
   const tipSpeed = ({ spin, width, height, pivot }) =>
@@ -218,7 +225,9 @@ function turningMeeting(thing, other, seconds) {
   }
   return undefined;
 }
-
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>
 // Whether what is drawn of the one is over what is drawn of the other.
 function areOver(thing, other) {
   const over = (its, that) =>

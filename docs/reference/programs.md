@@ -298,8 +298,8 @@ xgecli sapper --generate web-js --search astar          # with that search, what
 | | Written |
 |---|---|
 | [`<search method=>`](commands.md#hunting) | all four; hunters may differ in one game |
-| [`<physics method=>`](format.md#physics) | `swept`; the others are refused |
-| `<nearby method=>` | as `pairs`, whichever it names: it plays the same |
+| [`<physics method=>`](format.md#physics) | all three, at the `<rate>` it names |
+| `<nearby method=>` | all three. In C++, where a rule is about many things and many others, those near each are asked for; one thing and many are still looked at in turn |
 
 **A use of a word no shipped game makes may still be refused:** a `<chain>` beside another on one map, say, or a `<heading>` on something that is no picture. Nothing is written then, and each such use is listed with what is not known of it:
 

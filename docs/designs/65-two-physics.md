@@ -46,7 +46,7 @@ Both physics first set aside the pairs too far apart to meet. Comparing every pa
 - **A grid of cells** needs a size. It is worked out from the things (twice their average), or given.
 - **A list sorted by the left side** (sweep and prune) needs none. It stays nearly in order from one frame to the next, so sorting it again is a few swaps.
 
-**They change the cost and nothing else.** What each names is a hint: the same boxes are compared after it, and the pairs are met in the order all pairs would be. All 88 games play to the same last digit under every one, in each physics. So the generators write every game as with `pairs`, and a [target](../plan.md#3c-targets-with-limits) may take another way.
+**They change the cost and nothing else.** What each names is a hint: the same boxes are compared after it, and the pairs are met in the order all pairs would be. All 88 games play to the same last digit under every one, in each physics. So a [target](../plan.md#3c-targets-with-limits) may take another way.
 
 Boxes of 8 by 8 going every way and bouncing off each other, spread as thinly whatever their number; milliseconds a frame spent moving, on a PC:
 
@@ -62,11 +62,21 @@ Boxes of 8 by 8 going every way and bouncing off each other, spread as thinly wh
 - **In the shipped games it hardly matters.** Added up over all 88, a frame's moving is 0.63 ms with pairs, 0.66 with the grid and 0.53 with the list. Short Order, the busiest, goes from 0.09 to 0.02; most have too few things to gain. So `pairs` stays the default.
 - **What is left at 3,000** is mostly the 95 touches of a frame, each followed by a look at every object for what its rules changed.
 
+## Written out
+
+A program holds the one physics its game names, or the one `--generate` is told, so that a game studied from an old machine can come out close to how it was first written (the author).
+
+- **Swept** solves for the moment two boxes meet. **Stepped** lets everything go a small step and compares what then overlaps; a divide only for two that do, to tell which of several touched first. **Whole** says the same with adds and shifts, and that divide as a long division, eight compares.
+- **Not every number is whole.** Speeds, sizes and places stay fractions between frames, as in the engine, and are made whole where a frame's move begins. The rules of a game read the same under all three.
+- **What is near** is written as named too. The page has one list of pairs, and at each look goes over the near ones alone; the C++ program, whose rules are each about two kinds of thing, asks a grid or a list of the one kind for those near each of the other.
+- **Every shipped game's own tests hold** under each, in C++ and in JavaScript, but for what is noted below.
+
 ## What differs in kind
 
 **A difference is noted here, not chased** (the author): the least change in the code can make even Volley play out another way. What must hold is that each physics does what the rules say. Known so far:
 
 - **Thin and fast.** Something that goes further in a step than the two are thick together can pass through. More steps a second meet it. At 200 no shipped game's tests show it.
+- **Gone before the first look.** Two that overlap by a hair as a frame starts and part in its first step were never seen to touch. A cat of Crumbs put half a pixel into the mouse, on its way out, catches it when swept; the page written with small steps, of either kind, lets it go.
 - **Many at one moment.** A rack of balls struck at once is met in another order, so the balls part a little differently. Neither order is the true one.
 
 Every game's own tests hold under all three, at frames from a twentieth of a second to a two hundredth.

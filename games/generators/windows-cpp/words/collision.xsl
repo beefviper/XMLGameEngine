@@ -377,14 +377,15 @@ inline Side opposite(Side side)
 	}
 }
 </xsl:if>
-<xsl:if test="$touch-rules">
+<xsl:if test="$small-steps and $touches"><xsl:call-template name="stepped-verbs" /></xsl:if><xsl:if test="$touch-rules"><xsl:if test="not($whole)">
 // When two things meet, and on which side of the first.
 struct Meeting
 {
 	float time;
 	Side side;
-};
-
+<xsl:if test="$small-steps">	bool corner = false; // as much on the side next to it
+</xsl:if>};
+</xsl:if><xsl:if test="not($small-steps) or $parted or $unlesses and not($shares)">
 // From when to when two of them overlap along one axis, the first going at
 // `speed` past the other.
 struct Span
@@ -402,8 +403,8 @@ inline Span overlap(float one, float oneSize, float other, float otherSize, floa
 	if (speed &lt; 0) { return { behind / speed, ahead / speed }; }
 	return ahead &lt; 0 &amp;&amp; behind > 0 ? Span{ -ever, ever } : Span{ ever, -ever };
 }
-
-<xsl:if test="$round or //knock or $slanting">
+</xsl:if><xsl:text>
+</xsl:text><xsl:if test="$round or //knock or $slanting">
 // How much of a speed is that way, `way` one long.
 inline float along(sf::Vector2f speed, sf::Vector2f way) { return speed.x * way.x + speed.y * way.y; }
 <xsl:if test="$round">
@@ -492,7 +493,7 @@ inline Side sideFacing(sf::Vector2f out)
 	return out.y > 0 ? Side::Top : Side::Bottom;
 }
 
-// As meeting, of a ball and another thing. The middle of the ball goes against the
+<xsl:choose><xsl:when test="$small-steps"><xsl:call-template name="stepped-round-meeting" /></xsl:when><xsl:otherwise>// As meeting, of a ball and another thing. The middle of the ball goes against the
 // core of the other, `reach` wider all round and with round corners.
 inline std::optional&lt;Meeting&gt; roundMeeting(const Thing&amp; ball, const Thing&amp; other, float seconds)
 {
@@ -523,17 +524,25 @@ inline std::optional&lt;Meeting&gt; roundMeeting(const Thing&amp; ball, const Th
 	else if (along(off, speed) >= 0) { return std::nullopt; } // going away
 	return Meeting{ time, sideFacing(near.middle + speed * time - point) };
 }
-</xsl:if></xsl:if><xsl:if test="not($round)"><xsl:call-template name="touched-part" /></xsl:if><xsl:if test="$parted"><xsl:call-template name="each-part" /></xsl:if><xsl:choose>
-<xsl:when test="$pixels or $parted">// The moment two boxes first touch in the next `seconds`, the one going at `speed`
+</xsl:otherwise></xsl:choose></xsl:if></xsl:if><xsl:if test="not($round)"><xsl:call-template name="touched-part" /></xsl:if><xsl:if test="$parted"><xsl:call-template name="each-part" /></xsl:if><xsl:choose>
+<xsl:when test="$pixels or $parted"><xsl:choose>
+<xsl:when test="$small-steps">// The moment two boxes touched in the last `seconds`, the one going at `speed` past the
+// other, if they overlap now, and the side it crossed last. Two that overlapped already
+// met at once, on the side they are least far in.
+</xsl:when><xsl:otherwise>// The moment two boxes first touch in the next `seconds`, the one going at `speed`
 // past the other, if they do: once they overlap along both axes. Two overlapping
 // already meet at once, on the side they are least far in.
-inline std::optional&lt;Meeting&gt; meeting(const Box&amp; one, const Box&amp; other, sf::Vector2f speed, float seconds)
+</xsl:otherwise></xsl:choose>inline std::optional&lt;Meeting&gt; meeting(const Box&amp; one, const Box&amp; other, <xsl:value-of select="$passing-given" />, <xsl:value-of select="$span-given" />)
 {
 </xsl:when>
-<xsl:otherwise>// The moment two moving things first touch in the next `seconds`, if they do:
+<xsl:otherwise><xsl:choose>
+<xsl:when test="$small-steps">// The moment two moving things touched in the last `seconds`, if they overlap now, and
+// the side it crossed last. Two that overlapped already met at once, on the side they
+// are least far in; two standing still did not.
+</xsl:when><xsl:otherwise>// The moment two moving things first touch in the next `seconds`, if they do:
 // once they overlap along both axes. Two overlapping already meet at once, on
 // the side they are least far in; two standing still do not.
-inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&amp; other, float seconds<xsl:if test="$wholly">, bool whole</xsl:if>)
+</xsl:otherwise></xsl:choose>inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&amp; other, <xsl:value-of select="$span-given" /><xsl:if test="$wholly">, bool whole</xsl:if>)
 {
 <xsl:if test="$dying">	if (!one.visible || !other.visible) { return std::nullopt; } // out of the game
 </xsl:if><xsl:if test="$rooms">	if (!one.here || !other.here) { return std::nullopt; }
@@ -541,11 +550,10 @@ inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&am
 </xsl:if><xsl:if test="$leaps">	if (one.leap || other.leap) { return std::nullopt; } // over it
 </xsl:if>	if (<xsl:call-template name="still"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> &amp;&amp; <xsl:call-template name="still"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>) { return std::nullopt; }
 <xsl:if test="$round"><xsl:call-template name="round-first" />
-</xsl:if>	const sf::Vector2f speed = <xsl:call-template name="motion"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> - <xsl:call-template name="motion"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>;
-</xsl:otherwise>
+</xsl:if><xsl:call-template name="past-each-other" /></xsl:otherwise>
 </xsl:choose><xsl:if test="$boxed and not($pixels)">	const Box its = <xsl:if test="$wholly">whole ? Box{ one.position, one.size } : </xsl:if>touched(one);
 	const Box others = <xsl:if test="$wholly">whole ? Box{ other.position, other.size } : </xsl:if>touched(other);
-</xsl:if>	const Span across = overlap(<xsl:value-of select="$box-one" />.position.x, <xsl:value-of select="$box-one" />.size.x, <xsl:value-of select="$box-other" />.position.x, <xsl:value-of select="$box-other" />.size.x, speed.x);
+</xsl:if><xsl:choose><xsl:when test="$small-steps"><xsl:call-template name="stepped-meeting"><xsl:with-param name="one" select="$box-one" /><xsl:with-param name="other" select="$box-other" /></xsl:call-template></xsl:when><xsl:otherwise>	const Span across = overlap(<xsl:value-of select="$box-one" />.position.x, <xsl:value-of select="$box-one" />.size.x, <xsl:value-of select="$box-other" />.position.x, <xsl:value-of select="$box-other" />.size.x, speed.x);
 	const Span down = overlap(<xsl:value-of select="$box-one" />.position.y, <xsl:value-of select="$box-one" />.size.y, <xsl:value-of select="$box-other" />.position.y, <xsl:value-of select="$box-other" />.size.y, speed.y);
 	const float from = std::max(across.from, down.from);
 	const float to = std::min(across.to, down.to);
@@ -561,7 +569,7 @@ inline std::optional&lt;Meeting&gt; meeting(const Thing&amp; one, const Thing&am
 	if (in.x &lt; in.y) { return Meeting{ 0, apart.x &lt; 0 ? Side::Right : Side::Left }; }
 	return Meeting{ 0, apart.y &lt; 0 ? Side::Bottom : Side::Top };
 }
-<xsl:if test="$parted">&#10;<xsl:call-template name="parts-touching" /></xsl:if><xsl:if test="$pixels">
+</xsl:otherwise></xsl:choose><xsl:if test="$parted">&#10;<xsl:call-template name="parts-touching" /></xsl:if><xsl:if test="$pixels">
 <xsl:if test="$turned-pixels">&#10;// The drawn pixels of a picture turned so many degrees in the square it has room
 // in, a box for each run of them: worked out once.
 inline const std::vector&lt;Box&gt;&amp; turnedParts(const Picture&amp; picture, int degrees)
@@ -638,19 +646,18 @@ inline std::span&lt;const Box&gt; solidOf(const Thing&amp; thing, const Box&amp;
 <xsl:call-template name="turning-meeting" />// The moment two moving things first touch in the next `seconds`, if they do:
 // the first that something solid of one meets something solid of the other. Two
 // standing still do not.
-inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&amp; other, float seconds)
+inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&amp; other, <xsl:value-of select="$span-given" />)
 {
 <xsl:if test="$dying">	if (!one.visible || !other.visible) { return std::nullopt; } // out of the game
 </xsl:if><xsl:if test="$rooms">	if (!one.here || !other.here) { return std::nullopt; }
 </xsl:if><xsl:if test="$untouched">	if (!one.touchable || !other.touchable) { return std::nullopt; }
 </xsl:if><xsl:if test="$leaps">	if (one.leap || other.leap) { return std::nullopt; } // over it
 </xsl:if>	if (<xsl:call-template name="still"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> &amp;&amp; <xsl:call-template name="still"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>) { return std::nullopt; }
-	const sf::Vector2f speed = <xsl:call-template name="motion"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> - <xsl:call-template name="motion"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>;
-<xsl:if test="$round">	if (!one.byPixels &amp;&amp; !other.byPixels)
+<xsl:call-template name="past-each-other" /><xsl:if test="$round">	if (!one.byPixels &amp;&amp; !other.byPixels)
 	{
 <xsl:call-template name="round-first"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:call-template>	}
-</xsl:if><xsl:if test="$swinging">	if (one.spin != 0 || other.spin != 0) { return turningMeeting(one, other, seconds); }
-</xsl:if>	const std::optional&lt;Meeting&gt; near = meeting({ one.position, one.size }, { other.position, other.size }, speed, seconds);
+</xsl:if><xsl:if test="$swinging">	if (one.spin != 0 || other.spin != 0) { return turningMeeting(one, other, <xsl:value-of select="$span" />); }
+</xsl:if>	const std::optional&lt;Meeting&gt; near = meeting({ one.position, one.size }, { other.position, other.size }, <xsl:value-of select="$passing" />, <xsl:value-of select="$span" />);
 	if (!near || (<xsl:choose><xsl:when test="$pixels-or-boxes">!one.byPixels &amp;&amp; !other.byPixels</xsl:when><xsl:when test="$rounds">!one.picture &amp;&amp; !other.picture &amp;&amp; !one.round &amp;&amp; !other.round</xsl:when><xsl:otherwise>!one.picture &amp;&amp; !other.picture</xsl:otherwise></xsl:choose><xsl:if test="$boxed"> &amp;&amp; !one.hitbox &amp;&amp; !other.hitbox</xsl:if>)) { return near; }
 
 	std::optional&lt;Meeting&gt; first;
@@ -660,17 +667,19 @@ inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&a
 	{
 		for (const Box&amp; its : solidOf(other, allOfOther))
 		{
-			const auto met = meeting({ one.position + part.position, part.size }, { other.position + its.position, its.size }, speed, seconds);
+			const auto met = meeting({ one.position + part.position, part.size }, { other.position + its.position, its.size }, <xsl:value-of select="$passing" />, <xsl:value-of select="$span" />);
 			if (met &amp;&amp; (!first || met->time &lt; first->time)) { first = met; }
 		}
 	}
 	return first;
 }
 <xsl:if test="$drawn-ways"><xsl:call-template name="drawn-way" /></xsl:if></xsl:if></xsl:if>
-<xsl:call-template name="unless-verbs" /><xsl:if test="$edge-rules">
-// When a moving thing reaches that side of the window in the next `seconds`;
+<xsl:call-template name="unless-verbs" /><xsl:if test="$edge-rules and $whole"><xsl:call-template name="whole-reaching" /></xsl:if><xsl:if test="$edge-rules and not($whole)"><xsl:text>
+</xsl:text><xsl:choose><xsl:when test="$small-steps">// When in the last `seconds` a moving thing went past that side of the window, if it is
+// past it; one past it already, only now.
+</xsl:when><xsl:otherwise>// When a moving thing reaches that side of the window in the next `seconds`;
 // one past it already, at once.
-inline std::optional&lt;float&gt; reaching(const Thing&amp; thing, Side side, float seconds)
+</xsl:otherwise></xsl:choose>inline std::optional&lt;float&gt; reaching(const Thing&amp; thing, Side side, float seconds)
 {
 	if (<xsl:if test="$dying">!thing.visible || </xsl:if><xsl:if test="$rooms">!thing.here || </xsl:if><xsl:if test="$untouched">!thing.touchable || </xsl:if><xsl:if test="$leaps">thing.leap || </xsl:if><xsl:variable name="apart" select="$swinging and ($dying or $rooms or $untouched or $leaps) and not($placing)" /><xsl:if test="$apart">(</xsl:if><xsl:call-template name="still"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template><xsl:if test="$apart">)</xsl:if>) { return std::nullopt; }
 <xsl:if test="$riders or $striders">	const sf::Vector2f going = motion(thing);
@@ -683,12 +692,14 @@ inline std::optional&lt;float&gt; reaching(const Thing&amp; thing, Side side, fl
 	case Side::Top: distance = thing.position.y; speed = -<xsl:value-of select="$speed-of" />.y; break;
 	case Side::Bottom: distance = windowHeight - thing.size.y - thing.position.y; speed = <xsl:value-of select="$speed-of" />.y; break;
 	}
-	if (distance &lt; 0) { return 0.0f; }
+<xsl:choose><xsl:when test="$small-steps">	if (distance > -0.0001f) { return std::nullopt; } // past it by no more than a rounding
+	return -distance &lt; speed * seconds ? seconds + distance / speed : seconds;
+</xsl:when><xsl:otherwise>	if (distance &lt; 0) { return 0.0f; }
 	if (speed &lt;= 0 || distance >= speed * seconds) { return std::nullopt; }
 	return distance / speed;
-}
+</xsl:otherwise></xsl:choose>}
 </xsl:if>
-<xsl:if test="$touches">
+<xsl:call-template name="nearby-verbs" /><xsl:if test="$touches"><xsl:choose><xsl:when test="$small-steps"><xsl:call-template name="stepped-touches" /></xsl:when><xsl:otherwise>
 // The first touch in what is left of a frame. The same two touch once a frame.
 class Touches
 {
@@ -756,14 +767,14 @@ private:
 	Rules rules;
 	std::vector&lt;Touch&gt; done;
 };
-</xsl:if>
+</xsl:otherwise></xsl:choose></xsl:if>
 </xsl:template>
 
   <xsl:template name="round-first">
     <xsl:param name="indent" select="'&#9;'" />
-    <xsl:value-of select="concat($indent, 'if (one.round) { return roundMeeting(one, other, seconds); }&#10;',
+    <xsl:value-of select="concat($indent, 'if (one.round) { return roundMeeting(one, other, ', $span, '); }&#10;',
         $indent, 'if (other.round)&#10;', $indent, '{&#10;',
-        $indent, '&#9;std::optional&lt;Meeting&gt; met = roundMeeting(other, one, seconds);&#10;',
+        $indent, '&#9;std::optional&lt;Meeting&gt; met = roundMeeting(other, one, ', $span, ');&#10;',
         $indent, '&#9;if (met) { met->side = opposite(met->side); }&#10;',
         $indent, '&#9;return met;&#10;', $indent, '}&#10;')" />
   </xsl:template>

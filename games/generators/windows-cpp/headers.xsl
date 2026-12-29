@@ -14,11 +14,11 @@
     extension-element-prefixes="exsl">
 
   <xsl:variable name="headers-listed">
-    <header name="algorithm" of="all_of any_of clamp copy copy_if count count_if equal fill find find_if max max_element min min_element minmax_element none_of remove_if reverse rotate shuffle sort stable_sort transform" />
+    <header name="algorithm" of="all_of any_of clamp copy copy_if count count_if equal fill find find_if max max_element min min_element minmax_element lower_bound none_of remove_if reverse rotate shuffle sort stable_sort transform unique" />
     <header name="array" of="array" />
-    <header name="cmath" of="abs atan2 ceil cos exp exp2 expm1 floor fmod hypot log lround pow remainder round sin sqrt tan trunc" />
+    <header name="cmath" of="abs atan2 ceil cos exp exp2 expm1 floor fmod hypot llround log lround pow remainder round sin sqrt tan trunc" />
     <header name="compare" of="strong_ordering partial_ordering weak_ordering" />
-    <header name="cstdint" of="uint8_t" />
+    <header name="cstdint" of="int64_t uint8_t" />
     <header name="filesystem" of="filesystem" />
     <header name="fstream" of="ifstream ofstream" />
     <header name="functional" of="function greater less less_equal hash reference_wrapper" />

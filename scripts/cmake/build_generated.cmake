@@ -68,8 +68,9 @@ else()
 	endif()
 endif()
 
-# A check of its own is something more; most games need none.
-if (check)
+# A check of its own is something more; most games need none. It is written to the
+# frame, so it holds for the methods the game itself names.
+if (check AND NOT METHODS)
 	execute_process(COMMAND ${check} RESULT_VARIABLE result)
 	if (NOT result EQUAL 0)
 		message(FATAL_ERROR "${name} does not play as its file says")

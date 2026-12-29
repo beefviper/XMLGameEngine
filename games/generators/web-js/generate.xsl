@@ -133,6 +133,9 @@
   <xsl:include href="verbs/undo.xsl" />
   <xsl:include href="verbs/wrap.xsl" />
   <xsl:include href="wrap.xsl" />
+  <xsl:include href="nearby.xsl" />
+  <xsl:include href="small-steps.xsl" />
+  <xsl:include href="whole-steps.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
 

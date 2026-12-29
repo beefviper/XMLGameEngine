@@ -232,7 +232,7 @@ function touchesAny(thing, others) {
 
   <!-- Whether there are so many things that only those near each other are looked at. -->
   <xsl:variable name="counts"><xsl:for-each select="$grids"><n><xsl:value-of select="sum(columns[not(*)]) * (1 - not(rows)) * sum(rows[not(*)]) + (sum(columns[not(*)]) * not(rows) + sum(rows[not(*)]) * not(columns)) + sum(@many)" /></n></xsl:for-each></xsl:variable>
-  <xsl:variable name="crowded" select="$touches and sum(exsl:node-set($counts)/n[string(number(.)) != 'NaN']) &gt; 150" />
+  <xsl:variable name="crowded" select="$touches and not($by-grid or $by-list) and sum(exsl:node-set($counts)/n[string(number(.)) != 'NaN']) &gt; 150" />
 
   <xsl:key name="verb" match="collision/* | found/* | hears/* | frame/* | full/* | line/* | action/* | input/*[not(self::button)] | condition/* | otherwise/* | timer/* | then/* | starts/distribute | picked/send" use="name()" />
 
@@ -471,7 +471,9 @@ function touchesAny(thing, others) {
 
   <!-- A circle against a box or another circle. -->
   <xsl:template name="round-meeting">
-    <xsl:text>
+    <xsl:choose>
+      <xsl:when test="$small-steps"><xsl:call-template name="stepped-round-meeting" /></xsl:when>
+      <xsl:otherwise><xsl:text>
 // As meeting, where one or both are round. The middle of the ball goes against
 // the core of the other, all of it or, of another ball, its middle: they touch
 // when the two are `reach` apart.
@@ -501,7 +503,9 @@ function roundMeeting(ball, other, seconds</xsl:text><xsl:if test="$newcomers">,
   } else if ((nearX - x) * speedX + (nearY - y) * speedY &lt;= 0) return undefined;
   return { time, side: sideFacing({ x: x + speedX * time - nearX, y: y + speedY * time - nearY }) };
 }
-
+</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>
 // The middle of a ball, the core of what it goes against, and how near they come.
 function towards(ball, other) {
   const inner = other.round ? other.width / 2 : 0;
@@ -706,29 +710,29 @@ function wayApart(thing, other, side = shallowest(thing, other)) {
 // As meeting, but where either is met by a part of it only, its hitbox.
 </xsl:text></xsl:otherwise>
     </xsl:choose>
-    <xsl:text>function touching(thing, other, seconds</xsl:text><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>) {
+    <xsl:text>function touching(thing, other, </xsl:text><xsl:value-of select="$span" /><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>) {
 </xsl:text>
-    <xsl:if test="$swinging"><xsl:text>  if (thing.spin || other.spin) return turningMeeting(thing, other, seconds);&#10;</xsl:text></xsl:if>
-    <xsl:if test="$by-drawing"><xsl:text>  const near = meeting(thing, other, seconds</xsl:text><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>);
+    <xsl:if test="$swinging"><xsl:text>  if (thing.spin || other.spin) return turningMeeting(thing, other, </xsl:text><xsl:value-of select="$span" /><xsl:text>);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$by-drawing"><xsl:text>  const near = meeting(thing, other, </xsl:text><xsl:value-of select="$span" /><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>);
   if (!near</xsl:text></xsl:if>
     <xsl:choose>
       <xsl:when test="$by-drawing and $boxed"> || ![thing, other].some(one => one.drawn || one.hitbox)) return near;
 </xsl:when>
       <xsl:when test="$by-drawing"> || !(thing.drawn || other.drawn)) return near;
 </xsl:when>
-      <xsl:otherwise><xsl:if test="$wholes">  if (isWhole(thing, other)) return meeting(thing, other, seconds<xsl:if test="$newcomers">, anew</xsl:if>);
+      <xsl:otherwise><xsl:if test="$wholes">  if (isWhole(thing, other)) return meeting(thing, other, <xsl:value-of select="$span" /><xsl:if test="$newcomers">, anew</xsl:if>);
 </xsl:if>
 <xsl:choose>
 <xsl:when test="$in-parts">  let first;
   for (const part of partsOf(thing)) {
     for (const otherPart of partsOf(other)) {
-      const found = meeting(part, otherPart, seconds<xsl:if test="$newcomers">, anew</xsl:if>);
+      const found = meeting(part, otherPart, <xsl:value-of select="$span" /><xsl:if test="$newcomers">, anew</xsl:if>);
       if (found &amp;&amp; (!first || found.time &lt; first.time)) first = found;
     }
   }
   return first;
 </xsl:when>
-<xsl:otherwise>  return meeting(solidPart(thing), solidPart(other), seconds<xsl:if test="$newcomers">, anew</xsl:if>);
+<xsl:otherwise>  return meeting(solidPart(thing), solidPart(other), <xsl:value-of select="$span" /><xsl:if test="$newcomers">, anew</xsl:if>);
 </xsl:otherwise>
 </xsl:choose>
 <xsl:text>}
@@ -744,7 +748,7 @@ function isWhole(thing, other) {
 // Where the parts are that it is met by, those of that name if one is given:
 // <xsl:if test="$pictured-parts">its own and those of the picture it shows. </xsl:if>One without any is met by all of it.
 function partsOf(thing, name) {
-  const { velocityX, velocityY<xsl:if test="$riders">, riding</xsl:if> } = thing;
+  const { velocityX, velocityY<xsl:value-of select="$went-too" /><xsl:if test="$riders">, riding</xsl:if> } = thing;
   const parts = <xsl:choose>
     <xsl:when test="$pictured-parts">[...thing.parts ?? [], ...picturedParts(thing)];
   if (!parts.length) return name ? [] : [thing];</xsl:when>
@@ -752,7 +756,7 @@ function partsOf(thing, name) {
   if (!parts) return name ? [] : [thing];</xsl:otherwise>
   </xsl:choose>
   return parts.filter(part => !name || part.name === name).map(({ x, y, ...part }) =>
-    ({ ...part, x: thing.x + x, y: thing.y + y, velocityX, velocityY<xsl:if test="$riders">, riding</xsl:if> }));
+    ({ ...part, x: thing.x + x, y: thing.y + y, velocityX, velocityY<xsl:value-of select="$went-too" /><xsl:if test="$riders">, riding</xsl:if> }));
 }
 <xsl:if test="$pictured-parts">
 // The parts it has only while the picture it shows now does.
@@ -773,8 +777,8 @@ function areTouching(parts, others<xsl:if test="$unlesses">, by = 0.01</xsl:if>)
 function solidPart(thing) {
   if (!thing.hitbox) return thing;
   const { x, y, width, height<xsl:if test="$round-parts">, round</xsl:if> } = thing.hitbox;
-  const { velocityX, velocityY<xsl:if test="$riders">, riding</xsl:if> } = thing;
-  return { x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY<xsl:if test="$riders">, riding</xsl:if><xsl:if test="$round-parts">, round</xsl:if> };
+  const { velocityX, velocityY<xsl:value-of select="$went-too" /><xsl:if test="$riders">, riding</xsl:if> } = thing;
+  return { x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY<xsl:value-of select="$went-too" /><xsl:if test="$riders">, riding</xsl:if><xsl:if test="$round-parts">, round</xsl:if> };
 }
 </xsl:otherwise>
 </xsl:choose>
@@ -785,21 +789,21 @@ function solidPart(thing) {
   <xsl:template name="touching-drawn">
     <xsl:if test="$drawn-lines"><xsl:text>  const otherParts = solidParts(other</xsl:text><xsl:if test="$discs">, thing.drawn</xsl:if><xsl:text>).filter(part => isNear(
     thing, part,
-    Math.abs(</xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text>) * seconds + 1,
-    Math.abs(</xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>) * seconds + 1,
+    </xsl:text><xsl:call-template name="goes-past"><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> + 1,
+    </xsl:text><xsl:call-template name="goes-past"><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> + 1,
   ));
 </xsl:text></xsl:if>
     <xsl:text>  let first;
   for (const part of </xsl:text><xsl:choose>
-      <xsl:when test="$filled-in and not($drawn-lines)">partsNear(thing, other, seconds)</xsl:when>
+      <xsl:when test="$filled-in and not($drawn-lines)">partsNear(thing, other, <xsl:value-of select="$span" />)</xsl:when>
       <xsl:otherwise>solidParts(thing<xsl:if test="$discs">, other.drawn</xsl:if>)</xsl:otherwise>
     </xsl:choose><xsl:text>) {
     for (const otherPart of </xsl:text><xsl:choose>
-      <xsl:when test="$filled-in and not($drawn-lines)">partsNear(other, thing, seconds)</xsl:when>
+      <xsl:when test="$filled-in and not($drawn-lines)">partsNear(other, thing, <xsl:value-of select="$span" />)</xsl:when>
       <xsl:when test="$drawn-lines">otherParts</xsl:when>
       <xsl:otherwise>solidParts(other<xsl:if test="$discs">, thing.drawn</xsl:if>)</xsl:otherwise>
     </xsl:choose><xsl:text>) {
-      const found = meeting(part, otherPart, seconds</xsl:text><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>);
+      const found = meeting(part, otherPart, </xsl:text><xsl:value-of select="$span" /><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>);
       if (found &amp;&amp; (!first || found.time &lt; first.time)) first = found;
     }
   }
@@ -816,10 +820,10 @@ function solidPart(thing) {
 </xsl:text>
     <!-- a hill has hundreds -->
     <xsl:if test="$filled-in and not($drawn-lines)"><xsl:text>
-// The solid parts of a thing that another may come to in so many seconds.
-function partsNear(thing, other, seconds) {
-  const across = Math.abs(</xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text>) * seconds + 1;
-  const down = Math.abs(</xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>) * seconds + 1;
+// The solid parts of a thing that another may come to in </xsl:text><xsl:choose><xsl:when test="$whole">a step</xsl:when><xsl:otherwise>so many seconds</xsl:otherwise></xsl:choose><xsl:text>.
+function partsNear(thing, other, </xsl:text><xsl:value-of select="$span" /><xsl:text>) {
+  const across = </xsl:text><xsl:call-template name="goes-past"><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> + 1;
+  const down = </xsl:text><xsl:call-template name="goes-past"><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> + 1;
   return solidParts(thing</xsl:text><xsl:if test="$discs">, other.drawn</xsl:if><xsl:text>).filter(part => isNear(other, part, across, down));
 }
 </xsl:text></xsl:if>
@@ -861,26 +865,26 @@ function solidParts(thing</xsl:text><xsl:if test="$discs">, inPixels</xsl:if><xs
 
 // A box in a thing, going along with it.
 function partOf(thing, { x, y, width, height</xsl:text><xsl:if test="$round-parts">, round</xsl:if><xsl:text> }) {
-  const { velocityX, velocityY</xsl:text><xsl:if test="$riders">, riding</xsl:if><xsl:text> } = thing;
-  return { x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY</xsl:text><xsl:if test="$riders">, riding</xsl:if><xsl:if test="$round-parts">, round</xsl:if><xsl:text> };
+  const { velocityX, velocityY</xsl:text><xsl:value-of select="$went-too" /><xsl:if test="$riders">, riding</xsl:if><xsl:text> } = thing;
+  return { x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY</xsl:text><xsl:value-of select="$went-too" /><xsl:if test="$riders">, riding</xsl:if><xsl:if test="$round-parts">, round</xsl:if><xsl:text> };
 }
 </xsl:text></xsl:when>
-      <xsl:otherwise><xsl:text>  const { velocityX, velocityY</xsl:text><xsl:if test="$riders">, riding</xsl:if><xsl:text> } = thing;
+      <xsl:otherwise><xsl:text>  const { velocityX, velocityY</xsl:text><xsl:value-of select="$went-too" /><xsl:if test="$riders">, riding</xsl:if><xsl:text> } = thing;
   return runs.map(({ x, y, width, height }) =>
-    ({ x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY</xsl:text><xsl:if test="$riders">, riding</xsl:if><xsl:text> }));
+    ({ x: thing.x + x, y: thing.y + y, width, height, velocityX, velocityY</xsl:text><xsl:value-of select="$went-too" /><xsl:if test="$riders">, riding</xsl:if><xsl:text> }));
 }
 </xsl:text></xsl:otherwise>
     </xsl:choose>
     <xsl:if test="$discs"><xsl:text>
 // The pixels of a ball: a box as wide as it is there, a row.
-function discRows({ x, y, width, velocityX, velocityY</xsl:text><xsl:if test="$riders">, riding</xsl:if><xsl:text> }) {
+function discRows({ x, y, width, velocityX, velocityY</xsl:text><xsl:value-of select="$went-too" /><xsl:if test="$riders">, riding</xsl:if><xsl:text> }) {
   const radius = width / 2;
   const rows = [];
   for (let down = 0; down &lt; width; ++down) {
     const half = Math.sqrt(Math.max(0, radius ** 2 - (down + 0.5 - radius) ** 2));
     const from = Math.ceil(radius - half - 0.5);
     const to = Math.floor(radius + half - 0.5);
-    if (to >= from) rows.push({ x: x + from, y: y + down, width: to + 1 - from, height: 1, velocityX, velocityY</xsl:text><xsl:if test="$riders">, riding</xsl:if><xsl:text> });
+    if (to >= from) rows.push({ x: x + from, y: y + down, width: to + 1 - from, height: 1, velocityX, velocityY</xsl:text><xsl:value-of select="$went-too" /><xsl:if test="$riders">, riding</xsl:if><xsl:text> });
   }
   return rows;
 }
@@ -1003,6 +1007,79 @@ function findTurnedRuns(picture, degrees</xsl:text><xsl:if test="$inked">, solid
     </xsl:if>
   </xsl:template>
 
+  <xsl:template name="run-rules">
+    <xsl:param name="edges" />
+    <xsl:choose>
+      <xsl:when test="$edges and $touches">
+        <xsl:text>    if (other) {
+      thing.touches?.(thing, other, next.side);
+      other.touches?.(other, thing, opposite[next.side]);
+    } else {
+      thing.atEdge(thing, next.side);
+    }
+</xsl:text>
+      </xsl:when>
+      <xsl:when test="$touches">
+        <xsl:text>    thing.touches?.(thing, other, next.side);
+    other.touches?.(other, thing, opposite[next.side]);
+</xsl:text>
+      </xsl:when>
+      <xsl:when test="$edges"><xsl:text>    thing.atEdge(thing, next.side);&#10;</xsl:text></xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template name="swept-meeting">
+      <xsl:text>
+// When one thing first touches another within so many seconds, and with which
+// of its sides; nothing when it does not. Going along with the thing, the
+// other stands still: they touch once they overlap both across and down.
+</xsl:text>// Two standing still do not<xsl:if test="$newcomers">, but when one of them has just been put there</xsl:if>.&#10;<xsl:text>function meeting(thing, other, seconds</xsl:text><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>) {
+</xsl:text>
+      <xsl:if test="$round">
+        <xsl:variable name="told"><xsl:if test="$newcomers">, anew</xsl:if></xsl:variable>
+        <xsl:value-of select="concat('  if (thing.round) return roundMeeting(thing, other, seconds', $told, ');&#10;  if (other.round) {&#10;    const found = roundMeeting(other, thing, seconds', $told, ');')" /><xsl:text>
+    return found &amp;&amp; { time: found.time, side: opposite[found.side] };
+  }
+</xsl:text>
+      </xsl:if>
+      <xsl:text>  const speedX = </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text>;
+  const speedY = </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>;
+  const still = !(</xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> || </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>);
+  const across = overlapping(thing.x, thing.width, speedX, other.x, other.width);
+  const down = overlapping(thing.y, thing.height, speedY, other.y, other.height);
+  const time = Math.max(across.from, down.from);
+  const parted = Math.min(across.to, down.to);
+  if (time === -Infinity &amp;&amp; still</xsl:text><xsl:if test="$newcomers"> &amp;&amp; !anew</xsl:if><xsl:text> || time >= parted || parted &lt; 1e-9 || time > seconds) return undefined;
+  if (time &lt; -1e-9) return { time: 0, side: shallowest(thing, other) };
+  const side = across.from > down.from
+    ? (speedX > 0 ? 'right' : 'left')
+    : (speedY > 0 ? 'bottom' : 'top');
+  return { time: Math.max(time, 0), side };
+}
+
+// From when until when a moving stretch overlaps one standing still.
+function overlapping(start, length, speed, otherStart, otherLength) {
+  const toReach = otherStart - (start + length);
+  const toLeave = otherStart + otherLength - start;
+  if (speed > 0) return { from: toReach / speed, to: toLeave / speed };
+  if (speed &lt; 0) return { from: toLeave / speed, to: toReach / speed };
+  const always = toReach &lt; 0 &amp;&amp; toLeave > 0;
+  return always ? { from: -Infinity, to: Infinity } : { from: Infinity, to: -Infinity };
+}
+
+// Of two that overlap already: the side the thing is least far in by.
+function shallowest(thing, other) {
+  const depths = {
+    left: other.x + other.width - thing.x,
+    right: thing.x + thing.width - other.x,
+    top: other.y + other.height - thing.y,
+    bottom: thing.y + thing.height - other.y,
+  };
+  return Object.keys(depths).reduce((best, side) => depths[side] &lt; depths[best] ? side : best);
+}
+</xsl:text>
+  </xsl:template>
+
   <xsl:template name="moving">
     <xsl:variable name="edges" select="($movable | $families[not(ancestor::map)])/collisions/collision[@edge]" />
     <xsl:variable name="edged-cells" select="$met-in-cells/ancestor-or-self::*/collisions/collision[@edge]" />
@@ -1060,55 +1137,11 @@ function findTurnedRuns(picture, degrees</xsl:text><xsl:if test="$inked">, solid
     <xsl:if test="$touches">
       <xsl:text>
 const opposite = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
-
-// When one thing first touches another within so many seconds, and with which
-// of its sides; nothing when it does not. Going along with the thing, the
-// other stands still: they touch once they overlap both across and down.
-</xsl:text>// Two standing still do not<xsl:if test="$newcomers">, but when one of them has just been put there</xsl:if>.&#10;<xsl:text>function meeting(thing, other, seconds</xsl:text><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>) {
 </xsl:text>
-      <xsl:if test="$round">
-        <xsl:variable name="told"><xsl:if test="$newcomers">, anew</xsl:if></xsl:variable>
-        <xsl:value-of select="concat('  if (thing.round) return roundMeeting(thing, other, seconds', $told, ');&#10;  if (other.round) {&#10;    const found = roundMeeting(other, thing, seconds', $told, ');')" /><xsl:text>
-    return found &amp;&amp; { time: found.time, side: opposite[found.side] };
-  }
-</xsl:text>
-      </xsl:if>
-      <xsl:text>  const speedX = </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text>;
-  const speedY = </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text> - </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'other'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>;
-  const still = !(</xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'X'" /></xsl:call-template><xsl:text> || </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>);
-  const across = overlapping(thing.x, thing.width, speedX, other.x, other.width);
-  const down = overlapping(thing.y, thing.height, speedY, other.y, other.height);
-  const time = Math.max(across.from, down.from);
-  const parted = Math.min(across.to, down.to);
-  if (time === -Infinity &amp;&amp; still</xsl:text><xsl:if test="$newcomers"> &amp;&amp; !anew</xsl:if><xsl:text> || time >= parted || parted &lt; 1e-9 || time > seconds) return undefined;
-  if (time &lt; -1e-9) return { time: 0, side: shallowest(thing, other) };
-  const side = across.from > down.from
-    ? (speedX > 0 ? 'right' : 'left')
-    : (speedY > 0 ? 'bottom' : 'top');
-  return { time: Math.max(time, 0), side };
-}
-
-// From when until when a moving stretch overlaps one standing still.
-function overlapping(start, length, speed, otherStart, otherLength) {
-  const toReach = otherStart - (start + length);
-  const toLeave = otherStart + otherLength - start;
-  if (speed > 0) return { from: toReach / speed, to: toLeave / speed };
-  if (speed &lt; 0) return { from: toLeave / speed, to: toReach / speed };
-  const always = toReach &lt; 0 &amp;&amp; toLeave > 0;
-  return always ? { from: -Infinity, to: Infinity } : { from: Infinity, to: -Infinity };
-}
-
-// Of two that overlap already: the side the thing is least far in by.
-function shallowest(thing, other) {
-  const depths = {
-    left: other.x + other.width - thing.x,
-    right: thing.x + thing.width - other.x,
-    top: other.y + other.height - thing.y,
-    bottom: thing.y + thing.height - other.y,
-  };
-  return Object.keys(depths).reduce((best, side) => depths[side] &lt; depths[best] ? side : best);
-}
-</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$small-steps"><xsl:call-template name="stepped-meeting" /></xsl:when>
+        <xsl:otherwise><xsl:call-template name="swept-meeting" /></xsl:otherwise>
+      </xsl:choose>
       <xsl:if test="$round"><xsl:call-template name="round-meeting" /></xsl:if>
       <xsl:if test="$round or $ways"><xsl:call-template name="way-apart" /></xsl:if>
       <xsl:if test="$surfaces"><xsl:call-template name="surface" /></xsl:if>
@@ -1116,9 +1149,13 @@ function shallowest(thing, other) {
       <xsl:call-template name="touches-any" />
     </xsl:if>
     <xsl:if test="$touches or $stepping"><xsl:call-template name="riding" /></xsl:if>
-    <xsl:if test="$edges">
+    <xsl:if test="$edges and $whole"><xsl:call-template name="whole-edge-meeting" /></xsl:if>
+    <xsl:if test="$edges and not($whole)">
       <xsl:text>
-// When a thing goes past a side of the window within so many seconds.
+// </xsl:text><xsl:choose>
+        <xsl:when test="$small-steps">When in a step of so many seconds a thing went past a side of the window.</xsl:when>
+        <xsl:otherwise>When a thing goes past a side of the window within so many seconds.</xsl:otherwise>
+      </xsl:choose><xsl:text>
 function edgeMeeting(thing, side, seconds) {
   const room = {
     left: thing.x,
@@ -1132,12 +1169,16 @@ function edgeMeeting(thing, side, seconds) {
     top: -</xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>,
     bottom: </xsl:text><xsl:call-template name="goes"><xsl:with-param name="it" select="'thing'" /><xsl:with-param name="axis" select="'Y'" /></xsl:call-template><xsl:text>,
   }[side];
-  if (room &lt; -0.001) return { time: 0, side };
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$small-steps"><xsl:call-template name="stepped-edge-meeting" /></xsl:when>
+        <xsl:otherwise><xsl:text>  if (room &lt; -0.001) return { time: 0, side };
   // only just there is not past it yet
   if (speed &lt;= 0 || room > speed * seconds - 1e-4) return undefined;
   return { time: Math.max(room / speed, 0), side };
 }
-</xsl:text>
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
     </xsl:if>
     <xsl:text></xsl:text>
     <xsl:if test="$newcomers"><xsl:text>
@@ -1145,10 +1186,23 @@ function edgeMeeting(thing, side, seconds) {
 const newcomers = new Set();
 </xsl:text></xsl:if>
     <xsl:text>
-// The first meeting within so many seconds of a pair that has not met yet.
+// </xsl:text><xsl:choose>
+      <xsl:when test="$whole">Of the pairs that have not met yet, the first to have met in the last step, and how many
+// 256ths of it ago. Of those at once, one met corner to corner comes last.
+function firstMeeting(pairs, met, since) {
+</xsl:when>
+      <xsl:when test="$small-steps">Of the pairs that have not met yet, the first to have met in a step of so many seconds,
+// and how long ago. Times within a rounding are at once, and then a corner comes last.
+function firstMeeting(pairs, seconds, met, since) {
+</xsl:when>
+      <xsl:otherwise>The first meeting within so many seconds of a pair that has not met yet.
 function firstMeeting(pairs, seconds, met) {
-  let first;
-  for (const pair of pairs) {
+</xsl:otherwise>
+    </xsl:choose><xsl:text>  let first;
+  for (const pair of </xsl:text><xsl:choose>
+      <xsl:when test="$touches and ($by-grid or $by-list)"><xsl:value-of select="concat('nearPairs(pairs', $in-time, ')')" /></xsl:when>
+      <xsl:otherwise>pairs</xsl:otherwise>
+    </xsl:choose><xsl:text>) {
     if (met.has(pair)) continue;
 </xsl:text>
     <xsl:if test="$gathered"><xsl:text>    if (pair.thing.gone</xsl:text><xsl:if test="$touches"> || pair.other?.gone</xsl:if><xsl:text>) continue;&#10;</xsl:text></xsl:if>
@@ -1156,23 +1210,36 @@ function firstMeeting(pairs, seconds, met) {
     <xsl:if test="$leaping"><xsl:text>    if (pair.thing.leap</xsl:text><xsl:if test="$touches"> || pair.other?.leap</xsl:if><xsl:text>) continue;&#10;</xsl:text></xsl:if>
     <xsl:if test="$hides"><xsl:text>    if (!pair.thing.visible</xsl:text><xsl:if test="$touches"> || pair.other &amp;&amp; !pair.other.visible</xsl:if><xsl:text>) continue;&#10;</xsl:text></xsl:if>
     <xsl:if test="$newcomers"><xsl:text>    const anew = newcomers.has(pair.thing) || newcomers.has(pair.other);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$small-steps">
+      <xsl:variable name="all-of-it"><xsl:choose><xsl:when test="$whole">256</xsl:when><xsl:otherwise>seconds</xsl:otherwise></xsl:choose></xsl:variable>
+      <xsl:value-of select="concat('    const gone = ', substring('Math.min(', 1, 9 * boolean($touches)), 'since.get(pair.thing) ?? ', $all-of-it, substring(concat(', since.get(pair.other) ?? ', $all-of-it, ')'), 1, 99 * boolean($touches)), ';&#10;')" />
+    </xsl:if>
+    <xsl:variable name="within"><xsl:choose><xsl:when test="$small-steps">gone</xsl:when><xsl:otherwise>seconds</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:text>    const found = </xsl:text>
     <xsl:choose>
       <xsl:when test="$edges and $touches">
         <xsl:text>pair.other
-      ? </xsl:text><xsl:value-of select="$meeting" /><xsl:text>(pair.thing, pair.other, seconds</xsl:text><xsl:if test="$newcomers">, anew</xsl:if><xsl:text>)
-      : edgeMeeting(pair.thing, pair.side, seconds);</xsl:text>
+      ? </xsl:text><xsl:value-of select="$meeting" /><xsl:value-of select="concat('(pair.thing, pair.other, ', $within)" /><xsl:if test="$newcomers">, anew</xsl:if><xsl:value-of select="concat(')&#10;      : edgeMeeting(pair.thing, pair.side, ', $within, ');')" />
       </xsl:when>
-      <xsl:when test="$touches"><xsl:value-of select="$meeting" />(pair.thing, pair.other, seconds<xsl:if test="$newcomers">, anew</xsl:if>);</xsl:when>
-      <xsl:when test="$edges">edgeMeeting(pair.thing, pair.side, seconds);</xsl:when>
+      <xsl:when test="$touches"><xsl:value-of select="concat($meeting, '(pair.thing, pair.other, ', $within)" /><xsl:if test="$newcomers">, anew</xsl:if>);</xsl:when>
+      <xsl:when test="$edges">edgeMeeting(pair.thing, pair.side, <xsl:value-of select="$within" />);</xsl:when>
       <xsl:otherwise>undefined;</xsl:otherwise>
     </xsl:choose>
-    <xsl:text>
+    <xsl:if test="$small-steps"><xsl:text>
+    if (!found) continue;
+    const back = gone - found.time;
+    const order = </xsl:text><xsl:choose><xsl:when test="$whole">256 - back</xsl:when><xsl:otherwise>Math.round(256 * (1 - back / seconds))</xsl:otherwise></xsl:choose><xsl:text> + (found.corner ? 0.5 : 0);
+    if (!first || order &lt; first.order) first = { pair, back, order, side: found.side</xsl:text><xsl:if test="$whole">, depth: found.depth</xsl:if><xsl:text> };
+  }
+</xsl:text></xsl:if>
+    <xsl:if test="not($small-steps)"><xsl:text>
     if (found &amp;&amp; (!first || found.time &lt; first.time)) first = { pair, ...found };
   }
-  return first;
+</xsl:text></xsl:if>
+    <xsl:text>  return first;
 }
 </xsl:text>
+    <xsl:if test="$touches and ($by-grid or $by-list)"><xsl:call-template name="near-pairs" /></xsl:if>
     <xsl:if test="$crowded"><xsl:text>
 // Whether two are near enough to meet in the time, with something to spare for what
 // a rule does to them on the way.
@@ -1185,9 +1252,15 @@ function couldMeet(thing, other, seconds) {
     &amp;&amp; thing.y &lt; other.y + other.height + reach &amp;&amp; other.y &lt; thing.y + thing.height + reach;
 }
 </xsl:text></xsl:if>
+    <xsl:if test="$small-steps"><xsl:call-template name="stepped-step"><xsl:with-param name="edges" select="$edges" /></xsl:call-template></xsl:if>
     <xsl:text>
-// Everything moves, from meeting to meeting: to the first, its rules run, then
-// on with the time left. A pair meets once a frame at most.
+</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$small-steps">// Everything moves, a small step at a time.</xsl:when>
+      <xsl:otherwise>// Everything moves, from meeting to meeting: to the first, its rules run, then
+// on with the time left.</xsl:otherwise>
+    </xsl:choose>
+    <xsl:text> A pair meets once a frame at most.
 function moveAll(seconds) {
 </xsl:text>
     <xsl:if test="$staged">
@@ -1214,6 +1287,14 @@ function moveAll(seconds) {
     <xsl:if test="$carriers"><xsl:text>  takeAlong();&#10;</xsl:text></xsl:if>
     <xsl:if test="$crowded"><xsl:text>  const near = pairs.filter(({ thing, other }) =&gt; !other || couldMeet(thing, other, seconds));
 </xsl:text></xsl:if>
+    <xsl:choose>
+      <xsl:when test="$small-steps">
+        <xsl:call-template name="stepped-moves">
+          <xsl:with-param name="list"><xsl:choose><xsl:when test="$gathered">movers</xsl:when><xsl:when test="$some-still">moving</xsl:when><xsl:otherwise>things</xsl:otherwise></xsl:choose></xsl:with-param>
+          <xsl:with-param name="pairs"><xsl:choose><xsl:when test="$crowded">near</xsl:when><xsl:otherwise>pairs</xsl:otherwise></xsl:choose></xsl:with-param>
+        </xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise>
     <xsl:text>  const met = new Set();
   let left = seconds;
   for (;;) {
@@ -1247,25 +1328,11 @@ function moveAll(seconds) {
     met.add(next.pair);
     const { thing, other } = next.pair;
 </xsl:text>
-    <xsl:choose>
-      <xsl:when test="$edges and $touches">
-        <xsl:text>    if (other) {
-      thing.touches?.(thing, other, next.side);
-      other.touches?.(other, thing, opposite[next.side]);
-    } else {
-      thing.atEdge(thing, next.side);
-    }
-</xsl:text>
-      </xsl:when>
-      <xsl:when test="$touches">
-        <xsl:text>    thing.touches?.(thing, other, next.side);
-    other.touches?.(other, thing, opposite[next.side]);
-</xsl:text>
-      </xsl:when>
-      <xsl:when test="$edges"><xsl:text>    thing.atEdge(thing, next.side);&#10;</xsl:text></xsl:when>
-    </xsl:choose>
+    <xsl:call-template name="run-rules"><xsl:with-param name="edges" select="$edges" /></xsl:call-template>
     <xsl:text>  }
 </xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
     <xsl:if test="$steppers"><xsl:call-template name="step-past-sides" /></xsl:if>
     <xsl:if test="$pushed-out"><xsl:text>  // what was pushed or taken out past a side is put back against it&#10;</xsl:text></xsl:if>
     <xsl:if test="$pushed-out">

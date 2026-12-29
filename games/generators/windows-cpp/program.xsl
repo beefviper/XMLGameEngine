@@ -73,6 +73,7 @@ struct Cell
 constexpr sf::Vector2f nowhere{ -1000000, -1000000 };
 </xsl:text>
     </xsl:if>
+    <xsl:call-template name="whole-type" />
     <xsl:text>
 // Something on the screen: where its top left is, how it moves in pixels a
 // second, how big it is, and whether it is drawn.
@@ -129,6 +130,7 @@ struct Thing
     <xsl:if test="$leaving">&#9;bool gone = false; // out of the game, and soon off its list&#10;</xsl:if>
     <xsl:if test="//text">&#9;std::string text; // drawn as words when it has any&#10;&#9;unsigned textSize = 0;&#10;<xsl:if test="$fonts[2]">&#9;Font font = {};&#10;</xsl:if></xsl:if>
     <xsl:call-template name="same-field" />
+    <xsl:call-template name="whole-fields" />
     <xsl:text>};&#10;</xsl:text>
     <xsl:if test="$grids[@placed = 'rows' or not(@many)]"><xsl:call-template name="arrange" /></xsl:if>
     <xsl:call-template name="fit-verb" />
@@ -614,9 +616,14 @@ constexpr float slack = 0.0001f;
     <xsl:variable name="and-there"><xsl:if test="$if-there != ''"> }</xsl:if></xsl:variable>
     <xsl:text>&#10;</xsl:text>
     <xsl:if test="$its//collision">
-      <xsl:text>	// Everything moves to the first touch and that touch's rules run, until
+      <xsl:choose>
+        <xsl:when test="$small-steps"><xsl:text>	// Everything moves, a small step at a time; after each, the rules of what
+	// touched in it run, the first touch first.
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>	// Everything moves to the first touch and that touch's rules run, until
 	// nothing more touches in what is left of the frame.
-</xsl:text>
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
     </xsl:if>
     <xsl:value-of select="concat('&#9;void Game::', $function, '(', substring('float elapsed', 1, 13 * (not($screens) or count(. | $moving) = count($moving))), ')&#10;&#9;{&#10;')" />
     <xsl:if test="not($screens)">
@@ -677,12 +684,20 @@ constexpr float slack = 0.0001f;
     <xsl:choose>
       <xsl:when test="$its//collision">
         <xsl:apply-templates select="$its[count(. | $striders) = count($striders)][collisions/collision/@edge]" mode="past-sides" />
+        <xsl:variable name="touched">
+  <xsl:call-template name="what-touches"><xsl:with-param name="among" select="$its[not(self::group[group]) and not(ancestor::group[count(. | $wholes) = count($wholes)])] | $wholes[count(. | $its) = count($its)] | $mixed[generate-id(ancestor::state) = generate-id(current())]" /></xsl:call-template>
+        </xsl:variable>
+        <xsl:choose>
+          <xsl:when test="$small-steps">
+            <xsl:call-template name="stepped-loop"><xsl:with-param name="list" select="$list" /><xsl:with-param name="touched" select="$touched" /></xsl:call-template>
+          </xsl:when>
+          <xsl:otherwise>
         <xsl:text>		Touches touches;
 		do
 		{
 			touches.within(elapsed);
 </xsl:text>
-        <xsl:call-template name="what-touches"><xsl:with-param name="among" select="$its[not(self::group[group]) and not(ancestor::group[count(. | $wholes) = count($wholes)])] | $wholes[count(. | $its) = count($its)] | $mixed[generate-id(ancestor::state) = generate-id(current())]" /></xsl:call-template>
+        <xsl:call-template name="near-loops"><xsl:with-param name="touched" select="$touched" /><xsl:with-param name="seconds" select="'touches.time'" /></xsl:call-template>
         <xsl:value-of select="concat('&#10;&#9;&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there)" />
         <xsl:choose>
           <xsl:when test="$swinging">moveOn(*thing, touches.time);</xsl:when>
@@ -692,6 +707,8 @@ constexpr float slack = 0.0001f;
         <xsl:text>			elapsed -= touches.time;
 		} while (touches.happen());
 </xsl:text>
+          </xsl:otherwise>
+        </xsl:choose>
       </xsl:when>
       <xsl:when test="$its//velocity or $its//acceleration or $its[count(. | $hands | $owners) != count($hands | $owners)]//action[not(../action/slide or $shaped)] or (not($screens) and not($goers))">
         <xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there)" />

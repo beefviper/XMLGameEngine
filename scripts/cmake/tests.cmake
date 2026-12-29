@@ -349,11 +349,20 @@ xge_ctest_folder(xgetest long
 # tests of their own (games/tests/, xge/tests/written/tests/) hold them written out too
 # (docs/reference/tests.md, "Played by another program"), and a check there of
 # the same name is played besides.
+#
+# Some games are written out once more for each method they do not name themselves,
+# "web-js: sapper, astar" (games_by_method: the game, then what is asked for).
 
 find_program(XGE_NODE node DOC "Node.js, which plays the pages web-js writes in the tests")
 if (NOT XGE_NODE)
 	message(STATUS "no Node.js: the pages web-js writes are written in the tests, not played")
 endif()
+
+set(games_by_method
+	"sapper|--search astar" "sapper|--search dijkstra" "sapper|--search shared"
+	"scaffold|--physics stepped" "sparring|--physics stepped" "cueball|--physics stepped" "pinball|--physics stepped"
+	"scaffold|--physics whole" "sparring|--physics whole" "cueball|--physics whole" "dockside|--physics whole"
+	"shortorder|--nearby grid" "shortorder|--nearby sorted" "cellarpests|--nearby grid")
 
 function(xge_generated_folder)
 	set(folder "${CMAKE_BINARY_DIR}/generated")
@@ -373,17 +382,31 @@ function(xge_generated_folder)
 			set(needs "\"xgecli;libraries\" PROCESSORS 2")
 			set(how "${builds}")
 		endif()
-		foreach(file IN LISTS data_xml written_games)
+		foreach(each IN LISTS data_xml written_games games_by_method)
+			set(file "${each}")
+			set(methods "")
+			set(method "")
+			if (each MATCHES "^(.+)\\|(--[a-z]+ (.+))$")
+				set(file "games/descriptions/${CMAKE_MATCH_1}.xml")
+				set(methods " \"-DMETHODS=${CMAKE_MATCH_2}\"")
+				set(method "${CMAKE_MATCH_3}")
+			endif()
 			get_filename_component(game "${file}" NAME_WE)
+			set(called "${game}")
+			set(output "${game}")
+			if (method)
+				set(called "${game}, ${method}")
+				set(output "${game}-${method}")
+			endif()
 			set(played "")
 			if ("games/tests/${game}.xml" IN_LIST data_tests OR EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written/tests/${game}.xml")
 				set(played " \"-DPLAYED=ON\"")
 			endif()
 			string(APPEND lines
-				"add_test(\"${generator}: ${game}\" \"${CMAKE_COMMAND}\" \"-DGENERATE=${generator}\" \"-DGAME=${CMAKE_CURRENT_SOURCE_DIR}/${file}\""
-				" \"-DXGECLI=$<TARGET_FILE:xgecli>\" \"-DOUTPUT=${XGE_OUTPUT_DIR}/generated/${generator}/${game}\""
-				" \"-DCHECKS=${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written\"${how}${played} -P \"${script}\")\n"
-				"set_tests_properties(\"${generator}: ${game}\" PROPERTIES FIXTURES_REQUIRED ${needs})\n")
+				"add_test(\"${generator}: ${called}\" \"${CMAKE_COMMAND}\" \"-DGENERATE=${generator}\" \"-DGAME=${CMAKE_CURRENT_SOURCE_DIR}/${file}\""
+				" \"-DXGECLI=$<TARGET_FILE:xgecli>\" \"-DOUTPUT=${XGE_OUTPUT_DIR}/generated/${generator}/${output}\""
+				" \"-DCHECKS=${CMAKE_CURRENT_SOURCE_DIR}/xge/tests/written\"${how}${played}${methods} -P \"${script}\")\n"
+				"set_tests_properties(\"${generator}: ${called}\" PROPERTIES FIXTURES_REQUIRED ${needs})\n")
 		endforeach()
 	endforeach()
 
