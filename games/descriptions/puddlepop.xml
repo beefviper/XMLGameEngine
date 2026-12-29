@@ -1,0 +1,408 @@
+<!-- puddlepop.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 28, 2026 -->
+
+<!--
+  Puddle Pop, an original game of nudging: six toy ducks float on a pond, three red
+  and three yellow, and the nests are at its two ends. You walk the bridge over it
+  and drop bangers. A banger sinks, and going off it throws every duck near it away,
+  the nearer the harder; what is behind the reeds feels nothing. One that goes off
+  right at a duck sinks it.
+
+  A duck home is 50 points, and the pond empty before its time is up is 5 for each
+  second left. Then comes the next pond, with a stronger stream, the other way.
+  Three ducks sunk, or no time left, ends it.
+
+  A and D, or the left and right arrows, walk; Space drops a banger and, while it
+  sinks, sets it off. 1 starts, Space plays again, Pause pauses.
+
+  How it is written:
+  * The pond is one object with <water>. It slows what has a <mass>, takes it along
+    with its stream, and holds up what has a <density> below 1: a duck is 0.3 and
+    rests with that much of it under. A banger is 1.6 and sinks slowly.
+  * The stream is the water's <flow>, a number each pond sets.
+  * Going off is an action of the banger: the ducks at a <distance>, and <seen> past
+    the reeds, are given a <throw>, which <fade>s with how far off they are.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Puddle Pop">
+    <width>720</width>
+    <height>480</height>
+    <background>darkblue</background>
+  </window>
+  <variables>
+    <variable name="pull">500</variable>
+    <variable name="surface">200</variable>
+    <!-- how far a banger throws, and how fast what is right beside it -->
+    <variable name="reach">180</variable>
+    <variable name="blast">650</variable>
+    <variable name="toonear">36</variable>
+    <!-- a banger is set off down its wire, which is long enough for all the pond -->
+    <variable name="wire">600</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>64</size><color>orange</color></style>
+    <style name="prompt"><size>28</size></style>
+    <style name="help"><size>19</size><color>lightgrey</color></style>
+    <style name="hud"><size>24</size></style>
+  </styles>
+  <objects>
+    <object name="banger" class="banger">
+      <sprite><bitmap from="banger" /></sprite>
+      <acceleration><x>0</x><y>pull</y></acceleration>
+      <mass>2</mass>
+      <density>1.6</density>
+      <most>1</most>
+      <collisions>
+        <collision edge="bottom"><stop /></collision>
+      </collisions>
+      <actions>
+        <action name="burst">
+          <condition class="duck">
+            <distance><below>toonear</below></distance>
+            <trigger who="other" action="sink" />
+          </condition>
+          <condition class="duck">
+            <distance><below>reach</below></distance>
+            <seen><past class="reed" /></seen>
+            <throw who="other">blast<fade>reach</fade></throw>
+          </condition>
+          <spawn object="bang" />
+          <play sound="bang" />
+          <despawn />
+        </action>
+      </actions>
+      <timers>
+        <timer><after>2.5</after><trigger action="burst" /></timer>
+      </timers>
+    </object>
+    <object name="bang">
+      <sprite><circle><radius>34</radius><color>white</color></circle></sprite>
+      <timers>
+        <timer><after>0.1</after><despawn /></timer>
+      </timers>
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>PUDDLE POP</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-120</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>4</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
+          <row number="1"><sprite><text><content>ducks to the nest of their colour, before the time is up</content></text></sprite></row>
+          <row number="2"><sprite><text><content>a and d, or left and right, walk the bridge</content></text></sprite></row>
+          <row number="3"><sprite><text><content>space drops a banger, and again sets it off</content></text></sprite></row>
+          <row number="4"><sprite><text><content>reeds stop a blast; one right at a duck sinks it</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>120</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <action name="home">
+              <inc variable="status.score">50</inc>
+              <play sound="home" />
+            </action>
+            <!-- the next pond: its stream the other way, and stronger -->
+            <action name="next">
+              <inc variable="status.score"><multiply><value>5</value><value>status.time</value></multiply></inc>
+              <inc variable="status.pond" />
+              <set variable="status.time">60</set>
+              <set variable="pond.flow.x"><multiply><value>-1.4</value><value>pond.flow.x</value></multiply></set>
+              <reset object="ducks" />
+              <play sound="next" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="pond">1</variable>
+            <variable name="time">60</variable>
+            <variable name="sunk">0</variable>
+          </variables>
+        </object>
+        <object name="pond">
+          <sprite><rectangle><width>720</width><height>280</height><color>blue</color></rectangle></sprite>
+          <position><x>0</x><y>surface</y></position>
+          <water><flow><x>8</x></flow></water>
+        </object>
+        <group name="ducks" class="duck">
+          <columns>3</columns>
+          <padding><x>66</x></padding>
+          <acceleration><x>0</x><y>pull</y></acceleration>
+          <mass>1</mass>
+          <density>0.3</density>
+          <collisions>
+            <collision edge="horizontal"><bounce /></collision>
+            <collision edge="top"><bounce /></collision>
+          </collisions>
+          <actions>
+            <action name="sink"><inc variable="status.sunk" /><play sound="sunk" /><die /></action>
+          </actions>
+          <group name="yellows">
+            <sprite><bitmap from="duck"><color>yellow</color></bitmap></sprite>
+            <position><x>252</x><y>185</y></position>
+            <collisions>
+              <collision object="yellownest"><trigger object="status" action="home" /><die /></collision>
+            </collisions>
+          </group>
+          <group name="reds">
+            <sprite><bitmap from="duck"><color>red</color></bitmap></sprite>
+            <position><x>300</x><y>185</y></position>
+            <collisions>
+              <collision object="rednest"><trigger object="status" action="home" /><die /></collision>
+            </collisions>
+          </group>
+        </group>
+        <object name="reed1" class="reed">
+          <sprite><rectangle><width>12</width><height>280</height><color>forestgreen</color></rectangle></sprite>
+          <position><x>200</x><y>surface</y></position>
+        </object>
+        <object name="tuft1">
+          <sprite><bitmap from="tuft" /></sprite>
+          <position><x>194</x><y>158</y></position>
+        </object>
+        <object name="reed2" class="reed">
+          <sprite><rectangle><width>12</width><height>280</height><color>forestgreen</color></rectangle></sprite>
+          <position><x>508</x><y>surface</y></position>
+        </object>
+        <object name="tuft2">
+          <sprite><bitmap from="tuft" /></sprite>
+          <position><x>502</x><y>158</y></position>
+        </object>
+        <object name="rednest">
+          <sprite><bitmap from="nest"><color>red</color></bitmap></sprite>
+          <position><x>4</x><y>176</y></position>
+          <collisions />
+        </object>
+        <object name="yellownest">
+          <sprite><bitmap from="nest"><color>yellow</color></bitmap></sprite>
+          <position><x>656</x><y>176</y></position>
+          <collisions />
+        </object>
+        <object name="bridge">
+          <sprite><rectangle><width>720</width><height>6</height><color>brown</color></rectangle></sprite>
+          <position><x>0</x><y>112</y></position>
+        </object>
+        <object name="keeper">
+          <sprite><bitmap from="keeper" /></sprite>
+          <position><x><centered /></x><y>76</y></position>
+          <collisions>
+            <collision edge="all"><stick /></collision>
+          </collisions>
+          <actions>
+            <action name="left"><move direction="left">240</move></action>
+            <action name="right"><move direction="right">240</move></action>
+            <!-- one at a time: with one in the pond it goes off -->
+            <action name="press">
+              <condition>
+                <condition class="banger" total="count">
+                  <equal>0</equal>
+                  <spawn object="banger">
+                    <position><x><add><value>keeper.x</value><value>4</value></add></x><y>120</y></position>
+                  </spawn>
+                  <play sound="drop" />
+                </condition>
+                <otherwise><trigger class="banger" action="burst"><distance><below>wire</below></distance></trigger></otherwise>
+              </condition>
+            </action>
+          </actions>
+        </object>
+        <object name="scorelabel">
+          <sprite><text style="hud"><content>score </content><number>status.score</number></text></sprite>
+          <position><x>10</x><y>6</y></position>
+        </object>
+        <object name="pondlabel">
+          <sprite><text style="hud"><content>pond </content><number>status.pond</number></text></sprite>
+          <position><x>220</x><y>6</y></position>
+        </object>
+        <object name="timelabel">
+          <sprite><text style="hud"><content>time </content><number>status.time</number></text></sprite>
+          <position><x>400</x><y>6</y></position>
+        </object>
+        <object name="sunklabel">
+          <sprite><text style="hud"><content>sunk </content><number>status.sunk</number><content> of 3</content></text></sprite>
+          <position><x>566</x><y>6</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="keeper" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="keeper" action="right" /></input>
+        <input><button>space</button><button>pad1.a</button><trigger object="keeper" action="press" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="sunk"><atleast>3</atleast><push state="over" /></condition>
+        <condition object="status" variable="time"><atmost>0</atmost><push state="over" /></condition>
+        <condition class="duck"><remaining>0</remaining><trigger object="status" action="next" /></condition>
+      </conditions>
+      <timers>
+        <timer><every>1</every><dec variable="status.time" /></timer>
+      </timers>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>OUT OF THE POND</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="drop" wave="triangle"><volume>0.3</volume><note pitch="A5" to="A4">0.15</note></sound>
+    <sound name="bang" wave="noise"><volume>0.5</volume><note pitch="C4" to="C2">0.3</note></sound>
+    <sound name="home" wave="triangle"><volume>0.4</volume><note pitch="C5">0.07</note><note pitch="E5">0.07</note><note pitch="G5">0.14</note></sound>
+    <sound name="sunk"><volume>0.4</volume><note pitch="A4" to="A2">0.4</note></sound>
+    <sound name="next"><volume>0.3</volume><note pitch="C4">0.08</note><note pitch="G4">0.08</note><note pitch="C5">0.16</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="duck">
+      <row>........****...</row>
+      <row>.......******..</row>
+      <row>.......***k**oo</row>
+      <row>.......******oo</row>
+      <row>*.......****...</row>
+      <row>**...*******...</row>
+      <row>*************..</row>
+      <row>*******ww****..</row>
+      <row>*************..</row>
+      <row>.***********...</row>
+      <row>..*********....</row>
+      <scale>2</scale>
+      <color>yellow</color>
+      <color char="k">black</color>
+      <color char="o">orange</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="nest">
+      <row>*....*....*....*....*....*....</row>
+      <row>b*.b..*b..b*.b..*b..b*.b..*b.b</row>
+      <row>bbb.bbb.bbb.bbb.bbb.bbb.bbb.bb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>.bbbbbbbbbbbbbbbbbbbbbbbbbbbb.</row>
+      <row>..bbbbbbbbbbbbbbbbbbbbbbbbbb..</row>
+      <row>.****************************.</row>
+      <row>...bbbbbbbbbbbbbbbbbbbbbbbb...</row>
+      <scale>2</scale>
+      <color>yellow</color>
+      <color char="b">brown</color>
+    </bitmap>
+    <bitmap name="tuft">
+      <row>.b........b..</row>
+      <row>.b...b....b..</row>
+      <row>.b...b....b..</row>
+      <row>.b...b....b..</row>
+      <row>.*...b....*..</row>
+      <row>.*...b....*..</row>
+      <row>.*...*....*..</row>
+      <row>.**..*...**..</row>
+      <row>..*..*...*...</row>
+      <row>..*..*...*...</row>
+      <row>..**.*..**...</row>
+      <row>...*.*..*....</row>
+      <row>...*.*..*....</row>
+      <row>...*.*.**....</row>
+      <row>...*****.....</row>
+      <row>...******....</row>
+      <row>...******....</row>
+      <row>...******....</row>
+      <row>...******....</row>
+      <row>...******....</row>
+      <row>...******....</row>
+      <scale>2</scale>
+      <color>forestgreen</color>
+      <color char="b">brown</color>
+    </bitmap>
+    <bitmap name="banger">
+      <row>....w.</row>
+      <row>...w..</row>
+      <row>.****.</row>
+      <row>******</row>
+      <row>******</row>
+      <row>*kkkk*</row>
+      <row>******</row>
+      <row>******</row>
+      <row>.****.</row>
+      <scale>2</scale>
+      <color>red</color>
+      <color char="w">white</color>
+      <color char="k">white</color>
+    </bitmap>
+    <bitmap name="keeper">
+      <row>...gggg...</row>
+      <row>..gggggg..</row>
+      <row>.gggggggg.</row>
+      <row>...pppp...</row>
+      <row>...pkpk...</row>
+      <row>...pppp...</row>
+      <row>..******..</row>
+      <row>.********.</row>
+      <row>.*.****.*.</row>
+      <row>.p.****.p.</row>
+      <row>...****...</row>
+      <row>...kkkk...</row>
+      <row>...k..k...</row>
+      <row>...k..k...</row>
+      <row>...k..k...</row>
+      <row>..bb..bb..</row>
+      <row>..bb..bb..</row>
+      <row>..bb..bb..</row>
+      <scale>2</scale>
+      <color>white</color>
+      <color char="g">green</color>
+      <color char="p">peach</color>
+      <color char="k">grey</color>
+      <color char="b">brown</color>
+    </bitmap>
+  </pictures>
+  <demo><seed>1</seed><seconds>28</seconds><press button="num1">0.5</press><release button="num1">0.6</release><press button="d">1.2</press><release button="d">1.575</release><press button="space">1.695</press><release button="space">1.775</release><press button="space">2.345</press><release button="space">2.425</release><press button="a">2.595</press><release button="a">3.47</release><press button="space">3.59</press><release button="space">3.67</release><press button="space">4.24</press><release button="space">4.32</release><press button="d">4.49</press><release button="d">5.49</release><press button="space">5.61</press><release button="space">5.69</release><press button="space">6.26</press><release button="space">6.34</release><press button="a">6.51</press><release button="a">8.385</release><press button="space">8.505</press><release button="space">8.585</release><press button="space">9.155</press><release button="space">9.235</release><press button="d">9.405</press><release button="d">10.53</release><press button="space">10.65</press><release button="space">10.73</release><press button="space">11.3</press><release button="space">11.38</release><press button="d">11.55</press><release button="d">11.925</release><press button="space">12.045</press><release button="space">12.125</release><press button="space">12.695</press><release button="space">12.775</release><press button="d">12.945</press><release button="d">14.07</release><press button="space">14.19</press><release button="space">14.27</release><press button="space">14.84</press><release button="space">14.92</release><press button="a">15.09</press><release button="a">17.465</release><press button="space">17.585</press><release button="space">17.665</release><press button="space">18.235</press><release button="space">18.315</release><press button="d">18.485</press><release button="d">19.485</release><press button="space">19.605</press><release button="space">19.685</release><press button="space">20.255</press><release button="space">20.335</release><press button="a">20.505</press><release button="a">21.63</release><press button="space">21.75</press><release button="space">21.83</release><press button="space">22.4</press><release button="space">22.48</release><press button="d">22.65</press><release button="d">24.775</release><press button="space">24.895</press><release button="space">24.975</release><press button="space">25.545</press><release button="space">25.625</release></demo>
+</game>

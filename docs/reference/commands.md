@@ -102,11 +102,12 @@ What stands in a `<hunt>`, after its speed, says what the walker heads for inste
 | `<bounce />`, `<bounce>0.8</bounce>` | mirrors the velocity about the way the surface faces, keeping that share of its speed (above 1: a bumper). A box's side or screen edge gives the plain flip; a `pixel` picture its drawn slope |
 | `<deflect>45</deflect>` | off another object at up to that angle, by where along the side it hit; speed kept (Volley) |
 | `<knock />`, `<knock>0.5</knock>` | the two meet as things with weight ([knocks](collisions.md#knocks)) |
+| `<throw who="other">650<fade>180</fade></throw>` | in any command list, `who="other"` or `object=`: that one gains so much speed straight away from this object, divided by its `<mass>` (none: it stays). With a `<fade>` it is less the further off, and nothing at that many pixels. A blast is a throw of each `other` [found](states.md#which-things) near |
 | `<shove />`, `<merge variable="value" />` | on cells: pushes the piece in the way on a cell, or joins two equal ones ([pushing and merging](maps.md#pushing-merging-and-counting)) |
 | `<stick />` | stops only the velocity into the edge or side touched, so it slides along, just clear of it |
 | `<wrap />` | once wholly off a screen edge, put back in from the opposite one |
 | `<through />` | a refused [cell](maps.md#cells) step is made anyway; the two share the cell |
-| `<ride />` | lent the other's velocity this frame (a duckling on a log) |
+| `<ride />`, `<ride>0.33</ride>` | lent the other's velocity this frame, and the [flow](pictures.md#surfaces) of its ground: a letter on a belt. With a share, only while that much of the smaller of the two is over the other: Lily Run's duckling needs a third of it on a log |
 | `<carry />` | picks up what it touched and takes it along until a `<drop />`, through a pause too; one at a time. A carrier with a `<heading>` takes it round its [pivot](pictures.md#turning-about-a-pivot) as it turns, as fast as that point goes, and a `<drop />` lets it fly off so, in the air until a `<land />` |
 | `<drop />` | puts down what it carries; on a [picker](boards.md#the-picker) (a [hand](cards.md#holders) too), puts back |
 | `<hole>4<rough>0.5</rough></hole>` | cuts a round hole in its own picture where it was struck; a reset mends it. Lines, polygons or a plain bitmap only |

@@ -12,16 +12,16 @@
 
   <xsl:variable name="gripping" select="$kinds[grip][heading]" />
   <xsl:variable name="sliding" select="$kinds[grip][not(heading)]" />
-  <xsl:variable name="grounds" select="$kinds[surface]" />
+  <xsl:variable name="grounds" select="$kinds[surface[drag or grip]]" />
 
   <xsl:template match="object/grip | group/grip" mode="knows"><xsl:if test="not(../heading) and count(.. | $footed) != count($footed)">of what is turned no way and does not jump</xsl:if><xsl:if test="$sliding and $grounds">where there is ground of another grip</xsl:if></xsl:template>
   <xsl:template match="object/surface | group/surface | surface/drag | surface/grip" mode="knows" />
-  <xsl:template match="surface" mode="knows" priority="1"><xsl:if test="not(drag and grip)">that leaves one as it is</xsl:if></xsl:template>
+  <xsl:template match="surface[drag or grip]" mode="knows" priority="1"><xsl:if test="not(drag and grip)">that leaves one as it is</xsl:if></xsl:template>
 
   <!-- ground: { drag: 0.14, grip: 0.032 } -->
   <xsl:template match="object | group" mode="ground-fields">
     <xsl:param name="indent" />
-    <xsl:for-each select="surface[$gripping]">
+    <xsl:for-each select="surface[$gripping][drag]">
       <xsl:value-of select="concat($indent, 'ground: { drag: ')" /><xsl:apply-templates select="drag" mode="value" /><xsl:text>, grip: </xsl:text><xsl:apply-templates select="grip" mode="value" /><xsl:text> },&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>

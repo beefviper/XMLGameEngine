@@ -96,6 +96,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="rising" />
     <xsl:call-template name="along-paths" />
     <xsl:call-template name="gripping" />
+    <xsl:call-template name="feeling" />
     <xsl:call-template name="dragging" />
     <xsl:call-template name="settling" />
     <xsl:call-template name="swinging" />
@@ -128,6 +129,7 @@ function </xsl:text>
     <xsl:if test="$fields"><xsl:text>  rideAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$leaping"><xsl:text>  leapAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:call-template name="climb-on" />
+    <xsl:if test="$felt"><xsl:text>  feelAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$gripping"><xsl:if test="$grounds"><xsl:text>  findGround();&#10;</xsl:text></xsl:if><xsl:text>  gripAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$sliding"><xsl:text>  slideAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$driven">
@@ -144,6 +146,7 @@ function </xsl:text>
       <xsl:when test="$speeding">
         <xsl:variable name="speeds">
           <xsl:choose>
+            <xsl:when test="$felt">changeSpeeds</xsl:when>
             <xsl:when test="not($thrusting | $accelerating)">slowDown</xsl:when>
             <xsl:when test="not($dragged)">speedUp</xsl:when>
             <xsl:otherwise>changeSpeeds</xsl:otherwise>

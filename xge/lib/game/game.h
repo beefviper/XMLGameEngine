@@ -146,6 +146,10 @@ namespace xge
 		// The commands of every <hears> about the noises made since it was
 		// last asked; one made as another is heard waits for the next step.
 		void hearNoises();
+		// <throw>: each in play of that name (an object, or a group's members)
+		// with a <mass>, away from `from` (see CmdThrow).
+		void throwAway(const Object& from, Name target, float speed, std::optional<float> fade);
+
 		void makeNoise(const Object& maker, float reach, const std::vector<Name>& past);
 		// Keeps in mind where the nearest of that name is, or, of the maker
 		// of the noise at `noise` it is hearing, where that was.
@@ -932,8 +936,9 @@ namespace xge
 		void applyPaths(float seconds);
 
 		// Whether `object` is right now touching any other object in play of
-		// this class - what a collision rule's unless= asks.
-		bool isTouchingClass(const Object& object, const Object& excluding, Name objClass);
+		// this class - what a collision rule's unless= asks - and so much of
+		// the smaller of the two over the other, where it takes that to ride.
+		bool isTouchingClass(const Object& object, const Object& excluding, Name objClass, float share);
 		// What a condition with places is about: those it matches that are in
 		// play and in each of its places, the nearest of them last.
 		std::vector<const Object*> thingsIn(const Condition& condition);

@@ -12,7 +12,7 @@
   <xsl:template match="object/drag | group/drag" mode="knows" />
 
   <xsl:variable name="dragged" select="$movable[drag]" />
-  <xsl:variable name="speeding" select="$dragged | $thrusting | $accelerating" />
+  <xsl:variable name="speeding" select="$dragged | $thrusting | $accelerating | $felt" />
 
   <xsl:template name="lying">
     <xsl:if test="$rubbed"><xsl:text>    if (thing.settled) thing.settled.ago += seconds;
@@ -24,8 +24,11 @@
       <xsl:text>
 </xsl:text>
       <xsl:choose>
-        <xsl:when test="count($speeding) = count($dragged) and not($thrusting | $accelerating)">// What drags loses half its speed every `drag` seconds.
+        <xsl:when test="count($speeding) = count($dragged) and not($thrusting | $accelerating | $felt)">// What drags loses half its speed every `drag` seconds.
 function slowDown(seconds) {</xsl:when>
+        <xsl:when test="$felt">// What is pushed gains speed, and what drags, or is in the air or the water, loses
+// half of it every so many seconds.
+function changeSpeeds(seconds) {</xsl:when>
         <xsl:when test="not($dragged)">// What is pushed gains speed.
 function speedUp(seconds) {</xsl:when>
         <xsl:otherwise>// What is pushed gains speed, and what drags loses half of it every `drag` seconds:
@@ -45,6 +48,11 @@ function changeSpeeds(seconds) {</xsl:otherwise>
 </xsl:text>
       <xsl:variable name="all-drag" select="not($speeding[not(drag)])" />
       <xsl:choose>
+        <xsl:when test="$felt">
+          <xsl:call-template name="lying" />
+          <xsl:if test="$footed"><xsl:text>    if (thing.grounded</xsl:text><xsl:if test="//climb"> || thing.climbing</xsl:if><xsl:text>) continue;&#10;</xsl:text></xsl:if>
+          <xsl:call-template name="felt-speeds" />
+        </xsl:when>
         <xsl:when test="not($thrusting | $accelerating)"><xsl:choose>
           <xsl:when test="$gripping and $grounds"><xsl:text>    const { drag } = thing.under ?? thing;
     if (drag === undefined) continue;

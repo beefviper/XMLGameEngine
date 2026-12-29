@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <span>
@@ -70,7 +71,8 @@ namespace xge
 		};
 
 		// Whether it has moved or changed, so its touches are looked for: it
-		// is going somewhere this frame (a velocity, or riding something), it
+		// is going somewhere this frame (a velocity, or riding something, or it
+		// is ground that flows), it
 		// is not where the last frame left it (anything that put it
 		// somewhere: a hop, a <set>, a teleport, a spawn), it shows another
 		// picture (a look, an animation's frame, a size, mirrored), what it
@@ -82,7 +84,7 @@ namespace xge
 		{
 			const Vector2f motion = motionOf(object, 1.0f);
 			return motion.x != 0 || motion.y != 0 || object.turning.spin != 0 || object.position != object.before.position
-				|| object.animation.shareBefore > 0.0f || object.rodeBefore
+				|| object.animation.shareBefore > 0.0f || object.rodeBefore || object.ground.flows
 				|| !(object.shown() == object.shownBefore)
 				|| (object.collisionsOn && !object.before.collisionsOn) || (object.isVisible && !object.before.isVisible);
 		}
@@ -215,7 +217,10 @@ namespace xge
 				object.ground = { object.motion.drag, object.motion.grip };
 				if (kinds.size() == 0) { continue; }
 				const Object::Surface* surface = kinds.find(object.id);
-				if (surface && rules.inPlay(object)) { surfaces.emplace_back(&object, surface); }
+				if (!surface) { continue; }
+				const Object::Flow* flow = rules.parts().flows.find(object.id);
+				object.ground.flows = flow && (flow->speed.x != 0.0f || flow->speed.y != 0.0f);
+				if (rules.inPlay(object)) { surfaces.emplace_back(&object, surface); }
 			}
 			if (surfaces.empty()) { return; }
 
@@ -236,6 +241,58 @@ namespace xge
 					if (ground->second->grip) { object.ground.grip = *ground->second->grip; }
 					break;
 				}
+			}
+		}
+
+		// What each thing with a <mass> is in: how much of it (its box) is in
+		// an <air> or a <water> says how much of that it feels, the heavier the
+		// less but for the water's lift; and whose <gravity> its middle is in,
+		// the last in the file's order. Asked of where it is halfway through
+		// the frame, or what bobs would bob higher and higher.
+		void findSurroundings(std::vector<Object>& objects, FrameRules& rules, float seconds)
+		{
+			Parts& parts = rules.parts();
+			if (parts.fluids.size() == 0 && parts.gravities.size() == 0) { return; }
+			for (auto& object : objects) { object.around = {}; }
+
+			eachWithPart(objects, rules, parts.fluids, [&](Object& stuff, const Object::Fluid& fluid)
+			{
+				if (!rules.inPlay(stuff)) { return; }
+				const Object::Flow* flow = parts.flows.find(stuff.id);
+				const Vector2f size = sizeOf(stuff);
+				for (auto& object : objects)
+				{
+					if (object.motion.mass <= 0.0f || &object == &stuff || !rules.inPlay(object)) { continue; }
+					const Vector2f its = sizeOf(object);
+					const Vector2f at = object.position + object.velocity * (seconds * 0.5f);
+					const float across = std::min(at.x + its.x, stuff.position.x + size.x) - std::max(at.x, stuff.position.x);
+					const float down = std::min(at.y + its.y, stuff.position.y + size.y) - std::max(at.y, stuff.position.y);
+					if (across <= 0.0f || down <= 0.0f) { continue; }
+					const float share = across * down / (its.x * its.y);
+					const float rate = fluid.drag * share / object.motion.mass;
+					object.around.any = true;
+					object.around.drag += rate;
+					if (flow) { object.around.push += flow->speed * rate; }
+					if (fluid.water && object.motion.density > 0.0f) { object.around.lift += share / object.motion.density; }
+				}
+			});
+			eachWithPart(objects, rules, parts.gravities, [&](Object& zone, const Object::Gravity& gravity)
+			{
+				if (!rules.inPlay(zone)) { return; }
+				const Vector2f size = sizeOf(zone);
+				for (auto& object : objects)
+				{
+					if (object.motion.mass <= 0.0f || &object == &zone || !rules.inPlay(object)) { continue; }
+					const Vector2f middle = middleOf(object) + object.velocity * (seconds * 0.5f);
+					if (middle.x < zone.position.x || middle.y < zone.position.y || middle.x >= zone.position.x + size.x || middle.y >= zone.position.y + size.y) { continue; }
+					object.around.any = true;
+					object.around.gravity = gravity.pull;
+				}
+			});
+			// Of several waters over one another, no more than a full one's lift.
+			for (auto& object : objects)
+			{
+				if (object.around.lift > 0.0f) { object.around.lift = std::min(object.around.lift, 1.0f / object.motion.density); }
 			}
 		}
 
@@ -361,7 +418,7 @@ namespace xge
 				const Drive& drive = driveOf(rules, object);
 				const bool thrusting = drive.thrust[0] != 0.0f || drive.thrust[1] != 0.0f
 					|| drive.thrust[2] != 0.0f || drive.thrust[3] != 0.0f;
-				if (!thrusting && !object.turning.hasHeading && object.ground.drag == 0.0f && object.acceleration.x == 0.0f && object.acceleration.y == 0.0f)
+				if (!thrusting && !object.turning.hasHeading && !object.around.any && object.ground.drag == 0.0f && object.acceleration.x == 0.0f && object.acceleration.y == 0.0f)
 				{
 					continue;
 				}
@@ -392,11 +449,14 @@ namespace xge
 										&& under->heading == support.heading && under->turning.spin == 0.0f;
 								});
 					}
+					if (object.around.any) { rest->resting = false; }
 					if (rest->resting) { continue; }
 				}
 
 				const Vector2f was = object.velocity;
-				Vector2f change = object.acceleration;
+				const Object::Surroundings& around = object.around;
+				Vector2f change = around.gravity.value_or(object.acceleration);
+				change = change * (1.0f - around.lift) + around.push;
 
 				// A thruster with no fuel does nothing.
 				const auto burnFuel = [&](const Name burn)
@@ -483,7 +543,7 @@ namespace xge
 				// exact for a steady push: v' = a - k v). `gained` is what the
 				// sweep takes off the step's end speed to go the step's true
 				// way: twice the end speed less the step's mean.
-				const float drag = object.ground.drag;
+				const float drag = object.ground.drag + around.drag;
 				if (drag == 0.0f)
 				{
 					object.velocity += change * t;
@@ -496,11 +556,14 @@ namespace xge
 				}
 				else
 				{
-					const float left = kept(drag);
-					const float k = drag;
-					const float lost = (1.0f - left) / k;
-					object.velocity = was * left + change * lost;
-					const Vector2f mean = (was * lost + change * ((t - lost) / k)) * (1.0f / t);
+					// In doubles, as what barely touches the water loses so
+					// little that a float would not hold it.
+					const double k = drag;
+					const double whole = t;
+					const double lost = -std::expm1(-k * whole) / k;
+					const auto lag = static_cast<float>((whole - lost) / k);
+					object.velocity = was * kept(drag) + change * static_cast<float>(lost);
+					const Vector2f mean = (was * static_cast<float>(lost) + change * lag) * (1.0f / t);
 					object.motion.gained = (object.velocity - mean) * 2.0f;
 				}
 			}
@@ -521,6 +584,7 @@ namespace xge
 				// Whatever last frame's collisions said, this frame's start
 				// over: what it rides, and whether it stands on something.
 				object.riding = {};
+				object.fromFlow = std::numeric_limits<float>::infinity();
 				object.footing.grounded = false;
 
 				// A jump under way goes on by this step's share of it, and a
@@ -1341,6 +1405,8 @@ namespace xge
 		applyClimbing(objects, rules, seconds);
 
 		findGround(objects, rules);
+
+		findSurroundings(objects, rules, seconds);
 
 		applyGrip(objects, rules, seconds);
 

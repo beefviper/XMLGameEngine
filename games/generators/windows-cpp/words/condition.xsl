@@ -309,7 +309,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
     </xsl:for-each>
     <xsl:if test="otherwise">
       <xsl:choose>
-        <xsl:when test="count(otherwise/*) = 1 and not(otherwise/condition)"><xsl:value-of select="concat($indent, 'else { ')" /><xsl:apply-templates select="otherwise/*" mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text> }&#10;</xsl:text></xsl:when>
+        <xsl:when test="count(otherwise/*) = 1 and not(otherwise/*[self::condition or self::found])"><xsl:value-of select="concat($indent, 'else { ')" /><xsl:apply-templates select="otherwise/*" mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text> }&#10;</xsl:text></xsl:when>
         <xsl:otherwise>
           <xsl:value-of select="concat($indent, 'else&#10;', $indent, '{&#10;')" />
           <xsl:call-template name="lines"><xsl:with-param name="commands" select="otherwise/*" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="concat($indent, '&#9;')" /></xsl:call-template>

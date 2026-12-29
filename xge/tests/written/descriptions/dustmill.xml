@@ -1,0 +1,103 @@
+<!-- dustmill.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 29, 2026 -->
+
+<!--
+  Dustmill: the words of Updraft and Puddle Pop put together another way. A mouse
+  walks and jumps on a belt that carries it back, over a vent that lifts it off
+  its feet, and into a tank where it floats. Chaff drifts to a stop in still air,
+  one of it hangs in a well with no weight, and a bellows throws the mouse off.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Dustmill">
+    <width>400</width>
+    <height>200</height>
+  </window>
+  <variables>
+    <variable name="pull">400</variable>
+  </variables>
+  <states>
+    <state name="mill">
+      <objects>
+        <object name="tank">
+          <sprite><rectangle><width>100</width><height>80</height><color>blue</color></rectangle></sprite>
+          <position><x>300</x><y>120</y></position>
+          <water><drag>0.3</drag></water>
+        </object>
+        <group name="belts" class="floor">
+          <columns>2</columns>
+          <sprite><rectangle><width>100</width><height>10</height><color>grey</color></rectangle></sprite>
+          <position><x>0</x><y>120</y></position>
+          <surface><flow><x>-20</x></flow></surface>
+          <collisions />
+        </group>
+        <object name="ledge" class="floor">
+          <sprite><rectangle><width>100</width><height>10</height><color>brown</color></rectangle></sprite>
+          <position><x>200</x><y>120</y></position>
+          <collisions />
+        </object>
+        <object name="vent">
+          <sprite><rectangle><width>40</width><height>120</height><color>darkgrey</color></rectangle></sprite>
+          <position><x>220</x><y>0</y></position>
+          <air><flow><y>-600</y></flow></air>
+          <waiting />
+          <actions><action name="shut"><die /></action></actions>
+        </object>
+        <object name="shed">
+          <sprite><rectangle><width>200</width><height>40</height><color>darkblue</color></rectangle></sprite>
+          <position><x>0</x><y>0</y></position>
+          <air><drag>0.5</drag></air>
+        </object>
+        <object name="well">
+          <sprite><rectangle><width>40</width><height>60</height><color>black</color></rectangle></sprite>
+          <position><x>350</x><y>20</y></position>
+          <gravity />
+        </object>
+        <group name="chaff">
+          <columns>2</columns>
+          <padding><x>40</x></padding>
+          <sprite><rectangle><width>10</width><height>10</height><color>gold</color></rectangle></sprite>
+          <position><x>10</x><y>10</y></position>
+          <velocity><x>40</x><y>0</y></velocity>
+          <mass>0.5</mass>
+        </group>
+        <object name="mote">
+          <sprite><rectangle><width>6</width><height>6</height><color>yellow</color></rectangle></sprite>
+          <position><x>360</x><y>40</y></position>
+          <acceleration><x>0</x><y>200</y></acceleration>
+          <mass>1</mass>
+        </object>
+        <object name="bellows">
+          <sprite><rectangle><width>10</width><height>10</height><color>red</color></rectangle></sprite>
+          <position><x>205</x><y>105</y></position>
+          <actions><action name="puff"><throw object="mouse">300</throw></action></actions>
+        </object>
+        <object name="mouse">
+          <sprite><rectangle><width>16</width><height>12</height><color>white</color></rectangle></sprite>
+          <position><x>100</x><y>108</y></position>
+          <acceleration><x>0</x><y>pull</y></acceleration>
+          <mass>2</mass>
+          <density>0.5</density>
+          <collisions>
+            <collision class="floor" side="bottom"><land /><ride /></collision>
+          </collisions>
+          <actions>
+            <action name="left"><move direction="left">60</move></action>
+            <action name="right"><move direction="right">60</move></action>
+            <action name="jump"><jump>40</jump></action>
+          </actions>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>a</button><trigger object="mouse" action="left" /></input>
+        <input><button>d</button><trigger object="mouse" action="right" /></input>
+        <input><button>w</button><trigger object="mouse" action="jump" /></input>
+        <input><button>space</button><trigger object="bellows" action="puff" /></input>
+        <input><button>v</button><reveal object="vent" /></input>
+        <input><button>x</button><trigger object="vent" action="shut" /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

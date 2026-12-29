@@ -489,6 +489,24 @@ namespace xge
 		object.collisionsOn = on;
 	}
 
+	void Game::throwAway(const Object& from, Name target, float speed, std::optional<float> fade)
+	{
+		const Name name = fullName(playerGroups.turnOwner(target));
+		const Vector2f middle = from.position + from.size * 0.5f;
+		const auto send = [&](Object& object)
+		{
+			if (&object == &from || object.motion.mass <= 0.0f || !object.named(name) || !isShown(object)) { return; }
+			const Vector2f way = object.position + object.size * 0.5f - middle;
+			const float apart = lengthOf(way);
+			const float share = fade ? std::max(0.0f, 1.0f - apart / *fade) : 1.0f;
+			// Right on top of it, up is as good a way as any.
+			const Vector2f out = apart > 0.0f ? way * (1.0f / apart) : Vector2f{ 0.0f, -1.0f };
+			object.velocity += out * (speed * share / object.motion.mass);
+		};
+		for (auto& object : objects) { send(object); }
+		for (auto& object : spawned) { send(object); }
+	}
+
 	void Game::setTouchable(Name target, bool on)
 	{
 		const Name name = fullName(playerGroups.turnOwner(target));
@@ -1751,6 +1769,7 @@ namespace xge
 			if (Object::Sway* sway = parts.sways.find(object.id)) { sway->age = 0.0f; }
 			if (Object::Word* word = parts.words.find(object.id)) { word->draw(); }
 			if (Object::Sight* sight = parts.sights.find(object.id)) { sight->angle = sight->angleStart; sight->reach = sight->reachStart; }
+			if (Object::Flow* flow = parts.flows.find(object.id)) { flow->speed = flow->start; }
 			parts.memories.remove(object.id);
 			if (Object::Picker* picker = parts.pickers.find(object.id))
 			{
@@ -2446,7 +2465,7 @@ namespace xge
 	bool Game::isEdgeRulePassedOver(const Object& object, Name look, const EdgeGuard& guard)
 	{
 		return (!guard.sprite.empty() && look != guard.sprite)
-			|| (!guard.unlessClass.empty() && isTouchingClass(object, object, guard.unlessClass))
+			|| (!guard.unlessClass.empty() && isTouchingClass(object, object, guard.unlessClass, guard.unlessShare))
 			|| (guard.check && !holdsFor(*guard.check, &object));
 	}
 
@@ -2561,7 +2580,7 @@ namespace xge
 	// Whether `object` is touching, right now, any other object in play that is
 	// of class `objClass` - `excluding` (the one it is in the middle of a
 	// collision with) is left out, and so is `object` itself.
-	bool Game::isTouchingClass(const Object& object, const Object& excluding, Name objClass)
+	bool Game::isTouchingClass(const Object& object, const Object& excluding, Name objClass, float share)
 	{
 		return std::any_of(objects.begin(), objects.end(), [&](const Object& other)
 			{
@@ -2569,7 +2588,8 @@ namespace xge
 					&& !other.isAirborne()
 					&& other.objClass == objClass
 					&& isShown(other) && other.collisionsOn
-					&& objectsOverlap(object, other).has_value();
+					&& objectsOverlap(object, other).has_value()
+					&& (share <= 0.0f || shareCovered(object, other) >= share);
 			});
 	}
 
@@ -2725,7 +2745,7 @@ namespace xge
 		{
 			if (!collisionRuleMatches(rule, other)) { continue; }
 			const bool passedOver = (!rule.whileSprite.empty() && look != rule.whileSprite)
-				|| (!rule.unlessClass.empty() && isTouchingClass(self, other, rule.unlessClass))
+				|| (!rule.unlessClass.empty() && isTouchingClass(self, other, rule.unlessClass, rule.unlessShare))
 				|| (touch.through ? *touch.through != rule.throughClass : !rule.throughClass.empty())
 				|| (!rule.sides.empty() && std::find(rule.sides.begin(), rule.sides.end(), touch.edge) == rule.sides.end())
 				// hitbox= and by=: which of each touched.

@@ -133,6 +133,18 @@
     <expect object="duckling" variable="lives"><equal>3</equal></expect>
   </test>
 
+  <test name="edge" from="playing">
+    <says>less than a third of it on a log is not on it, and it drowns; half of it is</says>
+    <set variable="duckling.x"><subtract><value>logrow5.2.1.x</value><value>duckling.width</value><value>-14</value></subtract></set> <set variable="duckling.y">296</set>
+    <tap button="w" />
+    <expect object="duckling"><hidden /><within>0.1</within></expect>
+    <expect object="duckling" variable="lives"><equal>2</equal><within>1.9</within></expect>
+    <set variable="duckling.x"><subtract><value>logrow5.2.1.x</value><value>duckling.width</value><value>-22</value></subtract></set> <set variable="duckling.y">296</set>
+    <tap button="w" /> <wait>0.3</wait>
+    <expect object="duckling"><shown /></expect>
+    <expect object="duckling" variable="y"><equal>248</equal></expect>
+  </test>
+
   <test name="ridesoff" from="playing">
     <says>but riding off the side costs a life</says>
     <set variable="logrow5.3.1.x">480</set>

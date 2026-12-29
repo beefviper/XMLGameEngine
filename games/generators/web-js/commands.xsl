@@ -45,7 +45,7 @@
       <xsl:for-each select="$too"><xsl:text> &amp;&amp; </xsl:text><xsl:apply-templates select="." mode="asked"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:for-each><xsl:text>) </xsl:text>
       <xsl:variable name="more" select="$asked/self::spawn/count" />
       <xsl:choose>
-        <xsl:when test="count($after) = 1 and not($after/self::condition) and not($more)"><xsl:apply-templates select="$after" mode="do"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:when>
+        <xsl:when test="count($after) = 1 and not($after/self::condition or $after/self::found) and not($more)"><xsl:apply-templates select="$after" mode="do"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:when>
         <xsl:otherwise>
           <xsl:text>{&#10;</xsl:text>
           <!-- those it makes besides -->

@@ -117,6 +117,15 @@
     <expect object="pim" variable="x"><atleast><subtract><value><add><value>was.x</value><value>36</value></add></value><value>1</value></subtract></atleast></expect> <expect object="pim" variable="x"><atmost><add><value><add><value>was.x</value><value>36</value></add></value><value>1</value></add></atmost></expect>
   </test>
 
+  <test name="edge" from="playing">
+    <says>less than a third of Pim on a floe is not on it: Pim is in the water</says>
+    <set variable="night1.row1.1.1.x"><add><value>pim.x</value><value>pim.width</value><value>-14</value></add></set>
+    <set variable="night1.row1.2.1.x"><add><value>pim.x</value><value>250</value></add></set> <set variable="night1.row1.3.1.x"><add><value>pim.x</value><value>450</value></add></set>
+    <tap button="s" />
+    <expect object="pim"><hidden /><within>0.5</within></expect>
+    <expect object="pim" variable="lives"><equal>3</equal><within>2</within></expect>
+  </test>
+
   <test name="aside" from="rides">
     <says>held at the window's side while its floe goes on, Pim is in the water</says>
     <set variable="pim.x"><subtract><value>798</value><value>pim.width</value></subtract></set>

@@ -92,7 +92,7 @@ Thirty-five places in 16 games asked where things are.
 What the next blocks need:
 
 - **A cone of sight** is the watcher's own [`<sight>`](63-noticing.md), which `<sees>` and `<seen>` go by.
-- **A blast** (block F) is the example above, with the hurt less by `<distance who="other" />`.
+- **A blast** is the example above with a [`<throw>`](64-forces.md), with the hurt less by `<distance who="other" />`.
 - **An area** (a wind, a doorway) is an object, `<hidden />` if it is not to be seen, and `<touching>` it.
 
 ## Looked at and left

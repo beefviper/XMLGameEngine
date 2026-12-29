@@ -317,6 +317,33 @@ namespace xge
 			parts->surfaces.add(object.id, parts->orderOf(object.id), surface);
 		}
 
+		if (writtenObject.writtenFlow)
+		{
+			const Vector2f speed{ evaluate(writtenObject.writtenFlow->x, where + " > <flow>"), evaluate(writtenObject.writtenFlow->y, where + " > <flow>") };
+			parts->flows.add(object.id, parts->orderOf(object.id), { speed, speed });
+		}
+
+		if (writtenObject.hasAir || writtenObject.hasWater)
+		{
+			const std::string here = where + (writtenObject.hasWater ? " > <water> > <drag>" : " > <air> > <drag>");
+			// Left out: soon taken along, sooner by water.
+			const float half = writtenObject.writtenFluidDrag ? evaluate(*writtenObject.writtenFluidDrag, here) : writtenObject.hasWater ? 0.2f : 0.3f;
+			if (half <= 0.0f) { throw std::runtime_error(here + " is " + formatDisplayNumber(half) + "; expected a half-life in seconds, more than 0"); }
+			parts->fluids.add(object.id, parts->orderOf(object.id), { lossRate(half, here), writtenObject.hasWater });
+		}
+
+		if (writtenObject.writtenGravity)
+		{
+			parts->gravities.add(object.id, parts->orderOf(object.id), { { evaluate(writtenObject.writtenGravity->x, where + " > <gravity>"), evaluate(writtenObject.writtenGravity->y, where + " > <gravity>") } });
+		}
+
+		if (writtenObject.writtenDensity)
+		{
+			object.motion.density = evaluate(*writtenObject.writtenDensity, where);
+			if (!(object.motion.density > 0.0f)) { throw std::runtime_error(where + ": <density> is " + formatDisplayNumber(object.motion.density) + "; expected more than 0 (water is 1)"); }
+			if (!writtenObject.writtenMass) { throw std::runtime_error(where + ": has a <density> and no <mass>, so no water moves it; give it a <mass> too"); }
+		}
+
 		if (writtenObject.writtenFriction)
 		{
 			parts->rests.add(object.id, parts->orderOf(object.id), {});
@@ -1026,6 +1053,27 @@ namespace xge
 			rule.commands = processCommands(writtenRule.commands, where);
 			otherName = was;
 			object.kind->collisionData.others.push_back(std::move(rule));
+		}
+
+		// Off a log it cannot ride is in the water: its unless= takes what
+		// its <ride> does.
+		CollisionData& data = object.kind->collisionData;
+		const auto shareToRide = [&](Name objClass)
+		{
+			for (const CollisionRule& rule : data.others)
+			{
+				if (objClass.empty() || rule.filterClass != objClass) { continue; }
+				for (const Command& command : rule.commands)
+				{
+					if (const CmdRide* ride = std::get_if<CmdRide>(&command)) { return ride->share; }
+				}
+			}
+			return 0.0f;
+		};
+		for (CollisionRule& rule : data.others) { rule.unlessShare = shareToRide(rule.unlessClass); }
+		for (auto& edge : data.edges)
+		{
+			for (EdgeGuard& guard : edge.guards) { guard.unlessShare = shareToRide(guard.unlessClass); }
 		}
 	}
 

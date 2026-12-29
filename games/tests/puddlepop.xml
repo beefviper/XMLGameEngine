@@ -1,0 +1,166 @@
+<!-- puddlepop.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 29, 2026 -->
+
+<!--
+  What Puddle Pop should do.
+
+  A duck is 32 wide and 22 tall and the water begins at 200, so one afloat, three
+  tenths of it under, has its top at 184.6. "alone" is the pond with one yellow duck in
+  the middle and no stream, and the keeper just over it.
+-->
+<tests game="puddlepop" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts the first pond: six ducks, a minute, none sunk</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect class="duck" total="count"><equal>6</equal></expect>
+    <expect object="status" variable="time"><equal>60</equal></expect>
+    <expect object="status" variable="sunk"><equal>0</equal></expect>
+  </test>
+  <test name="afloat" from="playing">
+    <says>ducks float, and the stream takes them along as fast as it goes</says>
+    <wait>1</wait>
+    <expect object="yellows.1" variable="y"><above>183</above></expect>
+    <expect object="yellows.1" variable="y"><below>186</below></expect>
+    <expect object="yellows.1" variable="velocity.x"><above>2</above></expect>
+    <expect object="yellows.1" variable="velocity.x"><atmost>8</atmost></expect>
+    <wait>5</wait>
+    <expect object="yellows.1" variable="velocity.x"><above>7.5</above></expect>
+    <expect object="yellows.1" variable="velocity.x"><below>8.1</below></expect>
+  </test>
+  <test name="dropped-in" from="playing">
+    <says>one under water comes up and stays up</says>
+    <set variable="yellows.1.y">400</set>
+    <expect object="yellows.1" variable="y"><below>200</below><within>3</within></expect>
+    <wait>6</wait>
+    <expect object="yellows.1" variable="y"><above>182</above></expect>
+    <expect object="yellows.1" variable="y"><below>187</below></expect>
+  </test>
+  <test name="walking" from="playing">
+    <says>the keeper walks the bridge, to its ends</says>
+    <remember name="before" object="keeper" />
+    <press button="a" />
+    <wait>0.5</wait>
+    <release button="a" />
+    <expect object="keeper" variable="x"><below><subtract><value>before.x</value><value>100</value></subtract></below></expect>
+    <press button="right" />
+    <wait>4</wait>
+    <expect object="keeper" variable="x"><equal>700</equal></expect>
+  </test>
+
+  <test name="alone" from="playing">
+    <says>one duck in the middle of still water</says>
+    <die object="reds" />
+    <set variable="yellows.2.x">344</set>
+    <set variable="yellows.1.x">60</set> <set variable="yellows.3.x">90</set>
+    <set variable="pond.flow.x">0</set>
+    <set variable="keeper.x">350</set>
+    <wait>0.5</wait>
+  </test>
+  <test name="sinking" from="alone">
+    <says>a banger goes down slowly, one at a time, and goes off by itself</says>
+    <set variable="keeper.x">650</set>
+    <tap button="space" />
+    <expect sound="drop" />
+    <expect class="banger" total="count"><equal>1</equal></expect>
+    <wait>1</wait>
+    <expect object="banger.1" variable="y"><above>220</above></expect>
+    <expect object="banger.1" variable="velocity.y"><below>200</below></expect>
+    <expect class="banger" total="count"><equal>0</equal><within>1.7</within></expect>
+  </test>
+  <test name="thrown" from="alone">
+    <says>set off beside a duck it throws it the other way, up out of the water</says>
+    <set variable="keeper.x">270</set>
+    <tap button="space" />
+    <wait>0.7</wait>
+    <tap button="space" />
+    <expect class="banger" total="count"><equal>0</equal><within>0.1</within></expect>
+    <expect object="yellows.2" variable="velocity.x"><above>60</above></expect>
+    <expect object="yellows.2" variable="velocity.y"><below>-20</below></expect>
+    <wait>1</wait>
+    <expect object="yellows.2" variable="x"><above>380</above></expect>
+    <expect object="status" variable="sunk"><equal>0</equal></expect>
+  </test>
+  <test name="far" from="alone">
+    <says>one too far off is not thrown</says>
+    <set variable="keeper.x">560</set>
+    <tap button="space" />
+    <wait>0.7</wait>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="yellows.2" variable="velocity.x"><above>-1</above></expect>
+  </test>
+  <test name="sheltered" from="alone">
+    <says>nor one with the reeds between</says>
+    <set variable="yellows.2.x">226</set>
+    <set variable="keeper.x">150</set>
+    <tap button="space" />
+    <wait>0.7</wait>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="yellows.2" variable="velocity.x"><below>1</below></expect>
+    <expect object="yellows.1" variable="velocity.x"><below>-20</below></expect>
+  </test>
+  <test name="sunk" from="alone">
+    <says>right at a duck it sinks it</says>
+    <tap button="space" />
+    <wait>0.42</wait>
+    <tap button="space" />
+    <expect sound="sunk" />
+    <expect class="duck" total="count"><equal>2</equal></expect>
+    <expect object="status" variable="sunk"><equal>1</equal></expect>
+  </test>
+
+  <test name="home" from="alone">
+    <says>a yellow duck in the yellow nest is 50 points</says>
+    <set variable="yellows.2.velocity.x">400</set>
+    <expect class="duck" total="count"><equal>2</equal><within>4</within></expect>
+    <expect object="status" variable="score"><equal>50</equal></expect>
+  </test>
+  <test name="not-home" from="playing">
+    <says>and a red one goes over it</says>
+    <set variable="reds.3.x">610</set>
+    <set variable="reds.3.velocity.x">100</set>
+    <wait>1.5</wait>
+    <expect class="duck" total="count"><equal>6</equal></expect>
+  </test>
+  <test name="next" from="playing">
+    <says>all home: 5 points for each second left, and the stream turns, stronger</says>
+    <die object="reds" />
+    <die object="yellows" />
+    <expect object="status" variable="pond"><equal>2</equal><within>0.1</within></expect>
+    <expect object="status" variable="score"><equal>300</equal></expect>
+    <expect class="duck" total="count"><equal>6</equal></expect>
+    <expect object="pond" variable="flow.x"><below>-11</below></expect>
+  </test>
+  <test name="third" from="sunk">
+    <says>the third sunk ends it, and Space starts again</says>
+    <set variable="status.sunk">3</set>
+    <expect state="over"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+  <test name="late" from="playing">
+    <says>and so does no time left</says>
+    <set variable="status.time">2</set>
+    <expect state="over"><within>2.5</within></expect>
+  </test>
+  <test name="paused" from="playing">
+    <says>Pause holds the time, and lets it go on</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <wait>2</wait>
+    <expect object="status" variable="time"><equal>60</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+  <test name="demo">
+    <says>left alone, the title shows how it is played</says>
+    <expect state="playing"><within>12</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+</tests>

@@ -101,6 +101,8 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 | Picnic | two sticks | [the right stick's buttons](08-input.md); its waves are timers |
 | Lampkeeper | things found by where they are | [places](61-which-things.md), commands on each `other` found, a distance and a count as numbers |
 | Slyfoot | stealth | [a cone of sight, noises and a place kept in mind](63-noticing.md) |
+| Updraft | belts and wind | [ground that goes, air by weight and a gravity of its own](64-forces.md); its power is `<reveal>` and `<die />` |
+| Puddle Pop | floating, sinking and blasts | [water, a density and a throw](64-forces.md), with places for who is near and what shelters |
 
 ## Games written by another AI
 

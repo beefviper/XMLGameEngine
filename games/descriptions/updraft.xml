@@ -1,0 +1,701 @@
+<!-- updraft.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 28, 2026 -->
+
+<!--
+  Updraft, an original sorting game: the mail loft. Letters and parcels drop from
+  a hatch on to a belt, each the colour of the hole it is for: two upstairs, two
+  vans below. The belt takes them to either end. At the left one is a fan, at the
+  right one a hoist; with the power off both ends drop what comes into the van.
+  With it on, the fan blows letters up and parcels, too heavy for it, still fall;
+  the hoist lifts everything.
+
+  A piece in the hole of its colour is 10 points, one in another is a slip, and the
+  third slip ends the day. Every eighth piece the belt goes faster and the hatch
+  sends sooner. The hatch shows what comes next.
+
+  A and D, or the left and right arrows, turn the belt; W or the up arrow held is
+  the power. 1 starts, Space plays again, Pause pauses.
+
+  How it is written:
+  * The belt is ten slabs of ground that flows (<surface><flow>), and what <ride />s
+    it goes along. Its way is a number, flow.x, that the keys turn round.
+  * The fan is an <air> that goes up. What has a <mass> is brought to its speed, the
+    heavier the slower: a letter is 1 and rises, a parcel is 4 and falls through it.
+  * The hoist is a <gravity> of its own, up, and weight makes no difference to it.
+  * Both are there only while W is down: <reveal> and <die />.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Updraft">
+    <width>720</width>
+    <height>540</height>
+    <background>black</background>
+  </window>
+  <variables>
+    <variable name="pull">500</variable>
+    <!-- the first day's belt, in pixels a second, and the seconds between two pieces -->
+    <variable name="pace">110</variable>
+    <variable name="gap">3.4</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>64</size><color>orange</color></style>
+    <style name="prompt"><size>28</size></style>
+    <style name="help"><size>19</size><color>lightgrey</color></style>
+    <style name="hud"><size>24</size></style>
+  </styles>
+  <objects>
+    <!-- light: the fan lifts it -->
+    <object name="letter" class="mail">
+      <sprite name="red"><bitmap from="letter"><color>red</color></bitmap></sprite>
+      <sprite name="blue"><bitmap from="letter"><color>cyan</color></bitmap></sprite>
+      <sprite name="green"><bitmap from="letter"><color>green</color></bitmap></sprite>
+      <sprite name="yellow"><bitmap from="letter"><color>yellow</color></bitmap></sprite>
+      <acceleration><x>0</x><y>pull</y></acceleration>
+      <mass>1</mass>
+      <collisions>
+        <collision class="belt"><land /><ride /></collision>
+        <!-- the number of the hole taken off that on the address: none left is right -->
+        <collision object="redslot"><dec who="self" variable="goes">1</dec><trigger action="arrive" /></collision>
+        <collision object="bluevan"><dec who="self" variable="goes">2</dec><trigger action="arrive" /></collision>
+        <collision object="greenvan"><dec who="self" variable="goes">3</dec><trigger action="arrive" /></collision>
+        <collision object="yellowslot"><dec who="self" variable="goes">4</dec><trigger action="arrive" /></collision>
+      </collisions>
+      <actions>
+        <action name="address">
+          <set who="self" variable="goes">hatch.sent</set>
+          <condition who="self" variable="goes"><equal>1</equal><become sprite="red" /></condition>
+          <condition who="self" variable="goes"><equal>2</equal><become sprite="blue" /></condition>
+          <condition who="self" variable="goes"><equal>3</equal><become sprite="green" /></condition>
+          <condition who="self" variable="goes"><equal>4</equal><become sprite="yellow" /></condition>
+        </action>
+        <action name="arrive">
+          <condition>
+            <condition who="self" variable="goes"><equal>0</equal><trigger object="status" action="right" /></condition>
+            <otherwise><trigger object="status" action="wrong" /></otherwise>
+          </condition>
+          <despawn />
+        </action>
+      </actions>
+      <variables><variable name="goes">2</variable></variables>
+      <timers>
+        <timer><after>0</after><trigger action="address" /></timer>
+      </timers>
+    </object>
+    <!-- too heavy for the fan -->
+    <object name="parcel" class="mail">
+      <sprite name="blue"><bitmap from="parcel"><color>cyan</color></bitmap></sprite>
+      <sprite name="green"><bitmap from="parcel"><color>green</color></bitmap></sprite>
+      <sprite name="yellow"><bitmap from="parcel"><color>yellow</color></bitmap></sprite>
+      <acceleration><x>0</x><y>pull</y></acceleration>
+      <mass>4</mass>
+      <collisions>
+        <collision class="belt"><land /><ride /></collision>
+        <!-- the number of the hole taken off that on the address: none left is right -->
+        <collision object="redslot"><dec who="self" variable="goes">1</dec><trigger action="arrive" /></collision>
+        <collision object="bluevan"><dec who="self" variable="goes">2</dec><trigger action="arrive" /></collision>
+        <collision object="greenvan"><dec who="self" variable="goes">3</dec><trigger action="arrive" /></collision>
+        <collision object="yellowslot"><dec who="self" variable="goes">4</dec><trigger action="arrive" /></collision>
+      </collisions>
+      <actions>
+        <action name="address">
+          <set who="self" variable="goes">hatch.sent</set>
+          <condition who="self" variable="goes"><equal>2</equal><become sprite="blue" /></condition>
+          <condition who="self" variable="goes"><equal>3</equal><become sprite="green" /></condition>
+          <condition who="self" variable="goes"><equal>4</equal><become sprite="yellow" /></condition>
+        </action>
+        <action name="arrive">
+          <condition>
+            <condition who="self" variable="goes"><equal>0</equal><trigger object="status" action="right" /></condition>
+            <otherwise><trigger object="status" action="wrong" /></otherwise>
+          </condition>
+          <despawn />
+        </action>
+      </actions>
+      <variables><variable name="goes">2</variable></variables>
+      <timers>
+        <timer><after>0</after><trigger action="address" /></timer>
+      </timers>
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>UPDRAFT</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-120</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>4</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
+          <row number="1"><sprite><text><content>mail drops on the belt: a and d, or left and right, turn it</content></text></sprite></row>
+          <row number="2"><sprite><text><content>w or up held runs the fan and the hoist</content></text></sprite></row>
+          <row number="3"><sprite><text><content>the fan lifts letters, and parcels are too heavy for it</content></text></sprite></row>
+          <row number="4"><sprite><text><content>the hoist lifts all; every piece to the hole of its colour</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>120</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <action name="right">
+              <inc variable="status.score">10</inc>
+              <inc variable="status.sorted" />
+              <play sound="right" />
+              <!-- every eighth: faster, and sooner -->
+              <condition object="status" variable="sorted">
+                <atleast>status.next</atleast>
+                <inc variable="status.next">8</inc>
+                <inc variable="status.pace">12</inc>
+                <set variable="status.gap"><largest><value>1.4</value><value><multiply><value>0.88</value><value>status.gap</value></multiply></value></largest></set>
+                <play sound="faster" />
+              </condition>
+            </action>
+            <action name="wrong">
+              <inc variable="status.slips" />
+              <play sound="wrong" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="sorted">0</variable>
+            <variable name="next">8</variable>
+            <variable name="slips">0</variable>
+            <variable name="pace">pace</variable>
+            <variable name="gap">gap</variable>
+          </variables>
+        </object>
+        <!-- the air of the fan, and the hoist's pull: there while the power is on -->
+        <object name="fan" class="power">
+          <sprite><bitmap from="gust"><color>cyan</color></bitmap></sprite>
+          <position><x>112</x><y>100</y></position>
+          <air><flow><x>-30</x><y>-420</y></flow></air>
+          <waiting />
+          <actions><action name="off"><die /></action></actions>
+        </object>
+        <object name="hoist" class="power">
+          <sprite><bitmap from="gust"><color>yellow</color></bitmap></sprite>
+          <position><x>520</x><y>100</y></position>
+          <gravity><y>-400</y></gravity>
+          <waiting />
+          <actions><action name="off"><die /></action></actions>
+        </object>
+        <object name="floor">
+          <sprite><rectangle><width>720</width><height>6</height><color>brown</color></rectangle></sprite>
+          <position><x>0</x><y>500</y></position>
+        </object>
+        <object name="leftpost">
+          <sprite><rectangle><width>8</width><height>190</height><color>brown</color></rectangle></sprite>
+          <position><x>200</x><y>310</y></position>
+        </object>
+        <object name="rightpost">
+          <sprite><rectangle><width>8</width><height>190</height><color>brown</color></rectangle></sprite>
+          <position><x>512</x><y>310</y></position>
+        </object>
+        <object name="motor">
+          <sprite><bitmap from="motor" /></sprite>
+          <position><x>112</x><y>424</y></position>
+        </object>
+        <object name="winch">
+          <sprite><bitmap from="motor" /></sprite>
+          <position><x>520</x><y>424</y></position>
+        </object>
+        <group name="belts" class="belt">
+          <columns>10</columns>
+          <sprite name="right"><bitmap from="slab" /></sprite>
+          <sprite name="left"><bitmap from="slableft" /></sprite>
+          <position><x>200</x><y>300</y></position>
+          <surface><flow><x>pace</x></flow></surface>
+          <collisions />
+          <actions>
+            <action name="left">
+              <set who="self" variable="flow.x"><subtract><value>0</value><value>status.pace</value></subtract></set>
+              <become sprite="left" />
+            </action>
+            <action name="right">
+              <set who="self" variable="flow.x">status.pace</set>
+              <become sprite="right" />
+            </action>
+          </actions>
+        </group>
+        <object name="redslot" class="hole">
+          <sprite><bitmap from="slot"><color>red</color></bitmap></sprite>
+          <position><x>50</x><y>62</y></position>
+          <collisions />
+        </object>
+        <object name="yellowslot" class="hole">
+          <sprite><bitmap from="slot"><color>yellow</color></bitmap></sprite>
+          <position><x>510</x><y>62</y></position>
+          <collisions />
+        </object>
+        <object name="bluevan" class="hole">
+          <sprite><bitmap from="van"><color>cyan</color></bitmap></sprite>
+          <position><x>50</x><y>440</y></position>
+          <collisions />
+        </object>
+        <object name="greenvan" class="hole">
+          <sprite><bitmap from="van"><color>green</color></bitmap></sprite>
+          <position><x>510</x><y>440</y></position>
+          <collisions />
+        </object>
+        <!-- where it all comes from: the next piece is seen in it -->
+        <object name="hatch">
+          <sprite name="letterred"><bitmap from="letter"><color>red</color></bitmap></sprite>
+          <sprite name="letterblue"><bitmap from="letter"><color>cyan</color></bitmap></sprite>
+          <sprite name="lettergreen"><bitmap from="letter"><color>green</color></bitmap></sprite>
+          <sprite name="letteryellow"><bitmap from="letter"><color>yellow</color></bitmap></sprite>
+          <sprite name="parcelblue"><bitmap from="parcel"><color>cyan</color></bitmap></sprite>
+          <sprite name="parcelgreen"><bitmap from="parcel"><color>green</color></bitmap></sprite>
+          <sprite name="parcelyellow"><bitmap from="parcel"><color>yellow</color></bitmap></sprite>
+          <position><x>346</x><y>66</y></position>
+          <actions>
+            <action name="send">
+              <set who="self" variable="sent">hatch.goes</set>
+              <condition>
+                <condition who="self" variable="what"><equal>1</equal><spawn object="letter"><position><x>346</x><y>90</y></position></spawn></condition>
+                <otherwise><spawn object="parcel"><position><x>346</x><y>90</y></position></spawn></otherwise>
+              </condition>
+              <play sound="hatch" />
+              <trigger action="draw" />
+            </action>
+            <!-- no parcel is for the hole over the fan -->
+            <action name="draw">
+              <set who="self" variable="what"><floor><value><random><min>1</min><max>2.99</max></random></value></floor></set>
+              <set who="self" variable="goes"><floor><value><random><min>hatch.what</min><max>4.99</max></random></value></floor></set>
+              <trigger action="show" />
+            </action>
+            <action name="show">
+              <condition who="self" variable="what">
+                <equal>1</equal>
+                <condition who="self" variable="goes"><equal>1</equal><become sprite="letterred" /></condition>
+                <condition who="self" variable="goes"><equal>2</equal><become sprite="letterblue" /></condition>
+                <condition who="self" variable="goes"><equal>3</equal><become sprite="lettergreen" /></condition>
+                <condition who="self" variable="goes"><equal>4</equal><become sprite="letteryellow" /></condition>
+              </condition>
+              <condition who="self" variable="what">
+                <equal>2</equal>
+                <condition who="self" variable="goes"><equal>2</equal><become sprite="parcelblue" /></condition>
+                <condition who="self" variable="goes"><equal>3</equal><become sprite="parcelgreen" /></condition>
+                <condition who="self" variable="goes"><equal>4</equal><become sprite="parcelyellow" /></condition>
+              </condition>
+            </action>
+          </actions>
+          <variables>
+            <!-- 1 a letter, 2 a parcel; the hole it goes to; and that of the one just sent -->
+            <variable name="what">1</variable>
+            <variable name="goes">2</variable>
+            <variable name="sent">2</variable>
+            <variable name="wait">2.4</variable>
+          </variables>
+          <timers>
+            <timer><after>0</after><trigger action="draw" /></timer>
+            <timer>
+              <every>0.1</every>
+              <inc who="self" variable="wait">0.1</inc>
+              <condition who="self" variable="wait">
+                <atleast>status.gap</atleast>
+                <set who="self" variable="wait">0</set>
+                <trigger action="send" />
+              </condition>
+            </timer>
+          </timers>
+        </object>
+        <object name="frame">
+          <sprite><bitmap from="hatch" /></sprite>
+          <position><x>332</x><y>52</y></position>
+        </object>
+        <object name="scorelabel">
+          <sprite><text style="hud"><content>score </content><number>status.score</number></text></sprite>
+          <position><x>10</x><y>8</y></position>
+        </object>
+        <object name="slipslabel">
+          <sprite><text style="hud"><content>slips </content><number>status.slips</number><content> of 3</content></text></sprite>
+          <position><x>570</x><y>8</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="belts" action="left" /><play sound="lever" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="belts" action="right" /><play sound="lever" /></input>
+        <input><button>w</button><button>up</button><button>pad1.up</button><button>pad1.a</button><reveal object="fan" /><reveal object="hoist" /><play sound="power" /></input>
+        <input on="release"><button>w</button><button>up</button><button>pad1.up</button><button>pad1.a</button><trigger object="fan" action="off" /><trigger object="hoist" action="off" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="slips"><atleast>3</atleast><push state="over" /></condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>RETURN TO SENDER</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="hatch" wave="noise"><volume>0.2</volume><note pitch="C4">0.04</note></sound>
+    <sound name="lever"><volume>0.25</volume><note pitch="G3">0.04</note><note pitch="C4">0.04</note></sound>
+    <sound name="power" wave="noise"><volume>0.15</volume><note pitch="C4" to="C6">0.25</note></sound>
+    <sound name="right" wave="triangle"><volume>0.4</volume><note pitch="E5">0.06</note><note pitch="A5">0.1</note></sound>
+    <sound name="wrong"><volume>0.35</volume><note pitch="E3" to="A2">0.3</note></sound>
+    <sound name="faster" wave="triangle"><volume>0.4</volume><note pitch="C5">0.07</note><note pitch="E5">0.07</note><note pitch="G5">0.14</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="letter">
+      <row>**************</row>
+      <row>*w**********w*</row>
+      <row>**w********w**</row>
+      <row>***w******w***</row>
+      <row>****w****w****</row>
+      <row>*****w**w*****</row>
+      <row>******ww******</row>
+      <row>**************</row>
+      <row>**************</row>
+      <scale>2</scale>
+      <color>white</color>
+      <color char="w">black</color>
+    </bitmap>
+    <bitmap name="parcel">
+      <row>******bb******</row>
+      <row>******bb******</row>
+      <row>******bb******</row>
+      <row>******bb******</row>
+      <row>******bb******</row>
+      <row>bbbbbbbbbbbbbb</row>
+      <row>******bb******</row>
+      <row>******bb******</row>
+      <row>******bb******</row>
+      <row>******bb******</row>
+      <row>******bb******</row>
+      <row>******bb******</row>
+      <scale>2</scale>
+      <color>white</color>
+      <color char="b">brown</color>
+    </bitmap>
+    <!-- arrows that go the way the belt does -->
+    <bitmap name="slab">
+      <row>gggggggggggggggg</row>
+      <row>ddddkkddddddkkdd</row>
+      <row>ddddddkkddddddkk</row>
+      <row>ddddkkddddddkkdd</row>
+      <row>gggggggggggggggg</row>
+      <scale>2</scale>
+      <color char="g">grey</color>
+      <color char="d">darkgrey</color>
+      <color char="k">orange</color>
+    </bitmap>
+    <bitmap name="slableft">
+      <row>gggggggggggggggg</row>
+      <row>ddkkddddddkkdddd</row>
+      <row>kkddddddkkdddddd</row>
+      <row>ddkkddddddkkdddd</row>
+      <row>gggggggggggggggg</row>
+      <scale>2</scale>
+      <color char="g">grey</color>
+      <color char="d">darkgrey</color>
+      <color char="k">orange</color>
+    </bitmap>
+    <bitmap name="gust">
+      <row>.......*.............................*......</row>
+      <row>......*.*............................*......</row>
+      <row>.....*...*...........................*......</row>
+      <row>....*.....*..........................*......</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>......................*.....................</row>
+      <row>.....................*.*....................</row>
+      <row>....................*...*...................</row>
+      <row>...................*.....*..................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>......................*.....................</row>
+      <row>......................*.....................</row>
+      <row>......................*.....................</row>
+      <row>......................*..............*......</row>
+      <row>......................*.............*.*.....</row>
+      <row>......................*............*...*....</row>
+      <row>..................................*.....*...</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>.....................................*......</row>
+      <row>.....................................*......</row>
+      <row>.......*.............................*......</row>
+      <row>......*.*............................*......</row>
+      <row>.....*...*...........................*......</row>
+      <row>....*.....*..........................*......</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>......................*.....................</row>
+      <row>.....................*.*....................</row>
+      <row>....................*...*...................</row>
+      <row>...................*.....*..................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>......................*.....................</row>
+      <row>......................*.....................</row>
+      <row>......................*.....................</row>
+      <row>......................*..............*......</row>
+      <row>......................*.............*.*.....</row>
+      <row>......................*............*...*....</row>
+      <row>..................................*.....*...</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>.....................................*......</row>
+      <row>.....................................*......</row>
+      <row>.......*.............................*......</row>
+      <row>......*.*............................*......</row>
+      <row>.....*...*...........................*......</row>
+      <row>....*.....*..........................*......</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>......................*.....................</row>
+      <row>.....................*.*....................</row>
+      <row>....................*...*...................</row>
+      <row>...................*.....*..................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>......................*.....................</row>
+      <row>......................*.....................</row>
+      <row>......................*.....................</row>
+      <row>......................*..............*......</row>
+      <row>......................*.............*.*.....</row>
+      <row>......................*............*...*....</row>
+      <row>..................................*.....*...</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>.....................................*......</row>
+      <row>.....................................*......</row>
+      <row>.......*.............................*......</row>
+      <row>......*.*............................*......</row>
+      <row>.....*...*...........................*......</row>
+      <row>....*.....*..........................*......</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>......................*.....................</row>
+      <row>.....................*.*....................</row>
+      <row>....................*...*...................</row>
+      <row>...................*.....*..................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>......................*.....................</row>
+      <row>......................*.....................</row>
+      <row>......................*.....................</row>
+      <row>......................*..............*......</row>
+      <row>......................*.............*.*.....</row>
+      <row>......................*............*...*....</row>
+      <row>..................................*.....*...</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>.....................................*......</row>
+      <row>.....................................*......</row>
+      <row>.......*.............................*......</row>
+      <row>......*.*............................*......</row>
+      <row>.....*...*...........................*......</row>
+      <row>....*.....*..........................*......</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>.......*....................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>......................*.....................</row>
+      <row>.....................*.*....................</row>
+      <row>....................*...*...................</row>
+      <row>...................*.....*..................</row>
+      <row>............................................</row>
+      <row>............................................</row>
+      <row>......................*.....................</row>
+      <row>......................*.....................</row>
+      <row>......................*.....................</row>
+      <scale>2</scale>
+      <color>white</color>
+    </bitmap>
+    <bitmap name="motor">
+      <row>k.k.k.k.k.k.k.k.k.k.k.k.k.k.k.k.k.k.k.k.k.k.</row>
+      <row>gggggggggggggggggggggggggggggggggggggggggggg</row>
+      <row>gggggggggggggggggggggggggggggggggggggggggggg</row>
+      <row>..gggg................................gggg..</row>
+      <scale>2</scale>
+      <color char="k">lightgrey</color>
+      <color char="g">grey</color>
+    </bitmap>
+    <bitmap name="slot">
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>***..........................................................................***</row>
+      <row>***..........................................................................***</row>
+      <row>***dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd***</row>
+      <row>***dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd***</row>
+      <row>***dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd***</row>
+      <row>***dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd***</row>
+      <row>***dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd***</row>
+      <row>***dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd***</row>
+      <row>***dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd***</row>
+      <row>***dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd***</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <scale>2</scale>
+      <color>white</color>
+      <color char="d">darkgrey</color>
+    </bitmap>
+    <bitmap name="van">
+      <row>**............................................................................**</row>
+      <row>**............................................................................**</row>
+      <row>**............................................................................**</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>********************************************************************************</row>
+      <row>*************kkkkkkk*****************************************kkkkkkk************</row>
+      <row>************kkkkkkkkk***************************************kkkkkkkkk***********</row>
+      <row>***********kkkkkkkkkkk*************************************kkkkkkkkkkk**********</row>
+      <row>***********kkkkkkkkkkk*************************************kkkkkkkkkkk**********</row>
+      <row>***********kkkkkkkkkkk*************************************kkkkkkkkkkk**********</row>
+      <row>**********kkkkkkkkkkkkk***********************************kkkkkkkkkkkkk*********</row>
+      <row>...........kkkkkkkkkkk.....................................kkkkkkkkkkk..........</row>
+      <row>...........kkkkkkkkkkk.....................................kkkkkkkkkkk..........</row>
+      <row>...........kkkkkkkkkkk.....................................kkkkkkkkkkk..........</row>
+      <row>............kkkkkkkkk.......................................kkkkkkkkk...........</row>
+      <row>.............kkkkkkk.........................................kkkkkkk............</row>
+      <row>................k...............................................k...............</row>
+      <scale>2</scale>
+      <color>white</color>
+      <color char="k">grey</color>
+    </bitmap>
+    <bitmap name="hatch">
+      <row>gggggggggggggggggggggggggggg</row>
+      <row>gggggggggggggggggggggggggggg</row>
+      <row>gggggggggggggggggggggggggggg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <row>gg........................gg</row>
+      <scale>2</scale>
+      <color char="g">grey</color>
+    </bitmap>
+  </pictures>
+  <demo><seed>5</seed><seconds>34</seconds><press button="num1">0.5</press><release button="num1">0.6</release><press button="a">2.35</press><release button="a">2.45</release><press button="w">3.7</press><release button="w">5.75</release><press button="d">5.85</press><release button="d">5.95</release><press button="w">7.2</press><release button="w">9.25</release><press button="a">9.35</press><release button="a">9.45</release><press button="d">12.85</press><release button="d">12.95</release><press button="w">14.2</press><release button="w">16.25</release><press button="a">16.35</press><release button="a">16.45</release><press button="w">17.7</press><release button="w">19.75</release><press button="d">19.85</press><release button="d">19.95</release><press button="w">31.5</press><release button="w">33.55</release></demo>
+</game>

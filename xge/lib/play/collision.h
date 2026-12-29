@@ -27,6 +27,10 @@ namespace xge
 	// pair whose rules stand on, stop at or bounce off is (touchesByPicture).
 	std::optional<Edge> objectsOverlap(const Object& a, const Object& b, bool byPicture = false);
 
+	// How much of the smaller of the two lies over the other, 0 up to 1: by
+	// their hitboxes, or the boxes of their pictures.
+	float shareCovered(const Object& a, const Object& b);
+
 	// Whether a's hitbox named hitboxA meets b's named hitboxB, as the two
 	// are now (just touching counts). An empty name is any part: its
 	// hitboxes, or its picture when it has none. A pair touching by

@@ -71,7 +71,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [which things](61-which-things.md) | One way to ask what is near, in sight or in an area | Built |
 | [maps that draw themselves](62-maps-that-draw-themselves.md) | A wall drawn from its edge inward; a picture for any one shape | Built |
 | [noticing](63-noticing.md) | A cone of sight, noises, and where something was last seen | Built |
-| [forces](64-forces.md) | Belts, wind, water and blasts | Proposed |
+| [forces](64-forces.md) | Belts, wind, water and blasts | Built |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |
 
 ## Keeping these files

@@ -1136,6 +1136,29 @@
     <xs:sequence>
       <xs:element name="drag" type="valueType" minOccurs="0" />
       <xs:element name="grip" type="valueType" minOccurs="0" />
+      <xs:element name="flow" type="partialVector2Type" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[how fast the ground itself goes (a belt, a river), in pixels a second: lent to what has a <ride /> in its rule about it]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="fluidType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[air, water: something to be in. What has a <mass> and is in it is brought to its speed, the heavier the slower.]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="flow" type="partialVector2Type" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>how fast it goes (a wind, a stream), in pixels a second; left out, it is still</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="drag" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>the seconds in which a thing of mass 1 wholly in it closes half the gap to its speed; left out, 0.3 for air and 0.2 for water</xs:documentation>
+        </xs:annotation>
+      </xs:element>
     </xs:sequence>
   </xs:complexType>
 
@@ -2775,6 +2798,23 @@
           <xs:documentation>forget: the place it has in mind is gone</xs:documentation>
         </xs:annotation>
       </xs:element>
+      <xs:element name="throw">
+        <xs:annotation>
+          <xs:documentation><![CDATA[throw: who="other" or object= gains that much speed straight away from this object, the heavier (its <mass>) the less; what has none is not moved]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType mixed="true">
+          <xs:sequence>
+            <xs:group ref="valueTag" minOccurs="0" />
+            <xs:element name="fade" type="valueType" minOccurs="0">
+              <xs:annotation>
+                <xs:documentation>less the further off, and nothing at that many pixels</xs:documentation>
+              </xs:annotation>
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+          <xs:attributeGroup ref="whoAttribute" />
+        </xs:complexType>
+      </xs:element>
       <xs:element name="reverse" type="emptyType" />
       <xs:element name="stop" type="emptyType" />
       <xs:element name="fire">
@@ -2947,7 +2987,16 @@
           <xs:documentation>land: stand on top of the object touched</xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="ride" type="emptyType" />
+      <xs:element name="ride">
+        <xs:annotation>
+          <xs:documentation>ride: taken along by what it touches, at its speed; with a share (0.33), only while that much of the smaller of the two is over the other</xs:documentation>
+        </xs:annotation>
+        <xs:complexType mixed="true">
+          <xs:sequence>
+            <xs:group ref="valueTag" minOccurs="0" />
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="through" type="emptyType">
         <xs:annotation>
           <xs:documentation><![CDATA[through: on a map with <cells />, the refused step is made after all, into the cell with what is there]]></xs:documentation>
@@ -3940,12 +3989,34 @@
       </xs:element>
       <xs:element name="mass" type="valueType" minOccurs="0">
         <xs:annotation>
-          <xs:documentation>how hard it is to knock; left out, a knock does not move it</xs:documentation>
+          <xs:documentation>how hard it is to knock, to blow along and to throw; left out, none of them moves it</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="density" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>how heavy it is for its size, water being 1: below 1 it floats, that share of it under; left out, water only slows it</xs:documentation>
         </xs:annotation>
       </xs:element>
       <xs:element name="surface" type="surfaceType" minOccurs="0">
         <xs:annotation>
           <xs:documentation><![CDATA[ground: what holds a thing with a <grip> whose middle is over it, in place of its own drag and grip (grass, sand, oil)]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:choice minOccurs="0">
+        <xs:element name="air" type="fluidType">
+          <xs:annotation>
+            <xs:documentation>a stretch of air, a wind if it flows</xs:documentation>
+          </xs:annotation>
+        </xs:element>
+        <xs:element name="water" type="fluidType">
+          <xs:annotation>
+            <xs:documentation><![CDATA[water: it slows what is in it, and holds up what has a <density>]]></xs:documentation>
+          </xs:annotation>
+        </xs:element>
+      </xs:choice>
+      <xs:element name="gravity" type="partialVector2Type" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[what pulls each thing with a <mass> whose middle is in it, in place of its own <acceleration>, whatever its weight]]></xs:documentation>
         </xs:annotation>
       </xs:element>
       <xs:element name="pull" type="targetValueType" minOccurs="0" maxOccurs="unbounded">

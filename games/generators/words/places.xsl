@@ -51,6 +51,32 @@
     <found><xsl:apply-templates select="@* | node()" mode="places" /></found>
   </xsl:template>
 
+  <!-- those in a place told to do something: found, and each told -->
+  <xsl:template match="trigger[@class][distance or sees or seen][not(here or around or beside or touching or nearest)][ancestor::action or ancestor::timer[not(../parent::state)]]" mode="places">
+    <found class="{@class}"><xsl:copy-of select="distance | sees | seen" /><trigger who="other" action="{@action}" /></found>
+  </xsl:template>
+
+  <!-- How fast air, water or ground flows is two numbers of the thing it is of:
+       <variable name="flow-x">, and belt.flow.x is belt.flow-x. -->
+  <xsl:template match="object[*/flow] | group[*/flow] | member[*/flow]" mode="places">
+    <xsl:variable name="flow" select="surface/flow | air/flow | water/flow" />
+    <xsl:copy>
+      <xsl:apply-templates select="@* | node()[not(self::variables)]" mode="places" />
+      <variables>
+        <xsl:apply-templates select="variables/node()" mode="places" />
+        <xsl:for-each select="$flow/x"><variable name="flow-x"><xsl:copy-of select="node()" /></variable></xsl:for-each>
+        <xsl:for-each select="$flow/y"><variable name="flow-y"><xsl:copy-of select="node()" /></variable></xsl:for-each>
+        <xsl:if test="not($flow/x) and $flows-set[. = 'flow.x' or contains(., '.flow.x')]"><variable name="flow-x">0</variable></xsl:if>
+        <xsl:if test="not($flow/y) and $flows-set[. = 'flow.y' or contains(., '.flow.y')]"><variable name="flow-y">0</variable></xsl:if>
+      </variables>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:variable name="flows-set" select="//@variable[contains(., 'flow.')]" />
+  <xsl:template match="@variable[contains(., 'flow.x') or contains(., 'flow.y')]" mode="places">
+    <xsl:attribute name="variable"><xsl:value-of select="concat(substring-before(., 'flow.'), 'flow-', substring-after(., 'flow.'))" /></xsl:attribute>
+  </xsl:template>
+  <xsl:template match="text()[contains(., 'flow.x') or contains(., 'flow.y')][not(parent::content)]" mode="places"><xsl:value-of select="concat(substring-before(., 'flow.'), 'flow-', substring-after(., 'flow.'))" /></xsl:template>
+
   <xsl:key name="named-of-class" match="objects//*[self::object or self::group or self::member][@name]" use="@class" />
   <xsl:template match="chase/@class | aim/@class | hunt/@class" mode="places">
     <xsl:variable name="named" select="key('named-of-class', .)" />

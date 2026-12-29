@@ -40,6 +40,8 @@ The author builds with Visual Studio and vcpkg. Agents build on Linux, often wit
 
 - **Macros in the Windows headers:** `near`, `far`, `min`, `max`, `small`, `interface`, `ERROR`. Never name anything one of them (`-Dnear= -Dfar=` on a syntax-only compile catches it).
 - **Warnings GCC misses,** in tests too: C4702, unreachable code (also a loop whose body always throws, as `fail` does: test the first child with an `if`), and C4459, a local hiding a file-level name.
+- **Headers bring in less of each other:** `std::back_inserter` with no `<iterator>` builds here and stops the build there. Include what each file uses.
+- **C4099:** a type declared as `struct X;` in one header and defined as `class X` in another. `-Wmismatched-tags` finds it.
 - **Reads outside an array** stop a Debug build there. `-D_GLIBCXX_ASSERTIONS` in `CXXFLAGS` stops on them here.
 - **The stack** is 1 MB: no big arrays or deep recursion.
 

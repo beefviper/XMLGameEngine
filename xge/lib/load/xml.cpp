@@ -350,7 +350,41 @@ namespace xge
 			return writtenLine;
 		}
 
-		// A <surface>: its <drag> and <grip>, each if given.
+		// The value of what a game leaves out: 0.
+		WrittenValue zeroValue()
+		{
+			WrittenValue value;
+			value.text = "0";
+			return value;
+		}
+
+		// A <flow>: how fast the ground, the air or the water goes.
+		void readFlow(const XmlNode& flow, WrittenObject& writtenObject, const std::string& where)
+		{
+			const PartialVector2 given = readPartialVector2(flow, where);
+			writtenObject.writtenFlow = WrittenVector2{ given.x.value_or(zeroValue()), given.y.value_or(zeroValue()) };
+		}
+
+		// An <air> or a <water>: its <flow> and <drag>, each if given.
+		void readFluid(const XmlNode& fluid, WrittenObject& writtenObject, const std::string& where)
+		{
+			const std::string here = where + " > <" + fluid.getName() + ">";
+			writtenObject.hasAir = fluid.getName() == "air";
+			writtenObject.hasWater = !writtenObject.hasAir;
+			for (std::unique_ptr<XmlNode> child = fluid.getFirstChild(); child != nullptr; child = child->getNextSibling())
+			{
+				if (child->getName() == "flow") { readFlow(*child, writtenObject, here); }
+				else { writtenObject.writtenFluidDrag = readValue(*child, here); }
+			}
+		}
+
+		void readGravity(const XmlNode& gravity, WrittenObject& writtenObject, const std::string& where)
+		{
+			const PartialVector2 given = readPartialVector2(gravity, where);
+			writtenObject.writtenGravity = WrittenVector2{ given.x.value_or(zeroValue()), given.y.value_or(zeroValue()) };
+		}
+
+		// A <surface>: its <drag>, <grip> and <flow>, each if given.
 		void readSurface(const XmlNode& surface, WrittenObject& writtenObject, const std::string& where)
 		{
 			const std::string here = where + " > <surface>";
@@ -358,6 +392,7 @@ namespace xge
 			for (std::unique_ptr<XmlNode> child = surface.getFirstChild(); child != nullptr; child = child->getNextSibling())
 			{
 				if (child->getName() == "drag") { writtenObject.writtenSurfaceDrag = readValue(*child, here); }
+				else if (child->getName() == "flow") { readFlow(*child, writtenObject, here); }
 				else { writtenObject.writtenSurfaceGrip = readValue(*child, here); }
 			}
 		}
@@ -1905,14 +1940,6 @@ namespace xge
 			for (auto& [name, value] : variables) { out[name] = std::move(value); }
 		}
 
-		// The value of what a game leaves out: 0.
-		WrittenValue zeroValue()
-		{
-			WrittenValue value;
-			value.text = "0";
-			return value;
-		}
-
 		// <maze map="maze">, its <wall class="..." sprite="..." />s, its
 		// <slow class="...">share</slow>s and, upright, its <ladder>s,
 		// <stand>s and <falling> speed.
@@ -2142,6 +2169,10 @@ namespace xge
 			{ "friction", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.writtenFriction = readValue(node, where); } },
 			{ "mass", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.writtenMass = readValue(node, where); } },
 			{ "surface", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readSurface(node, into, where); } },
+			{ "air", readFluid },
+			{ "water", readFluid },
+			{ "gravity", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readGravity(node, into, where); } },
+			{ "density", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.writtenDensity = readValue(node, where); } },
 			{ "facing", [](const XmlNode& node, WrittenObject& into, const std::string&) { into.facing = readText(node); } },
 			{ "maze", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.maze = readMaze(node, where); } },
 			{ "field", readField },

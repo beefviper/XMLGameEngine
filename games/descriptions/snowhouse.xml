@@ -23,7 +23,7 @@
   How it is written:
   * <hop> with <seconds>: a hop between rows takes a moment and passes over
     the water; Pim meets only what it lands on. Water drowns it unless it
-    is on a floe (unless="floe"), and it rides a floe (<ride />).
+    rides a floe (unless="floe"), and that takes a third of it (<ride>).
   * The nights are the <scenes> of the playing state. The ice, the house
     and its door are pieces, taken by the first night; each later night is
     the one before (from=) with its own <variables>: how fast the ice
@@ -319,7 +319,7 @@
           <position><x>110</x><y><subtract><value>shore</value><value>40</value><value>5</value></subtract></y></position>
           <collisions>
             <collision edge="horizontal"><stick /></collision>
-            <collision class="floe"><ride /></collision>
+            <collision class="floe"><ride>0.33</ride></collision>
             <collision class="gull"><ride /></collision>
             <collision class="water" unless="floe"><trigger action="drown" /></collision>
             <collision class="door"><trigger action="home" /></collision>

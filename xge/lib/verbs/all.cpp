@@ -23,7 +23,7 @@ namespace xge
 	// Touching.
 	extern const Verb bounceVerb, deflectVerb, knockVerb, stickVerb, wrapVerb, holeVerb, rideVerb, carryVerb, landVerb, throughVerb, shoveVerb, mergeVerb;
 	// Moving.
-	extern const Verb moveVerb, hopVerb, jumpVerb, climbVerb, goVerb, turnVerb, thrustVerb, swingVerb, stopVerb, reverseVerb, trackVerb, followVerb, shiftVerb;
+	extern const Verb throwVerb, moveVerb, hopVerb, jumpVerb, climbVerb, goVerb, turnVerb, thrustVerb, swingVerb, stopVerb, reverseVerb, trackVerb, followVerb, shiftVerb;
 	// Steering.
 	extern const Verb chaseVerb, aimVerb, huntVerb, wanderVerb;
 	// Noticing.
@@ -47,7 +47,7 @@ namespace xge
 	{
 		static const std::vector<const Verb*> verbs{
 			&bounceVerb, &deflectVerb, &knockVerb, &stickVerb, &wrapVerb, &holeVerb, &rideVerb, &carryVerb, &landVerb, &throughVerb, &shoveVerb, &mergeVerb,
-			&moveVerb, &hopVerb, &jumpVerb, &climbVerb, &goVerb, &turnVerb, &thrustVerb, &swingVerb, &stopVerb, &reverseVerb, &trackVerb, &followVerb, &shiftVerb,
+			&throwVerb, &moveVerb, &hopVerb, &jumpVerb, &climbVerb, &goVerb, &turnVerb, &thrustVerb, &swingVerb, &stopVerb, &reverseVerb, &trackVerb, &followVerb, &shiftVerb,
 			&chaseVerb, &aimVerb, &huntVerb, &wanderVerb, &noiseVerb, &rememberVerb, &forgetVerb,
 			&dieVerb, &resetVerb, &spawnVerb, &despawnVerb, &untouchableVerb, &touchableVerb, &fireVerb, &revealVerb, &dropVerb,
 			&incVerb, &decVerb, &setVerb, &copyVerb, &countVerb, &matchVerb, &rankVerb, &typeVerb,

@@ -29,8 +29,10 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<pivot>` | the point the picture turns about ([turning about a pivot](pictures.md#turning-about-a-pivot)); the position is then where that point sits |
 | `<drag>` | a half-life: the seconds it takes to lose half its speed (`0.57` in Void Drift); 0 or more, 0 is at once |
 | `<friction>` | 0 or more: how much a still surface holds it back, and what brings it to [rest](collisions.md#knocks) |
-| `<mass>` | above 0: how hard it is to [knock](collisions.md#knocks). None: a knock does not move it |
-| `<surface>` | this is ground: a `<drag>` and `<grip>` that a gripping thing over it takes ([surfaces](pictures.md#surfaces)) |
+| `<mass>` | above 0: how hard it is to [knock](collisions.md#knocks), to blow along and to `<throw>`. None: nothing of that moves it |
+| `<density>` | how heavy it is for its size, [water](#air-water-and-gravity) being 1: below that it floats |
+| `<surface>` | this is ground: a `<drag>` and `<grip>` that a gripping thing over it takes, and a `<flow>` that carries what rides it ([surfaces](pictures.md#surfaces)) |
+| `<air>`, `<water>`, `<gravity>` | something to be in, which moves what has a `<mass>` ([air, water and gravity](#air-water-and-gravity)) |
 | `<pull object="sun">strength</pull>` | that much more speed, in pixels a second each second, toward the nearest of that name; several add up |
 | `<seek object="ship">degrees</seek>` | a homing missile: its way turns toward the nearest of that name, at most that many degrees a second, keeping its speed |
 | `<light>`, `<dark>` | how far it lights; drawn only when lit ([light and dark](pictures.md#light-and-dark)) |
@@ -66,6 +68,32 @@ A group's member, a map's piece and a piece of the top-level `<objects>` have th
 | any of these with `object="board"` | the same, measured from that object as it starts: `<centered object="board" />`, `<right object="board"><offset>8</offset></right>`. The board comes before it in the file |
 
 A half written `update="live"` [follows](format.md#live-numbers-of-an-object) what it reads every frame.
+
+### Air, water and gravity
+
+An object may be a stretch of air or of water, or a place with a pull of its own. Its shape is its box, `<hidden />` if it is not to be seen, and it moves only what has a `<mass>`: shots, texts and scenery without one are left alone.
+
+```xml
+<object name="fan">                      <!-- a column of rising air -->
+  ...
+  <air><flow><x>-30</x><y>-420</y></flow></air>
+</object>
+<object name="pond">                     <!-- a slow stream -->
+  ...
+  <water><flow><x>8</x></flow></water>
+</object>
+<object name="hoist">                    <!-- everything falls up -->
+  ...
+  <gravity><y>-400</y></gravity>
+</object>
+```
+
+- **`<air>` and `<water>` bring what is in them to their speed:** `<flow>`, in pixels a second, or to a stop with none. `<drag>` is a half-life: the seconds in which a thing of mass 1, wholly in it, closes half the gap (left out, 0.3 for air and 0.2 for water). A mass of 2 takes twice as long, and a thing half in it too. So Updraft's fan lifts a letter (mass 1) while a parcel (mass 4) falls through.
+- **`<water>` also holds up** what says its `<density>`, water being 1: a cork of 0.3 comes to rest with three tenths of it under, and a banger of 1.6 sinks slowly. The lift is against the thing's own `<acceleration>`, so with none it neither rises nor sinks. With no `<density>` a thing is only slowed.
+- **`<gravity>` takes the place of the `<acceleration>`** of each thing whose middle is in it, whatever its mass; a half left out is 0, and `<gravity />` is weightless. Of several, the last in the file counts.
+- **One out of play does nothing,** so a `<reveal>` and a `<die />` switch a fan on and off.
+- **`fan.flow.x` and `fan.flow.y`** are [live numbers](format.md#live-numbers-of-an-object).
+- What climbs a ladder feels none of them.
 
 ### Numbers only
 

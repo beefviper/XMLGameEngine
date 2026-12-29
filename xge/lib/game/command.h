@@ -107,10 +107,14 @@ namespace xge
 	// it comes back in from the opposite one (see CommandExecutor::wrap).
 	struct CmdWrap {};
 
-	// <ride /> - in a collision rule about an object it is touching: the
-	// object rides along with that other one, at its velocity, for as long
-	// as they keep touching (see CommandExecutor::ride).
-	struct CmdRide {};
+	// <ride />, <ride>0.33</ride> - in a collision rule about an object it is
+	// touching: the object rides along with that other one, at its velocity,
+	// for as long as they keep touching, or for as long as that share of the
+	// smaller of the two is over the other.
+	struct CmdRide
+	{
+		float share{};
+	};
 
 	// <carry /> - in a collision rule about an object it is touching: the
 	// object picks that one up and takes it wherever it goes, until it
@@ -460,6 +464,17 @@ namespace xge
 		Name target;
 	};
 	struct CmdForget {};
+
+	// <throw who="other">400<fade>120</fade></throw> - everything in play of
+	// that name with a <mass> gains that much speed, over its mass, straight
+	// away from the middle of the object running it: less the further off,
+	// and nothing at `fade` pixels. See Game::throwAway.
+	struct CmdThrow
+	{
+		Name target;
+		float speed{};
+		std::optional<float> fade;
+	};
 
 	// <wander>1</wander> - for an object that walks a <maze>:
 	// at every tile it takes an open way at random, never back the way it
@@ -996,7 +1011,7 @@ namespace xge
 	using Command = std::variant<
 		CmdBounce, CmdStick, CmdReset, CmdDie, CmdWrap, CmdRide, CmdCarry, CmdDrop, CmdTrack, CmdDeflect, CmdKnock, CmdHole, CmdReverse,
 		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdPushState, CmdPopState,
-		CmdFire, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType, CmdNoise, CmdRemember, CmdForget>;
+		CmdFire, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType, CmdNoise, CmdRemember, CmdForget, CmdThrow>;
 
 	struct LoadedCommand
 	{
@@ -1261,6 +1276,7 @@ namespace xge
 	struct WrittenJump { WrittenValue height; static auto values(auto& own) { return std::tie(own.height); } };
 
 	// <knock>N</knock>: how much of the knock bounces back, 0 to 1; left out, all.
+	struct WrittenRide { std::optional<WrittenValue> share; static auto values(auto& own) { return std::tie(own.share); } };
 	struct WrittenKnock { std::optional<WrittenValue> bounce; static auto values(auto& own) { return std::tie(own.bounce); } };
 
 	// <pass member="N" />: whose turn it is next; left out, the next player's.
@@ -1310,6 +1326,7 @@ namespace xge
 	// <retreat object="...">N</retreat><search /></hunt> in a maze (a hunt
 	// by hops is a WrittenHop): tiles ahead of the one hunted, a partner, what
 	// it backs off to within that many tiles, and the shortest way.
+	struct WrittenThrow { WrittenValue speed; std::optional<WrittenValue> fade; static auto values(auto& own) { return std::tie(own.speed, own.fade); } };
 	struct WrittenNoise { WrittenValue reach; std::vector<std::string> past; static auto values(auto& own) { return std::tie(own.reach); } };
 	struct WrittenHunt
 	{
@@ -1385,7 +1402,7 @@ namespace xge
 	using WrittenOwn = std::variant<std::monostate, WrittenBounce, WrittenHop, WrittenSpawn,
 		WrittenInc, WrittenDec, WrittenSet, WrittenJump, WrittenKnock, WrittenPass, WrittenReveal, WrittenGo, WrittenWander, WrittenClimb,
 		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenAim, WrittenShift,
-		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace, WrittenNoise>;
+		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace, WrittenNoise, WrittenThrow, WrittenRide>;
 
 	// Each number among a verb's own parts that was written: a WrittenValue, or
 	// an optional one, or pair, that holds something.

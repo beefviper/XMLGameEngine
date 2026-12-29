@@ -65,6 +65,9 @@ namespace xge
 		Store<Object::Follows> follows;
 		Store<Object::Unholed> unholed;
 		Store<Object::Surface> surfaces;
+		Store<Object::Flow> flows;
+		Store<Object::Fluid> fluids;
+		Store<Object::Gravity> gravities;
 		Store<Object::OnPath> onPaths;
 		Store<Object::Flight> flights;
 		Store<Object::Field> fields;

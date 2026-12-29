@@ -1,0 +1,159 @@
+<!-- updraft.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 29, 2026 -->
+
+<!--
+  What Updraft should do.
+
+  The hatch says what comes next in three numbers: what (1 a letter, 2 a parcel), the
+  hole it goes to (1 upstairs left, 2 the left van, 3 the right van, 4 upstairs right),
+  and how long it has waited. "letter" and "parcel" are a piece just dropped, with the
+  hatch then shut for good, so that nothing follows it.
+-->
+<tests game="updraft" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a day: no points, no slips, the power off, and the belt going right</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="status" variable="score"><equal>0</equal></expect>
+    <expect class="power" total="count"><equal>0</equal></expect>
+    <expect object="belts" sprite="right" />
+  </test>
+  <test name="hatch" from="playing">
+    <says>the hatch sends a piece, and another in its time</says>
+    <expect class="mail" total="count"><equal>1</equal><within>1.5</within></expect>
+    <expect sound="hatch"><within>4</within></expect>
+  </test>
+  <test name="shown" from="playing">
+    <says>and shows what comes next: a letter for upstairs left is a red one</says>
+    <set variable="hatch.what">1</set> <set variable="hatch.goes">1</set>
+    <trigger object="hatch" action="show" />
+    <expect object="hatch" sprite="letterred"><within>0.1</within></expect>
+    <set variable="hatch.what">2</set> <set variable="hatch.goes">4</set>
+    <trigger object="hatch" action="show" />
+    <expect object="hatch" sprite="parcelyellow"><within>0.1</within></expect>
+  </test>
+
+  <test name="letter" from="playing">
+    <says>a letter for the van at the left drops on to the belt, and is blue</says>
+    <wait>0.1</wait>
+    <set variable="hatch.what">1</set> <set variable="hatch.goes">2</set>
+    <set variable="hatch.wait">10</set>
+    <expect class="mail" total="count"><equal>1</equal><within>0.3</within></expect>
+    <set variable="hatch.wait">-900</set>
+    <wait>0.1</wait>
+    <expect object="letter.1" sprite="blue" />
+  </test>
+  <test name="parcel" from="playing">
+    <says>and so does a parcel</says>
+    <wait>0.1</wait>
+    <set variable="hatch.what">2</set> <set variable="hatch.goes">2</set>
+    <set variable="hatch.wait">10</set>
+    <expect class="mail" total="count"><equal>1</equal><within>0.3</within></expect>
+    <set variable="hatch.wait">-900</set>
+    <wait>0.1</wait>
+    <expect object="parcel.1" sprite="blue" />
+  </test>
+
+  <test name="carried" from="letter">
+    <says>it lies on the belt and goes along at the belt's speed</says>
+    <wait>1.1</wait>
+    <expect object="letter.1" variable="y"><above>280</above></expect>
+    <expect object="letter.1" variable="y"><below>284</below></expect>
+    <expect object="letter.1" variable="velocity.x"><equal>0</equal></expect>
+    <remember name="before" object="letter.1" />
+    <wait>0.5</wait>
+    <expect object="letter.1" variable="x"><above><add><value>before.x</value><value>50</value></add></above></expect>
+    <expect object="letter.1" variable="x"><below><add><value>before.x</value><value>60</value></add></below></expect>
+  </test>
+  <test name="turned" from="carried">
+    <says>and back once the belt is turned round</says>
+    <remember name="before" object="letter.1" />
+    <tap button="a" />
+    <expect sound="lever" />
+    <expect object="belts" sprite="left" />
+    <wait>0.5</wait>
+    <expect object="letter.1" variable="x"><below><subtract><value>before.x</value><value>50</value></subtract></below></expect>
+    <tap button="right" />
+    <expect object="belts" sprite="right" />
+  </test>
+
+  <test name="van" from="letter">
+    <says>with the power off a letter falls into the left van: its own, 10 points</says>
+    <tap button="left" />
+    <expect class="mail" total="count"><equal>0</equal><within>6</within></expect>
+    <expect object="status" variable="score"><equal>10</equal></expect>
+    <expect object="status" variable="slips"><equal>0</equal></expect>
+  </test>
+  <test name="wrong" from="letter">
+    <says>in the right one it is a slip</says>
+    <expect class="mail" total="count"><equal>0</equal><within>6</within></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+    <expect object="status" variable="slips"><equal>1</equal></expect>
+  </test>
+  <test name="lifted" from="letter">
+    <says>the fan lifts a letter to the hole over it</says>
+    <set variable="letter.1.goes">1</set>
+    <tap button="a" />
+    <press button="w" />
+    <expect sound="power"><within>0.1</within></expect>
+    <expect class="mail" total="count"><equal>0</equal><within>8</within></expect>
+    <expect object="status" variable="score"><equal>10</equal></expect>
+  </test>
+  <test name="too-heavy" from="parcel">
+    <says>and a parcel falls through its wind, into the van</says>
+    <tap button="a" />
+    <press button="up" />
+    <expect class="mail" total="count"><equal>0</equal><within>8</within></expect>
+    <expect object="status" variable="score"><equal>10</equal></expect>
+  </test>
+  <test name="hoisted" from="parcel">
+    <says>which the hoist at the other end lifts as it does a letter</says>
+    <set variable="parcel.1.goes">4</set>
+    <press button="w" />
+    <expect class="mail" total="count"><equal>0</equal><within>8</within></expect>
+    <expect object="status" variable="score"><equal>10</equal></expect>
+  </test>
+  <test name="dropped" from="hoisted">
+    <says>the power is on only while W is held</says>
+    <expect class="power" total="count"><equal>2</equal></expect>
+    <release button="w" />
+    <expect class="power" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="faster" from="letter">
+    <says>every eighth right one the belt goes faster and the hatch sends sooner</says>
+    <set variable="status.sorted">7</set>
+    <tap button="a" />
+    <expect object="status" variable="pace"><equal>122</equal><within>6</within></expect>
+    <expect object="status" variable="gap"><below>3</below></expect>
+    <expect object="status" variable="next"><equal>16</equal></expect>
+    <tap button="d" />
+    <expect object="belts.1" variable="flow.x"><equal>122</equal></expect>
+  </test>
+  <test name="over" from="letter">
+    <says>the third slip ends the day, and Space starts another</says>
+    <set variable="status.slips">2</set>
+    <expect state="over"><within>6</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+  <test name="paused" from="playing">
+    <says>Pause holds everything still, and lets it go on</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="waited">hatch.wait</remember>
+    <wait>1</wait>
+    <expect object="hatch" variable="wait"><equal>waited</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+  <test name="demo">
+    <says>left alone, the title shows how it is played</says>
+    <expect state="playing"><within>12</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+</tests>

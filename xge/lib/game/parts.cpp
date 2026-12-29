@@ -73,6 +73,9 @@ namespace xge
 		follows.remove(id);
 		unholed.remove(id);
 		surfaces.remove(id);
+		flows.remove(id);
+		fluids.remove(id);
+		gravities.remove(id);
 		onPaths.remove(id);
 		flights.remove(id);
 		fields.remove(id);
@@ -120,6 +123,9 @@ namespace xge
 		copyPart(follows, from.follows, id);
 		copyPart(unholed, from.unholed, id);
 		copyPart(surfaces, from.surfaces, id);
+		copyPart(flows, from.flows, id);
+		copyPart(fluids, from.fluids, id);
+		copyPart(gravities, from.gravities, id);
 		copyPart(onPaths, from.onPaths, id);
 		copyPart(flights, from.flights, id);
 		copyPart(fields, from.fields, id);

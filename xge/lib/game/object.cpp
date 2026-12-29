@@ -607,6 +607,18 @@ namespace xge
 		}
 	}
 
+	namespace
+	{
+		bool hasFlow(const Parts& parts, const Object& object) { return parts.flows.has(object.id); }
+		float& flowNumber(Parts& parts, Object& object, float Vector2f::* half)
+		{
+			if (Object::Flow* flow = parts.flows.find(object.id)) { return flow->speed.*half; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
+	}
+
 	const std::vector<LivePart>& liveParts()
 	{
 		static const std::vector<LivePart> parts{
@@ -620,6 +632,8 @@ namespace xge
 			{ "light", [](Parts&, Object& o) -> float& { return o.light; }, true, nullptr },
 			{ "angle", [](Parts& p, Object& o) -> float& { return sightNumber(p, o, &Object::Sight::angle); }, true, hasSight },
 			{ "reach", [](Parts& p, Object& o) -> float& { return sightNumber(p, o, &Object::Sight::reach); }, true, hasSight },
+			{ "flow.x", [](Parts& p, Object& o) -> float& { return flowNumber(p, o, &Vector2f::x); }, false, hasFlow },
+			{ "flow.y", [](Parts& p, Object& o) -> float& { return flowNumber(p, o, &Vector2f::y); }, false, hasFlow },
 			{ "blink", [](Parts&, Object& o) -> float& { return o.blink; }, true, nullptr },
 			{ "speed", [](Parts&, Object& o) -> float& { if (!o.motion.speedHeld) { o.motion.speed = lengthOf(o.velocity); } return o.motion.speed; }, false, nullptr },
 			{ "column", [](Parts& p, Object& o) -> float& { return placeNumber(p, o, &Object::Cells::Place::column); }, false, hasPlace },

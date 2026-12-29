@@ -120,6 +120,22 @@ namespace xge
 		return found;
 	}
 
+	float shareCovered(const Object& a, const Object& b)
+	{
+		float most = 0.0f;
+		forParts(a, b, false, [&](std::size_t partA, std::size_t partB)
+		{
+			const Box one = boxOf(a, partA);
+			const Box other = boxOf(b, partB);
+			const float across = std::min(one.position.x + one.size.x, other.position.x + other.size.x) - std::max(one.position.x, other.position.x);
+			const float down = std::min(one.position.y + one.size.y, other.position.y + other.size.y) - std::max(one.position.y, other.position.y);
+			const float smaller = std::min(one.size.x * one.size.y, other.size.x * other.size.y);
+			if (across > 0.0f && down > 0.0f && smaller > 0.0f) { most = std::max(most, across * down / smaller); }
+			return false;
+		});
+		return most;
+	}
+
 	bool touchesWith(const Object& a, const std::string& hitboxA, const Object& b, const std::string& hitboxB)
 	{
 		// The parts it may be: those of that name, or with none every part.

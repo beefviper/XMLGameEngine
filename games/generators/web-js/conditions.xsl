@@ -387,7 +387,7 @@ function speedOf(thing) {
   <xsl:template match="condition" mode="on-one-line">
     <xsl:param name="last" select="''" />
     <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::any)]" />
-    <xsl:value-of select="count($runs) = 1 and $last = '' and not($runs/self::condition or $runs/self::enter[otherwise or @way and $scenes[not(ways/way/@name = current()/enter/@way)]] or @on)" />
+    <xsl:value-of select="count($runs) = 1 and $last = '' and not($runs/self::condition or $runs/self::found or $runs/self::enter[otherwise or @way and $scenes[not(ways/way/@name = current()/enter/@way)]] or @on)" />
   </xsl:template>
 
   <!-- The conditions in one: the first that holds runs, and what is <otherwise>
@@ -423,7 +423,7 @@ function speedOf(thing) {
           </xsl:choose>
           <xsl:text>else </xsl:text>
           <xsl:choose>
-            <xsl:when test="count(*) = 1 and not(condition)"><xsl:apply-templates select="*" mode="do"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:when>
+            <xsl:when test="count(*) = 1 and not(condition or found)"><xsl:apply-templates select="*" mode="do"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>&#10;</xsl:text></xsl:when>
             <xsl:otherwise>
               <xsl:text>{&#10;</xsl:text>
               <xsl:call-template name="commands"><xsl:with-param name="things" select="*" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="concat($indent, '  ')" /></xsl:call-template>
@@ -471,7 +471,7 @@ function speedOf(thing) {
   </xsl:template>
 
   <xsl:template name="conditions">
-    <xsl:if test="(//found/distance or //distance[not(*) or remembered] or $watchers or $hearers) and not(//aim or //chase or //seek or //pull)"><xsl:call-template name="aiming" /></xsl:if>
+    <xsl:if test="(//throw or //found/distance or //distance[not(*) or remembered] or $watchers or $hearers) and not(//aim or //chase or //seek or //pull)"><xsl:call-template name="aiming" /></xsl:if>
     <xsl:call-template name="sensing" />
     <xsl:if test="//sees | //seen | //noise/past">
       <xsl:text>

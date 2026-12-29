@@ -1,10 +1,10 @@
 # Forces
 
-**Status:** Words proposed, none agreed by the author yet and nothing built ([plan, block F](../plan.md#f-forces)).
+**Status:** Built. What each word does: [air, water and gravity](../reference/objects.md#air-water-and-gravity), [surfaces](../reference/pictures.md#surfaces), [`<ride>` and `<throw>`](../reference/commands.md#touching).
 
 ## What is wanted
 
-Belts, rivers, wind, water and blasts: things moved by where they are, and not by a key or a rule of their own. Today a floe can lend its speed (`<ride />`), a star can pull (`<pull>`) and grass can slow a car (`<surface>`). Still ground carries nothing, nothing blows, nothing floats, and a game must work out each thing's share of a blast itself.
+Belts, rivers, wind, water and blasts: things moved by where they are, and not by a key or a rule of their own. A floe could lend its speed (`<ride />`), a star pull (`<pull>`) and grass slow a car (`<surface>`), but still ground carried nothing, nothing blew, nothing floated, and a game had to work out each thing's share of a blast itself.
 
 ## Who is moved
 
@@ -26,37 +26,36 @@ This comes first, as a river that sweeps away shots and score texts is of no use
 ```
 
 - **A `<flow>` is a speed,** in pixels a second, a half left out being 0. It is lent and not given, as a log's is: the thing stops where the belt ends, and a walker going against it is slowed by just that much.
-- **Of several under it,** the one beneath its middle counts, so two belts that meet do not carry it twice as fast.
-- It is a live number, so a lever can turn a belt round.
+- **Of several under it,** the one nearest its middle counts, so two belts that meet do not carry it twice as fast.
+- **`flow.x` and `flow.y` are live numbers,** so a lever can turn a belt round.
+- **How much of it must be on** is the ride's to say. A belt takes along whatever it touches: `<ride />`. A log across a river wants a hopper to be on it: `<ride>0.33</ride>` is a third of the smaller of the two. Below that it is not on the log, and so an `unless="logs"` beside it asks the same third, or a hopper could stand in the water, neither riding nor drowning.
 
-### Something to be in
-
-Wind and water are one thing: a stuff that things are in, which may be going somewhere, and which brings them to its own speed.
+### Air and water
 
 ```xml
 <object name="fan">                               <!-- a column of rising air -->
-  <fluid><flow><y>-220</y></flow><drag>0.4</drag></fluid>
+  <air><flow><y>-220</y></flow></air>
 </object>
 
-<object name="pond">
-  <fluid><drag>0.5</drag><density>1</density></fluid>
-</object>
+<object name="pond"><water /></object>
 ```
+
+What is in one is brought to its speed: along by a wind, to a stop by still water.
 
 | Tag | Says | Left out |
 |---|---|---|
 | `<flow>` | which way it goes, and how fast | it is still |
-| `<drag>` | a half-life: the seconds in which a thing of mass 1 closes half the gap to its speed; one of mass 2 takes twice as long | it does not slow or carry |
-| `<density>` | how heavy it is for its size | it holds nothing up |
+| `<drag>` | a half-life: the seconds in which a thing of mass 1 closes half the gap to its speed; one of mass 2 takes twice as long | 0.3 for air, 0.2 for water |
 
 - **A leaf in a wind ends at the wind's speed,** as a real one does. A push that only adds speed would have it go ever faster.
-- **What floats** says its own `<density>`, beside its `<mass>`: a cork 0.3, a stone 2.5. In a pond of 1 the cork rests with three tenths of it under, and the stone sinks slowly. What falls is what floats: the lift is against the thing's own `<acceleration>`.
-- **How much of it is in** the fluid is how much its box is covered, so it slows as it goes under and does not jerk at the edge.
-- **The shape** is the object's picture, `<hidden />` if it is not to be seen.
+- **Water holds things up,** which is the only difference between the two. What floats says its own `<density>`, beside its `<mass>`, with water as 1: a cork 0.3, a stone 2.5. The cork rests with three tenths of it under, and the stone sinks slowly. With no `<density>` a thing is only slowed.
+- **What falls is what floats:** the lift is against the thing's own `<acceleration>`.
+- **How much of it is in** is how much its box is covered, so it slows as it goes under and does not jerk at the edge.
+- **The shape** is the object's box, `<hidden />` if it is not to be seen.
 
 ### A gravity of its own
 
-A zone where things fall up, or not at all: `<gravity><y>-300</y></gravity>` on an object, in place of the `<acceleration>` of what is inside. Weight makes no difference to it, as everything falls alike.
+A zone where things fall up, or not at all: `<gravity><y>-300</y></gravity>` on an object, in place of the `<acceleration>` of what has a `<mass>` and its middle inside. How much a mass makes no difference to it, as everything falls alike.
 
 ### A blast
 
@@ -80,23 +79,28 @@ Finding what is near, and what a wall shelters, is said already by [places](61-w
 
 | | Why not |
 |---|---|
-| `<wind>` and `<water>`, a word each | the same three numbers twice, and a river of lava or a cloud of gas would want a third |
+| One `<fluid>` for air and water, with a flow, a drag and a density | first proposed. The author chose a word each: they say what they are, and need fewer numbers. Two that turn out to be one are easily joined later, as jump, hop and leap could be and are better apart |
+| A share for a belt too, or none for a log | what must be mostly on one thing need only touch the other |
 | A `<blast>` that finds, throws and hurts | it would say again what places say, and every game hurts in its own way |
 | `class=` on each flow, for who it moves | said again on every belt; the thing itself knows whether it rides |
 | Everything moved unless it says not | shots, texts and scenery would all have to |
 | `<push>` for a wind or a throw | it is a state's word already |
 
-## For the author
+## How it is worked out
 
-Each has a recommended answer, used above:
+What a thing is in is asked once a frame, of where it is **halfway through** it, and its speed is then changed half before the move and half after. Asked of where the frame began, a cork would bob a little higher each time, and by more the longer the frame.
 
-1. **Who is moved:** by `<ride />` and `<mass>`, as they are now. Or each belt and wind names the classes it moves.
-2. **Wind and water as one `<fluid>`.** Or a word each, which reads more plainly and says the same twice.
-3. **A blast as `<throw>` with places around it.** Or a `<blast>` that does it all in one line, and hurts only in the ways it was given.
-4. **The games:** a mail loft with belts to turn round and fans that lift the letters and not the parcels; and a duck pond, where bangers thrown in drive toy ducks to their nests, stones sink, and reeds shelter. Both are original.
+Being brought to a speed is a sum with an exact answer (the gap halves in so many seconds), so a gust ends the same at 30 frames a second and at 200.
+
+Written out, `flow.x` and `flow.y` are two plain numbers of the thing's own, and what is found and thrown is a loop with a test in it ([writing out](41-writing-out.md)).
+
+## The games
+
+- **Updraft,** a mail loft: a belt to turn round, a fan that lifts the letters and not the parcels, and a hoist that lifts both.
+- **Puddle Pop,** a duck pond: bangers dropped in drive toy ducks to their nests, a slow stream works against it, and reeds shelter.
 
 ## Later
 
 - A wind that weakens with distance, gusts, and flows that turn in a circle (a whirlpool).
 - Waves on the water, and a splash.
-- [Block B](../plan.md#b-bodies)'s solver takes the same forces, so nothing here may count on how a thing is moved.
+- [Block B](../plan.md#b-bodies)'s solver takes the same forces, so nothing here counts on how a thing is moved.

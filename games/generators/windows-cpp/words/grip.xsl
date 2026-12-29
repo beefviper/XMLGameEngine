@@ -12,14 +12,14 @@
 
   <xsl:variable name="gripping" select="$kinds[grip or ancestor::group/grip]" />
   <xsl:variable name="slithering" select="$gripping[not(heading or ancestor::group/heading)]" />
-  <xsl:variable name="surfaces" select="$kinds[surface or ancestor::group/surface]" />
+  <xsl:variable name="surfaces" select="$kinds[(. | ancestor::group)/surface[drag or grip]]" />
 
   <xsl:template match="object/grip | group/grip" mode="knows"><xsl:if test="not(../heading or ancestor::group/heading)"><xsl:choose>
     <xsl:when test="not(..//land and ../acceleration/y)">of what is turned no way</xsl:when>
     <xsl:when test="$gripping[heading or ancestor::group/heading]">of what walks, beside what is turned</xsl:when>
   </xsl:choose></xsl:if></xsl:template>
   <xsl:template match="object/surface | group/surface | surface/drag | surface/grip" mode="knows" />
-  <xsl:template match="surface" mode="knows" priority="1"><xsl:if test="not(drag and grip)">that leaves one as it is</xsl:if></xsl:template>
+  <xsl:template match="surface[drag or grip]" mode="knows" priority="1"><xsl:if test="not(drag and grip)">that leaves one as it is</xsl:if></xsl:template>
 
   <xsl:template name="ground-type">
     <xsl:if test="$surfaces">

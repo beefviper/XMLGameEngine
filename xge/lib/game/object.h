@@ -120,6 +120,7 @@ namespace xge
 		WrittenCondition writtenCheck;
 		std::optional<Condition> check;
 		int line{ 0 }; // of its <collision> tag in the game file; 0 when not known
+		float unlessShare{}; // CollisionRule::unlessShare
 	};
 
 	// One screen edge's rules: their commands in file order, and where each
@@ -205,6 +206,9 @@ namespace xge
 		Name filterClass;
 		Name filterObject;
 		Name unlessClass;
+		// How much of it has to be on one of that class to count: the share
+		// its own rule about them takes to ride one (CmdRide); 0, any touch.
+		float unlessShare{};
 		Name throughClass;          // see WrittenCollisionRule
 
 		Name whileSprite;
@@ -748,6 +752,16 @@ namespace xge
 		// above), each if written.
 		std::optional<WrittenValue> writtenSurfaceDrag;
 		std::optional<WrittenValue> writtenSurfaceGrip;
+		// <flow>, in a <surface>, an <air> or a <water>: how fast that goes.
+		std::optional<WrittenVector2> writtenFlow;
+		// <air> or <water>: something to be in, and its <drag> if written.
+		bool hasAir{ false };
+		bool hasWater{ false };
+		std::optional<WrittenValue> writtenFluidDrag;
+		// <gravity>: the pull on what is inside it.
+		std::optional<WrittenVector2> writtenGravity;
+		// <density>: how heavy it is for its size, water being 1.
+		std::optional<WrittenValue> writtenDensity;
 		// <pull object="sun">strength</pull>s: what pulls it, and how hard.
 		std::vector<std::pair<std::string, WrittenValue>> writtenPulls;
 		// <seek object="ship">degrees</seek>: what it turns toward, and how
@@ -800,11 +814,11 @@ namespace xge
 			{
 				visit(*each);
 			}
-			for (std::optional<WrittenVector2>* each : { &writtenAcceleration, &writtenPivot })
+			for (std::optional<WrittenVector2>* each : { &writtenAcceleration, &writtenPivot, &writtenFlow, &writtenGravity })
 			{
 				if (*each) { visit((*each)->x); visit((*each)->y); }
 			}
-			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenLight, &writtenAngle, &writtenReach, &writtenGrip })
+			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenFluidDrag, &writtenDensity, &writtenLight, &writtenAngle, &writtenReach, &writtenGrip })
 			{
 				if (*each) { visit(**each); }
 			}
@@ -2310,6 +2324,10 @@ namespace xge
 			// none, is not knocked at all: a wall, a floor.
 			float mass{};
 
+			// <density>: how heavy it is for its size, water being 1; 0, when
+			// it has none, is not held up by a <water>.
+			float density{};
+
 			// What its pull, thrust and drag changed its velocity by this
 			// step, so the step's move is made at the mean of its velocity
 			// before and after: a constant pull's v t + a t t / 2 (sweptMotion).
@@ -2338,8 +2356,45 @@ namespace xge
 		{
 			float drag{};
 			float grip{ std::numeric_limits<float>::infinity() };
+			// It is a <surface> with a <flow>, going now.
+			bool flows{ false };
 		};
 		Ground ground;
+
+		// How fast a <surface>, an <air> or a <water> goes, and what a reset
+		// puts back. A part (Parts::flows), for one with a <flow> only.
+		struct Flow
+		{
+			Vector2f speed;
+			Vector2f start;
+		};
+		// <air>, <water>: what is in it, and has a <mass>, is brought to its
+		// speed, losing the difference at the rate `drag` for a mass of 1; and
+		// a water holds up what has a <density>. A part (Parts::fluids).
+		struct Fluid
+		{
+			float drag{};
+			bool water{ false };
+		};
+		// <gravity>: what pulls each thing with a <mass> whose middle is in it,
+		// in place of its own <acceleration>. A part (Parts::gravities).
+		struct Gravity
+		{
+			Vector2f pull;
+		};
+		// What this object is in this frame, of those (findSurroundings,
+		// play/frame.cpp): a rate its speed is lost at, over its mass; what the
+		// flows add to it a second; how much of its own pull the water takes
+		// off; and a gravity in place of its own.
+		struct Surroundings
+		{
+			float drag{};
+			Vector2f push;
+			float lift{};
+			std::optional<Vector2f> gravity;
+			bool any{ false };
+		};
+		Surroundings around;
 
 		// What something lies on, as it was: its name, where it was and the
 		// way it faced.
@@ -2442,6 +2497,9 @@ namespace xge
 		// `hopPending` is a hop queued by a hop.*() action, made at the start
 		// of the next frame's move (playOneFrame).
 		Vector2f riding{};
+		// How far its middle is from the flowing ground it rides, so that of
+		// two belts under it the nearer carries it.
+		float fromFlow{ std::numeric_limits<float>::infinity() };
 		Vector2f hopPending{};
 
 		// What it carries (<carry />): the name of one other object (`what`),

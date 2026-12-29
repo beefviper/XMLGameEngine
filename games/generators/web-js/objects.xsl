@@ -37,7 +37,7 @@
   <xsl:template match="group/columns[not(*)] | group/rows[not(*)] | group/padding | padding/x | padding/y" mode="knows" />
   <xsl:template match="group[columns or rows]/member" mode="knows" priority="3">laid out in columns and rows</xsl:template>
 
-  <xsl:template match="group[columns or rows]/variables/variable[not(@update = 'live')][* or string(number(.)) = 'NaN']" mode="knows" priority="3">worked out, of a thing laid out in columns and rows</xsl:template>
+  <xsl:template match="group[columns or rows]/variables/variable[not(@update = 'live')][* or string(number(.)) = 'NaN' and not(normalize-space(.) = /game/variables/variable[not(@update = 'live')]/@name)]" mode="knows" priority="3">worked out, of a thing laid out in columns and rows</xsl:template>
 
   <!-- So many of one kind, all alike (../words/prepare.xsl). -->
   <xsl:template match="group/places | places/place | place/position | place/velocity | place/position/x | place/position/y | place/velocity/x | place/velocity/y" mode="knows" />
@@ -184,7 +184,7 @@
 
   <!-- The objects and groups that move or can be met. The rest are only seen,
        where they are. -->
-  <xsl:variable name="moving" select="$met-in-cells | $movable[velocity or member/velocity or places/place/velocity or row/velocity or collisions or maze or rides or .//follow[@path] or ancestor-or-self::*/actions/action/move
+  <xsl:variable name="moving" select="$met-in-cells | $movable[count(. | $felt) = count($felt) or velocity or member/velocity or places/place/velocity or row/velocity or collisions or maze or rides or .//follow[@path] or ancestor-or-self::*/actions/action/move
       or (. | member)[count(. | $changed-things) = count($changed-things)][key('changed', @name)[contains(@variable, '.velocity') or //collision and (contains(concat(@variable, ' '), '.x ') or contains(concat(@variable, ' '), '.y '))]]]" />
 
   <!-- Those with a function that puts them where they start: every one with a
@@ -484,6 +484,7 @@
     <xsl:apply-templates select="$kind" mode="pull-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="swing-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="ground-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="$kind" mode="force-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="blink-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:for-each select="$kind/mass | $kind/drag | $kind/grip | $kind/friction">
       <xsl:value-of select="concat($indent, name(), ': ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>,&#10;</xsl:text>

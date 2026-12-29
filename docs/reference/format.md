@@ -98,6 +98,7 @@ A `<random>` is drawn at load and again whenever its object comes back into play
 | `object.width`, `object.height` | its size (its sprite's footprint); meant for `<position>` |
 | `object.timer` | a named object timer's [time left](timers.md#time-left) |
 | `object.x`, `.y`, `.velocity.x`, `.velocity.y`, `.heading`, `.altitude`, `.rise`, `.light`, `.blink`, `.speed` | **live numbers**: its top left, how it goes (`speed` how fast, read only; in a touch rule, as the touch happened), its [height](pictures.md#height-and-shadows), [light](pictures.md#light-and-dark), [blinking](pictures.md#poses-mirror-grip-and-blinking) |
+| `belt.flow.x`, `belt.flow.y` | how fast its [ground](pictures.md#surfaces), [air or water](objects.md#air-water-and-gravity) goes |
 
 An object's own `<variable>` named like a size or live number (`width`, `x`) wins over it.
 

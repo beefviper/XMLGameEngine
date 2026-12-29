@@ -1,0 +1,67 @@
+<!-- dustmill.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 29, 2026 -->
+
+<!-- What Dustmill should do. -->
+<tests game="dustmill" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="carried">
+    <says>the belt takes the mouse back, and slows it when it walks the other way</says>
+    <wait>1</wait>
+    <expect object="mouse" variable="x"><atleast>79</atleast></expect> <expect object="mouse" variable="x"><atmost>81</atmost></expect>
+    <remember name="was" object="mouse" />
+    <press button="d" /> <wait>1</wait> <release button="d" />
+    <expect object="mouse" variable="x"><atleast><add><value>was.x</value><value>38</value></add></atleast></expect>
+    <expect object="mouse" variable="x"><atmost><add><value>was.x</value><value>42</value></add></atmost></expect>
+    <expect object="mouse" variable="y"><equal>108</equal></expect>
+  </test>
+
+  <test name="turned">
+    <says>one belt turned round takes it the other way</says>
+    <set variable="belts.1.flow.x">50</set> <set variable="mouse.x">20</set>
+    <wait>1</wait>
+    <expect object="mouse" variable="x"><atleast>68</atleast></expect> <expect object="mouse" variable="x"><atmost>72</atmost></expect>
+  </test>
+
+  <test name="jumps">
+    <says>it jumps, and comes down</says>
+    <wait>0.1</wait>
+    <tap button="w" />
+    <expect object="mouse" variable="y"><below>74</below><within>0.6</within></expect>
+    <expect object="mouse" variable="y"><equal>108</equal><within>1</within></expect>
+  </test>
+
+  <test name="lifted">
+    <says>the vent lifts it off its feet, and shut lets it down again</says>
+    <set variable="mouse.x">232</set>
+    <wait>0.1</wait> <press button="v" />
+    <expect object="mouse" variable="y"><below>60</below><within>1</within></expect>
+    <release button="v" /> <tap button="x" />
+    <expect object="mouse" variable="y"><equal>108</equal><within>3</within></expect>
+  </test>
+
+  <test name="floats">
+    <says>half as heavy as water, it floats half under</says>
+    <set variable="mouse.x">320</set> <set variable="mouse.y">100</set>
+    <wait>15</wait>
+    <expect object="mouse" variable="y"><atleast>113</atleast></expect> <expect object="mouse" variable="y"><atmost>115</atmost></expect>
+  </test>
+
+  <test name="chaff">
+    <says>chaff is still after a second in still air, and what is in the well stays there</says>
+    <wait>1</wait>
+    <expect object="chaff.1" variable="velocity.x"><atleast>2</atleast></expect> <expect object="chaff.1" variable="velocity.x"><atmost>3</atmost></expect>
+    <expect object="chaff.2" variable="x"><atleast>71</atleast></expect> <expect object="chaff.2" variable="x"><atmost>76</atmost></expect>
+    <expect object="mote" variable="y"><equal>40</equal></expect>
+  </test>
+
+  <test name="puffed">
+    <says>the bellows throws the mouse off, half as fast as it would a mass of 1</says>
+    <set variable="mouse.x">232</set> <set variable="mouse.y">60</set>
+    <remember name="was" object="mouse" />
+    <tap button="space" />
+    <expect object="mouse" variable="velocity.x"><above>70</above></expect>
+    <expect object="mouse" variable="velocity.y"><below>-70</below></expect>
+  </test>
+</tests>

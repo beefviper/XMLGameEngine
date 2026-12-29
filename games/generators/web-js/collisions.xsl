@@ -112,12 +112,16 @@
   <xsl:variable name="unless-drawn" select="$by-drawing and $unless-things[count(. | $drawn) = count($drawn)]" />
   <xsl:template match="@unless" mode="among">
     <xsl:param name="it" />
-    <xsl:value-of select="concat(' &amp;&amp; !touchesAny(', $it, ', ')" />
+    <!-- on it only by as much as it takes to ride it -->
+    <xsl:variable name="ride" select="ancestor::*[self::object or self::group]/collisions/collision[@class = current()]/ride[node()][1]" />
+    <xsl:value-of select="concat(' &amp;&amp; !', substring('touchesAny', 1, 10 * not($ride)), substring('isMostlyOn', 1, 10 * boolean($ride)), '(', $it, ', ')" />
     <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$movable[ancestor-or-self::*[@class][1]/@class = current()]" /></xsl:call-template>
+    <xsl:for-each select="$ride"><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each>
     <xsl:text>)</xsl:text>
   </xsl:template>
   <xsl:template name="touches-any">
-    <xsl:if test="$unlesses">
+    <xsl:call-template name="riding-share" />
+    <xsl:if test="$unlesses[not(count(. | $shared-unlesses) = count($shared-unlesses))]">
       <xsl:text>
 // Whether a thing is on any of some others now.
 function touchesAny(thing, others) {
@@ -230,11 +234,11 @@ function touchesAny(thing, others) {
   <xsl:variable name="counts"><xsl:for-each select="$grids"><n><xsl:value-of select="sum(columns[not(*)]) * (1 - not(rows)) * sum(rows[not(*)]) + (sum(columns[not(*)]) * not(rows) + sum(rows[not(*)]) * not(columns)) + sum(@many)" /></n></xsl:for-each></xsl:variable>
   <xsl:variable name="crowded" select="$touches and sum(exsl:node-set($counts)/n[string(number(.)) != 'NaN']) &gt; 150" />
 
-  <xsl:key name="verb" match="collision/* | hears/* | frame/* | full/* | line/* | action/* | input/*[not(self::button)] | condition/* | otherwise/* | timer/* | then/* | starts/distribute | picked/send" use="name()" />
+  <xsl:key name="verb" match="collision/* | found/* | hears/* | frame/* | full/* | line/* | action/* | input/*[not(self::button)] | condition/* | otherwise/* | timer/* | then/* | starts/distribute | picked/send" use="name()" />
 
   <!-- The verbs the game uses, each once, a function each. -->
   <xsl:template name="verbs">
-    <xsl:for-each select="(//collision/* | //hears/* | //frame/* | //checks/*/* | //action/* | //input/* | //condition/* | //otherwise/* | //timer/* | //then/* | //starts/distribute | //picked/send)[generate-id() = generate-id(key('verb', name())[1])]">
+    <xsl:for-each select="(//collision/* | //found/* | //hears/* | //frame/* | //checks/*/* | //action/* | //input/* | //condition/* | //otherwise/* | //timer/* | //then/* | //starts/distribute | //picked/send)[generate-id() = generate-id(key('verb', name())[1])]">
       <xsl:sort select="name()" />
       <xsl:apply-templates select="." mode="function-of" />
     </xsl:for-each>

@@ -61,6 +61,7 @@ struct Cell
     <xsl:call-template name="sheet-type" />
     <xsl:call-template name="path-type" />
     <xsl:call-template name="ground-type" />
+    <xsl:call-template name="force-types" />
     <xsl:call-template name="light-types" />
     <xsl:call-template name="friction-types" />
     <xsl:call-template name="walk-types" />
@@ -107,21 +108,22 @@ struct Thing
     <xsl:if test="$numbered">&#9;int number = 0; // among the others made while the game runs&#10;</xsl:if>
     <xsl:if test="$untouched">&#9;bool touchable = true;&#10;</xsl:if>
     <xsl:if test="$gaining">&#9;sf::Vector2f acceleration; // what it gains in speed, a second&#10;</xsl:if>
-    <xsl:if test="$riders">&#9;sf::Vector2f riding; // how fast <xsl:choose><xsl:when test="//ride">what it stands on</xsl:when><xsl:otherwise>what carries it</xsl:otherwise></xsl:choose> takes it along&#10;<xsl:if test="//ride">&#9;bool rode = false; // something took it along in the last frame&#10;</xsl:if></xsl:if>
+    <xsl:if test="$riders">&#9;sf::Vector2f riding; // how fast <xsl:choose><xsl:when test="//ride">what it stands on</xsl:when><xsl:otherwise>what carries it</xsl:otherwise></xsl:choose> takes it along&#10;<xsl:if test="$flowing">&#9;float off = 0; // how far its middle is from that&#10;</xsl:if><xsl:if test="//ride">&#9;bool rode = false; // something took it along in the last frame&#10;</xsl:if></xsl:if>
     <xsl:call-template name="stride-fields" />
     <xsl:call-template name="carry-fields" />
     <xsl:call-template name="altitude-fields" />
     <xsl:call-template name="light-fields" />
     <xsl:call-template name="sight-fields" />
     <xsl:call-template name="foot-fields" />
-    <xsl:if test="//drag">&#9;float drag = 0; // the seconds it takes to lose half its speed&#10;</xsl:if>
+    <xsl:if test="//drag[not(parent::air or parent::water)]">&#9;float drag = 0; // the seconds it takes to lose half its speed&#10;</xsl:if>
     <xsl:call-template name="ground-fields" />
+    <xsl:call-template name="force-fields" />
     <xsl:call-template name="path-fields" />
     <xsl:call-template name="swing-fields" />
     <xsl:call-template name="friction-fields" />
     <xsl:call-template name="walk-fields" />
     <xsl:call-template name="leap-fields" />
-    <xsl:if test="//knock">&#9;float mass = 0; // none: as heavy as can be&#10;</xsl:if>
+    <xsl:if test="$weighed-in">&#9;float mass = 0; // none: as heavy as can be&#10;</xsl:if>
     <xsl:if test="$pixels-or-boxes">&#9;bool byPixels = false; // touched where it is drawn, not by its box&#10;</xsl:if>
     <xsl:if test="$maps">&#9;Cell cell; // in a map&#10;</xsl:if>
     <xsl:if test="$leaving">&#9;bool gone = false; // out of the game, and soon off its list&#10;</xsl:if>
@@ -638,6 +640,7 @@ constexpr float slack = 0.0001f;
     <xsl:apply-templates select="$fields[@name = $field-riders/rides/@object]" mode="paint-call" />
     <xsl:if test="$its[count(. | $leaping) = count($leaping)]"><xsl:value-of select="concat('&#9;&#9;leapOn(', $list, ', elapsed);&#10;')" /></xsl:if>
     <xsl:apply-templates select="$its[count(. | $climbers) = count($climbers)]" mode="climb-call"><xsl:with-param name="list" select="$list" /></xsl:apply-templates>
+    <xsl:apply-templates select="$its[count(. | $with-flow) = count($with-flow)]" mode="flow-call" />
     <xsl:if test="$its[count(. | $gripping) = count($gripping)]">
       <xsl:if test="$surfaces"><xsl:value-of select="concat('&#9;&#9;findGround(', $list, ');&#10;')" /></xsl:if>
       <xsl:value-of select="concat('&#9;&#9;grip(', $list, ', elapsed);&#10;')" />
@@ -647,7 +650,18 @@ constexpr float slack = 0.0001f;
     <xsl:apply-templates select="$its[count(. | $seekers) = count($seekers)]" mode="seek-call" />
     <xsl:variable name="gains" select="$its[count(. | $gaining) = count($gaining)] | $its/member[count(. | $gaining) = count($gaining)] | $its//thrust" />
     <xsl:if test="$its[count(. | $footed) = count($footed)]"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { thing->grounded = false; } // until it lands again&#10;')" /></xsl:if>
-    <xsl:if test="$drags or $gains">
+    <xsl:variable name="feels" select="$its[count(. | $felt) = count($felt)]" />
+    <xsl:if test="$feels"><xsl:value-of select="concat('&#9;&#9;feel(', $list, ', elapsed);&#10;')" /></xsl:if>
+    <!-- where anything of the game is in air or water, one sum for them all -->
+    <xsl:variable name="as-one" select="$felt and ($feels or $drags or $gains)" />
+    <xsl:if test="$as-one">
+      <xsl:text>		// half the change of speed before the move and half after, so that a thing goes
+		// as far whatever a frame's length
+		const float halfway = elapsed / 2;
+</xsl:text>
+      <xsl:value-of select="concat('&#9;&#9;changeSpeeds(', $list, ', halfway);&#10;')" />
+    </xsl:if>
+    <xsl:if test="($drags or $gains) and not($as-one)">
       <xsl:text>		// half the </xsl:text><xsl:choose><xsl:when test="$gains and $drags">slowing and the push</xsl:when><xsl:when test="$gains">push</xsl:when><xsl:otherwise>slowing</xsl:otherwise></xsl:choose><xsl:text> before the move and half after, so that
 		// a thing goes as far whatever a frame's length
 		const float halfway = elapsed / 2;
@@ -688,8 +702,13 @@ constexpr float slack = 0.0001f;
         <xsl:value-of select="concat($and-there, ' }&#10;')" />
       </xsl:when>
     </xsl:choose>
-    <xsl:if test="$gains"><xsl:value-of select="concat('&#9;&#9;speedUp(', $list, ', halfway);&#10;')" /></xsl:if>
-    <xsl:if test="$drags"><xsl:value-of select="concat('&#9;&#9;slowDown(', $list, ', halfway);&#10;')" /></xsl:if>
+    <xsl:choose>
+      <xsl:when test="$as-one"><xsl:value-of select="concat('&#9;&#9;changeSpeeds(', $list, ', halfway);&#10;')" /></xsl:when>
+      <xsl:otherwise>
+        <xsl:if test="$gains"><xsl:value-of select="concat('&#9;&#9;speedUp(', $list, ', halfway);&#10;')" /></xsl:if>
+        <xsl:if test="$drags"><xsl:value-of select="concat('&#9;&#9;slowDown(', $list, ', halfway);&#10;')" /></xsl:if>
+      </xsl:otherwise>
+    </xsl:choose>
     <xsl:apply-templates select="$fields[@name = $field-riders/rides/@object]" mode="keep-in" />
     <xsl:if test="$its//collisions//carry"><xsl:call-template name="hold-carried"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:if>
     <xsl:if test="count(. | $followings) = count($followings)"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="follow-name" /><xsl:text>();&#10;</xsl:text></xsl:if>

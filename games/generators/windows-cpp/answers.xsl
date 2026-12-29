@@ -200,7 +200,7 @@ int main()
           <xsl:value-of select="concat($call, ') { return its_.', $call, '; });&#10;')" />
       </xsl:for-each>
       <xsl:for-each select="ancestor-or-self::*[self::object or self::member or self::group]/variables/variable">
-        <xsl:value-of select="concat($indent, $it, '.number(', $called, ', &quot;', @name, '&quot;, ', $field, '.')" /><xsl:call-template name="member-name" /><xsl:text>);&#10;</xsl:text>
+        <xsl:value-of select="concat($indent, $it, '.number(', $called, ', &quot;', substring('flow.', 1, 5 * starts-with(@name, 'flow-')), substring(@name, 1 + 5 * starts-with(@name, 'flow-')), '&quot;, ', $field, '.')" /><xsl:call-template name="member-name" /><xsl:text>);&#10;</xsl:text>
       </xsl:for-each>
       <!-- as the program does it, where it ever does -->
       <xsl:variable name="become">

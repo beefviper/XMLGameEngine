@@ -458,7 +458,7 @@
             <hitbox><horizontal>6</horizontal><vertical>4</vertical></hitbox>
             <collision class="hazard" unless="nests"><trigger action="lose" /></collision>
             <collision class="water" unless="logs"><trigger action="drown" /></collision>
-            <collision class="logs"><ride /></collision>
+            <collision class="logs"><ride>0.33</ride></collision>
             <collision edge="horizontal"><trigger action="lose" /></collision>
           </collisions>
           <actions>

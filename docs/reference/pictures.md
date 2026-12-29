@@ -413,7 +413,20 @@ A piece with a `<surface>` is ground that changes how a gripping thing goes:
 </group>
 ```
 
-While its middle is over a surface (in play, drawn or not), a thing with a `<grip>` has that surface's `<drag>` and `<grip>` instead of its own; over several, the last in the file. Things without a `<grip>` (a shot, a path follower) feel nothing.
+While its middle is over a surface (in play, drawn or not), a thing with a `<grip>` has that surface's `<drag>` and `<grip>` instead of its own; over several, the last in the file. Things without a `<grip>` (a shot, a path follower) feel nothing of these two.
+
+**Ground that goes** has a `<flow>`, in pixels a second: a belt, a river, a moving stair. It carries each thing whose rule about it is a [`<ride />`](commands.md#touching), grip or none:
+
+```xml
+<group name="belts" class="belt">
+  ...
+  <surface><flow><x>110</x></flow></surface>
+</group>
+...
+<collision class="belt"><land /><ride /></collision>      <!-- on a letter -->
+```
+
+The speed is lent, so a thing stops where the belt ends, and a walker against it is slowed by just that much. Of several belts touched, the one nearest its middle has it. `belts.1.flow.x` is a [live number](format.md#live-numbers-of-an-object): Updraft's keys turn its belt round.
 
 ### Turning about a pivot
 

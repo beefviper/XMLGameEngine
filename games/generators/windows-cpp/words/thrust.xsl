@@ -167,7 +167,7 @@ inline bool burn(float&amp; fuel, float seconds)
 	return true;
 }
 </xsl:if>
-    <xsl:if test="$gaining">
+    <xsl:if test="$gaining and not($felt)">
 // What each gains in speed by itself or is pushed to.
 inline void speedUp(const std::vector&lt;Thing*&gt;&amp; things, float seconds)
 {

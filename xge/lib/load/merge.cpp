@@ -107,7 +107,7 @@ namespace xge
 				if (tag == "collision") { return Match::Added; }
 				return tag == "solid" || tag == "hitbox" ? Match::All : Match::Tag;
 			}
-			if (parent == "position" || parent == "velocity" || parent == "acceleration" || parent == "pivot" || parent == "padding") { return Match::Tag; }
+			if (parent == "position" || parent == "velocity" || parent == "acceleration" || parent == "pivot" || parent == "padding" || parent == "flow" || parent == "gravity") { return Match::Tag; }
 			if (tag == "hears") { return Match::Added; }
 			if (tag == "sprite" || tag == "animation") { return Match::Whole; }
 			if (tag == "group" || tag == "object") { return Match::Deep; }
