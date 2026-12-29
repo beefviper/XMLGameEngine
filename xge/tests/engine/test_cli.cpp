@@ -368,6 +368,11 @@ TEST_CASE("physics picks how things move, and measure asks for what it took", "[
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "stepped", "--physics-rate", "0" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "stepped", "--physics", "swept" }), CliError);
 
+	CHECK(parseCommandLine({ "volley" }).search == WaySearch::Breadth);
+	CHECK(parseCommandLine({ "crumbs", "--search", "astar" }).search == WaySearch::AStar);
+	CHECK_THROWS_AS(parseCommandLine({ "crumbs", "--search", "luck" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "crumbs", "--search", "shared", "--search", "shared" }), CliError);
+
 	CHECK_FALSE(parseCommandLine({ "volley" }).measure);
 	CHECK(parseCommandLine({ "volley", "--measure" }).measure);
 	CHECK(parseCommandLine({ "volley", "--measure-to", "work.csv" }).measure);

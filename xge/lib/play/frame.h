@@ -11,6 +11,7 @@
 #include "game/types.h"
 #include "play/geometry.h"
 #include "play/physics.h"
+#include "play/search.h"
 
 #include <array>
 #include <cstddef>
@@ -143,6 +144,9 @@ namespace xge
 		// How things are moved and their touches found.
 		virtual Physics physics() const noexcept { return {}; }
 
+		// How its hunters look for a way through a maze.
+		virtual WaySearch searching() const noexcept { return WaySearch::Breadth; }
+
 		// Whether the object is in play: shown in the current state and not
 		// dead. Nothing else is animated, moved, pulled or touched.
 		virtual bool inPlay(const Object& object) = 0;
@@ -239,6 +243,8 @@ namespace xge
 
 		// The room the frame's move works in, kept from frame to frame.
 		MoveLists& moveLists() noexcept { return roomToMove; }
+		// What finds ways through a maze, and the maps it has kept.
+		Searcher& searcher() noexcept { return finder; }
 
 		// The tiles of the <map> named `map` (empty when there is none),
 		// found once for the whole game: a map's pieces never move from
@@ -265,6 +271,7 @@ namespace xge
 		std::vector<signed char> answered;
 		std::map<std::string, MazeGrid> mazeGrids;
 		MoveLists roomToMove;
+		Searcher finder;
 	};
 
 	// Plays one frame of a game, in the one order every game runs in:

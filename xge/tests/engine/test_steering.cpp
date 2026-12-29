@@ -379,30 +379,6 @@ TEST_CASE("a leg with a <bend> goes round an arc to the same end, flown or track
 	CHECK_NOTHROW(load("-270"));
 }
 
-TEST_CASE("mazeDistances: the fewest steps from every tile to one, round walls, and none where there is no way", "[steering][maze]")
-{
-	// # is a wall; T the tile counted to.
-	const std::vector<std::string> rows{
-		"#####",
-		"#T#.#",
-		"#.#.#",
-		"#...#",
-		"###.#" };
-	const auto blocked = [&](int column, int row) { return rows[static_cast<std::size_t>(row)][static_cast<std::size_t>(column)] == '#'; };
-	const std::vector<int> steps = mazeDistances(5, 5, 1, 1, blocked);
-	const auto at = [&](int column, int row) { return steps[static_cast<std::size_t>(row * 5 + column)]; };
-	CHECK(at(1, 1) == 0);
-	CHECK(at(1, 3) == 2);
-	CHECK(at(3, 1) == 6); // round the wall between, not through it
-	CHECK(at(3, 4) == 5);
-	CHECK(at(0, 0) == -1); // a wall
-	CHECK(at(2, 1) == -1);
-
-	// Shut in: no way from anywhere else.
-	const std::vector<int> shut = mazeDistances(5, 5, 1, 1, [&](int column, int row) { return blocked(column, row) || (column == 1 && row == 2); });
-	CHECK(shut[static_cast<std::size_t>(3 * 5 + 1)] == -1);
-}
-
 TEST_CASE("a <hunt> with <search /> takes the shortest way to a target behind a wall, where the nearest-tile rule circles", "[steering][maze]")
 {
 	// A ring whose one way out (top right) first leads away from the

@@ -6,13 +6,14 @@
 // Plays each game given as xgecli --playtest does, in an engine built with
 // pass.cpp, and prints the sums a frame of it takes: a line for each part of
 // the frame and each kind of sum, tab between.
-//   xgecount [stepped|whole] <seeds> <seconds> <step> <game.xml>...
+//   xgecount [stepped|whole] [dijkstra|astar|shared] <seeds> <seconds> <step> <game.xml>...
 
 #include "parts.h"
 
 #include "engine/playtest.h"
 #include "engine/unseen.h"
 #include "play/physics.h"
+#include "play/search.h"
 
 #include <algorithm>
 #include <array>
@@ -88,16 +89,19 @@ namespace
 
 int main(int argc, char** argv)
 {
-	const std::string first = argc > 1 ? argv[1] : "";
-	if (first == "stepped" || first == "whole")
+	for (; argc > 1; --argc, ++argv)
 	{
-		xge::setUsualPhysics({ first == "whole" ? xge::Physics::Method::Whole : xge::Physics::Method::Stepped });
-		--argc;
-		++argv;
+		const std::string way = argv[1];
+		if (way == "stepped") { xge::setUsualPhysics({ xge::Physics::Method::Stepped }); }
+		else if (way == "whole") { xge::setUsualPhysics({ xge::Physics::Method::Whole }); }
+		else if (way == "dijkstra") { xge::setUsualSearch(xge::WaySearch::Dijkstra); }
+		else if (way == "astar") { xge::setUsualSearch(xge::WaySearch::AStar); }
+		else if (way == "shared") { xge::setUsualSearch(xge::WaySearch::Shared); }
+		else { break; }
 	}
 	if (argc < 5)
 	{
-		std::cerr << "usage: xgecount [stepped|whole] <seeds> <seconds> <step> <game.xml>...\n";
+		std::cerr << "usage: xgecount [stepped|whole] [dijkstra|astar|shared] <seeds> <seconds> <step> <game.xml>...\n";
 		return EXIT_FAILURE;
 	}
 	xge::PlaytestWants wants;

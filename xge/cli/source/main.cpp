@@ -49,6 +49,7 @@ int main(int argc, char* argv[])
 		}
 
 		xge::setUsualPhysics(options.physics);
+		xge::setUsualSearch(options.search);
 
 		// The games folder (descriptions/ and assets/) is looked for in the
 		// working directory, next to the program, and one folder above it (see

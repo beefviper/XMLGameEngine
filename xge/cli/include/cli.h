@@ -8,6 +8,7 @@
 #include "audio/audio.h"
 #include "engine/log.h"
 #include "play/physics.h"
+#include "play/search.h"
 #include "window/window.h"
 #include "xml/document.h"
 
@@ -95,6 +96,8 @@ namespace xge
 		// --physics NAME, --physics-rate N: how things are moved and their
 		// touches found, in every game this run plays.
 		Physics physics;
+		// --search NAME: how a hunter finds its way through a maze.
+		WaySearch search{ WaySearch::Breadth };
 
 		// --measure: what each frame takes and does (Work, engine/work.h) is
 		// shown once the play is over; --measure-to file, written there too as

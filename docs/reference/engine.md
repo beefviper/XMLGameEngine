@@ -65,6 +65,21 @@ Everything else is shared: which pairs are looked at, what a touch is, its rules
 
 Design: [two physics](../designs/65-two-physics.md).
 
+### Four searches
+
+How a hunter with [`<search />`](commands.md#steering) finds the shortest way through its maze is one of four, picked by the program (`Game::searchBy`, `setUsualSearch`; [`--search`](programs.md)), never by the game file. All go out from the target, and where ways are equal all take the same one:
+
+| Name | How |
+|---|---|
+| `breadth`, the default | a step at a time, over the whole map |
+| `dijkstra` | the cheapest tile first, a tile the hunter's `<slow>` halves its speed on costing double: the quickest way, not the shortest |
+| `astar` | the tiles that lead toward the hunter first; every tile costs the same |
+| `shared` | breadth first, the map of distances kept for whoever hunts the same tile while the maze looks the same |
+
+The code is `play/search.cpp`. How many tiles a frame's searches took up is in [`--measure`](programs.md#what-a-frame-takes) (maze tiles searched).
+
+Design: [finding a way](../designs/66-finding-a-way.md).
+
 ## Backends
 
 | Job | Interface | Libraries |
@@ -154,7 +169,7 @@ With Visual Studio add `-C Debug`. The long ones are every game:
 cmake -S . -B build/count -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang \
 	-DXGE_COUNT=ON -DXGE_OUTPUT_ROOT=$PWD/build/count/output
 cmake --build build/count --target xgecount
-cd games && ../build/count/output/Release/xgecount 1 20 0.0166667 descriptions/volley.xml   # seeds, seconds, step, games; `stepped` or `whole` before them for that physics
+cd games && ../build/count/output/Release/xgecount 1 20 0.0166667 descriptions/volley.xml   # seeds, seconds, step, games; before them `stepped` or `whole` for that physics, `dijkstra`, `astar` or `shared` for that search
 ```
 
 A game is played as `--playtest` plays it, and its title's frames are left out. A line is the game, the part of the frame, the sum, the frames, then the mean, the middle, the 99th in a hundred and the worst frame. The parts are `moves`, `touches`, `maze`, `rules`, `other`, `computer` (all a computer player tries out) and `game`, which is all but the computer's. The same seed gives the same counts.
@@ -200,6 +215,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/geometry.cpp`, `play/collision.cpp` | touching (box, circle, swept, pixel walk, `contactOf`) and the verbs' arithmetic |
 | | `play/verbs.cpp`, `play/executor.cpp` | what several verbs and the frame do to an object; running a list of commands by their verbs |
 | | `play/maze.cpp` | walking a map's tiles |
+| | `play/search.cpp` | the shortest way through them, by any of [four searches](#four-searches) |
 | | `play/fields.cpp` | a field claimed by drawing lines: its polygons and picture, its riders, closing a line |
 | | `play/numbers.h` | the one-number operations of a value (`sign`, `sine`, `cosine`) |
 | pictures | `picture/bitmap.cpp`, `outline.cpp`, `svg.cpp`, `image.cpp`, `font.cpp`, `color.cpp` | pixels, flips and turns; a tile of a [wall](pictures.md#outlines), by the ones beside it (`game/outlines.cpp` finds those); SVG with lunasvg; picture sheets cut and shrunk (`<pictures>`); text, and the engine's two fonts (`picture/fonts/`, put into the programs by the build); colour names |

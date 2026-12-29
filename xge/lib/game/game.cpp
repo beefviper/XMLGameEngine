@@ -282,7 +282,11 @@ namespace xge
 	std::unique_ptr<Game> Game::makeCopy() const
 	{
 		std::unique_ptr<Game> made = copier ? copier() : nullptr;
-		if (made) { made->playBy(movedBy); }
+		if (made)
+		{
+			made->playBy(movedBy);
+			made->searchBy(searchedBy);
+		}
 		return made;
 	}
 

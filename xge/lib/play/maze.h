@@ -10,7 +10,6 @@
 #include "game/object.h"
 #include "game/types.h"
 
-#include <functional>
 #include <vector>
 
 namespace xge
@@ -22,12 +21,6 @@ namespace xge
 	// nearest-tile rule, no search: how it gets stuck is part of the play.
 	// A maze with <ladder>s is upright, seen from the side: a walker climbs
 	// only on a ladder, and falls where nothing holds it up, told or not.
-
-	// The fewest steps from each tile of a grid `columns` by `rows` to the
-	// tile at toColumn, toRow, going across or up and down and never onto
-	// a tile `blocked` says holds a wall; -1 where there is no way. Row by
-	// row: the tile at column, row is [row * columns + column].
-	std::vector<int> mazeDistances(int columns, int rows, int toColumn, int toRow, const std::function<bool(int, int)>& blocked);
 
 	// <go>, <hunt> and <wander>: what a maze walker, or a field's rider,
 	// does from now on.

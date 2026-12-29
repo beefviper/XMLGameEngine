@@ -5,8 +5,8 @@
 
 #include "play/maze.h"
 
-#include "engine/work.h"
 #include "play/geometry.h"
+#include "play/search.h"
 #include "game/random.h"
 #include "game/words.h"
 #include "play/verbs.h"
@@ -21,10 +21,6 @@ namespace xge
 {
 	namespace
 	{
-		// The four ways in the order a tie between them goes to the first, as
-		// the classic maze chases break one: up, left, down, right.
-		constexpr Direction ways[]{ Direction::Up, Direction::Left, Direction::Down, Direction::Right };
-
 		Direction opposite(Direction way) noexcept
 		{
 			switch (way)
@@ -379,7 +375,7 @@ namespace xge
 				}
 
 				std::vector<Direction> choices;
-				for (const Direction way : ways)
+				for (const Direction way : kWays)
 				{
 					if (open(column, row, way, going, moving)) { choices.push_back(way); }
 				}
@@ -426,69 +422,56 @@ namespace xge
 				return best;
 			}
 
-			// <search />: of the choices, the one whose next tile is fewest
-			// steps from the target's tile (on the map, the nearest tile to
-			// it); none when no choice leads there.
+			// <search />: of the choices, the one that begins the shortest
+			// way to the target's tile (on the map, the nearest tile to it);
+			// none when no choice leads there. Worked out at each choice:
+			// walls come and go (dug, knocked down, mended) while its target
+			// stands still.
 			std::optional<Direction> searched(int column, int row, const std::vector<Direction>& choices, const Vector2f& point) const
 			{
-				const int toColumn = std::clamp(static_cast<int>(std::floor((point.x - grid.origin.x) / grid.tile.x)), 0, grid.columns - 1);
-				const int toRow = std::clamp(static_cast<int>(std::floor((point.y - grid.origin.y) / grid.tile.y)), 0, grid.rows - 1);
-				// Worked out at each choice: walls come and go (dug, knocked
-				// down, mended) while its target stands still.
-				const std::vector<int> stepsThere = upright() ? stepsBack(toColumn, toRow)
-					: mazeDistances(grid.columns, grid.rows, toColumn, toRow, [this](int c, int r) { return blocked(c, r); });
-
-				std::optional<Direction> best;
-				int fewest = 0;
-				for (const Direction way : choices)
-				{
-					const Vector2f step = unit(way);
-					const int nextColumn = column + static_cast<int>(step.x);
-					const int nextRow = row + static_cast<int>(step.y);
-					if (!grid.onMap(nextColumn, nextRow)) { continue; }
-					const int steps = stepsThere[static_cast<std::size_t>(nextRow) * static_cast<std::size_t>(grid.columns) + static_cast<std::size_t>(nextColumn)];
-					if (steps >= 0 && (!best || steps < fewest))
-					{
-						best = way;
-						fewest = steps;
-					}
-				}
-				return best;
+				const Tile there{ std::clamp(static_cast<int>(std::floor((point.x - grid.origin.x) / grid.tile.x)), 0, grid.columns - 1),
+					std::clamp(static_cast<int>(std::floor((point.y - grid.origin.y) / grid.tile.y)), 0, grid.rows - 1) };
+				// An untouchable wall is still a wall to an upright one: it
+				// plans over the maze as it was built, and falls into a hole.
+				planning = upright();
+				const std::optional<Direction> way = rules.searcher().firstStep(rules.searching(), Seen(*this), { column, row }, there, choices);
+				planning = false;
+				return way;
 			}
 
-			// Searching, an untouchable wall is still a wall: a hunter
-			// plans over the maze as it was built, and falls into a hole.
 			mutable bool planning{ false };
 
-			// Upright, the fewest steps from each tile to the target's, by the
-			// steps canStep allows, some of them one way only (a fall, a
-			// ladder's top): out from the target, each tile whose step leads
-			// onto one already reached. -1 where there is no way.
-			std::vector<int> stepsBack(int toColumn, int toRow) const
+			// The maze as this walker plans over it: by the steps canStep
+			// allows, some of them, upright, one way only (a fall, a
+			// ladder's top).
+			class Seen : public Ground
 			{
-				planning = true;
-				const auto at = [this](int c, int r) { return static_cast<std::size_t>(r) * static_cast<std::size_t>(grid.columns) + static_cast<std::size_t>(c); };
-				std::vector<int> steps(static_cast<std::size_t>(grid.columns) * static_cast<std::size_t>(grid.rows), -1);
-				std::vector<std::pair<int, int>> reached;
-				reached.reserve(steps.size());
-				reached.emplace_back(toColumn, toRow);
-				steps[at(toColumn, toRow)] = 0;
-				for (std::size_t next = 0; next < reached.size(); ++next)
+			public:
+				explicit Seen(const Walker& who) : Ground(who.grid.columns, who.grid.rows), walker(who) {}
+
+				bool leads(Tile from, Direction way) const override
 				{
-					const auto [column, row] = reached[next];
-					for (const Direction way : ways)
-					{
-						const Vector2f step = unit(way);
-						const int c = column - static_cast<int>(step.x);
-						const int r = row - static_cast<int>(step.y);
-						if (!grid.onMap(c, r) || steps[at(c, r)] >= 0 || blocked(c, r) || !canStep(c, r, way)) { continue; }
-						steps[at(c, r)] = steps[at(column, row)] + 1;
-						reached.emplace_back(c, r);
-					}
+					return !walker.blocked(from.column, from.row) && (!walker.upright() || walker.canStep(from.column, from.row, way));
 				}
-				planning = false;
-				return steps;
-			}
+
+				int halfCost(Tile tile) const override
+				{
+					constexpr float slowest = 0.01f;
+					return static_cast<int>(static_cast<float>(usualHalf) / std::max(slowest, walker.shareAt(tile.column, tile.row)));
+				}
+
+				unsigned char looks(Tile tile) const override
+				{
+					const bool wall = walker.blocked(tile.column, tile.row);
+					if (!walker.upright()) { return wall ? 1 : 0; }
+					const bool ladder = walker.ladderAt(tile.column, tile.row);
+					const bool held = !wall && walker.supported(tile.column, tile.row);
+					return static_cast<unsigned char>(8 + (wall ? 1 : 0) + (ladder ? 2 : 0) + (held ? 4 : 0));
+				}
+
+			private:
+				const Walker& walker;
+			};
 
 			// Going that way at its speed, facing it.
 			void head(Direction way)
@@ -516,35 +499,6 @@ namespace xge
 				}
 			}
 		};
-	}
-
-	std::vector<int> mazeDistances(int columns, int rows, int toColumn, int toRow, const std::function<bool(int, int)>& blocked)
-	{
-		std::vector<int> steps(static_cast<std::size_t>(std::max(0, columns)) * static_cast<std::size_t>(std::max(0, rows)), -1);
-		const auto at = [columns](int column, int row) { return static_cast<std::size_t>(row) * static_cast<std::size_t>(columns) + static_cast<std::size_t>(column); };
-		if (toColumn < 0 || toRow < 0 || toColumn >= columns || toRow >= rows) { return steps; }
-
-		// Out from the target a step at a time: each tile first reached is
-		// as few steps away as it can be.
-		std::vector<std::pair<int, int>> reached;
-		reached.reserve(steps.size());
-		reached.emplace_back(toColumn, toRow);
-		steps[at(toColumn, toRow)] = 0;
-		for (std::size_t next = 0; next < reached.size(); ++next)
-		{
-			const auto [column, row] = reached[next];
-			for (const Direction way : ways)
-			{
-				const Vector2f step = unit(way);
-				const int c = column + static_cast<int>(step.x);
-				const int r = row + static_cast<int>(step.y);
-				if (c < 0 || r < 0 || c >= columns || r >= rows || steps[at(c, r)] >= 0 || blocked(c, r)) { continue; }
-				steps[at(c, r)] = steps[at(column, row)] + 1;
-				reached.emplace_back(c, r);
-			}
-		}
-		countWork(Deed::Tiles, reached.size());
-		return steps;
 	}
 
 	void startGo(Walk& walk, const CmdGo& go)

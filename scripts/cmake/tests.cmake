@@ -58,6 +58,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_xml_text.cpp"
 	"xge/tests/engine/test_command_values.cpp"
 	"xge/tests/engine/test_playtest.cpp"
+	"xge/tests/engine/test_search.cpp"
 	"xge/tests/engine/test_stepped.cpp"
 	"xge/tests/engine/test_sound.cpp"
 	"xge/tests/engine/test_command_parsing.cpp"

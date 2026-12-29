@@ -69,6 +69,9 @@ namespace xge
 		// How its things are moved from now on, in place of usualPhysics().
 		void playBy(const Physics& how) noexcept { movedBy = how; }
 		Physics physics() const noexcept override { return movedBy; }
+		// How its hunters search a maze from now on, in place of usualSearch().
+		void searchBy(WaySearch how) noexcept { searchedBy = how; }
+		WaySearch searching() const noexcept override { return searchedBy; }
 
 		// Plays one step of `seconds` (playOneFrame).
 		void updateObjects(float seconds);
@@ -916,6 +919,7 @@ namespace xge
 		float stepSeconds = kSixtieth;
 
 		Physics movedBy{ usualPhysics() };
+		WaySearch searchedBy{ usualSearch() };
 
 		// FrameRules: what the game file says, asked by playOneFrame.
 		bool inPlay(const Object& object) override { return isShown(object); }

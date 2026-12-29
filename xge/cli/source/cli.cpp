@@ -51,6 +51,12 @@ namespace xge
 			AudioBackend backend;
 		};
 
+		struct SearchName
+		{
+			std::string_view name;
+			WaySearch backend;
+		};
+
 		struct PhysicsName
 		{
 			std::string_view name;
@@ -76,6 +82,13 @@ namespace xge
 			{ "swept",   Physics::Method::Swept },
 			{ "stepped", Physics::Method::Stepped },
 			{ "whole",   Physics::Method::Whole },
+		};
+
+		constexpr SearchName searchNames[] = {
+			{ "breadth",  WaySearch::Breadth },
+			{ "dijkstra", WaySearch::Dijkstra },
+			{ "astar",    WaySearch::AStar },
+			{ "shared",   WaySearch::Shared },
 		};
 
 		constexpr XmlName xmlNames[] = {
@@ -138,6 +151,7 @@ namespace xge
 		bool isBuilt(XmlBackend backend) { return XmlDocumentFactory::available(backend); }
 		bool isBuilt(AudioBackend backend) { return AudioFactory::available(backend); }
 		bool isBuilt(Physics::Method) { return true; }
+		bool isBuilt(WaySearch) { return true; }
 
 		// The names of the libraries this program was built with, in the table's order.
 		template <typename Table>
@@ -209,6 +223,7 @@ namespace xge
 			if (arg == "--seed")   return 's';
 			if (arg == "--physics") return 'Y';
 			if (arg == "--physics-rate") return 'R';
+			if (arg == "--search") return 'H';
 			if (arg == "--measure") return 'W';
 			if (arg == "--measure-to") return 'X';
 			if (arg == "--keys")   return 'k';
@@ -247,6 +262,7 @@ namespace xge
 			case 's': return "seed";
 			case 'Y': return "physics";
 			case 'R': return "steps a second";
+			case 'H': return "search";
 			case 'k': return "file";
 			case 'd': return "file";
 			case 'e': return "number of frames";
@@ -273,6 +289,7 @@ namespace xge
 		bool haveOutput = false;
 		bool haveFrames = false;
 		bool havePhysics = false;
+		bool haveSearch = false;
 		bool haveRate = false;
 
 		// Several only for --check and its like, which may come after them: worked out at the end.
@@ -411,6 +428,14 @@ namespace xge
 				}
 				options.physics.rate = static_cast<float>(wholeNumber(value, "--physics-rate", 1));
 				haveRate = true;
+				break;
+			case 'H':
+				if (haveSearch)
+				{
+					throw CliError("--search was given more than once");
+				}
+				options.search = lookUp(searchNames, "search", value);
+				haveSearch = true;
 				break;
 			case 'k':
 				if (!options.keys.empty())
@@ -855,6 +880,10 @@ namespace xge
 			"                       whole (those in whole numbers)\n"
 			"  --physics-rate <n>   with --physics stepped or whole, at least n steps a second\n"
 			"                       (default 200)\n"
+			"  --search <name>      how a hunter that searches finds its way through a maze:\n"
+			"                       breadth (out from its target, the default), dijkstra (slow\n"
+			"                       ground counts as further), astar (toward the hunter first)\n"
+			"                       or shared (one map for all who hunt the same)\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"
 			"                       game's <framerate>; each plays the time that passed\n"
 			"  --seed <n>           the random numbers start from n, so a game plays the\n"

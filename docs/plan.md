@@ -104,7 +104,7 @@ A method is chosen as a window library is, by the program and later by a [target
 - [x] **3. Stepped,** with fractions: `xgecli --physics stepped`. Every game's own tests hold under it.
 - [x] **3b. Measuring in every build:** `xgecli --measure`, each part of a frame timed, its memory and its work counted ([what a frame takes](reference/programs.md#what-a-frame-takes)).
 - [x] **4. Stepped with whole numbers:** `xgecli --physics whole`, places in parts of a pixel and shifts for multiplies. Every game's own tests hold under it. Most hard sums left are in what every physics shares: how far each thing goes in a frame, and which pairs are near enough to meet.
-- [ ] **5. The searches (M).** For `<search />` in a maze: breadth first (today's, out from the target over the whole map at each choice), Dijkstra (ground that costs more), A* (one target, fewer tiles looked at), and one map of distances shared by every hunter of the same target. Where ways are equal all take the same one, so a game plays the same under each. **Check:** they agree on every maze shipped, and each says how many tiles it looked at.
+- [x] **5. The searches:** `xgecli --search`, breadth first, Dijkstra, A* and a shared map ([finding a way](designs/66-finding-a-way.md)). The six games that search a maze play the same under each; A* looks at the fewest tiles.
 - [ ] **6. Finding what is near (S):** every pair, as now, against a grid and against a list sorted by place, up to thousands of objects ([collisions](designs/21-collisions-open.md)).
 - [ ] **7. The comparison (M),** a page in the designs: every game under each method, the mean, the worst frame and what played differently.
 - [ ] **8. Written out (M).** A generator takes the method as an option and writes only that one.
