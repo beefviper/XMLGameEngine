@@ -892,6 +892,26 @@ namespace xge
 				: readLeadValue(light, { "past" }, "how far it reaches, then a <past class=\"...\" /> for each class it does not shine through", here);
 		}
 
+		// A <sight>: its <angle>, <reach>, <past>s and <color>, each if given.
+		void readSight(const XmlNode& sight, WrittenObject& writtenObject, const std::string& where)
+		{
+			const std::string here = where + " > <sight>";
+			writtenObject.hasSight = true;
+			writtenObject.writtenAngle.reset();
+			writtenObject.writtenReach.reset();
+			writtenObject.sightPast.clear();
+			writtenObject.sightColor.clear();
+			for (std::unique_ptr<XmlNode> child = sight.getFirstChild(); child != nullptr; child = child->getNextSibling())
+			{
+				const std::string tag = child->getName();
+				if (tag == "angle") { writtenObject.writtenAngle = readValue(*child, here); }
+				else if (tag == "reach") { writtenObject.writtenReach = readValue(*child, here); }
+				else if (tag == "past") { writtenObject.sightPast.push_back(requireAttribute(*child, "class", here + " > <past>")); }
+				else if (tag == "color") { writtenObject.sightColor = readText(*child); }
+				else { fail(here, "holds <" + tag + ">; expected <angle>, <reach>, <past class=\"...\" /> or <color>"); }
+			}
+		}
+
 		// An <altitude>: its <start>, <rise>, <fall> and <bounce>, each if given.
 		void readAltitude(const XmlNode& altitude, WrittenObject& writtenObject, const std::string& where)
 		{
@@ -1742,6 +1762,7 @@ namespace xge
 				rule.check.parts = said.checks;
 			}
 			rule.commands = std::move(commands);
+			rule.heard = collision.getName() == "hears";
 			collisionData.others.push_back(std::move(rule));
 		}
 
@@ -1777,6 +1798,16 @@ namespace xge
 			{
 				fail(ruleHere, "holds rules, so <" + part->getName() + "> is out of place; a rule holding rules has a <first> before them, run whenever it holds, and every rule it holds runs too (there is no <otherwise>)");
 			}
+		}
+
+		// A <hears>: a rule about a noise, kept with those about a touch and
+		// passed over by all that asks of touching.
+		void readHears(const XmlNode& hears, WrittenObject& writtenObject, const std::string& where)
+		{
+			const std::string here = where + " > <hears>";
+			std::unique_ptr<XmlNode> firstCommand;
+			const Said said = readSaid(hears, Said{}, here, firstCommand);
+			addRule(writtenObject.writtenCollisionData, hears, said, readCommands(std::move(firstCommand), here), here);
 		}
 
 		WrittenCollisionData readCollisionsHere(const XmlNode& collisions, const std::string& where, WrittenCollisionData base)
@@ -2137,6 +2168,7 @@ namespace xge
 			{ "pull", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.writtenPulls.emplace_back(node.getAttribute("object"), readValue(node, where + " > <pull>")); } },
 			{ "seek", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.seekTarget = node.getAttribute("object"); into.writtenSeek = readValue(node, where + " > <seek>"); } },
 			{ "light", readLight },
+			{ "sight", readSight },
 			{ "dark", [](const XmlNode& node, WrittenObject& into, const std::string&) { into.dark = readText(node); } },
 			{ "altitude", readAltitude },
 			{ "shadow", [](const XmlNode& node, WrittenObject& into, const std::string&) { into.shadowOf = node.getAttribute("object"); } },
@@ -2148,6 +2180,7 @@ namespace xge
 			{ "grip", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.writtenGrip = readValue(node, where + " > <grip>"); } },
 			// An inner group's touches add to and change its outer group's.
 			{ "collisions", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.writtenCollisionData = readCollisions(node, where, into.writtenCollisionData); } },
+			{ "hears", readHears },
 			// An inner group's timers come after its outer group's.
 			{ "timers", [](const XmlNode& node, WrittenObject& into, const std::string& where) { for (WrittenTimer& timer : readTimers(&node, where)) { into.timers.push_back(std::move(timer)); } } },
 		};

@@ -15,7 +15,7 @@
   <xsl:template match="object/mirror | group/mirror" mode="knows">
     <xsl:choose>
       <xsl:when test="ancestor::map">of what is in a map</xsl:when>
-      <xsl:when test="..//hop and (..//hop[not(seconds)] or ../velocity or ..//move) or $headings">of what goes by more than leaps, or beside what turns</xsl:when>
+      <xsl:when test="..//hop and (..//hop[not(seconds)] or ../velocity or ..//move) or ancestor-or-self::*/heading or ../heading">of what goes by more than leaps, or beside what turns</xsl:when>
       <xsl:when test="not(..//hop or ../velocity or ..//move)">of what goes nowhere</xsl:when>
       <xsl:when test="not(..//hop) and ../collisions/hitbox[left or right or rectangle or circle]">of what is touched more to one side</xsl:when>
       <xsl:when test="not(../collisions/hitbox) and ../collisions/type">of what is touched where it is drawn</xsl:when>

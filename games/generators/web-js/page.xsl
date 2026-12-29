@@ -171,6 +171,7 @@ function </xsl:text>
     <xsl:if test="$marks"><xsl:value-of select="concat('  if (current() === states.', $board/ancestor::state/@name, ') showMarks();&#10;')" /></xsl:if>
     <xsl:for-each select="$maps[cells/height]"><xsl:text>  pileUp(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);&#10;</xsl:text></xsl:for-each>
     <xsl:if test="$states/conditions or $scenes/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$hearers and $noisy"><xsl:text>  hearAll();&#10;</xsl:text></xsl:if>
     <xsl:call-template name="shapes-seen" />
     <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>
     <xsl:if test="$loops"><xsl:text>  loopSounds();&#10;</xsl:text></xsl:if>
@@ -318,6 +319,7 @@ function drawThing(thing) {
         <xsl:if test="$hides"><xsl:text>  if (!thing.visible</xsl:text><xsl:if test="$unseen"> || thing.unseen</xsl:if><xsl:if test="$dark"> || thing.dark &amp;&amp; !thing.lit</xsl:if><xsl:text>) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$blinking"><xsl:text>  if (Math.floor((thing.blink ?? 0) * 15) % 2 === 1) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$dark and not($hides)"><xsl:text>  if (thing.dark &amp;&amp; !thing.lit) return;&#10;</xsl:text></xsl:if>
+        <xsl:if test="$glowing"><xsl:text>  if (thing.glow) drawSight(thing);&#10;</xsl:text></xsl:if>
         <xsl:if test="$fields"><xsl:text>  if (thing.riders) {
     drawField(thing);
     return;
@@ -399,6 +401,7 @@ function drawThing(thing) {
         </xsl:choose>
         <xsl:text>}&#10;</xsl:text>
         <xsl:call-template name="lines" />
+        <xsl:call-template name="sight-drawing" />
         <xsl:call-template name="cell-drawing" />
         <xsl:call-template name="outline-drawing" />
         <xsl:if test="$kinds/heading and $squared">

@@ -8,7 +8,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="action/stop | timer/stop | condition/stop | then/stop | collision/stop | otherwise/stop" mode="knows">
+  <xsl:template match="action/stop | hears/stop | timer/stop | condition/stop | then/stop | collision/stop | otherwise/stop" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
     <xsl:variable name="kinds-of" select="$movable[ancestor-or-self::*[generate-id() = generate-id($its)]]" />
     <xsl:variable name="moved" select="$kinds-of/ancestor-or-self::*/actions/action[@name = $inputs/trigger/@action]" />

@@ -454,6 +454,8 @@ private:
 		if constexpr (requires { own.altitude; }) { number(name, "altitude", own.altitude); }
 		if constexpr (requires { own.rise; }) { number(name, "rise", own.rise); }
 		if constexpr (requires { own.light; }) { number(name, "light", own.light); }
+		if constexpr (requires { own.reach; }) { number(name, "reach", own.reach); }
+		if constexpr (requires { own.angle; }) { number(name, "angle", own.angle); }
 		if constexpr (requires { own.cell.column; own.cell.row; })
 		{
 			live(name, "column", [&own] { return static_cast<float>(own.cell.column); });

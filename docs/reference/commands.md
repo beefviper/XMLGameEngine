@@ -74,9 +74,12 @@ An object out of play does nothing when its action is pressed or triggered; lett
 | `<aim object="man" />`, `<aim class="raider" />` | its next `<fire>`s go straight at where that one was. `<lined>8</lined>`: only along one of eight ways, within 8 pixels, else refused. `<lead object="shot" />`: at where it will be when a shot of that piece's speed meets it, if it keeps going as it goes (Void Drift's small hunter) |
 | `<follow path="dive" />` | flies a [path](timers.md#paths); `object="aliens"` sends every one, `<stagger>0.15</stagger>` apart; `<nearest>2</nearest>` only the two nearest |
 | `<shift object="aliens"><x>sway.way</x></shift>` | moves those objects, and the places they fly home to; a reset puts them back |
+| `<noise>150<past class="bale" /></noise>` | a noise that carries so far, for every [`<hears>`](states.md#noises) in reach; plays no sound |
 | `<go direction="left">speed</go>` | a [maze walker](maps.md#walking-a-map) turns that way at the first tile it can; on cells, keeps stepping |
 | `<hunt object="mouse">120</hunt>` | a maze walker takes, at every tile, the open way whose next tile is nearest the quarry ([more below](#hunting)). Ties go up, left, down, right |
 | `<hunt object="pip"><hop><x>32</x><y>48</y><seconds>0.3</seconds></hop></hunt>` | hunts by hops: of four hops, the one landing nearest the target |
+| `<chase><remembered />90</chase>`, `<hunt><remembered />90</hunt>` | goes to the place it [has in mind](states.md#keeping-a-place-in-mind) |
+| `<remember object="fox" />`, `<forget />` | keeps in mind where it is now; keeps nothing |
 | `<wander>75</wander>` | a maze walker takes a random open way at every tile, never back |
 
 ### Hunting

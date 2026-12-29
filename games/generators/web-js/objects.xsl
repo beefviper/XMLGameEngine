@@ -454,6 +454,7 @@
     <xsl:apply-templates select="$kind" mode="mirror-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="pose-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="light-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="$kind" mode="sense-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="$kind/heading"><xsl:value-of select="concat($indent, 'heading: ')" /><xsl:choose><xsl:when test="self::member and $kind/heading/@update = 'live'">0</xsl:when><xsl:otherwise><xsl:apply-templates select="$kind/heading" mode="value" /></xsl:otherwise></xsl:choose><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:apply-templates select="$kind" mode="walk-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="own-actions"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>

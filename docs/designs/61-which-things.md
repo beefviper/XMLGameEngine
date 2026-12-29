@@ -41,7 +41,7 @@ A `<condition>` with a class already found things and named each one it held for
 | `<distance object="hero"><below>80</below></distance>` | are so far from the nearest `hero`; any of the number tests | `distance="hero"` and the test after it |
 | `<touching class="reeds" />` | overlap one; with a number test, so many (`<equal>0</equal>`: none) | `touching="reeds"` |
 | `<sees object="hero"><past class="wall" /></sees>` | have it in plain sight | the same |
-| `<seen object="guard"><past class="wall" /></seen>` | it has in plain sight; differs from `<sees>` once sight is a cone | not said |
+| `<seen object="guard"><past class="wall" /></seen>` | it has in plain sight; differs from `<sees>` when sight is a [cone](63-noticing.md) | not said |
 | `<here />`, `<around>`, `<beside direction="down" />` | are in those cells | the same, but only in `<count>` and `<trigger class>` |
 | `<nearest object="hero">2</nearest>` | are the nearest two; `<nearest />` the one | only in `<follow>`, and only to the object itself |
 
@@ -91,7 +91,7 @@ Thirty-five places in 16 games asked where things are.
 
 What the next blocks need:
 
-- **A cone of sight** (block A) is an `<angle>` and a `<distance>` inside `<sees>` or `<seen>`.
+- **A cone of sight** is the watcher's own [`<sight>`](63-noticing.md), which `<sees>` and `<seen>` go by.
 - **A blast** (block F) is the example above, with the hurt less by `<distance who="other" />`.
 - **An area** (a wind, a doorway) is an object, `<hidden />` if it is not to be seen, and `<touching>` it.
 

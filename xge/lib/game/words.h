@@ -34,4 +34,7 @@ namespace xge::words
 	// The two a rule names its own: the one it is for and the one it meets.
 	inline const Name self{ "@self" };
 	inline const Name other{ "@other" };
+	// The place a thing has in mind (<remember>), where a command or a
+	// distance names an object: <remembered />.
+	inline const Name remembered{ "@remembered" };
 }

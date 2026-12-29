@@ -139,6 +139,7 @@ A line for each thing that happens, its parts separated by tabs: the steps playe
 | `state` | a state or a scene begins, or a new game |
 | `key` | a key goes down or up, and who pressed it: a player, the computer or a recording |
 | `touch` | something with a rule is met: the rule ran, or was passed over since its tests did not hold |
+| `noise` | a noise is heard: the `<hears>` ran, or was passed over |
 | `condition` | a state's or scene's condition holds; one in an action or a rule is asked, and holds or not |
 | `timer` | a timer goes off |
 | `action`, `verb` | an action runs; each of its verbs, done or refused |

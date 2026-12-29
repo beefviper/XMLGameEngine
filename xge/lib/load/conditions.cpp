@@ -18,6 +18,7 @@
 #include "play/numbers.h"
 #include "audio/wave.h"
 #include "game/warning.h"
+#include "game/words.h"
 #include <algorithm>
 #include <functional>
 #include <initializer_list>
@@ -221,7 +222,7 @@ namespace xge
 			throw std::runtime_error(where + ": class=\"" + condition.filterClass + "\": no object has that class" + didYouMean(condition.filterClass, names)
 				+ (names.empty() ? std::string("; no object has a class") : ". The classes are: " + listOf(names)));
 		}
-		if (!condition.filterObject.empty() && !findObject(objects, condition.filterObject))
+		if (!condition.filterObject.empty() && condition.filterObject != words::remembered && !findObject(objects, condition.filterObject))
 		{
 			throw std::runtime_error(where + ": object=\"" + condition.filterObject + "\" names no object or group" + didYouMean(condition.filterObject, objectNames(objects)));
 		}

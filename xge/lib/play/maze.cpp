@@ -7,6 +7,7 @@
 
 #include "play/geometry.h"
 #include "game/random.h"
+#include "game/words.h"
 #include "play/verbs.h"
 
 #include <algorithm>
@@ -215,6 +216,7 @@ namespace xge
 			// The nearest in play of that name or group, other than the walker.
 			const Object* nearest(Name name) const
 			{
+				if (name == words::remembered) { return rememberedBy(rules.parts(), walker); }
 				return nearestInPlay(objects, walker, name, [this](const Object& other) { return rules.inPlay(other); });
 			}
 

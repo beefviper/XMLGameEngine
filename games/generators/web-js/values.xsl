@@ -25,7 +25,7 @@
     <xsl:variable name="owner" select="$objects[@name = substring-before($text, '.')]" />
     <xsl:variable name="field" select="substring-after($text, '.')" />
     <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude or $field = 'blink' and count($owner | $blinking) = count($blinking) or $field = 'light' and $owner/light or $field = 'turn' and $owner/parent::group/turns or $field = 'supply' and $owner/owns/@class = $supplies/../../@class or $field = 'pips' and $pips-read and $owner/owns or $field = 'claimed' and $owner/field or $field = 'drawing' and $owner/rides/draws or $field = 'fused' and $owner/rides/fuse
-        or contains(' x y width height velocity.x velocity.y @scene ', concat(' ', $field, ' '))" />
+        or ($field = 'angle' or $field = 'reach') and ($owner | $owner/parent::group)/sight or contains(' x y width height velocity.x velocity.y @scene ', concat(' ', $field, ' '))" />
     <!-- grouper.2.y: of the second of a group -->
     <xsl:variable name="number" select="number(substring-before($field, '.'))" />
     <!-- dials.3.1.hue: of the third column and the first row -->
@@ -75,8 +75,8 @@
   </xsl:template>
 
   <!-- The value of a verb that says how besides: 90 in <hunt>90<search /></hunt>. -->
-  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //hunt/with | //hunt/retreat | //chase/near | //chase/*[self::distance or self::sees or self::seen] | //hop/seconds | //light/past | //hole/rough | //move/wait" />
-  <xsl:template match="hunt | wander | chase | hop | light | hole | move[wait]" mode="lead-value">
+  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //hunt/with | //hunt/retreat | //chase/near | //chase/*[self::distance or self::sees or self::seen or self::remembered] | //noise/past | //hop/seconds | //light/past | //hole/rough | //move/wait" />
+  <xsl:template match="hunt | wander | chase | hop | light | hole | noise | move[wait]" mode="lead-value">
     <xsl:variable name="value" select="*[count(. | $hows) != count($hows)][1]" />
     <xsl:variable name="text" select="normalize-space(text()[normalize-space(.) != ''][1])" />
     <xsl:choose>

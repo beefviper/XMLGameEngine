@@ -115,6 +115,7 @@
         </xsl:if>
       </xsl:for-each>
       <xsl:call-template name="merge-field" />
+      <xsl:call-template name="mind-field" />
       <xsl:apply-templates select="self::group[words]" mode="word-fields" />
       <xsl:call-template name="of-scene" />
       <xsl:apply-templates select="actions/action" mode="held" />

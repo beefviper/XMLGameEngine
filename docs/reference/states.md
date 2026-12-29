@@ -179,7 +179,7 @@ A `class=` or `object=` says what kind of thing; a **place** says which of them,
 | `<distance object="hero"><below>80</below></distance>` | are so far from the nearest `hero`, middle to middle; any of the number tests |
 | `<touching class="reeds" />`, with a number test `<equal>0</equal>` | overlap one, or so many, in play now, and not only as a touch starts (a collision rule's). What is touched needs its `<collisions />` |
 | `<sees object="hero"><past class="wall" /></sees>` | have the nearest `hero` in plain sight: the straight line, middle to middle, crosses nothing in play of a `<past>` class. Of type `pixel`, a wall blocks only where it is drawn |
-| `<seen object="guard"><past class="wall" /></seen>` | the nearest `guard` has in plain sight |
+| `<seen object="guard"><past class="wall" /></seen>` | the nearest `guard` has in plain sight. Both go by the watcher's own [`<sight>`](#sight), if it has one |
 | `<here />`, `<around>`, `<beside direction="down" />` | are in [those cells](maps.md#pushing-merging-and-counting) of a map |
 | `<nearest object="hero" />`, `<nearest>2</nearest>` | are the nearest one, or so many. It comes last, of those the others leave |
 
@@ -216,6 +216,62 @@ They go in:
 ```
 
 All are found first, and then each is dealt with. In a state's condition they are [`self`](#self-and-others-in-a-condition). In a collision rule `other` is what was touched, so a condition there only asks; the rule triggers an action to find more.
+
+### Noticing
+
+What a thing sees, hears and keeps in mind is its own, so a guard can be slipped past. Slyfoot's farm dog has all of it.
+
+#### Sight
+
+How well a thing sees is said once, on the thing:
+
+```xml
+<object name="dog">
+  ...
+  <heading>180</heading>
+  <sight>
+    <angle>70</angle>          <!-- half to each side of the way it faces -->
+    <reach>135</reach>         <!-- in pixels -->
+    <past class="bale" />      <!-- not through these; as many as needed -->
+    <color>yellow</color>      <!-- drawn, for the player to read -->
+  </sight>
+```
+
+- **Each part may be left out:** then it sees all round, as far as the window goes, through everything, and the cone is not drawn.
+- **Every `<sees>` and `<seen>` uses it.** `<condition object="fox"><seen object="dog" />` holds for a fox in the dog's cone. A `<past>` in the question adds to those of the sight.
+- **What must be in the cone is the middle** of what is looked for.
+- **It faces** its `<heading>`, or its `<facing>`. An `<angle>` with neither stops the load.
+- **The cone is drawn just beneath its thing,** seen through, and cut off at the edge of what blocks it.
+- **`angle` and `reach` are live numbers,** read and set as `dog.reach`: a later night's dog sees further.
+
+#### Noises
+
+`<noise>` is a command: how far it carries, and what it does not carry through. A `<hears>` on an object is a rule for the noises that reach it, as a `<collision>` is for touches:
+
+```xml
+<noise>150<past class="bale" /></noise>
+
+<hears class="loud" sprite="asleep">
+  <remember who="other" />
+  <become sprite="curious" />
+</hears>
+```
+
+- **`class=` or `object=`** says whose noises; with neither, anything's but its own. `sprite=` holds it to one look, and conditions may stand first, as in a [collision](collisions.md).
+- **`other` is what made the noise.** The distance is from middle to middle.
+- **It is heard once,** in the frame it is made. A step is made again by a timer.
+- **It makes no sound.** What the player hears is a `<play>` beside it.
+
+#### Keeping a place in mind
+
+| Word | Does |
+|---|---|
+| `<remember object="fox" />` | keeps where the nearest one is now, in place of any kept before. In a `<hears>`, `who="other"` keeps where the noise was |
+| `<forget />` | keeps nothing |
+| `<remembered />` in a `<chase>` or a `<hunt>`, in place of `object=` | goes to that place: `<chase><remembered />90</chase>`. With nothing kept it is refused |
+| `<distance><remembered /><below>4</below></distance>` | whether it is there yet; with nothing kept, no |
+
+The dog remembers the fox each moment it sees it, so once the fox is behind a bale the dog runs to where it was last seen, and sniffs about there.
 
 ### self and others in a condition
 

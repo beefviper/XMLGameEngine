@@ -144,6 +144,8 @@ namespace xge
 	// Coordinates must not be negative, and each shape needs three corners
 	// (std::invalid_argument). Returns an empty bitmap for no shapes.
 	Bitmap rasterizePolygons(const std::vector<FilledPolygon>& polygons);
+	// The same drawn into `bitmap`, in the room it has.
+	void rasterizePolygons(Bitmap& bitmap, std::span<const FilledPolygon> polygons);
 
 	// A picture written as rows of text, one character to a pixel: '.' is a
 	// clear (transparent) pixel and '*' a solid one, drawn in `color`. Every

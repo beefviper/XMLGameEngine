@@ -112,6 +112,7 @@ struct Thing
     <xsl:call-template name="carry-fields" />
     <xsl:call-template name="altitude-fields" />
     <xsl:call-template name="light-fields" />
+    <xsl:call-template name="sight-fields" />
     <xsl:call-template name="foot-fields" />
     <xsl:if test="//drag">&#9;float drag = 0; // the seconds it takes to lose half its speed&#10;</xsl:if>
     <xsl:call-template name="ground-fields" />
@@ -331,12 +332,14 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="step-names" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="rule-names" />
     <xsl:call-template name="through-names" />
+    <xsl:call-template name="noise-names" />
     <xsl:if test="$demo"><xsl:text>&#10;</xsl:text><xsl:call-template name="demo-names" /></xsl:if>
     <xsl:if test="$kept-down">&#10;&#9;&#9;std::set&lt;Key&gt; keys; // down now&#10;</xsl:if>
     <xsl:if test="$pads and $kept-down">&#9;&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; pads;&#10;</xsl:if>
     <xsl:if test="$stopped-steering">&#9;&#9;std::set&lt;Key&gt; standing; // down, but moving nothing since a stop, until any is let go&#10;</xsl:if>
     <xsl:if test="$stopped-by-pads">&#9;&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; standingPads;&#10;</xsl:if>
     <xsl:call-template name="moment-fields" />
+    <xsl:call-template name="noise-field" />
     <xsl:if test="$mouse"><xsl:if test="not($kept-down)">&#10;</xsl:if>&#9;&#9;sf::Vector2f pointer{ -1, -1 }; // where the mouse was last&#10;</xsl:if>
     <xsl:if test="$sticks">&#9;&#9;std::array&lt;sf::Vector2f, 2&gt; sticks{ sf::Vector2f{ windowWidth, windowHeight } / 2.0f, sf::Vector2f{ windowWidth, windowHeight } / 2.0f }; // where each pad's was&#10;</xsl:if>
     <xsl:if test="$thinking">&#9;&#9;std::set&lt;Key&gt; computerKeys;&#10;</xsl:if>
@@ -518,6 +521,7 @@ constexpr float slack = 0.0001f;
     <xsl:apply-templates select="$steppers" mode="step" />
     <xsl:call-template name="step-functions" />
     <xsl:call-template name="timers-function" />
+    <xsl:call-template name="noise-functions" />
     <xsl:call-template name="frames" />
     <xsl:call-template name="demo-functions" />
     <xsl:call-template name="keep-functions" />
@@ -572,6 +576,7 @@ constexpr float slack = 0.0001f;
         <xsl:text>&#9;&#9;}&#10;</xsl:text>
         <xsl:if test="$hands">&#9;&#9;follow();&#10;</xsl:if>
         <xsl:for-each select="$owners/member"><xsl:text>&#9;&#9;follow(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>);&#10;</xsl:text></xsl:for-each>
+        <xsl:if test="$noisy">&#9;&#9;hearNoises();&#10;</xsl:if>
         <xsl:if test="$comings">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
         <xsl:if test="$holds and $states/*[self::conditions or self::timers]//*[self::push or self::pop]">&#9;&#9;steer(); // the screen may be another&#10;</xsl:if>
         <xsl:if test="$asking and $screens">&#9;&#9;if (screen() != before) { askAgain(); }&#10;</xsl:if>
@@ -702,6 +707,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$landings[generate-id(ancestor::state) = generate-id(current())]">&#9;&#9;markLandings();&#10;</xsl:if>
     <xsl:apply-templates select="." mode="conditions"><xsl:with-param name="first" select="not($its//collision or $its//velocity or $its//acceleration or $its[count(. | $hands | $owners) != count($hands | $owners)]//action[not(../action/slide or $shaped)] or computer[count(. | $thinking) = count($thinking)] or ($goers | $landings | $shaped[.//hold-step])[generate-id(ancestor::state) = generate-id(current())] or not($screens))" /></xsl:apply-templates>
     <xsl:call-template name="show-joins" />
+    <xsl:if test="$noisy and not($screens)">&#9;&#9;hearNoises();&#10;</xsl:if>
     <xsl:if test="$comings and not($screens)">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
     <xsl:if test="not($screens)"><xsl:call-template name="shown-again" /></xsl:if>
     <xsl:text>&#9;}&#10;</xsl:text>
@@ -828,7 +834,7 @@ int main(int, char* argv[])
     <xsl:text>);
 </xsl:text><xsl:if test="$outlines">&#9;&#9;const Walls walls = wallsAmong(game.things<xsl:if test="$screens">()</xsl:if>);&#10;</xsl:if><xsl:text>		for (const Thing* thing : game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>)
 		{
-			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>) { </xsl:text><xsl:if test="$outlines">thing->outline ? drawWall(window, *thing, walls) : </xsl:if><xsl:text>draw(window, *thing); }
+</xsl:text><xsl:if test="$glowing">&#9;&#9;&#9;if (thing->visible<xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if> &amp;&amp; thing->glow) { drawSight(window, *thing, game.things<xsl:if test="$screens">()</xsl:if>); }&#10;</xsl:if><xsl:text>			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>) { </xsl:text><xsl:if test="$outlines">thing->outline ? drawWall(window, *thing, walls) : </xsl:if><xsl:text>draw(window, *thing); }
 		}
 		window.display();
 	}
@@ -891,6 +897,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 		sprite.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text> + thing.size / 2.0f);
 		sprite.setRotation(sf::degrees(std::round(thing.heading)));
 </xsl:text>
+          <xsl:if test="$mirrors">&#9;&#9;const bool turned = thing.mirror == thing.toward; // the other way round while it goes the way its mirror is for&#10;</xsl:if>
         </xsl:when>
         <xsl:when test="$mirrors">
           <xsl:text>		// the other way round while it goes the way its mirror is for

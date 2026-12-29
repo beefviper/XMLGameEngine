@@ -1999,11 +1999,41 @@
     </xs:sequence>
     <xs:attributeGroup ref="measuredFrom" />
   </xs:complexType>
+  <xs:complexType name="ownSightType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[How well a thing sees, for every <sees> and <seen> about it.]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="angle" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>how wide, in degrees, half to each side of its heading or facing; left out, all round</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="reach" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>how far, in pixels; left out, as far as the window</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="past" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>a class it does not see through (a wall)</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="color" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>what it sees is drawn beneath it in this color, seen through, cut off by what it does not see through; left out, it is not drawn</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
   <xs:complexType name="sightType">
     <xs:sequence>
-      <xs:element name="past" maxOccurs="unbounded">
+      <xs:element name="past" minOccurs="0" maxOccurs="unbounded">
         <xs:annotation>
-          <xs:documentation>a class the line between the two must not cross</xs:documentation>
+          <xs:documentation>a class the line between the two must not cross, besides those of the watcher's own sight</xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
@@ -2034,7 +2064,14 @@
           <xs:documentation>how far it is, middle to middle, from the nearest of what the place names</xs:documentation>
         </xs:annotation>
         <xs:complexType>
-          <xs:group ref="numberTest" />
+          <xs:sequence>
+            <xs:element name="remembered" type="emptyType" minOccurs="0">
+              <xs:annotation>
+                <xs:documentation>from the place it has in mind itself; no place, no distance</xs:documentation>
+              </xs:annotation>
+            </xs:element>
+            <xs:group ref="numberTest" />
+          </xs:sequence>
           <xs:attributeGroup ref="measuredFrom" />
         </xs:complexType>
       </xs:element>
@@ -2049,7 +2086,7 @@
       </xs:element>
       <xs:element name="sees" type="sightType">
         <xs:annotation>
-          <xs:documentation>it sees what the place names: the straight line between them crosses nothing of the classes past names (a wall)</xs:documentation>
+          <xs:documentation>it sees what the place names: with its own sight, or all round for one with none; the straight line between them crosses nothing of the classes past names (a wall)</xs:documentation>
         </xs:annotation>
       </xs:element>
       <xs:element name="seen" type="sightType">
@@ -2293,7 +2330,10 @@
       ]]></xs:documentation>
     </xs:annotation>
     <xs:sequence>
-    <xs:group ref="place" minOccurs="0" maxOccurs="unbounded" />
+    <xs:choice>
+      <xs:element name="remembered" type="emptyType" />
+      <xs:group ref="place" minOccurs="0" maxOccurs="unbounded" />
+    </xs:choice>
     <xs:choice>
       <xs:element name="hop" type="huntHopType" />
       <xs:sequence>
@@ -2338,7 +2378,14 @@
       <xs:documentation>chase: the object to head for, how fast as its value, and (if given) how near is near enough to stop.</xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:group ref="place" minOccurs="0" maxOccurs="unbounded" />
+      <xs:choice>
+        <xs:element name="remembered" type="emptyType">
+          <xs:annotation>
+            <xs:documentation>the place it has in mind, in place of object= or class=</xs:documentation>
+          </xs:annotation>
+        </xs:element>
+        <xs:group ref="place" minOccurs="0" maxOccurs="unbounded" />
+      </xs:choice>
       <xs:group ref="plainValueTag" minOccurs="0" />
       <xs:element name="near" type="valueType" minOccurs="0" />
     </xs:sequence>
@@ -2699,6 +2746,35 @@
         </xs:annotation>
       </xs:element>
       <xs:element name="move" type="stepType" />
+      <xs:element name="noise">
+        <xs:annotation>
+          <xs:documentation><![CDATA[noise: heard once by everything with a <hears> about this object, within that many pixels, with nothing of the classes past names between; no sound is played]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType mixed="true">
+          <xs:sequence>
+            <xs:group ref="valueTag" minOccurs="0" />
+            <xs:element name="past" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="remember">
+        <xs:annotation>
+          <xs:documentation><![CDATA[remember: keeps in mind where the nearest object= is now, over any place kept before; of the other a <hears> is about, where the noise was]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+          <xs:attributeGroup ref="whoAttribute" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="forget" type="emptyType">
+        <xs:annotation>
+          <xs:documentation>forget: the place it has in mind is gone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="reverse" type="emptyType" />
       <xs:element name="stop" type="emptyType" />
       <xs:element name="fire">
@@ -3739,6 +3815,22 @@
     </xs:sequence>
   </xs:complexType>
 
+  <xs:complexType name="hearsType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[hears: what an object does when a <noise> made by something of class= or named object= (left out, by anything else) reaches it; other is what made it. With sprite=, only while it shows that look.]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="condition" type="testType" />
+        <xs:element name="any" type="joinType" />
+      </xs:choice>
+      <xs:group ref="objectTimeCommands" minOccurs="0" maxOccurs="unbounded" />
+    </xs:sequence>
+    <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />
+  </xs:complexType>
+
   <xs:complexType name="hitboxType">
     <xs:annotation>
       <xs:documentation>What an object touches others with instead of its picture: the picture's box pulled in from its sides (all, horizontal, vertical, top, bottom, left, right, as the screen edges are named), or a rectangle or a circle, its top left from the picture's.</xs:documentation>
@@ -3868,6 +3960,7 @@
       </xs:element>
       <xs:group ref="sightParts" />
       <xs:element name="facing" type="directionType" minOccurs="0" />
+      <xs:element name="sight" type="ownSightType" minOccurs="0" />
       <xs:group ref="moveParts" />
       <xs:element name="maze" type="mazeType" minOccurs="0" />
       <xs:element name="chain" minOccurs="0">
@@ -3955,6 +4048,7 @@
         </xs:annotation>
       </xs:element>
       <xs:element name="collisions" type="collisionsType" minOccurs="0" />
+      <xs:element name="hears" type="hearsType" minOccurs="0" maxOccurs="unbounded" />
       <xs:element name="actions" type="actionsType" minOccurs="0" />
       <xs:element name="variables" type="variablesType" minOccurs="0" />
       <xs:element name="timers" type="objectTimersType" minOccurs="0" />

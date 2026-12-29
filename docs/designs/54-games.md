@@ -100,6 +100,7 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 | Geode | digging under rolling rocks | [`<beside>`](28-cell-puzzles.md), a `<count>` of anything, and the plain slanted `<hop>` |
 | Picnic | two sticks | [the right stick's buttons](08-input.md); its waves are timers |
 | Lampkeeper | things found by where they are | [places](61-which-things.md), commands on each `other` found, a distance and a count as numbers |
+| Slyfoot | stealth | [a cone of sight, noises and a place kept in mind](63-noticing.md) |
 
 ## Games written by another AI
 

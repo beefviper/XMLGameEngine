@@ -42,9 +42,11 @@ function speedOf(thing) {
   <xsl:template match="sees/past | sees/past/@class" mode="knows"><xsl:if test="$kinds[ancestor-or-self::*[@class][1]/@class = current()/descendant-or-self::past/@class][sprite/bitmap or sprite/circle or sprite/text]">that are no rectangles</xsl:if></xsl:template>
   <xsl:template match="sees" mode="test">
     <xsl:param name="it" />
-    <xsl:value-of select="concat('canSee(', $it, ', ')" /><xsl:apply-templates select="." mode="target"><xsl:with-param name="it" select="$it" /></xsl:apply-templates><xsl:text>, </xsl:text>
-    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/past/@class]" /></xsl:call-template>
-    <xsl:text>)</xsl:text>
+    <xsl:call-template name="one-sees">
+      <xsl:with-param name="one" select="$it" />
+      <xsl:with-param name="other"><xsl:apply-templates select="." mode="target"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:with-param>
+      <xsl:with-param name="with-sight" select="boolean((ancestor::*[self::object or self::group][not(current()/../@object or current()/../@class)][1] | $kinds[descendant-or-self::*/@name = current()/../@object or ancestor-or-self::*[@class][1]/@class = current()/../@class])/sight)" />
+    </xsl:call-template>
   </xsl:template>
 
   <!-- One of a state that says self or others runs for each thing that is as it
@@ -282,6 +284,22 @@ function speedOf(thing) {
   <xsl:template match="condition" mode="test-of">
     <xsl:param name="it" />
     <xsl:param name="number" />
+    <xsl:if test="seen">
+      <xsl:variable name="seer" select="$objects[@name = current()/seen/@object] | ancestor::*[self::object or self::group][1][current()/seen[not(@object)]]" />
+      <xsl:for-each select="seen">
+        <xsl:call-template name="one-sees">
+          <xsl:with-param name="one"><xsl:choose><xsl:when test="@object"><xsl:apply-templates select="$seer" mode="called" /></xsl:when><xsl:otherwise><xsl:apply-templates select="$seer" mode="one" /></xsl:otherwise></xsl:choose></xsl:with-param>
+          <xsl:with-param name="other" select="$it" />
+          <xsl:with-param name="with-sight" select="boolean(($seer | $seer/self::member/parent::group)/sight)" />
+        </xsl:call-template>
+      </xsl:for-each>
+      <xsl:if test="@sprite or $number"> &amp;&amp; </xsl:if>
+    </xsl:if>
+    <xsl:if test="distance/remembered">
+      <xsl:value-of select="concat($it, '.mind &amp;&amp; wayTo(', $it, ', ', $it, '.mind).distance ')" />
+      <xsl:apply-templates select="distance/*[not(self::remembered)]" mode="sign" /><xsl:text> </xsl:text><xsl:apply-templates select="distance/*[not(self::remembered)]" mode="value" />
+      <xsl:if test="@sprite or $number"> &amp;&amp; </xsl:if>
+    </xsl:if>
     <xsl:if test="sees">
       <xsl:apply-templates select="sees" mode="test"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
       <xsl:if test="@sprite"> &amp;&amp; </xsl:if>
@@ -327,7 +345,7 @@ function speedOf(thing) {
     <xsl:param name="last" select="''" />
     <xsl:param name="after" select="/.." />
     <xsl:param name="chained" select="false()" />
-    <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::any)]" />
+    <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::any)]" />
     <xsl:variable name="before"><xsl:if test="$after"><xsl:apply-templates select="$after" mode="on-one-line"><xsl:with-param name="last" select="$last" /></xsl:apply-templates></xsl:if></xsl:variable>
     <xsl:choose>
       <xsl:when test="count(. | $each-found) = count($each-found)"><xsl:apply-templates select="." mode="for-each-found"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="last" select="$last" /></xsl:apply-templates></xsl:when>
@@ -368,7 +386,7 @@ function speedOf(thing) {
   <!-- if (it holds) one thing; -->
   <xsl:template match="condition" mode="on-one-line">
     <xsl:param name="last" select="''" />
-    <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::any)]" />
+    <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::any)]" />
     <xsl:value-of select="count($runs) = 1 and $last = '' and not($runs/self::condition or $runs/self::enter[otherwise or @way and $scenes[not(ways/way/@name = current()/enter/@way)]] or @on)" />
   </xsl:template>
 
@@ -447,14 +465,15 @@ function speedOf(thing) {
     <xsl:variable name="name"><xsl:apply-templates select="." mode="watch-name" /></xsl:variable>
     <xsl:value-of select="concat('  const ', $name, &quot; = watch('&quot;, $name, &quot;', &quot;)" /><xsl:choose>
       <!-- one that tests nothing comes to hold as its scene begins -->
-      <xsl:when test="not(*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::any] or @sprite)">true</xsl:when>
+      <xsl:when test="not(*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::any] or @sprite)">true</xsl:when>
       <xsl:otherwise><xsl:apply-templates select="." mode="test" /></xsl:otherwise>
     </xsl:choose><xsl:text>);&#10;</xsl:text>
   </xsl:template>
 
   <xsl:template name="conditions">
-    <xsl:if test="(//found/distance or //distance[not(*)]) and not(//aim or //chase or //seek or //pull)"><xsl:call-template name="aiming" /></xsl:if>
-    <xsl:if test="//sees | //seen">
+    <xsl:if test="(//found/distance or //distance[not(*) or remembered] or $watchers or $hearers) and not(//aim or //chase or //seek or //pull)"><xsl:call-template name="aiming" /></xsl:if>
+    <xsl:call-template name="sensing" />
+    <xsl:if test="//sees | //seen | //noise/past">
       <xsl:text>
 // Whether the straight line from the middle of a thing to that of another goes
 // through none of the walls.
@@ -471,7 +490,7 @@ function canSee(thing, other, walls) {
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="//sees or //seen or $dark and $shaded">
+    <xsl:if test="//sees or //seen or //noise/past or $glowing or $dark and $shaded">
       <xsl:text>
 // Whether a wall lies on the straight way from a place, so far across and down.
 function isAcross(wall, x, y, across, down) {

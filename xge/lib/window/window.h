@@ -226,10 +226,13 @@ namespace xge
 	};
 
 	// Draws one object, unless it is <dark> and unlit or blinked out, raised
-	// off the ground by its <altitude> (its own position stays on the ground).
+	// off the ground by its <altitude> (its own position stays on the ground),
+	// and what is beneath it first.
 	inline void drawObject(Window& window, Object& object)
 	{
-		if (object.dark.hidden || object.blinkedOut()) { return; }
+		if (object.dark.hidden) { return; }
+		if (object.drawn.beneath) { window.draw(*object.drawn.beneath); }
+		if (object.blinkedOut()) { return; }
 		if (object.altitude == 0.0f)
 		{
 			window.draw(object);

@@ -1,0 +1,50 @@
+<!-- toads.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 28, 2026 -->
+
+<!-- What Toads should do. -->
+<tests game="toads" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="stare">
+    <says>each toad stares at the flies in front of it that are near enough, whatever is between</says>
+    <tap button="l" /> <wait>0.1</wait>
+    <expect object="fly1" variable="stares"><equal>1</equal></expect>
+    <expect object="fly2" variable="stares"><equal>0</equal></expect>
+    <expect object="fly3" variable="stares"><equal>1</equal></expect>
+    <set variable="toad2.reach">50</set> <set variable="toad1.angle">10</set>
+    <tap button="l" /> <wait>0.1</wait>
+    <expect object="fly1" variable="stares"><equal>1</equal></expect>
+    <expect object="fly3" variable="stares"><equal>1</equal></expect>
+  </test>
+
+  <test name="chirp">
+    <says>the toad on the cricket's side hears it and goes there; the other is behind the wall</says>
+    <tap button="c" /> <wait>0.1</wait>
+    <expect object="toad1" sprite="up" /> <expect object="toad2" sprite="still" />
+    <set variable="cricket.x">380</set> <set variable="cricket.y">10</set>
+    <wait>3</wait>
+    <expect object="toad1" variable="x"><above>130</above></expect> <expect object="toad1" variable="y"><above>210</above></expect>
+    <expect object="toad2" variable="x"><equal>300</equal></expect>
+    <expect object="toad1" variable="velocity.x"><equal>0</equal></expect>
+  </test>
+
+  <test name="drum">
+    <says>the drum makes one that is up forget, and leaves one that is still</says>
+    <tap button="c" /> <wait>0.5</wait>
+    <expect object="toad1" variable="velocity.x"><above>0</above></expect>
+    <tap button="b" /> <wait>0.2</wait>
+    <expect object="toad1" sprite="still" /> <expect object="toad1" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="toad2" sprite="still" />
+  </test>
+
+  <test name="mind">
+    <says>each minds the fly nearest to it, and R has it forgotten</says>
+    <tap button="t" /> <wait>0.5</wait>
+    <expect object="toad1" variable="velocity.x"><above>0</above></expect> <expect object="toad2" variable="velocity.x"><above>50</above></expect>
+    <tap button="r" /> <wait>0.2</wait>
+    <expect object="toad1" sprite="still" /> <expect object="toad1" variable="velocity.x"><equal>0</equal></expect>
+    <expect object="toad1" variable="x"><equal>40</equal></expect>
+  </test>
+
+</tests>

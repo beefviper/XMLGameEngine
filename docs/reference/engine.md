@@ -159,6 +159,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `game/name.h`, `game/variables.h`, `game/words.h` | `Name`, a name from a game file held once in the program's `NameStore` (`Name::of`, or a `std::string` made a `Name`) and compared as an id; `Variables`, an object's variables as one short list under `Name`s; `words`, the names the engine gives itself (`turn`, `worth`, `self`), made once |
 | | `game/parts.*`, `game/store.h` | every object's handle (`ObjectId`) and the parts it has, a `Store` per kind (`Game::parts()`) |
 | | `game/goals.*` | what a game's player wants, read from how it is written: the lives kept, the score raised, the states that lose one (`goalsOf`, `Game::goals()`); `Game::Snapshot`, the whole game kept and put back while a computer tries moves |
+| | `game/senses.cpp` | [noticing](states.md#noticing): the test of a `<sight>` and its cone drawn, noises heard, the place kept in mind |
 | | `game/cells.*` | maps of cells and board games (`CellMaps`, `Game::cellMaps()`) |
 | | `game/holders.*` | cards in holders and hands (`Holders`, `Game::holders()`) |
 | | `game/players.*`, `game/sounds.*` | players as a group taking turns (`Players`); the sounds asked for and looping, which `Engine` plays (`Sounds`) |

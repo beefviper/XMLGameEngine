@@ -94,6 +94,9 @@ namespace xge
 		// as made for the first; as it runs, other is the one touched.
 		// Empty for a rule that does not name other.
 		std::vector<std::string> touchable;
+
+		// A <hears>: about a noise the other made, not a touch.
+		bool heard{ false };
 	};
 
 	// How an object's shape is tested against others: as its bounding box
@@ -214,6 +217,7 @@ namespace xge
 		// it can touch (WrittenCollisionRule::touchable), only until the load's
 		// checks have seen them.
 		std::vector<std::vector<Command>> loadChecks;
+		bool heard{ false };               // see WrittenCollisionRule::heard
 	};
 
 	struct CollisionData
@@ -752,6 +756,13 @@ namespace xge
 		WrittenValue writtenSeek;
 		// <light>radius</light>, only when written.
 		std::optional<WrittenValue> writtenLight;
+		// <sight>: how wide and how far it sees, each only when written, the
+		// classes it does not see through and the color its cone is drawn in.
+		bool hasSight{ false };
+		std::optional<WrittenValue> writtenAngle;
+		std::optional<WrittenValue> writtenReach;
+		std::vector<std::string> sightPast;
+		std::string sightColor;
 		// <light>'s <past class>es: what its light does not shine through.
 		std::vector<std::string> lightPast;
 		// <dark>unlit</dark> or <dark>unseen</dark>; "" for neither.
@@ -793,7 +804,7 @@ namespace xge
 			{
 				if (*each) { visit((*each)->x); visit((*each)->y); }
 			}
-			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenLight, &writtenGrip })
+			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenLight, &writtenAngle, &writtenReach, &writtenGrip })
 			{
 				if (*each) { visit(**each); }
 			}
@@ -2517,6 +2528,30 @@ namespace xge
 			std::vector<Name> classes;
 		};
 
+		// <sight>: how wide it sees, half to each side of the way it faces,
+		// how far, and past what it does not. A part (Parts::sights), for a
+		// thing with a <sight> only; one with none sees all round.
+		struct Sight
+		{
+			float angle{ 360.0f };
+			float reach{};
+			float angleStart{ 360.0f };
+			float reachStart{};
+			std::vector<Name> past;
+			std::optional<Color> color;   // none: its cone is not drawn
+			// The corners of its cone as last drawn (Drawn::beneath).
+			std::vector<Vector2f> cone;
+		};
+
+		// What it has in mind (<remember>): a thing where that one was, in no
+		// list, that a <hunt>, a <chase> or a <distance> for <remembered />
+		// takes for its target. A part (Parts::memories), for a thing that
+		// remembers something only.
+		struct Memory
+		{
+			std::shared_ptr<Object> place;
+		};
+
 		// How it is drawn: what it shows now and what the backends and a
 		// pixel collision read of it.
 		struct Drawn
@@ -2533,6 +2568,10 @@ namespace xge
 			// A wall's <outline>, for a sprite that is one: `bitmap` is its
 			// picture for the walls beside it now (Game::joinOutlines).
 			std::shared_ptr<const Outline> outline;
+
+			// What is drawn just beneath it, a thing of no list: the cone of
+			// its <sight> (Game::drawSights). Null for all others.
+			std::shared_ptr<Object> beneath;
 
 			// True until the active Window backend has built (or rebuilt) this
 			// object's own visual - set again whenever something changes what

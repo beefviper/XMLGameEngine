@@ -115,7 +115,7 @@ namespace xge
 		{
 			static const char* const names[] = {
 				"a screen-edge <collision>", "a <collision> with another object", "an <input>", "a <condition>", "a state's <timer>",
-				"an object's <timer>", "an <action>", "a path's <step>", "a <computer>'s <condition>", "a map's check",
+				"an object's <timer>", "an <action>", "a path's <step>", "a <computer>'s <condition>", "a map's check", "a <hears>",
 			};
 			return names[static_cast<std::size_t>(place)];
 		}
@@ -218,7 +218,7 @@ namespace xge
 
 	void checkObject(const Checking& checking, const std::string& name, const std::string& what, const char* kind)
 	{
-		if (!findObject(checking.objects, name))
+		if (!findObject(checking.objects, name) && name != words::remembered.str())
 		{
 			throw std::runtime_error(checking.where + ": " + what + " names '" + name + "', and there is no " + kind + " of that name" + didYouMean(name, objectNames(checking.objects)) + otherOutOfPlace(name));
 		}
@@ -595,12 +595,12 @@ namespace xge
 						{
 							checkHitbox(object, "hitbox", rule.hitbox, object.hitboxNames());
 							checkHitbox(object, "by", rule.by, gameHitboxes);
-							checkClass(object, "collision", "class", rule.filterClass);
+							checkClass(object, rule.heard ? "hears" : "collision", "class", rule.filterClass);
 							checkClass(object, "collision", "unless", rule.unlessClass);
 							checkClass(object, "collision", "through", rule.throughClass);
 							if (!rule.filterObject.empty() && !findObject(objects, rule.filterObject))
 							{
-								throw std::runtime_error("object '" + object.name + "' > <collision object=\"" + rule.filterObject + "\">: there is no object or group named '" + rule.filterObject + "'"
+								throw std::runtime_error("object '" + object.name + "' > <" + (rule.heard ? "hears" : "collision") + " object=\"" + rule.filterObject + "\">: there is no object or group named '" + rule.filterObject + "'"
 									+ didYouMean(rule.filterObject, objectNames(objects)));
 							}
 						});
@@ -612,6 +612,10 @@ namespace xge
 					if (const Object::LightPast* past = parts.lightPasts.find(object.id))
 					{
 						for (const std::string& each : past->classes) { checkClass(object, "light > <past", "class", each); }
+					}
+					if (const Object::Sight* sight = parts.sights.find(object.id))
+					{
+						for (const std::string& each : sight->past) { checkClass(object, "sight > <past", "class", each); }
 					}
 				});
 			}
@@ -1050,7 +1054,7 @@ namespace xge
 						{
 							checks.all(rule.commands, where);
 							for (const std::vector<Command>& made : rule.loadChecks) { checks.all(made, where); }
-							checkPlace(rule.commands, Place::Touch, where + " > <collision>");
+							checkPlace(rule.commands, rule.heard ? Place::Hears : Place::Touch, where + (rule.heard ? " > <hears>" : " > <collision>"));
 						});
 					}
 					for (const auto& edgeRules : object.kind->collisionData.edges)

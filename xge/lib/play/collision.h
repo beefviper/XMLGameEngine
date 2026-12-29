@@ -69,6 +69,8 @@ namespace xge
 	// pixel, its drawn pixels (walked half a pixel at a time). What it
 	// sees past, for <sees>.
 	bool lineCrosses(const Vector2f& from, const Vector2f& to, const Object& object);
+	// The same, and how far along the line it meets it, from 0 to 1.
+	std::optional<float> lineMeets(const Vector2f& from, const Vector2f& to, const Object& object);
 
 	// Everything about a touch just found, `time` through the frame, on
 	// that edge of b, as the two are now (play/geometry.h's contactOf):

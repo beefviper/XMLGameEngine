@@ -1,0 +1,81 @@
+<!-- toads.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 28, 2026 -->
+
+<!--
+  Toads: the words of Slyfoot put together another way. Two toads see alike, past
+  nothing and with nothing drawn of it. A cricket's chirp is not heard through the
+  wall, and a toad that hears it looks up and goes to where it was; a drum is heard
+  everywhere, and makes one that is up forget it. L has them stare at the flies in
+  sight, which counts on each, and T has them mind the nearest fly.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Toads">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="loudness">150</variable>
+  </variables>
+  <states>
+    <state name="pond">
+      <objects>
+        <object name="wall" class="wall">
+          <sprite><rectangle><width>20</width><height>100</height><color>grey</color></rectangle></sprite>
+          <position><x>190</x><y>100</y></position>
+        </object>
+        <group name="flies" class="fly">
+          <sprite><rectangle><width>4</width><height>4</height><color>white</color></rectangle></sprite>
+          <variables><variable name="stares">0</variable></variables>
+          <member name="fly1"><position><x>108</x><y>128</y></position></member>
+          <member name="fly2"><position><x>30</x><y>68</y></position></member>
+          <member name="fly3"><position><x>378</x><y>148</y></position></member>
+        </group>
+        <object name="cricket">
+          <sprite><rectangle><width>10</width><height>10</height><color>green</color></rectangle></sprite>
+          <position><x>145</x><y>225</y></position>
+          <actions><action name="chirp"><noise>loudness<past class="wall" /></noise></action></actions>
+        </object>
+        <object name="drum" class="boom">
+          <sprite><rectangle><width>10</width><height>10</height><color>red</color></rectangle></sprite>
+          <position><x>195</x><y>20</y></position>
+          <actions><action name="beat"><noise>500</noise></action></actions>
+        </object>
+        <group name="toads" class="toad">
+          <sprite name="still"><bitmap from="toad" /></sprite>
+          <sprite name="up"><bitmap from="toad"><color>yellow</color></bitmap></sprite>
+          <velocity><x>0</x><y>0</y></velocity>
+          <heading>90</heading>
+          <sight><angle>90</angle><reach>90</reach></sight>
+          <hears object="cricket"><remember who="other" /><become sprite="up" /></hears>
+          <hears class="boom" sprite="up"><forget /><stop /><become sprite="still" /></hears>
+          <actions>
+            <action name="stare"><condition class="fly"><seen /><inc who="other" variable="stares" /></condition></action>
+            <action name="mind"><remember object="flies" /><become sprite="up" /></action>
+          </actions>
+          <timers>
+            <timer>
+              <every>0.05</every>
+              <condition><distance><remembered /><above>5</above></distance><chase><remembered />60</chase></condition>
+              <condition><distance><remembered /><atmost>5</atmost></distance><stop /></condition>
+            </timer>
+          </timers>
+          <member name="toad1"><position><x>40</x><y>140</y></position></member>
+          <member name="toad2"><position><x>300</x><y>140</y></position></member>
+        </group>
+      </objects>
+      <inputs>
+        <input><button>c</button><trigger object="cricket" action="chirp" /></input>
+        <input><button>b</button><trigger object="drum" action="beat" /></input>
+        <input><button>l</button><trigger object="toads" action="stare" /></input>
+        <input><button>t</button><trigger object="toads" action="mind" /></input>
+        <input><button>r</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <pictures>
+    <bitmap name="toad"><row>.*.</row><row>***</row><row>*.*</row><scale>4</scale><color>green</color></bitmap>
+  </pictures>
+</game>

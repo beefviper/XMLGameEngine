@@ -36,6 +36,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<light>`, `<dark>` | how far it lights; drawn only when lit ([light and dark](pictures.md#light-and-dark)) |
 | `<altitude>`, `<shadow object>` | height off the ground; kept under another ([height and shadows](pictures.md#height-and-shadows)) |
 | `<facing>` | `up`, `down`, `left`, `right`, without turning the picture: follows its last move; a `<fire>` leaves that way |
+| `<sight>` | how wide and how far it sees, past what, and in what color that is drawn ([noticing](states.md#noticing)) |
 | `<poses>`, `<mirror>`, `<grip>` | looks picked by how it moves, flipped pictures, how its speed follows the keys ([poses](pictures.md#poses-mirror-grip-and-blinking)) |
 | `<maze map="maze">` | walks that map's tiles ([walking a map](maps.md#walking-a-map)) |
 | `<field>`, `<rides object="field">` | a field claimed by drawing lines across it, and what keeps to its lines ([fields of lines](maps.md#fields-of-lines)) |
@@ -44,6 +45,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<most>` | how many [copies](#spawn-and-despawn) may be out at once |
 | `<words>` | `<word>`s it may hold, one drawn as it comes into play, for [typing](commands.md#typing) |
 | `<collisions>` | how and what it touches ([collisions](collisions.md)). Written, it is on unless it says `<off />`; `<collisions />` alone is something others touch |
+| `<hears class="hero">` | what it does when a [noise](states.md#noises) reaches it |
 | `<actions>` | named `<action>`s that a key or a rule runs |
 | `<variables>` | its own numbers, read anywhere as `name.variable`; one written `update="live"` [follows](format.md#live-numbers-of-an-object) what it reads |
 | `<timers>` | what it does every so often, or once after a while ([timers](timers.md)) |

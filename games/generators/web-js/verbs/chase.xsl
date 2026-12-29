@@ -39,7 +39,7 @@ function chase(thing, other, speed, seconds</xsl:text><xsl:if test="$near != ''"
   thing.velocityX = x * pace;
   thing.velocityY = y * pace;
 </xsl:text>
-    <xsl:if test="$chasers-turned"><xsl:value-of select="concat('  if (', substring(&quot;'heading' in thing &amp;&amp; &quot;, 1, 99 * boolean($kinds[.//chase][not(heading)])), 'pace &gt; 0) thing.heading = headingOf(x, y);&#10;')" /></xsl:if>
+    <xsl:if test="$chasers-turned"><xsl:value-of select="concat('  if (', substring(&quot;'heading' in thing &amp;&amp; &quot;, 1, 99 * boolean($kinds[.//chase][not(heading)])), 'distance &gt; ', substring('near', 1, 4 * ($near != '')), substring('0', 1, 1 * ($near = '')), ') thing.heading = headingOf(x, y);&#10;')" /></xsl:if>
     <xsl:text>}
 </xsl:text>
     <xsl:if test="not(//aim)"><xsl:call-template name="aiming" /></xsl:if>

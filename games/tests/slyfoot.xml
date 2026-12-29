@@ -1,0 +1,223 @@
+<!-- slyfoot.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 28, 2026 -->
+
+<!--
+  What Slyfoot should do.
+
+  Seen and heard is from middle to middle. The dog is 20 across and 28 down and the
+  fox 32 by 14, so the two are straight above each other when the fox's x is 6 less.
+  "still" is a night with the dog standing at the top right, facing down the yard to
+  the next corner of its round: with no pace it turns, and does not go.
+-->
+<tests game="slyfoot" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts the first night: six eggs, three stones, three tries</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="status" variable="night"><equal>1</equal><within>0.1</within></expect>
+    <expect class="egg" total="count"><equal>6</equal></expect>
+    <expect object="status" variable="stones"><equal>3</equal></expect>
+    <expect object="status" variable="tries"><equal>3</equal></expect>
+  </test>
+
+  <test name="round" from="playing">
+    <says>the dog walks its round, from corner to corner and back to the first</says>
+    <expect object="dog" sprite="round" />
+    <expect object="dog" variable="at"><equal>3</equal><within>1</within></expect>
+    <expect object="dog" variable="at"><equal>4</equal><within>6</within></expect>
+    <expect object="dog" variable="y"><above>364</above></expect>
+    <expect object="dog" variable="at"><equal>1</equal><within>9</within></expect>
+    <expect object="dog" variable="x"><below>180</below></expect>
+    <expect object="dog" variable="at"><equal>2</equal><within>6</within></expect>
+    <expect object="dog" sprite="round" />
+  </test>
+
+  <test name="still" from="playing">
+    <says>a dog that stands and looks down the yard, the fox far off</says>
+    <wait>0.7</wait>
+    <set variable="dog.pace">0</set>
+    <set variable="dog.x">560</set>
+    <set variable="dog.y">156</set>
+    <wait>0.2</wait>
+    <expect object="dog" variable="heading"><above>170</above></expect>
+    <expect object="dog" variable="heading"><below>190</below></expect>
+    <expect object="dog" sprite="round" />
+  </test>
+
+  <test name="seen" from="still">
+    <says>in the light of its lantern the fox is seen</says>
+    <set variable="fox.x">554</set> <set variable="fox.y">253</set>
+    <expect object="dog" sprite="hunting"><within>0.2</within></expect>
+    <expect sound="bark"><within>0.1</within></expect>
+  </test>
+  <test name="behind" from="still">
+    <says>behind the dog it is not, nor beside it</says>
+    <set variable="fox.x">554</set> <set variable="fox.y">83</set>
+    <wait>0.3</wait>
+    <expect object="dog" sprite="round" />
+    <set variable="fox.x">480</set> <set variable="fox.y">163</set>
+    <wait>0.3</wait>
+    <expect object="dog" sprite="round" />
+  </test>
+  <test name="too-far" from="still">
+    <says>nor further off than the light reaches, until a later night</says>
+    <set variable="fox.x">554</set> <set variable="fox.y">318</set>
+    <wait>0.3</wait>
+    <expect object="dog" sprite="round" />
+    <set variable="dog.reach">165</set>
+    <expect object="dog" sprite="hunting"><within>0.2</within></expect>
+  </test>
+  <test name="behind-a-bale" from="still">
+    <says>nor with a bale between them</says>
+    <set variable="dog.x">629</set> <set variable="dog.y">150</set>
+    <set variable="fox.x">623</set> <set variable="fox.y">250</set>
+    <wait>0.3</wait>
+    <expect object="dog" sprite="round" />
+  </test>
+
+  <test name="creeping" from="still">
+    <says>a fox that creeps up behind the dog is not heard</says>
+    <set variable="fox.x">480</set> <set variable="fox.y">100</set>
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="fox" variable="x"><above>505</above></expect>
+    <expect object="fox" variable="x"><below>520</below></expect>
+    <expect object="dog" sprite="round" />
+  </test>
+  <test name="running" from="still">
+    <says>one that runs is heard, and looked round at</says>
+    <set variable="fox.x">480</set> <set variable="fox.y">100</set>
+    <press button="lshift" /> <press button="d" />
+    <expect sound="step"><within>0.4</within></expect>
+    <expect object="dog" sprite="curious"><within>0.05</within></expect>
+    <expect object="dog" sprite="hunting"><within>0.3</within></expect>
+  </test>
+  <test name="standing" from="still">
+    <says>ready to run and standing still, it makes no step</says>
+    <set variable="fox.x">480</set> <set variable="fox.y">100</set>
+    <press button="lshift" /> <wait>0.6</wait>
+    <expect object="dog" sprite="round" />
+    <expect sound="step"><silent /></expect>
+  </test>
+  <test name="shift-on-the-way" from="still">
+    <says>shift pressed on the way makes it faster at once, and let go slower again</says>
+    <set variable="fox.x">100</set> <set variable="fox.y">200</set>
+    <press button="d" /> <wait>0.1</wait>
+    <expect object="fox" variable="velocity.x"><equal>65</equal></expect>
+    <press button="lshift" /> <wait>0.1</wait>
+    <expect object="fox" variable="velocity.x"><equal>130</equal></expect>
+    <release button="lshift" /> <wait>0.1</wait>
+    <expect object="fox" variable="velocity.x"><equal>65</equal></expect>
+    <release button="d" /> <wait>0.1</wait>
+    <expect object="fox" variable="velocity.x"><equal>0</equal></expect>
+  </test>
+  <test name="steps-behind-a-bale" from="still">
+    <says>a bale between them stops the sound of a step</says>
+    <set variable="dog.x">480</set> <set variable="dog.y">240</set>
+    <set variable="fox.x">380</set> <set variable="fox.y">240</set>
+    <press button="lshift" /> <press button="s" />
+    <expect sound="step"><within>0.4</within></expect>
+    <wait>0.05</wait>
+    <expect object="dog" sprite="round" />
+  </test>
+
+  <test name="stone" from="still">
+    <says>a stone lands with a clack the dog hears even past a bale, goes to, sniffs about at and leaves</says>
+    <set variable="dog.pace">58</set>
+    <set variable="dog.x">480</set> <set variable="dog.y">300</set>
+    <set variable="fox.x">150</set> <set variable="fox.y">239</set>
+    <tap button="space" />
+    <expect object="status" variable="stones"><equal>2</equal></expect>
+    <expect sound="clack"><within>1</within></expect>
+    <expect object="dog" sprite="curious"><within>0.1</within></expect>
+    <expect object="dog" sprite="sniffing"><within>4</within></expect>
+    <expect object="dog" variable="x"><above>320</above></expect>
+    <expect object="dog" variable="x"><below>385</below></expect>
+    <expect object="dog" sprite="round"><within>2</within></expect>
+  </test>
+  <test name="three-stones" from="still">
+    <says>there are three stones a night</says>
+    <tap button="space">5</tap>
+    <expect object="status" variable="stones"><equal>0</equal></expect>
+    <expect object="stone" total="count"><equal>3</equal></expect>
+    <expect object="stone" total="count"><equal>0</equal><within>1.5</within></expect>
+  </test>
+
+  <test name="where-it-was" from="still">
+    <says>out of sight, the dog runs to where it last saw the fox and not to where it is</says>
+    <set variable="fox.x">554</set> <set variable="fox.y">253</set>
+    <expect object="dog" sprite="hunting"><within>0.2</within></expect>
+    <set variable="fox.x">30</set> <set variable="fox.y">60</set>
+    <set variable="dog.pace">58</set>
+    <expect object="dog" sprite="sniffing"><within>2</within></expect>
+    <expect object="dog" variable="x"><above>548</above></expect>
+    <expect object="dog" variable="y"><above>238</above></expect>
+    <expect object="dog" variable="y"><below>254</below></expect>
+    <expect object="dog" sprite="round"><within>2</within></expect>
+  </test>
+
+  <test name="eggs" from="still">
+    <says>an egg is picked up, and eggs at the den count by their square</says>
+    <set variable="fox.x">55</set> <set variable="fox.y">90</set>
+    <expect object="fox" variable="eggs"><equal>1</equal><within>0.1</within></expect>
+    <expect object="egg1"><hidden /></expect>
+    <set variable="fox.x">355</set> <set variable="fox.y">70</set>
+    <expect object="fox" variable="eggs"><equal>2</equal><within>0.1</within></expect>
+    <expect sound="egg" />
+    <set variable="fox.x">22</set> <set variable="fox.y">494</set>
+    <expect object="status" variable="score"><equal>40</equal><within>0.1</within></expect>
+    <expect object="fox" variable="eggs"><equal>0</equal></expect>
+    <expect sound="home" />
+  </test>
+
+  <test name="caught" from="eggs">
+    <says>caught, the fox is back at its den with nothing and one try less</says>
+    <set variable="fox.eggs">1</set>
+    <set variable="fox.x">560</set> <set variable="fox.y">165</set>
+    <expect object="status" variable="tries"><equal>2</equal><within>0.1</within></expect>
+    <expect object="fox" variable="x"><equal>22</equal></expect>
+    <expect object="fox" variable="eggs"><equal>0</equal></expect>
+    <expect object="dog" sprite="round" />
+    <expect object="status" variable="score"><equal>40</equal></expect>
+    <expect class="egg" total="count"><equal>4</equal></expect>
+  </test>
+  <test name="over" from="still">
+    <says>the third time ends the game, and space plays again</says>
+    <set variable="status.tries">1</set>
+    <set variable="fox.x">560</set> <set variable="fox.y">165</set>
+    <expect state="over"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+  <test name="next-night" from="still">
+    <says>with every egg gone and none on its way it is the next night: the dog sees further and walks faster</says>
+    <die object="eggs" />
+    <wait>0.1</wait>
+    <expect object="status" variable="night"><equal>2</equal></expect>
+    <expect class="egg" total="count"><equal>6</equal></expect>
+    <expect object="dog" variable="reach"><equal>150</equal></expect>
+    <expect object="dog" variable="pace"><equal>66</equal></expect>
+  </test>
+  <test name="last-egg" from="still">
+    <says>the night goes on while the last egg is carried</says>
+    <set variable="fox.eggs">1</set>
+    <die object="eggs" />
+    <wait>0.2</wait>
+    <expect object="status" variable="night"><equal>1</equal></expect>
+    <set variable="fox.x">22</set> <set variable="fox.y">480</set>
+    <wait>0.1</wait>
+    <expect object="status" variable="night"><equal>2</equal></expect>
+    <expect object="status" variable="score"><equal>10</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>the pause key pauses and plays on</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+</tests>

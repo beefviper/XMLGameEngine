@@ -358,6 +358,30 @@ namespace xge
 			startFor(object).light = object.light;
 			if (!writtenObject.lightPast.empty()) { parts->lightPasts.add(object.id, parts->orderOf(object.id), { NameStore::program().of(writtenObject.lightPast) }); }
 		}
+		if (writtenObject.hasSight)
+		{
+			const std::string here = where + " > <sight>";
+			Object::Sight sight;
+			// Left out, it sees to the far corner of the window.
+			sight.reach = writtenObject.writtenReach ? evaluate(*writtenObject.writtenReach, here + " > <reach>")
+				: std::hypot(evaluate(WrittenValue::expression("@window.width"), here), evaluate(WrittenValue::expression("@window.height"), here));
+			if (sight.reach < 0.0f) { throw std::runtime_error(here + ": <reach> is " + formatDisplayNumber(sight.reach) + " pixels; expected 0 or more"); }
+			if (writtenObject.writtenAngle)
+			{
+				sight.angle = evaluate(*writtenObject.writtenAngle, here + " > <angle>");
+				if (!(sight.angle >= 0.0f && sight.angle <= 360.0f)) { throw std::runtime_error(here + ": <angle> is " + formatDisplayNumber(sight.angle) + "; expected 0 up to 360 degrees"); }
+				if (writtenObject.facing.empty() && !writtenObject.writtenHeading) { throw std::runtime_error(here + ": <angle> is half to each side of the way it faces, and it faces none; it needs a <facing> or a <heading>"); }
+			}
+			sight.angleStart = sight.angle;
+			sight.reachStart = sight.reach;
+			sight.past = NameStore::program().of(writtenObject.sightPast);
+			if (!writtenObject.sightColor.empty())
+			{
+				checkColor(writtenObject.sightColor, here + " > <color>");
+				sight.color = colorFromName(writtenObject.sightColor);
+			}
+			parts->sights.add(object.id, parts->orderOf(object.id), std::move(sight));
+		}
 		if (writtenObject.dark == "unlit") { object.dark.kind = Object::Darkness::Unlit; }
 		else if (writtenObject.dark == "unseen") { object.dark.kind = Object::Darkness::Unseen; }
 		object.dark.hidden = object.dark.kind != Object::Darkness::None;
@@ -980,6 +1004,7 @@ namespace xge
 			rule.whileSprite = writtenRule.whileSprite;
 			rule.hitbox = writtenRule.hitbox;
 			rule.by = writtenRule.by;
+			rule.heard = writtenRule.heard;
 			if (!rule.whileSprite.empty() && std::none_of(looks.begin(), looks.end(), [&](const Object::Look& look) { return look.name == rule.whileSprite; }))
 			{
 				throw std::runtime_error(where + ": a <collision sprite=\"" + rule.whileSprite + "\"> names no look of the object (a look is one of several named <sprite>s)");

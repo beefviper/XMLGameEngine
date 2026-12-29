@@ -42,6 +42,7 @@ set(ENGINE_SOURCES
 	"xge/lib/game/goals.cpp"
 	"xge/lib/game/cells.cpp"
 	"xge/lib/game/outlines.cpp"
+	"xge/lib/game/senses.cpp"
 	"xge/lib/game/routes.cpp"
 	"xge/lib/game/think.cpp"
 	"xge/lib/game/holders.cpp"

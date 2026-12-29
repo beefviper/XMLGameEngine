@@ -48,8 +48,12 @@
           <xsl:value-of select="concat('distance(', $from, ', ', $one, ')')" />
           <xsl:for-each select="*"><xsl:text> </xsl:text><xsl:call-template name="weighed" /><xsl:text> </xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:for-each>
         </xsl:when>
-        <xsl:when test="self::seen"><xsl:call-template name="sees-past"><xsl:with-param name="one" select="$from" /><xsl:with-param name="to" select="concat('&amp;', $one)" /></xsl:call-template></xsl:when>
-        <xsl:otherwise><xsl:call-template name="sees-past"><xsl:with-param name="one" select="$one" /><xsl:with-param name="to" select="concat('&amp;', $from)" /></xsl:call-template></xsl:otherwise>
+        <xsl:when test="self::seen">
+          <xsl:call-template name="seen-by"><xsl:with-param name="by" select="$objects[@name = current()/@object] | ancestor::*[self::object or self::group][1][not(current()/@object)]" /><xsl:with-param name="one" select="$from" /><xsl:with-param name="to" select="concat('&amp;', $one)" /></xsl:call-template>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:call-template name="seen-by"><xsl:with-param name="by" select="$kinds[@name = current()/../@object or @class = current()/../@class]" /><xsl:with-param name="one" select="$one" /><xsl:with-param name="to" select="concat('&amp;', $from)" /></xsl:call-template>
+        </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
   </xsl:template>

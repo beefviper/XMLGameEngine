@@ -16,8 +16,8 @@
 namespace xge
 {
 	// What part of a playing game an Event is about.
-	enum class Topic { State, Key, Touch, Condition, Timer, Action, Verb, Object, Number, Sound, Speed, Warning };
-	inline constexpr std::array<const char*, 12> topicNames{ "state", "key", "touch", "condition", "timer", "action", "verb", "object", "number", "sound", "speed", "warning" };
+	enum class Topic { State, Key, Touch, Condition, Timer, Action, Verb, Object, Number, Sound, Speed, Warning, Noise };
+	inline constexpr std::array<const char*, 13> topicNames{ "state", "key", "touch", "condition", "timer", "action", "verb", "object", "number", "sound", "speed", "warning", "noise" };
 
 	inline const char* nameOf(Topic topic) noexcept { return topicNames[static_cast<std::size_t>(topic)]; }
 	inline std::optional<Topic> topicNamed(std::string_view name) noexcept

@@ -12,6 +12,7 @@ What the engine cannot do today. Why, and what might come, is in the [design fil
 ## Jumping, steering and paths
 
 - Jumps are an instant step (`<hop>`), a timed straight line with an optional drawn arc, or a fixed arc under a pull (`<jump>`). No air control.
+- What blocks a sight or a noise blocks it whole: there is no half-heard noise, and the dark hides nothing from a `<sight>`.
 - `<chase>` and `<aim>` go straight, through walls; only an `<aim>` can lead its target.
 - A path's legs are straight or an arc, all at one speed. Enemies fire on timers from wherever they are (a shard behind others fires through them).
 - Cell pieces jump a cell at a time; nothing glides. A `<go>` on cells keeps its speed until the next turn, and steps at most 256 cells a frame; a chain cannot wrap round the map.

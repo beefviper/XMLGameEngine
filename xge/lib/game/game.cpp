@@ -285,10 +285,12 @@ namespace xge
 		// another scene) is seen, and so is anything this frame changes.
 		settle();
 		playOneFrame(getCurrentObjects(), windowDesc, *this, seconds);
+		hearNoises();
 		settle();
 		cellMapping.showJoins();
 		cellMapping.layStacks();
 		joinOutlines();
+		drawSights();
 		placeByResizedTexts();
 	}
 
@@ -605,6 +607,7 @@ namespace xge
 
 	const Object* Game::nearestInPlay(const Object& from, Name name)
 	{
+		if (name == words::remembered) { return rememberedBy(objectParts, from); }
 		return xge::nearestInPlay(objects, from, name, [this](const Object& other) { return isShown(other); });
 	}
 
@@ -1177,6 +1180,7 @@ namespace xge
 		into.takeOwed = cellMapping.takeOwed;
 		into.itemWait = itemHolders.itemWait;
 		into.itemTurnBegun = itemHolders.itemTurnBegun;
+		into.noises = noises;
 		into.sounds = soundBoard.asked();
 		into.random = randomState();
 		if (trying) { expr.resources.beginTrying(); }
@@ -1223,6 +1227,7 @@ namespace xge
 		cellMapping.takeOwed = from.takeOwed;
 		itemHolders.itemWait = from.itemWait;
 		itemHolders.itemTurnBegun = from.itemTurnBegun;
+		noises = from.noises;
 		soundBoard.askAgain(from.sounds);
 		setRandomState(from.random);
 	}
@@ -1745,6 +1750,8 @@ namespace xge
 			if (Object::Swing* swing = parts.swings.find(object.id)) { swing->held = false; swing->done = 0.0f; }
 			if (Object::Sway* sway = parts.sways.find(object.id)) { sway->age = 0.0f; }
 			if (Object::Word* word = parts.words.find(object.id)) { word->draw(); }
+			if (Object::Sight* sight = parts.sights.find(object.id)) { sight->angle = sight->angleStart; sight->reach = sight->reachStart; }
+			parts.memories.remove(object.id);
 			if (Object::Picker* picker = parts.pickers.find(object.id))
 			{
 				picker->picked.clear();
@@ -2111,6 +2118,7 @@ namespace xge
 		soundBoard.stopLoops();
 		// Nor can a move of the last game be taken back.
 		undoKept.forget();
+		noises.clear();
 		++resets;
 		if (isHeard()) { tell({ Topic::State, Did::Began, Name::of("a new game") }); }
 		turns.clear();
@@ -2400,7 +2408,7 @@ namespace xge
 
 		bool collisionRuleMatches(const CollisionRule& rule, const Object& other)
 		{
-			return matchesClassOrObjectFilter(rule.filterClass, rule.filterObject, other);
+			return !rule.heard && matchesClassOrObjectFilter(rule.filterClass, rule.filterObject, other);
 		}
 	}
 
@@ -2489,13 +2497,13 @@ namespace xge
 		{
 			for (const CollisionRule& rule : object.kind->collisionData.others)
 			{
-				if (!rule.filterObject.empty() && std::find(picked.begin(), picked.end(), rule.filterObject) == picked.end()) { picked.push_back(rule.filterObject); }
+				if (!rule.heard && !rule.filterObject.empty() && std::find(picked.begin(), picked.end(), rule.filterObject) == picked.end()) { picked.push_back(rule.filterObject); }
 			}
 		}
 		const auto alone = [&](const Object& object)
 		{
 			const auto& rules = object.kind->collisionData.others;
-			if (std::any_of(rules.begin(), rules.end(), [](const CollisionRule& rule) { return !rule.filterObject.empty(); })) { return true; }
+			if (std::any_of(rules.begin(), rules.end(), [](const CollisionRule& rule) { return !rule.heard && !rule.filterObject.empty(); })) { return true; }
 			return std::any_of(picked.begin(), picked.end(), [&](Name name) { return object.named(name); });
 		};
 
@@ -2574,6 +2582,7 @@ namespace xge
 			if (place.filterObject == words::other && testingOther) { return { testingOther }; }
 		}
 		std::vector<const Object*> from;
+		if (place.filterObject == words::remembered) { return from; }
 		for (const std::size_t index : matching(place.filterClass, selfIn(place, place.filterObject))) { from.push_back(&objects[index]); }
 		return from;
 	}
@@ -2597,7 +2606,8 @@ namespace xge
 		{
 		case WrittenCondition::Where::Distance:
 		{
-			const std::optional<float> distance = distanceTo(others, thing);
+			const Object* kept = place.filterObject == words::remembered ? rememberedBy(objectParts, thing) : nullptr;
+			const std::optional<float> distance = kept ? std::optional<float>(lengthOf((kept->position + kept->size * 0.5f) - (thing.position + thing.size * 0.5f))) : distanceTo(others, thing);
 			return distance && passes(place.compare, *distance, comparedWith(place));
 		}
 		case WrittenCondition::Where::Touching:
@@ -2606,10 +2616,9 @@ namespace xge
 			return place.compare == Compare::Shows ? count > 0 : passes(place.compare, static_cast<float>(count), comparedWith(place));
 		}
 		case WrittenCondition::Where::Sees:
+			return std::any_of(others.begin(), others.end(), [&](const Object* other) { return counts(other) && sees(thing, *other, place.past); });
 		case WrittenCondition::Where::Seen:
-		{
-			return std::any_of(others.begin(), others.end(), [&](const Object* other) { return counts(other) && seesPast(thing, *other, place.past); });
-		}
+			return std::any_of(others.begin(), others.end(), [&](const Object* other) { return counts(other) && sees(*other, thing, place.past); });
 		case WrittenCondition::Where::Cells:
 		{
 			for (const Object* from : others)
@@ -2695,22 +2704,6 @@ namespace xge
 			read.owner = to;
 			read.slot = &expr.objectVariables[to + "." + read.variable];
 		}
-	}
-
-	bool Game::seesPast(const Object& from, const Object& to, const std::vector<Name>& past)
-	{
-		const Vector2f start = from.position + from.size * 0.5f;
-		const Vector2f end = to.position + to.size * 0.5f;
-		for (const Name objClass : past)
-		{
-			for (const std::size_t index : matching(objClass, Name{}))
-			{
-				const Object& other = objects[index];
-				if (&other == &from || &other == &to || !other.isVisible || !isShown(other)) { continue; }
-				if (lineCrosses(start, end, other)) { return false; }
-			}
-		}
-		return true;
 	}
 
 	Game::Reaction Game::reactTo(Object& self, Object& other, const Touch& touch)

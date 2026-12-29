@@ -442,6 +442,25 @@ namespace xge
 		bool search{ false };
 	};
 
+	// <noise>120<past class="wall" /></noise> - heard this once, at the end
+	// of the step, by everything in play with a <hears> about its maker,
+	// within `reach` pixels of the maker's middle, with nothing of the
+	// classes `past` between. See Game::hearNoises.
+	struct CmdNoise
+	{
+		float reach{};
+		std::vector<Name> past;
+	};
+
+	// <remember object="hero" /> - the object keeps in mind where the
+	// nearest in play of that name is now, or, of the maker of a noise it is
+	// hearing, where the noise was; <forget /> - and no longer.
+	struct CmdRemember
+	{
+		Name target;
+	};
+	struct CmdForget {};
+
 	// <wander>1</wander> - for an object that walks a <maze>:
 	// at every tile it takes an open way at random, never back the way it
 	// came: a frightened cat. Kept as a <hunt> is.
@@ -977,7 +996,7 @@ namespace xge
 	using Command = std::variant<
 		CmdBounce, CmdStick, CmdReset, CmdDie, CmdWrap, CmdRide, CmdCarry, CmdDrop, CmdTrack, CmdDeflect, CmdKnock, CmdHole, CmdReverse,
 		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdPushState, CmdPopState,
-		CmdFire, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType>;
+		CmdFire, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType, CmdNoise, CmdRemember, CmdForget>;
 
 	struct LoadedCommand
 	{
@@ -1291,6 +1310,7 @@ namespace xge
 	// <retreat object="...">N</retreat><search /></hunt> in a maze (a hunt
 	// by hops is a WrittenHop): tiles ahead of the one hunted, a partner, what
 	// it backs off to within that many tiles, and the shortest way.
+	struct WrittenNoise { WrittenValue reach; std::vector<std::string> past; static auto values(auto& own) { return std::tie(own.reach); } };
 	struct WrittenHunt
 	{
 		WrittenValue speed;
@@ -1365,7 +1385,7 @@ namespace xge
 	using WrittenOwn = std::variant<std::monostate, WrittenBounce, WrittenHop, WrittenSpawn,
 		WrittenInc, WrittenDec, WrittenSet, WrittenJump, WrittenKnock, WrittenPass, WrittenReveal, WrittenGo, WrittenWander, WrittenClimb,
 		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenAim, WrittenShift,
-		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace>;
+		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace, WrittenNoise>;
 
 	// Each number among a verb's own parts that was written: a WrittenValue, or
 	// an optional one, or pair, that holds something.

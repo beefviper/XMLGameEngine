@@ -24,6 +24,9 @@ namespace xge
 	// How it started (Parts::starts): an empty Moment for one with none.
 	const Moment& startOf(const Parts& parts, const Object& object) noexcept;
 
+	// The place it has in mind (Object::Memory); null for none.
+	const Object* rememberedBy(const Parts& parts, const Object& object) noexcept;
+
 	// Shows the object's look of that name, and starts over the timers that
 	// follow it (Timer::sprite); false (and nothing changes) if it has none
 	// of that name.
@@ -55,6 +58,8 @@ namespace xge
 		Store<Object::Sway> sways;
 		Store<Object::Word> words;
 		Store<Object::LightPast> lightPasts;
+		Store<Object::Sight> sights;
+		Store<Object::Memory> memories;
 		Store<Object::MapPlace> mapPlaces;
 		Store<Object::BoundText> boundTexts;
 		Store<Object::Follows> follows;

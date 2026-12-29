@@ -9,7 +9,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:key name="seen-past" match="sees/past | seen/past" use="@class" />
+  <xsl:key name="seen-past" match="sees/past | seen/past | sight/past | noise/past" use="@class" />
   <!-- groups of groups of a class, those not in one of them, and the things alone -->
   <xsl:variable name="in-sight" select="($outer-groups | $kinds)[key('seen-past', @class)]" />
 

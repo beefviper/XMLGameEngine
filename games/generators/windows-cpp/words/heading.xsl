@@ -36,6 +36,7 @@
     <xsl:if test="not($bare)"><xsl:call-template name="walk-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
     <xsl:if test="not($bare)"><xsl:call-template name="field-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
     <xsl:if test="not($bare)"><xsl:call-template name="light-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
+    <xsl:if test="not($bare)"><xsl:call-template name="sight-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>
     <xsl:if test="not($bare or $revealed)">
       <xsl:call-template name="palette-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       <xsl:call-template name="blink-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>

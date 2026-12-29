@@ -257,7 +257,17 @@ namespace xge
 	Bitmap rasterizePolygons(const std::vector<FilledPolygon>& polygons)
 	{
 		Bitmap bitmap;
-		if (polygons.empty()) { return bitmap; }
+		rasterizePolygons(bitmap, polygons);
+		return bitmap;
+	}
+
+	void rasterizePolygons(Bitmap& bitmap, std::span<const FilledPolygon> polygons)
+	{
+		bitmap.width = 0;
+		bitmap.height = 0;
+		bitmap.rgba.clear();
+		bitmap.touching.clear();
+		if (polygons.empty()) { return; }
 
 		float right = 0.0f;
 		float bottom = 0.0f;
@@ -309,8 +319,6 @@ namespace xge
 				}
 			}
 		}
-
-		return bitmap;
 	}
 
 	int wholeDegrees(float degrees) noexcept

@@ -6,6 +6,7 @@
 #include "play/fields.h"
 
 #include "game/random.h"
+#include "game/words.h"
 #include "play/geometry.h"
 #include "play/verbs.h"
 
@@ -643,7 +644,8 @@ namespace xge
 
 				// <hunt>: the way that is fewest pixels along the lines from
 				// its target.
-				const Object* quarry = nearestInPlay(objects, rider, walk.hunt.target, [this](const Object& other) { return rules.inPlay(other); });
+				const Object* quarry = walk.hunt.target == words::remembered ? rememberedBy(rules.parts(), rider)
+					: nearestInPlay(objects, rider, walk.hunt.target, [this](const Object& other) { return rules.inPlay(other); });
 				if (!quarry) { return moving && std::find(ways.begin(), ways.end(), riding.going) != ways.end() ? riding.going : ways.front(); }
 				const Vector2f size = field.drawn.picture->size;
 				const int width = static_cast<int>(size.x);

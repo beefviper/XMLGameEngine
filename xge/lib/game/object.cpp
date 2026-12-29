@@ -595,6 +595,18 @@ namespace xge
 		}
 	}
 
+	namespace
+	{
+		bool hasSight(const Parts& parts, const Object& object) { return parts.sights.has(object.id); }
+		float& sightNumber(Parts& parts, Object& object, float Object::Sight::* number)
+		{
+			if (Object::Sight* sight = parts.sights.find(object.id)) { return sight->*number; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
+	}
+
 	const std::vector<LivePart>& liveParts()
 	{
 		static const std::vector<LivePart> parts{
@@ -606,6 +618,8 @@ namespace xge
 			{ "altitude", [](Parts&, Object& o) -> float& { return o.altitude; }, true, nullptr },
 			{ "rise", [](Parts&, Object& o) -> float& { return o.rise; }, false, nullptr },
 			{ "light", [](Parts&, Object& o) -> float& { return o.light; }, true, nullptr },
+			{ "angle", [](Parts& p, Object& o) -> float& { return sightNumber(p, o, &Object::Sight::angle); }, true, hasSight },
+			{ "reach", [](Parts& p, Object& o) -> float& { return sightNumber(p, o, &Object::Sight::reach); }, true, hasSight },
 			{ "blink", [](Parts&, Object& o) -> float& { return o.blink; }, true, nullptr },
 			{ "speed", [](Parts&, Object& o) -> float& { if (!o.motion.speedHeld) { o.motion.speed = lengthOf(o.velocity); } return o.motion.speed; }, false, nullptr },
 			{ "column", [](Parts& p, Object& o) -> float& { return placeNumber(p, o, &Object::Cells::Place::column); }, false, hasPlace },
@@ -1097,7 +1111,7 @@ namespace xge
 				if (rule.touchable.empty())
 				{
 					const std::string about = !rule.filterObject.empty() ? " named \"" + rule.filterObject + "\"" : !rule.filterClass.empty() ? " of class \"" + rule.filterClass + "\"" : std::string();
-					throw std::runtime_error("object '" + object.name + "' > <collision>: names other, the object it touched, but there is nothing" + about + " for it to touch");
+					throw std::runtime_error("object '" + object.name + "' > " + (rule.heard ? "<hears>: names other, what made the noise, but there is nothing" + about + " to make one" : "<collision>: names other, the object it touched, but there is nothing" + about + " for it to touch"));
 				}
 				rules.push_back(std::move(rule));
 			}

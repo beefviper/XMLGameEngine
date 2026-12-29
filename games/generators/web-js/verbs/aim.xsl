@@ -51,10 +51,11 @@
   </xsl:template>
 
   <!-- sight, or nearest(meteor, hamlets) -->
-  <xsl:template match="aim | chase | hunt | pull | seek | sees" mode="target">
+  <xsl:template match="aim | chase | hunt | pull | seek | sees | remember" mode="target">
     <xsl:param name="it" />
     <xsl:variable name="named" select="$kinds[ancestor-or-self::*[self::object or self::group]/@name = current()/@object] | $objects[self::member][@name = current()/@object]" />
     <xsl:choose>
+      <xsl:when test="remembered"><xsl:value-of select="concat($it, '.mind')" /></xsl:when>
       <xsl:when test="not(not(self::sees) and (distance or sees or seen)) and count($named) = 1 and $named[self::object or self::member] and count(($named/self::object | $named/self::member/parent::group) | $dying) != count($dying)"><xsl:apply-templates select="$named" mode="called" /></xsl:when>
       <xsl:otherwise>
         <xsl:value-of select="concat('nearest(', $it, ', ')" />
@@ -141,7 +142,7 @@ function nearest(thing, things) {
   return best;
 }
 </xsl:text>
-    <xsl:if test="$turned"><xsl:call-template name="heading-of" /></xsl:if>
+    <xsl:if test="$turned or $watchers and (//seen or //sees)"><xsl:call-template name="heading-of" /></xsl:if>
   </xsl:template>
   <xsl:template name="heading-of">
       <xsl:text>
@@ -163,6 +164,7 @@ function headingOf(x, y) {
     <xsl:if test="$kind/mirror"><xsl:value-of select="concat($indent, $it, &quot;.toward = 'right';&#10;&quot;)" /></xsl:if>
     <xsl:if test="count($kind | $leaping) = count($leaping) and $arched"><xsl:value-of select="concat($indent, $it, '.lift = 0;&#10;')" /></xsl:if>
     <xsl:apply-templates select="." mode="light-back"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="." mode="sense-back"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="count($kind | $followers) = count($followers)"><xsl:value-of select="concat($indent, $it, '.onPath = undefined;&#10;')" /></xsl:if>
     <xsl:if test="count($kind | $going-home) = count($going-home)"><xsl:value-of select="concat($indent, $it, '.home = { x: ', $it, '.x, y: ', $it, '.y };&#10;')" /></xsl:if>
   </xsl:template>

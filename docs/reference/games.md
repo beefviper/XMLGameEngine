@@ -1,6 +1,6 @@
 # The shipped games
 
-85 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
+86 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
 
 ## The key convention
 
@@ -42,6 +42,7 @@ The tables list only keys beyond that.
 | `hivebreaker` | W A S D fly, Space fires | a guard bee that [`<seek>`](objects.md#parts-of-an-object)s, the comb a moving map |
 | `picnic` | W A S D walk, the arrows throw; on a pad the left stick walks, the right one throws | an original arena shooter of the two-stick kind: a cat with a picnic, ants and wasps from every side, peas thrown eight ways while walking any other, by the [right stick](input.md#keys)'s four buttons; its computer plays the demo |
 | `lampkeeper` | W A S D or arrows walk, Space flashes | an original arena game: moths make for the lamp nearest each ([`<chase class>`](commands.md#steering)), and a flash startles every one [near and in sight](states.md#which-things), less the further off, but none behind a hedge; an owl flies at the nearest it can see; a night's points [count the lamps](format.md#counts-and-distances) still burning |
+| `slyfoot` | W A S D or arrows walk, Left Shift runs, Space throws a stone | an original game of stealth: a fox takes eggs home past a farm dog that [sees](states.md#sight) only in its lantern's light, [hears](states.md#noises) a running step and the clack of a stone, and goes to [where the fox was last](states.md#keeping-a-place-in-mind); hay bales stop light and noise |
 | `mossworm` | W A S D move the gardener, Space throws a seed | an original garden shooter: a worm, a [chain](maps.md#cells) that [splits](maps.md#cells) where hit, through a bed of stones; an unseen line holding the gardener in the patch; a beetle zigzagging across it now and then, eating stones |
 
 ## Crossing, catching, duelling

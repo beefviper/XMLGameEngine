@@ -115,7 +115,8 @@ namespace xge
 		{
 		case Topic::State: began.insert(event.who); break;
 		case Topic::Key: if (event.did == Did::Pressed && game->hasState()) { keys.emplace(game->getCurrentState().name, event.who); } break;
-		case Topic::Touch: count(rules, event.did == Did::Ran); break;
+		case Topic::Touch:
+		case Topic::Noise: count(rules, event.did == Did::Ran); break;
 		case Topic::Condition: count(conditions, event.did == Did::Held); break;
 		case Topic::Timer: timers.insert(event.line); break;
 		case Topic::Action: actions.emplace(event.line, event.other); break;

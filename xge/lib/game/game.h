@@ -143,6 +143,18 @@ namespace xge
 		// is beside it now (game/outlines.cpp).
 		void joinOutlines();
 
+		// The commands of every <hears> about the noises made since it was
+		// last asked; one made as another is heard waits for the next step.
+		void hearNoises();
+		void makeNoise(const Object& maker, float reach, const std::vector<Name>& past);
+		// Keeps in mind where the nearest of that name is, or, of the maker
+		// of the noise at `noise` it is hearing, where that was.
+		void remember(Object& object, Name name, const Object* maker, const Vector2f* noise);
+
+		// Draws the cone of each <sight> with a <color> again, where its
+		// thing now is and faces, cut off by what it does not see through.
+		void drawSights();
+
 		WindowDesc& getWindowDesc(void) noexcept;
 
 		// How long each step of its loading took, in order; what plays it
@@ -226,9 +238,10 @@ namespace xge
 		// there is none. What <chase> and <aim> look for.
 		const Object* nearestInPlay(const Object& from, Name name);
 
-		// Whether the straight line from the middle of `from` to the middle of
-		// `to` crosses nothing in play of the classes `past` names (<sees>).
-		bool seesPast(const Object& from, const Object& to, const std::vector<Name>& past);
+		// Whether the middle of `thing` is in what `watcher` sees (its
+		// <sight>, or all round), and the straight line there crosses nothing
+		// in play of the classes `past` or its <sight> names (<sees>).
+		bool sees(const Object& watcher, const Object& thing, const std::vector<Name>& past);
 
 		// The object of that name, or the first member of that group; a short
 		// name that ends one path finds it too. object throws when there is
@@ -904,7 +917,7 @@ namespace xge
 		bool canCollide(const Object& a, const Object& b) override;
 		std::vector<std::size_t> answerGroups(const std::vector<Object>& among) override;
 		bool touchesByPicture(const Object& a, const Object& b) override;
-		bool hasRules(const Object& object) override { return !object.kind->collisionData.others.empty(); }
+		bool hasRules(const Object& object) override { return std::any_of(object.kind->collisionData.others.begin(), object.kind->collisionData.others.end(), [](const CollisionRule& rule) { return !rule.heard; }); }
 		void touched(Object& a, Object& b, const Contact& contact) override;
 		void follow() override;
 		// The game's live <variable>s, worked out again in the file's order.
@@ -1026,6 +1039,17 @@ namespace xge
 		bool holdsFor(const Condition& condition, const Object* self, const Object* other = nullptr, std::vector<const Object*>* found = nullptr);
 		const Object* testing{ nullptr };
 		const Object* testingOther{ nullptr };
+
+		// A <noise> made and not yet heard.
+		struct Noise
+		{
+			ObjectId maker;
+			Vector2f from;
+			float reach{};
+			std::vector<Name> past;
+		};
+		std::vector<Noise> noises;
+		bool crossesOne(const Vector2f& from, const Vector2f& to, const std::vector<Name>& classes, const Object* one, const Object* other);
 		// A name in the condition, with self the object testing it.
 		Name selfIn(const Condition& condition, Name name) const noexcept;
 		// The parts of holds.
@@ -1055,6 +1079,7 @@ namespace xge
 
 	struct Game::Snapshot
 	{
+		std::vector<Noise> noises;
 		std::vector<Object> objects;
 		Parts parts;
 		std::deque<Object> spawned;

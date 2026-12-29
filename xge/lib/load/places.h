@@ -35,5 +35,11 @@ namespace xge
 	// condition that finds them (WrittenCondition::ofCommand) with the
 	// command about each, or about them all, in it.
 	bool isAboutFound(const XmlNode& node);
+
+	// Whether a <hunt> or <chase> is for the place kept in mind, its
+	// <remembered /> first in it, and the command as read: for the object
+	// named "@remembered".
+	bool isForRemembered(const XmlNode& node);
+	WrittenCommand readForRemembered(const XmlNode& node, const std::string& where);
 	WrittenCommand readAboutFound(const XmlNode& node, const std::string& where);
 }

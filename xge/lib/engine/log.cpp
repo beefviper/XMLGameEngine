@@ -44,6 +44,7 @@ namespace xge
 			case Topic::State: text << who << " began"; break;
 			case Topic::Key: text << who << ' ' << did << " by " << other; break;
 			case Topic::Touch: text << who << " met " << other << ": its rule " << did; break;
+			case Topic::Noise: text << who << " heard " << other << ": its rule " << did; break;
 			case Topic::Condition: text << "it " << did << (who.empty() ? "" : " for " + who); break;
 			case Topic::Timer: text << who << (other.empty() ? "" : "'s " + other) << ' ' << did; break;
 			case Topic::Action: text << who << "'s " << other << ' ' << did; break;

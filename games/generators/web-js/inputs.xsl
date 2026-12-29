@@ -49,7 +49,7 @@
   <xsl:variable name="let-go" select="$inputs/../input[@on = 'release'] | $inputs[trigger/@action = $key-steps/@name]" />
 
   <!-- An action a touch or a timer of its own runs, of the thing itself. -->
-  <xsl:template match="collision/trigger[not(@object)] | timer/trigger[not(@object)] | action/trigger[not(@object)] | condition/trigger[not(@object)] | otherwise/trigger[not(@object)]" mode="knows">
+  <xsl:template match="hears/trigger[not(@object)] | collision/trigger[not(@object)] | timer/trigger[not(@object)] | action/trigger[not(@object)] | condition/trigger[not(@object)] | otherwise/trigger[not(@object)]" mode="knows">
     <xsl:variable name="doer" select="ancestor::*[self::object or self::group][not(current()/@who = 'other')] | $kinds[current()/@who = 'other'][ancestor-or-self::*[@class][1]/@class = current()/ancestor::collision/@class or ancestor-or-self::*/@name = current()/ancestor::collision/@object]/ancestor-or-self::*" />
     <xsl:if test="not($doer/actions/action[@name = current()/@action][not(move or track)]) and not(count(. | $each-its-own) = count($each-its-own))">of an action it cannot find, or one held</xsl:if>
     <xsl:variable name="lacks"><xsl:if test="count(. | $each-its-own) = count($each-its-own)"><xsl:apply-templates select="." mode="each-lacks" /></xsl:if></xsl:variable>
@@ -71,7 +71,7 @@
     </xsl:for-each>
   </xsl:template>
 
-  <xsl:template match="input/trigger | timer/trigger[@object] | collision/trigger[@object] | action/trigger[@object] | condition/trigger[@object] | otherwise/trigger[@object]" mode="knows">
+  <xsl:template match="input/trigger | hears/trigger[@object] | timer/trigger[@object] | collision/trigger[@object] | action/trigger[@object] | condition/trigger[@object] | otherwise/trigger[@object]" mode="knows">
     <xsl:if test="not(//objects//*[@name = current()/@object]/ancestor-or-self::*[self::object or self::group]/actions/action[@name = current()/@action]) and not(count(. | $each-its-own) = count($each-its-own))">of an action or an object it cannot find</xsl:if>
     <xsl:if test="//action[@name = current()/@action][move] and //action[@name = current()/@action][not(move)]">of an action held for one object and not for another</xsl:if>
     <xsl:if test="not(parent::input) and //action[@name = current()/@action][move]">of a &lt;move&gt;, which goes on while a key is held</xsl:if>

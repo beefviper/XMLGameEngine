@@ -8,6 +8,7 @@
 
 #include "load/places.h"
 
+#include "game/words.h"
 #include "load/reading.h"
 #include "verbs/verb.h"
 
@@ -73,7 +74,13 @@ namespace xge
 				place.filterObject = who;
 			}
 
-			const std::unique_ptr<XmlNode> held = node.getFirstChild();
+			std::unique_ptr<XmlNode> held = node.getFirstChild();
+			if (held && held->getName() == "remembered" && place.where == Where::Distance)
+			{
+				if (!place.filterClass.empty() || !place.filterObject.empty()) { fail(here, "has a <remembered /> and says what else to measure from; it is one or the other"); }
+				place.filterObject = words::remembered.str();
+				held = held->getNextSibling();
+			}
 			switch (place.where)
 			{
 			case Where::Distance:
@@ -89,7 +96,6 @@ namespace xge
 				break;
 			case Where::Sees:
 			case Where::Seen:
-				if (!held) { fail(here, "needs a <past class=\"...\" /> or more: what the line between them must not cross"); }
 				for (std::unique_ptr<XmlNode> past = node.getFirstChild(); past != nullptr; past = past->getNextSibling())
 				{
 					if (past->getName() != "past") { fail(here, "holds <" + past->getName() + ">; expected <past class=\"...\" />"); }
@@ -129,7 +135,7 @@ namespace xge
 			std::unique_ptr<XmlNode> getFirstChild() const override
 			{
 				std::unique_ptr<XmlNode> child = node.getFirstChild();
-				while (child && isPlace(child->getName())) { child = child->getNextSibling(); }
+				while (child && (isPlace(child->getName()) || child->getName() == "remembered")) { child = child->getNextSibling(); }
 				return child;
 			}
 			std::unique_ptr<XmlNode> getNextSibling() const override { return node.getNextSibling(); }
@@ -205,6 +211,22 @@ namespace xge
 		value.kind = WrittenValue::Kind::Asked;
 		value.asks = std::move(asks);
 		return value;
+	}
+
+	bool isForRemembered(const XmlNode& node)
+	{
+		if (node.getName() != "hunt" && node.getName() != "chase") { return false; }
+		const std::unique_ptr<XmlNode> first = node.getFirstChild();
+		return first && first->getName() == "remembered";
+	}
+
+	WrittenCommand readForRemembered(const XmlNode& node, const std::string& where)
+	{
+		for (const char* attribute : { "object", "class" })
+		{
+			if (!node.getAttribute(attribute).empty()) { fail(where + " > <" + node.getName() + ">", std::string("has ") + attribute + "= and a <remembered />; it goes for one or the other"); }
+		}
+		return readCommand(WithoutPlaces(node, words::remembered.str()), where);
 	}
 
 	bool isAboutFound(const XmlNode& node)

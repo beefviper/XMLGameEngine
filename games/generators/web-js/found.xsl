@@ -52,9 +52,12 @@
           <xsl:apply-templates select="*" mode="sign" /><xsl:text> </xsl:text><xsl:apply-templates select="*" mode="value"><xsl:with-param name="self" select="$it" /></xsl:apply-templates>
         </xsl:when>
         <xsl:otherwise>
-          <xsl:value-of select="concat('canSee(', substring(concat($from, ', ', $one), 1, 999 * boolean(self::seen)), substring(concat($one, ', ', $from), 1, 999 * boolean(self::sees)), ', ')" />
-          <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/past/@class]" /></xsl:call-template>
-          <xsl:text>)</xsl:text>
+          <xsl:variable name="seer" select="$objects[@name = current()/@object][current()/self::seen] | ancestor::*[self::object or self::group][1][current()/self::seen[not(@object)]] | $kinds[current()/self::sees][ancestor-or-self::*[@class][1]/@class = current()/../@class or ancestor-or-self::*/@name = current()/../@object]" />
+          <xsl:call-template name="one-sees">
+            <xsl:with-param name="one"><xsl:choose><xsl:when test="self::seen"><xsl:value-of select="$from" /></xsl:when><xsl:otherwise><xsl:value-of select="$one" /></xsl:otherwise></xsl:choose></xsl:with-param>
+            <xsl:with-param name="other"><xsl:choose><xsl:when test="self::seen"><xsl:value-of select="$one" /></xsl:when><xsl:otherwise><xsl:value-of select="$from" /></xsl:otherwise></xsl:choose></xsl:with-param>
+            <xsl:with-param name="with-sight" select="boolean(($seer | $seer/self::member/parent::group)/sight)" />
+          </xsl:call-template>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>

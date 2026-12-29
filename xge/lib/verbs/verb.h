@@ -31,7 +31,7 @@ namespace xge
 	struct Checking;
 
 	// Where a list of commands runs.
-	enum class Place { Edge, Touch, Input, Condition, StateTimer, ObjectTimer, Action, PathStep, Computer, Check };
+	enum class Place { Edge, Touch, Input, Condition, StateTimer, ObjectTimer, Action, PathStep, Computer, Check, Hears };
 
 	// Some of the places, added up.
 	using Places = unsigned;
@@ -43,12 +43,12 @@ namespace xge
 	{
 		// What changes the game: anywhere but a <computer>.
 		constexpr Places changes = in(Place::Edge) | in(Place::Touch) | in(Place::Input) | in(Place::Condition) | in(Place::StateTimer)
-			| in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Check);
+			| in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Check) | in(Place::Hears);
 		// The game's own: a state's lists.
 		constexpr Places flow = in(Place::Input) | in(Place::Condition) | in(Place::StateTimer);
 		// About the object running it.
-		constexpr Places self = in(Place::Edge) | in(Place::Touch) | in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep);
-		constexpr Places steering = in(Place::Touch) | in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep);
+		constexpr Places self = in(Place::Edge) | in(Place::Touch) | in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Hears);
+		constexpr Places steering = in(Place::Touch) | in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Hears);
 		// About what it touched, and the window's edge.
 		constexpr Places touch = in(Place::Touch);
 		constexpr Places edge = in(Place::Edge);
@@ -81,8 +81,10 @@ namespace xge
 		// action's); none for a state's list, where a bare <reset /> is
 		// the whole game.
 		Object* self{ nullptr };
-		// What it touched, for a rule about another object.
+		// What it touched, for a rule about another object, or heard.
 		Object* other{ nullptr };
+		// Where the noise was, for a <hears>.
+		const Vector2f* noise{ nullptr };
 		const Touch* touch{ nullptr };
 		// The window edge, for a screen-edge rule.
 		std::optional<Edge> screenEdge;
@@ -110,6 +112,7 @@ namespace xge
 		// The doer of each kind of list.
 		static Doer of(Object* self) noexcept { Doer doer; doer.self = self; return doer; }
 		static Doer meeting(Object& self, Object& other, const Touch& touch) noexcept { Doer doer = of(&self); doer.other = &other; doer.touch = &touch; return doer; }
+		static Doer hearing(Object& self, Object& maker, const Vector2f& noise) noexcept { Doer doer = of(&self); doer.other = &maker; doer.noise = &noise; return doer; }
 		static Doer atEdgeOf(Object& self, Edge edge) noexcept { Doer doer = of(&self); doer.screenEdge = edge; return doer; }
 		static Doer finding(const Object::CellMatch& match) noexcept { Doer doer; doer.match = &match; return doer; }
 	};

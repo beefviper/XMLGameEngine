@@ -26,6 +26,8 @@ namespace xge
 	extern const Verb moveVerb, hopVerb, jumpVerb, climbVerb, goVerb, turnVerb, thrustVerb, swingVerb, stopVerb, reverseVerb, trackVerb, followVerb, shiftVerb;
 	// Steering.
 	extern const Verb chaseVerb, aimVerb, huntVerb, wanderVerb;
+	// Noticing.
+	extern const Verb noiseVerb, rememberVerb, forgetVerb;
 	// In and out of play.
 	extern const Verb dieVerb, resetVerb, spawnVerb, despawnVerb, untouchableVerb, touchableVerb, fireVerb, revealVerb, dropVerb;
 	// Numbers.
@@ -46,7 +48,7 @@ namespace xge
 		static const std::vector<const Verb*> verbs{
 			&bounceVerb, &deflectVerb, &knockVerb, &stickVerb, &wrapVerb, &holeVerb, &rideVerb, &carryVerb, &landVerb, &throughVerb, &shoveVerb, &mergeVerb,
 			&moveVerb, &hopVerb, &jumpVerb, &climbVerb, &goVerb, &turnVerb, &thrustVerb, &swingVerb, &stopVerb, &reverseVerb, &trackVerb, &followVerb, &shiftVerb,
-			&chaseVerb, &aimVerb, &huntVerb, &wanderVerb,
+			&chaseVerb, &aimVerb, &huntVerb, &wanderVerb, &noiseVerb, &rememberVerb, &forgetVerb,
 			&dieVerb, &resetVerb, &spawnVerb, &despawnVerb, &untouchableVerb, &touchableVerb, &fireVerb, &revealVerb, &dropVerb,
 			&incVerb, &decVerb, &setVerb, &copyVerb, &countVerb, &matchVerb, &rankVerb, &typeVerb,
 			&becomeVerb, &playVerb, &silenceVerb,
@@ -140,6 +142,7 @@ namespace xge
 
 	static WrittenCommand readCommandHere(const XmlNode& node, const std::string& where)
 	{
+		if (isForRemembered(node)) { return readForRemembered(node, where); }
 		if (isAboutFound(node)) { return readAboutFound(node, where); }
 		WrittenCommand command;
 		command.verb = node.getName();
