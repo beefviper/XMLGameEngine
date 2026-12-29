@@ -91,7 +91,7 @@ The number is the order, which may change; the letter is the block's name, which
 
 ### F. Forces
 
-**Why.** The ground can drag and grip, but nothing carries what stands on it, and nothing blows.
+**Why.** The ground can drag and grip, but nothing carries what stands on it, and nothing blows. The words proposed, and why, are in [the design](designs/64-forces.md), which ends with four questions **for the author**; nothing is built before the answers.
 
 - [ ] **1. Ground that pushes (S).** A push in `<surface>`: a belt, a river, an escalator. **Check:** a thing left on a belt goes at the belt's speed and stops at its end; a walker against it is slowed.
 - [ ] **2. An area that pushes (S):** wind, a fan, a zone with a gravity of its own. **Check:** only what is inside is moved, a heavier thing less.
