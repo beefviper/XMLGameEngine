@@ -49,6 +49,20 @@ An object is **in play** when it is not out of play (`<waiting />`, dead, despaw
 - No step is longer than a quarter second (`kLongestStep`): after a stall (the window dragged, a breakpoint) the game goes on from now.
 - `xgegui` and the tests call `input()`, `update()` and `render()` themselves, the same way.
 
+### Two physics
+
+How things are moved and their touches found (step 6) is one of two, picked by the program (`Game::playBy`, `setUsualPhysics`; [`--physics`](programs.md)), never by the game file:
+
+| | Swept, the default | Stepped |
+|---|---|---|
+| A frame | one move; the first touch is found at its moment, its rules run, and on from there | cut into equal small steps, at least 200 a second; after each, what overlaps is put back to where it touched and its rules run |
+| Fast and thin things | never passed through | passed through when one step is longer than the two are thick together |
+| Files | `play/swept.cpp` | `play/stepped.cpp` |
+
+Everything else is shared: which pairs are looked at, what a touch is, its rules, and every other part of the frame (`FrameMoves`, `play/moves.cpp`). Every game's own tests hold under both.
+
+Design: [two physics](../designs/65-two-physics.md).
+
 ## Backends
 
 | Job | Interface | Libraries |
@@ -124,7 +138,7 @@ output/Debug/xgecli lilyrun
 With Visual Studio add `-C Debug`. The long ones are every game:
 
 - on random keys, 20,000 frames from two seeds, and with its file damaged 40 ways;
-- by [its own tests](tests.md), on steps of three lengths and from two seeds; its demo, on its own steps and on uneven ones; and some played through whole;
+- by [its own tests](tests.md), on steps of three lengths and from two seeds, and in stepped physics; its demo, on its own steps and on uneven ones; and some played through whole;
 - loaded by each XML library and compared, and changed seven ways to hold the light schema checker against Xerces;
 - timed: loads, frames, the memory asked for, and the pace by the clock.
 
@@ -132,13 +146,13 @@ With Visual Studio add `-C Debug`. The long ones are every game:
 
 ### Counting the work
 
-How many adds, multiplies, divides, square roots, curves (sines, powers) and comparisons of numbers with a fraction each frame of a game takes: what a small machine would feel and a fast PC's clock hides. It needs Clang and LLVM's headers of the same version (`llvm-18-dev`), on Linux or a Mac.
+`xgecli --measure` [times and counts](programs.md#what-a-frame-takes) in any build. This counts the sums themselves: how many adds, multiplies, divides, square roots, curves (sines, powers) and comparisons of numbers with a fraction each frame of a game takes: what a small machine would feel and a fast PC's clock hides. It needs Clang and LLVM's headers of the same version (`llvm-18-dev`), on Linux or a Mac.
 
 ```
 cmake -S . -B build/count -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang \
 	-DXGE_COUNT=ON -DXGE_OUTPUT_ROOT=$PWD/build/count/output
 cmake --build build/count --target xgecount
-cd games && ../build/count/output/Release/xgecount 1 20 0.0166667 descriptions/volley.xml   # seeds, seconds, step, games
+cd games && ../build/count/output/Release/xgecount 1 20 0.0166667 descriptions/volley.xml   # seeds, seconds, step, games; `stepped` before them for that physics
 ```
 
 A game is played as `--playtest` plays it, and its title's frames are left out. A line is the game, the part of the frame, the sum, the frames, then the mean, the middle, the 99th in a hundred and the worst frame. The parts are `moves`, `touches`, `maze`, `rules`, `other`, `computer` (all a computer player tries out) and `game`, which is all but the computer's. The same seed gives the same counts.
@@ -180,6 +194,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `game/players.*`, `game/sounds.*` | players as a group taking turns (`Players`); the sounds asked for and looping, which `Engine` plays (`Sounds`) |
 | | `game/think.*` | the board-game search (`Thinker`). The game holds one of each of these, and they read it through its public functions |
 | the frame | `play/frame.cpp` | `playOneFrame`: the order of a frame and the moving |
+| | `play/moves.cpp`, `play/swept.cpp`, `play/stepped.cpp` | the move, by either of the [two physics](#two-physics) (`play/physics.h`): what they share, then each |
 | | `play/geometry.cpp`, `play/collision.cpp` | touching (box, circle, swept, pixel walk, `contactOf`) and the verbs' arithmetic |
 | | `play/verbs.cpp`, `play/executor.cpp` | what several verbs and the frame do to an object; running a list of commands by their verbs |
 | | `play/maze.cpp` | walking a map's tiles |
@@ -192,6 +207,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | watching a game | `game/event.h`, `game/warning.cpp` | what a game tells its listeners as it plays (`Game::tellTo`): a topic, what was done, to whom, from which line of the file; and the one way a warning goes (`warn`) |
 | | `engine/log.cpp`, `engine/coverage.cpp` | two listeners: [the log](programs.md#the-log), and what came up of all the file says |
 | | `engine/unseen.cpp`, `engine/playtest.cpp` | a game played with no window (`Unseen`), as `--frames`, the tests and the demos play it; [the playtest](programs.md#the-playtest-report) |
+| | `engine/work.cpp` | [what a frame takes](programs.md#what-a-frame-takes): a stage is timed while a `Timed` lives, a deed counted by `countWork`, for the thread an engine measures (`Engine::measure`) |
 | loop and libraries | `engine/engine.cpp`, `backends.cpp`, `libraries.cpp`, `keys.cpp`, `folder.cpp` | the loop (`run()`: `input()`, `update()`, `render()`), choosing libraries, the libraries built in with their versions, key names, the games folder, `findSchema` and files replaced whole (`replaceFile`) |
 | | `load/steps.h`, `engine/memory.cpp` | how long each step of a load took (`StepClock`, `Game::loadSteps()`); the memory the program holds (`memoryInUse`) |
 | | `window/*`, `audio/*`, `xml/*` | each kind's interface and factory, a file per library; `window/picture.cpp` draws a frame into one image (`--picture`); `audio/sound.cpp` is the synthesizer, `audio/file.cpp` reads a recording (.wav, .mp3, .ogg) |

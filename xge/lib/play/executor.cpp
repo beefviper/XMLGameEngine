@@ -5,6 +5,7 @@
 
 #include "play/executor.h"
 
+#include "engine/work.h"
 #include "game/game.h"
 #include "play/geometry.h"
 #include "play/maze.h"
@@ -97,6 +98,7 @@ namespace xge
 		// <think> in a <computer>: they have no run of their own.
 		const Verb* verb = verbOf(current);
 		if (!verb || !verb->run) { return true; }
+		countWork(Deed::Commands);
 		Doer here = doer;
 		here.executor = this;
 		if (!game.isHeard()) { return verb->run(current, here); }

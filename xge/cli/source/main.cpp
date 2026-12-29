@@ -48,6 +48,8 @@ int main(int argc, char* argv[])
 			return EXIT_SUCCESS;
 		}
 
+		xge::setUsualPhysics(options.physics);
+
 		// The games folder (descriptions/ and assets/) is looked for in the
 		// working directory, next to the program, and one folder above it (see
 		// engine/folder.h), the same as xgegui does. A game given as a relative
@@ -258,8 +260,10 @@ int main(int argc, char* argv[])
 		if (options.framerate > 0) { engine.setFramerate(options.framerate); }
 		xge::reportLoading(std::cout, game);
 		const xge::PlayStart start(game);
+		xge::Measured measured(options, engine);
 		engine.run();
 		xge::reportPlay(std::cout, game, engine, start);
+		measured.write(std::cout);
 
 		if (options.record)
 		{

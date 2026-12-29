@@ -10,6 +10,7 @@
 #include "game/parts.h"
 #include "game/types.h"
 #include "play/geometry.h"
+#include "play/physics.h"
 
 #include <cstddef>
 #include <map>
@@ -67,6 +68,22 @@ namespace xge
 		Edge screenEdge = Edge::Top;
 	};
 
+	// What a move in small steps (moveStepped) keeps besides: how far each
+	// goes in one, the pairs near enough to meet, and those that have.
+	struct StepLists
+	{
+		struct Met
+		{
+			std::size_t pair{};
+			SweepHit hit;
+			int order{};   // by when it touched, near enough to call two at once
+		};
+		std::vector<Vector2f> step;
+		std::vector<Vector2f> went;
+		SweepLists pairs;
+		std::vector<Met> met;
+	};
+
 	// What a frame's move keeps about each object, and the pairs it sweeps:
 	// filled anew every frame, in the same room.
 	struct MoveLists
@@ -88,6 +105,7 @@ namespace xge
 		std::vector<Before> before;
 		std::vector<MovePair> pairs;
 		SweepLists sweep;
+		StepLists step;
 	};
 
 	// What a game says should happen, asked by playOneFrame as each moment
@@ -97,6 +115,9 @@ namespace xge
 	{
 	public:
 		virtual ~FrameRules() = default;
+
+		// How things are moved and their touches found.
+		virtual Physics physics() const noexcept { return {}; }
 
 		// Whether the object is in play: shown in the current state and not
 		// dead. Nothing else is animated, moved, pulled or touched.

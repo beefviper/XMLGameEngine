@@ -234,7 +234,7 @@
 
   <test name="onepuff" from="tunnel">
     <says>one puff at a time</says>
-    <set variable="beetles.1.velocity.x">0</set> <set variable="beetles.1.velocity.y">0</set>
+    <set variable="beetles.1.velocity.x">0</set> <set variable="beetles.1.velocity.y">0</set> <set variable="beetles.1.x">390</set>
     <tap button="space" /> <wait>0.02</wait> <tap button="space" />
     <expect class="puff" total="count"><equal>1</equal></expect>
   </test>

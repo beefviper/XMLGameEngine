@@ -45,10 +45,13 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--seed <n>` | the random numbers start from n, from the moment the game loads, so the same command plays the same game every time |
 | `--keys <file>` | play back the `<demo>` in the file, its root or a child of it (so a game `--record` wrote into): a new game from the demo's seed, each key pressed and let go at its time. Not with `--seed` |
 | `--record` | play from a new seed; when the window closes, write the play into the game file as its [`<demo>`](states.md#attract-mode) |
-
 | `--log <file>` | write [what happens](#the-log) as the game plays into the file, in a window, with `--frames` or with `--playtest` |
 | `--log-only <what>` | with `--log`: only a topic (`touch`), or an object, group, key or sound by name (`ball`). May be given several times |
 | `--picture-every <n>` | with `--log`: a picture every n frames, beside the log and named after it (`play-000060.png`) |
+| `--physics <name>` | how things are moved and their touches found: `swept` (the default) or `stepped` ([two physics](engine.md#two-physics)) |
+| `--physics-rate <n>` | with `--physics stepped`: at least n small steps a second (default 200) |
+| `--measure` | [what each frame takes and does](#what-a-frame-takes), as a table once the play is over. In a window, with `--frames` or with `--playtest` |
+| `--measure-to <file>` | the same, and each frame a line in the file, with commas between, for a spreadsheet (`.csv`). Not with `--playtest` |
 
 A recording in which the game's own attract mode started, and a key stopped it, does not play back the same: that key was not recorded.
 
@@ -154,6 +157,33 @@ A line for each thing that happens, its parts separated by tabs: the steps playe
 - **A picture is a line of the log too,** `picture` with its file, followed by a `value` line for each thing in play: its look, place, size, velocity and variables as `name=value`. A script can so read the numbers that belong to the pixels.
 
 The files are the caller's: nothing removes them.
+
+### What a frame takes
+
+`--measure` times each part of a frame and counts what it does, in any build:
+
+```
+xgecli scaffold --measure                        # in a window, shown as it closes
+xgecli scaffold --frames 1200 --measure-to w.csv # each frame a line
+xgecli scaffold --playtest 2 --measure           # over all the plays, the titles left out
+```
+
+| Part | Holds |
+|---|---|
+| `keys` | what came from outside, and the commands it ran |
+| `computer player` | the computer's presses, and all it tries out before them |
+| `animations`, `timers`, `paths and cells`, `mazes and fields`, `ground and around`, `speeds and pulls` | the frame [in its order](engine.md#each-frame), steps 1 to 4 |
+| `moving` | the move, and finding who touches whom |
+| `rules of touches` | the rules those touches run |
+| `carried and followed`, `pictures drawn again`, `conditions` | steps 7 and 8 |
+| `the rest` | what lies between: copies joining, sounds asked for |
+
+- **For each part:** its milliseconds a frame, the longest in one, and how often it asked for memory. A part begun inside another counts as its own, so together they are the whole frame. Drawing is not in it; a window's own line says that.
+- **What is counted,** a frame and the most in one: pairs that could touch, tests for a touch, pixels compared, small steps, touches, maze tiles searched, verbs run, conditions looked at. What a computer player tries is not counted.
+- **The longest frame's number** is given: it is the step number in the [log](#the-log) of the same play, which says what happened then.
+- **The first frame is left out** of the table, since it makes what the others use again. The file has it.
+
+Counts are the same every time from the same seed; times are the machine's, and measuring adds a little to them. With `--playtest` several plays run at once, so the times are longer than one alone. Every sum a frame does can be counted too, in [a build for it](engine.md#counting-the-work).
 
 ### The playtest report
 

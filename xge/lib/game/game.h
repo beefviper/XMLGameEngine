@@ -66,6 +66,10 @@ namespace xge
 		Game(Game&&) = delete;
 		Game& operator=(Game&&) = delete;
 
+		// How its things are moved from now on, in place of usualPhysics().
+		void playBy(const Physics& how) noexcept { movedBy = how; }
+		Physics physics() const noexcept override { return movedBy; }
+
 		// Plays one step of `seconds` (playOneFrame).
 		void updateObjects(float seconds);
 
@@ -566,7 +570,7 @@ namespace xge
 		// Another game made the same way, for a computer to try moves on
 		// on another thread (engine/ahead.cpp); none when it cannot be
 		// made (a game not read from a file, and given no copyFrom).
-		std::unique_ptr<Game> makeCopy() const { return copier ? copier() : nullptr; }
+		std::unique_ptr<Game> makeCopy() const;
 		void copyFrom(std::function<std::unique_ptr<Game>()> make) { copier = std::move(make); }
 		bool computerPlaysEverything() const noexcept { return computerPlaysAll; }
 
@@ -910,6 +914,8 @@ namespace xge
 		bool fullscreenAsked = false;
 		int people = 1;
 		float stepSeconds = kSixtieth;
+
+		Physics movedBy{ usualPhysics() };
 
 		// FrameRules: what the game file says, asked by playOneFrame.
 		bool inPlay(const Object& object) override { return isShown(object); }

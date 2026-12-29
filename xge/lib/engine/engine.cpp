@@ -6,6 +6,7 @@
 #include "engine/engine.h"
 
 #include "engine/folder.h"
+#include "engine/work.h"
 #include "game/random.h"
 #include "game/warning.h"
 
@@ -270,6 +271,7 @@ namespace xge
 	void Engine::input(void)
 	{
 		requireWindow();
+		const Measuring measuring(measured, Stage::Keys);
 
 		auto events = std::move(pumpedKeys);
 		pumpedKeys.clear();
@@ -299,6 +301,15 @@ namespace xge
 	}
 
 	void Engine::update(float seconds)
+	{
+		{
+			const Measuring measuring(measured, Stage::Rest);
+			playFor(seconds);
+		}
+		if (measured) { measured->endFrame(); }
+	}
+
+	void Engine::playFor(float seconds)
 	{
 		requireWindow();
 		game.tellStep(seconds);
@@ -350,8 +361,11 @@ namespace xge
 		// The computer presses as a player would, by the time that passed;
 		// keys held go on adding by it too. One that looks ahead first
 		// tries its choices (not while it is itself a try).
-		if (!trying) { lookAhead(seconds); }
-		playComputer(seconds);
+		{
+			const Timed thinking(Stage::Computer);
+			if (!trying) { lookAhead(seconds); }
+			playComputer(seconds);
+		}
 		playHeldKeys();
 
 		game.updateObjects(seconds);

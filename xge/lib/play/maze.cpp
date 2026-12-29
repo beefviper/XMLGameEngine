@@ -5,6 +5,7 @@
 
 #include "play/maze.h"
 
+#include "engine/work.h"
 #include "play/geometry.h"
 #include "game/random.h"
 #include "game/words.h"
@@ -542,6 +543,7 @@ namespace xge
 				reached.emplace_back(c, r);
 			}
 		}
+		countWork(Deed::Tiles, reached.size());
 		return steps;
 	}
 

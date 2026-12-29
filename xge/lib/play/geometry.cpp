@@ -491,6 +491,29 @@ namespace xge
 		return { contact.edgeOfSecond, contact.point, contact.normal * -1.0f, contact.alongFirst, contact.depth, contact.time };
 	}
 
+	void SweepLists::wake()
+	{
+		woken.clear();
+		for (const std::size_t thing : changed)
+		{
+			for (std::size_t at = first[thing]; at < first[thing + 1]; ++at)
+			{
+				const std::size_t p = pairsOf[at];
+				if (asleep[p])
+				{
+					asleep[p] = 0;
+					woken.push_back(p);
+				}
+			}
+		}
+		if (woken.empty()) { return; }
+		// One thing's pairs are listed in order already.
+		if (changed.size() > 1) { std::sort(woken.begin(), woken.end()); }
+		merged.resize(awake.size() + woken.size());
+		std::merge(awake.begin(), awake.end(), woken.begin(), woken.end(), merged.begin());
+		awake.swap(merged);
+	}
+
 	bool pastWindowEdge(const Box& thing, const Vector2f& window, Edge edge) noexcept
 	{
 		switch (edge)
@@ -808,7 +831,7 @@ namespace xge
 		const float newFeet = std::clamp(feet + step * t, top, bottom);
 		velocity = { 0.0f, t > 0.0f ? (newFeet - feet) / t : 0.0f };
 
-		if (step != 0.0f && ((newFeet <= top && !holdTop) || (newFeet >= bottom && !holdBottom)))
+		if ((step < 0.0f && newFeet <= top && !holdTop) || (step > 0.0f && newFeet >= bottom && !holdBottom))
 		{
 			climbing = false;
 		}

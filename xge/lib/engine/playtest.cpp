@@ -148,8 +148,8 @@ namespace xge
 		class OnePlay
 		{
 		public:
-			OnePlay(Unseen& unseen, Playtest::Play& result, const PlaytestWants& how) :
-				play(unseen), game(unseen.game()), went(result), wants(how), chance(result.seed)
+			OnePlay(Unseen& unseen, Playtest::Play& result, Work& took, const PlaytestWants& how) :
+				play(unseen), game(unseen.game()), went(result), work(took), wants(how), chance(result.seed)
 			{
 			}
 
@@ -189,7 +189,11 @@ namespace xge
 					}
 					const bool startedOver = leftTitle && game.resetCount() != resets;
 					if (!startedOver && went.hasScore) { went.score = game.scoreNow(); }
-					if (!leftTitle && state != title) { leftTitle = play.seconds(); }
+					if (!leftTitle && state != title)
+					{
+						leftTitle = play.seconds();
+						if (wants.measure) { engine.measure(&work); }
+					}
 					went.seconds = leftTitle ? play.seconds() - *leftTitle : 0.0;
 					went.state = state;
 					if (startedOver || std::find(ends.begin(), ends.end(), state) != ends.end())
@@ -205,6 +209,7 @@ namespace xge
 			Unseen& play;
 			Game& game;
 			Playtest::Play& went;
+			Work& work;
 			const PlaytestWants& wants;
 			RandomPlayer chance;
 
@@ -218,7 +223,7 @@ namespace xge
 			}
 		};
 
-		void playOne(Unseen& unseen, Playtest::Play& play, Coverage& seen, const std::string& gameFile, const PlaytestWants& wants)
+		void playOne(Unseen& unseen, Playtest::Play& play, Coverage& seen, Work& work, const std::string& gameFile, const PlaytestWants& wants)
 		{
 			const WarningsTaken warnings([&](const std::string& text) { ++play.warnings[text]; }, true);
 			std::ofstream file;
@@ -236,7 +241,7 @@ namespace xge
 			seen.follow(unseen.game());
 			try
 			{
-				OnePlay(unseen, play, wants).run();
+				OnePlay(unseen, play, work, wants).run();
 			}
 			catch (const std::exception& error)
 			{
@@ -349,6 +354,7 @@ namespace xge
 
 		const GameData written = readGame(gameFile, wants.xml);
 		std::vector<Coverage> seen(played.plays.size());
+		std::vector<Work> work(played.plays.size(), Work(wants.asked));
 		std::mutex loading;
 		Workers workers(std::clamp<std::size_t>(std::thread::hardware_concurrency(), 1, played.plays.size()));
 		workers.run(played.plays.size(), [&](std::size_t, std::size_t each)
@@ -358,11 +364,13 @@ namespace xge
 				const std::lock_guard<std::mutex> one(loading);
 				unseen = std::make_unique<Unseen>(GameData(written));
 			}
-			playOne(*unseen, played.plays[each], seen[each], gameFile, wants);
+			playOne(*unseen, played.plays[each], seen[each], work[each], gameFile, wants);
 		});
 
 		Coverage all;
 		for (const Coverage& each : seen) { all.add(each); }
+		played.work = Work(wants.asked);
+		for (const Work& each : work) { played.work.add(each); }
 		played.never = all.neverSeen(Unseen(GameData(written)).game());
 		return played;
 	}
@@ -398,6 +406,12 @@ namespace xge
 			out << kind << each.how;
 			if (each.line > 0) { out << "  (" << shownLine(played.source, each.line) << ')'; }
 			out << '\n';
+		}
+
+		if (wants.measure)
+		{
+			out << '\n';
+			played.work.write(out);
 		}
 	}
 }

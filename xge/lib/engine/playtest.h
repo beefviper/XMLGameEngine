@@ -7,6 +7,7 @@
 
 #include "engine/coverage.h"
 #include "engine/log.h"
+#include "engine/work.h"
 #include "play/frame.h"
 #include "xml/document.h"
 
@@ -34,6 +35,10 @@ namespace xge
 		std::string log;
 		LogWants logs;
 		int pictureEvery{ 0 };
+		// What the frames after the title took and did is measured too, the
+		// times memory was asked for counted by `asked`.
+		bool measure{ false };
+		Work::Asked asked{ nullptr };
 	};
 
 	struct Playtest
@@ -59,6 +64,7 @@ namespace xge
 		std::vector<NeverSeen> never;            // in any of them
 		std::vector<std::string> source;         // the game file's lines
 		PlaytestWants wants;
+		Work work;                               // of all of them together, when wanted
 	};
 
 	// Several at a time, each on a thread; the same wants give the same plays.

@@ -93,31 +93,28 @@ The number is the order, which may change; the letter is the block's name, which
 
 A method is chosen as a window library is, by the program and later by a [target](#3c-targets-with-limits), with its own numbers. A game file does not change with it, and with none chosen a game plays as today. If some games turn out to want one, the file may later say so as a **hint**, never an order: the engine may carry out a game any way it likes (the author).
 
-**The two physics.** *Swept*, today's and the default: one step of the time that passed, each touch found at its moment. *Stepped*: many small steps of one length (200 a second, say), each moving everything a little, then pushing apart what overlaps. It is a second way beside [real delta time](designs/29-time.md), not in place of it.
+**The two physics.** *Swept*, the default, and *stepped*: many small steps a second, each only comparing places. How they differ, and what each costs, is in [their design](designs/65-two-physics.md).
 
-| | Swept | Stepped |
-|---|---|---|
-| Work | grows with the touches in a frame, so it comes in bursts | about the same every step |
-| Fast and thin things | never passed through | passed through when a step is longer than the thing is thick |
-| Piles and ropes | hard: touches without end in one frame | what it is best at |
+- [x] **1. A count of the work:** `xgecount` ([Counting the work](reference/engine.md#counting-the-work)). What the 88 games said, besides the physics:
 
-- [x] **1. A count of the work.** `xgecount` ([Counting the work](reference/engine.md#counting-the-work)).
-
-  What it says of the 88 games, at 60 frames a second (multiplies, divides and square roots together):
-
-  - In the middle game a frame takes about 760, and its worst about 4,000. In 28 games the usual frame is under 500; in five it is over 10,000.
-  - Nearly all of it is finding touches. Its worst frame is about three times its usual one.
-  - A swept step costs the same however short it is, so sweeping 200 times a second costs over three times as much. The stepped one pays only if its step takes less than a third of the sums: comparing places, and no working out of when.
-  - Dockside's rope, drawn again every frame, takes more than any game's touches: that is [drawing](#h-drawn-by-the-graphics-card), not physics.
+  - Dockside's rope, drawn again every frame, takes more than any game's touches: about 150,000 hard sums (multiplies, divides, square roots) where the usual game takes 200. That is [drawing](#h-drawn-by-the-graphics-card), not physics.
   - Six games search a maze. In the four whose demos do, it is one to four times a second, each time over the whole map.
 
-- [ ] **2. The seam (M).** What moves things and finds touches behind one interface; the rules a touch runs stay shared. **Check:** nothing plays differently.
-- [ ] **3. Stepped (L).** Its rate a number to choose. **Check:** every game's own tests, run under it; each that fails is explained, as a difference in kind or a fault.
+- [x] **2. The seam.** Moving things and finding touches behind one interface, the rules a touch runs shared. Nothing plays differently.
+- [x] **3. Stepped,** with fractions: `xgecli --physics stepped`. Every game's own tests hold under it.
+- [x] **3b. Measuring in every build:** `xgecli --measure`, each part of a frame timed, its memory and its work counted ([what a frame takes](reference/programs.md#what-a-frame-takes)).
 - [ ] **4. Stepped with whole numbers (M):** fixed point, and shifts for multiplies, as an old machine would do it.
 - [ ] **5. The searches (M).** For `<search />` in a maze: breadth first (today's, out from the target over the whole map at each choice), Dijkstra (ground that costs more), A* (one target, fewer tiles looked at), and one map of distances shared by every hunter of the same target. Where ways are equal all take the same one, so a game plays the same under each. **Check:** they agree on every maze shipped, and each says how many tiles it looked at.
 - [ ] **6. Finding what is near (S):** every pair, as now, against a grid and against a list sorted by place, up to thousands of objects ([collisions](designs/21-collisions-open.md)).
 - [ ] **7. The comparison (M),** a page in the designs: every game under each method, the mean, the worst frame and what played differently.
 - [ ] **8. Written out (M).** A generator takes the method as an option and writes only that one.
+- [ ] **9. The old machines' tricks (M).** Early games seemed to do more than their machines could. Each trick is tried beside the plain way, and kept only where the count drops and nothing plays differently:
+  - look only at what is near, or at one row of the screen at a time;
+  - tables worked out before play, for sines, square roots and angles;
+  - work spread over frames: a search a few tiles at a time, half the crowd thinking in each frame;
+  - a whole formation moved by one place, as `<lockstep />` things already could be;
+  - stop redrawing what has not changed, starting with Dockside's rope.
+- [ ] **10. In xgegui (S):** the physics picked in Options, and what a frame takes shown live as a game plays.
 
 **A search with no tiles,** for ground walked freely between obstacles (tanks, robots). Its words are to be agreed with the author first; the pieces are known:
 

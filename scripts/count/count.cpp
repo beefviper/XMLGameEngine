@@ -6,12 +6,13 @@
 // Plays each game given as xgecli --playtest does, in an engine built with
 // pass.cpp, and prints the sums a frame of it takes: a line for each part of
 // the frame and each kind of sum, tab between.
-//   count <seeds> <seconds> <step> <game.xml>...
+//   xgecount [stepped] <seeds> <seconds> <step> <game.xml>...
 
 #include "parts.h"
 
 #include "engine/playtest.h"
 #include "engine/unseen.h"
+#include "play/physics.h"
 
 #include <algorithm>
 #include <array>
@@ -87,9 +88,15 @@ namespace
 
 int main(int argc, char** argv)
 {
+	if (argc > 1 && std::string(argv[1]) == "stepped")
+	{
+		xge::setUsualPhysics({ xge::Physics::Method::Stepped });
+		--argc;
+		++argv;
+	}
 	if (argc < 5)
 	{
-		std::cerr << "usage: count <seeds> <seconds> <step> <game.xml>...\n";
+		std::cerr << "usage: xgecount [stepped] <seeds> <seconds> <step> <game.xml>...\n";
 		return EXIT_FAILURE;
 	}
 	xge::PlaytestWants wants;

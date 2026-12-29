@@ -7,6 +7,9 @@
 
 #include "cli.h"
 
+#include "engine/work.h"
+
+#include <fstream>
 #include <ostream>
 #include <string>
 
@@ -33,6 +36,26 @@ namespace xge
 		std::size_t pictures;
 		std::size_t memory;
 		unsigned long long allocations;
+	};
+
+	// What --measure and --measure-to ask for, as the engine plays.
+	class Measured
+	{
+	public:
+		Measured(const CliOptions& options, Engine& engine);
+		~Measured();
+		Measured(const Measured&) = delete;
+		Measured& operator=(const Measured&) = delete;
+
+		// The table, when it was asked for.
+		void write(std::ostream& out) const;
+
+	private:
+		Engine& engine;
+		bool wanted;
+		Work work;
+		std::ofstream file;
+		unsigned long frame{ 0 };
 	};
 
 	// How long a frame took, and whether things live as long as they should:

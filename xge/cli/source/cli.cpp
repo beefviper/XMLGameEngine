@@ -4,7 +4,9 @@
 // date: Sept 28, 2026
 
 #include "cli.h"
+#include "allocations.h"
 #include "generate.h"
+#include "report.h"
 #include "engine/engine.h"
 #include "engine/tests.h"
 #include "engine/folder.h"
@@ -49,6 +51,12 @@ namespace xge
 			AudioBackend backend;
 		};
 
+		struct PhysicsName
+		{
+			std::string_view name;
+			Physics::Method backend;
+		};
+
 		// The names accepted on the command line, lower case. The first one
 		// in each table is the default.
 		constexpr WindowName windowNames[] = {
@@ -62,6 +70,11 @@ namespace xge
 			{ "direct3d11", WindowBackend::Direct3D11 },
 			{ "direct3d12", WindowBackend::Direct3D12 },
 			{ "none",   WindowBackend::None },
+		};
+
+		constexpr PhysicsName physicsNames[] = {
+			{ "swept",   Physics::Method::Swept },
+			{ "stepped", Physics::Method::Stepped },
 		};
 
 		constexpr XmlName xmlNames[] = {
@@ -123,6 +136,7 @@ namespace xge
 		bool isBuilt(WindowBackend backend) { return WindowFactory::available(backend); }
 		bool isBuilt(XmlBackend backend) { return XmlDocumentFactory::available(backend); }
 		bool isBuilt(AudioBackend backend) { return AudioFactory::available(backend); }
+		bool isBuilt(Physics::Method) { return true; }
 
 		// The names of the libraries this program was built with, in the table's order.
 		template <typename Table>
@@ -192,6 +206,10 @@ namespace xge
 			if (arg == "--framerate") return 'F';
 			if (arg == "--step")   return 'S';
 			if (arg == "--seed")   return 's';
+			if (arg == "--physics") return 'Y';
+			if (arg == "--physics-rate") return 'R';
+			if (arg == "--measure") return 'W';
+			if (arg == "--measure-to") return 'X';
 			if (arg == "--keys")   return 'k';
 			if (arg == "--dump")   return 'd';
 			if (arg == "--dump-every") return 'e';
@@ -207,7 +225,7 @@ namespace xge
 
 		bool takesValue(char key)
 		{
-			return key != 'h' && key != 'r' && key != 'P' && key != 'c' && key != 't' && key != 'm' && key != 'C';
+			return key != 'h' && key != 'r' && key != 'P' && key != 'c' && key != 't' && key != 'm' && key != 'C' && key != 'W';
 		}
 
 		std::string optionName(char key)
@@ -226,6 +244,8 @@ namespace xge
 			case 'b': return "program";
 			case 'V': return "folder";
 			case 's': return "seed";
+			case 'Y': return "physics";
+			case 'R': return "steps a second";
 			case 'k': return "file";
 			case 'd': return "file";
 			case 'e': return "number of frames";
@@ -251,6 +271,8 @@ namespace xge
 		bool haveGenerate = false;
 		bool haveOutput = false;
 		bool haveFrames = false;
+		bool havePhysics = false;
+		bool haveRate = false;
 
 		// Several only for --check and its like, which may come after them: worked out at the end.
 		auto setGame = [&](const std::string& game)
@@ -337,6 +359,14 @@ namespace xge
 				}
 				options.framerate = static_cast<int>(wholeNumber(value, "--framerate", 1));
 				break;
+			case 'X':
+				if (!options.measureTo.empty())
+				{
+					throw CliError("--measure-to was given more than once");
+				}
+				options.measureTo = value;
+				options.measure = true;
+				break;
 			case 'b':
 				if (!options.testedBy.empty())
 				{
@@ -364,6 +394,22 @@ namespace xge
 					throw CliError("--seed was given more than once");
 				}
 				options.seed = static_cast<unsigned int>(wholeNumber(value, "--seed", 0));
+				break;
+			case 'Y':
+				if (havePhysics)
+				{
+					throw CliError("--physics was given more than once");
+				}
+				options.physics.method = lookUp(physicsNames, "physics", value);
+				havePhysics = true;
+				break;
+			case 'R':
+				if (haveRate)
+				{
+					throw CliError("--physics-rate was given more than once");
+				}
+				options.physics.rate = static_cast<float>(wholeNumber(value, "--physics-rate", 1));
+				haveRate = true;
 				break;
 			case 'k':
 				if (!options.keys.empty())
@@ -506,6 +552,11 @@ namespace xge
 					throw CliError("--pack was given more than once");
 				}
 				options.pack = true;
+				continue;
+			}
+			if (match.key == 'W')
+			{
+				options.measure = true;
 				continue;
 			}
 			if (match.key == 'C')
@@ -664,6 +715,18 @@ namespace xge
 		{
 			throw CliError("--step is the length of each step --frames, --test or --playtest plays; give one of them too");
 		}
+		if (haveRate && options.physics.method != Physics::Method::Stepped)
+		{
+			throw CliError("--physics-rate is how many steps a second --physics stepped takes; give that too");
+		}
+		if (options.measure && (options.check || options.test || options.makeDemo || options.pack || haveGenerate))
+		{
+			throw CliError("--measure times a game as it plays: in a window, with --frames or with --playtest");
+		}
+		if (!options.measureTo.empty() && options.playtest > 0)
+		{
+			throw CliError("--measure-to writes one play, a line a frame; with --playtest give --measure");
+		}
 		if (options.framerate > 0 && haveFrames)
 		{
 			throw CliError("--framerate is for a window; --frames plays steps of --step instead");
@@ -786,6 +849,10 @@ namespace xge
 			"  --frames <n>         play n steps as fast as they go, with no window and no\n"
 			"                       sound, then stop\n"
 			"  --step <seconds>     with --frames or --test, how long each step is (default 1/60)\n"
+			"  --physics <name>     how things move and touch: swept (each touch found at its\n"
+			"                       moment, the default) or stepped (many small steps)\n"
+			"  --physics-rate <n>   with --physics stepped, at least n steps a second\n"
+			"                       (default 200)\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"
 			"                       game's <framerate>; each plays the time that passed\n"
 			"  --seed <n>           the random numbers start from n, so a game plays the\n"
@@ -803,6 +870,11 @@ namespace xge
 			"                       topics: " + topicList() + "\n"
 			"  --picture-every <n>  with --log, a picture every n frames beside the log\n"
 			"                       (<log>-000060.png), and in it how all in play then was\n"
+			"  --measure            as it plays, time each part of a frame and count what it does,\n"
+			"                       and print a table of it at the end (in a window, with\n"
+			"                       --frames or with --playtest)\n"
+			"  --measure-to <file>  and write it into the file, a line a frame, for a spreadsheet\n"
+			"                       (.csv)\n"
 			"  --playtest <n>       play the games given from n seeds each, by the computer and\n"
 			"                       by random keys, and report how the plays ended and what\n"
 			"                       in the game never came up\n"
@@ -969,6 +1041,8 @@ namespace xge
 		wants.log = options.log;
 		wants.logs = options.logOnly;
 		wants.pictureEvery = options.pictureEvery;
+		wants.measure = options.measure;
+		wants.asked = allocationsMade;
 
 		int failed = 0;
 		for (const std::string& file : files)
@@ -1029,6 +1103,7 @@ namespace xge
 		{
 			LogFile log(options, file);
 			play.emplace(file, options.xml);
+			Measured measured(options, play->engine());
 			Game& game = play->game();
 			game.letComputerPlay(options.computer);
 			log.follow(game);
@@ -1060,6 +1135,7 @@ namespace xge
 			}
 			out << "played " << played << " frames of " << std::filesystem::path(file).filename().string()
 				<< "; the state is " << game.getCurrentState().name << '\n';
+			measured.write(out);
 		}
 		catch (const std::exception& error)
 		{

@@ -354,6 +354,29 @@ TEST_CASE("frames plays with no window and no sound and seed fixes the numbers",
 	CHECK(usageText().find("--seed") != std::string::npos);
 }
 
+TEST_CASE("physics picks how things move, and measure asks for what it took", "[cli][stepped][work]")
+{
+	CHECK(parseCommandLine({ "volley" }).physics.method == Physics::Method::Swept);
+	CHECK(parseCommandLine({ "volley", "--physics", "swept" }).physics.method == Physics::Method::Swept);
+	const CliOptions stepped = parseCommandLine({ "volley", "--physics", "stepped" });
+	CHECK(stepped.physics.method == Physics::Method::Stepped);
+	CHECK(stepped.physics.rate == 200.0f);
+	CHECK(parseCommandLine({ "volley", "--physics-rate", "400", "--physics", "stepped" }).physics.rate == 400.0f);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "guessed" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics-rate", "400" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "stepped", "--physics-rate", "0" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "stepped", "--physics", "swept" }), CliError);
+
+	CHECK_FALSE(parseCommandLine({ "volley" }).measure);
+	CHECK(parseCommandLine({ "volley", "--measure" }).measure);
+	CHECK(parseCommandLine({ "volley", "--measure-to", "work.csv" }).measure);
+	CHECK(parseCommandLine({ "volley", "--playtest", "1", "--measure" }).measure);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--test", "--measure" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--check", "--measure" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--playtest", "1", "--measure-to", "work.csv" }), CliError);
+	for (const char* option : { "--physics", "--physics-rate", "--measure", "--measure-to" }) { CHECK(usageText().find(option) != std::string::npos); }
+}
+
 TEST_CASE("step sets the length of each step frames plays, and framerate a window's most frames a second", "[cli][frames]")
 {
 	CHECK_FALSE(parseCommandLine({ "volley", "--frames", "10" }).step);

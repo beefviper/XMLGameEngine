@@ -14,7 +14,7 @@
 
 - **Screen edges** are swept with the touches between objects: the four sides are things a move can reach, so an edge rule runs at the moment of crossing and a fast ball in long steps never leaves the window. Things that jump (`<stepped />`, cell pieces) have no moment of crossing and are still checked by position before the move.
 - **Object against object is swept.** Both motions reduce to one; box against box by slabs, circle against box with rounded corners, circle against circle by the two radii. Touching and moving apart is not a hit.
-- **The frame loop** (`moveObjects`, `play/frame.cpp`): each round the earliest touch anywhere wins, everything advances to it, that pair's rules run, and the rest of the frame plays on. A pair reacts at most once a frame.
+- **The frame loop** (`moveSwept`, `play/swept.cpp`; a second way is [stepped](65-two-physics.md)): each round the earliest touch anywhere wins, everything advances to it, that pair's rules run, and the rest of the frame plays on. A pair reacts at most once a frame.
 - **Only what has moved or changed is looked at.** The author's rule: two things that neither moved nor changed never need comparing. Moved or changed is any of:
   - a velocity, a ride, or being somewhere else than last frame (a hop, a `<set>` of `x`, a spawn);
   - having ridden something last frame, as that may have left it;

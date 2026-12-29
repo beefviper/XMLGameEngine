@@ -52,7 +52,7 @@ Tips for changing values, objects, frames, touches, spawning and loading. Back t
 - Edge rules: `sprite=` and `unless=` are an `EdgeGuard`; `class=` or `object=` on one is a load error.
 - `Game` never touches audio: `<play>` queues a name.
 
-**Swings.** A swing's turn is `turning.spin`; `moveObjects` (its `FrameSweep`) turns it through the frame in `advanceTo`, and `sweepTurning` tests the pictures at each whole degree. The heading follows half a cosine over its `Swing` part's `seconds`. `knock` uses `velocityAt(touch.point)`.
+**Swings.** A swing's turn is `turning.spin`; the move (`FrameMoves`) turns it through the frame in `advanceTo`, and `sweepTurning` tests the pictures at each whole degree. The heading follows half a cosine over its `Swing` part's `seconds`. `knock` uses `velocityAt(touch.point)`.
 
 **Resting.** Pixel contact depth is measured by pixels. `knockedApart`'s settle (four frames of pull) stops a resting ball hopping. `<friction>` (`rub`) may set `rest.resting`, which `applyAcceleration` wakes when the thing or a support moves.
 

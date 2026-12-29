@@ -15,6 +15,7 @@
 #include <cstdio>
 #include <initializer_list>
 #include <set>
+#include <stdexcept>
 #include <vector>
 
 namespace xge
@@ -158,6 +159,39 @@ namespace xge
 	PlayStart::PlayStart(const Game& game) :
 		pictures(game.resources().pictureCount()), memory(memoryInUse()), allocations(allocationsMade())
 	{
+	}
+
+	Measured::Measured(const CliOptions& options, Engine& playing) :
+		engine(playing), wanted(options.measure), work(allocationsMade)
+	{
+		if (!wanted) { return; }
+		if (!options.measureTo.empty())
+		{
+			file.open(options.measureTo, std::ios::trunc);
+			if (!file) { throw std::runtime_error("cannot write what is measured to " + options.measureTo); }
+			file << "frame,";
+			Work::writeNames(file);
+			file << '\n';
+			work.each = [this](const Work::Frame& took)
+			{
+				file << ++frame << ',';
+				Work::writeNumbers(file, took);
+				file << '\n';
+			};
+		}
+		engine.measure(&work);
+	}
+
+	Measured::~Measured()
+	{
+		engine.measure(nullptr);
+	}
+
+	void Measured::write(std::ostream& out) const
+	{
+		if (!wanted) { return; }
+		out << '\n';
+		work.write(out);
 	}
 
 	void reportPlay(std::ostream& out, const Game& game, const Engine& engine, const PlayStart& start)

@@ -55,6 +55,16 @@ A dump says how things are; it does not say why. The engine tells what it does a
 - **A written game** has none of the engine in it, and no log is put there: that would be code for the tests in a program meant to read as if written by hand. Its side is what it was told and answered; beside it the engine plays the same test, and the first line where they part is the fault.
 - **The playtest** stays out of all of them: it reports, and does not pass or fail.
 
+## What a frame takes
+
+The author asked that time, memory and work be tracked in the engine itself, beside the log and the playtest, not by a separate program.
+
+- **In every build,** so a slow game is looked at where it is slow. A thread not measured pays a test of a pointer.
+- **Stages, not functions.** A frame has a fixed order, so its stages are few and the same in every game. A stage begun in another takes its time away from it: the rules a touch runs are not the finding of it.
+- **Counted by hand where it is done** (`countWork`), once for many: a pixel is not worth a call. What is counted is what a game's writer can change: pairs, pixels, tiles, conditions.
+- **The number of the longest frame** ties it to the log, so neither need know the other.
+- **The sums themselves stay `xgecount`'s.** Only a compiler can put a count at every multiply, and Visual C++ has no way to be given one.
+
 ## Recording and making demos
 
 - **`--record` writes the author's own game file** on purpose: the demo is part of the game. Any file is written whole or not at all (`replaceFile`: beside the old one, then put in its place), so a full disk cannot leave half a game.

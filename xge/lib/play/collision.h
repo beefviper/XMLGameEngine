@@ -64,6 +64,14 @@ namespace xge
 	// against the second there.
 	std::optional<SweepHit> sweepTurning(const Object& a, const Vector2f& moveA, float turnA, const Object& b, const Vector2f& moveB, float turnB);
 
+	// The same two after a small step each, `stepA` and `stepB`, has been
+	// taken: whether they overlap now, the edge the step took one in
+	// through, and how far through the step that was (0 when they already
+	// did). Comparing finds the many that do not touch. turnedInto is for
+	// two of which one turned, by that many degrees.
+	std::optional<SweepHit> steppedInto(const Object& a, const Vector2f& stepA, const Object& b, const Vector2f& stepB, bool byPicture = false);
+	std::optional<SweepHit> turnedInto(const Object& a, const Vector2f& stepA, float turnA, const Object& b, const Vector2f& stepB, float turnB);
+
 	// The box what the object touches with covers over this move
 	// (sweptBox): two whose boxes do not meet (boxesMeet) cannot touch.
 	Box reachOver(const Object& object, const Vector2f& move) noexcept;

@@ -5,10 +5,12 @@
 
 #include "play/frame.h"
 
+#include "engine/work.h"
 #include "play/collision.h"
 #include "play/geometry.h"
 #include "play/fields.h"
 #include "play/maze.h"
+#include "play/moves.h"
 #include "play/verbs.h"
 
 #include <algorithm>
@@ -69,37 +71,6 @@ namespace xge
 			float lastRate{ -1.0f };
 			float lastKept{ 1.0f };
 		};
-
-		// Whether it has moved or changed, so its touches are looked for: it
-		// is going somewhere this frame (a velocity, or riding something, or it
-		// is ground that flows), it
-		// is not where the last frame left it (anything that put it
-		// somewhere: a hop, a <set>, a teleport, a spawn), it shows another
-		// picture (a look, an animation's frame, a size, mirrored), what it
-		// rode last frame may have left it, or it came into play or had its
-		// collisions turned on. Two that have
-		// neither moved nor changed cannot have come to touch, and are not
-		// looked at.
-		bool isMoving(const Object& object) noexcept
-		{
-			const Vector2f motion = motionOf(object, 1.0f);
-			return motion.x != 0 || motion.y != 0 || object.turning.spin != 0 || object.position != object.before.position
-				|| object.animation.shareBefore > 0.0f || object.rodeBefore || object.ground.flows
-				|| !(object.shown() == object.shownBefore)
-				|| (object.collisionsOn && !object.before.collisionsOn) || (object.isVisible && !object.before.isVisible);
-		}
-
-		// Whether a and b can touch at all, whatever their rules: both have
-		// their collisions on, neither is in the middle of a timed hop (it is over
-		// everything), and they are not one lockstep block (a marching
-		// fleet never collides with itself). Whether a rule answers is the
-		// game's (FrameRules::canCollide), asked once (FrameRules::partners).
-		bool canTouch(const Object& a, const Object& b) noexcept
-		{
-			if (!a.collisionsOn || !b.collisionsOn) { return false; }
-			if (a.isAirborne() || b.isAirborne()) { return false; }
-			return a.kind->collisionData.lockstep == 0 || a.kind->collisionData.lockstep != b.kind->collisionData.lockstep;
-		}
 
 		// Whether something the climber lands on (a class or object one of
 		// its <land /> rules names) is under it with its top at `feet`, give
@@ -920,264 +891,16 @@ namespace xge
 			}
 		}
 
-		// The window's sides are met in the sweep, at the moment of crossing,
-		// by an object with rules for them. A <stepped /> one jumps, so has no
-		// moment of crossing: it is asked before the move (playOneFrame), and
-		// so is a piece of a cell map, which meets its map's edges by its moves.
-		bool sweptAtEdges(const Object& object) noexcept
-		{
-			return !object.animation.frames.shows().stepped && !object.onCells;
-		}
-
-		// What moveObjects keeps about each object over one frame's sweep.
-		class FrameSweep
-		{
-		public:
-			FrameSweep(std::vector<Object>& objects, const WindowDesc& windowDesc, FrameRules& frameRules, float stepT)
-				: all(objects), window(windowDesc), rules(frameRules), t(stepT), lists(frameRules.moveLists())
-			{
-				const std::size_t count = objects.size();
-				playing.assign(count, 0);
-				origin.resize(count);
-				since.assign(count, 0.0f);
-				turnFrom.assign(count, 0.0f);
-				originDegrees.resize(count);
-				reach.resize(count);
-				fresh.assign(count, 0);
-				before.resize(count);
-
-				// Whether each is in play, asked once and again only after a
-				// reaction (which may hide something, or change the state): asking
-				// for every pair, every time the frame is swept on, was most of a
-				// busy frame.
-				for (std::size_t i = 0; i < all.size(); ++i)
-				{
-					playing[i] = rules.inPlay(all[i]) ? 1 : 0;
-				}
-
-				// Where each object is worked out from where it last was set (the start
-				// of the frame, or the moment a reaction changed it) and how much of the
-				// frame it has been going since, not by adding up the pieces: so an
-				// object no reaction touched ends the frame exactly one whole step on,
-				// however many reactions the others had.
-				// One that turns this frame (a swing: its spin) goes back to the
-				// way it faced at the start, and turns through the frame as it
-				// moves: at any moment of it, it faces turnFrom plus that share of
-				// its spin, about its pivot, which stays put (or goes with it).
-				for (std::size_t i = 0; i < all.size(); ++i)
-				{
-					if (spinning(i))
-					{
-						turnFrom[i] = std::fmod(all[i].heading - all[i].turning.spin + 720.0f, 360.0f);
-						all[i].heading = turnFrom[i];
-						all[i].showHeading();
-					}
-					origin[i] = all[i].position;
-					originDegrees[i] = all[i].pivotDegrees;
-				}
-			}
-
-			// Only the pairs a rule answers for (partners), and of those the
-			// ones that can touch now.
-			const std::vector<MovePair>& pairs()
-			{
-				const std::vector<std::vector<std::size_t>>& partners = rules.partners(all);
-				const std::vector<std::vector<char>>& byPicture = rules.partnersByPicture();
-				std::vector<MovePair>& found = lists.pairs;
-				found.clear();
-				for (std::size_t i = 0; i < all.size(); ++i)
-				{
-					if (!playing[i])
-					{
-						continue;
-					}
-
-					for (std::size_t k = 0; k < partners[i].size(); ++k)
-					{
-						const std::size_t j = partners[i][k];
-						if (playing[j] && canTouch(all[i], all[j]))
-						{
-							found.push_back({ &all[i], &all[j], i, j, byPicture[i][k] != 0 });
-						}
-					}
-				}
-				for (std::size_t i = 0; i < all.size(); ++i)
-				{
-					if (!playing[i] || !sweptAtEdges(all[i])) { continue; }
-					for (const Edge edge : { Edge::Top, Edge::Bottom, Edge::Left, Edge::Right })
-					{
-						if (!all[i].kind->collisionData.edges[edgeIndex(edge)].commands.empty())
-						{
-							found.push_back({ &all[i], nullptr, i, all.size() + edgeIndex(edge), false, edge });
-						}
-					}
-				}
-				return found;
-			}
-
-			// The things the pairs name: the objects, then the four sides.
-			std::size_t things() const { return all.size() + 4; }
-
-			void advanceTo(float total)
-			{
-				played = total;
-				for (std::size_t i = 0; i < all.size(); ++i)
-				{
-					if (playing[i])
-					{
-						all[i].position = origin[i] + sweptMotion(all[i], t) * (total - since[i]);
-						if (spinning(i))
-						{
-							all[i].pivotDegrees = originDegrees[i];
-							all[i].heading = facingAt(i, total);
-							all[i].showHeading();
-						}
-					}
-				}
-			}
-
-			// Anything taken out of play by an earlier reaction this frame (a
-			// bullet that just died), or that is not moving, sits out. Two too
-			// far apart to meet over the rest of the frame are far (playFrame
-			// leaves them be until a reaction changes one of them).
-			PairSweep sweep(const MovePair& pair, float left)
-			{
-				if (!pair.second) { return sweepEdge(pair, left); }
-				Object& a = *pair.first;
-				Object& b = *pair.second;
-				if (!playing[pair.i] || !playing[pair.j] || !canTouch(a, b) || (!isMoving(a) && !isMoving(b)))
-				{
-					return {};
-				}
-
-				const Vector2f moveA = sweptMotion(a, t) * left;
-				const Vector2f moveB = sweptMotion(b, t) * left;
-				if (!boxesMeet(reachOf(pair.i, moveA), reachOf(pair.j, moveB)))
-				{
-					return { std::nullopt, true };
-				}
-				if (spinning(pair.i) || spinning(pair.j))
-				{
-					return { sweepTurning(a, moveA, a.turning.spin * left, b, moveB, b.turning.spin * left), false };
-				}
-				return { sweepObjects(a, moveA, b, moveB, pair.byPicture), false };
-			}
-
-			// The pair's rules run. A reaction that moved, turned, showed or hid
-			// anything starts that object again from where it is now.
-			void react(const MovePair& pair, Edge edgeOfSecond, float at, std::vector<std::size_t>& changed)
-			{
-				for (std::size_t i = 0; i < all.size(); ++i)
-				{
-					before[i] = { all[i].position, sweptMotion(all[i], t), all[i].size, all[i].heading };
-				}
-
-				if (pair.second)
-				{
-					// What the touch was, found once, before anything answers it.
-					const Contact contact = contactBetween(*pair.first, *pair.second, edgeOfSecond, at, pair.byPicture);
-					rules.touched(*pair.first, *pair.second, contact);
-				}
-				else
-				{
-					rules.atEdge(*pair.first, pair.screenEdge);
-				}
-
-				for (std::size_t i = 0; i < all.size(); ++i)
-				{
-					// Turned some other way by a reaction: it stops turning there.
-					const bool turned = spinning(i) && all[i].heading != before[i].heading;
-					if (turned) { all[i].turning.spin = 0.0f; }
-
-					const char nowPlaying = rules.inPlay(all[i]) ? 1 : 0;
-					if (turned || all[i].position != before[i].position || sweptMotion(all[i], t) != before[i].motion || nowPlaying != playing[i])
-					{
-						// Moving some other way now: at its velocity, its pull's
-						// share of the step spent.
-						all[i].motion.gained = {};
-						origin[i] = all[i].position;
-						originDegrees[i] = all[i].pivotDegrees;
-						since[i] = played;
-						fresh[i] = 0;
-						changed.push_back(i);
-					}
-					else if (all[i].size != before[i].size)
-					{
-						fresh[i] = 0;
-						changed.push_back(i);
-					}
-					playing[i] = nowPlaying;
-				}
-			}
-
-		private:
-			bool spinning(std::size_t i) const { return all[i].turning.spin != 0.0f && all[i].turning.hasHeading; }
-
-			// An object and a side of the window: already past it (a hit at
-			// once), or when through what is left of the step its move takes
-			// it past; far when it will not get there unless a reaction
-			// changes it. One that is not moving sits out, as it did before
-			// the sides were swept.
-			PairSweep sweepEdge(const MovePair& pair, float left)
-			{
-				const Object& object = *pair.first;
-				if (!playing[pair.i] || !object.collisionsOn || !isMoving(object)) { return { std::nullopt, true }; }
-				const Box box{ object.position, object.size };
-				if (pastWindowEdge(box, { window.width, window.height }, pair.screenEdge)) { return { SweepHit{ 0.0f, pair.screenEdge }, false }; }
-				const std::optional<float> when = timeToWindowEdge(box, sweptMotion(object, t) * left, { window.width, window.height }, pair.screenEdge);
-				if (!when) { return { std::nullopt, true }; }
-				return { SweepHit{ *when, pair.screenEdge }, false };
-			}
-
-			float facingAt(std::size_t i, float total) const
-			{
-				return std::fmod(turnFrom[i] + all[i].turning.spin * total + 720.0f, 360.0f);
-			}
-
-			// The box each covers over the rest of the frame, found once: until
-			// a reaction changes it, what it covers over what is left of the
-			// frame later is inside it. A changed one's is found again when
-			// next asked (`fresh`).
-			const Box& reachOf(std::size_t i, const Vector2f& move)
-			{
-				if (!fresh[i])
-				{
-					reach[i] = reachOver(all[i], move);
-					fresh[i] = 1;
-				}
-				return reach[i];
-			}
-
-			std::vector<Object>& all;
-			const WindowDesc& window;
-			FrameRules& rules;
-			// The step's length in seconds.
-			float t;
-			MoveLists& lists;
-			std::vector<char>& playing{ lists.playing };
-			std::vector<Vector2f>& origin{ lists.origin };
-			std::vector<float>& since{ lists.since };
-			std::vector<float>& turnFrom{ lists.turnFrom };
-			std::vector<int>& originDegrees{ lists.originDegrees };
-			std::vector<Box>& reach{ lists.reach };
-			std::vector<char>& fresh{ lists.fresh };
-			std::vector<MoveLists::Before>& before{ lists.before };
-			float played = 0.0f;
-		};
-
-		// Plays one frame of movement, from touch to touch (xge::playFrame).
-		// Each object is swept by itself; a lockstep set has no box of its
-		// own, so only the ones left are tested.
+		// Plays one frame of movement, by the game's way of doing it.
 		void moveObjects(std::vector<Object>& all, const WindowDesc& window, FrameRules& rules, float seconds)
 		{
 			applyHops(all, window, rules, seconds);
 			lendCarried(all, rules);
 
-			FrameSweep frame(all, window, rules, seconds);
-			playFrame(frame.pairs(), frame.things(), rules.moveLists().sweep,
-				[&](const MovePair& pair, float left) { return frame.sweep(pair, left); },
-				[&](float total) { frame.advanceTo(total); },
-				[&](const MovePair& pair, Edge edgeOfSecond, float at, std::vector<std::size_t>& changed) { frame.react(pair, edgeOfSecond, at, changed); });
+			const Physics physics = rules.physics();
+			FrameMoves frame(all, window, rules, seconds);
+			if (physics.method == Physics::Method::Stepped) { moveStepped(frame, physics.rate); }
+			else { moveSwept(frame); }
 		}
 	}
 
@@ -1388,59 +1111,65 @@ namespace xge
 
 	void playOneFrame(std::vector<Object>& objects, const WindowDesc& window, FrameRules& rules, float seconds)
 	{
-		advanceAnimations(objects, rules, seconds);
-
-		rules.timers(seconds);
-
-		rules.followPaths(seconds);
-
-		rules.cellMoves(seconds);
-
-		// Who walks a maze chooses its way, now that a path may have let it go.
-		walkMazes(objects, rules, seconds);
-
-		// Who rides a field's lines takes its step along them, or draws.
-		rideFields(objects, rules, seconds);
-
-		applyClimbing(objects, rules, seconds);
-
-		findGround(objects, rules);
-
-		findSurroundings(objects, rules, seconds);
-
-		applyGrip(objects, rules, seconds);
-
-		applyAcceleration(objects, rules, seconds);
-
-		pullAndSeek(objects, rules, seconds);
-
-		riseAndFall(objects, rules, seconds);
-
-		meetEdgesWithoutSweep(objects, window, rules);
-
-		// Movement and object-against-object collisions are one job, so that
-		// a fast or small object cannot jump over a thin one between frames.
-		moveObjects(objects, window, rules, seconds);
-
-		meetFieldLines(objects, rules);
-
-		stickAtEdges(objects, window, rules);
-
-		holdCarried(objects, rules);
-
-		rules.follow();
-
-		drawTethers(objects, rules);
-
-		castShadows(objects, rules);
-
-		lightAndDark(objects, rules);
-
-		takePoses(objects, rules);
-
-		// A condition that puts something elsewhere has moved it.
-		rememberWhereAll(objects);
-
-		rules.conditions();
+		{
+			const Timed timed(Stage::Animations);
+			advanceAnimations(objects, rules, seconds);
+		}
+		{
+			const Timed timed(Stage::Timers);
+			rules.timers(seconds);
+		}
+		{
+			const Timed timed(Stage::Paths);
+			rules.followPaths(seconds);
+			rules.cellMoves(seconds);
+		}
+		{
+			const Timed timed(Stage::Mazes);
+			// Who walks a maze chooses its way, now that a path may have let it go.
+			walkMazes(objects, rules, seconds);
+			// Who rides a field's lines takes its step along them, or draws.
+			rideFields(objects, rules, seconds);
+		}
+		{
+			const Timed timed(Stage::Ground);
+			applyClimbing(objects, rules, seconds);
+			findGround(objects, rules);
+			findSurroundings(objects, rules, seconds);
+		}
+		{
+			const Timed timed(Stage::Pulls);
+			applyGrip(objects, rules, seconds);
+			applyAcceleration(objects, rules, seconds);
+			pullAndSeek(objects, rules, seconds);
+			riseAndFall(objects, rules, seconds);
+		}
+		{
+			const Timed timed(Stage::Moves);
+			meetEdgesWithoutSweep(objects, window, rules);
+			// Movement and object-against-object collisions are one job, so that
+			// a fast or small object cannot jump over a thin one between frames.
+			moveObjects(objects, window, rules, seconds);
+			meetFieldLines(objects, rules);
+		}
+		{
+			const Timed timed(Stage::Carried);
+			stickAtEdges(objects, window, rules);
+			holdCarried(objects, rules);
+			rules.follow();
+		}
+		{
+			const Timed timed(Stage::Pictures);
+			drawTethers(objects, rules);
+			castShadows(objects, rules);
+			lightAndDark(objects, rules);
+			takePoses(objects, rules);
+		}
+		{
+			const Timed timed(Stage::Conditions);
+			// A condition that puts something elsewhere has moved it.
+			rememberWhereAll(objects);
+			rules.conditions();
+		}
 	}
 }

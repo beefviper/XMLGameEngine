@@ -11,6 +11,7 @@
 #include "engine/tests.h"
 #include "file_text.h"
 #include "load/tests.h"
+#include "play/physics.h"
 #include "scratch.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -131,6 +132,31 @@ TEST_CASE("a game's tests hold on steps of another length and from other random 
 					INFO(problems);
 					CHECK(problems.empty());
 				}
+			}
+		}
+	}
+}
+
+TEST_CASE("a game's tests hold in stepped physics too", "[.long][tests][ownsteps]")
+{
+	struct Stepped
+	{
+		Stepped() { setUsualPhysics({ Physics::Method::Stepped }); }
+		~Stepped() { setUsualPhysics({}); }
+	} stepped;
+	for (const std::string& file : gameFilesIn("tests"))
+	{
+		DYNAMIC_SECTION(std::filesystem::path(file).stem().string())
+		{
+			const GameTests tests = readTests(file);
+			for (const float step : { 1.0f / 60.0f, 1.0f / 20.0f, 1.0f / 200.0f })
+			{
+				INFO("step " << step);
+				TestPace pace{ step, 2 };
+				pace.evidence = evidenceFolderOf("descriptions/" + tests.game + ".xml") + "-stepped-" + std::to_string(std::lround(1.0f / step));
+				const std::string problems = problemsOf(playTests(tests, "descriptions/" + tests.game + ".xml", XmlDocumentFactory::defaultBackend(), pace));
+				INFO(problems);
+				CHECK(problems.empty());
 			}
 		}
 	}

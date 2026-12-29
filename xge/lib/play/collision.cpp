@@ -5,6 +5,8 @@
 
 #include "play/collision.h"
 
+#include "engine/work.h"
+
 #include <algorithm>
 #include <cmath>
 
@@ -79,9 +81,17 @@ namespace xge
 			return solidShapeAt(boxOf(object, part).size, isRound(object, part), local);
 		}
 
+		// Pixels compared while it lives, counted together as it goes.
+		struct Compared
+		{
+			std::size_t pixels{ 0 };
+			~Compared() { if (pixels > 0) { countWork(Deed::Pixels, pixels); } }
+		};
+
 		bool pixelsOverlapAt(const Object& a, std::size_t partA, const Object& b, std::size_t partB)
 		{
-			return xge::pixelsOverlapAt(boxOf(a, partA), [&](const Vector2f& local) { return solidAt(a, local, partA); },
+			Compared compared;
+			return xge::pixelsOverlapAt(boxOf(a, partA), [&](const Vector2f& local) { ++compared.pixels; return solidAt(a, local, partA); },
 				boxOf(b, partB), [&](const Vector2f& local) { return solidAt(b, local, partB); });
 		}
 
@@ -198,7 +208,8 @@ namespace xge
 		// faces there (a slope of a <line>, the round of a ball).
 		if (usesPixels(a, b))
 		{
-			const auto solidA = [&](const Vector2f& local) { return solidAt(a, local, partA); };
+			Compared compared;
+			const auto solidA = [&](const Vector2f& local) { ++compared.pixels; return solidAt(a, local, partA); };
 			const auto solidB = [&](const Vector2f& local) { return solidAt(b, local, partB); };
 			pixelContactAt(boxOf(a, partA), solidA, boxOf(b, partB), solidB, contact.point, contact.normal);
 
@@ -238,7 +249,8 @@ namespace xge
 		std::optional<SweepHit> earliest;
 		forParts(a, b, byPicture, [&](std::size_t partA, std::size_t partB)
 		{
-			const std::optional<SweepHit> hit = sweepThings(boxOf(a, partA), isRound(a, partA), [&](const Vector2f& local) { return solidAt(a, local, partA); }, moveA,
+			Compared compared;
+			const std::optional<SweepHit> hit = sweepThings(boxOf(a, partA), isRound(a, partA), [&](const Vector2f& local) { ++compared.pixels; return solidAt(a, local, partA); }, moveA,
 				boxOf(b, partB), isRound(b, partB), [&](const Vector2f& local) { return solidAt(b, local, partB); }, moveB, usesPixels(a, b));
 			if (hit && (!earliest || hit->time < earliest->time)) { earliest = hit; }
 			return false;
@@ -282,6 +294,111 @@ namespace xge
 		};
 	}
 
+	namespace
+	{
+		// The way the first goes against the second, where they are: each
+		// one's move, and the speed its turn gives the point at the other's
+		// middle.
+		Vector2f wayAgainst(const Object& a, const Vector2f& moveA, float turnA, const Object& b, const Vector2f& moveB, float turnB)
+		{
+			const auto middleOf = [](const Object& object) { const Box box = boxOf(object); return box.position + box.size * 0.5f; };
+			const auto turnedAt = [](const Object& object, float turn, const Vector2f& point)
+			{
+				const Vector2f arm = point - object.pivotOnScreen();
+				const float radians = turn * 3.14159265358979323846f / 180.0f;
+				return Vector2f{ -arm.y * radians, arm.x * radians };
+			};
+			return moveA + turnedAt(a, turnA, middleOf(b)) - moveB - turnedAt(b, turnB, middleOf(a));
+		}
+
+		// Rounding, in pixels, of places that are thousands.
+		constexpr float rounding = 0.001f;
+
+		// The side a step of `way` took one box in through, given how far it
+		// is in from each side of the other: the one it crossed last.
+		SweepHit enteredBy(const Vector2f& way, float left, float right, float top, float bottom)
+		{
+			const float across = way.x > 0.0f ? left : right;
+			const float down = way.y > 0.0f ? top : bottom;
+			const float goneAcross = std::abs(way.x);
+			const float goneDown = std::abs(way.y);
+			const Edge sideways = way.x > 0.0f ? Edge::Left : Edge::Right;
+			const Edge upright = way.y > 0.0f ? Edge::Top : Edge::Bottom;
+			const bool inAcross = goneAcross > 0.0f && across <= goneAcross + rounding;
+			const bool inDown = goneDown > 0.0f && down <= goneDown + rounding;
+			const auto when = [](float in, float gone) { return std::max(0.0f, 1.0f - in / gone); };
+			if (inAcross && inDown)
+			{
+				const float atAcross = when(across, goneAcross);
+				const float atDown = when(down, goneDown);
+				return { std::max(atAcross, atDown), atAcross > atDown ? sideways : upright, std::abs(atAcross - atDown) < 0.01f };
+			}
+			if (inAcross) { return { when(across, goneAcross), sideways }; }
+			if (inDown) { return { when(down, goneDown), upright }; }
+
+			// In already: the side it is in the least.
+			const float leastAcross = std::min(left, right);
+			const float leastDown = std::min(top, bottom);
+			if (leastAcross < leastDown) { return { 0.0f, left < right ? Edge::Left : Edge::Right }; }
+			return { 0.0f, top < bottom ? Edge::Top : Edge::Bottom };
+		}
+	}
+
+	std::optional<SweepHit> steppedInto(const Object& a, const Vector2f& stepA, const Object& b, const Vector2f& stepB, bool byPicture)
+	{
+		std::optional<SweepHit> earliest;
+		forParts(a, b, byPicture, [&](std::size_t partA, std::size_t partB)
+		{
+			const Box one = boxOf(a, partA);
+			const Box two = boxOf(b, partB);
+			const float left = one.right() - two.left();
+			const float right = two.right() - one.left();
+			const float top = one.bottom() - two.top();
+			const float bottom = two.bottom() - one.top();
+			if (left <= 0.0f || right <= 0.0f || top <= 0.0f || bottom <= 0.0f) { return false; }
+
+			const Vector2f way = stepA - stepB;
+			SweepHit hit = enteredBy(way, left, right, top, bottom);
+			const bool pixels = usesPixels(a, b);
+			if (isRound(a, partA) || isRound(b, partB))
+			{
+				const std::optional<Edge> edge = shapesOverlap(one, isRound(a, partA), two, isRound(b, partB));
+				if (!edge) { return false; }
+				hit.edgeOfSecond = *edge;
+				if (!pixels)
+				{
+					const Contact contact = contactOf(one, isRound(a, partA), two, isRound(b, partB), *edge, 0.0f);
+					const float closing = -dotOf(way, contact.normal);
+					hit.time = contact.depth < closing ? 1.0f - contact.depth / closing : 0.0f;
+					hit.corner = false;
+				}
+			}
+			if (pixels)
+			{
+				if (!pixelsOverlapAt(a, partA, b, partB)) { return false; }
+				if (way.x != 0.0f || way.y != 0.0f) { hit.edgeOfSecond = edgeFromMotion(way); }
+			}
+			else if (!isRound(a, partA) && !isRound(b, partB))
+			{
+				// In by no more than a rounding the other way: it goes along
+				// the side, as over the join of two tiles.
+				const bool sideways = hit.edgeOfSecond == Edge::Left || hit.edgeOfSecond == Edge::Right;
+				if ((sideways ? std::min(top, bottom) : std::min(left, right)) <= rounding) { return false; }
+			}
+			if (!earliest || hit.time < earliest->time) { earliest = hit; }
+			return false;
+		});
+		return earliest;
+	}
+
+	std::optional<SweepHit> turnedInto(const Object& a, const Vector2f& stepA, float turnA, const Object& b, const Vector2f& stepB, float turnB)
+	{
+		const std::size_t partA = partOf(a, false, 0);
+		const std::size_t partB = partOf(b, false, 0);
+		if (!boxesMeet(boxOf(a, partA), boxOf(b, partB)) || !pixelsOverlapAt(a, partA, b, partB)) { return std::nullopt; }
+		return SweepHit{ 0.0f, edgeFromMotion(wayAgainst(a, stepA, turnA, b, stepB, turnB)) };
+	}
+
 	std::optional<SweepHit> sweepTurning(const Object& a, const Vector2f& moveA, float turnA, const Object& b, const Vector2f& moveB, float turnB)
 	{
 		const auto posed = [](const Object& object, const Vector2f& move, float turn, float time)
@@ -312,21 +429,12 @@ namespace xge
 			const Posed first = posed(a, moveA, turnA, time);
 			const Posed second = posed(b, moveB, turnB, time);
 			if (!boxesMeet(first.box, second.box)) { return false; }
-			return pixelsOverlapAt(first.box, [&](const Vector2f& local) { return first.solidAt(local); },
+			Compared compared;
+			return pixelsOverlapAt(first.box, [&](const Vector2f& local) { ++compared.pixels; return first.solidAt(local); },
 				second.box, [&](const Vector2f& local) { return second.solidAt(local); });
 		};
 
-		// The way the first goes against the second, where they are: each
-		// one's move, and the speed its turn gives the point at the other's
-		// middle.
-		const auto middleOf = [](const Object& object) { const Box box = boxOf(object); return box.position + box.size * 0.5f; };
-		const auto turnedAt = [](const Object& object, float turn, const Vector2f& point)
-		{
-			const Vector2f arm = point - object.pivotOnScreen();
-			const float radians = turn * 3.14159265358979323846f / 180.0f;
-			return Vector2f{ -arm.y * radians, arm.x * radians };
-		};
-		const Vector2f relative = moveA + turnedAt(a, turnA, middleOf(b)) - moveB - turnedAt(b, turnB, middleOf(a));
+		const Vector2f relative = wayAgainst(a, moveA, turnA, b, moveB, turnB);
 
 		// Half a pixel at a time of whatever goes furthest: the two moves
 		// against each other, and each turn's outermost arc.

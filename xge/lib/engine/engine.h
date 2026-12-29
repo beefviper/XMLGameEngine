@@ -26,6 +26,8 @@
 
 namespace xge
 {
+	class Work;
+
 	// Told of the engines made on a thread (Engine::watchedBy).
 	class EngineWatcher
 	{
@@ -81,6 +83,10 @@ namespace xge
 			double drawing{ 0 };
 		};
 		const Timing& timing(void) const noexcept { return timed; }
+
+		// What each frame from now on takes and does goes into `work`, which
+		// lives as long as the engine plays (none: nothing is measured).
+		void measure(Work* work) noexcept { measured = work; }
 
 		// The most frames a second run() plays, in place of the game's
 		// <framerate> (xgecli --framerate).
@@ -403,6 +409,8 @@ namespace xge
 		// One step of the game, with no recording played: the computer's and
 		// the held keys, everything moved and checked, sounds played.
 		void step(float seconds);
+		void playFor(float seconds);   // update, not measured
+		Work* measured{ nullptr };
 
 		// Where what the game keeps is written (empty: nowhere), and
 		// Game::resetCount() when it last was.

@@ -7,6 +7,7 @@
 #include "game/words.h"
 #include "game/players.h"
 
+#include "engine/work.h"
 #include "play/executor.h"
 #include "play/geometry.h"
 #include "game/random.h"
@@ -276,6 +277,13 @@ namespace xge
 			object.position = startOf(object).position;
 			use.sizesUsed = sizes;
 		});
+	}
+
+	std::unique_ptr<Game> Game::makeCopy() const
+	{
+		std::unique_ptr<Game> made = copier ? copier() : nullptr;
+		if (made) { made->playBy(movedBy); }
+		return made;
 	}
 
 	void Game::updateObjects(float seconds)
@@ -2435,6 +2443,8 @@ namespace xge
 	// rules, in the order written.
 	void Game::atEdge(Object& object, Edge edge)
 	{
+		const Timed timed(Stage::Touches);
+		countWork(Deed::Touches);
 		CommandExecutor executor(*this);
 		const std::vector<Command>& commands = object.kind->collisionData.edges[edgeIndex(edge)].commands;
 		const std::vector<EdgeGuard>& guards = object.kind->collisionData.edges[edgeIndex(edge)].guards;
@@ -2931,6 +2941,8 @@ namespace xge
 	// was touched is b's own side of it, and a's is the opposite one.
 	void Game::touched(Object& a, Object& b, const Contact& contact)
 	{
+		const Timed timed(Stage::Touches);
+		countWork(Deed::Touches);
 		reactTo(a, b, touchOfFirst(contact));
 		reactTo(b, a, touchOfSecond(contact));
 	}
@@ -3383,6 +3395,7 @@ namespace xge
 
 	bool Game::holds(const Condition& condition, std::vector<const Object*>* who)
 	{
+		countWork(Deed::Conditions);
 		if (condition.join == WrittenCondition::Join::All)
 		{
 			for (std::size_t i = 0; i < condition.parts.size(); ++i)

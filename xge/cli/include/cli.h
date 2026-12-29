@@ -7,6 +7,7 @@
 
 #include "audio/audio.h"
 #include "engine/log.h"
+#include "play/physics.h"
 #include "window/window.h"
 #include "xml/document.h"
 
@@ -90,6 +91,16 @@ namespace xge
 		// frames a second in place of the game's <framerate> (0: the game's).
 		std::optional<float> step;
 		int framerate = 0;
+
+		// --physics NAME, --physics-rate N: how things are moved and their
+		// touches found, in every game this run plays.
+		Physics physics;
+
+		// --measure: what each frame takes and does (Work, engine/work.h) is
+		// shown once the play is over; --measure-to file, written there too as
+		// it plays, a line a frame, with commas between.
+		bool measure = false;
+		std::string measureTo;
 
 		// --keys file: play back the <demo> in that file (readDemo) from its
 		// own seed, its keys pressed in the frames they were recorded in.
