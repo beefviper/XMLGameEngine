@@ -31,7 +31,7 @@ namespace xge
 	// In and out of play.
 	extern const Verb dieVerb, resetVerb, spawnVerb, despawnVerb, untouchableVerb, touchableVerb, fireVerb, revealVerb, dropVerb;
 	// Numbers.
-	extern const Verb incVerb, decVerb, setVerb, copyVerb, countVerb, matchVerb, rankVerb, typeVerb;
+	extern const Verb incVerb, decVerb, setVerb, copyVerb, countVerb, matchVerb, rankVerb, typeVerb, drawVerb;
 	// Look and sound.
 	extern const Verb becomeVerb, playVerb, silenceVerb;
 	// Flow.
@@ -50,7 +50,7 @@ namespace xge
 			&throwVerb, &moveVerb, &hopVerb, &jumpVerb, &climbVerb, &goVerb, &turnVerb, &thrustVerb, &swingVerb, &stopVerb, &reverseVerb, &trackVerb, &followVerb, &shiftVerb,
 			&chaseVerb, &aimVerb, &huntVerb, &wanderVerb, &noiseVerb, &rememberVerb, &forgetVerb,
 			&dieVerb, &resetVerb, &spawnVerb, &despawnVerb, &untouchableVerb, &touchableVerb, &fireVerb, &revealVerb, &dropVerb,
-			&incVerb, &decVerb, &setVerb, &copyVerb, &countVerb, &matchVerb, &rankVerb, &typeVerb,
+			&incVerb, &decVerb, &setVerb, &copyVerb, &countVerb, &matchVerb, &rankVerb, &typeVerb, &drawVerb,
 			&becomeVerb, &playVerb, &silenceVerb,
 			&pushVerb, &popVerb, &enterVerb, &triggerVerb, &alternateVerb, &passVerb, &outVerb, &demoVerb, &fullscreenVerb, &peopleVerb, &undoVerb,
 			&settleVerb, &slideVerb, &cycleVerb, &growVerb, &splitVerb, &fillVerb, &clearVerb, &collapseVerb, &fallVerb,

@@ -43,6 +43,7 @@ constexpr float windowWidth = </xsl:text><xsl:apply-templates select="window/wid
 constexpr float windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode="value" /><xsl:text>;
 </xsl:text>
     <xsl:call-template name="font-type" />
+    <xsl:call-template name="random-types" />
     <xsl:if test="$maps or $walkers">
       <xsl:text>
 // A place in a map: its column and its row, counted from </xsl:text><xsl:value-of select="number(boolean($maps))" /><xsl:text>.
@@ -338,6 +339,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="not($screens)"><xsl:call-template name="timers-name" /></xsl:if>
     <xsl:apply-templates select="$steppers" mode="step-name" />
     <xsl:call-template name="step-names" />
+    <xsl:call-template name="random-names" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="rule-names" />
     <xsl:call-template name="through-names" />
     <xsl:call-template name="noise-names" />
@@ -386,9 +388,10 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$chances">
       <xsl:text>
 		float between(float low, float high);
-		std::mt19937 random;
+		</xsl:text><xsl:call-template name="random-type" /><xsl:text> random;
 </xsl:text>
     </xsl:if>
+    <xsl:call-template name="random-fields" />
     <xsl:text>&#9;};&#10;}&#10;</xsl:text>
   </xsl:template>
 
@@ -420,6 +423,8 @@ constexpr float slack = 0.0001f;
       <xsl:otherwise>&#9;Game::Game()&#10;</xsl:otherwise>
     </xsl:choose>
     <xsl:text>&#9;{&#10;</xsl:text>
+    <xsl:call-template name="randoms-from"><xsl:with-param name="seed" select="'seed'" /></xsl:call-template>
+    <xsl:if test="not($new-game)"><xsl:call-template name="randoms-again" /></xsl:if>
     <xsl:apply-templates select="$kinds[sprite or (holds and position)][self::object or columns or rows] | $kinds[not(columns or rows)]/member" mode="create" />
     <xsl:apply-templates select="$grids[not(sprite)]" mode="counted" />
     <xsl:if test="not($new-game)"><xsl:apply-templates select="$groups-restarted[descendant-or-self::group[count(. | $grids-started) = count($grids-started)]]" mode="new-game" /></xsl:if>
@@ -442,14 +447,16 @@ constexpr float slack = 0.0001f;
       <xsl:text>
 	float Game::between(float low, float high)
 	{
-		return std::uniform_real_distribution&lt;float&gt;(low, high)(random);
+		return </xsl:text><xsl:choose><xsl:when test="$own-usual">random.between(low, high)</xsl:when><xsl:otherwise>std::uniform_real_distribution&lt;float&gt;(low, high)(random)</xsl:otherwise></xsl:choose><xsl:text>;
 	}
 </xsl:text>
     </xsl:if>
+    <xsl:call-template name="random-functions" />
     <xsl:if test="$new-game">
       <xsl:text>&#10;&#9;// All that play changes, as it starts</xsl:text>
       <xsl:if test="$keeping">; what is kept stays as it is</xsl:if>
       <xsl:text>.&#10;&#9;void Game::newGame()&#10;&#9;{&#10;</xsl:text>
+      <xsl:call-template name="randoms-again" />
       <xsl:if test="$timed-by-top"><xsl:call-template name="deal" /></xsl:if>
       <xsl:apply-templates select="($again | $groups-again)[$rooms or not(ancestor-or-self::*/@in)]" mode="new-game" />
       <xsl:for-each select="$cleared[not(ancestor-or-self::*/@in)]"><xsl:text>&#9;&#9;despawn</xsl:text><xsl:apply-templates select="." mode="titles" /><xsl:text>();&#10;</xsl:text></xsl:for-each>

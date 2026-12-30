@@ -83,6 +83,7 @@
   <xsl:include href="text.xsl" />
   <xsl:include href="timers.xsl" />
   <xsl:include href="walking.xsl" />
+  <xsl:include href="randoms.xsl" />
   <xsl:include href="verbs/aim.xsl" />
   <xsl:include href="verbs/become.xsl" />
   <xsl:include href="verbs/bounce.xsl" />

@@ -497,7 +497,7 @@ namespace xge
 
 		try
 		{
-			seedRandom();
+			game->startRandom(newRandomSeed());
 			game->resetAll();
 			frameCount = 0;
 			playedSeconds = 0;

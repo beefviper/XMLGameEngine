@@ -88,6 +88,7 @@ struct DemoKey
       <xsl:if test="$stopped-by-pads">&#9;&#9;for (std::set&lt;Pad&gt;&amp; held : standingPads) { held.clear(); }&#10;</xsl:if>
       <xsl:if test="$pads and $kept-down">&#9;&#9;for (std::set&lt;Pad&gt;&amp; held : pads) { held.clear(); }&#10;</xsl:if>
       <xsl:if test="$chances">&#9;&#9;random.seed(demoSeed);&#10;</xsl:if>
+      <xsl:call-template name="randoms-from"><xsl:with-param name="seed" select="'demoSeed'" /></xsl:call-template>
       <xsl:text>		newGame();
 	}
 
@@ -99,6 +100,7 @@ struct DemoKey
       <xsl:if test="$stopped-steering">&#9;&#9;standing.clear();&#10;</xsl:if>
       <xsl:if test="$stopped-by-pads">&#9;&#9;for (std::set&lt;Pad&gt;&amp; held : standingPads) { held.clear(); }&#10;</xsl:if>
       <xsl:if test="$chances">&#9;&#9;random.seed(std::random_device{}());&#10;</xsl:if>
+      <xsl:call-template name="randoms-from" />
       <xsl:text>&#9;&#9;newGame();&#10;</xsl:text>
       <xsl:if test="$keeping">
         <xsl:text>		std::istringstream kept(beforeDemo);

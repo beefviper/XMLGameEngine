@@ -8,7 +8,7 @@ Commands are sorted by what they need. Each place takes only the groups that mea
 
 | Group | Commands | Needs |
 |---|---|---|
-| changes | `inc`, `dec`, `set`, `copy`, `rank`, `play`, `silence`, `become`, `reveal`, `follow`, `shift`, `enter`, `reset`, `spawn`, `despawn object=`, `untouchable object=`, `touchable object=`, `trigger`, `count`, `match`, and in a key's commands or an action [`type`](#typing); for [holders](cards.md#holders) `send`, `distribute`, `order` | nothing: they name what they change |
+| changes | `inc`, `dec`, `set`, `copy`, `draw`, `rank`, `play`, `silence`, `become`, `reveal`, `follow`, `shift`, `enter`, `reset`, `spawn`, `despawn object=`, `untouchable object=`, `touchable object=`, `trigger`, `count`, `match`, and in a key's commands or an action [`type`](#typing); for [holders](cards.md#holders) `send`, `distribute`, `order` | nothing: they name what they change |
 | flow | `push`, `pop`, `alternate`, `pass`, `out`, `people`, `demo`, `fullscreen`, `undo` | the game's running order |
 | self | `die`, `drop`, `hop`, `move`, `reverse`, `stop`, `fire`, `despawn`, `untouchable`, `touchable`; on cells `settle`, `slide`, `cycle`, `grow`, `split`, [`fill`](maps.md#trails-and-claiming-area), `pick`, `place`, [`put`](boards.md#pieces-put-not-moved), [`take`](maps.md#checks); a hand's [`call`](cards.md#holders), [`select`](cards.md#choosing-cards-to-give) | an object running it |
 | steering | `aim`, `chase`, `hunt`, `wander` | an object to steer |
@@ -140,6 +140,7 @@ What stands in a `<hunt>`, after its speed, says what the walker heads for inste
 | `<dec variable="duckling.lives" />` | takes 1, or the amount, off; may go below 0 |
 | `<set variable="target">value</set>`, `<set group="dice" variable="kept">0</set>` | an object's variable or a live number (`x`, `y`, `velocity.x`, `velocity.y`, `heading`, `altitude`, `rise`, `light`, `blink`). With `group=`, every member's: `variable=` is then the members' own name for it |
 | `<copy variable="ship.score" into="best.score" />` | the second takes the first's number now |
+| `<draw random="fen"><next /></draw>`, `<draw random="fen"><previous /><times>3</times></draw>` | the game's [random numbers](format.md#random-numbers) of that name go on to the next (the same with nothing in it), or back to the one before: a `register` and a `table` only. With `<times>`, so many times, up to 10,000 |
 | `<count class="black" into="score.black" />` | how many of that class are in play; with [places](states.md#which-things) in it, how many of those they leave (in cells, of anything with no `class=`) |
 | `<match group="dials" with="setting" variable="hue" into="status.right" />` | how many members of the two hold the same `hue` at the same place, the first with the first and so on; with `<anywhere />` inside, how many numbers the two share wherever they are, each member counted once (Tumblers: right is the by-place count, the near ones are anywhere less right). Each is a group (its members in order) or a [holder](cards.md#holders) (its items from the bottom) |
 | `<rank variable="entry.score" into="table" />` | the entry takes its place in a [table of the best](states.md#a-table-of-the-best) |

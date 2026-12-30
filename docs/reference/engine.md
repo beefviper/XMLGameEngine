@@ -221,7 +221,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `game/scenes.cpp` | `layOutScenes`, states `from=` others |
 | | `game/command.cpp` | written commands into typed `Command`s (`makeCommand`, by the verb), printing them; `operationShape` |
 | | `verbs/` | a file per verb: its name, the places it may go, `read`, `make`, `check`, `run`, `hold` and `print`, and the work it does; `verb.h` says what a verb is, `all.cpp` lists them |
-| | `game/object.*`, `game/states.*`, `game/data.h`, `game/random.cpp` | the data model; the one random source |
+| | `game/object.*`, `game/states.*`, `game/data.h`, `game/random.cpp` | the data model; the ways to draw random numbers |
 | | `game/name.h`, `game/variables.h`, `game/words.h` | `Name`, a name from a game file held once in the program's `NameStore` (`Name::of`, or a `std::string` made a `Name`) and compared as an id; `Variables`, an object's variables as one short list under `Name`s; `words`, the names the engine gives itself (`turn`, `worth`, `self`), made once |
 | | `game/parts.*`, `game/store.h` | every object's handle (`ObjectId`) and the parts it has, a `Store` per kind (`Game::parts()`) |
 | | `game/goals.*` | what a game's player wants, read from how it is written: the lives kept, the score raised, the states that lose one (`goalsOf`, `Game::goals()`); `Game::Snapshot`, the whole game kept and put back while a computer tries moves |

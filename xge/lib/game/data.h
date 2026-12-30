@@ -12,6 +12,7 @@
 #include "load/steps.h"
 #include "picture/image.h"
 #include "play/physics.h"
+#include "game/random.h"
 #include "play/sums.h"
 
 #include <string>
@@ -50,6 +51,7 @@ namespace xge
 		Physics physics;
 		NearWay nearWay;
 		Sums sums;
+		std::vector<RandomWay> randoms;
 		std::vector<std::pair<std::string, WrittenValue>> variables;
 		std::vector<WrittenState> states;
 		std::vector<WrittenObject> objects;

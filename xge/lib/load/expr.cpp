@@ -174,7 +174,7 @@ namespace xge
 		const std::vector<WrittenSound>& writtenSounds, std::vector<SoundDesc>& sounds,
 		const std::vector<WrittenPath>& writtenPaths, std::map<std::string, Path>& paths)
 	{
-		seedRandom();
+		startRandom(newRandomSeed());
 		makeHeld(writtenObjects);
 		askedAmong = &writtenObjects;
 		placeStarts(writtenStates, writtenObjects);
@@ -189,7 +189,7 @@ namespace xge
 		makeStates(writtenStates, states, objects);
 		makeSounds(writtenSounds, sounds);
 		makePaths(writtenPaths, paths, states, objects);
-		makePalettes(writtenObjects, objects, checkReferences(*parts, states, objects, sounds, paths, styles));
+		makePalettes(writtenObjects, objects, checkReferences(*parts, states, objects, sounds, paths, styles, randomWays()));
 		for (Object& object : objects)
 		{
 			for (CollisionRule& rule : object.kind->collisionData.others) { std::vector<std::vector<Command>>().swap(rule.loadChecks); }
@@ -267,11 +267,22 @@ namespace xge
 		calc.variable("@people", *people);
 		calc.variable("@scene", *sceneNumber);
 		liveGameNames.insert("@scene");
+		for (const NamedRandom& each : randoms)
+		{
+			const RandomWay& way = each.numbers.how();
+			if (!way.hasNumber()) { continue; }
+			calc.variable(way.name, *each.now);
+			liveGameNames.insert(Calc::nameOf(way.name));
+		}
 
 		// add variables from XML file to symbol table, in the order the file
 		// declares them so that one can use the ones before it
 		for (const auto& [name, writtenValue] : writtenVariables)
 		{
+			if (std::any_of(randoms.begin(), randoms.end(), [&](const NamedRandom& each) { return Calc::nameOf(each.numbers.how().name) == Calc::nameOf(name); }))
+			{
+				throw std::runtime_error("<random name=\"" + name + "\">: a <variable> has that name too");
+			}
 			// A live one reads what changes, so it is worked out as the game runs.
 			if (writtenValue.live)
 			{
@@ -1001,11 +1012,19 @@ namespace xge
 				};
 				const float low = end(ends.operands[0].value, "min");
 				const float high = end(ends.operands[1].value, "max");
-				return randomBetween(low, high);
+				return drawFrom(value.source, low, high, where);
+			}
+			if (!value.source.empty() && value.min.empty())
+			{
+				NamedRandom& from = randomFor(value.source, where);
+				if (!from.numbers.how().hasNumber()) { throw std::runtime_error(where.said() + ": <random from=\"" + value.source + "\" /> has no whole number of its own a game can hold; give it a <min> and a <max>"); }
+				from.numbers.next();
+				show(from);
+				return *from.now;
 			}
 			const float min = evaluateExpression(value.min, where);
 			const float max = evaluateExpression(value.max, where);
-			return randomBetween(min, max);
+			return drawFrom(value.source, min, max, where);
 		}
 
 		case WrittenValue::Kind::Formula:
@@ -1032,6 +1051,102 @@ namespace xge
 		}
 
 		return evaluateExpression(value.text, where);
+	}
+
+	void Evaluator::nameRandom(const std::vector<RandomWay>& ways)
+	{
+		for (const RandomWay& way : ways)
+		{
+			if (way.name.empty()) { usualRandom = way; }
+			else { randoms.emplace_back().numbers = RandomNumbers(way); }
+		}
+	}
+
+	void Evaluator::startRandom(unsigned int seed)
+	{
+		RandomNumbers usual(usualRandom);
+		usual.start(seed);
+		setRandomState(usual);
+		for (NamedRandom& each : randoms)
+		{
+			seed = seed * 2654435761u + 40503u;
+			each.numbers.start(seed ^ (seed >> 16));
+			show(each);
+		}
+	}
+
+	void Evaluator::startSeeded()
+	{
+		if (usualRandom.seed)
+		{
+			RandomNumbers usual(usualRandom);
+			usual.start(0);
+			setRandomState(usual);
+		}
+		for (NamedRandom& each : randoms)
+		{
+			if (!each.numbers.how().seed) { continue; }
+			each.numbers.start(0);
+			show(each);
+		}
+	}
+
+	std::vector<RandomWay> Evaluator::randomWays() const
+	{
+		std::vector<RandomWay> ways;
+		for (const NamedRandom& each : randoms) { ways.push_back(each.numbers.how()); }
+		return ways;
+	}
+
+	void Evaluator::drawOn(std::string_view name, bool back, int times)
+	{
+		for (NamedRandom& each : randoms)
+		{
+			if (each.numbers.how().name != name) { continue; }
+			for (int i = 0; i < times; ++i)
+			{
+				if (back) { each.numbers.back(); }
+				else { each.numbers.next(); }
+			}
+			show(each);
+		}
+	}
+
+	Evaluator::Drawn Evaluator::drawn() const
+	{
+		Drawn all{ randomState(), {} };
+		for (const NamedRandom& each : randoms) { all.named.push_back(each.numbers); }
+		return all;
+	}
+
+	void Evaluator::setDrawn(const Drawn& to)
+	{
+		setRandomState(to.usual);
+		for (std::size_t i = 0; i < randoms.size() && i < to.named.size(); ++i)
+		{
+			randoms[i].numbers = to.named[i];
+			show(randoms[i]);
+		}
+	}
+
+	Evaluator::NamedRandom& Evaluator::randomFor(const std::string& name, const Place& where)
+	{
+		std::vector<std::string> names;
+		for (NamedRandom& each : randoms)
+		{
+			if (each.numbers.how().name == name) { return each; }
+			names.push_back(each.numbers.how().name);
+		}
+		throw std::runtime_error(where.said() + ": <random from=\"" + name + "\">: the game has no <random> of that name" + didYouMean(name, names));
+	}
+
+	float Evaluator::drawFrom(const std::string& name, float low, float high, const Place& where)
+	{
+		if (name.empty()) { return randomBetween(low, high); }
+		NamedRandom& from = randomFor(name, where);
+		const float drawnNumber = from.numbers.between(low, high);
+		show(from);
+		return drawnNumber;
 	}
 
 	bool Evaluator::isLate(const std::string& name) const
@@ -1101,6 +1216,22 @@ namespace xge
 				return answer;
 			}
 			answer.value = std::sqrt(x);
+			return answer;
+		}
+
+		// Those bits of a whole number, counted from 1, the lowest, the first
+		// written worth 1, the next 2, the next 4.
+		if (operation.op == "bits")
+		{
+			const auto whole = static_cast<std::uint32_t>(std::clamp(x, 0.0f, static_cast<float>(RandomWay::kMostExact - 1)));
+			std::uint32_t read = 0;
+			for (std::size_t i = 1; i < operation.operands.size(); ++i)
+			{
+				const float bit = operandAnswer(operation.operands[i]).value;
+				if (!(bit >= 1.0f && bit <= static_cast<float>(RandomWay::kMostBits))) { throw std::runtime_error(here.said() + ": a <bit> is from 1, the lowest, to " + std::to_string(RandomWay::kMostBits)); }
+				read |= ((whole >> (static_cast<unsigned int>(bit) - 1u)) & 1u) << (i - 1);
+			}
+			answer.value = static_cast<float>(read);
 			return answer;
 		}
 
@@ -1315,11 +1446,11 @@ namespace xge
 			// the random generator put back after so the game's draws are not
 			// used up. Only a plain number can be held to being above 0 now: an
 			// expression may read a variable that has no value yet.
-			const std::mt19937 drawn = randomState();
+			const Drawn before = drawn();
 			commandValues = true;
 			const float seconds = evaluate(writtenTimer.interval, here);
 			commandValues = false;
-			setRandomState(drawn);
+			setDrawn(before);
 			char* end = nullptr;
 			const std::string& text = writtenTimer.interval.text;
 			const bool plainNumber = writtenTimer.interval.kind == WrittenValue::Kind::Expression && !text.empty()
@@ -1405,8 +1536,8 @@ namespace xge
 				const WrittenCommand& making = own || theirs ? named.front() : each;
 				bool draws = false;
 				making.forEachValue([&](const WrittenValue& value) { draws = draws || value.drawsRandom(); });
-				std::optional<std::mt19937> drawn;
-				if (draws) { drawn = randomState(); }
+				std::optional<Drawn> before;
+				if (draws) { before = drawn(); }
 				Command made = onLine(each.line, [&] { return makeCommand(making, [&](const WrittenValue& value) { return evaluate(value, where); }); });
 
 				// One whose numbers can change is made again each time it runs
@@ -1417,7 +1548,7 @@ namespace xge
 				// What it draws here is not what it does: a live one draws as
 				// it runs, a copy's is the one it was copied from. The game's
 				// draws are not used up by it.
-				if (drawn && (live || !loading)) { setRandomState(*drawn); }
+				if (before && (live || !loading)) { setDrawn(*before); }
 				if (live)
 				{
 					auto loaded = std::make_shared<LoadedCommand>();

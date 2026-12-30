@@ -325,7 +325,7 @@ namespace xge
 		// Each copy made here, one after another, before any thread runs;
 		// a game seeds the random numbers as it loads, so the game's own
 		// are put back after.
-		const std::mt19937 numbers = randomState();
+		const RandomNumbers numbers = randomState();
 		EngineWatcher* const watching = watchedBy(nullptr);
 		for (std::size_t each = 0; each < workerCount; ++each)
 		{
@@ -411,8 +411,11 @@ namespace xge
 		std::vector<float> reached = hintsBefore;
 		bool scored = false;
 
-		// Its own random numbers: what the game draws next is not known.
-		setRandomState(std::mt19937{ static_cast<std::uint32_t>(seed * 2654435761u) });
+		// Its own random numbers: what the game draws next is not known. Those
+		// it names go on as they are, since what they are at shows.
+		RandomNumbers guessed = randomState();
+		guessed.startFrom(static_cast<std::uint32_t>(seed * 2654435761u));
+		setRandomState(guessed);
 
 		trying = true;
 		float lostAt = -1.0f;

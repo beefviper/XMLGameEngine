@@ -58,7 +58,7 @@
       <xsl:when test="remaining and not(($kinds[not(parent::map) or self::group and ($dying or $moving-pieces or .//despawn[not(@object)])] | $outer-groups)[@name = current()/@object or @class = current()/@class])">of what is not there, or in a map</xsl:when>
       <xsl:when test="remaining" />
       <xsl:when test="@distance and $tests and not(@class or @variable) and (@object = $objects[not(ancestor::map)]/@name or not(@object) and ancestor::*[self::object or self::group][1]) and ($objects | $kinds | $outer-groups)[not(ancestor::map)][@name = current()/@distance]" />
-      <xsl:when test="@touching and (equal = 0 or above = 0 or atleast = 1) and @object = $objects[not(ancestor::map)]/@name and not(@variable or @class) and $objects[not(ancestor::map)][@class = current()/@touching]" />
+      <xsl:when test="@touching and (equal = 0 or above = 0 or atleast = 1) and @object = $objects[not(ancestor::map)]/@name and not(@variable or @class or @sprite and equal) and $objects[not(ancestor::map)][@class = current()/@touching]" />
       <xsl:when test="not(@variable and $tests)">unknown</xsl:when>
       <xsl:when test="@object and @class">an object of a class</xsl:when>
       <xsl:when test="@object and not(($grids | $lists)/@name = @object or $objects[@name = current()/@object or parent::group/@name = current()/@object])">of an object that is not in the game's screens</xsl:when>
@@ -186,11 +186,17 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
           <xsl:otherwise><xsl:value-of select="concat('distanceToN', substring($nearest, 2), $against)" /></xsl:otherwise>
         </xsl:choose>
       </xsl:when>
-      <!-- !overlapping(hero, reeds): none of that class -->
+      <!-- !overlapping(hero, reeds): none of that class; of a look too: drain.look == Drain::Look::Open && ... -->
       <xsl:when test="@touching">
         <xsl:variable name="object"><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" /></xsl:variable>
         <xsl:variable name="none" select="boolean(equal)" />
         <xsl:variable name="its" select="$objects[@class = current()/@touching]" />
+        <xsl:if test="@sprite">
+          <xsl:variable name="shown" select="@sprite" />
+          <xsl:value-of select="concat($object, '.look == ')" />
+          <xsl:for-each select="$objects[@name = current()/@object]"><xsl:call-template name="look"><xsl:with-param name="sprite" select="$shown" /></xsl:call-template></xsl:for-each>
+          <xsl:text> &amp;&amp; </xsl:text>
+        </xsl:if>
         <xsl:if test="not($none) and $its[2]">(</xsl:if>
         <xsl:for-each select="$its">
           <xsl:if test="position() &gt; 1"><xsl:choose><xsl:when test="$none"> &amp;&amp; </xsl:when><xsl:otherwise> || </xsl:otherwise></xsl:choose></xsl:if>
@@ -486,7 +492,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
   </xsl:template>
 
   <xsl:template match="condition" mode="verb">
-    <xsl:variable name="asked" select="($states/conditions | $states/computer | /game/computers)//condition[@sprite or @variable][@object = ($grids | $lists)/@name or @class = ($grids | $lists)/@class][count(. | $totals) != count($totals) or not($totals)][count(. | $extremes) != count($extremes) or not($extremes) or @total = 'lowest' and (atmost or below) or @total = 'highest' and (atleast or above)]" />
+    <xsl:variable name="asked" select="($states/conditions | $states/computer | /game/computers | //action | //timer)//condition[@sprite or @variable][@object = ($grids | $lists)/@name or @class = ($grids | $lists)/@class][count(. | $totals) != count($totals) or not($totals)][count(. | $extremes) != count($extremes) or not($extremes) or @total = 'lowest' and (atmost or below) or @total = 'highest' and (atleast or above)]" />
     <xsl:if test="$asked[count(. | $picking) != count($picking)] or //condition[@who = 'group']">
 // Whether that is so of any of them.
 template &lt;typename Things, typename Test&gt;

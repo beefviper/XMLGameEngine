@@ -1,6 +1,6 @@
 # The shipped games
 
-88 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
+89 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
 
 ## The key convention
 
@@ -73,6 +73,7 @@ The tables list only keys beyond that.
 | `hailword` | the letter keys type | an original typing game: hailstones that each hold one of their [`<words>`](commands.md#typing), shown by a `<word />` text, every letter key bound by `<letters />`, and [`<type>`](commands.md#typing) knocking the letter pressed off the word begun or the lowest one; a miss is the trigger's `<otherwise>` |
 | `cellarpests` | A/D walk, W or Space jumps; title 1 one player, 2 for Bess on the arrows | an original pest-bumping game for one or two: a knock through a shelf, [`<poses>`](pictures.md#poses-mirror-grip-and-blinking), a window [`<scale>`](format.md#window), [palette swaps](format.md#palette-swap), six phases |
 | `vinerun` | A/D run, Space jumps, W/S climb | an original explorer game: screens built from [pieces](objects.md#pieces-and-from), stone wheels, mud, hippos, four relics |
+| `fenlight` | A/D walk, Space or W jumps, S goes into a drain | an original explorer game, 128 by 64 in two colors: ten letters for ten lit huts on a ring of 255 screens, none of them stored: each is a byte of a [shift register](format.md#random-numbers), drawn on or back by the side walked off |
 | `robothalls` | W A S D walk and face, Space fires | an original robot-maze shooter: rooms as [maps](maps.md), robots that line up and fire, a warden that cannot be shot |
 | `threekeys` | W A S D walk, Space drops | an original quest: seven rooms, [`<carry />`](commands.md#touching), three trolls that wake (not Moss while the hero is in the reeds: [`<touching>`](states.md#which-things)), a magpie that steals, three keys |
 | `darkmanor` | W A S D walk, Space strikes a match | an original search: a manor seen only by [light](pictures.md#light-and-dark), a locket in three parts |

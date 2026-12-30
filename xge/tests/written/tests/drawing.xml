@@ -1,0 +1,99 @@
+<!-- drawing.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 30, 2026 -->
+
+<tests game="drawing" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="register">
+    <says>a register goes on and comes back the same way, and a text reads where it is</says>
+    <expect object="words"><reads>AT 146</reads></expect>
+    <tap button="r" />
+    <expect object="box" variable="seen"><equal>36</equal></expect>
+    <tap button="r" />
+    <expect object="box" variable="seen"><equal>73</equal></expect>
+    <expect object="words"><reads>AT 73</reads><within>0.1</within></expect>
+    <tap button="e">3</tap>
+    <expect object="box" variable="seen"><equal>201</equal></expect>
+    <tap button="r" />
+    <expect object="box" variable="seen"><equal>146</equal></expect>
+  </test>
+  <test name="around">
+    <says>after 255 it is back where it began</says>
+    <tap button="r">255</tap>
+    <expect object="box" variable="seen"><equal>146</equal></expect>
+  </test>
+  <test name="bits">
+    <says>some of its bits are a number, the first written worth 1</says>
+    <tap button="s" />
+    <expect object="box" variable="some"><equal>7</equal></expect>
+    <tap button="r" /> <tap button="s" />
+    <expect object="box" variable="some"><equal>0</equal></expect>
+    <tap button="r" /> <tap button="r" /> <tap button="s" />
+    <expect object="box" variable="some"><equal>7</equal></expect>
+  </test>
+  <test name="congruential">
+    <says>one multiplied and added to, as far as 2147483648, is a number between two</says>
+    <tap button="c" />
+    <expect object="box" variable="share"><equal>51.387</equal></expect>
+    <tap button="c" />
+    <expect object="box" variable="share"><equal>17.574</equal></expect>
+    <tap button="m" />
+    <expect object="box" variable="seen"><equal>5</equal></expect>
+    <tap button="m">3</tap>
+    <expect object="box" variable="seen"><equal>43</equal></expect>
+  </test>
+  <test name="table">
+    <says>a table is read in order, then again, and back</says>
+    <tap button="t" />
+    <expect object="box" variable="seen"><equal>-1</equal></expect>
+    <expect object="box" variable="share"><equal>5</equal></expect>
+    <tap button="t" />
+    <expect object="box" variable="seen"><equal>10</equal></expect>
+    <expect object="box" variable="share"><equal>4</equal></expect>
+    <tap button="y" />
+    <expect object="box" variable="seen"><equal>4</equal></expect>
+    <tap button="y" />
+    <expect object="box" variable="seen"><equal>3</equal></expect>
+  </test>
+  <test name="bag">
+    <says>a bag deals each once before any again: seven make 28, and seven more</says>
+    <tap button="b">7</tap>
+    <expect object="box" variable="dealt"><equal>7</equal></expect>
+    <expect object="box" variable="total"><equal>28</equal></expect>
+    <tap button="b">7</tap>
+    <expect object="box" variable="total"><equal>56</equal></expect>
+  </test>
+  <test name="usual">
+    <says>the usual ones are made as the game says</says>
+    <tap button="u" />
+    <expect object="box" variable="share"><equal>0.227</equal></expect>
+    <tap button="u" />
+    <expect object="box" variable="share"><equal>17.164</equal></expect>
+  </test>
+  <test name="again" from="usual">
+    <says>those with a seed start over in a new game</says>
+    <tap button="r" />
+    <tap button="space" />
+    <expect object="words"><reads>AT 146</reads><within>0.1</within></expect>
+    <tap button="u" />
+    <expect object="box" variable="share"><equal>0.227</equal></expect>
+  </test>
+  <test name="twister">
+    <says>a twister of its own goes from 0 to 100</says>
+    <tries>10</tries>
+    <tap button="w" />
+    <expect object="box" variable="share"><above>0</above></expect>
+    <expect object="box" variable="share"><below>100</below></expect>
+  </test>
+  <test name="loose">
+    <says>ones with no seed are other numbers in each game, and stay between their two</says>
+    <tries>20</tries>
+    <tap button="l" />
+    <expect object="box" variable="share"><atleast>5</atleast></expect>
+    <expect object="box" variable="share"><atmost>6</atmost></expect>
+    <expect object="box" variable="share"><above>5.5</above><often><atleast>10</atleast></often></expect>
+    <expect object="box" variable="seen"><atleast>-2</atleast></expect>
+    <expect object="box" variable="seen"><atmost>2</atmost></expect>
+  </test>
+</tests>

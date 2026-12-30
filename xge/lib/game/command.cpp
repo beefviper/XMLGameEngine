@@ -132,6 +132,7 @@ namespace xge
 			{ "tangent", "value", "value", 0, "tangent", 1, 1 },
 			{ "squareroot", "value", "value", 0, "squareroot", 1, 1 },
 			{ "power", "value", "value", 0, "power", 2, 2 },
+			{ "bits", "value", "bit", 0, "bits" },
 			{ "clamp", "value", "atleast", 0, "clamp", 3, 3, "atmost" },
 			// A <value> and a test of it, the same words as a condition's: 1 or 0.
 			{ "compare", "value", "test", 0, "compare", 2, 2, nullptr, true },
@@ -197,6 +198,7 @@ namespace xge
 		{
 		case WrittenValue::Kind::Random:
 			if (value.operations && !value.operations->empty()) { return operationText(value.operations->front()); }
+			if (!value.source.empty() && value.min.empty()) { return "random(" + value.source + ")"; }
 			return "random(" + value.min + ", " + value.max + ")";
 
 		case WrittenValue::Kind::Centered:
@@ -222,7 +224,7 @@ namespace xge
 
 	std::vector<const std::string*> WrittenValue::expressions() const
 	{
-		if (kind == Kind::Random && !operations) { return { &min, &max }; }
+		if (kind == Kind::Random && !operations) { return min.empty() ? std::vector<const std::string*>{} : std::vector<const std::string*>{ &min, &max }; }
 
 		if (kind == Kind::Formula || kind == Kind::Random || (kind == Kind::Centered && operations))
 		{

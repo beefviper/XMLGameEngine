@@ -6,7 +6,7 @@ All of it is in **blocks**, each one goal, and a block is in **steps**, each one
 
 ## Where things stand
 
-- **88 games,** every one an original: arcade, grid puzzles, tables and tracks, boards, cards and dice ([the shipped games](reference/games.md)).
+- **89 games,** every one an original: arcade, grid puzzles, tables and tracks, boards, cards and dice ([the shipped games](reference/games.md)).
 - **Every game has tests in XML,** over 2,200 in all, played by the engine and by both written-out programs ([a game's tests](reference/tests.md)).
 - **Both generators write every game** as plain code, `windows-cpp` and `web-js`, and each written game passes its own tests ([generating](reference/programs.md#generating-a-program)).
 - **Computer players** are named in the game file: a search for boards, rules of thumb for cards and dice, and a computer that plays any game by looking ahead. Every arcade game ships a demo it made.
@@ -133,7 +133,7 @@ It uses the same test of sight as `<sees>`.
 
 Each step: the ways, each picked by name; what each costs in time and in memory; and a game that shows them apart. The first two are the ones to begin with.
 
-- [ ] **1. Random numbers (M).** Today: a Mersenne Twister, which takes 2.5 KB of memory. Beside it: a shift register (its width and taps given, stepped forward and back, its bits read as numbers), linear congruential, a fixed table as in Doom, and a shuffled bag that deals every one before any comes again. A game may have several going at once, one for its map and one for its play. The words are [drafted](designs/67-random-numbers.md), for the author to agree. **Check:** Fenlight, a small original game of 255 screens, none of them stored, that can be walked both ways.
+- [x] **1. Random numbers:** a shift register, linear congruential, a table and a bag beside the twister, several at once, stepped on and back and read as bits ([random numbers](designs/67-random-numbers.md)); Fenlight, 255 screens in one byte.
 - [ ] **2. Board players (M).** Today: negamax with alpha-beta. Beside it: plain minimax, greedy (one move ahead), and random play-outs (Monte Carlo). **Check:** each plays each at every board game shipped, and the scores are kept.
 - [ ] **3. Chasing and crowds (M).** Today: straight at it, and the nearest tile. Beside it: heading it off, keeping apart and together as a flock does, a field of ways that a whole crowd follows, and rounds walked from a table.
 - [ ] **4. Sight (M),** with [Light](#e-light). Today: a straight line to each thing. Beside it: shadows cast tile by tile, a line walked over tiles (Bresenham), and a ray stepped by how near the nearest wall is.
@@ -358,7 +358,7 @@ Two pieces that each add a word to the language. Both words would be optional, s
 
 #### A front page for the games
 
-**Why.** 88 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
+**Why.** 89 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
 
 - [ ] **1. The author: the words.** Suggested: an optional `<about>` at the top of a game with `<kind>`, `<players>` and one sentence, the kinds a fixed list.
 - [ ] **2. The word (S).** Schema, reader, reference, and every shipped game. **Check:** a test holds that every shipped game has one, and that the table in the reference agrees.

@@ -58,6 +58,7 @@
       <xsl:when test="$field = 'person' and $owner/parent::group/turns"><xsl:value-of select="concat('Number(people &gt;= ', count($owner/preceding-sibling::member) + 1, ')')" /></xsl:when>
       <xsl:when test="$field = 'speed' and $owner and not($owner[ancestor-or-self::*[count(. | $numbered-speed) = count($numbered-speed)]])">speedOf(<xsl:apply-templates select="$owner" mode="called" />)</xsl:when>
       <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /><xsl:if test="/game/variables/variable[@name = $text]/@update = 'live'">()</xsl:if></xsl:when>
+      <xsl:when test="$named-randoms[@name = $text]"><xsl:apply-templates select="$named-randoms[@name = $text]" mode="called" />.number</xsl:when>
       <!-- a scene's own number -->
       <xsl:when test="$scenes/variables/variable[@name = $text]"><xsl:value-of select="concat($scene-one, '.')" /><xsl:call-template name="camel"><xsl:with-param name="name" select="$text" /></xsl:call-template></xsl:when>
       <xsl:when test="$own and $made">
@@ -184,7 +185,10 @@
   </xsl:template>
 
   <!-- Whatever draws a number at random. -->
-  <xsl:variable name="chances" select="//random | //spawn/free | //wander | //hole/rough | $thinks" />
+  <xsl:variable name="chances" select="//random[not(parent::game or @from)] | $unseeded-randoms | //spawn/free | //wander | //hole/rough | $thinks" />
+
+  <!-- What draws from the twister with a seed: a demo, and those that name it. -->
+  <xsl:variable name="twisted" select="$demo[$chances][not($own-usual)] | $usual-random[@method = 'twister'][seed] | $named-randoms[@method = 'twister']" />
 
   <!-- The page's own small functions these need. -->
   <xsl:template name="value-functions">
@@ -198,10 +202,11 @@ function clamp(value, least, most) {
 </xsl:text>
     </xsl:if>
     <xsl:if test="$chances">
-      <xsl:if test="$demo"><xsl:call-template name="seeded" /></xsl:if>
-      <xsl:text>&#10;// A number drawn at random between two.&#10;</xsl:text>
+      <xsl:if test="$twisted"><xsl:call-template name="seeded" /></xsl:if>
+      <xsl:if test="not($own-usual)"><xsl:text>&#10;// A number drawn at random between two.&#10;</xsl:text></xsl:if>
       <xsl:choose>
-        <xsl:when test="$demo">
+        <xsl:when test="$own-usual" />
+        <xsl:when test="$demo or $usual-random/seed">
           <xsl:text>let random = Math.random;
 
 function between(low, high) {
@@ -217,6 +222,8 @@ function between(low, high) {
         </xsl:otherwise>
       </xsl:choose>
     </xsl:if>
+    <xsl:if test="$twisted and not($chances)"><xsl:call-template name="seeded" /></xsl:if>
+    <xsl:call-template name="random-functions" />
     <xsl:if test="//aim | //chase | //seek | //pull | //throw | //sight | //noise | //distance | //condition[@distance]"><xsl:call-template name="rough-distance" /></xsl:if>
     <xsl:if test="//sine | //cosine | //tangent | //deflect | $kinds[heading]//fire | $drawn/heading or $hinged or //thrust or $lined[ancestor::*/heading] or $tabled and (//aim | //chase | //seek | //pull | //throw | //sight | //heading)">
       <xsl:choose>

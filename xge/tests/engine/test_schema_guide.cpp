@@ -61,7 +61,7 @@ TEST_CASE("the schema guide names the root and what it holds, in order", "[schem
 	CHECK(names.front() == "window");
 	CHECK(names[1] == "physics");
 	CHECK(names[2] == "sums");
-	CHECK(names[3] == "variables");
+	CHECK(names[3] == "random");
 	CHECK(std::find(names.begin(), names.end(), "states") != names.end());
 
 	const SchemaGuide::Child* window = childNamed(guide().root(), "window");

@@ -50,7 +50,8 @@ function startDemo() {
   for (const key of [...held]) keyChanged(key, false);
 </xsl:text>
       <xsl:if test="$kept"><xsl:text>  keptBefore = kept();&#10;</xsl:text></xsl:if>
-      <xsl:if test="$chances"><xsl:text>  random = seeded(demo.seed);&#10;</xsl:text></xsl:if>
+      <xsl:if test="$chances and not($own-usual)"><xsl:text>  random = seeded(demo.seed);&#10;</xsl:text></xsl:if>
+      <xsl:call-template name="randoms-from"><xsl:with-param name="seed" select="'demo.seed'" /></xsl:call-template>
       <xsl:text>  demoPlaying = true;
   demoTime = 0;
   demoNext = 0;
@@ -66,7 +67,8 @@ function startDemo() {
 function stopDemo() {
   for (const key of [...held]) keyChanged(key, false);
 </xsl:text>
-      <xsl:if test="$chances"><xsl:text>  random = Math.random;&#10;</xsl:text></xsl:if>
+      <xsl:if test="$chances and not($own-usual)"><xsl:text>  random = Math.random;&#10;</xsl:text></xsl:if>
+      <xsl:call-template name="randoms-from" />
       <xsl:text>  newGame();&#10;  demoPlaying = false;&#10;</xsl:text>
       <xsl:if test="$kept"><xsl:text>  putBack(keptBefore);&#10;</xsl:text></xsl:if>
       <xsl:text>}

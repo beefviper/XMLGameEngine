@@ -78,6 +78,7 @@ namespace
 		{ "angles", "sums' own" },
 		{ "directions", "sums' own" },
 		{ "distances", "sums' own" },
+		{ "modulo", "how a congruential draws; no shipped game is made of one" },
 		{ "shifts", "for a machine that cannot look at a whole crowd in a frame" },
 		{ "tiles", "for one that cannot search a whole maze in a frame" },
 	};

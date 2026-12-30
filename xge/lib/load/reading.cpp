@@ -191,6 +191,9 @@ namespace xge
 		{
 			if (child->getName() != "min" && child->getName() != "max") { fail(there, "unknown <" + child->getName() + ">; expected <min> and <max>"); }
 		}
+		value.source = tag.getAttribute("from");
+		// <random from="pieces" />: the number itself.
+		if (!value.source.empty() && !tag.getFirstChild()) { return value; }
 
 		WrittenOperation ends;
 		ends.op = "random";

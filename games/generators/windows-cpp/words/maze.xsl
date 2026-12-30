@@ -587,7 +587,7 @@ inline Side huntersWay(const Thing&amp; walker, const Maze&amp; maze, Cell tile,
 }
 </xsl:if>
 // The way it takes from a tile; none when it can go nowhere.
-inline std::optional&lt;Side&gt; chooseWay(const Thing&amp; walker, const Maze&amp; maze, Cell tile<xsl:if test="$wanders">, std::mt19937&amp; random</xsl:if>)
+inline std::optional&lt;Side&gt; chooseWay(const Thing&amp; walker, const Maze&amp; maze, Cell tile<xsl:if test="$wanders">, <xsl:call-template name="random-type" />&amp; random</xsl:if>)
 {
 	const Walk&amp; walk = walker.walk;
 	const bool moving = walker.velocity != sf::Vector2f{};
@@ -627,7 +627,7 @@ inline void setOff(Thing&amp; walker, std::optional&lt;Side&gt; way, float speed
 }
 
 // On along the map<xsl:if test="$upright">, or down it where nothing holds it up, told to walk or not</xsl:if>.
-inline void walk(Thing&amp; walker, const Maze&amp; maze, float elapsed<xsl:if test="$wanders">, std::mt19937&amp; random</xsl:if>)
+inline void walk(Thing&amp; walker, const Maze&amp; maze, float elapsed<xsl:if test="$wanders">, <xsl:call-template name="random-type" />&amp; random</xsl:if>)
 {
 	Walk&amp; walk = walker.walk;
 <xsl:if test="$rooms">	if (!walker.here) { return; }

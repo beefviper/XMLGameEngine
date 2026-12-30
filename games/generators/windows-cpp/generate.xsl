@@ -105,6 +105,7 @@
   <xsl:include href="words/polygon.xsl" />
   <xsl:include href="words/poses.xsl" />
   <xsl:include href="words/rectangle.xsl" />
+  <xsl:include href="words/randoms.xsl" />
   <xsl:include href="words/reset.xsl" />
   <xsl:include href="words/reveal.xsl" />
   <xsl:include href="words/ride.xsl" />

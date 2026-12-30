@@ -74,7 +74,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [forces](64-forces.md) | Belts, wind, water and blasts | Built |
 | [two physics](65-two-physics.md) | A move swept from touch to touch, or made in many small steps, with fractions or in whole numbers; what each costs | Built |
 | [finding a way](66-finding-a-way.md) | Four searches of a maze that take the same way, and what each looks at | Built |
-| [random numbers](67-random-numbers.md) | Five ways to draw one, named in the game file, and a game of 255 screens made of one byte each | Draft |
+| [random numbers](67-random-numbers.md) | Five ways to draw one, named in the game file, and a game of 255 screens made of one byte each | Built |
 | [the methods compared](68-methods-compared.md) | Every game under each physics, each way of finding what is near and each search: the cost, and what plays differently | Built |
 | [the old ways](69-old-ways.md) | What machines with no multiply did: coarse places, tables, rough distances, work spread over frames | Built |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |

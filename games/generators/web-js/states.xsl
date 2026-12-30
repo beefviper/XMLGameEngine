@@ -134,6 +134,7 @@ function change(next) {
       <xsl:if test="$starts-over">
         <xsl:text>&#10;// Everything as it started</xsl:text><xsl:if test="$kept"> but what is kept</xsl:if><xsl:text>, from the first state.&#10;function newGame() {&#10;</xsl:text>
         <xsl:if test="$played-loops"><xsl:text>  looping.clear();&#10;</xsl:text></xsl:if>
+        <xsl:call-template name="randoms-again" />
         <xsl:if test="$kept">
           <xsl:text>  </xsl:text><xsl:if test="$demo">if (!demoPlaying) </xsl:if><xsl:text>keep();&#10;</xsl:text>
         </xsl:if>

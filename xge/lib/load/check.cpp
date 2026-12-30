@@ -407,11 +407,11 @@ namespace xge
 				if (when->body->ofCommand) { checkFoundAct(*when->body, checking); }
 				for (const Command& inner : when->body->commands)
 				{
-					checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts });
+					checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts, checking.randoms });
 				}
 				for (const std::vector<Command>& made : std::exchange(when->body->loadChecks, {}))
 				{
-					for (const Command& inner : made) { checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts }); }
+					for (const Command& inner : made) { checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts, checking.randoms }); }
 				}
 				for (const Command& inner : when->body->otherwise) { checkCommand(inner, checking); }
 				if (!when->body->test && !when->body->tries)
@@ -728,12 +728,13 @@ namespace xge
 			const std::vector<WrittenStyle>& styles;
 			WantedPalettes& wanted;
 			const Parts& parts;
+			const std::vector<RandomWay>& randoms;
 
 			void all(const std::vector<Command>& commands, const std::string& where) const
 			{
 				for (const auto& command : commands)
 				{
-					checkCommand(command, { states, objects, sounds, paths, styles, wanted, where, parts });
+					checkCommand(command, { states, objects, sounds, paths, styles, wanted, where, parts, randoms });
 				}
 			}
 
@@ -772,7 +773,7 @@ namespace xge
 					{
 						throw std::runtime_error(where + ": <become> needs object=\"...\" here; only an object's own rules, actions and timers can leave it out");
 					}
-					if (!become->style.empty()) { wantPalette({ states, objects, sounds, paths, styles, wanted, where, parts }, *self, become->style); }
+					if (!become->style.empty()) { wantPalette({ states, objects, sounds, paths, styles, wanted, where, parts, randoms }, *self, become->style); }
 					if (!become->sprite.empty() && std::none_of(self->looks.all().begin(), self->looks.all().end(), [&](const Object::Look& look) { return look.name == become->sprite; }))
 					{
 						throw std::runtime_error(where + ": <become sprite=\"" + become->sprite + "\" />: it has no look of that name (a look is one of several named <sprite>s)");
@@ -1068,14 +1069,14 @@ namespace xge
 	}
 
 	WantedPalettes checkReferences(const Parts& parts, const std::vector<State>& states, const std::vector<Object>& objects, const std::vector<SoundDesc>& sounds,
-		const std::map<std::string, Path>& paths, const std::vector<WrittenStyle>& styles)
+		const std::map<std::string, Path>& paths, const std::vector<WrittenStyle>& styles, const std::vector<RandomWay>& randoms)
 	{
 		WantedPalettes wanted;
 		checkObjectNames(parts, objects);
 		checkRuleNames(parts, objects);
 		checkHeldVariables(parts, objects);
 		checkStateNames(states, objects, sounds);
-		const CommandChecks checks{ states, objects, sounds, paths, styles, wanted, parts };
+		const CommandChecks checks{ states, objects, sounds, paths, styles, wanted, parts, randoms };
 		checkPathCommands(checks);
 		checkStateCommands(checks);
 		checkObjectCommands(checks);

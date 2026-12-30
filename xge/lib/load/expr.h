@@ -18,6 +18,8 @@
 #include "audio/sound.h"
 #include "game/states.h"
 
+#include <algorithm>
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <memory>
@@ -50,13 +52,40 @@ namespace xge
 		void seatPeople(int count) noexcept { *people = static_cast<float>(count); }
 		// <scene />, the current scene's place from 1 (@scene).
 		void showScene(int number) noexcept { *sceneNumber = static_cast<float>(number); }
-		// What a text shows for one of those two (its piece's owner), or none.
+
+		// The game's random numbers, by the ways it names: known by their
+		// names from here on, and drawn from once started.
+		void nameRandom(const std::vector<RandomWay>& ways);
+		// All of them from this seed, but those with one of their own.
+		void startRandom(unsigned int seed);
+		// A new game: those with a seed of their own from it again.
+		void startSeeded();
+		// So many on, or back.
+		void drawOn(std::string_view name, bool back, int times);
+		std::vector<RandomWay> randomWays() const;
+		// Where all of them are, to put them back there: a number drawn only
+		// to check it is then not used up.
+		struct Drawn
+		{
+			RandomNumbers usual;
+			std::vector<RandomNumbers> named;
+		};
+		Drawn drawn() const;
+		void setDrawn(const Drawn& to);
+
+		// What a text shows for one of those two or for random numbers (its
+		// piece's owner), or none.
 		std::optional<float> engineNumber(std::string_view name) const
 		{
 			if (name == "@people") { return *people; }
 			if (name == "@scene") { return *sceneNumber; }
+			for (const NamedRandom& each : randoms) { if (each.numbers.how().name == name) { return *each.now; } }
 			return std::nullopt;
 		}
+
+		// How often any with a name went on, to know when a text of one is old.
+		std::uint32_t timesDrawn() const noexcept { return drawnTimes; }
+		bool isRandom(std::string_view name) const { return std::any_of(randoms.begin(), randoms.end(), [&](const NamedRandom& each) { return each.numbers.how().name == name; }); }
 
 		// Loading is over: from now on a division by 0 warns instead of
 		// throwing (evaluateOperation), and the sheets' pictures, held while
@@ -391,6 +420,21 @@ namespace xge
 		// (Game::workOutLiveVariables), never read while loading.
 		std::vector<std::pair<std::string, WrittenValue>> liveGameVariables;
 		std::set<std::string> liveGameNames;
+
+		// The random numbers a game names, each with the number it is at,
+		// where calc reads it.
+		struct NamedRandom
+		{
+			RandomNumbers numbers;
+			std::unique_ptr<float> now = std::make_unique<float>(0.0f);
+		};
+		// The number it is at, where calc reads it.
+		void show(NamedRandom& random) { *random.now = random.numbers.number(); ++drawnTimes; }
+		std::uint32_t drawnTimes{ 0 };
+		std::vector<NamedRandom> randoms;
+		RandomWay usualRandom;
+		NamedRandom& randomFor(const std::string& name, const Place& where);
+		float drawFrom(const std::string& name, float low, float high, const Place& where);
 
 		// The numbers every object has while the game runs (livePartNames:
 		// ball.x, ball.velocity.y, ...), bound into calc as the variables

@@ -1,0 +1,226 @@
+<!-- fenlight.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 30, 2026 -->
+
+<!--
+  What Fenlight should do.
+
+  The fen starts at the same byte every game, so its screens are known. Going right they
+  are open ground with a hut, open ground, a boulder, a pool with a hut, and open ground
+  with a drain. A test that wants a screen further on is put at the side of each before it.
+-->
+<tests game="fenlight" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts the night on open ground, at a lit hut, with ten letters</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.1</wait>
+    <expect scene="open" />
+    <expect object="hut" sprite="lit" />
+    <expect object="status" variable="left"><equal>10</equal></expect>
+    <expect object="status" variable="time"><above>295</above></expect>
+  </test>
+  <test name="walks" from="playing">
+    <says>D walks to the right, A to the left</says>
+    <remember name="before" object="carrier" />
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="carrier" variable="x"><above>30</above></expect>
+    <press button="a" /> <wait>0.3</wait> <release button="a" />
+    <expect object="carrier" variable="x"><below>25</below></expect>
+  </test>
+  <test name="jumps" from="playing">
+    <says>Space jumps, and the ground catches the carrier again</says>
+    <tap button="space" />
+    <expect sound="jump" />
+    <expect object="carrier" variable="y"><below>21</below><within>0.5</within></expect>
+    <expect object="carrier" variable="y"><atleast>34.9</atleast><within>0.6</within></expect>
+  </test>
+
+  <test name="delivered" from="playing">
+    <says>a lit hut takes its letter and goes dark</says>
+    <set variable="carrier.x">85</set>
+    <press button="d" />
+    <expect sound="knock"><within>1</within></expect>
+    <release button="d" />
+    <wait>0.1</wait>
+    <expect object="hut" sprite="dark" />
+    <expect object="status" variable="left"><equal>9</equal></expect>
+  </test>
+
+  <test name="east" from="delivered">
+    <says>off the right side is the next screen: open ground under pines, and no hut</says>
+    <set variable="carrier.x">116</set>
+    <press button="d" />
+    <expect object="behind" sprite="pines"><within>1</within></expect>
+    <release button="d" />
+    <wait>0.1</wait>
+    <expect object="carrier" variable="x"><below>20</below></expect>
+    <expect object="hut" sprite="none" />
+  </test>
+  <test name="west" from="east">
+    <says>back over the left side is the screen before, and its hut is still dark</says>
+    <press button="a" />
+    <expect object="behind" sprite="moon"><within>1</within></expect>
+    <release button="a" />
+    <expect object="carrier" variable="x"><above>105</above></expect>
+    <wait>0.2</wait>
+    <expect object="hut" sprite="dark" />
+    <expect object="status" variable="left"><equal>9</equal></expect>
+  </test>
+
+  <test name="boulder" from="playing">
+    <says>two screens on lies a boulder, which stops a walk; a jump with a run up goes over</says>
+    <press button="d" />
+    <repeat>
+      <until scene="boulder"><within>10</within></until>
+      <set variable="carrier.x">116</set>
+      <wait>0.1</wait>
+    </repeat>
+    <wait>2</wait>
+    <expect object="carrier" variable="x"><below>50</below></expect>
+    <release button="d" />
+    <press button="a" /> <wait>0.25</wait> <release button="a" />
+    <press button="d" /> <wait>0.05</wait> <tap button="space" />
+    <expect object="carrier" variable="x"><above>75</above><within>2</within></expect>
+  </test>
+  <test name="pool" from="boulder">
+    <says>on the third is a pool: a wetting costs five seconds and the way across</says>
+    <expect scene="onepool"><within>3</within></expect>
+    <expect object="hut" sprite="lit" />
+    <set variable="status.time">200</set>
+    <expect sound="splash"><within>3</within></expect>
+    <release button="d" />
+    <expect object="carrier" variable="x"><below>20</below></expect>
+    <expect object="status" variable="time"><atmost>195</atmost></expect>
+    <expect object="status" variable="time"><above>190</above></expect>
+  </test>
+  <test name="over" from="pool">
+    <says>a jump clears the pool</says>
+    <wait>0.2</wait>
+    <set variable="carrier.x">36</set>
+    <press button="d" /> <wait>0.2</wait> <tap button="space" />
+    <expect object="carrier" variable="x"><above>80</above><within>1.5</within></expect>
+    <expect sound="splash"><silent /></expect>
+  </test>
+  <test name="drain" from="over">
+    <says>the fourth has a drain, which comes out three screens on, going right</says>
+    <expect object="drain" sprite="open"><within>4</within></expect>
+    <set variable="carrier.x">95</set>
+    <wait>0.2</wait>
+    <release button="d" />
+    <tap button="s" />
+    <expect sound="drain" />
+    <expect scene="onepool"><within>0.1</within></expect>
+    <expect object="behind" sprite="pines" />
+    <expect object="drain" sprite="none" />
+  </test>
+  <test name="drainback" from="over">
+    <says>and three back, going left</says>
+    <expect object="drain" sprite="open"><within>4</within></expect>
+    <release button="d" />
+    <set variable="carrier.x">112</set>
+    <press button="a" /> <wait>0.1</wait> <release button="a" />
+    <tap button="s" />
+    <expect sound="drain" />
+    <expect scene="open"><within>0.1</within></expect>
+    <expect object="behind" sprite="pines" />
+    <expect object="drain" sprite="none" />
+  </test>
+  <test name="nodrain" from="playing">
+    <says>with no drain S does nothing</says>
+    <set variable="carrier.x">106</set>
+    <tap button="s" />
+    <expect sound="drain"><silent /></expect>
+    <expect object="behind" sprite="moon" />
+  </test>
+
+  <test name="adder" from="playing">
+    <says>the adder among the reeds bites</says>
+    <press button="d" />
+    <repeat>
+      <until scene="adders"><within>20</within></until>
+      <set variable="carrier.x">116</set>
+      <wait>0.1</wait>
+    </repeat>
+    <release button="d" />
+    <set variable="status.time">200</set>
+    <set variable="carrier.x">44</set>
+    <expect sound="bite"><within>4</within></expect>
+    <expect object="status" variable="time"><atmost>195</atmost></expect>
+    <expect object="carrier" variable="x"><below>20</below></expect>
+  </test>
+  <test name="wisp" from="playing">
+    <says>and so does the wisp over its pool, coming down</says>
+    <press button="d" />
+    <repeat>
+      <until scene="marshlight"><within>30</within></until>
+      <set variable="carrier.x">116</set>
+      <wait>0.1</wait>
+    </repeat>
+    <release button="d" />
+    <repeat>
+      <until sound="bite"><within>6</within></until>
+      <set variable="carrier.x">60</set>
+      <set variable="carrier.y">25</set>
+      <set variable="carrier.velocity.y">0</set>
+      <wait>0.05</wait>
+    </repeat>
+  </test>
+  <test name="raft" from="playing">
+    <says>the raft takes the carrier along over the water</says>
+    <press button="d" />
+    <repeat>
+      <until scene="ferry"><within>40</within></until>
+      <set variable="carrier.x">116</set>
+      <wait>0.1</wait>
+    </repeat>
+    <release button="d" />
+    <expect object="raft" variable="x"><atleast>45</atleast><within>6</within></expect>
+    <set variable="carrier.x"><add><value>raft.x</value><value>2</value></add></set>
+    <set variable="carrier.y">34</set>
+    <remember name="aboard" object="carrier" />
+    <wait>1</wait>
+    <expect object="carrier" variable="x"><above><add><value>aboard.x</value><value>12</value></add></above></expect>
+    <expect sound="splash"><silent /></expect>
+  </test>
+
+  <test name="home" from="playing">
+    <says>the tenth letter ends the night well</says>
+    <set variable="status.left">1</set>
+    <set variable="carrier.x">85</set>
+    <press button="d" />
+    <expect state="over"><within>1</within></expect>
+    <expect sound="home" />
+    <expect object="ending" sprite="done" />
+  </test>
+  <test name="dawn" from="playing">
+    <says>and dawn ends it</says>
+    <set variable="status.time">1</set>
+    <expect state="over"><within>1.5</within></expect>
+    <expect sound="dawn" />
+    <expect object="ending" sprite="dawn" />
+  </test>
+  <test name="again" from="dawn">
+    <says>Space goes back to the title, and the fen is the same one again</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <wait>0.1</wait>
+    <expect object="hut" sprite="lit" />
+    <expect object="behind" sprite="moon" />
+    <expect object="status" variable="left"><equal>10</equal></expect>
+  </test>
+  <test name="pauses" from="playing">
+    <says>Pause holds the night still, and Pause again goes on</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="held" object="status" />
+    <wait>2</wait>
+    <expect object="status" variable="time"><equal>held.time</equal></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+</tests>

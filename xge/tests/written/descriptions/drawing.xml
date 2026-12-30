@@ -1,0 +1,74 @@
+<!-- drawing.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 30, 2026 -->
+
+<!-- Each way of making random numbers, and the usual ones made one of them. Each letter
+     draws one: r the register on, e back, c the congruential, t the table on, y back
+     two, b the bag, w the named twister, u the usual ones, l one with no seed. -->
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Drawing">
+    <width>200</width>
+    <height>100</height>
+  </window>
+  <random method="congruential"><multiply>75</multiply><add>74</add><modulo>65537</modulo><seed>1</seed></random>
+  <random name="fen" method="register"><bits>8</bits><tap>4</tap><tap>5</tap><tap>6</tap><tap>8</tap><seed>146</seed></random>
+  <random name="big" method="congruential"><multiply>1103515245</multiply><add>12345</add><modulo>2147483648</modulo><seed>1</seed></random>
+  <random name="small" method="congruential"><multiply>5</multiply><modulo>97</modulo><seed>1</seed></random>
+  <random name="list" method="table"><number>3</number><number>-1</number><number>4</number><number>10</number><seed>1</seed></random>
+  <random name="tiles" method="bag"><min>1</min><max>7</max><seed>5</seed></random>
+  <random name="twist" method="twister"><seed>5489</seed></random>
+  <random name="loose" method="register"><bits>16</bits><tap>16</tap><tap>14</tap><tap>13</tap><tap>11</tap></random>
+  <random name="any" method="bag"><min>-2</min><max>2</max></random>
+  <variables>
+    <variable name="speed">10</variable>
+  </variables>
+  <states>
+    <state name="playing">
+      <objects>
+        <object name="box">
+          <sprite><rectangle><width>10</width><height>10</height></rectangle></sprite>
+          <position><x>10</x><y>10</y></position>
+          <actions>
+            <action name="on"><draw random="fen"><next /></draw><set who="self" variable="seen">fen</set></action>
+            <action name="back"><draw random="fen"><previous /></draw><set who="self" variable="seen">fen</set></action>
+            <action name="some"><set who="self" variable="some"><bits><value>fen</value><bit>2</bit><bit>5</bit><bit>8</bit></bits></set></action>
+            <action name="large"><set who="self" variable="share"><random from="big"><min>0</min><max>100</max></random></set></action>
+            <action name="less"><set who="self" variable="seen"><random from="small" /></set></action>
+            <action name="read"><set who="self" variable="seen"><random from="list" /></set><set who="self" variable="share"><random from="list"><min>0</min><max>12</max></random></set></action>
+            <action name="unread"><draw random="list"><previous /><times>2</times></draw><set who="self" variable="seen">list</set></action>
+            <action name="deal"><draw random="tiles" /><inc variable="box.total">tiles</inc><inc variable="box.dealt" /></action>
+            <action name="twisted"><set who="self" variable="share"><random from="twist"><min>0</min><max>100</max></random></set></action>
+            <action name="usual"><set who="self" variable="share"><random><min>0</min><max>100</max></random></set></action>
+            <action name="loose"><set who="self" variable="share"><random from="loose"><min>5</min><max>6</max></random></set><set who="self" variable="seen"><random from="any" /></set></action>
+          </actions>
+          <variables>
+            <variable name="seen">0</variable>
+            <variable name="some">0</variable>
+            <variable name="share">0</variable>
+            <variable name="total">0</variable>
+            <variable name="dealt">0</variable>
+          </variables>
+        </object>
+        <object name="words">
+          <sprite><text><content>AT </content><number>fen</number><size>8</size></text></sprite>
+          <position><x>10</x><y>50</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>r</button><trigger object="box" action="on" /></input>
+        <input><button>e</button><trigger object="box" action="back" /></input>
+        <input><button>s</button><trigger object="box" action="some" /></input>
+        <input><button>c</button><trigger object="box" action="large" /></input>
+        <input><button>m</button><trigger object="box" action="less" /></input>
+        <input><button>t</button><trigger object="box" action="read" /></input>
+        <input><button>y</button><trigger object="box" action="unread" /></input>
+        <input><button>b</button><trigger object="box" action="deal" /></input>
+        <input><button>w</button><trigger object="box" action="twisted" /></input>
+        <input><button>u</button><trigger object="box" action="usual" /></input>
+        <input><button>l</button><trigger object="box" action="loose" /></input>
+        <input><button>space</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

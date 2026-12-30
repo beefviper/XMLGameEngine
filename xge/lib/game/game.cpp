@@ -80,6 +80,7 @@ namespace xge
 		expr.parts = &objectParts;
 		expr.styles = data.styles;
 		expr.sheets = data.sheets;
+		expr.nameRandom(data.randoms);
 		clock.done("lay out its states and scenes");
 		expr.init(clock, windowDesc, writtenVariables, variables, writtenStates, states, writtenObjects, objects, writtenSounds, soundDescs, writtenPaths, paths);
 		expr.finishLoading();
@@ -311,7 +312,19 @@ namespace xge
 		cellMapping.layStacks();
 		joinOutlines();
 		drawSights();
+		showDrawn();
 		placeByResizedTexts();
+	}
+
+	void Game::showDrawn()
+	{
+		if (drawnShown == expr.timesDrawn()) { return; }
+		drawnShown = expr.timesDrawn();
+		for (Object& object : objects)
+		{
+			const std::vector<TextPiece>& pieces = textPiecesOf(object);
+			if (std::any_of(pieces.begin(), pieces.end(), [&](const TextPiece& piece) { return !piece.owner.empty() && expr.isRandom(piece.owner.str()); })) { relabel(object); }
+		}
 	}
 
 	void Game::settle()
@@ -1221,7 +1234,7 @@ namespace xge
 		into.itemTurnBegun = itemHolders.itemTurnBegun;
 		into.noises = noises;
 		into.sounds = soundBoard.asked();
-		into.random = randomState();
+		into.random = expr.drawn();
 		if (trying) { expr.resources.beginTrying(); }
 	}
 
@@ -1268,7 +1281,7 @@ namespace xge
 		itemHolders.itemTurnBegun = from.itemTurnBegun;
 		noises = from.noises;
 		soundBoard.askAgain(from.sounds);
-		setRandomState(from.random);
+		expr.setDrawn(from.random);
 	}
 
 	const Goals& Game::goals()
@@ -2181,6 +2194,7 @@ namespace xge
 		// Nor can a move of the last game be taken back.
 		undoKept.forget();
 		noises.clear();
+		expr.startSeeded();
 		++resets;
 		if (isHeard()) { tell({ Topic::State, Did::Began, Name::of("a new game") }); }
 		turns.clear();

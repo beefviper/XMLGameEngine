@@ -79,6 +79,11 @@ namespace xge
 		void searchBy(std::optional<WaySearch> how) noexcept { searchedBy = how; }
 		std::optional<WaySearch> searching() const noexcept override { return searchedBy; }
 
+		// Its random numbers from this seed, but those with one of their own.
+		void startRandom(unsigned int seed) { expr.startRandom(seed); }
+		// <draw>: those named so many on, or back.
+		void drawOn(std::string_view name, bool back, int times) { expr.drawOn(name, back, times); }
+
 		// Plays one step of `seconds` (playOneFrame).
 		void updateObjects(float seconds);
 
@@ -814,6 +819,11 @@ namespace xge
 		// expressions' live numbers, before one is worked out as the game runs.
 		void refreshLive(void);
 
+		// The texts that show the number of some random numbers show the one
+		// they are at now.
+		void showDrawn();
+		std::uint32_t drawnShown = 0;
+
 		// Each live number the expressions read, and whose it is and which
 		// part, worked out the first time (objects keep their places in
 		// `objects`).
@@ -1138,7 +1148,7 @@ namespace xge
 		float itemWait{};
 		bool itemTurnBegun{};
 		Sounds::Asked sounds;
-		std::mt19937 random;
+		Evaluator::Drawn random;
 	};
 
 	// The start of a dump file of describe()'s moments: the XML prolog, a

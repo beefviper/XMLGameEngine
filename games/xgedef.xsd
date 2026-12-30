@@ -56,6 +56,56 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="randomMethodType">
+    <xs:annotation>
+      <xs:documentation>twister: the best, and 2.5 KB; register: bits moved along, the taps making the one pushed in; congruential: multiplied, added to, and what is left over kept; table: a list read in order, then again; bag: each number once before any comes again</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="twister" />
+      <xs:enumeration value="register" />
+      <xs:enumeration value="congruential" />
+      <xs:enumeration value="table" />
+      <xs:enumeration value="bag" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="randomWayType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        A way the game makes random numbers. With name="fen" they are drawn by
+        <random from="fen">, and fen as a value is the number they are at; with
+        no name= they are the game's usual ones. Each method has numbers of its
+        own: a register its <bits> and a <tap> each; a congruential <multiply>,
+        <add> and <modulo>; a table a <number> each; a bag <min> and <max>.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="bits" type="xs:positiveInteger" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>register: how many bits it has, 2 to 24</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="tap" type="xs:positiveInteger" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>register: a bit that goes into the one pushed in, from 1, the lowest; the last bit is always one</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="multiply" type="xs:positiveInteger" minOccurs="0" />
+      <xs:element name="add" type="xs:nonNegativeInteger" minOccurs="0" />
+      <xs:element name="modulo" type="xs:positiveInteger" minOccurs="0" />
+      <xs:element name="number" type="xs:integer" minOccurs="0" maxOccurs="unbounded" />
+      <xs:element name="min" type="xs:integer" minOccurs="0" />
+      <xs:element name="max" type="xs:integer" minOccurs="0" />
+      <xs:element name="seed" type="xs:nonNegativeInteger" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>the same numbers in every game: a register's or a congruential's first, a table's place to begin; left out: new ones each time</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="name" type="xs:NMTOKEN" />
+    <xs:attribute name="method" type="randomMethodType" use="required" />
+  </xs:complexType>
+
   <xs:simpleType name="lockstepMethodType">
     <xs:annotation>
       <xs:documentation>each: every one moved by itself, all alike, as when left out; block: moved and looked for as one thing; ripple: one of them moved a tick, so fewer go faster</xs:documentation>
@@ -253,12 +303,17 @@
 
   <xs:complexType name="randomType">
     <xs:annotation>
-      <xs:documentation><![CDATA[random: a number from <min> up to <max>, each a number, a name or an operation, drawn each time it is worked out.]]></xs:documentation>
+      <xs:documentation><![CDATA[random: a number from <min> up to <max>, each a number, a name or an operation, drawn each time it is worked out; from= a <random> the game names, whose own next number it is with neither.]]></xs:documentation>
     </xs:annotation>
-    <xs:sequence>
+    <xs:sequence minOccurs="0">
       <xs:element name="min" type="randomEndType" />
       <xs:element name="max" type="randomEndType" />
     </xs:sequence>
+    <xs:attribute name="from" type="xs:NMTOKEN">
+      <xs:annotation>
+        <xs:documentation>left out: the game's usual random numbers</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="randomEndType" mixed="true">
@@ -297,7 +352,7 @@
         remainder of two (what is left of the first, from 0 up to the second);
         smallest and largest of two or more; absolute, negate, sign (-1, 0 or
         1), floor, ceiling, round, sine, cosine and tangent (of degrees) and
-        squareroot of one <value>; power, the first <value> to the power of the
+        squareroot of one <value>; bits, some <bit>s of one; power, the first <value> to the power of the
         second;
         clamp, a <value> kept from <atleast> up to <atmost>; and compare, a
         <value> and its test (<above>, <below>, <atleast>, <atmost> or <equal>,
@@ -323,6 +378,7 @@
       <xs:element name="tangent" type="oneOperandType" />
       <xs:element name="squareroot" type="oneOperandType" />
       <xs:element name="power" type="twoOperandType" />
+      <xs:element name="bits" type="bitsType" />
       <xs:element name="clamp" type="clampType" />
       <xs:element name="compare" type="compareOperationType" />
     </xs:choice>
@@ -360,9 +416,20 @@
       <xs:element name="tangent" type="oneOperandType" />
       <xs:element name="squareroot" type="oneOperandType" />
       <xs:element name="power" type="twoOperandType" />
+      <xs:element name="bits" type="bitsType" />
       <xs:element name="clamp" type="clampType" />
       <xs:element name="compare" type="compareOperationType" />
     </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="bitsType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[bits: chosen bits of a whole <value> read as a number of their own, each <bit> counted from 1, the lowest; the first written is worth 1, the next 2, the next 4.]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="value" type="operandType" />
+      <xs:element name="bit" type="xs:positiveInteger" maxOccurs="unbounded" />
+    </xs:sequence>
   </xs:complexType>
 
   <xs:complexType name="extremeType">
@@ -2696,6 +2763,21 @@
         </xs:annotation>
       </xs:element>
       <xs:element name="order" type="orderType" />
+      <xs:element name="draw">
+        <xs:annotation>
+          <xs:documentation><![CDATA[draw: the <random> of that name on to its next number, or with <previous /> back to the one before (a register or a table), so many <times>]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:choice minOccurs="0">
+              <xs:element name="next" type="emptyType" />
+              <xs:element name="previous" type="emptyType" />
+            </xs:choice>
+            <xs:element name="times" type="valueType" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="random" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
       <xs:element name="distribute" type="distributeType">
         <xs:annotation>
           <xs:documentation><![CDATA[
@@ -4846,6 +4928,7 @@
             </xs:sequence>
           </xs:complexType>
         </xs:element>
+        <xs:element name="random" type="randomWayType" minOccurs="0" maxOccurs="unbounded" />
         <xs:element name="variables" type="variablesType" />
         <xs:element name="paths" minOccurs="0">
           <xs:complexType>

@@ -745,7 +745,7 @@ inline void wander(Rider&amp; rider, float speed)
     </xsl:if>
     <xsl:text>
 // Its way from a place on the lines, back where it came from only when there is no other.
-inline Side chooseLine(const Rider&amp; rider, const Field&amp; field, sf::Vector2f at</xsl:text><xsl:if test="$line-wanderers">, std::mt19937&amp; random</xsl:if><xsl:text>)
+inline Side chooseLine(const Rider&amp; rider, const Field&amp; field, sf::Vector2f at</xsl:text><xsl:if test="$line-wanderers">, <xsl:call-template name="random-type" />&amp; random</xsl:if><xsl:text>)
 {
 	std::vector&lt;Side&gt; ways;
 	for (const Side way : allWays)
@@ -772,7 +772,7 @@ inline Side chooseLine(const Rider&amp; rider, const Field&amp; field, sf::Vecto
     <xsl:text>}
 
 // On its way by itself, choosing where lines end or meet.
-inline void rideOn(Rider&amp; rider, const Field&amp; field, float elapsed</xsl:text><xsl:if test="$line-wanderers">, std::mt19937&amp; random</xsl:if><xsl:text>)
+inline void rideOn(Rider&amp; rider, const Field&amp; field, float elapsed</xsl:text><xsl:if test="$line-wanderers">, <xsl:call-template name="random-type" />&amp; random</xsl:if><xsl:text>)
 {
 	sf::Vector2f at = nearestOn(field.rails, placeIn(field, rider));
 	if (rider.speed > 0 &amp;&amp; (!rider.going || !goesOn(field.rails, at, *rider.going)))

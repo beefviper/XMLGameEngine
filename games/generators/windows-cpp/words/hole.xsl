@@ -78,7 +78,7 @@ inline sf::Vector2f struckAt(const std::vector&lt;std::string&gt;&amp; rows, con
 
 // Takes a round piece out of its picture where the other struck it.<xsl:if test="$rough-holes"> Of the rim up to
 // that share is left standing, here and there.</xsl:if>
-inline void cutHole(Chipped&amp; thing, const Thing&amp; other, float radius<xsl:if test="$rough-holes">, float rough, std::mt19937&amp; random</xsl:if>)
+inline void cutHole(Chipped&amp; thing, const Thing&amp; other, float radius<xsl:if test="$rough-holes">, float rough, <xsl:call-template name="random-type" />&amp; random</xsl:if>)
 {
 	std::vector&lt;std::string&gt; rows = pixelRows(*thing.picture);
 	const sf::Vector2f middle = struckAt(rows, { other.position - thing.position, other.size });

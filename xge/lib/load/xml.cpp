@@ -3932,6 +3932,100 @@ namespace xge
 			}
 		}
 
+		// A whole number a random way is made with, from `least` up to `most`.
+		std::uint64_t readWhole(const XmlNode& parent, const char* tag, std::uint64_t least, std::uint64_t most, const std::string& where)
+		{
+			const std::string text = readText(*requireChild(parent, tag, where));
+			const bool digits = !text.empty() && text.size() < 12 && std::all_of(text.begin(), text.end(), [](char c) { return c >= '0' && c <= '9'; });
+			const std::uint64_t number = digits ? std::stoull(text) : 0;
+			if (!digits || number < least || number > most) { fail(where + " > <" + tag + ">", "is a whole number from " + std::to_string(least) + " to " + std::to_string(most)); }
+			return number;
+		}
+
+		RandomWay readRandomWay(const XmlNode& node)
+		{
+			using Method = RandomWay::Method;
+			RandomWay way;
+			way.name = node.getAttribute("name");
+			const std::string here = way.name.empty() ? "<random>" : "<random name=\"" + way.name + "\">";
+			if (!way.name.empty() && !isName(way.name, false)) { fail(here, "has a name= that is not letters, digits and underscores, a letter first"); }
+			way.method = readNamed(node, "method", kRandomNames, Method::Twister, here);
+
+			// Each method's own numbers, and only those.
+			const std::initializer_list<std::pair<const char*, Method>> own{ { "bits", Method::Register }, { "tap", Method::Register },
+				{ "multiply", Method::Congruential }, { "add", Method::Congruential }, { "modulo", Method::Congruential },
+				{ "number", Method::Table }, { "min", Method::Bag }, { "max", Method::Bag } };
+			for (const auto& [tag, method] : own)
+			{
+				if (method != way.method && findChild(&node, tag)) { fail(here, "has a <" + std::string(tag) + ">, which method=\"" + node.getAttribute("method") + "\" does not use"); }
+			}
+
+			constexpr std::uint64_t kMost32 = 0xFFFFFFFFull;
+			std::uint64_t leastSeed = 0;
+			std::uint64_t mostSeed = kMost32;
+			if (way.method == Method::Register)
+			{
+				way.bits = static_cast<int>(readWhole(node, "bits", 2, RandomWay::kMostBits, here));
+				for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
+				{
+					if (child->getName() != "tap") { continue; }
+					const std::string text = readText(*child);
+					const int tap = text.size() < 3 ? std::stoi(text) : 0;
+					if (tap < 1 || tap > way.bits) { fail(here + " > <tap>", "is one of its " + std::to_string(way.bits) + " bits, from 1, the lowest"); }
+					if (std::find(way.taps.begin(), way.taps.end(), tap) != way.taps.end()) { fail(here, "has <tap>" + text + "</tap> twice"); }
+					way.taps.push_back(tap);
+				}
+				if (std::find(way.taps.begin(), way.taps.end(), way.bits) == way.taps.end())
+				{
+					fail(here, "needs a <tap> at its last bit, " + std::to_string(way.bits) + ": without it two numbers lead to one, and it cannot go back");
+				}
+				leastSeed = 1;
+				mostSeed = (1ull << way.bits) - 1;
+			}
+			else if (way.method == Method::Congruential)
+			{
+				way.modulo = readWhole(node, "modulo", 2, 1ull << 32, here);
+				way.multiply = readWhole(node, "multiply", 1, kMost32, here);
+				way.add = findChild(&node, "add") ? readWhole(node, "add", 0, kMost32, here) : 0;
+				leastSeed = way.add == 0 ? 1 : 0;
+				mostSeed = way.modulo - 1;
+			}
+			else if (way.method == Method::Table)
+			{
+				for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
+				{
+					if (child->getName() == "number") { way.table.push_back(std::stoi(readText(*child))); }
+				}
+				if (way.table.size() < 2) { fail(here, "needs its list, a <number> each"); }
+				leastSeed = 1;
+				mostSeed = way.table.size();
+			}
+			else if (way.method == Method::Bag)
+			{
+				way.low = std::stoi(readText(*requireChild(node, "min", here)));
+				way.high = std::stoi(readText(*requireChild(node, "max", here)));
+				if (way.high <= way.low || way.high - way.low >= 1000) { fail(here, "deals from its <min> up to its <max>, 2 to 1,000 numbers"); }
+			}
+			if (findChild(&node, "seed")) { way.seed = static_cast<unsigned int>(readWhole(node, "seed", leastSeed, mostSeed, here)); }
+			return way;
+		}
+
+		// <random name= method=> (any number): the ways the game makes random
+		// numbers, the one with no name in place of its usual one.
+		void readRandoms(const XmlNode& game, std::vector<RandomWay>& ways)
+		{
+			for (std::unique_ptr<XmlNode> node = game.getFirstChild(); node; node = node->getNextSibling())
+			{
+				if (node->getName() != "random") { continue; }
+				RandomWay way = readRandomWay(*node);
+				if (std::any_of(ways.begin(), ways.end(), [&](const RandomWay& other) { return other.name == way.name; }))
+				{
+					fail(way.name.empty() ? "<random>" : "<random name=\"" + way.name + "\">", way.name.empty() ? "is a second one with no name=; only one is the game's usual" : "has the name of one before it");
+				}
+				ways.push_back(std::move(way));
+			}
+		}
+
 		// <styles> (optional): what a <text> or a <bitmap> can take by style="...".
 		void readStyles(const Children& top, std::vector<WrittenStyle>& writtenStyles)
 		{
@@ -4207,6 +4301,7 @@ namespace xge
 		readWindow(*window, windowDesc);
 		readPhysics(top, data.physics, data.nearWay);
 		readSums(top, data.sums);
+		readRandoms(*root, data.randoms);
 
 		// load variables
 		readVariables(variablesNode, "<variables>", writtenVariables);

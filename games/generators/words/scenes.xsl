@@ -160,7 +160,7 @@
         <xsl:variable name="each" select="$enters-afresh and $rooms and $all[2] and not($all[not(self::object)]) and $alike = 'false'" />
         <xsl:variable name="without-members"><xsl:if test="$enters-afresh and $rooms and $split"><xsl:apply-templates select="$all" mode="no-members" /></xsl:if></xsl:variable>
         <xsl:variable name="some-alike"><xsl:if test="$enters-afresh and $rooms and $split and not($all[not(member) or columns or rows])"><xsl:call-template name="alike"><xsl:with-param name="things" select="exsl:node-set($without-members)/*" /></xsl:call-template></xsl:if></xsl:variable>
-        <xsl:variable name="some" select="$some-alike = 'true' and count($all/member) = count($all/member[not(@name = ../../../preceding-sibling::scene/objects/group/member/@name)])" />
+        <xsl:variable name="some" select="$some-alike = 'true' and not($all/member[not(@name)]) and count($all/member) = count($all/member[not(@name = ../../../preceding-sibling::scene/objects/group/member/@name)])" />
         <!-- one thing in several rooms goes on in each on its own: a member a room -->
         <xsl:variable name="bare-of-place"><xsl:if test="not($enters-afresh) and $rooms and $all[2] and not($all[not(self::object)]) and ($changes or not($same))"><xsl:apply-templates select="$all" mode="bare-of-place" /></xsl:if></xsl:variable>
         <xsl:variable name="one-a-room"><xsl:if test="exsl:node-set($bare-of-place)/*"><xsl:call-template name="alike"><xsl:with-param name="things" select="exsl:node-set($bare-of-place)/*" /></xsl:call-template></xsl:if></xsl:variable>

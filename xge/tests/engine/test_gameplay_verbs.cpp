@@ -1437,7 +1437,7 @@ TEST_CASE("mistakes in rules holding rules stop the load, saying where", "[colli
 	CHECK_THROWS_WITH(Loaded(ruled("<collision class=\"wall\"><stop /><collision><stop /></collision></collision>"), XmlBackend::TinyXml2),
 		ContainsSubstring("unexpected element <collision>"));
 	CHECK_THROWS_WITH(Loaded(ruled("<collision class=\"wall\"><first><stop /></first></collision>"), XmlBackend::TinyXml2),
-		ContainsSubstring("unexpected element <first>"));
+		ContainsSubstring("expected <collision> but the element ends"));
 }
 
 TEST_CASE("a key's trigger holds an <otherwise>, run only when its action is refused", "[input][otherwise]")

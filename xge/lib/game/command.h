@@ -310,6 +310,14 @@ namespace xge
 	// the computer's where a state's <computer seat> plays them.
 	struct CmdPeople { int count{ 1 }; };
 
+	// <draw random="fen">: those random numbers so many on, or back.
+	struct CmdDraw
+	{
+		Name random;
+		bool back{ false };
+		int times{ 1 };
+	};
+
 	// <pass /> - the turn passes to the next player still in: this player's
 	// game is put away as it is, theirs comes back. See Game::passTurn.
 	// By a member of a group that takes turns, the next member's turn; with
@@ -1013,7 +1021,7 @@ namespace xge
 
 	using Command = std::variant<
 		CmdBounce, CmdStick, CmdReset, CmdDie, CmdWrap, CmdRide, CmdCarry, CmdDrop, CmdTrack, CmdDeflect, CmdKnock, CmdHole, CmdReverse,
-		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdPushState, CmdPopState,
+		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdDraw, CmdPushState, CmdPopState,
 		CmdFire, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType, CmdNoise, CmdRemember, CmdForget, CmdThrow>;
 
 	struct LoadedCommand
@@ -1061,7 +1069,10 @@ namespace xge
 		// measured from, as it starts, in place of the window's. Empty: the window.
 		std::string against;
 
-		// Random: the two ends, each itself an expression.
+		// Random: the named numbers it draws from; empty, the game's usual ones.
+		std::string source;
+		// Random: the two ends, each itself an expression. Neither, with a
+		// source: the number itself.
 		std::string min;
 		std::string max;
 
@@ -1404,10 +1415,13 @@ namespace xge
 	// by its place in the file.
 	struct WrittenScenePlace { ScenePlace place{ ScenePlace::None }; std::optional<WrittenValue> number; static auto values(auto& own) { return std::tie(own.number); } };
 
+	// <draw random="fen"><previous /><times>3</times></draw>.
+	struct WrittenDraw { std::string random; bool back{ false }; std::optional<WrittenValue> times; static auto values(auto& own) { return std::tie(own.times); } };
+
 	using WrittenOwn = std::variant<std::monostate, WrittenBounce, WrittenHop, WrittenSpawn,
 		WrittenInc, WrittenDec, WrittenSet, WrittenJump, WrittenKnock, WrittenPass, WrittenReveal, WrittenGo, WrittenWander, WrittenClimb,
 		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenAim, WrittenShift,
-		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace, WrittenNoise, WrittenThrow, WrittenRide>;
+		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace, WrittenDraw, WrittenNoise, WrittenThrow, WrittenRide>;
 
 	// Each number among a verb's own parts that was written: a WrittenValue, or
 	// an optional one, or pair, that holds something.

@@ -1215,9 +1215,11 @@ namespace xge
 
 		// Where it went wrong: for a match that fell short, the furthest child
 		// something was still wanted at (see MatchState); for one that matched
-		// but left children over, the first one left over.
-		const std::size_t at = matched ? state.position : state.failPosition;
-		const std::string& expected = matched ? state.expected : state.failExpected;
+		// but left children over, the first one left over, unless what could be left
+		// out had been begun with it.
+		const bool leftOver = matched && state.failPosition <= state.position;
+		const std::size_t at = leftOver ? state.position : state.failPosition;
+		const std::string& expected = leftOver ? state.expected : state.failExpected;
 
 		if (at < children.size())
 		{

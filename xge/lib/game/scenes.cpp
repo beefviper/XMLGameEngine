@@ -314,6 +314,7 @@ namespace xge
 					// with an operation end, its ends are an operation (below)
 					if (!value.operations)
 					{
+						if (value.min.empty()) { break; } // <random from="pieces" />
 						value.min = names_.expression(value.min, context);
 						value.max = names_.expression(value.max, context);
 						break;

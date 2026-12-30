@@ -399,7 +399,7 @@ namespace xge
 		recordedSoFar = WrittenDemo{};
 		recordedSoFar.recorded = true;
 		recordedSoFar.seed = seed;
-		setRandomState(std::mt19937{ recordedSoFar.seed });
+		game.startRandom(recordedSoFar.seed);
 		game.resetAll();
 		recording = true;
 	}
@@ -409,7 +409,7 @@ namespace xge
 		replayed = demo;
 		replaying = true;
 		replayPlayback = Playback{ &replayed };
-		setRandomState(std::mt19937{ demo.seed });
+		game.startRandom(demo.seed);
 		game.resetAll();
 	}
 
@@ -440,7 +440,7 @@ namespace xge
 
 		demoPlaying = true;
 		demoPlayback = Playback{ &game.getDemo() };
-		setRandomState(std::mt19937{ game.getDemo().seed });
+		game.startRandom(game.getDemo().seed);
 		game.resetAll();
 	}
 
@@ -448,7 +448,7 @@ namespace xge
 	{
 		releaseHeldKeys();
 		demoPlaying = false;
-		seedRandom();
+		game.startRandom(newRandomSeed());
 		game.resetAll();
 		std::istringstream kept(keptBeforeDemo);
 		game.loadKept(kept);

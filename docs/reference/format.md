@@ -12,6 +12,7 @@ One `<game>` root, its children in this order (the schema enforces it):
   <window name="Volley"> ... </window>   <!-- size, scale, background, frame rate -->
   <physics method="stepped" />         <!-- optional: how things are moved -->
   <sums> ... </sums>                   <!-- optional: how angles and distances are worked out -->
+  <random method="register" />         <!-- optional, one or more: how random numbers are made -->
   <variables> ... </variables>         <!-- numbers the whole game uses -->
   <paths> ... </paths>                 <!-- optional: routes objects fly -->
   <styles> ... </styles>               <!-- optional: named text and bitmap looks -->
@@ -78,7 +79,7 @@ Every number in a game (a position, a speed, a size, a threshold) is a **value**
 
 - **Text** is one number (a sign in front allowed) or one name, nothing more. Arithmetic in text (`paddle.x - 4`) stops the load and shows the operation to write instead (`<subtract><value>paddle.x</value><value>4</value></subtract>`); so does a function call (`max(6, x)`).
 - **Sides:** in an `<x>`, `<left>` and `<right>` put that side of the object on the window's side, `<top>` and `<bottom>` likewise in a `<y>`, with an optional `<offset>` measured in from the side: `<right><offset>12</offset></right>`.
-- **`<random>`** draws from min to max (either order; each end a number, a name, a window measure or an operation).
+- **`<random>`** draws from min to max (either order; each end a number, a name, a window measure or an operation). `<random from="fen">` draws from [one of the game's own](#random-numbers).
 
 ### When a value is worked out
 
@@ -220,6 +221,7 @@ An operation is written straight in a value. Its operands are `<value>`s, each a
 | `<squareroot>` | one `<value>` | the number that, times itself, gives it |
 | `<power>` | two `<value>`s | the first to the power of the second |
 | `<clamp>` | `<value>`, `<atleast>`, `<atmost>` | the value kept between the two |
+| `<bits>` | `<value>`, then a `<bit>` each | [those bits](#random-numbers) of a whole number, as a number |
 | `<compare>` | `<value>`, then one of `<above>`, `<below>`, `<atleast>`, `<atmost>`, `<equal>` | 1 if it passes, else 0 |
 
 - An operand's text is **one name or one number**; anything more is another operation, nested.
@@ -320,6 +322,43 @@ How two hard sums are done, each as an old machine would. Optional, after the ph
 - `<directions>` is a multiple of 4, from 4 to 256.
 - What swings, turns about a pivot or hangs goes through every angle, by either.
 - These change how a game plays: a shot goes a little beside its mark, and what chases slantwise is slower. `xgecli --directions` and `--distances` play any game by another.
+
+## Random numbers
+
+How random numbers are made, for a game that cares. Optional, after the sums. With a `name=` they are drawn only by name; with none (one at most), they are the game's usual ones, which every plain `<random>`, spawn, shuffle and wandering cat draws from.
+
+```xml
+<random name="fen" method="register">
+  <bits>8</bits>
+  <tap>4</tap><tap>5</tap><tap>6</tap><tap>8</tap>
+  <seed>146</seed>
+</random>
+<random name="tiles" method="bag"><min>1</min><max>7</max></random>
+```
+
+| `method=` | How it goes on | Holds | Memory |
+|---|---|---|---|
+| `twister` | a Mersenne Twister, as when a game has no `<random>` here | | 2.5 KB |
+| `register` | a shift register: all bits move up by one, and whether an odd number of the taps was 1 goes in at the bottom | `<bits>`, 2 to 24, and `<tap>`s, counted from 1, the lowest; the last bit is always one | its bits |
+| `congruential` | the last times `<multiply>`, plus `<add>`, and what is left over of `<modulo>` | those three; `<add>` may be left out | one number |
+| `table` | the next of a list, and after the last the first | a `<number>` each | the list and a place in it |
+| `bag` | one drawn from what is left; empty, all are put back | `<min>` and `<max>`, whole numbers, both in it | what is left |
+
+- **`<seed>`**, last, starts it the same in every new game: a register's or a congruential's first number, a table's place from 1. Without one, each game's are new.
+- **A register is never 0,** and with the right taps goes through every other number before one comes again: 255 of 8 bits.
+
+| In a game | Is |
+|---|---|
+| `<random from="fen"><min>0</min><max>9</max></random>` | the next one, as a number from 0 to 9 |
+| `<random from="fen" />` | the next one itself |
+| `fen` | the number it is at, nothing drawn; a bag's is 0 until the first is dealt. No variable has the same name |
+| [`<draw random="fen"><previous /></draw>`](commands.md#numbers) | on to the next, or back to the one before |
+| `<bits><value>fen</value><bit>1</bit><bit>4</bit></bits>` | the number that bits 1 and 4 of it make: the first written is worth 1, the next 2, then 4. So 0 to 3 |
+
+- A twister, and a congruential whose `<modulo>` is above 16,777,216, have no number a game can hold: draw from them between a `<min>` and a `<max>`.
+- **A register's neighbors share bits,** moved up by one. Read bits that lie apart, or what comes next is half known.
+
+[Fenlight](games.md) is made of one such byte. Design: [random numbers](../designs/67-random-numbers.md).
 
 ## Variables
 
