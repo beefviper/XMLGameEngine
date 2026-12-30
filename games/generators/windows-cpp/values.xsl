@@ -316,13 +316,13 @@ inline float squared(float number) { return number * number; }
 inline float sign(float number) { return number > 0 ? 1.0f : number &lt; 0 ? -1.0f : 0.0f; }
 </xsl:template>
   <xsl:template match="sine" mode="verb">
-inline float sine(float degrees) { return std::sin(degrees * std::numbers::pi_v&lt;float&gt; / 180); }
+inline float sine(float degrees) { return <xsl:choose><xsl:when test="$tabled">sineOf(directionOf(degrees))</xsl:when><xsl:otherwise>std::sin(degrees * std::numbers::pi_v&lt;float&gt; / 180)</xsl:otherwise></xsl:choose>; }
 </xsl:template>
   <xsl:template match="tangent" mode="verb">
 inline float tangent(float degrees) { return std::tan(degrees * std::numbers::pi_v&lt;float&gt; / 180); }
 </xsl:template>
   <xsl:template match="cosine" mode="verb">
-inline float cosine(float degrees) { return std::cos(degrees * std::numbers::pi_v&lt;float&gt; / 180); }
+inline float cosine(float degrees) { return <xsl:choose><xsl:when test="$tabled">cosineOf(directionOf(degrees))</xsl:when><xsl:otherwise>std::cos(degrees * std::numbers::pi_v&lt;float&gt; / 180)</xsl:otherwise></xsl:choose>; }
 </xsl:template>
 
   <!-- <self>worth</self>: a number of the thing whose rule it is, $self being

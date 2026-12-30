@@ -47,6 +47,7 @@
   <xsl:include href="words/nearby.xsl" />
   <xsl:include href="words/small-steps.xsl" />
   <xsl:include href="words/whole-steps.xsl" />
+  <xsl:include href="words/sums.xsl" />
   <xsl:include href="words/color.xsl" />
   <xsl:include href="words/computer.xsl" />
   <xsl:include href="words/condition.xsl" />

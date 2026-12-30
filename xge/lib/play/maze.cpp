@@ -62,6 +62,7 @@ namespace xge
 				int row = static_cast<int>(std::floor((middle.y - grid.origin.y) / grid.tile.y));
 				const bool onMap = grid.onMap(column, row);
 				speed = onMap ? walk.speed * shareAt(column, row) : walk.speed;
+				if (searchesInPieces()) { searchOn(); }
 				// Upright, it falls at its own speed, to the bottom of the tile
 				// it lands on, and one told nothing moves only by falling.
 				const bool falling = onMap && (!supported(column, row)
@@ -429,14 +430,47 @@ namespace xge
 			// stands still.
 			std::optional<Direction> searched(int column, int row, const std::vector<Direction>& choices, const Vector2f& point) const
 			{
-				const Tile there{ std::clamp(static_cast<int>(std::floor((point.x - grid.origin.x) / grid.tile.x)), 0, grid.columns - 1),
-					std::clamp(static_cast<int>(std::floor((point.y - grid.origin.y) / grid.tile.y)), 0, grid.rows - 1) };
+				if (searchesInPieces())
+				{
+					const std::vector<int>& steps = rules.searcher().piecemeal(walker.id.index).done();
+					if (steps.empty()) { return std::nullopt; }
+					return Searcher::fewest(steps, Seen(*this), { column, row }, choices);
+				}
+				const Tile there = tileAt(point);
 				// An untouchable wall is still a wall to an upright one: it
 				// plans over the maze as it was built, and falls into a hole.
 				planning = upright();
 				const std::optional<Direction> way = rules.searcher().firstStep(rules.searching().value_or(maze.walk.hunt.method), Seen(*this), { column, row }, there, choices);
 				planning = false;
 				return way;
+			}
+
+			// The tile a place is on, or the nearest to it.
+			Tile tileAt(const Vector2f& point) const
+			{
+				return { std::clamp(static_cast<int>(std::floor((point.x - grid.origin.x) / grid.tile.x)), 0, grid.columns - 1),
+					std::clamp(static_cast<int>(std::floor((point.y - grid.origin.y) / grid.tile.y)), 0, grid.rows - 1) };
+			}
+
+			// <search><tiles>: so many tiles a tick, whenever the way is asked.
+			bool searchesInPieces() const
+			{
+				const Walk& walk = maze.walk;
+				return walk.mode == Walk::Mode::Hunt && walk.hunt.search && walk.hunt.tiles > 0
+					&& rules.searching().value_or(walk.hunt.method) == WaySearch::Breadth;
+			}
+
+			void searchOn() const
+			{
+				PiecemealSearch& search = rules.searcher().piecemeal(walker.id.index);
+				search.owed += t / kSixtieth;
+				const int ticks = static_cast<int>(search.owed + kTimeSlack);
+				search.owed -= static_cast<float>(ticks);
+				const std::optional<Vector2f> point = target();
+				if (ticks <= 0 || !point) { return; }
+				planning = upright();
+				search.goOn(Seen(*this), tileAt(*point), ticks * maze.walk.hunt.tiles, maze.walk.orders);
+				planning = false;
 			}
 
 			mutable bool planning{ false };

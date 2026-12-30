@@ -1,0 +1,128 @@
+<!-- magpies.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 30, 2026 -->
+
+<!--
+  Magpies: how old machines saved themselves work, all in one game. Places have
+  eight bits for their part of a pixel; directions are thirty-two, looked up;
+  distances are roughly measured; and what may touch is found by rows. One
+  flight of magpies goes a bird at a time, the other is looked for as one thing.
+  Four chicks take turns to have their timers looked at, and the cat below works
+  out its way to the crumb a few tiles at a time. The gun follows the kite. Space
+  shoots up at the second flight.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Magpies">
+    <width>320</width>
+    <height>240</height>
+  </window>
+  <physics method="whole">
+    <fraction>8</fraction>
+    <nearby method="rows"><row>16</row></nearby>
+  </physics>
+  <sums>
+    <angles method="table"><directions>32</directions></angles>
+    <distances method="rough" />
+  </sums>
+  <variables>
+    <variable name="pace">100</variable>
+  </variables>
+  <objects>
+    <object name="shot" class="shot">
+      <sprite><rectangle><width>4</width><height>4</height><color>yellow</color></rectangle></sprite>
+      <position><x>200</x><y>110</y></position>
+      <velocity><y>-120</y></velocity>
+      <most>2</most>
+      <collisions>
+        <collision edge="all"><despawn /></collision>
+        <collision class="bird"><despawn /></collision>
+      </collisions>
+    </object>
+  </objects>
+  <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <variables>
+            <variable name="hit">0</variable>
+            <variable name="found">0</variable>
+            <variable name="cheeps">0</variable>
+          </variables>
+        </object>
+        <group name="flight" class="bird">
+          <columns>5</columns>
+          <padding><x>10</x></padding>
+          <sprite><rectangle><width>10</width><height>8</height><color>white</color></rectangle></sprite>
+          <position><x>20</x><y>10</y></position>
+          <velocity><x>60</x></velocity>
+          <collisions>
+            <lockstep method="ripple" />
+            <collision edge="horizontal"><bounce /><move direction="down">6</move></collision>
+          </collisions>
+        </group>
+        <group name="flock" class="bird">
+          <columns>5</columns>
+          <padding><x>10</x></padding>
+          <sprite><rectangle><width>10</width><height>8</height><color>cyan</color></rectangle></sprite>
+          <position><x>20</x><y>50</y></position>
+          <velocity><x>60</x></velocity>
+          <collisions>
+            <lockstep method="block" />
+            <collision edge="horizontal"><bounce /><move direction="down">6</move></collision>
+            <collision class="shot"><inc variable="status.hit">1</inc><die /></collision>
+          </collisions>
+        </group>
+        <object name="kite">
+          <sprite><rectangle><width>10</width><height>10</height><color>red</color></rectangle></sprite>
+          <position><x>255</x><y>100</y></position>
+        </object>
+        <object name="gun">
+          <sprite><bitmap><row>.*.</row><row>.*.</row><row>***</row><scale>5</scale><color>grey</color></bitmap></sprite>
+          <position><x>195</x><y>120</y></position>
+          <heading>0</heading>
+          <timers><timer><every>0.5</every><aim object="kite" /></timer></timers>
+        </object>
+        <group name="chicks">
+          <columns>4</columns>
+          <padding><x>4</x></padding>
+          <sprite><rectangle><width>6</width><height>6</height><color>yellow</color></rectangle></sprite>
+          <position><x>260</x><y>200</y></position>
+          <shifts>4</shifts>
+          <timers><timer><every>0.5</every><inc variable="status.cheeps">1</inc></timer></timers>
+        </group>
+        <map name="yard">
+          <tile><width>20</width><height>20</height></tile>
+          <position><x>0</x><y>140</y></position>
+          <row>###########</row>
+          <row>#c........#</row>
+          <row>#.#######.#</row>
+          <row>#.#######@#</row>
+          <row>###########</row>
+          <group name="hedge" class="hedge" char="#">
+            <sprite><rectangle><width>20</width><height>20</height><color>darkgreen</color></rectangle></sprite>
+          </group>
+          <object name="crumb" char="@">
+            <sprite><rectangle><width>16</width><height>16</height><color>white</color></rectangle></sprite>
+            <collisions />
+          </object>
+          <object name="cat" char="c">
+            <sprite><rectangle><width>16</width><height>16</height><color>gold</color></rectangle></sprite>
+            <maze map="yard"><wall class="hedge" /></maze>
+            <collisions>
+              <collision object="crumb"><inc variable="status.found">1</inc><die /></collision>
+            </collisions>
+            <timers><timer><after>0.5</after><hunt object="crumb">pace<search><tiles>2</tiles></search></hunt></timer></timers>
+          </object>
+        </map>
+      </objects>
+      <inputs>
+        <input><button>space</button><spawn object="shot" /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

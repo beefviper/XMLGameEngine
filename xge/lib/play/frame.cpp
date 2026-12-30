@@ -876,8 +876,10 @@ namespace xge
 				line.thickness = ends->thickness;
 
 				tether.position = corner;
-				const Vector2f lineFrom{ line.x1, line.y1 };
-				const Vector2f lineTo{ line.x2, line.y2 };
+				// A line is drawn from pixel to pixel: moved by less, it is the
+				// same picture.
+				const Vector2f lineFrom{ std::round(line.x1), std::round(line.y1) };
+				const Vector2f lineTo{ std::round(line.x2), std::round(line.y2) };
 				if (ends->drawn.get() && tether.drawn.bitmap == ends->drawn && lineFrom == ends->drawnFrom && lineTo == ends->drawnTo) { continue; }
 
 				rules.resources().redraw(ends->drawn, [&](Bitmap& bitmap) { rasterizeLines(bitmap, std::span<const LineSegment>(&line, 1)); });
@@ -903,7 +905,7 @@ namespace xge
 			{
 			case Physics::Method::Swept:   moveSwept(frame); break;
 			case Physics::Method::Stepped: moveStepped(frame, physics.rate); break;
-			case Physics::Method::Whole:   moveWhole(frame, physics.rate); break;
+			case Physics::Method::Whole:   moveWhole(frame, physics); break;
 			}
 		}
 	}
@@ -1129,6 +1131,7 @@ namespace xge
 	{
 		{
 			const Timed timed(Stage::Animations);
+			if (!rules.rippleRounds().empty()) { moveRipples(objects, rules, seconds); }
 			advanceAnimations(objects, rules, seconds);
 		}
 		{

@@ -19,6 +19,7 @@ A `<timer>` goes off `<every>` so many seconds, again and again, or once `<after
 
 - **Whose clock.** An object's timers (a group's are every member's) count while it is in play; a state's while it is current; a scene's while it is current. So a pause stops them.
 - **Starting over.** A reset starts a timer over, and so does its object coming back into play (revealed, or a new copy fired or spawned). A push starts a state's timers over, so a state that pops itself after a while says `<after>`; a pop back lets them carry on.
+- **Taking turns.** `<shifts>4</shifts>` before the `<timers>` of an object or a group: in each tick (a sixtieth of a second) one in 4 of the members has its timers looked at, with the time since its last turn. No time is lost, a timer goes off up to 3 ticks late, and once a turn at most. A crowd that thinks then costs a quarter in each frame.
 - **The interval is worked out again each round**, after the commands, so a `<random>` waits a new time each time (Embers' imp turns whenever it likes).
 - **A long step owes them all.** A step longer than what is left sets a timer off as many times as it owes, in order, and what is over counts toward the next round. `<after>0</after>` goes off on the first step it counts, and an `<every>` of 0 once a step.
 - **Conditions run last in a frame,** so a scene a condition puts back is drawn once before its timers count: what must happen first goes in that condition.

@@ -55,6 +55,11 @@ namespace xge
 			{
 				hunt.search = true;
 				hunt.method = readNamed(*child, "method", kSearchNames, WaySearch::Breadth, here + " > <search>");
+				if (const auto tiles = findChild(child.get(), "tiles"))
+				{
+					if (hunt.method != WaySearch::Breadth) { fail(here + " > <search>", "only breadth can go on where it left off, so only it has <tiles>"); }
+					hunt.tiles = readCount(*tiles, here + " > <search> > <tiles>");
+				}
 			}
 		}
 		hunt.speed = readLeadValue(node, { "ahead", "with", "retreat", "search" }, "its speed, then <ahead>, <with>, <retreat> and <search />, each if wanted", where);
@@ -72,7 +77,7 @@ namespace xge
 		}
 
 		const WrittenHunt& own = ownOf<WrittenHunt>(written);
-		CmdHunt hunt{ written.object, speedOf(own.speed, "hunt", evaluate), valueOr(own.ahead, 0.0f, evaluate), own.partner, own.retreat, 0.0f, own.search, own.method };
+		CmdHunt hunt{ written.object, speedOf(own.speed, "hunt", evaluate), valueOr(own.ahead, 0.0f, evaluate), own.partner, own.retreat, 0.0f, own.search, own.method, own.tiles };
 		if (!own.retreat.empty())
 		{
 			hunt.retreatWithin = evaluate(own.retreatWithin);
@@ -150,6 +155,7 @@ namespace xge
 			if (!h.partner.empty()) { o << ", with " << h.partner; }
 			if (!h.retreatTo.empty()) { o << ", retreat " << h.retreatTo << " within " << h.retreatWithin; }
 			if (h.search) { o << ", search"; }
+			if (h.tiles > 0) { o << " " << h.tiles << " tiles a tick"; }
 			for (const auto& [name, method] : kSearchNames)
 			{
 				if (h.search && method == h.method && method != WaySearch::Breadth) { o << " " << name; }

@@ -50,6 +50,7 @@ int main(int argc, char* argv[])
 
 		xge::givePhysics(options.physics);
 		xge::giveNearWay(options.nearWay);
+		xge::giveSums(options.sums);
 		xge::giveSearch(options.search);
 
 		// The games folder (descriptions/ and assets/) is looked for in the
@@ -188,6 +189,7 @@ int main(int argc, char* argv[])
 		request.answers = options.answers;
 		request.physics = options.physics;
 		request.nearWay = options.nearWay;
+		request.sums = options.sums;
 		request.search = options.search;
 		request.generators = base / "generators";
 		request.dataFolder = base;

@@ -233,6 +233,35 @@ TEST_CASE("thickness widens a line to a square brush and adds to the picture's s
 	CHECK_FALSE(bitmap.solidAt(2, 1));
 }
 
+TEST_CASE("a thick line at any angle is every pixel whose middle is within half its thickness", "[lines]")
+{
+	for (int turn = 0; turn < 48; ++turn)
+	{
+		const int thickness = 2 + turn % 5;
+		const float angle = static_cast<float>(turn) * 0.131f;
+		const Vector2f from{ 60.0f, 60.0f };
+		const Vector2f to{ std::round(60.0f + 55.0f * std::cos(angle)), std::round(60.0f + 55.0f * std::sin(angle)) };
+		LineSegment line = segment(from.x, from.y, to.x, to.y);
+		line.thickness = thickness;
+		const Bitmap bitmap = rasterizeLines({ line });
+		const float half = static_cast<float>(thickness) / 2.0f;
+		const Vector2f along = to - from;
+		bool same = true;
+		for (int y = 0; y < bitmap.height; ++y)
+		{
+			for (int x = 0; x < bitmap.width; ++x)
+			{
+				const Vector2f middle = Vector2f{ static_cast<float>(x) + 0.5f - half, static_cast<float>(y) + 0.5f - half } - from;
+				const float share = std::clamp(dotOf(middle, along) / dotOf(along, along), 0.0f, 1.0f);
+				const float away = lengthOf(middle - along * share);
+				if (std::abs(away - half) > 0.001f && (away < half) != bitmap.solidAt(x, y)) { same = false; }
+			}
+		}
+		INFO("turn " << turn);
+		CHECK(same);
+	}
+}
+
 TEST_CASE("a later line covers an earlier one where they meet, and a gap stays transparent", "[lines]")
 {
 	LineSegment first = segment(0, 0, 5, 0);

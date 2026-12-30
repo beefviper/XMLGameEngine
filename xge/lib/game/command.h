@@ -446,6 +446,7 @@ namespace xge
 		// (play/search.h), not the next tile nearest it, and how it is found.
 		bool search{ false };
 		WaySearch method{ WaySearch::Breadth };
+		int tiles{ 0 };   // it looks at a tick, going on where it left off; 0: all at once
 	};
 
 	// <noise>120<past class="wall" /></noise> - heard this once, at the end
@@ -1339,6 +1340,7 @@ namespace xge
 		WrittenValue retreatWithin;
 		bool search{ false };
 		WaySearch method{ WaySearch::Breadth };
+		int tiles{ 0 };
 		static auto values(auto& own) { return std::tie(own.speed, own.ahead, own.retreatWithin); }
 	};
 

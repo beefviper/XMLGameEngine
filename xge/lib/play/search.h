@@ -69,6 +69,28 @@ namespace xge
 		virtual unsigned char looks(Tile tile) const = 0;
 	};
 
+	// A search breadth first that goes on a few tiles at a time, over and
+	// over: its last map done is what its hunter goes by meanwhile.
+	class PiecemealSearch
+	{
+	public:
+		// So many tiles further, for a hunter told to hunt for the `order`th
+		// time; a new order, or another map, begins again with nothing done.
+		void goOn(const Ground& ground, Tile there, int tiles, int order);
+		// The fewest steps from each tile to where its target was as the last
+		// search done began; empty while none is.
+		const std::vector<int>& done() const noexcept { return last; }
+		float owed{ 0.0f };   // of a tick, not yet searched
+
+	private:
+		int columns{ 0 };
+		int asked{ -1 };
+		std::vector<int> steps;
+		std::vector<Tile> queue;
+		std::size_t next{ 0 };
+		std::vector<int> last;
+	};
+
 	// Finds ways, and keeps the room it does so in from one to the next.
 	class Searcher
 	{
@@ -81,7 +103,15 @@ namespace xge
 		// there is no way.
 		const std::vector<int>& distances(const Ground& ground, Tile there);
 
+		// The first of these steps onto a tile the fewest steps away; none
+		// when no way there begins so.
+		static std::optional<Direction> fewest(const std::vector<int>& steps, const Ground& ground, Tile here, const std::vector<Direction>& choices);
+
+		// The search a hunter goes on with, by its slot (ObjectId::index).
+		PiecemealSearch& piecemeal(std::size_t hunter);
+
 	private:
+		std::vector<PiecemealSearch> piecemeals;
 		// A map of distances, and the maze it is of.
 		struct Kept
 		{

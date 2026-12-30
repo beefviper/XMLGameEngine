@@ -41,16 +41,18 @@
       <xsl:when test="wall[@sprite]/@class != wall[@sprite]/@class">with walls of two classes that are some only while it shows a look</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="hunt/@object | hunt/search | hunt/ahead" mode="knows" />
+  <xsl:template match="hunt/@object | hunt/search | search/tiles | hunt/ahead" mode="knows" />
   <!-- how each looks for its way: only what some game names is written -->
   <xsl:template match="search/@method" mode="knows" />
-  <xsl:variable name="breadths" select="$hunts/search[not(@method) or @method = 'breadth']" />
+  <xsl:variable name="breadths" select="$hunts/search[not(@method) or @method = 'breadth'][not(tiles)]" />
+  <xsl:variable name="at-once" select="$hunts/search[not(tiles)] | $hunts/search[@method and @method != 'breadth']" />
+  <xsl:variable name="slow-breadths" select="$hunts/search[not(@method) or @method = 'breadth'][tiles]" />
   <xsl:variable name="shareds" select="$hunts/search[@method = 'shared']" />
   <xsl:variable name="dijkstras" select="$hunts/search[@method = 'dijkstra']" />
   <xsl:variable name="astars" select="$hunts/search[@method = 'astar']" />
-  <xsl:variable name="searches-differ" select="number(boolean($breadths)) + number(boolean($shareds)) + number(boolean($dijkstras)) + number(boolean($astars)) &gt; 1" />
+  <xsl:variable name="searches-differ" select="number(boolean($breadths)) + number(boolean($slow-breadths)) + number(boolean($shareds)) + number(boolean($dijkstras)) + number(boolean($astars)) &gt; 1" />
   <xsl:template match="search" mode="named">
-    <xsl:choose><xsl:when test="@method = 'shared'">Shared</xsl:when><xsl:when test="@method = 'dijkstra'">Dijkstra</xsl:when><xsl:when test="@method = 'astar'">AStar</xsl:when><xsl:otherwise>BreadthFirst</xsl:otherwise></xsl:choose>
+    <xsl:choose><xsl:when test="@method = 'shared'">Shared</xsl:when><xsl:when test="@method = 'dijkstra'">Dijkstra</xsl:when><xsl:when test="@method = 'astar'">AStar</xsl:when><xsl:when test="tiles">InPieces</xsl:when><xsl:otherwise>BreadthFirst</xsl:otherwise></xsl:choose>
   </xsl:template>
   <xsl:template match="search" mode="function">
     <xsl:choose><xsl:when test="@method = 'shared'">sharedMap</xsl:when><xsl:when test="@method = 'dijkstra'">dijkstra</xsl:when><xsl:when test="@method = 'astar'">aStar</xsl:when><xsl:otherwise>breadthFirst</xsl:otherwise></xsl:choose>
@@ -96,7 +98,7 @@ struct Thing;
         <xsl:if test="$searches-differ">
 // How one that hunts looks for the shortest way; with none, it takes the tile nearest
 // to what it is after.
-enum class Search { None<xsl:for-each select="$breadths[1] | $shareds[1] | $dijkstras[1] | $astars[1]">, <xsl:apply-templates select="." mode="named" /></xsl:for-each> };
+enum class Search { None<xsl:for-each select="$breadths[1] | $slow-breadths[1] | $shareds[1] | $dijkstras[1] | $astars[1]">, <xsl:apply-templates select="." mode="named" /></xsl:for-each> };
 </xsl:if>
         <xsl:text>
 // What one that hunts goes for, and how.
@@ -109,9 +111,22 @@ struct Hunt
         <xsl:if test="$hunts/retreat">&#9;const Thing* retreat = nullptr; // where it backs off to&#10;&#9;float within = 0; // so many tiles of it&#10;</xsl:if>
         <xsl:if test="$searches-differ">&#9;Search search = Search::None;&#10;</xsl:if>
         <xsl:if test="$hunts/search and not($searches-differ)">&#9;bool search = false; // by the fewest steps there; if not, by the tile nearest to it&#10;</xsl:if>
+        <xsl:if test="$slow-breadths">&#9;int tiles = 0; // that a search looks at a tick&#10;</xsl:if>
         <xsl:text>};
 </xsl:text>
       </xsl:if>
+      <xsl:if test="$slow-breadths"><xsl:text>
+// A search that is under way, so many tiles a tick: the steps from each tile it has
+// come to, and what the last one that was finished found.
+struct SearchSoFar
+{
+	std::vector&lt;int&gt; steps;
+	std::vector&lt;Cell&gt; reached;
+	std::size_t next = 0;
+	std::vector&lt;int&gt; found;
+	float owed = 0; // ticks
+};
+</xsl:text></xsl:if>
       <xsl:text>
 // What something that walks a map was told to do, and the way it goes.
 struct Walk
@@ -123,6 +138,7 @@ struct Walk
 	Side wish = Side::Top; // the way it takes at the first tile where it can
 </xsl:text>
       <xsl:if test="$hunts">&#9;Hunt hunt;&#10;</xsl:if>
+      <xsl:if test="$slow-breadths">&#9;SearchSoFar search;&#10;</xsl:if>
       <xsl:text>};
 </xsl:text>
     </xsl:if>
@@ -231,6 +247,7 @@ enum class Side { Left, Right, Top, Bottom };
     <xsl:for-each select="with"><xsl:text>, .partner = &amp;</xsl:text><xsl:apply-templates select="." mode="who" /></xsl:for-each>
     <xsl:for-each select="retreat"><xsl:text>, .retreat = &amp;</xsl:text><xsl:apply-templates select="." mode="who" /><xsl:text>, .within = </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each>
     <xsl:for-each select="search">, .search = <xsl:choose><xsl:when test="$searches-differ">Search::<xsl:apply-templates select="." mode="named" /></xsl:when><xsl:otherwise>true</xsl:otherwise></xsl:choose></xsl:for-each>
+    <xsl:for-each select="search[count(. | $slow-breadths) = count($slow-breadths)]"><xsl:value-of select="concat(', .tiles = ', normalize-space(tiles))" /></xsl:for-each>
     <xsl:text> });</xsl:text>
   </xsl:template>
   <xsl:template match="wander" mode="statement"><xsl:param name="thing" /><xsl:value-of select="concat('wander(', $thing, ', ')" /><xsl:call-template name="lead-value"><xsl:with-param name="self" select="$thing" /></xsl:call-template><xsl:text>);</xsl:text></xsl:template>
@@ -241,7 +258,8 @@ inline void hunt(Thing&amp; walker, float speed, const Hunt&amp; how)
 	walker.walk.told = Walk::Told::Hunt;
 	walker.walk.speed = speed;
 	walker.walk.hunt = how;
-}
+<xsl:if test="$slow-breadths">	walker.walk.search = {};
+</xsl:if>}
 </xsl:template>
   <xsl:template match="wander[//maze]" mode="verb">
 // Takes any way at each tile from now on<xsl:if test="not($upright)">, but never back</xsl:if>.
@@ -375,7 +393,7 @@ inline std::vector&lt;int&gt; stepsTo(<xsl:if test="$stood-on">const Thing&amp; 
 	}
 	return steps;
 }
-
+</xsl:if><xsl:if test="$breadths | $shareds | $slow-breadths">
 // The way of some onto the tile with the fewest steps still to go; none when none leads there.
 inline std::optional&lt;Side&gt; fewestSteps(const Map&amp; map, const std::vector&lt;int&gt;&amp; steps, Cell tile, const std::vector&lt;Side&gt;&amp; open)
 {
@@ -394,6 +412,49 @@ inline std::optional&lt;Side&gt; fewestSteps(const Map&amp; map, const std::vect
 inline std::optional&lt;Side&gt; breadthFirst(<xsl:value-of select="$search-takes" />)
 {
 	return fewestSteps(maze.map, stepsTo(<xsl:value-of select="$steps-given" />), tile, open);
+}
+</xsl:if><xsl:if test="$slow-breadths">
+// Looks at so many tiles a tick (a sixtieth of a second), out from the quarry a step at
+// a time. Once it has been over them all, what it found is what the walker goes by, and
+// the next search begins.
+inline void searchOn(Thing&amp; walker, const Maze&amp; maze, float elapsed)
+{
+	const Map&amp; map = maze.map;
+	const Hunt&amp; hunt = walker.walk.hunt;
+	SearchSoFar&amp; search = walker.walk.search;
+<xsl:if test="$hunts-dying">	if (!hunt.quarry-&gt;visible) { return; }
+</xsl:if>	const std::vector&lt;bool&gt; shut = shutTiles(maze<xsl:if test="$planned">, true</xsl:if>);
+	const auto begin = [&amp;]
+	{
+		const Cell to = tileUnder(map, *hunt.quarry);
+		search.next = 0;
+		search.steps.assign(shut.size(), -1);
+		search.reached.clear();
+		if (!isTile(map, to)) { return; }
+		search.steps[indexOf(map, to)] = 0;
+		search.reached.push_back(to);
+	};
+	if (search.steps.empty()) { begin(); }
+	search.owed += elapsed * 60;
+	const int ticks = static_cast&lt;int&gt;(search.owed + 0.0001f);
+	search.owed -= static_cast&lt;float&gt;(ticks);
+	for (int left = ticks * hunt.tiles; left > 0; --left)
+	{
+		if (search.next == search.reached.size())
+		{
+			search.found = search.steps;
+			begin();
+			break;
+		}
+		const Cell tile = search.reached[search.next++];
+		for (const Side way : ways)
+		{
+			const Cell from = nextTile(tile, opposite(way));
+			if (!isTile(map, from) || shut[indexOf(map, from)] || search.steps[indexOf(map, from)] &gt;= 0<xsl:if test="$upright"> || !canStep(<xsl:if test="$stood-on">walker, </xsl:if>maze, from, way, shut)</xsl:if>) { continue; }
+			search.steps[indexOf(map, from)] = search.steps[indexOf(map, tile)] + 1;
+			search.reached.push_back(from);
+		}
+	}
 }
 </xsl:if><xsl:if test="$shareds">
 // The same by one map of steps, kept for whoever goes for the same tile while the maze
@@ -489,7 +550,7 @@ inline std::optional&lt;Side&gt; aStar(<xsl:value-of select="$search-takes" />)
 }
 </xsl:if><xsl:if test="$hunts">
 // The way of some that takes a hunter nearest to what it is after.
-inline Side huntersWay(const Thing&amp; walker, const Maze&amp; maze, Cell tile, const std::vector&lt;Side&gt;&amp; open<xsl:if test="$hunts/search and not($planned)">, const std::vector&lt;bool&gt;&amp; shut</xsl:if>)
+inline Side huntersWay(const Thing&amp; walker, const Maze&amp; maze, Cell tile, const std::vector&lt;Side&gt;&amp; open<xsl:if test="$at-once and not($planned)">, const std::vector&lt;bool&gt;&amp; shut</xsl:if>)
 {
 	const Hunt&amp; hunt = walker.walk.hunt;
 <xsl:if test="$hunts-dying">	if (!hunt.quarry-&gt;visible)
@@ -502,6 +563,12 @@ inline Side huntersWay(const Thing&amp; walker, const Maze&amp; maze, Cell tile,
 	if (hunt.partner) { point = point * 2.0f - middleOf(*hunt.partner); }</xsl:if><xsl:if test="$hunts/retreat">
 	const sf::Vector2f away = (middleOf(walker) - middleOf(*hunt.quarry)) / maze.map.tile.x;
 	if (hunt.retreat &amp;&amp; away.x * away.x + away.y * away.y &lt; hunt.within * hunt.within) { point = middleOf(*hunt.retreat); }</xsl:if>
+<xsl:for-each select="$slow-breadths[1]">
+        <xsl:text>&#10;&#9;if (</xsl:text><xsl:if test="$searches-differ or $hunts[not(search)]">hunt.search<xsl:if test="$searches-differ"> == Search::InPieces</xsl:if> &amp;&amp; </xsl:if><xsl:text>!walker.walk.search.found.empty())
+	{
+		if (const std::optional&lt;Side&gt; way = fewestSteps(maze.map, walker.walk.search.found, tile, open)) { return *way; }
+	}</xsl:text>
+      </xsl:for-each>
 <xsl:for-each select="$breadths[1] | $shareds[1] | $dijkstras[1] | $astars[1]">
         <xsl:variable name="asked" select="$searches-differ or $hunts[not(search)]" />
         <xsl:text>&#10;&#9;</xsl:text>
@@ -545,7 +612,7 @@ inline std::optional&lt;Side&gt; chooseWay(const Thing&amp; walker, const Maze&a
 </xsl:when><xsl:otherwise>	const Side back = opposite(walk.way);
 	std::copy_if(ways.begin(), ways.end(), std::back_inserter(open), [&amp;](Side way) { return isOpen(way) &amp;&amp; !(moving &amp;&amp; way == back); });
 	if (open.empty()) { return moving &amp;&amp; isOpen(back) ? std::optional(back) : std::nullopt; }
-</xsl:otherwise></xsl:choose><xsl:variable name="hunter">huntersWay(walker, maze, tile, open<xsl:if test="$hunts/search and not($planned)">, shut</xsl:if>)</xsl:variable>
+</xsl:otherwise></xsl:choose><xsl:variable name="hunter">huntersWay(walker, maze, tile, open<xsl:if test="$at-once and not($planned)">, shut</xsl:if>)</xsl:variable>
 <xsl:if test="$wanders">	<xsl:if test="$hunts">if (walk.told == Walk::Told::Hunt) { return <xsl:value-of select="$hunter" />; }
 	</xsl:if>const float pick = std::uniform_real_distribution&lt;float&gt;(0, static_cast&lt;float&gt;(open.size()))(random);
 	return open[std::min(static_cast&lt;std::size_t&gt;(pick), open.size() - 1)];
@@ -567,6 +634,7 @@ inline void walk(Thing&amp; walker, const Maze&amp; maze, float elapsed<xsl:if t
 </xsl:if><xsl:if test="$walkers[count(. | $dying) = count($dying)]">	if (!walker.visible) { return; }
 </xsl:if><xsl:if test="$walkers[(. | ancestor::group)[count(. | $leaping) = count($leaping)]]">	if (walker.leap) { return; }
 </xsl:if><xsl:if test="not($upright)">	if (walk.told == Walk::Told::Nothing<xsl:if test="$followers"> || walker.path</xsl:if>) { return; }
+</xsl:if><xsl:if test="$slow-breadths">	if (walk.told == Walk::Told::Hunt &amp;&amp; walk.hunt.tiles > 0) { searchOn(walker, maze, elapsed); }
 </xsl:if>	const Cell tile = tileUnder(maze.map, walker);
 	const bool onMap = isTile(maze.map, tile);
 	const sf::Vector2f middle = middleOfTile(maze.map, tile) - walker.size / 2.0f; // where it is in the middle of its tile

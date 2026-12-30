@@ -10,6 +10,7 @@
 #include "game/parts.h"
 #include "game/types.h"
 #include "play/geometry.h"
+#include "play/ripple.h"
 
 #include <string>
 #include <vector>
@@ -61,6 +62,7 @@ namespace xge
 		// Most things stand still: that is seen by comparing, with no sums.
 		const Vector2f still;
 		if (object.velocity == still && object.riding == still) { return still; }
+		if (ripples(object)) { return object.riding * t; }
 		return (object.animation.frames.shows().stepped ? object.velocity * object.animation.share : object.velocity * t) + object.riding * t;
 	}
 

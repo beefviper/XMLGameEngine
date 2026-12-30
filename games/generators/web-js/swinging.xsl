@@ -109,7 +109,7 @@ function swayAll(seconds) {
   for (const thing of current().things) {
     if (!thing.sway) continue;
     thing.swayed += seconds;
-    const heading = thing.sway.from + thing.sway.degrees * sine(360 * thing.swayed / thing.sway.seconds);
+    const heading = thing.sway.from + thing.sway.degrees * </xsl:text><xsl:value-of select="$exact-sine" /><xsl:text>(360 * thing.swayed / thing.sway.seconds);
     thing.spin = (heading - thing.heading) / seconds;
   }
 }
@@ -125,7 +125,7 @@ function swing(thing, isHeld, from, degrees, lasts, seconds) {
   thing.spin = 0;
   if (stroke === thing.stroke) return;
   thing.stroke = stroke;
-  const turned = degrees * (1 - cosine(180 * stroke)) / 2;
+  const turned = degrees * (1 - </xsl:text><xsl:value-of select="$exact-cosine" /><xsl:text>(180 * stroke)) / 2;
   thing.spin = (from + turned - thing.heading) / seconds;
 }
 </xsl:text>
@@ -138,8 +138,8 @@ function swing(thing, isHeld, from, degrees, lasts, seconds) {
 // Where on the screen the point is that a thing turns about.
 function hingeOf({ x, y, width, height, heading, pivot }) {
   return {
-    x: x + width / 2 + pivot.x * cosine(heading) - pivot.y * sine(heading),
-    y: y + height / 2 + pivot.x * sine(heading) + pivot.y * cosine(heading),
+    x: x + width / 2 + pivot.x * </xsl:text><xsl:value-of select="$exact-cosine" /><xsl:text>(heading) - pivot.y * </xsl:text><xsl:value-of select="$exact-sine" /><xsl:text>(heading),
+    y: y + height / 2 + pivot.x * </xsl:text><xsl:value-of select="$exact-sine" /><xsl:text>(heading) + pivot.y * </xsl:text><xsl:value-of select="$exact-cosine" /><xsl:text>(heading),
   };
 }
 

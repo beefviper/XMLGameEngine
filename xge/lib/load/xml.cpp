@@ -10,6 +10,7 @@
 #include "load/places.h"
 #include "load/reading.h"
 #include "load/spelling.h"
+#include "play/sums.h"
 #include "verbs/verb.h"
 
 #include <algorithm>
@@ -1859,7 +1860,11 @@ namespace xge
 			for (const auto& [tag, child] : Children(collisions))
 			{
 				if (tag == "off") { collisionData.off = true; }
-				else if (tag == "lockstep") { collisionData.lockstep = true; }
+				else if (tag == "lockstep")
+				{
+					collisionData.lockstep = true;
+					collisionData.march = readNamed(*child, "method", kMarchNames, March::Each, collisionsHere + " > <lockstep>");
+				}
 				else if (tag == "type") { collisionData.type = readText(*child) == "pixel" ? CollisionType::Pixel : CollisionType::Box; }
 				else if (tag == "solid")
 				{
@@ -2212,6 +2217,7 @@ namespace xge
 			// An inner group's touches add to and change its outer group's.
 			{ "collisions", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.writtenCollisionData = readCollisions(node, where, into.writtenCollisionData); } },
 			{ "hears", readHears },
+			{ "shifts", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.shifts = readCount(node, where); } },
 			// An inner group's timers come after its outer group's.
 			{ "timers", [](const XmlNode& node, WrittenObject& into, const std::string& where) { for (WrittenTimer& timer : readTimers(&node, where)) { into.timers.push_back(std::move(timer)); } } },
 		};
@@ -3886,6 +3892,11 @@ namespace xge
 				if (physics.method == Physics::Method::Swept) { fail("<physics>", "swept has no small steps, so no <rate>"); }
 				physics.rate = std::stof(readText(*rate));
 			}
+			if (const auto fraction = findChild(node, "fraction"))
+			{
+				if (physics.method != Physics::Method::Whole) { fail("<physics>", "only whole counts places in bits, so only it has a <fraction>"); }
+				physics.fraction = std::stoi(readText(*fraction));
+			}
 			if (const auto way = findChild(node, "nearby"))
 			{
 				nearWay.method = readNamed(*way, "method", kNearNames, NearWay::Method::Sorted, "<nearby>");
@@ -3894,6 +3905,30 @@ namespace xge
 					if (nearWay.method != NearWay::Method::Grid) { fail("<nearby>", "only a grid has a <cell>"); }
 					nearWay.cell = std::stof(readText(*cell));
 				}
+				if (const auto row = findChild(way.get(), "row"))
+				{
+					if (nearWay.method != NearWay::Method::Rows) { fail("<nearby>", "only rows have a <row>"); }
+					nearWay.cell = std::stof(readText(*row));
+				}
+			}
+		}
+
+		// <sums> (optional): <angles> and <distances>, each by its method.
+		void readSums(const Children& top, Sums& sums)
+		{
+			const XmlNode* node = top.find("sums");
+			if (!node) { return; }
+			if (const auto angles = findChild(node, "angles"))
+			{
+				const bool table = angles->getAttribute("method") == "table";
+				const auto directions = findChild(angles.get(), "directions");
+				if (table) { sums.directions = directions ? std::stoi(readText(*directions)) : Sums::kUsualDirections; }
+				else if (directions) { fail("<angles>", "exact angles are any there are, so no <directions>"); }
+				if (table && !canFace(sums.directions)) { fail("<angles>", "<directions> goes by fours, from 4 to 256"); }
+			}
+			if (const auto distances = findChild(node, "distances"))
+			{
+				sums.distances = readNamed(*distances, "method", kDistanceNames, Sums::Distances::Exact, "<distances>");
 			}
 		}
 
@@ -4171,6 +4206,7 @@ namespace xge
 
 		readWindow(*window, windowDesc);
 		readPhysics(top, data.physics, data.nearWay);
+		readSums(top, data.sums);
 
 		// load variables
 		readVariables(variablesNode, "<variables>", writtenVariables);

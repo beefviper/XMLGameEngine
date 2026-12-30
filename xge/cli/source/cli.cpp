@@ -210,8 +210,11 @@ namespace xge
 			if (arg == "--seed")   return 's';
 			if (arg == "--physics") return 'Y';
 			if (arg == "--physics-rate") return 'R';
+			if (arg == "--physics-fraction") return 'Z';
 			if (arg == "--search") return 'H';
 			if (arg == "--nearby") return 'N';
+			if (arg == "--directions") return 'D';
+			if (arg == "--distances") return 'I';
 			if (arg == "--measure") return 'W';
 			if (arg == "--measure-to") return 'X';
 			if (arg == "--keys")   return 'k';
@@ -250,6 +253,9 @@ namespace xge
 			case 's': return "seed";
 			case 'Y': return "physics";
 			case 'R': return "steps a second";
+			case 'Z': return "bits";
+			case 'D': return "number of directions";
+			case 'I': return "distances";
 			case 'H': return "search";
 			case 'k': return "file";
 			case 'd': return "file";
@@ -280,6 +286,7 @@ namespace xge
 		bool havePhysics = false;
 		bool haveSearch = false;
 		bool haveRate = false;
+		bool haveFraction = false;
 
 		// Several only for --check and its like, which may come after them: worked out at the end.
 		auto setGame = [&](const std::string& game)
@@ -417,6 +424,36 @@ namespace xge
 				}
 				physics.rate = static_cast<float>(wholeNumber(value, "--physics-rate", 1));
 				haveRate = true;
+				break;
+			case 'Z':
+				if (haveFraction)
+				{
+					throw CliError("--physics-fraction was given more than once");
+				}
+				physics.fraction = static_cast<int>(wholeNumber(value, "--physics-fraction", 0));
+				if (physics.fraction > Physics::kMostFraction)
+				{
+					throw CliError("--physics-fraction is at most 16 bits");
+				}
+				haveFraction = true;
+				break;
+			case 'D':
+				if (options.sums.directions)
+				{
+					throw CliError("--directions was given more than once");
+				}
+				options.sums.directions = static_cast<int>(wholeNumber(value, "--directions", 4));
+				if (!canFace(*options.sums.directions))
+				{
+					throw CliError("--directions goes by fours, from 4 to 256");
+				}
+				break;
+			case 'I':
+				if (options.sums.distances)
+				{
+					throw CliError("--distances was given more than once");
+				}
+				options.sums.distances = methodNamed(kDistanceNames, "distances", value);
 				break;
 			case 'N':
 				if (options.nearWay)
@@ -741,6 +778,10 @@ namespace xge
 		{
 			throw CliError("--physics-rate is how many steps a second --physics stepped or whole takes; give one of them too");
 		}
+		if (haveFraction && physics.method != Physics::Method::Whole)
+		{
+			throw CliError("--physics-fraction is how many bits of a place --physics whole keeps for its part of a pixel; give that too");
+		}
 		if (havePhysics) { options.physics = physics; }
 		if (options.measure && (options.check || options.test || options.makeDemo || options.pack || haveGenerate))
 		{
@@ -878,9 +919,17 @@ namespace xge
 			"                       whole (those in whole numbers)\n"
 			"  --physics-rate <n>   with --physics stepped or whole, at least n steps a second\n"
 			"                       (default 200)\n"
+			"  --physics-fraction <n>  with --physics whole, n bits of a place for its part of\n"
+			"                       a pixel, 0 to 16 (default 16)\n"
 			"  --nearby <name>      how the pairs near enough to touch are found, in place of the\n"
-			"                       game's <nearby>: pairs (each looked at), grid or\n"
-			"                       sorted (a list from left to right, the usual one)\n"
+			"                       game's <nearby>: pairs (each looked at), grid,\n"
+			"                       sorted (a list from left to right, the usual one), tiles\n"
+			"                       (what stands under each that moves) or rows (strips\n"
+			"                       across the screen)\n"
+			"  --directions <n>     things face only n ways, their sines looked up in a table, in\n"
+			"                       place of the game's <angles>\n"
+			"  --distances <name>   how far apart things are, in place of the game's <distances>:\n"
+			"                       exact (the usual one) or rough (with no square root)\n"
 			"  --search <name>      how every hunter that searches finds its way through a maze,\n"
 			"                       in place of what its <search> says:\n"
 			"                       breadth (out from its target, the usual one), dijkstra (slow\n"

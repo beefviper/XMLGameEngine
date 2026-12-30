@@ -7,14 +7,20 @@
 <!-- An animation that keeps a beat: its seconds may change as it goes on, each picture
      may do something as it comes up, and with <stepped /> the thing moves only then, by
      all the way it would have gone since the picture before. A block of things in
-     <lockstep /> turns back at a side of the window together, and is moved together. -->
+     <lockstep /> turns back at a side of the window together, and is moved together. By
+     the method `block` it is looked for as one thing (nearby.xsl); by `ripple` one of it
+     moves a tick. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="to-a-beat" select="$moving-looks[not(@from)][stepped or seconds[@update = 'live'] or frame/*[not(self::bitmap or self::seconds or self::hitbox)]]" />
   <xsl:variable name="marching" select="$to-a-beat[not(once or then or frame/seconds or frame/hitbox or ../../sprite[2])]" />
   <xsl:variable name="marchers" select="$kinds[.//sprite/animation[count(. | $marching) = count($marching)]]" />
-  <xsl:variable name="striders" select="$marchers[.//stepped]" />
+  <xsl:variable name="rippling" select="$grids[collisions/lockstep/@method = 'ripple']" />
+  <!-- one that ripples only shows its pictures by the beat -->
+  <xsl:variable name="steppers-on" select="$marchers[.//stepped][count(. | $rippling) != count($rippling)]" />
+  <!-- what does not go by its speed alone -->
+  <xsl:variable name="striders" select="$steppers-on | $rippling" />
   <xsl:variable name="came-up" select="$marching/frame/*[not(self::bitmap)]" />
   <xsl:variable name="in-lockstep" select="$grids[collisions/lockstep]" />
 
@@ -72,27 +78,28 @@
   <!-- in a Thing -->
   <xsl:template name="stride-fields">
     <xsl:if test="$striders"><xsl:text>	float stride = 1; // how many frames' way it goes in this one
-	float sinceStep = 0; // the seconds since it last moved, when it goes by steps
+</xsl:text></xsl:if>
+    <xsl:if test="$steppers-on"><xsl:text>	float sinceStep = 0; // the seconds since it last moved, when it goes by steps
 	float steppedFrom = 0; // where across it then was
 </xsl:text></xsl:if>
   </xsl:template>
 
   <xsl:template name="march-verb">
     <xsl:if test="$marching">
-// On to its next picture at each beat: true when one has just come up.<xsl:if test="$striders"> What goes
+// On to its next picture at each beat: true when one has just come up.<xsl:if test="$steppers-on"> What goes
 // by steps moves only then, by all the way it would have gone since it last did.</xsl:if>
 inline bool march(Thing&amp; thing, float beat, float elapsed)
 {
-<xsl:if test="$striders">	thing.stride = 0;
+<xsl:if test="$steppers-on">	thing.stride = 0;
 </xsl:if>	if (!thing.visible) { return false; }
 	thing.shownFor += elapsed;
-<xsl:if test="$striders">	thing.sinceStep += elapsed;
+<xsl:if test="$steppers-on">	thing.sinceStep += elapsed;
 </xsl:if>	if (thing.shownFor &lt; beat - slack) { return false; }
 	const std::vector&lt;Frame&gt;&amp; frames = thing.animation->frames;
 	thing.shownFor = std::max(0.0f, thing.shownFor - beat);
 	thing.at = (thing.at + 1) % frames.size();
 	thing.picture = frames[thing.at].picture;
-<xsl:if test="$striders">	thing.stride = thing.sinceStep / elapsed;
+<xsl:if test="$steppers-on">	thing.stride = thing.sinceStep / elapsed;
 	thing.sinceStep = 0;
 	thing.steppedFrom = thing.position.x;
 </xsl:if>	return true;
@@ -115,6 +122,7 @@ inline bool march(Thing&amp; thing, float beat, float elapsed)
   <xsl:template match="collisions/lockstep" mode="knows">
     <xsl:choose>
       <xsl:when test="count(../.. | $in-lockstep) != count($in-lockstep)">of what is not one group</xsl:when>
+      <xsl:when test="@method = 'ripple' and $steppers-on">of a ripple beside others that step</xsl:when>
       <xsl:when test="../collision[@edge][bounce][not(@edge = 'horizontal' or @edge = 'left' or @edge = 'right')]">that turns at the top or bottom</xsl:when>
       <xsl:when test="../collision[bounce/node() or (@class or @object) and move]">with more than turning back at a side</xsl:when>
     </xsl:choose>
@@ -124,15 +132,59 @@ inline bool march(Thing&amp; thing, float beat, float elapsed)
   <!-- if (turnBack(shards, side)) { ... } -->
   <xsl:template match="group[collisions/lockstep]/collisions/collision[@edge]/bounce" mode="refusable"><xsl:text>turnBack(</xsl:text><xsl:apply-templates select="ancestor::group[1]" mode="field" />, side)</xsl:template>
   <xsl:template match="group[collisions/lockstep]/collisions/collision[@edge]/bounce" mode="statement" priority="2"><xsl:apply-templates select="." mode="refusable" />;</xsl:template>
+  <xsl:template match="lockstep/@method" mode="knows" />
   <xsl:template match="group[collisions/lockstep]/collisions/collision/move" mode="statement" priority="2">
-    <xsl:text>for (Thing&amp; each : </xsl:text><xsl:apply-templates select="ancestor::group[1]" mode="field" /><xsl:text>) { each.position.</xsl:text>
+    <xsl:variable name="ripples" select="../../lockstep/@method = 'ripple'" />
+    <xsl:choose>
+      <xsl:when test="$ripples"><xsl:apply-templates select="ancestor::group[1]" mode="field" /><xsl:text>Round.asked.</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>for (Thing&amp; each : </xsl:text><xsl:apply-templates select="ancestor::group[1]" mode="field" /><xsl:text>) { each.position.</xsl:text></xsl:otherwise>
+    </xsl:choose>
     <xsl:choose>
       <xsl:when test="@direction = 'left'">x -= </xsl:when>
       <xsl:when test="@direction = 'right'">x += </xsl:when>
       <xsl:when test="@direction = 'up'">y -= </xsl:when>
       <xsl:otherwise>y += </xsl:otherwise>
     </xsl:choose>
-    <xsl:apply-templates select="." mode="value" /><xsl:text>; }</xsl:text>
+    <xsl:apply-templates select="." mode="value" /><xsl:text>;</xsl:text><xsl:if test="not($ripples)"> }</xsl:if>
+  </xsl:template>
+
+  <!-- after Thing -->
+  <xsl:template name="ripple-verb">
+    <xsl:if test="$rippling">
+// A round of a block that ripples: whose turn it is next, one past it; how far each goes
+// in it; what is added to the next one; and the ticks owed.
+struct Round
+{
+	std::size_t next = 0;
+	sf::Vector2f step;
+	sf::Vector2f asked;
+	float owed = 0;
+};
+
+// One of a block goes a tick (a sixtieth of a second), the last first, by as far as all
+// of them would have gone in a tick each: so the fewer are left the faster they go.
+template &lt;typename Things&gt;
+void rippleOn(Things&amp; block, Round&amp; round, float elapsed)
+{
+	const auto passGone = [&amp;] { while (round.next > 0 &amp;&amp; !block[round.next - 1].visible) { --round.next; } };
+	for (Thing&amp; thing : block) { thing.stride = 0; } // not by its speed
+	for (round.owed += elapsed * 60; round.owed > 0.9999f; --round.owed)
+	{
+		passGone();
+		if (round.next == 0)
+		{
+			const auto first = std::find_if(block.begin(), block.end(), [](const Thing&amp; thing) { return thing.visible; });
+			if (first == block.end()) { return; }
+			round.step = first->velocity * static_cast&lt;float&gt;(block.size()) / 60.0f + round.asked;
+			round.asked = {};
+			round.next = block.size();
+			passGone();
+		}
+		--round.next;
+		block[round.next].position += round.step;
+	}
+}
+</xsl:if>
   </xsl:template>
 
   <xsl:template match="lockstep" mode="verb">
@@ -150,7 +202,7 @@ inline std::vector&lt;Side&gt; sidesPast(const Thing&amp; thing)
 }
 </xsl:if>
 <xsl:if test="$in-lockstep//collision[@edge]/bounce">
-// A block of things turns back at a side of the window together<xsl:if test="$striders">, out of the step
+// A block of things turns back at a side of the window together<xsl:if test="$steppers-on">, out of the step
 // that took it there</xsl:if>; false when it is on its way back already.
 template &lt;typename Things&gt;
 bool turnBack(Things&amp; block, Side side)
@@ -160,7 +212,7 @@ bool turnBack(Things&amp; block, Side side)
 	for (Thing&amp; thing : block)
 	{
 		thing.velocity.x = -speed;
-<xsl:if test="$striders">		thing.position.x = thing.steppedFrom;
+<xsl:if test="$steppers-on">		thing.position.x = thing.steppedFrom;
 </xsl:if>	}
 	return true;
 }

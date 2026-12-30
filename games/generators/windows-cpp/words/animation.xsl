@@ -170,7 +170,7 @@ inline void show(Thing&amp; thing, const Animation&amp; animation)
 {
 	show(thing, *animation.frames.front().picture);
 	thing.animation = &amp;animation;
-<xsl:if test="$striders">	thing.sinceStep = 0;
+<xsl:if test="$steppers-on">	thing.sinceStep = 0;
 </xsl:if>}
 
 <xsl:if test="$moving-looks[count(. | $marching) != count($marching)]">// On to its next picture when this one's time is up<xsl:if test="$ending">; true when that was the last

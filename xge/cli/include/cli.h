@@ -8,6 +8,7 @@
 #include "audio/audio.h"
 #include "engine/log.h"
 #include "play/physics.h"
+#include "play/sums.h"
 #include "play/search.h"
 #include "window/window.h"
 #include "xml/document.h"
@@ -99,6 +100,8 @@ namespace xge
 		// How the near pairs of every game are found, in place of what its
 		// file says (--nearby).
 		std::optional<NearWay> nearWay;
+		// How the hard sums are done, whatever the game's <sums> says.
+		GivenSums sums;
 		// --search NAME: how a hunter finds its way through a maze.
 		std::optional<WaySearch> search;
 

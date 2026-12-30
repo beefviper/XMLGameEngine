@@ -43,25 +43,31 @@ namespace xge
 
 		// Out from the target, each tile whose step leads onto one already
 		// reached: each first reached is as few steps away as it can be.
-		void spread(const Ground& ground, Tile there, std::vector<int>& steps, std::vector<Tile>& queue)
+		void begin(const Ground& ground, Tile there, std::vector<int>& steps, std::vector<Tile>& queue)
 		{
 			steps.assign(tilesOf(ground), -1);
 			queue.clear();
 			if (!ground.holds(there)) { return; }
 			queue.push_back(there);
 			steps[placeOf(ground, there)] = 0;
-			for (std::size_t next = 0; next < queue.size(); ++next)
+		}
+
+		void spreadFrom(const Ground& ground, Tile tile, std::vector<int>& steps, std::vector<Tile>& queue)
+		{
+			const int further = steps[placeOf(ground, tile)] + 1;
+			for (const Direction way : kWays)
 			{
-				const Tile tile = queue[next];
-				const int further = steps[placeOf(ground, tile)] + 1;
-				for (const Direction way : kWays)
-				{
-					const Tile from = before(tile, way);
-					if (!ground.holds(from) || steps[placeOf(ground, from)] >= 0 || !ground.leads(from, way)) { continue; }
-					steps[placeOf(ground, from)] = further;
-					queue.push_back(from);
-				}
+				const Tile from = before(tile, way);
+				if (!ground.holds(from) || steps[placeOf(ground, from)] >= 0 || !ground.leads(from, way)) { continue; }
+				steps[placeOf(ground, from)] = further;
+				queue.push_back(from);
 			}
+		}
+
+		void spread(const Ground& ground, Tile there, std::vector<int>& steps, std::vector<Tile>& queue)
+		{
+			begin(ground, there, steps, queue);
+			for (std::size_t next = 0; next < queue.size(); ++next) { spreadFrom(ground, queue[next], steps, queue); }
 			countWork(Deed::Tiles, queue.size());
 		}
 	}
@@ -97,21 +103,58 @@ namespace xge
 	{
 		if (by == WaySearch::Dijkstra || by == WaySearch::AStar) { return cheapest(ground, here, there, choices, by == WaySearch::AStar); }
 
-		const std::vector<int>& from = by == WaySearch::Shared ? shared(ground, there) : distances(ground, there);
+		return fewest(by == WaySearch::Shared ? shared(ground, there) : distances(ground, there), ground, here, choices);
+	}
+
+	std::optional<Direction> Searcher::fewest(const std::vector<int>& steps, const Ground& ground, Tile here, const std::vector<Direction>& choices)
+	{
 		std::optional<Direction> best;
-		int fewest = 0;
+		int least = 0;
 		for (const Direction way : choices)
 		{
 			const Tile next = here.next(way);
 			if (!ground.holds(next)) { continue; }
-			const int away = from[placeOf(ground, next)];
-			if (away >= 0 && (!best || away < fewest))
+			const int away = steps[placeOf(ground, next)];
+			if (away >= 0 && (!best || away < least))
 			{
 				best = way;
-				fewest = away;
+				least = away;
 			}
 		}
 		return best;
+	}
+
+	PiecemealSearch& Searcher::piecemeal(std::size_t hunter)
+	{
+		if (piecemeals.size() <= hunter) { piecemeals.resize(hunter + 1); }
+		return piecemeals[hunter];
+	}
+
+	void PiecemealSearch::goOn(const Ground& ground, Tile there, int tiles, int order)
+	{
+		if (order != asked || columns != ground.columns || steps.size() != tilesOf(ground))
+		{
+			asked = order;
+			columns = ground.columns;
+			last.clear();
+			next = 0;
+			begin(ground, there, steps, queue);
+		}
+		unsigned long long looked = 0;
+		for (int left = tiles; left > 0; --left)
+		{
+			if (next == queue.size())
+			{
+				std::swap(last, steps);
+				next = 0;
+				begin(ground, there, steps, queue);
+				break;
+			}
+			spreadFrom(ground, queue[next], steps, queue);
+			++next;
+			++looked;
+		}
+		countWork(Deed::Tiles, looked);
 	}
 
 	// The maze is looked over once, tile by tile, and a map made of one that

@@ -12,6 +12,7 @@
 #include "play/geometry.h"
 #include "play/nearby.h"
 #include "play/physics.h"
+#include "play/ripple.h"
 #include "play/search.h"
 
 #include <array>
@@ -92,6 +93,11 @@ namespace xge
 		std::int64_t wentX{}, wentY{};            // in the last step
 		bool known{ false };                      // its place and parts are the object's
 		bool fractions{ false };                  // it is moved with fractions
+		// What its coarse place left out of how far it had gone, for the next
+		// frame, if it is still there by then.
+		ObjectId restOf{};
+		Vector2f restAt;
+		std::int64_t restX{}, restY{};
 	};
 
 	// What a move in small steps (moveStepped) keeps besides: how far each
@@ -147,6 +153,23 @@ namespace xge
 		std::vector<Earlier> earlier;
 		std::vector<unsigned long long> paired;   // by thing: the last one its pair with was looked up for
 		unsigned long long lookups{ 0 };
+
+		// Each <lockstep method="block"> formation: looked for as one thing,
+		// numbered after the objects, its way worked out once.
+		struct Block
+		{
+			int lockstep{};
+			std::vector<std::size_t> members;
+			// The last way worked out for one, and of what.
+			bool known{ false };
+			Vector2f velocity, riding, gained;
+			float share{};
+			Vector2f motion;
+		};
+		std::vector<Block> blocks;
+		std::vector<std::size_t> blockOf;      // by object: which block, or none
+		std::vector<Box> covers;               // what Nearby looks at: each reach, then each block's
+		std::vector<char> stirs;               // and which of those move (Nearby::kMoves)
 	};
 
 	// What a game says should happen, asked by playOneFrame as each moment
@@ -159,6 +182,9 @@ namespace xge
 
 		// How things are moved and their touches found.
 		virtual Physics physics() const noexcept { return {}; }
+		// Its <lockstep method="ripple"> formations, by their number.
+		std::map<int, Ripple>& rippleRounds() noexcept { return rippling; }
+		void join(const Object& object);
 		// How the pairs near enough to touch are found.
 		virtual NearWay nearWay() const noexcept { return {}; }
 
@@ -295,6 +321,7 @@ namespace xge
 		std::vector<signed char> answered;
 		std::map<std::string, MazeGrid> mazeGrids;
 		MoveLists roomToMove;
+		std::map<int, Ripple> rippling;
 		Searcher finder;
 	};
 

@@ -12,6 +12,7 @@
 #include "play/collision.h"
 #include "play/executor.h"
 #include "play/geometry.h"
+#include "play/sums.h"
 #include "verbs/verb.h"
 
 #include <algorithm>
@@ -78,7 +79,7 @@ namespace xge
 		if (sight)
 		{
 			const Vector2f way = end - start;
-			const float apart = lengthOf(way);
+			const float apart = howFar(way);
 			if (apart > sight->reach) { return false; }
 			if (sight->angle < kAllRound && apart > 0.0f && std::abs(turnBetween(faces(watcher), headingOf(way))) > sight->angle * 0.5f) { return false; }
 			if (crossesOne(start, end, sight->past, &watcher, &thing)) { return false; }
@@ -105,7 +106,7 @@ namespace xge
 				if (std::none_of(hearer.kind->collisionData.others.begin(), hearer.kind->collisionData.others.end(), [](const CollisionRule& rule) { return rule.heard; })) { continue; }
 				const Object* maker = find(noise.maker);
 				if (!maker) { break; }
-				if (lengthOf(middleOf(hearer) - noise.from) > noise.reach || crossesOne(noise.from, middleOf(hearer), noise.past, &hearer, maker)) { continue; }
+				if (howFar(middleOf(hearer) - noise.from) > noise.reach || crossesOne(noise.from, middleOf(hearer), noise.past, &hearer, maker)) { continue; }
 
 				const std::shared_ptr<const Kind> kind = hearer.kind;
 				const std::string look = hearer.lookName();
@@ -187,7 +188,7 @@ namespace xge
 			if (angle < kAllRound) { cone.push_back(from); }
 			for (int i = 0; i <= rays; ++i)
 			{
-				Vector2f way = ahead(first + angle * static_cast<float>(i) / static_cast<float>(rays)) * reach;
+				Vector2f way = exactlyAhead(first + angle * static_cast<float>(i) / static_cast<float>(rays)) * reach;
 				if (inside) { way = way * shareInside(from, way, window); }
 				float share = 1.0f;
 				const Box line = sweptBox({ from, {} }, way);

@@ -73,6 +73,7 @@ struct Cell
 constexpr sf::Vector2f nowhere{ -1000000, -1000000 };
 </xsl:text>
     </xsl:if>
+    <xsl:call-template name="sums-verbs" />
     <xsl:call-template name="whole-type" />
     <xsl:text>
 // Something on the screen: where its top left is, how it moves in pixels a
@@ -111,6 +112,7 @@ struct Thing
     <xsl:if test="$gaining">&#9;sf::Vector2f acceleration; // what it gains in speed, a second&#10;</xsl:if>
     <xsl:if test="$riders">&#9;sf::Vector2f riding; // how fast <xsl:choose><xsl:when test="//ride">what it stands on</xsl:when><xsl:otherwise>what carries it</xsl:otherwise></xsl:choose> takes it along&#10;<xsl:if test="$flowing">&#9;float off = 0; // how far its middle is from that&#10;</xsl:if><xsl:if test="//ride">&#9;bool rode = false; // something took it along in the last frame&#10;</xsl:if></xsl:if>
     <xsl:call-template name="stride-fields" />
+    <xsl:if test="$shared-out">&#9;float untold = 0; // the seconds since its timers were last looked at&#10;</xsl:if>
     <xsl:call-template name="carry-fields" />
     <xsl:call-template name="altitude-fields" />
     <xsl:call-template name="light-fields" />
@@ -132,6 +134,8 @@ struct Thing
     <xsl:call-template name="same-field" />
     <xsl:call-template name="whole-fields" />
     <xsl:text>};&#10;</xsl:text>
+    <xsl:call-template name="shift-type" />
+    <xsl:call-template name="ripple-verb" />
     <xsl:if test="$grids[@placed = 'rows' or not(@many)]"><xsl:call-template name="arrange" /></xsl:if>
     <xsl:call-template name="fit-verb" />
     <xsl:call-template name="start-verb" />
@@ -343,6 +347,8 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$stopped-steering">&#9;&#9;std::set&lt;Key&gt; standing; // down, but moving nothing since a stop, until any is let go&#10;</xsl:if>
     <xsl:if test="$stopped-by-pads">&#9;&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; standingPads;&#10;</xsl:if>
     <xsl:call-template name="moment-fields" />
+    <xsl:if test="$shared-out">&#9;&#9;Shifts shifts;&#10;</xsl:if>
+    <xsl:for-each select="$rippling"><xsl:text>&#9;&#9;Round </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>Round;&#10;</xsl:text></xsl:for-each>
     <xsl:call-template name="noise-field" />
     <xsl:if test="$mouse"><xsl:if test="not($kept-down)">&#10;</xsl:if>&#9;&#9;sf::Vector2f pointer{ -1, -1 }; // where the mouse was last&#10;</xsl:if>
     <xsl:if test="$sticks">&#9;&#9;std::array&lt;sf::Vector2f, 2&gt; sticks{ sf::Vector2f{ windowWidth, windowHeight } / 2.0f, sf::Vector2f{ windowWidth, windowHeight } / 2.0f }; // where each pad's was&#10;</xsl:if>
@@ -678,6 +684,7 @@ constexpr float slack = 0.0001f;
     </xsl:if>
     <xsl:if test="$its/altitude | $its/member/altitude"><xsl:value-of select="concat('&#9;&#9;flyOn(', $list, ', elapsed);&#10;')" /></xsl:if>
     <xsl:variable name="rides" select="$its//ride | $its//collisions//carry" />
+    <xsl:for-each select="$its[count(. | $rippling) = count($rippling)]"><xsl:variable name="block"><xsl:apply-templates select="." mode="field" /></xsl:variable><xsl:value-of select="concat('&#9;&#9;rippleOn(', $block, ', ', $block, 'Round, elapsed);&#10;')" /></xsl:for-each>
     <xsl:variable name="going"><xsl:choose><xsl:when test="$rides or $its[count(. | $striders) = count($striders)]">motion(*thing)</xsl:when><xsl:otherwise>thing->velocity</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:if test="$rides"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { ', substring('thing->rode = thing->riding != sf::Vector2f{}; ', 1, 47 * boolean(//ride)), 'thing->riding = {}; }', substring(' // until it is touched again', 1, 29 * boolean($its//ride)), '&#10;')" /></xsl:if>
     <xsl:if test="$its//collisions//carry"><xsl:call-template name="take-along"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:if>
@@ -931,7 +938,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
         <xsl:when test="$headings">
           <xsl:text>		sprite.setOrigin(sprite.getLocalBounds().size / 2.0f);
 		sprite.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text> + thing.size / 2.0f);
-		sprite.setRotation(sf::degrees(std::round(thing.heading)));
+		sprite.setRotation(sf::degrees(std::round(</xsl:text><xsl:call-template name="seen-turned"><xsl:with-param name="heading" select="'thing.heading'" /></xsl:call-template><xsl:text>)));
 </xsl:text>
           <xsl:if test="$mirrors">&#9;&#9;const bool turned = thing.mirror == thing.toward; // the other way round while it goes the way its mirror is for&#10;</xsl:if>
         </xsl:when>

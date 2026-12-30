@@ -36,14 +36,53 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="anglesMethodType">
+    <xs:annotation>
+      <xs:documentation>exact: each sine worked out; table: looked up, for so many ways to face</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="exact" />
+      <xs:enumeration value="table" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="distancesMethodType">
+    <xs:annotation>
+      <xs:documentation>exact: the square root; rough: the longer side and half the shorter</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="exact" />
+      <xs:enumeration value="rough" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="lockstepMethodType">
+    <xs:annotation>
+      <xs:documentation>each: every one moved by itself, all alike, as when left out; block: moved and looked for as one thing; ripple: one of them moved a tick, so fewer go faster</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="each" />
+      <xs:enumeration value="block" />
+      <xs:enumeration value="ripple" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="fractionBitsType">
+    <xs:restriction base="xs:nonNegativeInteger">
+      <xs:maxInclusive value="16" />
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="nearMethodType">
     <xs:annotation>
-      <xs:documentation>pairs: each two that could touch looked at; grid: those that share a cell of the window; sorted: those that overlap in a list by their left sides</xs:documentation>
+      <xs:documentation>pairs: each two that could touch looked at; grid: those that share a cell of the window; sorted: those that overlap in a list by their left sides; tiles: for each that moves, what stands on the tiles under it; rows: those on the same strip of the screen</xs:documentation>
     </xs:annotation>
     <xs:restriction base="xs:string">
       <xs:enumeration value="pairs" />
       <xs:enumeration value="grid" />
       <xs:enumeration value="sorted" />
+      <xs:enumeration value="tiles" />
+      <xs:enumeration value="rows" />
     </xs:restriction>
   </xs:simpleType>
 
@@ -2414,6 +2453,13 @@
             <xs:documentation>The first step of the shortest way through the maze to the target's tile, not the next tile nearest it; method: how that is worked out, breadth when left out</xs:documentation>
           </xs:annotation>
           <xs:complexType>
+            <xs:sequence>
+              <xs:element name="tiles" type="xs:positiveInteger" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>breadth: how many tiles it looks at a tick (a sixtieth of a second), going by the last way found meanwhile; left out: all at once</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+            </xs:sequence>
             <xs:attribute name="method" type="searchMethodType" />
           </xs:complexType>
         </xs:element>
@@ -3878,10 +3924,13 @@
           <xs:documentation><![CDATA[off: no touches until a rule turns them on; left out, a <collisions> is on]]></xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:element name="lockstep" type="emptyType" minOccurs="0">
+      <xs:element name="lockstep" minOccurs="0">
         <xs:annotation>
           <xs:documentation>lockstep: the group moves as one block (a member at an edge turns them all)</xs:documentation>
         </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="method" type="lockstepMethodType" />
+        </xs:complexType>
       </xs:element>
       <xs:element name="type" type="collisionShapeType" minOccurs="0" />
       <xs:element name="solid" minOccurs="0" maxOccurs="unbounded">
@@ -4158,6 +4207,11 @@
       <xs:element name="hears" type="hearsType" minOccurs="0" maxOccurs="unbounded" />
       <xs:element name="actions" type="actionsType" minOccurs="0" />
       <xs:element name="variables" type="variablesType" minOccurs="0" />
+      <xs:element name="shifts" type="xs:positiveInteger" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>shifts: its members' timers are looked at in turn, one in so many of them a tick (a sixtieth of a second)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="timers" type="objectTimersType" minOccurs="0" />
     </xs:sequence>
   </xs:group>
@@ -4733,6 +4787,11 @@
                   <xs:documentation>stepped or whole: at least so many small steps a second; left out: 200</xs:documentation>
                 </xs:annotation>
               </xs:element>
+              <xs:element name="fraction" type="fractionBitsType" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>whole: how many bits of a place are its part of a pixel, 0 for whole pixels; left out: 16</xs:documentation>
+                </xs:annotation>
+              </xs:element>
               <xs:element name="nearby" minOccurs="0">
                 <xs:annotation>
                   <xs:documentation>how the pairs near enough to touch are found; the game plays the same by any; left out: sorted</xs:documentation>
@@ -4742,6 +4801,11 @@
                     <xs:element name="cell" type="xs:positiveInteger" minOccurs="0">
                       <xs:annotation>
                         <xs:documentation>grid: how wide and high a cell is, in pixels; left out: twice the size of what is there</xs:documentation>
+                      </xs:annotation>
+                    </xs:element>
+                    <xs:element name="row" type="xs:positiveInteger" minOccurs="0">
+                      <xs:annotation>
+                        <xs:documentation>rows: how high one is, in pixels; left out: twice the height of what is there</xs:documentation>
                       </xs:annotation>
                     </xs:element>
                   </xs:sequence>
@@ -4754,6 +4818,32 @@
                 <xs:documentation>left out: swept</xs:documentation>
               </xs:annotation>
             </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="sums" minOccurs="0">
+          <xs:annotation>
+            <xs:documentation>how the hard sums are done; left out: exactly</xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="angles" minOccurs="0">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="directions" type="xs:positiveInteger" minOccurs="0">
+                      <xs:annotation>
+                        <xs:documentation>table: how many ways there are to face, by fours from 4 to 256; left out: 32</xs:documentation>
+                      </xs:annotation>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="method" type="anglesMethodType" use="required" />
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="distances" minOccurs="0">
+                <xs:complexType>
+                  <xs:attribute name="method" type="distancesMethodType" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
           </xs:complexType>
         </xs:element>
         <xs:element name="variables" type="variablesType" />

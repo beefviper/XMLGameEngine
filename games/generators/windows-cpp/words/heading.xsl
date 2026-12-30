@@ -60,9 +60,10 @@
 // The way straight on for something turned so many degrees.
 inline sf::Vector2f ahead(float heading)
 {
-	const float angle = heading * std::numbers::pi_v&lt;float&gt; / 180;
+<xsl:choose><xsl:when test="$tabled">	return facing(directionOf(heading));
+</xsl:when><xsl:otherwise>	const float angle = heading * std::numbers::pi_v&lt;float&gt; / 180;
 	return { std::sin(angle), -std::cos(angle) };
-}
+</xsl:otherwise></xsl:choose>}
 
 // The square a picture of that size turns in.
 inline sf::Vector2f turned(sf::Vector2f size)
@@ -74,8 +75,9 @@ inline sf::Vector2f turned(sf::Vector2f size)
 // Turned to look that way.
 inline void turnTo(Thing&amp; thing, sf::Vector2f way)
 {
-	const float heading = std::atan2(way.x, -way.y) * 180 / std::numbers::pi_v&lt;float&gt;;
+<xsl:choose><xsl:when test="$tabled">	thing.heading = degreesOf(directionOver(way));
+</xsl:when><xsl:otherwise>	const float heading = std::atan2(way.x, -way.y) * 180 / std::numbers::pi_v&lt;float&gt;;
 	thing.heading = heading &lt; 0 ? heading + 360 : heading;
-}
+</xsl:otherwise></xsl:choose>}
 </xsl:if></xsl:template>
 </xsl:stylesheet>

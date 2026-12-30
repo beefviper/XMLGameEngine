@@ -7,6 +7,7 @@
 
 #include "play/physics.h"
 #include "play/search.h"
+#include "play/sums.h"
 
 #include <filesystem>
 #include <optional>
@@ -35,9 +36,11 @@ namespace xge
 		std::filesystem::path engineFolder;  // where the engine's lib/ is looked for (xge/ in the repository)
 		std::filesystem::path output;      // the folder the program is written to
 		// In place of what the game's file says: how things move, how what
-		// is near is found, and how every hunter searches.
+		// is near is found, how hard sums are done, and how every hunter
+		// searches.
 		std::optional<Physics> physics{};
 		std::optional<NearWay> nearWay{};
+		GivenSums sums{};
 		std::optional<WaySearch> search{};
 		bool answers{ false };             // not the program: what the game's tests ask of it (tests/answers.cpp)
 	};

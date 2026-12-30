@@ -36,12 +36,12 @@ As an old machine would do it, with no multiply in a step:
 - **A place is 65,536ths of a pixel,** in 64 bits so that a thing far off the screen is still somewhere. A number with a fraction goes over, and back, by one add.
 - **A frame is halved, and halved again,** until its steps are short enough, so a step is a shift: 4 at 60 frames a second, not whatever 200 a second comes to. What the halving loses is kept and added back, so a slow thing still moves and a frame ends exactly where it should.
 - **Two boxes are looked at** with adds and compares alone. How long ago they touched is found in 256ths of a step, by eight shifts and subtracts; the way they met is put right exactly, by how far in they are.
-- **Fractions stay** for what turns, for round things and for drawn pixels, once their boxes overlap, and for the rules, which are the game's own sums. Tables for sines and roots are [a later step](../plan.md#x-two-ways-to-do-one-thing).
+- **Fractions stay** for what turns, for round things and for drawn pixels, once their boxes overlap, and for the rules, which are the game's own sums. Coarser places, and tables for angles, are [the old ways](69-old-ways.md).
 - **A round thing is put back to not quite touch.** The nearest 256th could leave it a thousandth of a pixel in, and a key a hero had picked up touched the hero for ever.
 
 ## What is near
 
-Both physics first set aside the pairs too far apart to meet. Comparing every pair for that is quick for few things and hopeless for many: twice the things are four times the pairs. So two standard ways stand beside it, picked by `<nearby>` in a game's `<physics>`:
+Both physics first set aside the pairs too far apart to meet. Comparing every pair for that is quick for few things and hopeless for many: twice the things are four times the pairs. So two standard ways stand beside it, and [two older ones](69-old-ways.md#what-is-near), picked by `<nearby>` in a game's `<physics>`:
 
 - **A grid of cells** needs a size. It is worked out from the things (twice their average), or given.
 - **A list sorted by the left side** (sweep and prune) needs none. It stays nearly in order from one frame to the next, so sorting it again is a few swaps.

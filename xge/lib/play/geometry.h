@@ -639,6 +639,8 @@ namespace xge
 	// A <heading> (degrees clockwise from straight up) as a way one pixel
 	// long, and back.
 	Vector2f ahead(float heading) noexcept;
+	// The same whatever table the game has.
+	Vector2f exactlyAhead(float heading) noexcept;
 	float headingOf(const Vector2f& way) noexcept;
 
 	// How far to turn from one heading to another by the shorter way:

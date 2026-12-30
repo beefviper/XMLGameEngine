@@ -91,7 +91,7 @@ inline sf::Vector2f towards(const Thing&amp; from, const Thing&amp; to)
 inline float distance(const Thing&amp; from, const Thing&amp; to)
 {
 	const sf::Vector2f way = towards(from, to);
-	return std::hypot(way.x, way.y);
+	return </xsl:text><xsl:call-template name="how-long" /><xsl:text>;
 }
 </xsl:text>
       <xsl:call-template name="nearest-that-verb" />
@@ -162,7 +162,7 @@ inline void chase(Thing&amp; thing, const Thing* other, float speed, float elaps
 {
 	if (!other || !other->visible) { return; }
 	const float apart = distance(thing, *other);
-	thing.velocity = apart &lt;= within ? sf::Vector2f{} : towards(thing, *other) / apart * std::min(speed, (apart - within) / elapsed);
+	thing.velocity = apart &lt;= within ? sf::Vector2f{} : <xsl:call-template name="one-long"><xsl:with-param name="way" select="'towards(thing, *other)'" /><xsl:with-param name="length" select="'apart'" /></xsl:call-template> * std::min(speed, (apart - within) / elapsed);
 }
 <xsl:if test="$chasers-turned">
 // The same, turned to look at it as long as it is not there.

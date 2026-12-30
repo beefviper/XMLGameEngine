@@ -73,6 +73,13 @@ namespace
 		{ "physics", "each shipped game plays the same by any of them, and is written out as swept" },
 		{ "rate", "physics' own" },
 		{ "nearby", "physics' own; it matters to a crowd larger than any game has" },
+		{ "fraction", "physics' own" },
+		{ "sums", "how a much weaker machine would do them; it changes where a shot goes" },
+		{ "angles", "sums' own" },
+		{ "directions", "sums' own" },
+		{ "distances", "sums' own" },
+		{ "shifts", "for a machine that cannot look at a whole crowd in a frame" },
+		{ "tiles", "for one that cannot search a whole maze in a frame" },
 	};
 }
 

@@ -13,6 +13,7 @@
 #include "game/random.h"
 #include "game/scenes.h"
 #include "load/spelling.h"
+#include "play/sums.h"
 #include "play/verbs.h"
 #include "game/warning.h"
 
@@ -53,6 +54,8 @@ namespace xge
 		windowDesc = std::move(data.window);
 		ownPhysics = data.physics;
 		ownNearWay = data.nearWay;
+		sums = SumTable(sumsFor(data.sums));
+		const UsingSums bySums(sums);
 		writtenVariables = std::move(data.variables);
 		writtenStates = std::move(data.states);
 		writtenObjects = std::move(data.objects);
@@ -107,6 +110,7 @@ namespace xge
 			}
 		}
 		startScenes();
+		for (const Object& object : objects) { join(object); }
 		// What a pattern compares is a variable of what is held.
 		for (const Patterns& set : patterns)
 		{
@@ -295,6 +299,7 @@ namespace xge
 
 	void Game::updateObjects(float seconds)
 	{
+		const UsingSums bySums(sums);
 		beginStep(seconds);
 		// Anything changed from outside since (a test moving an object to
 		// another scene) is seen, and so is anything this frame changes.
@@ -512,7 +517,7 @@ namespace xge
 		{
 			if (&object == &from || object.motion.mass <= 0.0f || !object.named(name) || !isShown(object)) { return; }
 			const Vector2f way = object.position + object.size * 0.5f - middle;
-			const float apart = lengthOf(way);
+			const float apart = howFar(way);
 			const float share = fade ? std::max(0.0f, 1.0f - apart / *fade) : 1.0f;
 			// Right on top of it, up is as good a way as any.
 			const Vector2f out = apart > 0.0f ? way * (1.0f / apart) : Vector2f{ 0.0f, -1.0f };
@@ -586,6 +591,7 @@ namespace xge
 					// neither it nor what it is made on moves.
 					object.remember();
 					object.before.isVisible = false;
+					join(object);
 					objects.push_back(std::move(object));
 				}
 				else
@@ -1618,9 +1624,29 @@ namespace xge
 		// An object's timers, while it is shown and in play. By index: a timer
 		// can fire a projectile or release a pool, which changes other objects
 		// but never how many there are.
+		tickOwed += seconds / kSixtieth;
+		const auto ticks = static_cast<std::uint64_t>(tickOwed + kTimeSlack);
+		tickOwed -= static_cast<float>(ticks);
+		const std::uint64_t ticksBefore = ticksPlayed;
+		ticksPlayed += ticks;
+		// Its turn, among those that share a kind: one of these ticks is it.
+		const auto isOnShift = [&](const Object& object)
+		{
+			const auto shifts = static_cast<std::uint64_t>(object.kind->shifts);
+			return (object.id.index % shifts + shifts - ticksBefore % shifts) % shifts < ticks;
+		};
 		for (std::size_t i = 0; i < objects.size(); ++i)
 		{
 			const std::vector<Timer>& timers = objects[i].kind->timers;
+			const bool shares = objects[i].kind->shifts > 1;
+			float passed = seconds;
+			if (shares && !timers.empty())
+			{
+				if (!isShown(objects[i]) || awayFromHome(objects[i])) { continue; }
+				objects[i].untold += seconds;
+				if (!isOnShift(objects[i])) { continue; }
+				passed = std::exchange(objects[i].untold, 0.0f);
+			}
 			// Found again each time: a command can give another object its
 			// clocks, which moves the store's entries.
 			const auto clocks = [&]() { return objectParts.clocks.find(objects[i].id); };
@@ -1641,7 +1667,7 @@ namespace xge
 				}
 
 				// As often as the step owes it, its commands each time.
-				for (float owed = seconds; owed > kTimeSlack && t < count() && tickTimer(timers[t], (*clocks())[t], { "object", objects[i].name }, owed);)
+				for (float owed = passed; owed > kTimeSlack && t < count() && tickTimer(timers[t], (*clocks())[t], { "object", objects[i].name }, owed);)
 				{
 					if (isHeard()) { tell({ Topic::Timer, Did::WentOff, objects[i].name, timers[t].name, timers[t].line }); }
 					// Its kind's: a command that resets the object leaves them be.
@@ -1649,6 +1675,8 @@ namespace xge
 					{
 						if (!executor.run(command, Doer::of(&objects[i]))) { break; }
 					}
+					// One that takes turns goes off once in its own at most.
+					if (shares) { owed = 0.0f; }
 					// Hidden, or out of the look it follows, it stops counting.
 					if (!isShown(objects[i]) || (!sprite.empty() && objects[i].lookName() != sprite)) { break; }
 				}
@@ -2413,7 +2441,7 @@ namespace xge
 			if (obj.kind->collisionData.lockstep == lockstepNum)
 			{
 				obj.velocity.x *= -1;
-				if (obj.animation.frames.shows().stepped) { obj.position.x += obj.velocity.x * obj.animation.shareBefore; }
+				if (obj.animation.frames.shows().stepped && !xge::ripples(obj)) { obj.position.x += obj.velocity.x * obj.animation.shareBefore; }
 			}
 		}
 	}
@@ -2630,7 +2658,7 @@ namespace xge
 		for (const Object* from : others)
 		{
 			if (from == &thing || !isShown(*from)) { continue; }
-			const float apart = lengthOf((from->position + from->size * 0.5f) - (thing.position + thing.size * 0.5f));
+			const float apart = howFar((from->position + from->size * 0.5f) - (thing.position + thing.size * 0.5f));
 			if (!nearest || apart < *nearest) { nearest = apart; }
 		}
 		return nearest;
@@ -2644,7 +2672,7 @@ namespace xge
 		case WrittenCondition::Where::Distance:
 		{
 			const Object* kept = place.filterObject == words::remembered ? rememberedBy(objectParts, thing) : nullptr;
-			const std::optional<float> distance = kept ? std::optional<float>(lengthOf((kept->position + kept->size * 0.5f) - (thing.position + thing.size * 0.5f))) : distanceTo(others, thing);
+			const std::optional<float> distance = kept ? std::optional<float>(howFar((kept->position + kept->size * 0.5f) - (thing.position + thing.size * 0.5f))) : distanceTo(others, thing);
 			return distance && passes(place.compare, *distance, comparedWith(place));
 		}
 		case WrittenCondition::Where::Touching:

@@ -4,6 +4,8 @@
 // date: Oct 11, 2026
 
 #include "play/geometry.h"
+#include "play/numbers.h"
+#include "play/sums.h"
 
 #include <limits>
 #include <utility>
@@ -578,9 +580,11 @@ namespace xge
 		const float half = (side ? other.size.y : other.size.x) * 0.5f;
 		const float along = (half > 0.0f) ? std::clamp(offset / half, -1.0f, 1.0f) : 0.0f;
 
-		const float radians = maxDegrees * along * pi / 180.0f;
-		const float away = speed * std::cos(radians);
-		const float across = speed * std::sin(radians);
+		const float degrees = maxDegrees * along;
+		const float radians = degrees * pi / 180.0f;
+		const bool exact = sumsInUse().facesAnyWay();
+		const float away = speed * (exact ? std::cos(radians) : cosine(degrees));
+		const float across = speed * (exact ? std::sin(radians) : sine(degrees));
 
 		switch (edge)
 		{
@@ -727,12 +731,17 @@ namespace xge
 		return way.y < 0.0f ? Direction::Up : Direction::Down;
 	}
 
+	// The way across `apart`, `distance` long, one a second.
+	static Vector2f wayOver(const Vector2f& apart, float distance) noexcept
+	{
+		return sumsInUse().facesAnyWay() ? apart * (1.0f / distance) : ahead(headingOf(apart));
+	}
+
 	std::optional<Vector2f> wayTo(const Vector2f& from, const Vector2f& to) noexcept
 	{
 		const Vector2f apart = to - from;
-		const float distance = lengthOf(apart);
-		if (distance == 0.0f) { return std::nullopt; }
-		return apart * (1.0f / distance);
+		if (apart == Vector2f{}) { return std::nullopt; }
+		return wayOver(apart, howFar(apart));
 	}
 
 	std::optional<Vector2f> linedUp(const Vector2f& apart, float within) noexcept
@@ -752,10 +761,18 @@ namespace xge
 		return std::nullopt;
 	}
 
-	Vector2f ahead(float heading) noexcept
+	Vector2f exactlyAhead(float heading) noexcept
 	{
 		const float radians = heading * pi / 180.0f;
 		return { std::sin(radians), -std::cos(radians) };
+	}
+
+	Vector2f ahead(float heading) noexcept
+	{
+		const SumTable& sums = sumsInUse();
+		if (sums.facesAnyWay()) { return exactlyAhead(heading); }
+		const int direction = sums.nearest(heading);
+		return { sums.sineOf(direction), -sums.cosineOf(direction) };
 	}
 
 	float turnBetween(float from, float to) noexcept
@@ -768,6 +785,8 @@ namespace xge
 
 	float headingOf(const Vector2f& way) noexcept
 	{
+		const SumTable& sums = sumsInUse();
+		if (!sums.facesAnyWay()) { return sums.degreesOf(sums.nearest(way)); }
 		const float heading = std::atan2(way.x, -way.y) * 180.0f / pi;
 		return heading < 0.0f ? heading + 360.0f : heading;
 	}
@@ -789,14 +808,14 @@ namespace xge
 	std::optional<Vector2f> chase(const Vector2f& from, const Vector2f& to, float speed, float stopWithin, float t, Vector2f& velocity) noexcept
 	{
 		const Vector2f apart = to - from;
-		const float distance = lengthOf(apart);
+		const float distance = howFar(apart);
 		if (distance <= stopWithin || distance == 0.0f)
 		{
 			velocity = {};
 			return std::nullopt;
 		}
 
-		const Vector2f way = apart * (1.0f / distance);
+		const Vector2f way = wayOver(apart, distance);
 		const float most = t > 0.0f ? (distance - stopWithin) / t : speed;
 		velocity = way * std::min(speed, most);
 		return way;

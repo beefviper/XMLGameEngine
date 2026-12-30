@@ -437,8 +437,9 @@
     <xsl:if test="$sprites/animation"><xsl:value-of select="concat($indent, 'shown: 0,&#10;')" /></xsl:if>
     <xsl:if test="count($sprites/animation | $marching) = count($marching) and $sprites/animation">
       <xsl:value-of select="concat($indent, 'waited: 0,&#10;')" />
-      <xsl:if test="$sprites/animation/stepped"><xsl:value-of select="concat($indent, 'sinceStep: 0,&#10;', $indent, 'stride: 0,&#10;')" /></xsl:if>
+      <xsl:if test="$sprites/animation/stepped[count(. | $stepping) = count($stepping)]"><xsl:value-of select="concat($indent, 'sinceStep: 0,&#10;', $indent, 'stride: 0,&#10;')" /></xsl:if>
     </xsl:if>
+    <xsl:if test="count($kind | $ripples) = count($ripples)"><xsl:value-of select="concat($indent, 'stride: 0, // it goes in its turn&#10;')" /></xsl:if>
     <xsl:for-each select="$sprites[last() = 1]/animation/then[*]">
       <xsl:variable name="its"><xsl:apply-templates select="$kind" mode="one" /></xsl:variable>
       <xsl:value-of select="concat($indent, 'then(', $its, ') {&#10;')" />
@@ -781,6 +782,7 @@
     <xsl:variable name="kinds-held" select="descendant-or-self::*[self::group or self::object][not(group or object)]" />
     <xsl:variable name="ways-back" select="count($kinds-held[1] | $each-back) = count($each-back)" />
     <xsl:variable name="goes" select="not($ways-back) and count(. | $going) = count($going)" />
+    <xsl:if test="count(. | $ripples) = count($ripples)"><xsl:text>  rounds.delete(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);&#10;</xsl:text></xsl:if>
     <xsl:choose>
       <xsl:when test="$goes">
         <xsl:apply-templates select="places" mode="table" />

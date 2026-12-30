@@ -50,7 +50,10 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--picture-every <n>` | with `--log`: a picture every n frames, beside the log and named after it (`play-000060.png`) |
 | `--physics <name>` | in place of the game's [`<physics>`](format.md#physics), to compare: `swept`, `stepped` or `whole` ([two physics](engine.md#two-physics)) |
 | `--physics-rate <n>` | with `--physics stepped` or `whole`: at least n small steps a second (default 200) |
-| `--nearby <name>` | in place of the game's [`<nearby>`](format.md#physics), to compare: `pairs`, `grid` or `sorted` ([what is near](engine.md#what-is-near)) |
+| `--physics-fraction <n>` | with `--physics whole`: n bits of a place are its part of a pixel, 0 to 16 |
+| `--directions <n>` | in place of the game's [`<sums>`](format.md#sums): n directions to face, 4 to 256, looked up in a table; 0: any way |
+| `--distances <name>` | in place of the game's [`<sums>`](format.md#sums): `exact` or `rough` |
+| `--nearby <name>` | in place of the game's [`<nearby>`](format.md#physics), to compare: `pairs`, `grid`, `sorted`, `tiles` or `rows` ([what is near](engine.md#what-is-near)) |
 | `--search <name>` | in place of what each [`<search>`](commands.md#hunting) says, to compare: `breadth`, `dijkstra`, `astar` or `shared` ([four searches](engine.md#four-searches)) |
 | `--measure` | [what each frame takes and does](#what-a-frame-takes), as a table once the play is over. In a window, with `--frames` or with `--playtest` |
 | `--measure-to <file>` | the same, and each frame a line in the file, with commas between, for a spreadsheet (`.csv`). Not with `--playtest` |
@@ -293,13 +296,15 @@ xgecli sapper --generate web-js --search astar          # with that search, what
 
 **Every shipped game is written by both,** and since every word of the language is in one of them, both know every word. `ctest --test-dir build/generated` writes each out, builds it and plays [the game's own tests](tests.md) in it.
 
-**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics` and `--nearby` say otherwise for one program, as they do for a game played.
+**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics`, `--physics-fraction`, `--nearby`, `--directions` and `--distances` say otherwise for one program, as they do for a game played.
 
 | | Written |
 |---|---|
-| [`<search method=>`](commands.md#hunting) | all four; hunters may differ in one game |
-| [`<physics method=>`](format.md#physics) | all three, at the `<rate>` it names |
-| `<nearby method=>` | all three; none named is written as `pairs`, the plainest to read, and plays the same. In C++, where a rule is about many things and many others, those near each are asked for; one thing and many are still looked at in turn |
+| [`<search method=>`](commands.md#hunting) | all four, and `<tiles>` a tick; hunters may differ in one game |
+| [`<physics method=>`](format.md#physics) | all three, at the `<rate>` and `<fraction>` it names |
+| `<nearby method=>` | all five; none named is written as `pairs`, the plainest to read, and plays the same. In C++, where a rule is about many things and many others, those near each are asked for; one thing and many are still looked at in turn |
+| [`<sums>`](format.md#sums) | the table of directions and the rough distance |
+| [`<lockstep method=>`](collisions.md#lockstep), [`<shifts>`](timers.md#timers) | all three; and the turns taken |
 
 **A use of a word no shipped game makes may still be refused:** a `<chain>` beside another on one map, say, or a `<heading>` on something that is no picture. Nothing is written then, and each such use is listed with what is not known of it:
 

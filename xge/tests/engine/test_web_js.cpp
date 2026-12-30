@@ -119,7 +119,7 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "reversi", "Reversi", "function turnedBy(board, side, cell) {" },
 		{ "robothalls", "Robot Halls", "if (canSee(robot, nearest(robot, [player]), [...posts, ...acrosses, ...downs, ...doors])) {" },
 		{ "rockfall", "Rockfall", "const column = boulders.indexOf(boulder);" },
-		{ "sapper", "Sapper", "hunt(guard, sapper, status.pace, { search: true });" },
+		{ "sapper", "Sapper", "hunt(guard, sapper, status.pace);" },
 		{ "scaffold", "Scaffold", "tyre.climbs = 90;" },
 		{ "shortorder", "Short Order", "land(slice, other, side);" },
 		{ "skyshield", "Sky Shield", "chase(meteor, nearest(meteor, hamlets), wave.speed, seconds);" },

@@ -63,13 +63,16 @@ namespace
 
 TEST_CASE("a grid and a sorted list name every two whose boxes meet, each once", "[nearby]")
 {
-	const NearWay way = GENERATE(by(NearWay::Method::Grid), by(NearWay::Method::Grid, 5.0f), by(NearWay::Method::Grid, 2000.0f), by(NearWay::Method::Sorted));
+	const NearWay way = GENERATE(by(NearWay::Method::Grid), by(NearWay::Method::Grid, 5.0f), by(NearWay::Method::Grid, 2000.0f), by(NearWay::Method::Sorted), by(NearWay::Method::Tiles),
+		by(NearWay::Method::Rows), by(NearWay::Method::Rows, 16.0f));
 	std::mt19937 numbers(3);
 	const auto some = [&](int low, int high) { return static_cast<float>(low + static_cast<int>(numbers() % static_cast<unsigned int>(high - low))); };
 	std::vector<Box> boxes(200);
 	for (Box& box : boxes) { box = { { some(-300, 700), some(-300, 700) }, { some(0, 60), some(0, 60) } }; }
-	std::vector<char> counts(boxes.size(), 1);
-	counts.at(4) = 0;
+	std::vector<char> counts(boxes.size(), Nearby::kMoves);
+	counts.at(4) = Nearby::kNot;
+	for (std::size_t i = 100; i < counts.size(); ++i) { counts[i] = Nearby::kStands; }
+	const auto bothStand = [&](std::size_t i, std::size_t j) { return way.method == NearWay::Method::Tiles && counts[i] == Nearby::kStands && counts[j] == Nearby::kStands; };
 
 	Nearby nearby;
 	for (int frame = 0; frame < 3; ++frame)
@@ -86,7 +89,7 @@ TEST_CASE("a grid and a sorted list name every two whose boxes meet, each once",
 		{
 			for (std::size_t j = i + 1; j < boxes.size(); ++j)
 			{
-				if (i != 4 && j != 4 && boxesMeet(boxes[i], boxes[j])) { CHECK(named.count({ i, j }) == 1); }
+				if (i != 4 && j != 4 && !bothStand(i, j) && boxesMeet(boxes[i], boxes[j])) { CHECK(named.count({ i, j }) == 1); }
 			}
 		}
 
@@ -106,14 +109,17 @@ TEST_CASE("a grid and a sorted list name every two whose boxes meet, each once",
 				if (j != 4 && j != 9 && boxesMeet(boxes[9], boxes[j])) { CHECK(found.count(j) == 1); }
 			}
 		}
-		for (Box& box : boxes) { box.position += { some(-20, 20), some(-20, 20) }; }
+		for (std::size_t i = 0; i < boxes.size(); ++i)
+		{
+			if (i < 100 || i % 3 == 0) { boxes[i].position += { some(-20, 20), some(-20, 20) }; }
+		}
 	}
 }
 
 TEST_CASE("a crowd goes the same way however the near ones are found", "[nearby][stepped]")
 {
 	const Physics::Method method = GENERATE(Physics::Method::Swept, Physics::Method::Stepped, Physics::Method::Whole);
-	const NearWay way = GENERATE(by(NearWay::Method::Grid), by(NearWay::Method::Grid, 7.0f), by(NearWay::Method::Sorted));
+	const NearWay way = GENERATE(by(NearWay::Method::Grid), by(NearWay::Method::Grid, 7.0f), by(NearWay::Method::Sorted), by(NearWay::Method::Tiles), by(NearWay::Method::Rows));
 	const played::Scratch game(crowd(kCrowd), "");
 	played::Played usual(game.path);
 	usual.game.playBy(Physics{ method });
@@ -158,6 +164,8 @@ TEST_CASE("a game's <nearby> says how the near ones are found, and the program c
 	const NearWay grid = with("<physics><nearby method=\"grid\"><cell>32</cell></nearby></physics>");
 	CHECK(grid.method == NearWay::Method::Grid);
 	CHECK(grid.cell == 32.0f);
+	CHECK(with("<physics><nearby method=\"rows\"><row>16</row></nearby></physics>").cell == 16.0f);
+	CHECK_THROWS(with("<physics><nearby method=\"tiles\"><row>16</row></nearby></physics>"));
 	CHECK_THROWS(with("<physics><nearby method=\"guessed\" /></physics>"));
 	CHECK_THROWS(with("<physics><nearby method=\"sorted\"><cell>32</cell></nearby></physics>"));
 

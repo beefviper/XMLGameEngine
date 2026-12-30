@@ -278,6 +278,7 @@ void startAll(Things&amp; things, std::initializer_list&lt;Starting&gt; starts)
   <xsl:template match="group" mode="arrange">
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
     <xsl:variable name="type"><xsl:apply-templates select="." mode="type" /></xsl:variable>
+    <xsl:if test="count(. | $rippling) = count($rippling)"><xsl:value-of select="concat('&#9;&#9;', $field, 'Round = {};&#10;')" /></xsl:if>
     <!-- writeEach(labels, { "ones", ... }, box); -->
     <xsl:if test="count(. | $worded-rows) = count($worded-rows)">
       <xsl:value-of select="concat('&#9;&#9;writeEach(', $field, ', { ')" />

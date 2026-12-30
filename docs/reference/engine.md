@@ -59,7 +59,7 @@ How things are moved and their touches found (step 6) is one of two, the second 
 | Fast and thin things | never passed through | passed through when one step is longer than the two are thick together |
 | Files | `play/swept.cpp` | `play/steps.cpp`, `play/stepped.cpp`, `play/whole.cpp` |
 
-**In whole numbers** (`--physics whole`) the small steps are the same, made as an old machine would: a place is counted in 65,536ths of a pixel, and a frame is halved until its steps are short enough (4 at 60 frames a second). Moving by a step and looking for overlapping boxes adds, shifts and compares. What turns, is round or touches by its drawn pixels is looked at closer with fractions.
+**In whole numbers** (`--physics whole`) the small steps are the same, made as an old machine would: a place is counted in 65,536ths of a pixel, and a frame is halved until its steps are short enough (4 at 60 frames a second). Moving by a step and looking for overlapping boxes adds, shifts and compares. What turns, is round or touches by its drawn pixels is looked at closer with fractions. With a [`<fraction>`](format.md#physics) (`--physics-fraction`) places are further apart, and the rest of the way is kept beside the place until something else puts the thing somewhere.
 
 Everything else is shared: which pairs are looked at, what a touch is, its rules, and every other part of the frame (`FrameMoves`, `play/moves.cpp`). Every game's own tests hold under all three.
 
@@ -67,15 +67,19 @@ Design: [two physics](../designs/65-two-physics.md).
 
 ### What is near
 
-The pairs a closer look is worth are found in one of three ways (`play/nearby.cpp`), picked by a game's [`<nearby>`](format.md#physics); a program can say otherwise (`giveNearWay`, [`--nearby`](programs.md), `Game::findBy`):
+The pairs a closer look is worth are found in one of five ways (`play/nearby.cpp`), picked by a game's [`<nearby>`](format.md#physics); a program can say otherwise (`giveNearWay`, [`--nearby`](programs.md), `Game::findBy`):
 
 | Name | How | Costs most with |
 |---|---|---|
 | `pairs` | the pairs a rule answers for are listed as the game loads, and again when something is spawned; each is compared every frame | many things |
 | `grid` | each thing is put in every cell its move covers; what is past the window is in the cells at its sides | many things in one cell, or off the window |
+| `tiles` | what stands is on the tiles under it, kept from frame to frame; what moves is looked at with those under it, and with all else that moves | many things that move |
+| `rows` | a grid with one column | many things side by side |
 | `sorted`, the default | one list by the left sides, kept from frame to frame, so nearly in order already | many things one above another |
 
-What a touch changes is looked up again where it now is. The pairs, and the order they are met in, are the same under all three, in each physics.
+What a touch changes is looked up again where it now is. The pairs, and the order they are met in, are the same under all five, in each physics.
+
+A group in [`<lockstep method="block" />`](collisions.md#lockstep) is one thing to all of them: the box around it is looked for, and its members only by what comes near that.
 
 Design: [two physics](../designs/65-two-physics.md#what-is-near).
 
@@ -89,6 +93,8 @@ How a hunter with [`<search />`](commands.md#steering) finds the shortest way th
 | `dijkstra` | the cheapest tile first, a tile the hunter's `<slow>` halves its speed on costing double: the quickest way, not the shortest |
 | `astar` | the tiles that lead toward the hunter first; every tile costs the same |
 | `shared` | breadth first, the map of distances kept for whoever hunts the same tile while the maze looks the same |
+
+With [`<tiles>`](commands.md#hunting) a breadth-first search looks at so many tiles a tick and goes on in the next (`PiecemealSearch`).
 
 The code is `play/search.cpp`. How many tiles a frame's searches took up is in [`--measure`](programs.md#what-a-frame-takes) (maze tiles searched).
 
@@ -231,6 +237,9 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/maze.cpp` | walking a map's tiles |
 | | `play/search.cpp` | the shortest way through them, by any of [four searches](#four-searches) |
 | | `play/fields.cpp` | a field claimed by drawing lines: its polygons and picture, its riders, closing a line |
+| | `play/nearby.*` | [what is near](#what-is-near) enough to be looked at |
+| | `play/ripple.*` | a formation that goes [one at a time](collisions.md#lockstep) |
+| | `play/sums.*` | a game's [`<sums>`](format.md#sums): the table of directions, the rough distance |
 | | `play/numbers.h` | the one-number operations of a value (`sign`, `sine`, `cosine`) |
 | pictures | `picture/bitmap.cpp`, `outline.cpp`, `svg.cpp`, `image.cpp`, `font.cpp`, `color.cpp` | pixels, flips and turns; a tile of a [wall](pictures.md#outlines), by the ones beside it (`game/outlines.cpp` finds those); SVG with lunasvg; picture sheets cut and shrunk (`<pictures>`); text, and the engine's two fonts (`picture/fonts/`, put into the programs by the build); colour names |
 | resources | `engine/resources.cpp` | `Resources`, one a game (in its `Evaluator`, `Game::resources()`): every picture loaded or made, held once and named by a `PictureId`, which objects hold; each sound's samples, shared by sounds that sound the same and handed to the audio library (`Audio::load`); a sheet's picture while the game loads |

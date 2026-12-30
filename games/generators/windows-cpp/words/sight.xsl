@@ -93,9 +93,9 @@ inline bool inSight(const Thing&amp; one, const Thing&amp; other)
 {
 	if (!one.visible || !other.visible) { return false; }
 	const sf::Vector2f way = towards(one, other);
-	const float apart = std::hypot(way.x, way.y);
+	const float apart = <xsl:call-template name="how-long" />;
 	if (apart &gt; one.reach) { return false; }
-	const float aside = std::remainder(std::atan2(way.x, -way.y) * 180 / std::numbers::pi_v&lt;float&gt; - one.heading, 360.0f);
+	const float aside = std::remainder(<xsl:choose><xsl:when test="$tabled">degreesOf(directionOver(way))</xsl:when><xsl:otherwise>std::atan2(way.x, -way.y) * 180 / std::numbers::pi_v&lt;float&gt;</xsl:otherwise></xsl:choose> - one.heading, 360.0f);
 	return apart == 0 || std::abs(aside) &lt;= one.angle / 2;
 }
 </xsl:if>
@@ -142,7 +142,7 @@ void drawSight(sf::RenderWindow&amp; window, const Thing&amp; thing, const std::
 	cone.append({ from, color });
 	for (int line = 0; line &lt;= lines; ++line)
 	{
-		const sf::Vector2f way = ahead(thing.heading + thing.angle * (static_cast&lt;float&gt;(line) / static_cast&lt;float&gt;(lines) - 0.5f)) * reach;
+		const sf::Vector2f way = </xsl:text><xsl:choose><xsl:when test="$tabled">sf::Vector2f{ 0, -1 }.rotatedBy(sf::degrees(</xsl:when><xsl:otherwise>ahead(</xsl:otherwise></xsl:choose><xsl:text>thing.heading + thing.angle * (static_cast&lt;float&gt;(line) / static_cast&lt;float&gt;(lines) - 0.5f)</xsl:text><xsl:if test="$tabled">)</xsl:if><xsl:text>) * reach;
 </xsl:text><xsl:choose><xsl:when test="$hiding"><xsl:text>		float free = 1;
 		for (const Thing* other : things)
 		{

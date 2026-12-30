@@ -364,6 +364,14 @@ TEST_CASE("physics picks how things move, and measure asks for what it took", "[
 	CHECK(parseCommandLine({ "volley", "--physics-rate", "400", "--physics", "stepped" }).physics->rate == 400.0f);
 	CHECK(parseCommandLine({ "volley", "--physics", "whole", "--physics-rate", "400" }).physics->method == Physics::Method::Whole);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "guessed" }), CliError);
+	CHECK(parseCommandLine({ "volley", "--physics", "whole", "--physics-fraction", "8" }).physics->fraction == 8);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "whole", "--physics-fraction", "17" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--physics", "stepped", "--physics-fraction", "8" }), CliError);
+	CHECK_FALSE(parseCommandLine({ "volley" }).sums.directions);
+	CHECK(parseCommandLine({ "volley", "--directions", "64" }).sums.directions == 64);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--directions", "30" }), CliError);
+	CHECK(parseCommandLine({ "volley", "--distances", "rough" }).sums.distances == Sums::Distances::Rough);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--distances", "guessed" }), CliError);
 	CHECK_FALSE(parseCommandLine({ "volley" }).nearWay);
 	CHECK(parseCommandLine({ "volley", "--nearby", "grid" }).nearWay->method == NearWay::Method::Grid);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--nearby", "guessed" }), CliError);

@@ -1,0 +1,49 @@
+<!-- magpies.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Dec 30, 2026 -->
+
+<!-- What Magpies should do. -->
+<tests game="magpies" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="flights">
+    <says>a bird at a time comes as far as all at once</says>
+    <wait>1</wait>
+    <expect object="flight.1" variable="x"><atleast>74</atleast></expect> <expect object="flight.1" variable="x"><atmost>86</atmost></expect>
+    <expect object="flock.1" variable="x"><atleast>78</atleast></expect> <expect object="flock.1" variable="x"><atmost>82</atmost></expect>
+  </test>
+
+  <test name="turns" from="flights">
+    <says>at the side both turn once, and go down once</says>
+    <wait>4</wait>
+    <expect object="flight.1" variable="velocity.x"><below>0</below></expect> <expect object="flight.1" variable="y"><equal>16</equal></expect> <expect object="flight.5" variable="y"><equal>16</equal></expect>
+    <expect object="flock.1" variable="velocity.x"><below>0</below></expect> <expect object="flock.1" variable="y"><equal>56</equal></expect> <expect object="flock.5" variable="y"><equal>56</equal></expect>
+  </test>
+
+  <test name="shot" from="flights">
+    <says>a shot takes one of the second flight, and is gone</says>
+    <wait>1.5</wait>
+    <tap button="space" />
+    <expect object="status" variable="hit"><equal>1</equal><within>1.5</within></expect>
+    <expect object="flock" total="count"><equal>4</equal></expect> <expect object="flight" total="count"><equal>5</equal></expect> <expect object="shot" total="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="aims">
+    <says>the gun faces the one of the thirty-two ways that is nearest to the kite's</says>
+    <wait>0.6</wait>
+    <expect object="gun" variable="heading"><equal>67.5</equal></expect>
+  </test>
+
+  <test name="chicks">
+    <says>looked at in turn, each chick still cheeps twice a second</says>
+    <wait>5.2</wait>
+    <expect object="status" variable="cheeps"><atleast>36</atleast></expect> <expect object="status" variable="cheeps"><atmost>40</atmost></expect>
+  </test>
+
+  <test name="finds">
+    <says>the cat finds the crumb, once it has looked far enough</says>
+    <wait>0.7</wait>
+    <expect object="cat" variable="velocity.x"><atleast>0</atleast></expect>
+    <expect object="status" variable="found"><equal>1</equal><within>6</within></expect>
+  </test>
+</tests>

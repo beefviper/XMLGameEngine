@@ -174,6 +174,15 @@ namespace xge
 		bool round{ false };
 	};
 
+	// How a <lockstep /> group moves.
+	enum class March
+	{
+		Each,    // each by itself, all alike
+		Block,   // as one thing, worked out once and looked for as one
+		Ripple   // one of it a tick (play/ripple.h)
+	};
+	inline constexpr std::pair<std::string_view, March> kMarchNames[]{ { "each", March::Each }, { "block", March::Block }, { "ripple", March::Ripple } };
+
 	struct WrittenCollisionData
 	{
 		bool enabled{ false };
@@ -181,6 +190,7 @@ namespace xge
 		// <fire> or a <reveal> turns them on.
 		bool off{ false };
 		bool lockstep{ false };
+		March march{ March::Each };
 		CollisionType type{ CollisionType::Box };
 
 		// <solid char="*" />s: with type pixel, the characters of a <bitmap>
@@ -231,6 +241,7 @@ namespace xge
 		// never touches, and as a maze wall is a wall for good.
 		bool written{ false };
 		int lockstep{ 0 };
+		March march{ March::Each };
 		CollisionType type{ CollisionType::Box };
 
 		// Each screen edge's rules (see WrittenCollisionData::edges).
@@ -744,6 +755,7 @@ namespace xge
 
 		// <most>: how many spawned of it can exist at once (0: no limit).
 		int most{ 0 };
+		int shifts{ 1 };   // its Kind::shifts
 		WrittenVector2 writtenPosition;
 		WrittenVector2 writtenVelocity;
 		// Each of these only when written.
@@ -1364,6 +1376,9 @@ namespace xge
 		CollisionData collisionData;
 		std::map<Name, std::vector<Command>> action;
 		std::vector<Timer> timers;   // their clocks are each object's (Parts::clocks)
+		// <shifts>: the timers of one in so many are looked at each tick, by
+		// all the time since the last look; 1: all, every frame.
+		int shifts{ 1 };
 		int written{ 0 };   // WrittenObject::kind
 	};
 
@@ -1371,6 +1386,9 @@ namespace xge
 	{
 		// Its handle (Game::find); given when it joins the game.
 		ObjectId id;
+
+		// With <shifts>: the seconds its timers have yet to be told of.
+		float untold{ 0.0f };
 
 		// WrittenObject::line, for the messages of the checks made once all is loaded.
 		int line{ 0 };

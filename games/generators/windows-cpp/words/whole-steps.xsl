@@ -8,13 +8,19 @@
      no multiply would do it: a place is a count of 65,536ths of a pixel, a step is the
      frame's move halved again and again, and how long ago two touched is found in 256ths
      of a step, a bit at a time. Each template stands in for the one with fractions
-     (small-steps.xsl). What is round, drawn or turning is looked at with fractions. -->
+     (small-steps.xsl). What is round, drawn or turning is looked at with fractions. With a
+     <fraction> places are fewer to a pixel: the rest of the way is kept beside them. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:str="http://exslt.org/strings"
     extension-element-prefixes="str">
 
   <xsl:variable name="whole" select="/game/physics/@method = 'whole'" />
+  <!-- how many places are together: 65,536 are whole pixels -->
+  <xsl:variable name="bits" select="number(concat('0', /game/physics/fraction))" />
+  <xsl:variable name="coarse" select="$whole and /game/physics/fraction and $bits &lt; 16" />
+  <xsl:variable name="place"><xsl:choose><xsl:when test="$coarse">placeOf</xsl:when><xsl:otherwise>toWhole</xsl:otherwise></xsl:choose></xsl:variable>
+  <xsl:variable name="share"><xsl:choose><xsl:when test="$coarse">placedShareOf</xsl:when><xsl:otherwise>shareOf</xsl:otherwise></xsl:choose></xsl:variable>
   <!-- what is given of a move: its length in seconds, or in 256ths of a step -->
   <xsl:variable name="span"><xsl:choose><xsl:when test="$whole">goneFor</xsl:when><xsl:otherwise>seconds</xsl:otherwise></xsl:choose></xsl:variable>
   <xsl:variable name="span-given"><xsl:choose><xsl:when test="$whole">int goneFor</xsl:when><xsl:otherwise>float seconds</xsl:otherwise></xsl:choose></xsl:variable>
@@ -28,31 +34,48 @@ struct FixedPoint
 	std::int64_t x = 0;
 	std::int64_t y = 0;
 };
-</xsl:if>
+<xsl:if test="$coarse">
+// How far one went past another. Two that go the same way at the same speed go together:
+// in places so far apart the one may be a step ahead of the other.
+struct Passage : FixedPoint
+{
+	bool together = false;
+};
+</xsl:if></xsl:if>
   </xsl:template>
   <xsl:template name="whole-fields">
     <xsl:if test="$whole and $touches">	FixedPoint frameMove; // how far it goes in this frame
 	FixedPoint stepMove; // how far it did in the last small step
 	FixedPoint stepRest; // what halving the frame's move into steps has left over
-</xsl:if>
+<xsl:if test="$coarse">	FixedPoint placeRest; // how far it is past the place it is at
+	sf::Vector2f leftAt; // where a step put it: the rest is of nowhere else
+</xsl:if></xsl:if>
   </xsl:template>
 
   <!-- how fast the one goes past the other, or how far it went -->
   <xsl:template name="past-each-other">
     <xsl:choose>
-      <xsl:when test="$whole">	const FixedPoint past = wentPast(one, other);
+      <xsl:when test="$whole">	const <xsl:value-of select="$passage" /> past = wentPast(one, other);
 </xsl:when>
       <xsl:otherwise>	const sf::Vector2f speed = <xsl:call-template name="motion"><xsl:with-param name="thing" select="'one'" /></xsl:call-template> - <xsl:call-template name="motion"><xsl:with-param name="thing" select="'other'" /></xsl:call-template>;
 </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <xsl:variable name="passage"><xsl:choose><xsl:when test="$coarse">Passage</xsl:when><xsl:otherwise>FixedPoint</xsl:otherwise></xsl:choose></xsl:variable>
   <xsl:variable name="passing"><xsl:choose><xsl:when test="$whole">past</xsl:when><xsl:otherwise>speed</xsl:otherwise></xsl:choose></xsl:variable>
-  <xsl:variable name="passing-given"><xsl:choose><xsl:when test="$whole">const FixedPoint&amp; past</xsl:when><xsl:otherwise>sf::Vector2f speed</xsl:otherwise></xsl:choose></xsl:variable>
+  <xsl:variable name="passing-given"><xsl:choose><xsl:when test="$whole">const <xsl:value-of select="$passage" />&amp; past</xsl:when><xsl:otherwise>sf::Vector2f speed</xsl:otherwise></xsl:choose></xsl:variable>
 
   <xsl:template name="whole-verbs">
 inline std::int64_t toWhole(float number) { return std::llround(number * 65536); }
 inline float toPixels(std::int64_t whole) { return static_cast&lt;float&gt;(whole) / 65536; }
+<xsl:if test="$coarse">
+// The least that two places are apart: <xsl:value-of select="$bits" /> bits of one are its part of a pixel.
+constexpr std::int64_t aPlace = std::int64_t{ 1 } &lt;&lt; (16 - <xsl:value-of select="$bits" />);
 
+// The place nearest to it that there is.
+inline std::int64_t placed(std::int64_t whole) { return (whole + (aPlace >> 1)) &amp; -aPlace; }
+inline std::int64_t placeOf(float number) { return placed(toWhole(number)); }
+</xsl:if>
 // A thousandth of a pixel: nearer than that is a rounding.
 constexpr std::int64_t aRounding = 66;
 
@@ -86,12 +109,13 @@ inline std::int64_t shareOf(std::int64_t distance, int share)
 	return sum >> 8;
 }
 inline FixedPoint shareOf(const FixedPoint&amp; distance, int share) { return { shareOf(distance.x, share), shareOf(distance.y, share) }; }
-
+<xsl:if test="$coarse">inline FixedPoint placedShareOf(const FixedPoint&amp; distance, int share) { return { placed(shareOf(distance.x, share)), placed(shareOf(distance.y, share)) }; }
+</xsl:if>
 // So far on from where it is.
 inline void putAt(Thing&amp; thing, const FixedPoint&amp; by)
 {
-	if (by.x != 0) { thing.position.x = toPixels(toWhole(thing.position.x) + by.x); }
-	if (by.y != 0) { thing.position.y = toPixels(toWhole(thing.position.y) + by.y); }
+	if (by.x != 0) { thing.position.x = toPixels(<xsl:value-of select="$place" />(thing.position.x) + by.x); }
+	if (by.y != 0) { thing.position.y = toPixels(<xsl:value-of select="$place" />(thing.position.y) + by.y); }
 }
 
 // Into how many steps a frame that long is cut: it is halved, and halved again.
@@ -116,7 +140,9 @@ inline void setPace(Thing&amp; thing, float seconds, int halvings)
 }
 
 // One step on. What the halving loses is kept, so that the steps come to the whole move.
-inline void stepOn(Thing&amp; thing, int halvings)
+<xsl:if test="$coarse">// It is put at the nearest place there is; the rest of the way is kept beside it, for as
+// long as nothing else puts it somewhere.
+</xsl:if>inline void stepOn(Thing&amp; thing, int halvings)
 {
 <xsl:if test="$dying">	if (!thing.visible) // out of the game
 	{
@@ -131,20 +157,30 @@ inline void stepOn(Thing&amp; thing, int halvings)
 		return;
 	}
 </xsl:if>	const FixedPoint way{ thing.frameMove.x + thing.stepRest.x, thing.frameMove.y + thing.stepRest.y };
-	thing.stepMove = { way.x >> halvings, way.y >> halvings };
+<xsl:choose><xsl:when test="$coarse">	const FixedPoint step{ way.x >> halvings, way.y >> halvings };
+	thing.stepRest = { way.x - (step.x &lt;&lt; halvings), way.y - (step.y &lt;&lt; halvings) };
+	const FixedPoint from{ placeOf(thing.position.x), placeOf(thing.position.y) };
+	const FixedPoint to{ from.x + step.x + (thing.position.x == thing.leftAt.x ? thing.placeRest.x : 0),
+		from.y + step.y + (thing.position.y == thing.leftAt.y ? thing.placeRest.y : 0) };
+	thing.stepMove = { placed(to.x) - from.x, placed(to.y) - from.y };
+	putAt(thing, thing.stepMove);
+	thing.leftAt = thing.position;
+	thing.placeRest = { to.x - placed(to.x), to.y - placed(to.y) };
+</xsl:when><xsl:otherwise>	thing.stepMove = { way.x >> halvings, way.y >> halvings };
 	thing.stepRest = { way.x - (thing.stepMove.x &lt;&lt; halvings), way.y - (thing.stepMove.y &lt;&lt; halvings) };
 	putAt(thing, thing.stepMove);
-}
+</xsl:otherwise></xsl:choose>}
 
 // Where a thing is and how it goes, to be compared.
 inline auto goingOf(const Thing&amp; thing) { return std::tuple(thing.position, <xsl:call-template name="motion"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template><xsl:if test="$swinging">, thing.spin</xsl:if>); }
 <xsl:if test="$touch-rules">
 // How far the one went past the other in the last step.
-inline FixedPoint wentPast(const Thing&amp; one, const Thing&amp; other)
+inline <xsl:value-of select="$passage" /> wentPast(const Thing&amp; one, const Thing&amp; other)
 {
-	return { one.stepMove.x - other.stepMove.x, one.stepMove.y - other.stepMove.y };
-}
-
+<xsl:choose><xsl:when test="$coarse">	const bool together = one.frameMove.x == other.frameMove.x &amp;&amp; one.frameMove.y == other.frameMove.y;
+	return { { one.stepMove.x - other.stepMove.x, one.stepMove.y - other.stepMove.y }, together };
+</xsl:when><xsl:otherwise>	return { one.stepMove.x - other.stepMove.x, one.stepMove.y - other.stepMove.y };
+</xsl:otherwise></xsl:choose>}
 // How many 256ths of a step of that length ago what is so deep in now came in; more
 // than there are if it was in before.
 inline int enteredBack(std::int64_t depth, std::int64_t length, int goneFor)
@@ -171,17 +207,17 @@ struct Meeting
   <xsl:template name="whole-meeting">
     <xsl:param name="one" />
     <xsl:param name="other" />
-	const std::int64_t x = toWhole(<xsl:value-of select="$one" />.position.x) - toWhole(<xsl:value-of select="$other" />.position.x);
-	const std::int64_t y = toWhole(<xsl:value-of select="$one" />.position.y) - toWhole(<xsl:value-of select="$other" />.position.y);
-	const std::int64_t inLeft = toWhole(<xsl:value-of select="$other" />.size.x) - x;
-	const std::int64_t inRight = toWhole(<xsl:value-of select="$one" />.size.x) + x;
-	const std::int64_t inTop = toWhole(<xsl:value-of select="$other" />.size.y) - y;
-	const std::int64_t inBottom = toWhole(<xsl:value-of select="$one" />.size.y) + y;
+	const std::int64_t x = <xsl:value-of select="$place" />(<xsl:value-of select="$one" />.position.x) - <xsl:value-of select="$place" />(<xsl:value-of select="$other" />.position.x);
+	const std::int64_t y = <xsl:value-of select="$place" />(<xsl:value-of select="$one" />.position.y) - <xsl:value-of select="$place" />(<xsl:value-of select="$other" />.position.y);
+	const std::int64_t inLeft = <xsl:value-of select="$place" />(<xsl:value-of select="$other" />.size.x) - x;
+	const std::int64_t inRight = <xsl:value-of select="$place" />(<xsl:value-of select="$one" />.size.x) + x;
+	const std::int64_t inTop = <xsl:value-of select="$place" />(<xsl:value-of select="$other" />.size.y) - y;
+	const std::int64_t inBottom = <xsl:value-of select="$place" />(<xsl:value-of select="$one" />.size.y) + y;
 	const std::int64_t leastAcross = std::min(inLeft, inRight);
 	const std::int64_t leastDown = std::min(inTop, inBottom);
 	if (leastAcross &lt;= 0 || leastDown &lt;= 0) { return std::nullopt; }
 	// resting against the other as it goes along with it is no touch
-	if (past.x == 0 &amp;&amp; past.y == 0 &amp;&amp; std::min(leastAcross, leastDown) &lt;= aRounding) { return std::nullopt; }
+	if (<xsl:choose><xsl:when test="$coarse">past.together &amp;&amp; std::min(leastAcross, leastDown) &lt;= std::max(aRounding, aPlace)</xsl:when><xsl:otherwise>past.x == 0 &amp;&amp; past.y == 0 &amp;&amp; std::min(leastAcross, leastDown) &lt;= aRounding</xsl:otherwise></xsl:choose>) { return std::nullopt; }
 
 	const std::int64_t across = past.x > 0 ? inRight : inLeft;
 	const std::int64_t down = past.y > 0 ? inBottom : inTop;
@@ -207,8 +243,8 @@ inline std::optional&lt;Meeting&gt; roundMeeting(const Thing&amp; ball, const Th
 {
 	const Way way = wayApart(ball, other, shallowest(ball, other));
 	if (way.depth &lt;= 0.00001f) { return std::nullopt; }
-	const FixedPoint past = wentPast(ball, other);
-	if (past.x == 0 &amp;&amp; past.y == 0 &amp;&amp; way.depth &lt;= 0.001f) { return std::nullopt; }
+	const <xsl:value-of select="$passage" /> past = wentPast(ball, other);
+	if (<xsl:choose><xsl:when test="$coarse">past.together</xsl:when><xsl:otherwise>past.x == 0 &amp;&amp; past.y == 0</xsl:otherwise></xsl:choose> &amp;&amp; way.depth &lt;= 0.001f) { return std::nullopt; }
 	const float closing = -along({ toPixels(past.x), toPixels(past.y) }, way.out);
 	const int back = way.depth &lt; closing ? static_cast&lt;int&gt;(std::ceil(256 * way.depth / closing)) : goneFor;
 	return Meeting{ std::max(0, goneFor - back), sideFacing(way.out) };
@@ -240,10 +276,10 @@ inline std::optional&lt;Meeting&gt; reaching(const Thing&amp; thing, Side side, 
 	std::int64_t going = 0;
 	switch (side)
 	{
-	case Side::Left: past = -toWhole(thing.position.x); going = -thing.stepMove.x; break;
-	case Side::Right: past = toWhole(thing.position.x) + toWhole(thing.size.x - windowWidth); going = thing.stepMove.x; break;
-	case Side::Top: past = -toWhole(thing.position.y); going = -thing.stepMove.y; break;
-	case Side::Bottom: past = toWhole(thing.position.y) + toWhole(thing.size.y - windowHeight); going = thing.stepMove.y; break;
+	case Side::Left: past = -<xsl:value-of select="$place" />(thing.position.x); going = -thing.stepMove.x; break;
+	case Side::Right: past = <xsl:value-of select="$place" />(thing.position.x) + <xsl:value-of select="$place" />(thing.size.x - windowWidth); going = thing.stepMove.x; break;
+	case Side::Top: past = -<xsl:value-of select="$place" />(thing.position.y); going = -thing.stepMove.y; break;
+	case Side::Bottom: past = <xsl:value-of select="$place" />(thing.position.y) + <xsl:value-of select="$place" />(thing.size.y - windowHeight); going = thing.stepMove.y; break;
 	}
 	if (past &lt;= 0) { return std::nullopt; }
 	const int back = past &lt; going ? shareTaken(past, going) : 0;
@@ -356,8 +392,8 @@ private:
 	// the side they met at, just as far as they are in.
 	static std::pair&lt;FixedPoint, FixedPoint&gt; undoneFor(const Touch&amp; touch)
 	{
-		FixedPoint its = shareOf(touch.one->stepMove, touch.ago);
-		FixedPoint others = touch.other ? shareOf(touch.other->stepMove, touch.ago) : FixedPoint{};
+		FixedPoint its = <xsl:value-of select="$share" />(touch.one->stepMove, touch.ago);
+		FixedPoint others = touch.other ? <xsl:value-of select="$share" />(touch.other->stepMove, touch.ago) : FixedPoint{};
 		if (touch.depth == 0) { return { its, others }; }
 		const std::int64_t inBy = touch.side == Side::Right || touch.side == Side::Bottom ? touch.depth : -touch.depth;
 		std::int64_t FixedPoint::* const way = touch.side == Side::Left || touch.side == Side::Right ? &amp;FixedPoint::x : &amp;FixedPoint::y;
@@ -377,7 +413,7 @@ private:
 		turnedFor[&amp;thing] = ago;
 		setPace(thing, frameSeconds, halvings);
 <xsl:if test="$dying">		if (!thing.visible) { return; }
-</xsl:if>		putAt(thing, shareOf(thing.stepMove, ago));
+</xsl:if>		putAt(thing, <xsl:value-of select="$share" />(thing.stepMove, ago));
 	}
 
 	// For how many 256ths of this step it has gone the way it goes now.

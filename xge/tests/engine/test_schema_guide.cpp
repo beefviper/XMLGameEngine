@@ -57,10 +57,11 @@ TEST_CASE("the schema guide names the root and what it holds, in order", "[schem
 {
 	REQUIRE(guide().name(guide().root()) == "game");
 	const std::vector<std::string> names = childNames(guide().root());
-	REQUIRE(names.size() >= 3);
+	REQUIRE(names.size() >= 4);
 	CHECK(names.front() == "window");
 	CHECK(names[1] == "physics");
-	CHECK(names[2] == "variables");
+	CHECK(names[2] == "sums");
+	CHECK(names[3] == "variables");
 	CHECK(std::find(names.begin(), names.end(), "states") != names.end());
 
 	const SchemaGuide::Child* window = childNamed(guide().root(), "window");

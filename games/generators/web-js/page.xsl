@@ -10,7 +10,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:template match="game/window | game/window/@name | game/window/width | game/window/height" mode="knows" />
-  <xsl:template match="game/physics | physics/@method | physics/rate | physics/nearby | physics/nearby/@method | physics/nearby/cell" mode="knows" />
+  <xsl:template match="game/physics | physics/@method | physics/rate | physics/nearby | physics/nearby/@method | physics/nearby/cell | physics/fraction | physics/nearby/row" mode="knows" />
   <!-- the most frames a second: a browser shows as many as the screen does -->
   <xsl:template match="window/framerate" mode="knows"><xsl:if test="number(.) &lt; 60">below 60</xsl:if></xsl:template>
   <!-- so many pixels of the screen to one of the game -->
@@ -143,6 +143,7 @@ function </xsl:text>
     <xsl:if test="$swaying"><xsl:text>  swayAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$pulled | $seeking"><xsl:text>  drawAllTo(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$aloft"><xsl:text>  riseAll(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:for-each select="$ripples"><xsl:text>  rippleOn(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>, seconds);&#10;</xsl:text></xsl:for-each>
     <xsl:choose>
       <xsl:when test="$speeding">
         <xsl:variable name="speeds">
@@ -418,7 +419,7 @@ function drawPicture(thing, painted) {
   }
   pen.save();
   pen.translate(thing.x + thing.width / 2, thing.y + thing.height / 2);
-  pen.rotate(thing.heading * Math.PI / 180);
+  pen.rotate(</xsl:text><xsl:choose><xsl:when test="$tabled">directionOf(thing.heading) * 2 * Math.PI / directions</xsl:when><xsl:otherwise>thing.heading * Math.PI / 180</xsl:otherwise></xsl:choose><xsl:text>);
   pen.drawImage(painted, -painted.width / 2, -painted.height / 2);
   pen.restore();
 }

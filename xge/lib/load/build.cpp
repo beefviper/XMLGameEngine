@@ -12,6 +12,7 @@
 #include "load/check.h"
 
 #include "load/spelling.h"
+#include "play/sums.h"
 
 #include <algorithm>
 #include <cctype>
@@ -463,6 +464,7 @@ namespace xge
 	void Evaluator::buildTimers(WrittenObject& writtenObject, Object& object, const std::string& where)
 	{
 		object.kind->timers = processTimers(writtenObject.timers, where);
+		object.kind->shifts = writtenObject.shifts;
 		if (!object.kind->timers.empty()) { parts->clocks.add(object.id, parts->orderOf(object.id), std::vector<Timer::Clock>(object.kind->timers.size())); }
 		for (const Timer& timer : object.kind->timers)
 		{
@@ -937,7 +939,7 @@ namespace xge
 			const Vector2f pivot{ evaluate(writtenObject.writtenPivot->x, where + " > <pivot>"), evaluate(writtenObject.writtenPivot->y, where + " > <pivot>") };
 			object.turning.hasPivot = true;
 			object.turning.pivotFromMiddle = pivot - middle;
-			object.pivotDegrees = wholeDegrees(object.heading);
+			object.pivotDegrees = wholeDegrees(facingFor(object.heading));
 			const Vector2f square{ static_cast<float>(object.drawn.bitmap->width), static_cast<float>(object.drawn.bitmap->height) };
 			object.position = object.position - square * 0.5f - turnedBy(object.turning.pivotFromMiddle, static_cast<float>(object.pivotDegrees));
 			startFor(object).position = object.position;
@@ -956,6 +958,7 @@ namespace xge
 		startFor(object).collisionsOn = object.collisionsOn;
 		object.kind->collisionData.written = writtenObject.writtenCollisionData.enabled || writtenObject.writtenCollisionData.off;
 		object.kind->collisionData.lockstep = thisLockstep;
+		object.kind->collisionData.march = writtenObject.writtenCollisionData.march;
 		object.kind->collisionData.type = writtenObject.writtenCollisionData.type;
 
 		// A pixel collision tests the pixels that are drawn: a line drawing's,

@@ -217,9 +217,16 @@ namespace xge
 				const int fromY = std::max(0, std::min(from.y, to.y));
 				const int toX = std::min(bitmap.width, std::max(from.x, to.x) + thickness);
 				const int toY = std::min(bitmap.height, std::max(from.y, to.y) + thickness);
+				// Of each row, only as far to both sides of the line as its
+				// thickness reaches, and a pixel to spare.
+				const float across = by != ay ? (bx - ax) / (by - ay) : 0.0f;
+				const float reach = by != ay ? half * std::sqrt(lengthSquared) / std::abs(by - ay) + 1.5f : 0.0f;
 				for (int y = fromY; y < toY; ++y)
 				{
-					for (int x = fromX; x < toX; ++x)
+					const float middle = ax + (static_cast<float>(y) + 0.5f - ay) * across;
+					const int first = by != ay ? static_cast<int>(std::clamp(middle - reach, static_cast<float>(fromX), static_cast<float>(toX))) : fromX;
+					const int last = by != ay ? static_cast<int>(std::clamp(middle + reach, static_cast<float>(fromX), static_cast<float>(toX))) : toX;
+					for (int x = first; x < last; ++x)
 					{
 						const float px = static_cast<float>(x) + 0.5f;
 						const float py = static_cast<float>(y) + 0.5f;

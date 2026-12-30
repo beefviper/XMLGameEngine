@@ -48,7 +48,11 @@ namespace xge
 			}
 		};
 
-		if (object.kind->collisionData.lockstep > 0)
+		if (ripples(object))
+		{
+			game.moveRipple(object, stepToward(direction, step));
+		}
+		else if (object.kind->collisionData.lockstep > 0)
 		{
 			for (auto& obj : game.getCurrentObjects())
 			{

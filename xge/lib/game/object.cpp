@@ -6,6 +6,7 @@
 #include "game/object.h"
 #include "game/parts.h"
 #include "game/states.h"
+#include "play/sums.h"
 #include "verbs/verb.h"
 
 #include "picture/color.h"
@@ -1459,7 +1460,7 @@ namespace xge
 		// pictures; the one that is showing is the one to turn.
 		const std::size_t frame = drawn.turnables.size() > 1 && animation.index < drawn.turnables.size() ? animation.index : 0;
 
-		const int degrees = wholeDegrees(heading);
+		const int degrees = wholeDegrees(facingFor(heading));
 
 		// Turning about a pivot: the picture is turned about its middle, so the
 		// middle goes round the pivot, which stays where it is.

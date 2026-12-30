@@ -184,7 +184,7 @@ inline sf::Vector2f turned(const Picture&amp; picture)
       <xsl:choose>
         <xsl:when test="$headings">
           <xsl:text>		const bool turns = thing.size != sizeOf(*thing.picture);
-		for (const Line&amp; line : turns ? linesTurned(thing.picture->lines, thing.size.x, thing.heading) : thing.picture->lines)
+		for (const Line&amp; line : turns ? linesTurned(thing.picture->lines, thing.size.x, </xsl:text><xsl:call-template name="seen-turned"><xsl:with-param name="heading" select="'thing.heading'" /></xsl:call-template><xsl:text>) : thing.picture->lines)
 </xsl:text>
         </xsl:when>
         <xsl:otherwise>&#9;&#9;for (const Line&amp; line : thing.picture->lines)&#10;</xsl:otherwise>

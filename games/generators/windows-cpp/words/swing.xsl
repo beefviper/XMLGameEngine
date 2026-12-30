@@ -89,7 +89,7 @@ inline sf::Vector2f turnedBy(sf::Vector2f way, float degrees)
 // The point a thing turns about, where it is on the screen.
 inline sf::Vector2f hingeOf(const Thing&amp; thing)
 {
-	return thing.position + thing.size / 2.0f<xsl:if test="$hinged"> + turnedBy(thing.pivot, thing.heading)</xsl:if>;
+	return thing.position + thing.size / 2.0f<xsl:if test="$hinged"> + turnedBy(thing.pivot, <xsl:call-template name="seen-turned"><xsl:with-param name="heading" select="'thing.heading'" /></xsl:call-template>)</xsl:if>;
 }
 <xsl:if test="$hinged">
 // Put so that the point it turns about is there.
@@ -126,10 +126,10 @@ inline std::optional&lt;Meeting&gt; turningMeeting(const Thing&amp; one, const T
 {
 	const Box allOfOne{ {}, one.size };
 	const Box allOfOther{ {}, other.size };
-	const auto degrees = [](const Thing&amp; thing, float time) { return thing.heading + thing.spin * time; };
+	const auto degrees = [](const Thing&amp; thing, float time) { return <xsl:call-template name="seen-turned"><xsl:with-param name="heading" select="'thing.heading + thing.spin * time'" /></xsl:call-template>; };
 	const auto place = [&amp;](const Thing&amp; thing, float time)
 	{
-		return thing.position + <xsl:choose><xsl:when test="$riders">motion(thing)</xsl:when><xsl:otherwise>thing.velocity</xsl:otherwise></xsl:choose> * time<xsl:if test="$hinged"> + turnedBy(thing.pivot, thing.heading) - turnedBy(thing.pivot, degrees(thing, time))</xsl:if>;
+		return thing.position + <xsl:choose><xsl:when test="$riders">motion(thing)</xsl:when><xsl:otherwise>thing.velocity</xsl:otherwise></xsl:choose> * time<xsl:if test="$hinged"> + turnedBy(thing.pivot, <xsl:call-template name="seen-turned"><xsl:with-param name="heading" select="'thing.heading'" /></xsl:call-template>) - turnedBy(thing.pivot, degrees(thing, time))</xsl:if>;
 	};
 	const auto parts = [&amp;](const Thing&amp; thing, const Box&amp; all, float time)
 	{

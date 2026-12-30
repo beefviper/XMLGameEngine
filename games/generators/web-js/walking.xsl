@@ -147,7 +147,7 @@ function tilesOf({ x, y, tileWidth, tileHeight, rows }, letter) {
   </xsl:template>
 
   <!-- <go>, <hunt> and <wander> are given to it, and are what it does from then on. -->
-  <xsl:template match="action/hunt | timer/hunt | condition/hunt | then/hunt | hunt/@object | hunt/search | hunt/ahead | hunt/with[not(node())] | with/@object | hunt/retreat | retreat/@object | otherwise/hunt" mode="knows">
+  <xsl:template match="action/hunt | timer/hunt | condition/hunt | then/hunt | hunt/@object | hunt/search | search/tiles | hunt/ahead | hunt/with[not(node())] | with/@object | hunt/retreat | retreat/@object | otherwise/hunt" mode="knows">
     <xsl:if test="self::hunt and not(ancestor::*[self::object or self::group][.//maze or rides])">by what walks no map</xsl:if>
   </xsl:template>
   <xsl:template match="action/wander | timer/wander | condition/wander | then/wander | otherwise/wander" mode="knows">
@@ -156,13 +156,14 @@ function tilesOf({ x, y, tileWidth, tileHeight, rows }, letter) {
 
   <!-- how each looks for its way: only what some game names is written -->
   <xsl:template match="search/@method" mode="knows" />
-  <xsl:variable name="breadths" select="//hunt/search[not(@method) or @method = 'breadth']" />
+  <xsl:variable name="breadths" select="//hunt/search[not(@method) or @method = 'breadth'][not(tiles)]" />
+  <xsl:variable name="slow-breadths" select="//hunt/search[not(@method) or @method = 'breadth'][tiles]" />
   <xsl:variable name="shareds" select="//hunt/search[@method = 'shared']" />
   <xsl:variable name="dijkstras" select="//hunt/search[@method = 'dijkstra']" />
   <xsl:variable name="astars" select="//hunt/search[@method = 'astar']" />
-  <xsl:variable name="searches-differ" select="number(boolean($breadths)) + number(boolean($shareds)) + number(boolean($dijkstras)) + number(boolean($astars)) &gt; 1" />
+  <xsl:variable name="searches-differ" select="number(boolean($breadths)) + number(boolean($slow-breadths)) + number(boolean($shareds)) + number(boolean($dijkstras)) + number(boolean($astars)) &gt; 1" />
   <xsl:template match="search" mode="function">
-    <xsl:choose><xsl:when test="@method = 'shared'">sharedMap</xsl:when><xsl:when test="@method = 'dijkstra'">dijkstra</xsl:when><xsl:when test="@method = 'astar'">aStar</xsl:when><xsl:otherwise>breadthFirst</xsl:otherwise></xsl:choose>
+    <xsl:choose><xsl:when test="@method = 'shared'">sharedMap</xsl:when><xsl:when test="@method = 'dijkstra'">dijkstra</xsl:when><xsl:when test="@method = 'astar'">aStar</xsl:when><xsl:when test="tiles">byLastSearch</xsl:when><xsl:otherwise>breadthFirst</xsl:otherwise></xsl:choose>
   </xsl:template>
 
   <xsl:template match="hunt" mode="do">
@@ -174,17 +175,18 @@ function tilesOf({ x, y, tileWidth, tileHeight, rows }, letter) {
       <xsl:otherwise><xsl:apply-templates select="." mode="target"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:otherwise>
     </xsl:choose>
     <xsl:text>, </xsl:text><xsl:apply-templates select="." mode="lead-value" />
-    <xsl:if test="ahead | with | retreat | search">
+    <xsl:if test="$how and (ahead | with | retreat | search)">
       <xsl:text>, { </xsl:text>
       <xsl:for-each select="ahead | with | retreat | search">
         <xsl:if test="position() &gt; 1">, </xsl:if>
         <xsl:choose>
           <xsl:when test="self::search and $searches-differ and $walkers"><xsl:text>search: </xsl:text><xsl:apply-templates select="." mode="function" /></xsl:when>
-          <xsl:when test="self::search">search: true</xsl:when>
+          <xsl:when test="self::search and (//hunt[not(search)] or not($walkers) or not($slow-breadths))">search: true</xsl:when>
           <xsl:when test="self::with"><xsl:text>partner: </xsl:text><xsl:apply-templates select="$objects[@name = current()/@object]" mode="called" /></xsl:when>
           <xsl:when test="self::retreat"><xsl:text>corner: </xsl:text><xsl:apply-templates select="$objects[@name = current()/@object]" mode="called" /><xsl:text>, within: </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:when>
-          <xsl:otherwise><xsl:text>ahead: </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:otherwise>
+          <xsl:when test="self::ahead"><xsl:text>ahead: </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:when>
         </xsl:choose>
+        <xsl:if test="count(. | $slow-breadths) = count($slow-breadths) and $walkers"><xsl:value-of select="concat(substring(', ', 1, 2 * boolean(//hunt[not(search)] or $searches-differ)), 'tiles: ', normalize-space(tiles))" /></xsl:if>
       </xsl:for-each>
       <xsl:text> }</xsl:text>
     </xsl:if>
@@ -198,7 +200,7 @@ function tilesOf({ x, y, tileWidth, tileHeight, rows }, letter) {
     </xsl:choose>
   </xsl:template>
   <!-- what a hunt may say besides -->
-  <xsl:variable name="how" select="//hunt/ahead or //hunt/with or //hunt/retreat or //hunt/search and //hunt[not(search)] or $searches-differ and $walkers" />
+  <xsl:variable name="how" select="//hunt/ahead or //hunt/with or //hunt/retreat or //hunt/search and //hunt[not(search)] or ($searches-differ or $slow-breadths) and $walkers" />
   <xsl:variable name="aimed" select="//hunt/with or //hunt/retreat" />
   <xsl:template match="wander" mode="do"><xsl:param name="it" /><xsl:value-of select="concat('wander(', $it, ', ')" /><xsl:apply-templates select="." mode="lead-value" /><xsl:text>);</xsl:text></xsl:template>
 
@@ -282,7 +284,8 @@ function walkAll(seconds) {
 }
 
 function walk(walker, seconds) {
-  const { map, facing } = walker;
+</xsl:text><xsl:if test="$slow-breadths"><xsl:text>  if (walker.walk</xsl:text><xsl:if test="$upright">?</xsl:if><xsl:text>.tiles) searchOn(walker, seconds);
+</xsl:text></xsl:if><xsl:text>  const { map, facing } = walker;
 </xsl:text>
       <xsl:choose>
         <xsl:when test="$upright"><xsl:text>  const tile = tileUnder(map, walker);
@@ -560,6 +563,44 @@ function aheadOf(thing, tiles = 0) {
 
   <xsl:template name="searches">
     <xsl:param name="from-in" /><!-- each tile whose step leads onto this one -->
+    <xsl:if test="$slow-breadths">
+      <xsl:text>
+// Looks at so many tiles a tick (a sixtieth of a second), out from the quarry a step at
+// a time. Once it has been over them all, what it found is what the walker goes by, and
+// the next search begins.
+function searchOn(walker, seconds) {
+  const { map, walk } = walker;
+</xsl:text><xsl:if test="$hides"><xsl:text>  if (!walk.quarry.visible) return;&#10;</xsl:text></xsl:if><xsl:text>  const shut = shutTiles(walker</xsl:text><xsl:if test="$upright and $untouched">, true</xsl:if><xsl:text>);
+  const begin = () => {
+    const to = tileUnder(map, walk.quarry);
+    walk.steps = new Map([[`${to}`, 0]]);
+    walk.reached = [to];
+  };
+  if (!walk.reached) begin();
+  walk.owed = (walk.owed ?? 0) + seconds * 60;
+  const ticks = Math.floor(walk.owed + 1e-4);
+  walk.owed -= ticks;
+  for (let left = ticks * walk.tiles; left > 0; --left) {
+    const { steps, reached } = walk;
+    const tile = reached.shift();
+    if (!tile) {
+      walk.found = steps;
+      begin();
+      break;
+    }
+    for (const way of Object.keys(ways)) {</xsl:text><xsl:value-of select="$from-in" /><xsl:text>      if (steps.has(`${from}`)) continue;
+      steps.set(`${from}`, steps.get(`${tile}`) + 1);
+      reached.push(from);
+    }
+  }
+}
+
+// The first step of the shortest way to a tile, by the last search that was finished.
+function byLastSearch(walker, tile, to, open) {
+  return walker.walk.found &amp;&amp; fewestSteps(walker.walk.found, tile, open);
+}
+</xsl:text>
+    </xsl:if>
     <xsl:if test="$breadths | $shareds">
       <xsl:text>
 // How many steps it is to a tile from every one that leads there: out from it, a
@@ -575,7 +616,10 @@ function stepsTo(</xsl:text><xsl:if test="$upright">walker, </xsl:if><xsl:text>m
   }
   return steps;
 }
-
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$breadths | $shareds | $slow-breadths">
+      <xsl:text>
 // The way of some onto the tile with the fewest steps still to go; none when none
 // leads there.
 function fewestSteps(steps, tile, open) {

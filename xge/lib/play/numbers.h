@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "play/sums.h"
+
 #include <cmath>
 
 namespace xge
@@ -26,9 +28,18 @@ namespace xge
 		return degrees * kRadiansPerDegree;
 	}
 
-	// <sine> and <cosine> of an angle in degrees.
-	inline float sine(float degrees) noexcept { return std::sin(radiansOf(degrees)); }
-	inline float cosine(float degrees) noexcept { return std::cos(radiansOf(degrees)); }
+	// <sine> and <cosine> of an angle in degrees, or of the direction nearest
+	// to it when the game has a table of them.
+	inline float sine(float degrees) noexcept
+	{
+		const SumTable& sums = sumsInUse();
+		return sums.facesAnyWay() ? std::sin(radiansOf(degrees)) : sums.sineOf(sums.nearest(degrees));
+	}
+	inline float cosine(float degrees) noexcept
+	{
+		const SumTable& sums = sumsInUse();
+		return sums.facesAnyWay() ? std::cos(radiansOf(degrees)) : sums.cosineOf(sums.nearest(degrees));
+	}
 
 	// <tangent> of an angle in degrees: how far up for one across.
 	inline float tangent(float degrees) noexcept { return std::tan(radiansOf(degrees)); }

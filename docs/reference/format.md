@@ -11,6 +11,7 @@ One `<game>` root, its children in this order (the schema enforces it):
       xsi:noNamespaceSchemaLocation="../xgedef.xsd">
   <window name="Volley"> ... </window>   <!-- size, scale, background, frame rate -->
   <physics method="stepped" />         <!-- optional: how things are moved -->
+  <sums> ... </sums>                   <!-- optional: how angles and distances are worked out -->
   <variables> ... </variables>         <!-- numbers the whole game uses -->
   <paths> ... </paths>                 <!-- optional: routes objects fly -->
   <styles> ... </styles>               <!-- optional: named text and bitmap looks -->
@@ -276,6 +277,12 @@ How everything is moved and its touches found. Optional, after the window:
 
 `<rate>`, for the last two, is at least how many small steps a second (200 when left out). Rules mean the same under each; what differs is in [two physics](engine.md#two-physics). `xgecli --physics` plays any game by another.
 
+**Fewer places to a pixel.** A `<fraction>` in a `whole` physics, after any `<rate>`, is how many bits of a place are its part of a pixel, 0 to 16 (16 when left out). With 8, as on many an old machine, a thing is at one of 256 places in each pixel; with 0, on whole pixels. The rest of a move is kept beside the place, so nothing goes slower for it:
+
+```xml
+<physics method="whole"><fraction>8</fraction></physics>
+```
+
 **A crowd.** Before two things are looked at closely, those near enough to meet are found. A game may say how, in its `<physics>` (whose `method=` may be left out):
 
 ```xml
@@ -286,9 +293,33 @@ How everything is moved and its touches found. Optional, after the window:
 |---|---|---|
 | `grid` | the window is cut into cells, and those that share one are compared | many things of about one size |
 | `sorted`, the same as no `<nearby>` | all are listed from left to right, and those that overlap in the list are compared | anything; best with few in a column |
+| `tiles` | what stands still is put on tiles once; what moves is compared with what is on the tiles under it, and with all else that moves | a few that move among many that stand |
+| `rows` | the window is cut into rows, and those that share one are compared | things spread up and down |
 | `pairs` | each two that could touch are compared | the simplest there is, for up to a hundred things or so |
 
-`<cell>` is how wide and high a cell is, in pixels; left out, twice the size of what is there, on average. The game plays the same by any of them: only [what a frame takes](engine.md#what-is-near) differs. `xgecli --nearby` plays any game by another.
+`<cell>` is how wide and high a cell is, in pixels; left out, twice the size of what is there, on average. `<row>` is how high a row is, left out the same. A tile is as big as the commonest size there. The game plays the same by any of them: only [what a frame takes](engine.md#what-is-near) differs. `xgecli --nearby` plays any game by another.
+
+## Sums
+
+How two hard sums are done, each as an old machine would. Optional, after the physics:
+
+```xml
+<sums>
+  <angles method="table"><directions>32</directions></angles>
+  <distances method="rough" />
+</sums>
+```
+
+| | `method=` | How |
+|---|---|---|
+| `<angles>` | `exact`, the same as none | any way at all can be faced |
+| | `table` | there are so many `<directions>`, 32 when left out, and the sine of each is looked up. A heading, an aim, a chase and a bounce off a paddle take the nearest one, found by comparing |
+| `<distances>` | `exact`, the same as none | the square root |
+| | `rough` | the longer side and half the shorter: right along a side, up to an eighth too far between |
+
+- `<directions>` is a multiple of 4, from 4 to 256.
+- What swings, turns about a pivot or hangs goes through every angle, by either.
+- These change how a game plays: a shot goes a little beside its mark, and what chases slantwise is slower. `xgecli --directions` and `--distances` play any game by another.
 
 ## Variables
 

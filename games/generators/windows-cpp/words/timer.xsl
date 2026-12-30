@@ -14,6 +14,40 @@
     exclude-result-prefixes="exsl">
 
   <xsl:template match="state/timers | timers/timer | timer/@name | timer/after | timer/every | object/timers | group[not(group)]/timers | timer/@sprite" mode="knows" />
+  <!-- <shifts>: the timers of its members looked at in turn -->
+  <xsl:variable name="shared-out" select="$kinds/shifts[../timers]" />
+  <xsl:template match="object/shifts | group/shifts" mode="knows" priority="5" />
+  <xsl:template name="shift-type">
+    <xsl:if test="$shared-out">
+// Those of a group take turns to have their timers looked at: in each tick (a sixtieth
+// of a second) one in so many of them, in the order they are asked about.
+class Shifts
+{
+public:
+	void nextFrame(float elapsed)
+	{
+		played += ticks;
+		owed += elapsed * 60;
+		ticks = static_cast&lt;int&gt;(owed + 0.0001f);
+		owed -= static_cast&lt;float&gt;(ticks);
+		number = 0;
+	}
+
+	bool isTurnOfNext(int shifts)
+	{
+		const int its = number++ % shifts;
+		return (its + shifts - played % shifts) % shifts &lt; ticks;
+	}
+
+private:
+	float owed = 0;
+	int played = 0;
+	int ticks = 0; // in this frame
+	int number = 0; // asked about in this frame
+};
+</xsl:if>
+  </xsl:template>
+
   <xsl:template match="map//timers | states/objects//timers" mode="knows" priority="2"><xsl:if test="not(parent::group/parent::map)">of what is in a map, or in every state</xsl:if></xsl:template>
   <xsl:template match="object/timers/timer/condition | group/timers/timer/condition" mode="knows" priority="2" />
   <xsl:template match="timer/every[number(.) &lt;= 0]" mode="knows" priority="1">of no time</xsl:template>
@@ -94,8 +128,11 @@
     <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
     <xsl:variable name="kind" select="." />
     <xsl:text>&#10;&#9;void </xsl:text><xsl:call-template name="clocked-head"><xsl:with-param name="class" select="'Game::'" /></xsl:call-template><xsl:text>&#10;&#9;{&#10;</xsl:text>
+    <xsl:variable name="shifts" select="(self::*[not(group)] | group[1])/shifts" />
+    <xsl:if test="$shifts"><xsl:value-of select="concat('&#9;&#9;const bool isItsTurn = shifts.isTurnOfNext(', normalize-space($shifts), ');&#10;')" /></xsl:if>
     <xsl:if test="hidden or .//die or .//despawn or .//off or descendant-or-self::*[count(. | $dying) = count($dying)]"><xsl:value-of select="concat('&#9;&#9;if (!', $one, '.visible) { return; }&#10;')" /></xsl:if>
     <xsl:if test="count(. | $roomed) = count($roomed) and .//sprite"><xsl:value-of select="concat('&#9;&#9;if (!', $one, '.here) { return; }&#10;')" /></xsl:if>
+    <xsl:if test="$shifts"><xsl:value-of select="concat('&#9;&#9;', $one, '.untold += elapsed;&#10;&#9;&#9;if (!isItsTurn) { return; }&#10;&#9;&#9;elapsed = std::exchange(', $one, '.untold, 0.0f); // since its last turn&#10;')" /></xsl:if>
     <xsl:if test="shape"><xsl:value-of select="concat('&#9;&#9;if (', $one, '.gone || ', $one, '.map != &amp;')" /><xsl:apply-templates select=".." mode="field" /><xsl:text>) { return; }&#10;</xsl:text><xsl:for-each select="timers/timer[every]"><xsl:variable name="clock"><xsl:value-of select="concat($one, '.')" /><xsl:apply-templates select="." mode="clock" /></xsl:variable><xsl:value-of select="concat('&#9;&#9;if (', $clock, ' &lt;= 0) { ')" /><xsl:apply-templates select="." mode="set-off"><xsl:with-param name="thing" select="string($one)" /></xsl:apply-templates><xsl:text> } // it has just come&#10;</xsl:text></xsl:for-each></xsl:if>
     <xsl:for-each select="self::*[not(group)]/timers/timer | group[1]/timers/timer">
       <xsl:variable name="sprite" select="@sprite" />
@@ -152,7 +189,7 @@
 	// The waits of the screen on top.
 	void Game::runTimers(float elapsed)
 	{
-</xsl:text>
+</xsl:text><xsl:if test="$shared-out">&#9;&#9;shifts.nextFrame(elapsed);&#10;</xsl:if><xsl:text></xsl:text>
       <xsl:choose>
         <xsl:when test="$screens">
           <xsl:for-each select="$timed">
@@ -184,7 +221,9 @@
         </xsl:call-template>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:value-of select="concat($indent, $clock, ' -= elapsed;&#10;', $indent, 'while (', $clock, ' &lt;= slack)&#10;', $indent, '{&#10;', $indent, '&#9;', $clock, ' += ')" />
+        <!-- on shifts, once in its turn at most -->
+        <xsl:variable name="shares" select="boolean(../../shifts)" />
+        <xsl:value-of select="concat($indent, $clock, ' -= elapsed;&#10;', $indent, substring('while', 1, 5 * not($shares)), substring('if', 1, 2 * $shares), ' (', $clock, ' &lt;= slack)&#10;', $indent, '{&#10;', $indent, '&#9;', $clock, substring(' +', 1, 2 * not($shares)), substring(' ', 1, number($shares)), '= ')" />
         <xsl:apply-templates select="every" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
         <xsl:call-template name="when"><xsl:with-param name="test" select="''" /><xsl:with-param name="commands" select="*[not(self::every)]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="concat($indent, '&#9;')" /></xsl:call-template>
         <xsl:value-of select="concat($indent, '}&#10;')" />

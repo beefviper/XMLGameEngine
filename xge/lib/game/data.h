@@ -12,6 +12,7 @@
 #include "load/steps.h"
 #include "picture/image.h"
 #include "play/physics.h"
+#include "play/sums.h"
 
 #include <string>
 #include <utility>
@@ -48,6 +49,7 @@ namespace xge
 		WindowDesc window;
 		Physics physics;
 		NearWay nearWay;
+		Sums sums;
 		std::vector<std::pair<std::string, WrittenValue>> variables;
 		std::vector<WrittenState> states;
 		std::vector<WrittenObject> objects;

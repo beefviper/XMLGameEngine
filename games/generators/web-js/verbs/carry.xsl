@@ -105,8 +105,8 @@ function holdAll() {
         <xsl:when test="$carriers/pivot"><xsl:text>      const turned = thing.heading - held.heading;
       const hinge = hingeOf(thing);
       const point = {
-        x: hinge.x + held.x * cosine(turned) - held.y * sine(turned),
-        y: hinge.y + held.x * sine(turned) + held.y * cosine(turned),
+        x: hinge.x + held.x * </xsl:text><xsl:value-of select="$exact-cosine" /><xsl:text>(turned) - held.y * </xsl:text><xsl:value-of select="$exact-sine" /><xsl:text>(turned),
+        y: hinge.y + held.x * </xsl:text><xsl:value-of select="$exact-sine" /><xsl:text>(turned) + held.y * </xsl:text><xsl:value-of select="$exact-cosine" /><xsl:text>(turned),
       };
       const speed = speedAt(thing, point);
       carried.x = point.x - carried.width / 2;

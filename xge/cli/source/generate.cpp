@@ -379,10 +379,44 @@ namespace xge
 			}
 		}
 
+		xmlNode* newChild(xmlNode* parent, const char* name) { return xmlNewChild(parent, nullptr, xml(name), nullptr); }
+
+		// <rate> and <fraction> come before what else the physics has.
+		void sayNumberFirst(xmlNode* physics, const char* name, long number)
+		{
+			xmlNode* node = xmlNewNode(nullptr, xml(name));
+			xmlNodeSetContent(node, xml(std::to_string(number)));
+			if (physics->children) { xmlAddPrevSibling(physics->children, node); }
+			else { xmlAddChild(physics, node); }
+		}
+
+		void saySums(const GivenSums& given, xmlNode* game)
+		{
+			xmlNode* sums = childNamed(game, "sums");
+			if (!sums)
+			{
+				xmlNode* physics = childNamed(game, "physics");
+				sums = xmlAddNextSibling(physics ? physics : childNamed(game, "window"), xmlNewNode(nullptr, xml("sums")));
+			}
+			if (given.directions)
+			{
+				dropChild(sums, "angles");
+				xmlNode* angles = newChild(sums, "angles");
+				sayMethod(angles, "table");
+				xmlNodeSetContent(newChild(angles, "directions"), xml(std::to_string(*given.directions)));
+			}
+			if (given.distances)
+			{
+				dropChild(sums, "distances");
+				sayMethod(newChild(sums, "distances"), nameIn(kDistanceNames, *given.distances));
+			}
+		}
+
 		// The methods asked for, written into the game in place of its own.
 		void sayMethods(const GenerateRequest& request, xmlNode* game)
 		{
 			if (request.search) { saySearches(game, nameIn(kSearchNames, *request.search)); }
+			if (request.sums.directions || request.sums.distances) { saySums(request.sums, game); }
 			if (!request.physics && !request.nearWay) { return; }
 
 			xmlNode* physics = childNamed(game, "physics");
@@ -391,18 +425,17 @@ namespace xge
 			{
 				sayMethod(physics, nameIn(kPhysicsNames, request.physics->method));
 				dropChild(physics, "rate");
-				if (request.physics->method != Physics::Method::Swept)
+				dropChild(physics, "fraction");
+				if (request.physics->method == Physics::Method::Whole && request.physics->fraction < Physics::kMostFraction)
 				{
-					xmlNode* rate = xmlNewNode(nullptr, xml("rate"));
-					xmlNodeSetContent(rate, xml(std::to_string(std::lround(request.physics->rate))));
-					if (physics->children) { xmlAddPrevSibling(physics->children, rate); }
-					else { xmlAddChild(physics, rate); }
+					sayNumberFirst(physics, "fraction", request.physics->fraction);
 				}
+				if (request.physics->method != Physics::Method::Swept) { sayNumberFirst(physics, "rate", std::lround(request.physics->rate)); }
 			}
 			if (request.nearWay)
 			{
 				dropChild(physics, "nearby");
-				sayMethod(xmlNewChild(physics, nullptr, xml("nearby"), nullptr), nameIn(kNearNames, request.nearWay->method));
+				sayMethod(newChild(physics, "nearby"), nameIn(kNearNames, request.nearWay->method));
 			}
 		}
 

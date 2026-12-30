@@ -95,6 +95,8 @@ What stands in a `<hunt>`, after its speed, says what the walker heads for inste
 
 `<search method="astar" />` picks how that way is found, for this hunter alone: `breadth` (the same as none), `dijkstra`, `astar` or `shared` ([four searches](engine.md#four-searches)). All find the same way but `dijkstra`, which goes round ground the walker is slow on when that is quicker.
 
+`<search><tiles>16</tiles></search>` looks at 16 tiles in each tick (a sixtieth of a second) and goes on in the next, breadth first. The hunter goes by the last search that was finished, so it learns a little late where the quarry went, and heads for the nearest next tile until the first is done.
+
 `<go>`, `<hunt>` and `<wander>` steer a [field's rider](maps.md#fields-of-lines) too, along the field's lines.
 
 ## Touching

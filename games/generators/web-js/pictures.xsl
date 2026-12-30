@@ -430,8 +430,8 @@ function paint(picture) {
 function drawLines(thing, picture) {
   for (const { from, to, thickness, color } of </xsl:text>
     <xsl:choose>
-      <xsl:when test="$lined[not(ancestor::*/heading)] and $turning">'heading' in thing ? turnedLines(picture, thing.heading, thing.width) : picture.lines</xsl:when>
-      <xsl:when test="$turning">turnedLines(picture, thing.heading, thing.width)</xsl:when>
+      <xsl:when test="$lined[not(ancestor::*/heading)] and $turning">'heading' in thing ? turnedLines(picture, <xsl:value-of select="$seen-heading" />, thing.width) : picture.lines</xsl:when>
+      <xsl:when test="$turning">turnedLines(picture, <xsl:value-of select="$seen-heading" />, thing.width)</xsl:when>
       <xsl:otherwise>picture.lines</xsl:otherwise>
     </xsl:choose>
     <xsl:text>) {
@@ -456,8 +456,8 @@ function turnedLines({ lines }, degrees, side) {
   const middleX = middleOfAll('x');
   const middleY = middleOfAll('y');
   const turned = ({ x, y }, { thickness }) => ({
-    x: (side - thickness) / 2 + (x - middleX) * cosine(degrees) - (y - middleY) * sine(degrees),
-    y: (side - thickness) / 2 + (x - middleX) * sine(degrees) + (y - middleY) * cosine(degrees),
+    x: (side - thickness) / 2 + (x - middleX) * </xsl:text><xsl:value-of select="$exact-cosine" /><xsl:text>(degrees) - (y - middleY) * </xsl:text><xsl:value-of select="$exact-sine" /><xsl:text>(degrees),
+    y: (side - thickness) / 2 + (x - middleX) * </xsl:text><xsl:value-of select="$exact-sine" /><xsl:text>(degrees) + (y - middleY) * </xsl:text><xsl:value-of select="$exact-cosine" /><xsl:text>(degrees),
   });
   return lines.map(({ from, to, ...line }) => ({ ...line, from: turned(from, line), to: turned(to, line) }));
 }

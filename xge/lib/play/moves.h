@@ -105,6 +105,9 @@ namespace xge
 		std::vector<Object>& objects() { return all; }
 		float seconds() const { return t; }
 
+		// Places in whole numbers may be this much further on.
+		void allow(float further) { slack = further; }
+
 	private:
 		float facingAt(std::size_t i, float total) const;
 
@@ -113,6 +116,24 @@ namespace xge
 		void addEdgePairs();
 		void addNear(std::size_t i, std::size_t j);
 		void link(std::size_t pair);
+		void findBlocks();
+		// What the look for near ones sees: the thing itself, or the block it
+		// is in, grown to hold it. Which of the two is returned.
+		std::size_t cover(std::size_t i, const Box& box, char stirring);
+		// each(i) for the thing, or for all in the block that it is.
+		template <typename Each>
+		void eachIn(std::size_t cover, Each&& each) const
+		{
+			if (cover < all.size())
+			{
+				each(cover);
+				return;
+			}
+			for (const std::size_t i : lists.blocks[cover - all.size()].members)
+			{
+				if (lists.touchable[i] && playing[i]) { each(i); }
+			}
+		}
 		// In the order all pairs would be listed: by the first thing and then
 		// by the second, and the window's sides last.
 		std::uint64_t orderOf(std::size_t pair) const
@@ -137,6 +158,7 @@ namespace xge
 		std::vector<char>& fresh{ lists.fresh };
 		std::vector<MoveLists::Before>& before{ lists.before };
 		float played = 0.0f;
+		float slack = 0.0f;
 	};
 
 	// From touch to touch (xge::playFrame): each pair swept through what is
@@ -151,5 +173,5 @@ namespace xge
 
 	// The same in whole numbers: places are counted in parts of a pixel, and
 	// a step adds, shifts and compares.
-	void moveWhole(FrameMoves& frame, float rate);
+	void moveWhole(FrameMoves& frame, const Physics& physics);
 }

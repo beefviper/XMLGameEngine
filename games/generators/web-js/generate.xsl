@@ -136,6 +136,7 @@
   <xsl:include href="nearby.xsl" />
   <xsl:include href="small-steps.xsl" />
   <xsl:include href="whole-steps.xsl" />
+  <xsl:include href="sums.xsl" />
 
   <xsl:output method="xml" indent="yes" encoding="UTF-8" />
 

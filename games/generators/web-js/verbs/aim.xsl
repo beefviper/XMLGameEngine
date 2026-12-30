@@ -123,9 +123,17 @@ function whereMet(thing, other, speed) {
 function wayTo(thing, other) {
   const across = other.x + other.width / 2 - thing.x - thing.width / 2;
   const down = other.y + other.height / 2 - thing.y - thing.height / 2;
-  const distance = Math.hypot(across, down);
-  return { x: distance &amp;&amp; across / distance, y: distance &amp;&amp; down / distance, distance };
-}
+  const distance = </xsl:text><xsl:value-of select="$how-far" /><xsl:text>(across, down);
+</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$tabled"><xsl:text>  if (distance === 0) return { x: 0, y: 0, distance };
+  const direction = directionOver(across, down);
+  return { x: sineOf(direction), y: -cosineOf(direction), distance };
+</xsl:text></xsl:when>
+      <xsl:otherwise><xsl:text>  return { x: distance &amp;&amp; across / distance, y: distance &amp;&amp; down / distance, distance };
+</xsl:text></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>}
 
 // The nearest of some things to a thing, of those that are there.
 function nearest(thing, things) {
@@ -148,7 +156,7 @@ function nearest(thing, things) {
       <xsl:text>
 // The heading of something that goes that way, in degrees clockwise from up.
 function headingOf(x, y) {
-  return (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
+  return </xsl:text><xsl:choose><xsl:when test="$tabled">directionOver(x, y) * 360 / directions</xsl:when><xsl:otherwise>(Math.atan2(x, -y) * 180 / Math.PI + 360) % 360</xsl:otherwise></xsl:choose><xsl:text>;
 }
 </xsl:text>
   </xsl:template>

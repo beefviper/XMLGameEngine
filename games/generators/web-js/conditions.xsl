@@ -515,7 +515,7 @@ function howFar(thing, others) {
   let least;
   for (const other of others) {
     if (other === thing</xsl:text><xsl:if test="$hides"> || !other.visible</xsl:if><xsl:text>) continue;
-    const far = Math.hypot(
+    const far = </xsl:text><xsl:value-of select="$how-far" /><xsl:text>(
       other.x + other.width / 2 - thing.x - thing.width / 2,
       other.y + other.height / 2 - thing.y - thing.height / 2,
     );

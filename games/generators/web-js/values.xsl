@@ -217,8 +217,11 @@ function between(low, high) {
         </xsl:otherwise>
       </xsl:choose>
     </xsl:if>
-    <xsl:if test="//sine | //cosine | //tangent | //deflect | $kinds[heading]//fire | $drawn/heading or $hinged or //thrust or $lined[ancestor::*/heading]">
-      <xsl:text>
+    <xsl:if test="//aim | //chase | //seek | //pull | //throw | //sight | //noise | //distance | //condition[@distance]"><xsl:call-template name="rough-distance" /></xsl:if>
+    <xsl:if test="//sine | //cosine | //tangent | //deflect | $kinds[heading]//fire | $drawn/heading or $hinged or //thrust or $lined[ancestor::*/heading] or $tabled and (//aim | //chase | //seek | //pull | //throw | //sight | //heading)">
+      <xsl:choose>
+        <xsl:when test="$tabled"><xsl:call-template name="table-of-sines" /></xsl:when>
+        <xsl:otherwise><xsl:text>
 // Of an angle in degrees.
 function sine(degrees) {
   return Math.sin(degrees * Math.PI / 180);
@@ -227,7 +230,8 @@ function sine(degrees) {
 function cosine(degrees) {
   return Math.cos(degrees * Math.PI / 180);
 }
-</xsl:text>
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
       <xsl:if test="//tangent"><xsl:text>
 function tangent(degrees) {
   return Math.tan(degrees * Math.PI / 180);

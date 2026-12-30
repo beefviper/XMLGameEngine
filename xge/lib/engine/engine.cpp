@@ -9,6 +9,7 @@
 #include "engine/work.h"
 #include "game/random.h"
 #include "game/warning.h"
+#include "play/sums.h"
 
 #include <algorithm>
 #include <chrono>
@@ -312,6 +313,7 @@ namespace xge
 	void Engine::playFor(float seconds)
 	{
 		requireWindow();
+		const UsingSums bySums(game.sumsBy());
 		game.tellStep(seconds);
 		if (demoPlaying) { playRecording(demoPlayback, seconds); }
 		else if (replaying) { playRecording(replayPlayback, seconds); }
@@ -564,6 +566,7 @@ namespace xge
 
 	void Engine::handleKeyPressed(KeyCode key)
 	{
+		const UsingSums bySums(game.sumsBy());
 		const auto index = static_cast<std::size_t>(key);
 
 		if (recording && !demoPlaying && !trying && (!computerPressing || recordsComputer))
@@ -607,6 +610,7 @@ namespace xge
 
 	void Engine::handleKeyReleased(KeyCode key)
 	{
+		const UsingSums bySums(game.sumsBy());
 		if (!computerPressing) { personHolds.release(key); }
 		// Only whoever pressed a key lets it go.
 		if (heldKeys.isDown(key) && pressedByComputer.contains(key) != computerPressing) { return; }
@@ -752,6 +756,7 @@ namespace xge
 
 	void Engine::handleControls(const Controls& controls)
 	{
+		const UsingSums bySums(game.sumsBy());
 		// A pad's buttons as keys: its d-pad and its left stick pushed past
 		// halfway are one set of directions, its right stick another.
 		std::array<std::array<bool, padButtonCount>, padCount> padDown{};

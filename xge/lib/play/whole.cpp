@@ -75,12 +75,14 @@ namespace xge
 			Fine depth{};
 		};
 
-		// How far that is either way. Two that go along together may differ by
-		// the last digit of each: that is no distance.
+		// Two that go along together may differ by the last digit of each.
+		constexpr Fine kSame = 2;
+
+		// How far that is either way: none, when it is the same.
 		Fine distanceOf(Fine way)
 		{
 			const Fine distance = way < 0 ? -way : way;
-			return distance > 2 ? distance : 0;
+			return distance > kSame ? distance : 0;
 		}
 
 		// The side a step of (across, down) took one box in through, given
@@ -120,8 +122,9 @@ namespace xge
 		class WholeSteps : public Steps
 		{
 		public:
-			WholeSteps(FrameMoves& moves, float rate) :
-				Steps(moves, static_cast<int>(std::bit_ceil(static_cast<unsigned>(stepsIn(moves.seconds(), rate))))),
+			WholeSteps(FrameMoves& moves, const Physics& physics) :
+				Steps(moves, static_cast<int>(std::bit_ceil(static_cast<unsigned>(stepsIn(moves.seconds(), physics.rate))))),
+				unit(Fine{ 1 } << (Physics::kMostFraction - physics.fraction)),
 				halvings(std::countr_zero(static_cast<unsigned>(count))),
 				windowAcross(toFine(moves.windowSize().x)), windowDown(toFine(moves.windowSize().y))
 			{
@@ -131,9 +134,14 @@ namespace xge
 
 		private:
 			std::vector<WholeThing>& things{ lists.whole };
+			Fine unit;       // the least two places are apart
 			int halvings;
 			Fine windowAcross;
 			Fine windowDown;
+
+			// The place nearest to it that there is.
+			Fine placed(Fine at) const { return (at + (unit >> 1)) & -unit; }
+			Fine placed(float at) const { return placed(toFine(at)); }
 
 			// Moved with fractions: it turns, or is off any map.
 			bool byFractions(std::size_t i) const
@@ -149,17 +157,17 @@ namespace xge
 				WholeThing& thing = things[i];
 				if (thing.known) { return thing; }
 				thing.known = true;
-				thing.x = thing.fromX = toFine(all[i].position.x);
-				thing.y = thing.fromY = toFine(all[i].position.y);
+				thing.x = thing.fromX = placed(all[i].position.x);
+				thing.y = thing.fromY = placed(all[i].position.y);
 				for (const bool byPicture : { false, true })
 				{
 					std::vector<WholeThing::Part>& to = thing.parts[byPicture ? 1 : 0];
 					to.clear();
 					eachTouchPart(all[i], byPicture, [&](const Box& box, bool curved)
 					{
-						const Fine left = toFine(box.position.x);
-						const Fine top = toFine(box.position.y);
-						to.push_back({ left, top, left + toFine(box.size.x), top + toFine(box.size.y), curved });
+						const Fine left = placed(box.position.x);
+						const Fine top = placed(box.position.y);
+						to.push_back({ left, top, left + placed(box.size.x), top + placed(box.size.y), curved });
 					});
 				}
 				return thing;
@@ -179,6 +187,9 @@ namespace xge
 				thing.paceX = toFine(motion.x);
 				thing.paceY = toFine(motion.y);
 				thingOf(i);
+				if (unit == 1 || played > 0.0f || thing.restOf != all[i].id || !(thing.restAt == all[i].position)) { return; }
+				thing.fromX += thing.restX;
+				thing.fromY += thing.restY;
 			}
 
 			// A step is the frame's move halved again and again. What is
@@ -202,8 +213,8 @@ namespace xge
 					if (thing.paceX == 0 && thing.paceY == 0) { continue; }
 					thing.sumX += thing.paceX;
 					thing.sumY += thing.paceY;
-					const Fine x = thing.fromX + (thing.sumX >> halvings);
-					const Fine y = thing.fromY + (thing.sumY >> halvings);
+					const Fine x = placed(thing.fromX + (thing.sumX >> halvings));
+					const Fine y = placed(thing.fromY + (thing.sumY >> halvings));
 					thing.wentX = x - thing.x;
 					thing.wentY = y - thing.y;
 					thing.x = x;
@@ -224,7 +235,21 @@ namespace xge
 
 			void finish() override
 			{
-				for (std::size_t i = 0; i < all.size(); ++i) { show(i); }
+				for (std::size_t i = 0; i < all.size(); ++i)
+				{
+					show(i);
+					if (unit > 1) { keepRest(i); }
+				}
+			}
+
+			void keepRest(std::size_t i)
+			{
+				WholeThing& thing = things[i];
+				thing.restOf = all[i].id;
+				thing.restAt = all[i].position;
+				const bool went = thing.known && !thing.fractions && (thing.paceX != 0 || thing.paceY != 0);
+				thing.restX = went ? thing.fromX + (thing.sumX >> halvings) - thing.x : 0;
+				thing.restY = went ? thing.fromY + (thing.sumY >> halvings) - thing.y : 0;
 			}
 
 			std::optional<StepLists::Met> hitOf(std::size_t p) override
@@ -259,7 +284,7 @@ namespace xge
 						const bool sideways = entry.edge == Edge::Left || entry.edge == Edge::Right;
 						if ((sideways ? std::min(top, bottom) : std::min(left, right)) <= kRounding) { continue; }
 						// Nor is resting against the other, as what is carried does.
-						if (std::min({ left, right, top, bottom }) <= kRounding && goTogether(pair)) { continue; }
+						if (std::min({ left, right, top, bottom }) <= std::max(kRounding, unit) && goTogether(pair)) { continue; }
 						if (!earliest || entry.back > earliest->back) { earliest = entry; }
 					}
 				}
@@ -271,6 +296,8 @@ namespace xge
 			{
 				const WholeThing& a = things[pair.i];
 				const WholeThing& b = things[pair.j];
+				// In coarse places one may step a moment before the other.
+				if (unit > 1) { return distanceOf(a.paceX - b.paceX) == 0 && distanceOf(a.paceY - b.paceY) == 0; }
 				return distanceOf(a.wentX - b.wentX) == 0 && distanceOf(a.wentY - b.wentY) == 0;
 			}
 
@@ -342,8 +369,8 @@ namespace xge
 				const WholeThing b = thingOf(pair.j);
 				const auto touchesBack = [&](int back)
 				{
-					put(pair.i, a.x - shareOf(a.wentX, back), a.y - shareOf(a.wentY, back));
-					put(pair.j, b.x - shareOf(b.wentX, back), b.y - shareOf(b.wentY, back));
+					put(pair.i, placed(a.x - shareOf(a.wentX, back)), placed(a.y - shareOf(a.wentY, back)));
+					put(pair.j, placed(b.x - shareOf(b.wentX, back)), placed(b.y - shareOf(b.wentY, back)));
 					return objectsOverlap(*pair.first, *pair.second, pair.byPicture).has_value();
 				};
 				int touching = 0;
@@ -371,7 +398,7 @@ namespace xge
 			std::array<Undone, 2> undoneFor(const StepLists::Met& met, int back) const
 			{
 				const MovePair& pair = pairs[met.pair];
-				const auto shareBack = [&](std::size_t i) { return Undone{ shareOf(things[i].wentX, back), shareOf(things[i].wentY, back) }; };
+				const auto shareBack = [&](std::size_t i) { return Undone{ placed(shareOf(things[i].wentX, back)), placed(shareOf(things[i].wentY, back)) }; };
 				std::array<Undone, 2> undone{ shareBack(pair.i), pair.second ? shareBack(pair.j) : Undone{} };
 				if (met.depth == 0) { return undone; }
 
@@ -446,8 +473,8 @@ namespace xge
 						return;
 					}
 					if (thing.paceX == 0 && thing.paceY == 0) { return; }
-					thing.wentX = shareOf(thing.paceX >> halvings, back);
-					thing.wentY = shareOf(thing.paceY >> halvings, back);
+					thing.wentX = placed(shareOf(thing.paceX >> halvings, back));
+					thing.wentY = placed(shareOf(thing.paceY >> halvings, back));
 					put(i, thing.x + thing.wentX, thing.y + thing.wentY);
 					thing.fromX = thing.x;
 					thing.fromY = thing.y;
@@ -458,8 +485,9 @@ namespace xge
 		};
 	}
 
-	void moveWhole(FrameMoves& frame, float rate)
+	void moveWhole(FrameMoves& frame, const Physics& physics)
 	{
-		WholeSteps(frame, rate).play();
+		if (physics.fraction < Physics::kMostFraction) { frame.allow(std::ldexp(1.0f, -physics.fraction)); }
+		WholeSteps(frame, physics).play();
 	}
 }

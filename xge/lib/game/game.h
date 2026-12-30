@@ -22,6 +22,7 @@
 #include "game/players.h"
 #include "game/sounds.h"
 #include "game/goals.h"
+#include "play/sums.h"
 
 #include <functional>
 #include <string>
@@ -33,6 +34,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <deque>
 #include <memory>
 #include <optional>
@@ -72,6 +74,7 @@ namespace xge
 		// How its near pairs are found from now on, in place of what its file says.
 		void findBy(const std::optional<NearWay>& how) noexcept { foundBy = how; }
 		NearWay nearWay() const noexcept override { return foundBy.value_or(ownNearWay); }
+		const SumTable& sumsBy() const noexcept { return sums; }
 		// How its hunters search a maze from now on, in place of what each says.
 		void searchBy(std::optional<WaySearch> how) noexcept { searchedBy = how; }
 		std::optional<WaySearch> searching() const noexcept override { return searchedBy; }
@@ -529,6 +532,9 @@ namespace xge
 		// its new direction, every member the same amount, so the formation
 		// keeps its spacing.
 		void updateLockstepObjects(const Object& object) noexcept;
+		// A formation that moves one at a time goes that much further in its
+		// next round.
+		void moveRipple(const Object& member, const Vector2f& step) { rippleRounds()[member.kind->collisionData.lockstep].asked += step; }
 
 		// <inc variable="owner.variable" /> (and <dec />, a negative amount):
 		// adds the amount to that variable, and every text bound to it shows
@@ -920,10 +926,13 @@ namespace xge
 		bool fullscreenAsked = false;
 		int people = 1;
 		float stepSeconds = kSixtieth;
+		std::uint64_t ticksPlayed = 0;   // sixtieths of a second, for those that take turns
+		float tickOwed = 0.0f;
 
 		Physics ownPhysics; // its file's <physics>
 		std::optional<Physics> movedBy{ givenPhysics() };
 		NearWay ownNearWay; // and its <nearby>
+		SumTable sums;      // how its hard sums are done
 		std::optional<NearWay> foundBy{ givenNearWay() };
 		std::optional<WaySearch> searchedBy{ givenSearch() };
 

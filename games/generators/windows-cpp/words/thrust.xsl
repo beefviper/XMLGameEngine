@@ -154,8 +154,8 @@ inline sf::Vector2f wayTo(const Thing&amp; from, const Thing* to)
 {
 	if (!to<xsl:if test="$dying"> || !to->visible</xsl:if>) { return {}; }
 	const sf::Vector2f way = towards(from, *to);
-	const float length = std::hypot(way.x, way.y);
-	return length > 0 ? way / length : sf::Vector2f{};
+	const float length = <xsl:call-template name="how-long" />;
+	return length > 0 ? <xsl:call-template name="one-long"><xsl:with-param name="way" select="'way'" /><xsl:with-param name="length" select="'length'" /></xsl:call-template> : sf::Vector2f{};
 }
 </xsl:if>
     <xsl:if test="$driving/thrust/@burn">

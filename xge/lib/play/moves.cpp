@@ -18,6 +18,13 @@ namespace xge
 	namespace
 	{
 		constexpr std::size_t kNoPair = static_cast<std::size_t>(-1);
+		constexpr std::size_t kNoBlock = static_cast<std::size_t>(-1);
+
+		Box bothOf(const Box& one, const Box& other)
+		{
+			const Vector2f from{ std::min(one.left(), other.left()), std::min(one.top(), other.top()) };
+			return { from, Vector2f{ std::max(one.right(), other.right()), std::max(one.bottom(), other.bottom()) } - from };
+		}
 	}
 
 	bool isMoving(const Object& object) noexcept
@@ -38,7 +45,7 @@ namespace xge
 
 	bool sweptAtEdges(const Object& object) noexcept
 	{
-		return !object.animation.frames.shows().stepped && !object.onCells;
+		return !object.animation.frames.shows().stepped && !object.onCells && !ripples(object);
 	}
 
 	FrameMoves::FrameMoves(std::vector<Object>& objects, const WindowDesc& windowDesc, FrameRules& frameRules, float seconds)
@@ -62,6 +69,7 @@ namespace xge
 		{
 			playing[i] = rules.inPlay(all[i]) ? 1 : 0;
 		}
+		findBlocks();
 
 		// Where each object is worked out from where it last was set (the start
 		// of the frame, or the moment a reaction changed it) and how much of the
@@ -82,6 +90,29 @@ namespace xge
 			}
 			origin[i] = all[i].position;
 			originDegrees[i] = all[i].pivotDegrees;
+		}
+	}
+
+	void FrameMoves::findBlocks()
+	{
+		lists.blockOf.assign(all.size(), kNoBlock);
+		for (MoveLists::Block& block : lists.blocks)
+		{
+			block.members.clear();
+			block.known = false;
+		}
+		for (std::size_t i = 0; i < all.size(); ++i)
+		{
+			const CollisionData& collisions = all[i].kind->collisionData;
+			if (collisions.march != March::Block) { continue; }
+			auto block = std::find_if(lists.blocks.begin(), lists.blocks.end(), [&](const MoveLists::Block& each) { return each.lockstep == collisions.lockstep; });
+			if (block == lists.blocks.end())
+			{
+				block = lists.blocks.emplace(block);
+				block->lockstep = collisions.lockstep;
+			}
+			block->members.push_back(i);
+			lists.blockOf[i] = static_cast<std::size_t>(block - lists.blocks.begin());
 		}
 	}
 
@@ -122,20 +153,37 @@ namespace xge
 	void FrameMoves::addNearPairs()
 	{
 		lists.touchable.resize(all.size());
+		lists.stirs.assign(all.size() + lists.blocks.size(), Nearby::kNot);
+		lists.covers.resize(lists.stirs.size());
 		lists.lastPair.assign(all.size(), kNoPair);
 		lists.earlier.clear();
 		lists.paired.resize(all.size(), 0);
+		const bool tiled = rules.nearWay().method == NearWay::Method::Tiles;
 		for (std::size_t i = 0; i < all.size(); ++i)
 		{
 			lists.touchable[i] = playing[i] && all[i].collisionsOn && !all[i].isAirborne() ? 1 : 0;
-			if (lists.touchable[i]) { reachOf(i, motion(i)); }
+			if (lists.touchable[i]) { cover(i, reachOf(i, motion(i)), !tiled || isMoving(all[i]) ? Nearby::kMoves : Nearby::kStands); }
 		}
-		lists.nearby.begin(rules.nearWay(), reach, lists.touchable, windowSize());
+		lists.nearby.begin(rules.nearWay(), lists.covers, lists.stirs, windowSize());
 		std::size_t looks = 0;
 		lists.nearby.everyPair([&](std::size_t i, std::size_t j)
 		{
 			++looks;
-			if (boxesMeet(reach[i], reach[j])) { addNear(std::min(i, j), std::max(i, j)); }
+			if (i < all.size() && j < all.size())
+			{
+				if (boxesMeet(reach[i], reach[j])) { addNear(std::min(i, j), std::max(i, j)); }
+				return;
+			}
+			if (!boxesMeet(lists.covers[i], lists.covers[j])) { return; }
+			eachIn(i, [&](std::size_t one)
+			{
+				if (!boxesMeet(reach[one], lists.covers[j])) { return; }
+				eachIn(j, [&](std::size_t other)
+				{
+					++looks;
+					if (boxesMeet(reach[one], reach[other])) { addNear(std::min(one, other), std::max(one, other)); }
+				});
+			});
 		});
 		countWork(Deed::Looks, looks);
 		std::sort(lists.pairs.begin(), lists.pairs.end(), [](const MovePair& one, const MovePair& other) { return one.i != other.i ? one.i < other.i : one.j < other.j; });
@@ -185,8 +233,7 @@ namespace xge
 		for (const std::size_t i : sweep.changed)
 		{
 			if (!lists.touchable[i] || !playing[i]) { continue; }
-			reachOf(i, motion(i) * left);
-			lists.nearby.moved(i);
+			lists.nearby.moved(cover(i, reachOf(i, motion(i) * left), Nearby::kMoves));
 		}
 		std::size_t looks = 0;
 		for (const std::size_t i : sweep.changed)
@@ -203,7 +250,7 @@ namespace xge
 				}
 			}
 			if (!lists.touchable[i] || !playing[i]) { continue; }
-			lists.nearby.around(i, [&](std::size_t j)
+			const auto lookAt = [&](std::size_t j)
 			{
 				++looks;
 				if (lists.paired[j] == lists.lookups || !boxesMeet(reach[i], reach[j])) { return; }
@@ -213,7 +260,9 @@ namespace xge
 				link(had);
 				sweep.asleep.push_back(0);
 				sweep.woken.push_back(had);
-			});
+			};
+			const std::size_t inBlock = lists.blockOf[i];
+			lists.nearby.around(inBlock == kNoBlock ? i : all.size() + inBlock, [&](std::size_t near) { eachIn(near, lookAt); });
 		}
 		countWork(Deed::Looks, looks);
 		sweep.rouse([&](std::size_t one, std::size_t other) { return comesBefore(one, other); });
@@ -247,7 +296,34 @@ namespace xge
 
 	Vector2f FrameMoves::motion(std::size_t i) const
 	{
-		return sweptMotion(all[i], t);
+		const Object& object = all[i];
+		if (lists.blockOf[i] == kNoBlock) { return sweptMotion(object, t); }
+		MoveLists::Block& block = lists.blocks[lists.blockOf[i]];
+		const float share = object.animation.frames.shows().stepped ? object.animation.share : -1.0f;
+		if (!block.known || block.velocity != object.velocity || block.riding != object.riding || block.gained != object.motion.gained || block.share != share)
+		{
+			block.known = true;
+			block.velocity = object.velocity;
+			block.riding = object.riding;
+			block.gained = object.motion.gained;
+			block.share = share;
+			block.motion = sweptMotion(object, t);
+		}
+		return block.motion;
+	}
+
+	std::size_t FrameMoves::cover(std::size_t i, const Box& box, char stirring)
+	{
+		if (lists.blockOf[i] == kNoBlock)
+		{
+			lists.covers[i] = box;
+			lists.stirs[i] = stirring;
+			return i;
+		}
+		const std::size_t block = all.size() + lists.blockOf[i];
+		lists.covers[block] = lists.stirs[block] == Nearby::kNot ? box : bothOf(lists.covers[block], box);
+		lists.stirs[block] = std::max(lists.stirs[block], stirring);
+		return block;
 	}
 
 	float FrameMoves::facingAt(std::size_t i, float total) const
@@ -303,6 +379,7 @@ namespace xge
 		if (!fresh[i])
 		{
 			reach[i] = reachOver(all[i], move);
+			if (slack > 0.0f) { reach[i] = { reach[i].position - Vector2f{ slack, slack }, reach[i].size + Vector2f{ slack, slack } * 2.0f }; }
 			fresh[i] = 1;
 		}
 		return reach[i];

@@ -61,6 +61,7 @@ Text and `<image>` files are made by the engine as well (plutovg reads both), so
 ## Tethers
 
 - A line between two things that move (a fishing line). **`<tether from to>`** is a sprite redrawn after each frame's move between the two middles; in play only while both ends are. Rejected: a `<line>` with live ends (a sprite is drawn once).
+- It is drawn again only when an end has moved, and a thick line looks at the pixels near it, not at the whole box: Dockside's rope went from 152,000 hard sums a frame to 10,400.
 - Open: other end points, a rope that limits distance, touches along the line.
 
 ## Holes

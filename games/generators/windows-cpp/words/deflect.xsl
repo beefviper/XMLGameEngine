@@ -23,11 +23,11 @@ inline void deflect(Thing&amp; thing, const Thing&amp; other, Side side, float w
 	const sf::Vector2f apart = (thing.position + thing.size / 2.0f) - (other.position + other.size / 2.0f);
 	const bool beside = side == Side::Left || side == Side::Right;
 	const float along = std::clamp(beside ? apart.y / (other.size.y / 2) : apart.x / (other.size.x / 2), -1.0f, 1.0f);
-	const float angle = widest * along * std::numbers::pi_v&lt;float&gt; / 180;
+	const float angle = widest * along<xsl:if test="not($tabled)"> * std::numbers::pi_v&lt;float&gt; / 180</xsl:if>;
 
 	const float speed = std::hypot(thing.velocity.x, thing.velocity.y);
-	const float away = speed * std::cos(angle);
-	const float across = speed * std::sin(angle);
+	const float away = speed * <xsl:choose><xsl:when test="$tabled">cosineOf(directionOf(angle))</xsl:when><xsl:otherwise>std::cos(angle)</xsl:otherwise></xsl:choose>;
+	const float across = speed * <xsl:choose><xsl:when test="$tabled">sineOf(directionOf(angle))</xsl:when><xsl:otherwise>std::sin(angle)</xsl:otherwise></xsl:choose>;
 	switch (side)
 	{
 	case Side::Left: thing.velocity = { away, across }; break;

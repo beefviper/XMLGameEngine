@@ -11,6 +11,10 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
+  <!-- <shifts>: the timers of its members looked at in turn -->
+  <xsl:variable name="shared-out" select="$timed[shifts]" />
+  <xsl:template match="object/shifts | group/shifts" mode="knows" priority="5" />
+
   <xsl:template match="state/timers | scene/timers | object/timers | group/timers | timers/timer | timer/after | timer/every" mode="knows" />
   <xsl:template match="state/timers/timer/@name | scene/timers/timer/@name" mode="knows" />
   <xsl:template match="object/timers/timer/@name | group/timers/timer/@name" mode="knows">
@@ -35,6 +39,7 @@
     <xsl:param name="it" />
     <!-- what a rule calls it: a thing there is one of by its name -->
     <xsl:param name="self" select="$it" />
+    <xsl:if test="../shifts"><xsl:value-of select="concat($indent, 'shifts: ', normalize-space(../shifts), ',&#10;')" /></xsl:if>
     <xsl:value-of select="concat($indent, 'timers: [&#10;')" />
     <xsl:for-each select="timer">
       <xsl:variable name="runs" select="*[not(self::after or self::every)]" />
@@ -83,7 +88,7 @@ function countTimers(owner, seconds) {
       timer.left ??= (timer.after ?? timer.every)();
       timer.left -= due;
       if (timer.left &gt; 1e-4) break;
-      due = -timer.left;
+      due = </xsl:text><xsl:if test="$shared-out">owner.shifts ? 0 : </xsl:if><xsl:text>-timer.left;
       timer.left = timer.after ? Infinity : undefined;
       timer.run(owner</xsl:text><xsl:if test="//timer//chase">, seconds</xsl:if><xsl:text>);
     }
@@ -157,6 +162,23 @@ function showFor(thing, seconds) {
 }
 </xsl:text>
     </xsl:if>
+    <xsl:if test="$shared-out"><xsl:text>
+// Ticks, each a sixtieth of a second.
+let ticksPlayed = 0;
+let ticksOwed = 0;
+
+// Those with `shifts` take turns: in each tick the timers of one in so many are looked
+// at, by all the time since its last turn, and each goes off once then at most.
+function takeShift(thing, number, seconds, ticks) {
+  const { shifts = 1, untold = 0 } = thing;
+  thing.untold = untold + seconds;
+  const ticksUntilItsTurn = (number % shifts + shifts - ticksPlayed % shifts) % shifts;
+  if (shifts > 1 &amp;&amp; ticksUntilItsTurn >= ticks) return;
+  const passed = thing.untold;
+  thing.untold = 0;
+  countTimers(thing, passed);
+}
+</xsl:text></xsl:if>
     <xsl:if test="$ticking">
       <xsl:variable name="things"><xsl:if test="$staged">current().</xsl:if>things<xsl:value-of select="$flat" /></xsl:variable>
       <xsl:text>
@@ -177,11 +199,21 @@ function passTime(seconds) {
         <xsl:text>  }&#10;</xsl:text>
       </xsl:if>
       <xsl:if test="$timed">
-        <xsl:value-of select="concat('  for (const thing of ', $things, ') {&#10;    ')" />
+        <xsl:if test="$shared-out"><xsl:text>  ticksOwed += seconds * 60;
+  const ticks = Math.floor(ticksOwed + 1e-4);
+  ticksOwed -= ticks;
+</xsl:text></xsl:if>
+        <xsl:value-of select="concat('  for (const ', substring('thing', 1, 5 * not($shared-out)), substring('[number, thing]', 1, 15 * boolean($shared-out)), ' of ', $things, substring('.entries()', 1, 10 * boolean($shared-out)), ') {&#10;    ')" />
         <!-- what has no picture says nothing of being visible -->
         <xsl:if test="$hides"><xsl:value-of select="concat('if (thing.visible', substring(' !== false', 1, 10 * boolean($timed[self::object][not(sprite)])), ') ')" /></xsl:if>
         <xsl:if test="$pieced/timers"><xsl:text>if (!thing.home || thing.map === thing.home) </xsl:text></xsl:if>
-        <xsl:text>countTimers(thing, seconds);&#10;  }&#10;</xsl:text>
+        <xsl:choose>
+          <xsl:when test="$shared-out"><xsl:text>takeShift(thing, number, seconds, ticks);
+  }
+  ticksPlayed += ticks;
+</xsl:text></xsl:when>
+          <xsl:otherwise><xsl:text>countTimers(thing, seconds);&#10;  }&#10;</xsl:text></xsl:otherwise>
+        </xsl:choose>
       </xsl:if>
       <xsl:text>}
 </xsl:text>

@@ -83,7 +83,7 @@ inline void aim(Thing&amp; thing, const Thing* other, float shotSpeed)
 {
 	if (!other || !other->visible) { return; }
 	const sf::Vector2f way = meetingPlace(thing, *other, shotSpeed) - (thing.position + thing.size / 2.0f);
-	if (way != sf::Vector2f{}) { thing.aim = way / std::hypot(way.x, way.y); }
+	if (way != sf::Vector2f{}) { thing.aim = </xsl:text><xsl:call-template name="one-long"><xsl:with-param name="way" select="'way'" /><xsl:with-param name="length" select="'std::hypot(way.x, way.y)'" /></xsl:call-template><xsl:text>; }
 }
 </xsl:text>
     </xsl:if>
@@ -92,7 +92,7 @@ inline void aim(Thing&amp; thing, const Thing* other, float shotSpeed)
 inline </xsl:text><xsl:choose><xsl:when test="$turns">bool</xsl:when><xsl:otherwise>void</xsl:otherwise></xsl:choose><xsl:text> aim(Thing&amp; thing, const Thing* other)
 {
 	if (!other || !other->visible || distance(thing, *other) == 0) { return</xsl:text><xsl:if test="$turns"> false</xsl:if><xsl:text>; }
-	thing.aim = towards(thing, *other) / distance(thing, *other);
+	thing.aim = </xsl:text><xsl:call-template name="one-long"><xsl:with-param name="way" select="'towards(thing, *other)'" /><xsl:with-param name="length" select="'distance(thing, *other)'" /></xsl:call-template><xsl:text>;
 </xsl:text>
     <xsl:if test="$turns">&#9;return true;&#10;</xsl:if>
     <xsl:text>}

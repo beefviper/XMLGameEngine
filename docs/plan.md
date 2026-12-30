@@ -99,7 +99,7 @@ The number is the order, which may change; the letter is the block's name, which
 
 - [x] **1. A count of the work:** `xgecount` ([Counting the work](reference/engine.md#counting-the-work)). What the 88 games said, besides the physics:
 
-  - Dockside's rope, drawn again every frame, takes more than any game's touches: about 150,000 hard sums (multiplies, divides, square roots) where the usual game takes 200. That is [drawing](#h-drawn-by-the-graphics-card), not physics.
+  - Dockside's rope, drawn again every frame, took more than any game's touches: about 150,000 hard sums (multiplies, divides, square roots) where the usual game takes 200. Now it is drawn only as it changes, and looks at the pixels near it alone: about 10,000.
   - Six games search a maze. In the four whose demos do, it is one to four times a second, each time over the whole map.
 
 - [x] **2. The seam.** Moving things and finding touches behind one interface, the rules a touch runs shared. Nothing plays differently.
@@ -110,13 +110,7 @@ The number is the order, which may change; the letter is the block's name, which
 - [x] **6. Finding what is near:** `<nearby>`, every pair, a grid or a sorted list ([what is near](designs/65-two-physics.md#what-is-near)). Every game plays the same under each; with 1,000 things moving, the last two take a twenty-fifth of the time.
 - [x] **7. Written out (L).** A program written out holds the method it is told to, and only that one, as code to be read: so a game studied from an old machine comes out close to how it was first written (the author). The game file says which, and `xgecli --generate` may say otherwise (`--physics`, `--search`, `--nearby`). Done, in both. **Check:** each written game passes its own tests under each.
 - [x] **8. The comparison:** every game under every method, the usual frame, the worst and what plays differently ([the methods compared](designs/68-methods-compared.md)). The sorted list saves more hard sums than either kind of small steps, and changes nothing in how a game plays; with whole numbers it takes 42% off.
-- [ ] **9. The old machines' ways (M).** What early games really did, each a method a game can pick, so that a game studied from its own machine finds its parts here (the author). Heading for the nearest tile (`<hunt>` with no search), small steps and whole numbers are in already. Each says its cost and what plays differently:
-  - places with one byte for the pixel and one for its fraction, coarser than [today's whole numbers](designs/65-two-physics.md#in-whole-numbers);
-  - tables worked out before play, for sines, square roots and angles;
-  - look only at what is near: the tile a thing stands on in place of every pair, or one row of the screen at a time;
-  - work spread over frames: one of a formation moved in each, half the crowd thinking, a search a few tiles at a time;
-  - a whole formation moved by one place, as `<lockstep />` things already could be;
-  - stop redrawing what has not changed, starting with Dockside's rope.
+- [x] **9. The old machines' ways:** coarser places, a table of directions, rough distances, tiles and rows, a formation moved a member at a time or looked for as one, crowds and searches spread over frames ([what each is, costs and changes](designs/69-old-ways.md)). Written out in both.
 - [ ] **10. In xgegui (S):** the physics picked in Options, and what a frame takes shown live as a game plays.
 
 **A search with no tiles,** for ground walked freely between obstacles (tanks, robots). Its words are to be agreed with the author first; the pieces are known:

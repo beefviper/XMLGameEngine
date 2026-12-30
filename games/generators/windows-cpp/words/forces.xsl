@@ -180,8 +180,8 @@ inline void throwOff(const Thing&amp; thing, Thing&amp; other, float speed<xsl:i
 {
 	if (other.mass &lt;= 0 || !other.visible) { return; }
 	const sf::Vector2f way = other.position + other.size / 2.0f - thing.position - thing.size / 2.0f;
-	const float apart = std::hypot(way.x, way.y);
-	other.velocity += (apart > 0 ? way / apart : sf::Vector2f{ 0, -1 }) * (speed<xsl:if test="$fades"> * std::max(0.0f, 1 - apart / fade)</xsl:if> / other.mass);
+	const float apart = <xsl:call-template name="how-long" />;
+	other.velocity += (apart > 0 ? <xsl:call-template name="one-long"><xsl:with-param name="way" select="'way'" /><xsl:with-param name="length" select="'apart'" /></xsl:call-template> : sf::Vector2f{ 0, -1 }) * (speed<xsl:if test="$fades"> * std::max(0.0f, 1 - apart / fade)</xsl:if> / other.mass);
 }
 </xsl:template>
 </xsl:stylesheet>

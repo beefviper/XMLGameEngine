@@ -25,6 +25,9 @@ namespace xge
 		// Stepped and whole: at least so many steps a second. A frame is cut into equal
 		// ones, however long it is.
 		float rate{ 200.0f };
+		// Whole: a place has so many bits for its part of a pixel (0: none).
+		int fraction{ kMostFraction };
+		static constexpr int kMostFraction = 16;
 	};
 
 	inline constexpr std::pair<std::string_view, Physics::Method> kPhysicsNames[]{
@@ -39,15 +42,19 @@ namespace xge
 		{
 			Pairs,     // each that could touch looked at
 			Grid,      // those that share a cell of the window
-			Sorted     // those that overlap in a list by their left sides
+			Sorted,    // those that overlap in a list by their left sides
+			Tiles,     // for each that moves, what stands on the tiles under it
+			Rows       // those on the same strip across the window
 		};
 		Method method{ Method::Sorted };
-		// The grid: how wide and high a cell is; 0: by how big the things are.
+		// The grid: how wide and high a cell is; the rows: how high one is.
+		// 0: by how big the things are.
 		float cell{ 0.0f };
 	};
 
 	inline constexpr std::pair<std::string_view, NearWay::Method> kNearNames[]{
-		{ "pairs", NearWay::Method::Pairs }, { "grid", NearWay::Method::Grid }, { "sorted", NearWay::Method::Sorted } };
+		{ "pairs", NearWay::Method::Pairs }, { "grid", NearWay::Method::Grid }, { "sorted", NearWay::Method::Sorted },
+		{ "tiles", NearWay::Method::Tiles }, { "rows", NearWay::Method::Rows } };
 
 	// What every game made from now on is played by, whatever its file says
 	// (xgecli --physics); none: as each file says.

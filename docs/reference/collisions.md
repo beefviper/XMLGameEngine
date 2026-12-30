@@ -87,6 +87,16 @@ A `<hitbox>` is what touches other objects instead of the whole picture, so a ne
 
 `<lockstep />` in a group's `<collisions>` makes each innermost group one block: its members never touch each other, a rule's `<move>` moves them all, and one hitting a side with `<bounce />` turns the whole block, once: while the block is already going away from that side, the bounce is refused, so the rest of that rule (a `<move>` down) waits for the next turn. Each cell is still swept on its own, so a bullet meets only the cells alive. This is Prism Fall's march.
 
+Its `method=` picks how the block is moved:
+
+| `method=` | How |
+|---|---|
+| `each`, the same as none | each is moved and looked at by itself |
+| `block` | each is moved, but looked for as one box: only what comes near the box is compared with those in it. It plays the same |
+| `ripple` | one of them goes in each tick (a sixtieth of a second), the last first, by as far as all would have gone meanwhile. So a wave runs through the block, and the fewer are left, the faster they go |
+
+With `ripple` a turn at the side is taken by all of them in the next round, so the block goes up to one step past where it met the side: leave it room for that. A `<stepped />` look then only changes its picture by the beat.
+
 ## Knocks
 
 `<knock />` in a rule about another object makes the two meet as things with weight:
