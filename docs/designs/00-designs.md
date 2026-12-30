@@ -78,6 +78,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [the methods compared](68-methods-compared.md) | Every game under each physics, each way of finding what is near and each search: the cost, and what plays differently | Built |
 | [the old ways](69-old-ways.md) | What machines with no multiply did: coarse places, tables, rough distances, work spread over frames | Built |
 | [board players](70-board-players.md) | Three ways a computer looks ahead at a board, picked by name, and how they play each other | Built |
+| [chasing and crowds](71-chasing-and-crowds.md) | Heading off, ways round walls for a crowd, flocks and rounds from a table | Draft |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |
 
 ## Keeping these files
