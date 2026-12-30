@@ -276,7 +276,7 @@ How everything is moved and its touches found. Optional, after the window:
 
 `<rate>`, for the last two, is at least how many small steps a second (200 when left out). Rules mean the same under each; what differs is in [two physics](engine.md#two-physics). `xgecli --physics` plays any game by another.
 
-**A crowd.** Before two things are looked at closely, those near enough to meet are found. A game with hundreds of movers says how, in its `<physics>` (whose `method=` may be left out):
+**A crowd.** Before two things are looked at closely, those near enough to meet are found. A game may say how, in its `<physics>` (whose `method=` may be left out):
 
 ```xml
 <physics><nearby method="grid"><cell>32</cell></nearby></physics>
@@ -284,9 +284,9 @@ How everything is moved and its touches found. Optional, after the window:
 
 | `method=` | How | For |
 |---|---|---|
-| `pairs`, the same as no `<nearby>` | each two that could touch are compared | up to a hundred things or so |
 | `grid` | the window is cut into cells, and those that share one are compared | many things of about one size |
-| `sorted` | all are listed from left to right, and those that overlap in the list are compared | many things of any size; few in a column |
+| `sorted`, the same as no `<nearby>` | all are listed from left to right, and those that overlap in the list are compared | anything; best with few in a column |
+| `pairs` | each two that could touch are compared | the simplest there is, for up to a hundred things or so |
 
 `<cell>` is how wide and high a cell is, in pixels; left out, twice the size of what is there, on average. The game plays the same by any of them: only [what a frame takes](engine.md#what-is-near) differs. `xgecli --nearby` plays any game by another.
 

@@ -8,7 +8,7 @@ Every shipped game under every method: what a frame costs, and what plays differ
 
 - **Finding what is near matters more than which physics.** The sorted list alone takes a third off the usual game's hard sums; small steps in whole numbers a quarter.
 - **The two add up.** Whole numbers with the sorted list take 42% off, and more where there is much to look at: Scaffold goes from 18,314 to 699, Short Order from 1,282 to 83.
-- **The sorted list is free.** The same boxes meet in the same order, so nothing plays differently.
+- **The sorted list is free.** The same boxes meet in the same order, so nothing plays differently. It is the default.
 - **A grid pays only in a crowd.** Putting things in cells is dividing. 21 of the 47 games are no cheaper with it, and every one does better with the list.
 - **Which physics hardly shows.** Playing the same swept game at 120 frames a second instead of 60 changes more games than any small steps do.
 
@@ -110,5 +110,5 @@ Hard sums a frame in moving and finding touches, the mean and then the worst fra
 
 ## To do it again
 
-- **The sums:** [`xgecount`](../reference/engine.md#counting-the-work), with `1 20 0.0166667` after the methods.
+- **The sums:** [`xgecount`](../reference/engine.md#counting-the-work), with `1 20 0.0166667` after the methods. `pairs` is what stands beside Swept, Stepped and Whole above.
 - **The plays:** `xgecli embers --keys descriptions/embers.xml --frames 1740 --physics stepped --dump out.xml --dump-every 6`, once for each method, and the files compared. `--log` in place of `--dump` says which touch was the first to differ.

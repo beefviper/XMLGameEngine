@@ -117,7 +117,7 @@ TEST_CASE("a crowd goes the same way however the near ones are found", "[nearby]
 	const played::Scratch game(crowd(kCrowd), "");
 	played::Played usual(game.path);
 	usual.game.playBy(Physics{ method });
-	usual.game.findBy(NearWay{});
+	usual.game.findBy(by(NearWay::Method::Pairs));
 	played::Played found(game.path);
 	found.game.playBy(Physics{ method });
 	found.game.findBy(way);
@@ -150,8 +150,9 @@ TEST_CASE("a game's <nearby> says how the near ones are found, and the program c
 		std::ofstream(game.path) << file;
 		return Game(game.path).nearWay();
 	};
-	CHECK(with("").method == NearWay::Method::Pairs);
-	CHECK(with("<physics method=\"stepped\" />").method == NearWay::Method::Pairs);
+	CHECK(with("").method == NearWay::Method::Sorted);
+	CHECK(with("<physics method=\"stepped\" />").method == NearWay::Method::Sorted);
+	CHECK(with("<physics><nearby method=\"pairs\" /></physics>").method == NearWay::Method::Pairs);
 	CHECK(with("<physics><nearby method=\"sorted\" /></physics>").method == NearWay::Method::Sorted);
 	CHECK(with("<physics method=\"stepped\"><rate>300</rate><nearby method=\"grid\" /></physics>").cell == 0.0f);
 	const NearWay grid = with("<physics><nearby method=\"grid\"><cell>32</cell></nearby></physics>");

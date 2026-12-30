@@ -41,7 +41,7 @@ namespace xge
 			Grid,      // those that share a cell of the window
 			Sorted     // those that overlap in a list by their left sides
 		};
-		Method method{ Method::Pairs };
+		Method method{ Method::Sorted };
 		// The grid: how wide and high a cell is; 0: by how big the things are.
 		float cell{ 0.0f };
 	};

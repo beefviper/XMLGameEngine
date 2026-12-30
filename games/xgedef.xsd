@@ -4735,7 +4735,7 @@
               </xs:element>
               <xs:element name="nearby" minOccurs="0">
                 <xs:annotation>
-                  <xs:documentation>how the pairs near enough to touch are found; the game plays the same by any; left out: pairs</xs:documentation>
+                  <xs:documentation>how the pairs near enough to touch are found; the game plays the same by any; left out: sorted</xs:documentation>
                 </xs:annotation>
                 <xs:complexType>
                   <xs:sequence>

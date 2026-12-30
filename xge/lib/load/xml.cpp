@@ -3888,7 +3888,7 @@ namespace xge
 			}
 			if (const auto way = findChild(node, "nearby"))
 			{
-				nearWay.method = readNamed(*way, "method", kNearNames, NearWay::Method::Pairs, "<nearby>");
+				nearWay.method = readNamed(*way, "method", kNearNames, NearWay::Method::Sorted, "<nearby>");
 				if (const auto cell = findChild(way.get(), "cell"))
 				{
 					if (nearWay.method != NearWay::Method::Grid) { fail("<nearby>", "only a grid has a <cell>"); }

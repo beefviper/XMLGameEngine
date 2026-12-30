@@ -6,7 +6,7 @@
 // Plays each game given as xgecli --playtest does, in an engine built with
 // pass.cpp, and prints the sums a frame of it takes: a line for each part of
 // the frame and each kind of sum, tab between.
-//   xgecount [stepped|whole] [grid|sorted] [dijkstra|astar|shared] <seeds> <seconds> <step> <game.xml>...
+//   xgecount [stepped|whole] [pairs|grid|sorted] [dijkstra|astar|shared] <seeds> <seconds> <step> <game.xml>...
 
 #include "parts.h"
 
@@ -94,6 +94,7 @@ int main(int argc, char** argv)
 		const std::string way = argv[1];
 		if (way == "stepped") { xge::givePhysics(xge::Physics{ xge::Physics::Method::Stepped }); }
 		else if (way == "whole") { xge::givePhysics(xge::Physics{ xge::Physics::Method::Whole }); }
+		else if (way == "pairs") { xge::giveNearWay(xge::NearWay{ xge::NearWay::Method::Pairs }); }
 		else if (way == "grid") { xge::giveNearWay(xge::NearWay{ xge::NearWay::Method::Grid }); }
 		else if (way == "sorted") { xge::giveNearWay(xge::NearWay{ xge::NearWay::Method::Sorted }); }
 		else if (way == "dijkstra") { xge::giveSearch(xge::WaySearch::Dijkstra); }
@@ -103,7 +104,7 @@ int main(int argc, char** argv)
 	}
 	if (argc < 5)
 	{
-		std::cerr << "usage: xgecount [stepped|whole] [grid|sorted] [dijkstra|astar|shared] <seeds> <seconds> <step> <game.xml>...\n";
+		std::cerr << "usage: xgecount [stepped|whole] [pairs|grid|sorted] [dijkstra|astar|shared] <seeds> <seconds> <step> <game.xml>...\n";
 		return EXIT_FAILURE;
 	}
 	xge::PlaytestWants wants;

@@ -208,12 +208,13 @@ TEST_CASE("the time and the work of a frame are measured by its stages", "[work]
 	CHECK(work.frames() == 2);
 	for (const Work::Frame& frame : frames)
 	{
-		CHECK(frame.deeds[of(Deed::Pairs)] == 1);
 		CHECK(std::all_of(frame.milliseconds.begin(), frame.milliseconds.end(), [](double took) { return took >= 0.0; }));
 		CHECK(frame.milliseconds[static_cast<std::size_t>(Stage::Moves)] > 0.0);
 	}
+	const auto pairs = [&](std::size_t frame) { return frames[frame].deeds[of(Deed::Pairs)]; };
 	const auto touches = [&](std::size_t frame) { return frames[frame].deeds[of(Deed::Touches)]; };
 	const auto commands = [&](std::size_t frame) { return frames[frame].deeds[of(Deed::Commands)]; };
+	CHECK(pairs(0) + pairs(1) + pairs(2) == 1);
 	CHECK(touches(0) + touches(1) + touches(2) == 1);
 	CHECK(commands(0) + commands(1) + commands(2) == 1);
 }

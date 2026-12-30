@@ -181,7 +181,7 @@ xgecli scaffold --playtest 2 --measure           # over all the plays, the title
 | `the rest` | what lies between: copies joining, sounds asked for |
 
 - **For each part:** its milliseconds a frame, the longest in one, and how often it asked for memory. A part begun inside another counts as its own, so together they are the whole frame. Drawing is not in it; a window's own line says that.
-- **What is counted,** a frame and the most in one: pairs that could touch, looks for what is near, tests for a touch, pixels compared, small steps, touches, maze tiles searched, verbs run, conditions looked at. What a computer player tries is not counted.
+- **What is counted,** a frame and the most in one: pairs that could touch (with `<nearby>` as `pairs`; else those near enough to), looks for what is near, tests for a touch, pixels compared, small steps, touches, maze tiles searched, verbs run, conditions looked at. What a computer player tries is not counted.
 - **The longest frame's number** is given: it is the step number in the [log](#the-log) of the same play, which says what happened then.
 - **The first frame is left out** of the table, since it makes what the others use again. The file has it.
 
@@ -299,7 +299,7 @@ xgecli sapper --generate web-js --search astar          # with that search, what
 |---|---|
 | [`<search method=>`](commands.md#hunting) | all four; hunters may differ in one game |
 | [`<physics method=>`](format.md#physics) | all three, at the `<rate>` it names |
-| `<nearby method=>` | all three. In C++, where a rule is about many things and many others, those near each are asked for; one thing and many are still looked at in turn |
+| `<nearby method=>` | all three; none named is written as `pairs`, the plainest to read, and plays the same. In C++, where a rule is about many things and many others, those near each are asked for; one thing and many are still looked at in turn |
 
 **A use of a word no shipped game makes may still be refused:** a `<chain>` beside another on one map, say, or a `<heading>` on something that is no picture. Nothing is written then, and each such use is listed with what is not known of it:
 

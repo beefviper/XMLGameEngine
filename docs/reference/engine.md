@@ -71,9 +71,9 @@ The pairs a closer look is worth are found in one of three ways (`play/nearby.cp
 
 | Name | How | Costs most with |
 |---|---|---|
-| `pairs`, the default | the pairs a rule answers for are listed as the game loads, and again when something is spawned; each is compared every frame | many things |
+| `pairs` | the pairs a rule answers for are listed as the game loads, and again when something is spawned; each is compared every frame | many things |
 | `grid` | each thing is put in every cell its move covers; what is past the window is in the cells at its sides | many things in one cell, or off the window |
-| `sorted` | one list by the left sides, kept from frame to frame, so nearly in order already | many things one above another |
+| `sorted`, the default | one list by the left sides, kept from frame to frame, so nearly in order already | many things one above another |
 
 What a touch changes is looked up again where it now is. The pairs, and the order they are met in, are the same under all three, in each physics.
 
