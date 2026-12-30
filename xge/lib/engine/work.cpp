@@ -70,6 +70,9 @@ namespace xge
 		}
 	}
 
+	const char* nameOf(Stage of) noexcept { return stageNames[at(of)]; }
+	const char* nameOf(Deed deed) noexcept { return deedNames[static_cast<std::size_t>(deed)]; }
+
 	void Work::endFrame()
 	{
 		const Frame ended = std::exchange(now, {});

@@ -253,7 +253,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `load/steps.h`, `engine/memory.cpp` | how long each step of a load took (`StepClock`, `Game::loadSteps()`); the memory the program holds (`memoryInUse`) |
 | | `window/*`, `audio/*`, `xml/*` | each kind's interface and factory, a file per library; `window/picture.cpp` draws a frame into one image (`--picture`); `audio/sound.cpp` is the synthesizer, `audio/file.cpp` reads a recording (.wav, .mp3, .ogg) |
 | programs | `xge/cli/source/` | `cli.cpp` (options, finding the game), `report.cpp` (what it prints of a game), `allocations.cpp` (counting what is asked for), `demos.cpp` (`--make-demo`), `generate.cpp` (`--generate`), `main.cpp` |
-| | `xge/gui/source/` | `main_window`, `game_session`, `game_stage`, `game_view`, `qt_window`, `key_queue`, `options_dialog`, `session_options`, `app_settings` (`xgegui.ini`), `inspector`, `theme`, `help_menu` (Help and About) |
+| | `xge/gui/source/` | `main_window`, `game_session`, `game_stage`, `game_view`, `qt_window`, `key_queue`, `options_dialog`, `session_options`, `app_settings` (`xgegui.ini`), `inspector`, `cost_view`, `theme`, `help_menu` (Help and About) |
 | generators | `games/generators/` | a folder per target, each with a `generate.xsl` and a file per word, and `words/`, what the targets share ([how a target is made](programs.md#how-a-target-is-made)) |
 | tests | `games/tests/` | [the games' own](tests.md), a file per game |
 | | `xge/tests/engine/` | the engine's, one `test_<topic>.cpp` per area. `test_vocabulary.cpp`: every schema word is used by a game and in the docs. `test_names.cpp`: names that match nothing |

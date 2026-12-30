@@ -83,6 +83,45 @@ namespace xge
 		return QString();
 	}
 
+	QString physicsTitle(Physics::Method method)
+	{
+		switch (method)
+		{
+		case Physics::Method::Swept:   return QCoreApplication::translate("xge", "Swept: each touch at its moment");
+		case Physics::Method::Stepped: return QCoreApplication::translate("xge", "Stepped: many small steps");
+		case Physics::Method::Whole:   return QCoreApplication::translate("xge", "Whole: small steps in whole numbers");
+		}
+
+		return QString();
+	}
+
+	QString nearbyTitle(NearWay::Method method)
+	{
+		switch (method)
+		{
+		case NearWay::Method::Pairs:  return QCoreApplication::translate("xge", "Pairs: each with every other");
+		case NearWay::Method::Grid:   return QCoreApplication::translate("xge", "Grid: those that share a cell");
+		case NearWay::Method::Sorted: return QCoreApplication::translate("xge", "Sorted: a list from left to right");
+		case NearWay::Method::Tiles:  return QCoreApplication::translate("xge", "Tiles: what stands under what moves");
+		case NearWay::Method::Rows:   return QCoreApplication::translate("xge", "Rows: those that share a row");
+		}
+
+		return QString();
+	}
+
+	QString searchTitle(WaySearch search)
+	{
+		switch (search)
+		{
+		case WaySearch::Breadth:  return QCoreApplication::translate("xge", "Breadth first");
+		case WaySearch::Dijkstra: return QCoreApplication::translate("xge", "Dijkstra");
+		case WaySearch::AStar:    return QCoreApplication::translate("xge", "A*");
+		case WaySearch::Shared:   return QCoreApplication::translate("xge", "Shared: one map for all hunters");
+		}
+
+		return QString();
+	}
+
 	QString videoBackendKey(VideoBackend backend)
 	{
 		switch (backend)

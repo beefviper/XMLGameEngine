@@ -6,6 +6,7 @@
 #pragma once
 
 #include "engine/engine.h"
+#include "engine/work.h"
 #include "game/game.h"
 #include "session_options.h"
 
@@ -14,6 +15,7 @@
 #include <QString>
 #include <QTimer>
 
+#include <array>
 #include <memory>
 #include <optional>
 
@@ -69,6 +71,22 @@ namespace xge
 		};
 		const FrameTimes& frameTimes() const noexcept { return times; }
 
+		// What a frame took and did, a frame's worth on average and the most
+		// in one, over the same half seconds as fps(); a frame stepped while
+		// paused, by itself. Measured only while somebody watches.
+		struct FrameCost
+		{
+			std::array<double, kStages> milliseconds{};
+			std::array<double, kStages> mostMilliseconds{};
+			std::array<double, kDeeds> deeds{};
+			std::array<double, kDeeds> mostDeeds{};
+			double whole{ 0 };
+			double mostWhole{ 0 };
+			unsigned long frames{ 0 };
+		};
+		const FrameCost& frameCost() const noexcept { return cost; }
+		void watchCost(bool watched);
+
 		// Null when no game is loaded.
 		Game* currentGame() noexcept { return game.get(); }
 
@@ -81,7 +99,8 @@ namespace xge
 		// and draws it again, in a window of its own unless it is the Qt
 		// renderer; a new sound library gets the game's sounds, and nothing
 		// else changes. A new XML parser has to read the game file again, so the
-		// game starts over. Either way the game is paused afterwards; whoever
+		// game starts over. How the game is worked out (physics, what is near,
+		// the search) changes at once, and it goes on. Either way the game is paused afterwards; whoever
 		// asked (the Options dialog, MainWindow::showOptions) plays it again if
 		// it was playing. Returns false if that failed (error() says why).
 		bool applyOptions(const SessionOptions& next);
@@ -180,6 +199,15 @@ namespace xge
 		qint64 fpsStartNs{ 0 };
 		unsigned long fpsFrames{ 0 };
 		FrameTimes times;
+		Work work;
+		bool costWatched{ false };
+		FrameCost cost;
+		FrameCost adding; // sums, not averages yet
+		void addCost(const Work::Frame& frame);
+		void endCosts();
+
+		// The game worked out as the options say, from its next frame.
+		void useMethods();
 		qint64 stepNs{ 0 };
 		qint64 drawNs{ 0 };
 		unsigned long drawnFrames{ 0 };

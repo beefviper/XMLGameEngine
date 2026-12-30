@@ -35,6 +35,10 @@ namespace xge
 	};
 	inline constexpr std::size_t kDeeds = 9;
 
+	// As a person reads them.
+	const char* nameOf(Stage stage) noexcept;
+	const char* nameOf(Deed deed) noexcept;
+
 	// What the frames of a game took and did (Engine::measure): each stage's
 	// time and how often it asked for memory, and how many of each deed. A
 	// stage begun inside another is its own, not the other's, so together

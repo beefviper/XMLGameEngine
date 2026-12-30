@@ -22,12 +22,14 @@ class QTreeWidgetItem;
 
 namespace xge
 {
+	class CostView;
 	class FileTree;
 	class Game;
 	class GameSession;
 
 	// The right-hand side of the application: the play, pause and step
-	// controls over two tabs. File is the game file as written (FileTree).
+	// controls over three tabs. Cost is what a frame takes and does
+	// (CostView). File is the game file as written (FileTree).
 	// Live is a tree of the running game (window, objects with their groups,
 	// states). Each value that
 	// can be changed has an editor on its row - a spin box for a number, a
@@ -70,6 +72,7 @@ namespace xge
 		QTabWidget* tabs;
 		FileTree* fileTree;
 		QTreeWidget* tree;
+		CostView* costView;
 		QTimer refreshTimer;
 		// An edit plays the game as written a moment later, so a run of
 		// edits loads it once.

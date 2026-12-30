@@ -24,7 +24,7 @@ The number is the order, which may change; the letter is the block's name, which
 | | Block | What it gives | Size | Status |
 |---|---|---|---|---|
 | | **What a game world does** | | | |
-| 1 | [X. Two ways to do one thing](#x-two-ways-to-do-one-thing) | a second physics (small fixed steps) and more searches, picked in the game file, and measured against the first | L, in steps | chosen |
+| 1 | [X. Two ways to do one thing](#x-two-ways-to-do-one-thing) | a second physics (small fixed steps) and more searches, picked in the game file, and measured against the first | L, in steps | steps 1 to 10 done; the last waits for its words |
 | 2 | [M. Collections of methods](#m-collections-of-methods) | several known ways to do one thing, side by side: random numbers, board players, chasing, sight, sound and more | L, in steps | chosen |
 | 3 | [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
 | | **How it is drawn** | | | |
@@ -111,7 +111,8 @@ The number is the order, which may change; the letter is the block's name, which
 - [x] **7. Written out (L).** A program written out holds the method it is told to, and only that one, as code to be read: so a game studied from an old machine comes out close to how it was first written (the author). The game file says which, and `xgecli --generate` may say otherwise (`--physics`, `--search`, `--nearby`). Done, in both. **Check:** each written game passes its own tests under each.
 - [x] **8. The comparison:** every game under every method, the usual frame, the worst and what plays differently ([the methods compared](designs/68-methods-compared.md)). The sorted list saves more hard sums than either kind of small steps, and changes nothing in how a game plays; with whole numbers it takes 42% off.
 - [x] **9. The old machines' ways:** coarser places, a table of directions, rough distances, tiles and rows, a formation moved a member at a time or looked for as one, crowds and searches spread over frames ([what each is, costs and changes](designs/69-old-ways.md)). Written out in both.
-- [ ] **10. In xgegui (S):** the physics picked in Options, and what a frame takes shown live as a game plays.
+- [x] **10. In xgegui:** the physics, what is near and the search picked in Options while a game goes on, and [the Cost tab](reference/programs.md#playing), what each part of a frame takes and does as it plays.
+- [ ] **11. A search with no tiles (M).** Its words first, with the author: below.
 
 **A search with no tiles,** for ground walked freely between obstacles (tanks, robots). Its words are to be agreed with the author first; the pieces are known:
 
@@ -523,7 +524,7 @@ What only eyes and ears can judge; everything a test can ask is asked. Whoever l
 
 - **A pad's right stick** in Picnic, on each window library.
 - **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right. Under Linux only SFML could be seen to change.
-- **xgegui:** Help and About, the box for a value over several lines, the File tab's edit and reload, a `.xge` opened and unpacked.
+- **xgegui:** the Cost tab, and the physics changed in Options as a game goes on; Help and About, the box for a value over several lines, the File tab's edit and reload, a `.xge` opened and unpacked.
 - **A `.xge` renamed to `.zip`** opens in Windows' own zip folder.
 - **What `xgecli` prints** reads well in the Windows console.
 - **Scaffold's title:** its keys line smooth among pixel letters, from the fonts inside the engine.

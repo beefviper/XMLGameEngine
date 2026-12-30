@@ -22,7 +22,7 @@
 
 ## The inspector
 
-- Two tabs. **File** is the game file as written (`FileTree`), every element, attribute, text and comment in the file's order, with the schema's documentation as the tip (`SchemaGuide`).
+- Three tabs; Cost is [below](#what-a-frame-costs). **File** is the game file as written (`FileTree`), every element, attribute, text and comment in the file's order, with the schema's documentation as the tip (`SchemaGuide`).
 - **An edit changes only its own characters.** File reads the text itself (`XmlText`), not through an XML library, so a saved file differs from the old one by the edit alone: the author keeps writing the file by hand too.
 - **An edit is played at once,** without a save: the text goes to a hidden file beside the game (so its paths and schema resolve as the file's), is loaded, and is deleted (`GameSession::loadEdited`). A run of edits within 300 ms loads once. Undo keeps every text since the file was read: game files are small.
 - **A value over several lines** opens in a box of its own, since a text box in the row would join the lines. A true or false is a check box.
@@ -36,6 +36,12 @@
 
 Step, draw and paint are each timed where they happen (`GameSession::advance`, `GameView::paintEvent`) and averaged over fps()'s half second, to find why the Qt renderer was uneven on Windows. A picture that did not change is not painted, so paint keeps its last measure.
 
+## What a frame costs
+
+- **A tab of its own,** beside Live, since both want the height. It is `--measure`'s parts and counts by the same code (`Work`), so the two agree. Over half a second, as the frame rate: a frame's own numbers change too fast to read.
+- **Measured only while seen:** measuring costs a little itself, and the frame rate should not pay for a tab nobody looks at.
+- **The physics is a choice in Options** and takes effect at once, so one game can be watched under each, from the same moment on. It is not kept in `xgegui.ini`: a game that plays oddly a week later, by a choice forgotten, would look like a fault in the game.
+
 ## xgecli's tools
 
 - The File menu does what `xgecli`'s options do, by the same code, not a copy: `Engine::record`/`recorded` and `withDemo` for a demo, `readDemo` and `Engine::replay` to play one, `fixRandomSeed` for a seed, `PictureWindow` and `writePng` for a picture, `beginDump` and `Game::describe` for a state, and `generate.cpp`, built into both programs, for a program.
@@ -45,7 +51,7 @@ Step, draw and paint are each timed where they happen (`GameSession::advance`, `
 
 ## Options and settings
 
-- File > Options: video, XML and sound libraries (only those built), the two-window question, start on load. A new video library is given the running game (`Engine::replaceWindow`, old one destroyed first since raylib and GLFW allow only one); a new XML parser rereads and restarts; one that will not start falls back to Qt.
+- File > Options: video, XML and sound libraries (only those built), the [physics](#what-a-frame-costs), the two-window question, start on load. A new video library is given the running game (`Engine::replaceWindow`, old one destroyed first since raylib and GLFW allow only one); a new XML parser rereads and restarts; one that will not start falls back to Qt.
 - Every window shows the same title, `Prism Fall (Playing: 59.9fps) (SFML3, Xerces)`.
 - **`xgegui.ini`** beside the program, written only when something changes: the window places and sizes, one or two windows, the libraries, the last game.
 - Look: always dark, as editors of games, pictures and 3D models are: panels #2B2B2B, lists #232323 with every other row a shade lighter, text #E6E6E6, the selection blue (#2C5D87), everything else grey. Fusion with a style sheet worked out from that palette. Do not style `QSpinBox` borders: the arrows disappear.

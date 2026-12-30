@@ -5,6 +5,7 @@
 
 #include "inspector.h"
 
+#include "cost_view.h"
 #include "file_tree.h"
 #include "game/game.h"
 #include "game_session.h"
@@ -81,7 +82,8 @@ namespace xge
 		statusLabel(new QLabel(this)),
 		tabs(new QTabWidget(this)),
 		fileTree(new FileTree(tabs)),
-		tree(new QTreeWidget(tabs))
+		tree(new QTreeWidget(tabs)),
+		costView(new CostView(gameSession, tabs))
 	{
 		statusLabel->setTextFormat(Qt::RichText);
 
@@ -121,6 +123,7 @@ namespace xge
 		layout->addWidget(statusLabel);
 		tabs->addTab(fileTree, tr("File"));
 		tabs->addTab(tree, tr("Live"));
+		tabs->addTab(costView, tr("Cost"));
 		tabs->setDocumentMode(true);
 		layout->addWidget(tabs, 1);
 

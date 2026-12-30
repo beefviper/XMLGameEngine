@@ -6,6 +6,8 @@
 #pragma once
 
 #include "audio/audio.h"
+#include "play/physics.h"
+#include "play/search.h"
 #include "window/window.h"
 #include "xml/document.h"
 
@@ -43,9 +45,16 @@ namespace xge
 		XmlBackend xml{ XmlDocumentFactory::defaultBackend() };
 		AudioBackend audio{ AudioFactory::defaultBackend() };
 
+		// How the game is worked out, in place of what its file says, to
+		// compare; none: as the file says.
+		std::optional<Physics::Method> physics{};
+		std::optional<NearWay::Method> nearby{};
+		std::optional<WaySearch> search{};
+
 		bool operator==(const SessionOptions& other) const noexcept
 		{
-			return video == other.video && xml == other.xml && audio == other.audio;
+			return video == other.video && xml == other.xml && audio == other.audio
+				&& physics == other.physics && nearby == other.nearby && search == other.search;
 		}
 	};
 
@@ -59,6 +68,9 @@ namespace xge
 	QString videoBackendTitle(VideoBackend backend);
 	QString xmlBackendTitle(XmlBackend backend);
 	QString audioBackendTitle(AudioBackend backend);
+	QString physicsTitle(Physics::Method method);
+	QString nearbyTitle(NearWay::Method method);
+	QString searchTitle(WaySearch search);
 
 	// A choice's name in the settings file: plain, and never changed, unlike
 	// its title or its place in the enum. The reverse is empty for a name that

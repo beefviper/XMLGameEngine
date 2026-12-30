@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <exception>
 #include <functional>
 #include <sstream>
@@ -79,6 +80,7 @@ namespace xge
 		timer.setInterval(2);
 		connect(&timer, &QTimer::timeout, this, &GameSession::advance);
 		clock.start();
+		work.each = [this](const Work::Frame& frame) { addCost(frame); };
 	}
 
 	GameSession::~GameSession()
@@ -153,6 +155,10 @@ namespace xge
 			const WindowDesc& desc = game->getWindowDesc();
 
 			engine = std::make_unique<Engine>(*game, makeWindow(desc), makeAudio());
+			engine->measure(costWatched ? &work : nullptr);
+			cost = {};
+			adding = {};
+			useMethods();
 			engine->keepIn(keptFileFor(file.toStdString()).string());
 			// A computer thinks beside the game, which goes on being drawn.
 			game->thinkInBackground(true);
@@ -191,6 +197,7 @@ namespace xge
 		const bool videoChanged = next.video != currentOptions.video;
 		const bool audioChanged = next.audio != currentOptions.audio;
 		currentOptions = next;
+		useMethods();
 
 		if (!game || (!xmlChanged && !videoChanged && !audioChanged))
 		{
@@ -252,6 +259,63 @@ namespace xge
 		stage.focusGame();
 		emit frameAdvanced();
 		return true;
+	}
+
+	void GameSession::useMethods()
+	{
+		if (!game)
+		{
+			return;
+		}
+
+		game->playBy(currentOptions.physics ? std::optional(Physics{ *currentOptions.physics }) : std::nullopt);
+		game->findBy(currentOptions.nearby ? std::optional(NearWay{ *currentOptions.nearby }) : std::nullopt);
+		game->searchBy(currentOptions.search);
+	}
+
+	void GameSession::watchCost(bool watched)
+	{
+		costWatched = watched;
+		cost = {};
+		adding = {};
+		if (engine)
+		{
+			engine->measure(watched ? &work : nullptr);
+		}
+	}
+
+	void GameSession::addCost(const Work::Frame& frame)
+	{
+		double whole = 0;
+		for (std::size_t i = 0; i < kStages; ++i)
+		{
+			whole += frame.milliseconds[i];
+			adding.milliseconds[i] += frame.milliseconds[i];
+			adding.mostMilliseconds[i] = std::max(adding.mostMilliseconds[i], frame.milliseconds[i]);
+		}
+		for (std::size_t i = 0; i < kDeeds; ++i)
+		{
+			const auto done = static_cast<double>(frame.deeds[i]);
+			adding.deeds[i] += done;
+			adding.mostDeeds[i] = std::max(adding.mostDeeds[i], done);
+		}
+		adding.whole += whole;
+		adding.mostWhole = std::max(adding.mostWhole, whole);
+		++adding.frames;
+	}
+
+	void GameSession::endCosts()
+	{
+		if (adding.frames == 0)
+		{
+			return;
+		}
+
+		cost = std::exchange(adding, {});
+		const auto count = static_cast<double>(cost.frames);
+		for (double& each : cost.milliseconds) { each /= count; }
+		for (double& each : cost.deeds) { each /= count; }
+		cost.whole /= count;
 	}
 
 	std::unique_ptr<Window> GameSession::makeWindow(const WindowDesc& desc)
@@ -361,6 +425,7 @@ namespace xge
 		stepNs = 0;
 		drawNs = 0;
 		drawnFrames = 0;
+		adding = {};
 		stage.takePaintTimes();
 		dueNs = lastNs + framePeriodNs;
 		updateTimer();
@@ -560,6 +625,7 @@ namespace xge
 				stepNs = 0;
 				drawNs = 0;
 				drawnFrames = 0;
+				endCosts();
 
 				fpsStartNs = now;
 				fpsFrames = 0;
@@ -580,10 +646,12 @@ namespace xge
 		try
 		{
 			const float seconds = static_cast<float>(framePeriodNs) / 1e9f;
+			if (!playing) { adding = {}; }
 			engine->input(); engine->update(seconds);
 			engine->render();
 			playedSeconds += static_cast<double>(seconds);
 			++frameCount;
+			if (!playing) { endCosts(); }
 		}
 		catch (const std::exception& e)
 		{

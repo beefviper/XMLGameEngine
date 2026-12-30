@@ -37,6 +37,9 @@ namespace xge
 		QComboBox* video;
 		QComboBox* xml;
 		QComboBox* audio;
+		QComboBox* physics;
+		QComboBox* nearby;
+		QComboBox* search;
 		QCheckBox* warn;
 		QCheckBox* start;
 	};

@@ -242,7 +242,7 @@ Every shipped game is packed by the tests (`xgetest "[packages]"`, part of `ctes
 
 The Qt 6 application, built only when Qt is found. `xgegui volley` opens a game; with none, the one open last time, else a file dialog in `games/descriptions/`. File > Open Recent lists the last eight.
 
-The game is drawn beside two tabs, as large as fits, or in a window of its own opened by the chosen library. A bar under it shows its size and the percent shown, with smaller, 100% and bigger buttons.
+The game is drawn beside three tabs, as large as fits, or in a window of its own opened by the chosen library. A bar under it shows its size and the percent shown, with smaller, 100% and bigger buttons.
 
 ### The File tab
 
@@ -258,7 +258,8 @@ The game file as written: every element, attribute, text and comment, with the s
 
 - **Play, Pause, Step and Reset** drive the game, and Reload reads the file again. A key pressed while paused is dropped.
 - **The Live tab** is a tree of the running game's data, which can be edited while it runs.
-- **Options** picks the window, XML and sound libraries.
+- **The Cost tab** says what each part of a frame takes, in milliseconds, and how often it does each kind of work: the same parts and counts as [`--measure`](#what-a-frame-takes), on average and the most in one frame, over the last half second. After Step they are of that frame alone. Above them stands the physics in use, and whether the game named it or Options did. Nothing is measured while the tab is not shown.
+- **Options** picks the window, XML and sound libraries. It also picks the [physics](engine.md#two-physics), how [what is near](engine.md#what-is-near) is found, and the [search](engine.md#four-searches) of a maze, in place of what the game says, each with its usual numbers. These change as the game goes on, and last until the program closes.
 - **Under the frame rate** a line says where a frame's time goes, averaged over half a second: **step** (`input()` and `update()`), **draw** (`render()`), and **paint** (Qt putting the picture on the screen, the Qt renderer's only).
 
 ### What xgecli does, from the File menu
