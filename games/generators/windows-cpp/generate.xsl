@@ -145,6 +145,7 @@
   <xsl:include href="words/patterns.xsl" />
   <xsl:include href="words/onto.xsl" />
   <xsl:include href="words/think.xsl" />
+  <xsl:include href="words/playouts.xsl" />
   <xsl:include href="words/text.xsl" />
   <xsl:include href="words/stop.xsl" />
   <xsl:include href="words/thrust.xsl" />

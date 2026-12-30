@@ -52,6 +52,7 @@ int main(int argc, char* argv[])
 		xge::giveNearWay(options.nearWay);
 		xge::giveSums(options.sums);
 		xge::giveSearch(options.search);
+		xge::giveLookahead(options.lookahead);
 
 		// The games folder (descriptions/ and assets/) is looked for in the
 		// working directory, next to the program, and one folder above it (see
@@ -191,6 +192,7 @@ int main(int argc, char* argv[])
 		request.nearWay = options.nearWay;
 		request.sums = options.sums;
 		request.search = options.search;
+		request.lookahead = options.lookahead;
 		request.generators = base / "generators";
 		request.dataFolder = base;
 		request.engineFolder = XGE_ENGINE_FOLDER;

@@ -526,37 +526,45 @@
 
   <xsl:template name="moves-search">
     <xsl:if test="$goals"><xsl:call-template name="goals-search" /></xsl:if>
-    <xsl:text>
-		// How good it is for a side to move now, the best the other can do after
-		// each of its moves weighed: more than atLeast is worth knowing, and more
-		// than atMost the other side will not let it have.
-		float value(const Board&amp; board, int side, int ahead, float atLeast, float atMost</xsl:text><xsl:if test="$unlike">, const Skill&amp; skill</xsl:if><xsl:text>)
-		{
-			if (ahead == 0 &amp;&amp; board.canMove(side)) { return worth(board, side</xsl:text><xsl:if test="$unlike">, skill</xsl:if><xsl:text>); }
-			const std::vector&lt;Move&gt; moves = board.moves(side);
-			if (moves.empty()) { return -won - static_cast&lt;float&gt;(ahead); } // it has lost, and the later the better
-			for (const Move&amp; move : moves)
-			{
-				atLeast = std::max(atLeast, </xsl:text><xsl:if test="$goals">hasFilled(move.after, side) ? won + static_cast&lt;float&gt;(ahead) : </xsl:if><xsl:text>-value(move.after, 3 - side, ahead - 1, -atMost, -atLeast</xsl:text><xsl:if test="$unlike">, skill</xsl:if><xsl:text>));
-				if (atLeast &gt;= atMost) { break; }
-			}
-			return atLeast;
-		}
-	}
+    <xsl:if test="$cutting"><xsl:call-template name="move-value" /></xsl:if>
+    <xsl:if test="$full-players"><xsl:call-template name="move-value"><xsl:with-param name="cuts" select="false()" /></xsl:call-template></xsl:if>
+    <xsl:call-template name="playouts" />
+    <xsl:text>	}
 
-	Choices choose(const Board&amp; board, int side, const Skill&amp; skill)
+	Choices choose(const Board&amp; board, int side, const Skill&amp; skill</xsl:text><xsl:call-template name="chance-given" /><xsl:text>)
 	{
 		Choices choices;
 		float best = -2 * won;
 		for (const Move&amp; move : board.moves(side))
 		{
-			const float good = </xsl:text><xsl:if test="$goals">hasFilled(move.after, side) ? won + static_cast&lt;float&gt;(skill.ahead) : </xsl:if><xsl:text>-value(move.after, 3 - side, skill.ahead - 1, -2 * won, 0.5f - best</xsl:text><xsl:if test="$unlike">, skill</xsl:if><xsl:text>);
+			const float good = </xsl:text><xsl:if test="$goals">hasFilled(move.after, side) ? won + static_cast&lt;float&gt;(skill.ahead) : </xsl:if><xsl:call-template name="looked-ahead"><xsl:with-param name="after" select="'move.after'" /></xsl:call-template><xsl:text>;
 			if (good &gt; best) { choices.best.clear(); }
 			if (good &gt;= best) { choices.best.push_back(move.cells); }
 			best = std::max(best, good);
 		}
 		return choices;
 	}
+</xsl:text>
+  </xsl:template>
+  <xsl:template name="move-value">
+    <xsl:param name="cuts" select="true()" />
+    <xsl:variable name="best" select="concat(substring('atLeast', 1, 7 * $cuts), substring('best', 1, 4 * not($cuts)))" />
+    <xsl:variable name="skill"><xsl:if test="$unlike">, skill</xsl:if></xsl:variable>
+    <xsl:call-template name="value-head"><xsl:with-param name="cuts" select="$cuts" /></xsl:call-template>
+    <xsl:text>			if (ahead == 0 &amp;&amp; board.canMove(side)) { return worth(board, side</xsl:text><xsl:value-of select="$skill" /><xsl:text>); }
+			const std::vector&lt;Move&gt; moves = board.moves(side);
+			if (moves.empty()) { return -won - static_cast&lt;float&gt;(ahead); } // it has lost, and the later the better
+</xsl:text>
+    <xsl:if test="not($cuts)">&#9;&#9;&#9;float best = -2 * won;&#10;</xsl:if>
+    <xsl:text>			for (const Move&amp; move : moves)
+			{
+</xsl:text>
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;', $best, ' = std::max(', $best, ', ')" /><xsl:if test="$goals">hasFilled(move.after, side) ? won + static_cast&lt;float&gt;(ahead) : </xsl:if>
+    <xsl:value-of select="concat(substring('-value', 1, 6 * $cuts), substring('-fullValue', 1, 10 * not($cuts)), '(move.after, 3 - side, ahead - 1', substring(', -atMost, -atLeast', 1, 99 * $cuts), $skill, '));&#10;')" />
+    <xsl:if test="$cuts">&#9;&#9;&#9;&#9;if (atLeast &gt;= atMost) { break; }&#10;</xsl:if>
+    <xsl:text>			}
+			return </xsl:text><xsl:value-of select="$best" /><xsl:text>;
+		}
 </xsl:text>
   </xsl:template>
 

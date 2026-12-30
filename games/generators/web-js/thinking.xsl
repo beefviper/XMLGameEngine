@@ -25,7 +25,7 @@
   <xsl:template match="state/computer//condition/think[@object]" mode="knows" priority="2">
     <xsl:choose>
       <xsl:when test="not($board and $in-turn and $cursor)">of no board, or of keys that are not everybody's</xsl:when>
-      <xsl:when test="$thinks[@object != current()/@object or @button != current()/@button or not($minds) and string(@computer) != string(current()/@computer) or string(@by) != string(current()/@by)]">as another is not</xsl:when>
+      <xsl:when test="$thinks[@object != current()/@object or @button != current()/@button or not($minds) and string(@computer) != string(current()/@computer) or boolean(@by) != boolean(current()/@by)]">as another is not</xsl:when>
       <xsl:when test="$routed"><xsl:if test="@by or not(@computer) or ../*[not(self::think or self::equal or self::above)] or not(ancestor::computer/@seat = $thinks[1]/ancestor::computer/@seat) or ../@total">with something else beside it</xsl:if></xsl:when>
       <xsl:when test="not(../../self::computer) or $sides[not(../../@name = $thinks/../@object)] or ../@variable != 'turn' or not(../equal = 1 or ../above = concat(../@object, '.person'))">at some times only</xsl:when>
       <xsl:when test="not(@computer or @by) and not($moved and $strategy/pieces and not($towards or $board-lines))">of its own mind</xsl:when>
@@ -36,7 +36,7 @@
   <xsl:template match="computer/strategy | computer/lookahead | computer/manner" mode="looks-ahead">
     <xsl:choose>
       <xsl:when test="$routed"><xsl:if test="not(self::strategy) or *[not(self::race or self::points or self::risk)]">beside a race</xsl:if></xsl:when>
-      <xsl:when test="not(../lookahead/depth or /game/computers/computer[@name = current()/../@from]/lookahead/depth)">with no depth</xsl:when>
+      <xsl:when test="not(../lookahead[depth or games or @method] or /game/computers/computer[@name = current()/../@from]/lookahead[depth or games or @method])">with no depth</xsl:when>
       <xsl:when test="self::strategy and count(. | $strategies) != count($strategies)">of a second one</xsl:when>
       <xsl:when test="self::strategy/*[not(self::lines or self::pieces or self::mobility or self::corners or self::chain[$board-chains] or self::ways[$board-chains] or self::middle or self::claims[$claims] or self::worth[$moved] or self::toward[$towards] or self::hindmost[$towards])]"><xsl:value-of select="concat('of ', name(*[not(self::lines or self::pieces or self::mobility or self::corners or self::chain[$board-chains] or self::ways[$board-chains] or self::middle or self::claims[$claims] or self::worth[$moved] or self::toward[$towards] or self::hindmost[$towards])][1]))" /></xsl:when>
       <xsl:when test="self::manner[*[not(self::slip)]][pause != 0.7 or pace != 0.15 or beat != 0.35 or not(pause and pace and beat)]">at a pace of its own</xsl:when>
@@ -44,9 +44,40 @@
   </xsl:template>
 
   <!-- computers[options.look].ahead, or with one computer movesAhead -->
-  <xsl:variable name="skill"><xsl:text>computers[</xsl:text><xsl:apply-templates select="$objects[@name = $thinks/@by]" mode="called" /><xsl:text>.look]</xsl:text></xsl:variable>
+  <xsl:variable name="skill">
+    <xsl:text>computers[</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$thinks[@by != $thinks[1]/@by]">
+        <xsl:text>(plan.side === '</xsl:text><xsl:value-of select="$turn-takers/member[@name = $thinks[1]/../@object]/owns/@class" /><xsl:text>' ? </xsl:text>
+        <xsl:apply-templates select="$objects[@name = $thinks[1]/@by]" mode="called" /> : <xsl:apply-templates select="$objects[@name = $thinks[2]/@by]" mode="called" /><xsl:text>)</xsl:text>
+      </xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="$objects[@name = $thinks/@by]" mode="called" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>.look]</xsl:text>
+  </xsl:variable>
+  <!-- how each looks ahead: with alphabeta valueOf() leaves out what cannot matter, with
+       minimax fullValueOf() leaves nothing out, with playouts each move is played out to
+       the end by chance many times (playedOut) -->
+  <xsl:key name="computer-named" match="/game/computers/computer" use="@name" />
+  <xsl:variable name="full-players" select="$skilled[lookahead/@method = 'minimax' or not(lookahead/@method) and key('computer-named', @from)/lookahead/@method = 'minimax']" />
+  <xsl:variable name="chance-players" select="$skilled[lookahead/@method = 'playouts' or not(lookahead/@method) and key('computer-named', @from)/lookahead/@method = 'playouts']" />
+  <xsl:variable name="cutting" select="$thinks[not(@by or @computer)] or $skilled[count(. | $full-players | $chance-players) != count($full-players | $chance-players)]" />
+  <xsl:template match="computer" mode="how-far">
+    <xsl:choose>
+      <xsl:when test="count(. | $chance-players) = count($chance-players)">games: <xsl:apply-templates select="." mode="games" /></xsl:when>
+      <xsl:otherwise>ahead: <xsl:apply-templates select="." mode="depth" /><xsl:if test="$cutting and count(. | $full-players) = count($full-players)">, all: true</xsl:if></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- the usual number of games, and of moves, as in the engine -->
+  <xsl:template match="computer" mode="games">
+    <xsl:variable name="said" select="(lookahead/games | key('computer-named', @from)[not(current()/lookahead/games)]/lookahead/games)[1]" />
+    <xsl:choose><xsl:when test="$said"><xsl:value-of select="number($said)" /></xsl:when><xsl:otherwise>200</xsl:otherwise></xsl:choose>
+  </xsl:template>
   <xsl:variable name="slips" select="boolean($skilled/manner/slip)" />
-  <xsl:template match="computer" mode="depth"><xsl:value-of select="number((lookahead/depth | /game/computers/computer[@name = current()[not(lookahead/depth)]/@from]/lookahead/depth)[1])" /></xsl:template>
+  <xsl:template match="computer" mode="depth">
+    <xsl:variable name="said" select="(lookahead/depth | key('computer-named', @from)[not(current()/lookahead/depth)]/lookahead/depth)[1]" />
+    <xsl:choose><xsl:when test="$said"><xsl:value-of select="number($said)" /></xsl:when><xsl:otherwise>4</xsl:otherwise></xsl:choose>
+  </xsl:template>
 
   <!-- what a board is worth: linesOf(board, side) + 2 * … -->
   <xsl:template match="strategy" mode="worth">
@@ -69,7 +100,7 @@
 const computers = {
 </xsl:text>
           <xsl:for-each select="$skilled">
-            <xsl:value-of select="concat('  ', @name, ': { ahead: ')" /><xsl:apply-templates select="." mode="depth" />
+            <xsl:value-of select="concat('  ', @name, ': { ')" /><xsl:apply-templates select="." mode="how-far" />
             <xsl:for-each select="manner/slip"><xsl:value-of select="concat(', slips: ', number(.))" /></xsl:for-each>
             <xsl:text> },&#10;</xsl:text>
           </xsl:for-each>
@@ -83,17 +114,21 @@ const minds = {
 </xsl:text>
           <xsl:for-each select="$thinks">
             <xsl:variable name="mind" select="/game/computers/computer[@name = current()/@computer]" />
-            <xsl:value-of select="concat('  ', $turn-takers/member[@name = current()/../@object]/owns/@class, ': { ahead: ')" />
+            <xsl:value-of select="concat('  ', $turn-takers/member[@name = current()/../@object]/owns/@class, ': { ')" />
             <xsl:choose>
-              <xsl:when test="$mind"><xsl:apply-templates select="$mind" mode="depth" /><xsl:text>, worth: (board, side) =&gt; </xsl:text><xsl:apply-templates select="$mind/strategy" mode="worth" /></xsl:when>
-              <xsl:otherwise>4, worth: piecesOf</xsl:otherwise>
+              <xsl:when test="$mind"><xsl:apply-templates select="$mind" mode="how-far" /><xsl:text>, worth: (board, side) =&gt; </xsl:text><xsl:apply-templates select="$mind/strategy" mode="worth" /></xsl:when>
+              <xsl:otherwise>ahead: 4, worth: piecesOf</xsl:otherwise>
             </xsl:choose>
             <xsl:text> },&#10;</xsl:text>
           </xsl:for-each>
           <xsl:text>};&#10;</xsl:text>
         </xsl:when>
         <xsl:otherwise>
-          <xsl:text>&#10;// The moves the computer looks ahead.&#10;const movesAhead = </xsl:text><xsl:apply-templates select="$skilled[1]" mode="depth" /><xsl:text>;&#10;</xsl:text>
+          <xsl:choose>
+            <xsl:when test="$chance-players"><xsl:text>&#10;// The games the computer plays each move out in.&#10;const gamesEach = </xsl:text><xsl:apply-templates select="$skilled[1]" mode="games" /></xsl:when>
+            <xsl:otherwise><xsl:text>&#10;// The moves the computer looks ahead.&#10;const movesAhead = </xsl:text><xsl:apply-templates select="$skilled[1]" mode="depth" /></xsl:otherwise>
+          </xsl:choose>
+          <xsl:text>;&#10;</xsl:text>
         </xsl:otherwise>
       </xsl:choose>
       <xsl:text>const won = 1e6; // more than any board is worth
@@ -109,50 +144,17 @@ function worthOf(board, side) {
       </xsl:if>
       <xsl:variable name="worth"><xsl:choose><xsl:when test="$minds">minds[plan.side].worth(board, side)</xsl:when><xsl:when test="$strategy/*[not(self::worth)][2] or $strategy/*[not(self::worth)] != 1">worthOf(board, side)</xsl:when><xsl:otherwise><xsl:apply-templates select="$strategy" mode="worth" /></xsl:otherwise></xsl:choose></xsl:variable>
       <xsl:variable name="ends"><xsl:call-template name="has-won"><xsl:with-param name="board" select="'next'" /></xsl:call-template></xsl:variable>
-      <xsl:text>
-// How good it is for a side to have the turn, if both do their best for so many moves
-// more. Below atLeast nobody cares how bad it is; from atMost on the other side does
-// not let it come to this.
-function valueOf(board, side, ahead, atLeast, atMost) {
-  const moves = </xsl:text><xsl:if test="$claims">unlike(board, </xsl:if><xsl:text>movesOf(board, side)</xsl:text><xsl:if test="$claims">)</xsl:if><xsl:text>;
-</xsl:text>
-      <xsl:choose>
-        <xsl:when test="$claims">
-          <xsl:text>  const worth = </xsl:text><xsl:value-of select="$worth" /><xsl:text>;
-  if (!moves.length) return Math.sign(worth) * (won + ahead) + worth; // all is claimed
-  if (!ahead) { // whoever has the turn still closes what it can, or stops
-    const closes = moves.find(move =&gt; closedBy(board, move).length);
-    if (closes === undefined) return worth;
-    return Math.max(worth, valueOf(after(board, side, closes), side, 0, Math.max(atLeast, worth), atMost));
-  }
-</xsl:text>
-        </xsl:when>
-        <xsl:when test="$rules/flank">
-          <xsl:text>  if (!moves.length) { // it passes; if nobody can go on, the one better off has won
-    const worth = </xsl:text><xsl:value-of select="$worth" /><xsl:text>;
-    if (!movesOf(board, otherSide(side)).length) return Math.sign(worth) * (won + ahead) + worth;
-    return ahead ? -valueOf(board, otherSide(side), ahead - 1, -atMost, -atLeast) : worth;
-  }
-</xsl:text>
-        </xsl:when>
-        <xsl:when test="$moved">  if (!moves.length) return -(won + ahead); // it has lost&#10;</xsl:when>
-        <xsl:otherwise>  if (!moves.length) return 0; // all is full: a draw&#10;</xsl:otherwise>
-      </xsl:choose>
-      <xsl:if test="not($claims)">  if (!ahead) return <xsl:value-of select="$worth" />;&#10;</xsl:if>
-      <xsl:text></xsl:text>
-      <xsl:if test="$claims">  const closing = moves.filter(move =&gt; closedBy(board, move).length); // first: often the best&#10;</xsl:if>
-      <xsl:text>  for (const move of </xsl:text><xsl:choose><xsl:when test="$claims">new Set([...closing, ...moves])</xsl:when><xsl:otherwise>moves</xsl:otherwise></xsl:choose><xsl:text>) {
-    atLeast = Math.max(atLeast, valueAfter(board, side, move, ahead, atLeast, atMost));
-    if (atLeast &gt;= atMost) break;
-  }
-  return atLeast;
-}
-
-function valueAfter(board, side, move, ahead, atLeast, atMost) {
-  const </xsl:text><xsl:choose><xsl:when test="$moved">{ next } = move</xsl:when><xsl:otherwise>next = after(board, side, move)</xsl:otherwise></xsl:choose><xsl:text>;
-</xsl:text><xsl:if test="$ends != ''">  if (<xsl:value-of select="$ends" />) return won + ahead; // the sooner the better&#10;</xsl:if><xsl:if test="$claims">  if (closedBy(board, move).length) return valueOf(next, side, ahead - 1, atLeast, atMost); // it goes again&#10;</xsl:if><xsl:text>  return -valueOf(next, otherSide(side), ahead - 1, -atMost, -atLeast);
+      <xsl:if test="$rules/flank and not($strategies/pieces)">
+        <xsl:text>
+// How many more pieces a side has than the other.
+function piecesOf(board, side) {
+  return board.reduce((sum, kind) =&gt; sum + (!kind ? 0 : kind === side ? 1 : -1), 0);
 }
 </xsl:text>
+      </xsl:if>
+      <xsl:if test="$cutting"><xsl:call-template name="looked-ahead"><xsl:with-param name="worth" select="string($worth)" /><xsl:with-param name="ends" select="string($ends)" /></xsl:call-template></xsl:if>
+      <xsl:if test="$full-players"><xsl:call-template name="looked-ahead"><xsl:with-param name="cuts" select="false()" /><xsl:with-param name="worth" select="string($worth)" /><xsl:with-param name="ends" select="string($ends)" /></xsl:call-template></xsl:if>
+      <xsl:if test="$chance-players"><xsl:call-template name="playouts"><xsl:with-param name="worth" select="string($worth)" /><xsl:with-param name="ends" select="string($ends)" /></xsl:call-template></xsl:if>
       <xsl:text>
 // What the computer is about, while it has the turn: the moves it has still to weigh and
 // those it has, then the cells it is to press at, and how long until it does more.
@@ -194,15 +196,39 @@ function wayTo(cell) {
 // drawing meanwhile.
 function weighMoves() {
   const { board, side, unweighed, weighed } = plan;
-  const start = performance.now();
-  while (unweighed.length &amp;&amp; performance.now() - start &lt; 8) {
-    const move = unweighed.shift();
 </xsl:text>
-      <xsl:variable name="ahead"><xsl:choose><xsl:when test="$minds">minds[side].ahead</xsl:when><xsl:when test="$thinks/@by"><xsl:value-of select="$skill" />.ahead</xsl:when><xsl:otherwise>movesAhead</xsl:otherwise></xsl:choose></xsl:variable>
-      <xsl:text>    // how much worse than the best a move is matters only to one that slips
-    const atLeast = </xsl:text><xsl:if test="$slips"><xsl:value-of select="$skill" />.slips ? -Infinity : </xsl:if><xsl:text>highest(weighed) - 0.5;
+      <xsl:choose>
+        <xsl:when test="$minds">  const skill = minds[side];&#10;</xsl:when>
+        <xsl:when test="$thinks/@by"><xsl:value-of select="concat('  const skill = ', $skill, ';&#10;')" /></xsl:when>
+      </xsl:choose>
+      <xsl:text>  const start = performance.now();
+  while (unweighed.length &amp;&amp; performance.now() - start &lt; 8) {
+</xsl:text>
+      <xsl:variable name="mind"><xsl:if test="$minds or $thinks/@by">skill</xsl:if></xsl:variable>
+      <xsl:variable name="ahead"><xsl:choose><xsl:when test="string($mind)"><xsl:value-of select="$mind" />.ahead</xsl:when><xsl:otherwise>movesAhead</xsl:otherwise></xsl:choose></xsl:variable>
+      <xsl:if test="$chance-players">
+        <xsl:text>    // by chance: a game more of the next move
+</xsl:text>
+        <xsl:if test="string($mind)"><xsl:value-of select="concat('    const { games } = ', $mind, ';&#10;')" /></xsl:if>
+        <xsl:variable name="indent" select="substring('  ', 1, 2 * ($cutting or $full-players))" />
+        <xsl:if test="$cutting or $full-players">    if (games) {&#10;</xsl:if>
+        <xsl:value-of select="concat($indent, '    const move = unweighed[0];&#10;', $indent, '    plan.wins = (plan.wins ?? 0) + wonAfter(board, side, move);&#10;', $indent, '    plan.games = (plan.games ?? 0) + 1;&#10;', $indent, '    if (plan.games &lt; ', substring('gamesEach', 1, 9 * not(string($mind))), substring('games', 1, 5 * boolean(string($mind))), ') continue;&#10;', $indent, '    weighed.push({ move, value: plan.wins });&#10;', $indent, '    plan.wins = plan.games = 0;&#10;', $indent, '    unweighed.shift();&#10;')" />
+        <xsl:if test="$cutting or $full-players">      continue;&#10;    }&#10;</xsl:if>
+      </xsl:if>
+      <xsl:if test="$cutting or $full-players">
+        <xsl:text>    const move = unweighed.shift();
+</xsl:text>
+        <xsl:variable name="full"><xsl:value-of select="concat('fullValueAfter(board, side, move, ', $ahead, ')')" /></xsl:variable>
+        <xsl:if test="$full-players and $cutting"><xsl:value-of select="concat('    if (', $mind, '.all) {&#10;      weighed.push({ move, value: ', $full, ' });&#10;      continue;&#10;    }&#10;')" /></xsl:if>
+        <xsl:if test="$full-players and not($cutting)"><xsl:value-of select="concat('    weighed.push({ move, value: ', $full, ' });&#10;')" /></xsl:if>
+        <xsl:if test="$cutting">
+          <xsl:text>    // how much worse than the best a move is matters only to one that slips
+    const atLeast = </xsl:text><xsl:if test="$slips">skill.slips ? -Infinity : </xsl:if><xsl:text>highest(weighed) - 0.5;
     weighed.push({ move, value: valueAfter(board, side, move, </xsl:text><xsl:value-of select="$ahead" /><xsl:text>, atLeast, Infinity) });
-  }
+</xsl:text>
+        </xsl:if>
+      </xsl:if>
+      <xsl:text>  }
 }
 
 function highest(weighed) {
@@ -237,6 +263,111 @@ function bestMove() {
       </xsl:choose>
       <xsl:text></xsl:text>
     </xsl:if>
+  </xsl:template>
+
+  <!-- valueOf() and valueAfter(), or with nothing left out fullValueOf() and fullValueAfter() -->
+  <xsl:template name="looked-ahead">
+    <xsl:param name="cuts" select="true()" />
+    <xsl:param name="worth" />
+    <xsl:param name="ends" />
+    <xsl:variable name="value" select="concat(substring('value', 1, 5 * $cuts), substring('fullValue', 1, 9 * not($cuts)))" />
+    <xsl:variable name="between" select="substring(', atLeast, atMost', 1, 99 * $cuts)" />
+    <xsl:variable name="turned" select="substring(', -atMost, -atLeast', 1, 99 * $cuts)" />
+    <xsl:variable name="best" select="concat(substring('atLeast', 1, 7 * $cuts), substring('best', 1, 4 * not($cuts)))" />
+    <xsl:text>
+// How good it is for a side to have the turn, if both do their best for so many moves
+// more</xsl:text><xsl:choose>
+      <xsl:when test="$cuts">. Below atLeast nobody cares how bad it is; from atMost on the other side does
+// not let it come to this.
+</xsl:when>
+      <xsl:when test="$cutting">, with nothing left out.&#10;</xsl:when>
+      <xsl:otherwise>.&#10;</xsl:otherwise>
+    </xsl:choose>
+    <xsl:value-of select="concat('function ', $value, 'Of(board, side, ahead', $between, ') {&#10;  const moves = ')" /><xsl:if test="$claims">unlike(board, </xsl:if><xsl:text>movesOf(board, side)</xsl:text><xsl:if test="$claims">)</xsl:if><xsl:text>;
+</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$claims">
+        <xsl:text>  const worth = </xsl:text><xsl:value-of select="$worth" /><xsl:text>;
+  if (!moves.length) return Math.sign(worth) * (won + ahead) + worth; // all is claimed
+  if (!ahead) { // whoever has the turn still closes what it can, or stops
+    const closes = moves.find(move =&gt; closedBy(board, move).length);
+    if (closes === undefined) return worth;
+</xsl:text><xsl:value-of select="concat('    return Math.max(worth, ', $value, 'Of(after(board, side, closes), side, 0', substring(', Math.max(atLeast, worth), atMost', 1, 99 * $cuts), '));&#10;  }&#10;')" />
+      </xsl:when>
+      <xsl:when test="$rules/flank">
+        <xsl:text>  if (!moves.length) { // it passes; if nobody can go on, the one with more pieces has won
+    const more = piecesOf(board, side);
+    if (!movesOf(board, otherSide(side)).length) return Math.sign(more) * (won + ahead) + more;
+</xsl:text><xsl:value-of select="concat('    return ahead ? -', $value, 'Of(board, otherSide(side), ahead - 1', $turned, ') : ', $worth, ';&#10;  }&#10;')" />
+      </xsl:when>
+      <xsl:when test="$moved">  if (!moves.length) return -(won + ahead); // it has lost&#10;</xsl:when>
+      <xsl:otherwise>  if (!moves.length) return 0; // all is full: a draw&#10;</xsl:otherwise>
+    </xsl:choose>
+    <xsl:if test="not($claims)">  if (!ahead) return <xsl:value-of select="$worth" />;&#10;</xsl:if>
+    <xsl:choose>
+      <xsl:when test="not($cuts)"><xsl:value-of select="concat('  return Math.max(...moves.map(move =&gt; ', $value, 'After(board, side, move, ahead)));&#10;}&#10;')" /></xsl:when>
+      <xsl:otherwise>
+        <xsl:if test="$claims">  const closing = moves.filter(move =&gt; closedBy(board, move).length); // first: often the best&#10;</xsl:if>
+        <xsl:text>  for (const move of </xsl:text><xsl:choose><xsl:when test="$claims">new Set([...closing, ...moves])</xsl:when><xsl:otherwise>moves</xsl:otherwise></xsl:choose><xsl:text>) {
+    atLeast = Math.max(atLeast, valueAfter(board, side, move, ahead, atLeast, atMost));
+    if (atLeast &gt;= atMost) break;
+  }
+  return atLeast;
+}
+</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
+    <xsl:value-of select="concat('&#10;function ', $value, 'After(board, side, move, ahead', $between, ') {&#10;')" />
+    <xsl:call-template name="next-board" />
+    <xsl:if test="$ends != ''">  if (<xsl:value-of select="$ends" />) return won + ahead; // the sooner the better&#10;</xsl:if>
+    <xsl:if test="$claims"><xsl:value-of select="concat('  if (closedBy(board, move).length) return ', $value, 'Of(next, side, ahead - 1', $between, '); // it goes again&#10;')" /></xsl:if>
+    <xsl:value-of select="concat('  return -', $value, 'Of(next, otherSide(side), ahead - 1', $turned, ');&#10;}&#10;')" />
+  </xsl:template>
+  <xsl:template name="next-board"><xsl:text>  const </xsl:text><xsl:choose><xsl:when test="$moved">{ next } = move</xsl:when><xsl:otherwise>next = after(board, side, move)</xsl:otherwise></xsl:choose>;&#10;</xsl:template>
+
+  <xsl:template name="playouts">
+    <xsl:param name="worth" />
+    <xsl:param name="ends" />
+    <xsl:text>
+const longestGame = 200; // moves by chance: then whoever is better off has it
+const partWon = more =&gt; (Math.sign(more) + 1) / 2;
+
+// What a side has won with a move, when both then go on by chance to the end; a draw is
+// half.
+function wonAfter(board, side, move) {
+</xsl:text>
+    <xsl:call-template name="next-board" />
+    <xsl:if test="$ends != ''">  if (<xsl:value-of select="$ends" />) return won; // surely&#10;</xsl:if>
+    <xsl:text>  return </xsl:text><xsl:if test="$claims">closedBy(board, move).length ? playedOut(next, side) : </xsl:if><xsl:text>1 - playedOut(next, otherSide(side));
+}
+
+// The same for whoever has the turn.
+function playedOut(board, first) {
+  let side = first;
+  const ofFirst = part =&gt; side === first ? part : 1 - part;
+  for (let i = 0; i &lt; longestGame; ++i) {
+    const moves = movesOf(board, side);
+</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$rules/flank"><xsl:text>    if (!moves.length) { // it passes, or nobody can go on
+      if (!movesOf(board, otherSide(side)).length) return ofFirst(partWon(piecesOf(board, side)));
+      side = otherSide(side);
+      continue;
+    }
+</xsl:text></xsl:when>
+      <xsl:when test="$claims">    if (!moves.length) return ofFirst(partWon(claimsOf(board, side)));&#10;</xsl:when>
+      <xsl:when test="$moved">    if (!moves.length) return ofFirst(0); // it has lost&#10;</xsl:when>
+      <xsl:otherwise>    if (!moves.length) return 0.5; // all is full&#10;</xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>    const move = moves[Math.floor(between(0, moves.length))];
+  </xsl:text><xsl:call-template name="next-board" />
+    <xsl:if test="$ends != ''">    if (<xsl:value-of select="$ends" />) return ofFirst(1);&#10;</xsl:if>
+    <xsl:text>    </xsl:text><xsl:if test="$claims">if (!closedBy(board, move).length) </xsl:if><xsl:text>side = otherSide(side);
+    board = next;
+  }
+  return ofFirst(partWon(</xsl:text><xsl:value-of select="$worth" /><xsl:text>));
+}
+</xsl:text>
   </xsl:template>
 
   <!-- what the move is taken from -->

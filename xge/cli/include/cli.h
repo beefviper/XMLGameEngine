@@ -7,6 +7,7 @@
 
 #include "audio/audio.h"
 #include "engine/log.h"
+#include "game/computer.h"
 #include "play/physics.h"
 #include "play/sums.h"
 #include "play/search.h"
@@ -104,6 +105,8 @@ namespace xge
 		GivenSums sums;
 		// --search NAME: how a hunter finds its way through a maze.
 		std::optional<WaySearch> search;
+		// --lookahead NAME: how a computer looks ahead at a board.
+		std::optional<Lookahead> lookahead;
 
 		// --measure: what each frame takes and does (Work, engine/work.h) is
 		// shown once the play is over; --measure-to file, written there too as

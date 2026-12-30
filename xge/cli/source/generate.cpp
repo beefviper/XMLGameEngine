@@ -379,6 +379,19 @@ namespace xge
 			}
 		}
 
+		// Each named computer's, whose numbers for another way go.
+		void sayLookaheads(xmlNode* game, Lookahead how)
+		{
+			xmlNode* computers = childNamed(game, "computers");
+			for (xmlNode* computer = computers ? computers->children : nullptr; computer; computer = computer->next)
+			{
+				xmlNode* lookahead = computer->type == XML_ELEMENT_NODE ? childNamed(computer, "lookahead") : nullptr;
+				if (!lookahead || childNamed(lookahead, "seconds")) { continue; }
+				sayMethod(lookahead, nameIn(kLookaheadNames, how));
+				dropChild(lookahead, how == Lookahead::Playouts ? "depth" : "games");
+			}
+		}
+
 		xmlNode* newChild(xmlNode* parent, const char* name) { return xmlNewChild(parent, nullptr, xml(name), nullptr); }
 
 		// <rate> and <fraction> come before what else the physics has.
@@ -416,6 +429,7 @@ namespace xge
 		void sayMethods(const GenerateRequest& request, xmlNode* game)
 		{
 			if (request.search) { saySearches(game, nameIn(kSearchNames, *request.search)); }
+			if (request.lookahead) { sayLookaheads(game, *request.lookahead); }
 			if (request.sums.directions || request.sums.distances) { saySums(request.sums, game); }
 			if (!request.physics && !request.nearWay) { return; }
 

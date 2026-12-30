@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -40,6 +41,22 @@ namespace xge
 	inline constexpr std::size_t kMeasures = 17;
 	inline constexpr std::array<const char*, kMeasures> kMeasureNames{ "pieces", "mobility", "lines", "chain", "ways", "middle", "toward", "hindmost", "claims", "tricks", "lives", "score", "roam", "race", "points", "risk", "corners" };
 
+	// How a computer looks ahead at a board (<lookahead method="...">).
+	enum class Lookahead
+	{
+		AlphaBeta,  // every move that could matter: what cannot is left out
+		Minimax,    // every move there is; it finds the same moves
+		Playouts    // each move played out to the end by chance, many times
+	};
+	inline constexpr std::pair<std::string_view, Lookahead> kLookaheadNames[]{
+		{ "alphabeta", Lookahead::AlphaBeta }, { "minimax", Lookahead::Minimax }, { "playouts", Lookahead::Playouts } };
+
+	// What every computer that looks ahead at a board does in a game made
+	// from now on, whatever its file says (xgecli --lookahead); none: as each
+	// <lookahead> says.
+	std::optional<Lookahead> givenLookahead() noexcept;
+	void giveLookahead(std::optional<Lookahead> how) noexcept;
+
 	// A hint in a <strategy>, for a computer looking ahead: what the game
 	// would not say by itself. <toward> names what to near (object= or
 	// class=), <lower> a number to bring down; each the less the better.
@@ -64,8 +81,11 @@ namespace xge
 		std::array<std::optional<float>, kMeasures> weights{};
 		std::vector<std::pair<std::string, float>> worths;
 		std::vector<Hint> hints;
-		// <lookahead>: moves, for a board's search; seconds, for one that
-		// plays any game by trying its choices that far on.
+		// <lookahead>: how, and the moves, for a board's search, or how many
+		// games each move is played out in; seconds, for one that plays any
+		// game by trying its choices that far on.
+		Lookahead lookahead{ Lookahead::AlphaBeta };
+		int games{ 200 };
 		std::optional<int> depth;
 		std::optional<float> seconds;
 		// <manner>: seconds before its first press of a turn, between the

@@ -26,7 +26,7 @@ namespace xge
 			"moving", "rules of touches", "carried and followed", "pictures drawn again", "conditions", "the rest"
 		};
 		constexpr std::array<const char*, kDeeds> deedNames{
-			"pairs that could touch", "looks for what is near", "tests for a touch", "pixels compared", "small steps", "touches", "maze tiles searched", "verbs run", "conditions looked at"
+			"pairs that could touch", "looks for what is near", "tests for a touch", "pixels compared", "small steps", "touches", "maze tiles searched", "boards looked at", "verbs run", "conditions looked at"
 		};
 
 		// What this thread is measured by, and the stage it is in, since when.
@@ -188,6 +188,7 @@ namespace xge
 
 	void countWork(Deed deed, std::size_t times) noexcept
 	{
-		if (current && stage != Stage::Computer) { current->now.deeds[static_cast<std::size_t>(deed)] += times; }
+		// The boards a computer player looks at are its own work, all else it tries is not.
+		if (current && (stage != Stage::Computer || deed == Deed::Boards)) { current->now.deeds[static_cast<std::size_t>(deed)] += times; }
 	}
 }

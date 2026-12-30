@@ -191,39 +191,13 @@
 			claiming.insert(claiming.end(), others.begin(), others.end());
 			return claiming;
 		}
+</xsl:text>
+    <xsl:if test="$cutting"><xsl:call-template name="claim-value" /></xsl:if>
+    <xsl:if test="$full-players"><xsl:call-template name="claim-value"><xsl:with-param name="cuts" select="false()" /></xsl:call-template></xsl:if>
+    <xsl:call-template name="playouts" />
+    <xsl:text>	}
 
-		// How good it is for a side to move now, the best the other can do after
-		// each of its moves weighed: more than atLeast is worth knowing, and more
-		// than atMost the other side will not let it have.
-		float value(const Board&amp; board, int side, int ahead, float atLeast, float atMost)
-		{
-			std::vector&lt;Cell&gt; moves = worthLooking(board, side);
-			const float now = worth(board, side);
-			if (moves.empty()) // the end, and the sooner a win the better
-			{
-				const float sure = won + static_cast&lt;float&gt;(ahead);
-				return now &gt; 0 ? sure + now : now &lt; 0 ? now - sure : 0;
-			}
-			if (ahead == 0) // what is there to claim is claimed first, or left as it is
-			{
-				if (board.closed(moves.front()).empty()) { return now; }
-				Board after = board;
-				after.put(side, moves.front());
-				return std::max(now, value(after, side, 0, std::max(atLeast, now), atMost));
-			}
-			for (const Cell cell : moves)
-			{
-				Board after = board;
-				const bool again = after.put(side, cell);
-				const float good = again ? value(after, side, ahead - 1, atLeast, atMost) : -value(after, 3 - side, ahead - 1, -atMost, -atLeast);
-				atLeast = std::max(atLeast, good);
-				if (atLeast &gt;= atMost) { break; }
-			}
-			return atLeast;
-		}
-	}
-
-	Choices choose(const Board&amp; board, int side, const Skill&amp; skill)
+	Choices choose(const Board&amp; board, int side, const Skill&amp; skill</xsl:text><xsl:call-template name="chance-given" /><xsl:text>)
 	{
 		Choices choices;
 		float best = -2 * won;
@@ -236,7 +210,7 @@
 			if (isQuiet &amp;&amp; cell != quiet.front()) { continue; }
 			Board after = board;
 			const bool again = after.put(side, cell);
-			const float good = again ? value(after, side, skill.ahead - 1, best - 0.5f, 2 * won) : -value(after, 3 - side, skill.ahead - 1, -2 * won, 0.5f - best);
+			const float good = </xsl:text><xsl:call-template name="looked-ahead"><xsl:with-param name="again" select="true()" /></xsl:call-template><xsl:text>;
 			if (good &lt; best) { continue; }
 			if (good &gt; best) { choices.best.clear(); }
 			best = good;
@@ -245,6 +219,39 @@
 		}
 		return choices;
 	}
+</xsl:text>
+  </xsl:template>
+  <xsl:template name="claim-value">
+    <xsl:param name="cuts" select="true()" />
+    <xsl:variable name="best" select="concat(substring('atLeast', 1, 7 * $cuts), substring('best', 1, 4 * not($cuts)))" />
+    <xsl:variable name="name" select="concat(substring('value', 1, 5 * $cuts), substring('fullValue', 1, 9 * not($cuts)))" />
+    <xsl:call-template name="value-head"><xsl:with-param name="cuts" select="$cuts" /></xsl:call-template>
+    <xsl:text>			std::vector&lt;Cell&gt; moves = worthLooking(board, side);
+			const float now = worth(board, side);
+			if (moves.empty()) // the end, and the sooner a win the better
+			{
+				const float sure = won + static_cast&lt;float&gt;(ahead);
+				return now &gt; 0 ? sure + now : now &lt; 0 ? now - sure : 0;
+			}
+			if (ahead == 0) // what is there to claim is claimed first, or left as it is
+			{
+				if (board.closed(moves.front()).empty()) { return now; }
+				Board after = board;
+				after.put(side, moves.front());
+</xsl:text>
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;return std::max(now, ', $name, '(after, side, 0', substring(', std::max(atLeast, now), atMost', 1, 99 * $cuts), '));&#10;&#9;&#9;&#9;}&#10;')" />
+    <xsl:if test="not($cuts)">&#9;&#9;&#9;float best = -2 * won;&#10;</xsl:if>
+    <xsl:text>			for (const Cell cell : moves)
+			{
+				Board after = board;
+				const bool again = after.put(side, cell);
+</xsl:text>
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;const float good = again ? ', $name, '(after, side, ahead - 1', substring(', atLeast, atMost', 1, 99 * $cuts), ') : -', $name, '(after, 3 - side, ahead - 1', substring(', -atMost, -atLeast', 1, 99 * $cuts), ');&#10;')" />
+    <xsl:value-of select="concat('&#9;&#9;&#9;&#9;', $best, ' = std::max(', $best, ', good);&#10;')" />
+    <xsl:if test="$cuts">&#9;&#9;&#9;&#9;if (atLeast &gt;= atMost) { break; }&#10;</xsl:if>
+    <xsl:text>			}
+			return </xsl:text><xsl:value-of select="$best" /><xsl:text>;
+		}
 </xsl:text>
   </xsl:template>
 </xsl:stylesheet>

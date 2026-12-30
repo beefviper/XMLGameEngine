@@ -30,10 +30,11 @@ namespace xge
 		Steps,       // small steps, in stepped physics
 		Touches,     // two that met, or one and an edge, and their rules asked
 		Tiles,       // tiles of a maze looked at to find a way
+		Boards,      // boards looked at by a computer looking ahead at a board game
 		Commands,    // verbs run
 		Conditions   // conditions looked at
 	};
-	inline constexpr std::size_t kDeeds = 9;
+	inline constexpr std::size_t kDeeds = 10;
 
 	// As a person reads them.
 	const char* nameOf(Stage stage) noexcept;

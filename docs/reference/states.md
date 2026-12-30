@@ -547,7 +547,7 @@ A `<think computer="fox">` plays as the `<computer name="fox">` of the game's to
 
 - **`<strategy>`**: a board is worth each measure written times its number, added up ([the measures](#a-strategys-measures)).
 - **`<knows>`**: what it keeps in mind beyond what is face up now. `<played />`: every item laid on a trick since the items were gathered, so a card player knows the highest left of each suit, others' unplayed items only (it leads a king once the ace is gone, and lets a partner's card stand only when nothing left can beat it). Left out, it reckons by the whole pack: only an ace is sure, and a partner's king stands too.
-- **`<lookahead>`**: `<depth>`, moves looked ahead on a board (1 to 9, 4 when left out); `<seconds>`, how far on a computer [looking ahead](#looking-ahead) tries each plan (above 0, at most 10; 2 when left out).
+- **`<lookahead>`**: `<depth>`, moves looked ahead on a board (1 to 9, 4 when left out), in one of [three ways](#ways-to-look-ahead) by its `method=`; `<seconds>`, how far on a computer [looking ahead](#looking-ahead) tries each plan (above 0, at most 10; 2 when left out).
 - **`<manner>`**: `<pause>` seconds before it starts (less the time spent thinking, 0.7), `<pace>` seconds a step of the picker (0.15; looking ahead, how often it chooses again, 0.2), `<beat>` seconds on the last cell before the press (0.35), and `<slip>`, the chance (0 to 1) that it takes a move a step worse than its best (0). A card player waits its pause when its turn comes and its beat on the card it points at before playing it (half a second each when left out).
 - **`from=`** starts a computer as a copy of one written before it: what it writes changes that part only (a measure, a worth, the depth, one of the manner, its rules).
 - **`<think by="options">`** in place of `computer=` plays as the computer named by the look `options` shows, so a level is chosen on the title with a `<become>` and kept with the object. Each of the object's looks that names a computer is a `<think computer>` under a test of that look, worked out at load; one naming a computer looking ahead in `<seconds>` stops the load.
@@ -564,6 +564,30 @@ A `<think computer="fox">` plays as the `<computer name="fox">` of the game's to
   </condition>
 </computer>
 ```
+
+#### Ways to look ahead
+
+```xml
+<computer name="clerk" from="fox">
+  <lookahead method="minimax"><depth>3</depth></lookahead>
+</computer>
+<computer name="gambler">
+  <lookahead method="playouts"><games>200</games></lookahead>
+</computer>
+```
+
+| `method=` | What it does | Its number |
+|---|---|---|
+| `alphabeta` | every move, each side in turn, but those that cannot change the choice; used when none is named | `<depth>` |
+| `minimax` | every move there is: plays as `alphabeta` does, and looks at many more boards | `<depth>` |
+| `playouts` | plays each move out to the end by chance many times, and takes the one that wins most | `<games>` a move, 1 to 10,000, 200 when left out |
+
+- **One move ahead** (greedy) is a `<depth>` of 1.
+- **`playouts` needs no strategy,** only who won; a draw is half. A game not over after 200 moves goes to whoever its strategy says is better off.
+- **They are for boards** whose pieces move or are put. Dice along a [route](boards.md#along-a-route), cards and `<seconds>` go their own ways.
+- **To compare,** `xgecli --lookahead minimax` plays any game by another, and [`--measure`](programs.md#what-a-frame-takes) counts the boards looked at.
+
+Reversi's title picks one of four for each side. Design, and how they play each other: [board players](../designs/70-board-players.md).
 
 #### A strategy's measures
 

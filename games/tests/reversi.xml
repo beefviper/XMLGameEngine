@@ -264,6 +264,53 @@
     </expect>
   </test>
 
+  <test name="whitesway">
+    <says>C on the title goes round the four ways the computer plays white</says>
+    <expect object="whitemind" sprite="alphabeta" />
+    <tap button="c" /> <expect object="whitemind" sprite="playouts" />
+    <tap button="c" /> <expect object="whitemind" sprite="greedy" />
+    <tap button="c" /> <expect object="whitemind" sprite="minimax" />
+    <tap button="c" /> <expect object="whitemind" sprite="alphabeta" />
+  </test>
+
+  <test name="blacksway">
+    <says>B on the title goes round the four ways the computer plays black</says>
+    <expect object="blackmind" sprite="greedy" />
+    <tap button="b" /> <expect object="blackmind" sprite="minimax" />
+    <tap button="b" /> <expect object="blackmind" sprite="alphabeta" />
+    <tap button="b" /> <expect object="blackmind" sprite="playouts" />
+    <tap button="b" /> <expect object="blackmind" sprite="greedy" />
+  </test>
+
+  <test name="bychance">
+    <says>white can play each move out by chance</says>
+    <tap button="c">1</tap>
+    <tap button="num1" />
+    <tap button="space" />
+    <expect object="whites" sprite="moving" />
+    <expect object="blacks" sprite="moving"><within>20</within></expect>
+    <expect object="score" variable="white"><atleast>3</atleast></expect>
+  </test>
+
+  <test name="allthree">
+    <says>white can look at every move there is</says>
+    <tap button="c">3</tap>
+    <tap button="num1" />
+    <tap button="space" />
+    <expect object="whites" sprite="moving" />
+    <expect object="blacks" sprite="moving"><within>20</within></expect>
+    <expect object="score" variable="white"><atleast>3</atleast></expect>
+  </test>
+
+  <test name="wayskept" from="whitesway">
+    <says>how the computer plays lasts from one game to the next</says>
+    <tap button="c" /> <tap button="b" />
+    <tap button="num2" />
+    <expect state="playing" />
+    <expect object="whitemind" sprite="playouts" />
+    <expect object="blackmind" sprite="minimax" />
+  </test>
+
   <test name="watch">
     <says>0 leaves both sides to the computer, and your keys do nothing</says>
     <tap button="num0" />
@@ -285,12 +332,6 @@
     <expect object="black" total="count"><equal>score.black</equal></expect>
     <expect object="white" total="count"><equal>score.white</equal></expect>
   </test>
-
-  <!-- the mouse -->
-
-  <!-- the mouse -->
-
-  <!-- the mouse -->
 
   <!-- the mouse -->
 

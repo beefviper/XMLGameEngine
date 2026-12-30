@@ -50,5 +50,7 @@ namespace xge
 		// The seconds spent thinking about this move so far.
 		float thinking{};
 		bool aside{ false };
+		// How it looks ahead, whatever its computer says; none: as that says.
+		std::optional<Lookahead> given{ givenLookahead() };
 	};
 }

@@ -106,6 +106,17 @@
     <xs:attribute name="method" type="randomMethodType" use="required" />
   </xs:complexType>
 
+  <xs:simpleType name="lookaheadMethodType">
+    <xs:annotation>
+      <xs:documentation>alphabeta: every move that could matter, as when left out; minimax: every move there is, which finds the same ones and looks at many more boards; playouts: each move played out to the end by chance many times, and the one that wins most taken</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="alphabeta" />
+      <xs:enumeration value="minimax" />
+      <xs:enumeration value="playouts" />
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="lockstepMethodType">
     <xs:annotation>
       <xs:documentation>each: every one moved by itself, all alike, as when left out; block: moved and looked for as one thing; ripple: one of them moved a tick, so fewer go faster</xs:documentation>
@@ -5137,6 +5148,9 @@
                     <xs:element name="lookahead" minOccurs="0">
                       <xs:complexType>
                         <xs:sequence>
+                          <xs:element name="games" type="xs:positiveInteger" minOccurs="0">
+                            <xs:annotation><xs:documentation>games: how often method="playouts" plays each move out to the end (1 to 10000; 200 when left out)</xs:documentation></xs:annotation>
+                          </xs:element>
                           <xs:element name="depth" type="xs:positiveInteger" minOccurs="0">
                             <xs:annotation><xs:documentation>depth: moves looked ahead on a board, each side's in turn (1 to 9; 4 when left out)</xs:documentation></xs:annotation>
                           </xs:element>
@@ -5144,6 +5158,7 @@
                             <xs:annotation><xs:documentation>seconds: how far on a computer playing any game tries each of its choices (more than 0, at most 10; 2 when left out)</xs:documentation></xs:annotation>
                           </xs:element>
                         </xs:sequence>
+                        <xs:attribute name="method" type="lookaheadMethodType" use="optional" />
                       </xs:complexType>
                     </xs:element>
                     <xs:element name="manner" minOccurs="0">

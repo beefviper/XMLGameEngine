@@ -364,7 +364,8 @@ set(games_by_method
 	"sapper|--search astar" "sapper|--search dijkstra" "sapper|--search shared"
 	"scaffold|--physics stepped" "sparring|--physics stepped" "cueball|--physics stepped" "pinball|--physics stepped"
 	"scaffold|--physics whole" "sparring|--physics whole" "cueball|--physics whole" "dockside|--physics whole"
-	"shortorder|--nearby grid" "shortorder|--nearby sorted" "shortorder|--nearby tiles" "shortorder|--nearby rows" "cellarpests|--nearby grid")
+	"shortorder|--nearby grid" "shortorder|--nearby sorted" "shortorder|--nearby tiles" "shortorder|--nearby rows" "cellarpests|--nearby grid"
+	"dotsandboxes|--lookahead minimax" "millward|--lookahead minimax")
 
 function(xge_generated_folder)
 	set(folder "${CMAKE_BINARY_DIR}/generated")

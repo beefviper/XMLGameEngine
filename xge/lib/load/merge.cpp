@@ -377,7 +377,8 @@ namespace xge
 					if (part->name == "rules") { written.rules = part; }
 					if (part->name == "lookahead")
 					{
-						for (const ElementPtr& each : part->children) { written.searches = written.searches || each->name == "depth"; }
+						if (!part->attribute("method").empty()) { written.searches = true; }
+						for (const ElementPtr& each : part->children) { written.searches = written.searches || each->name == "depth" || each->name == "games"; }
 					}
 					if (part->name != "manner") { continue; }
 					for (const ElementPtr& each : part->children) { written.manner[each->name] = each->text; }

@@ -118,6 +118,63 @@ TEST_CASE("computers: what each mistake says", "[computers]")
 	fails({ { "<beat>0.35</beat>", "<beat>0.35</beat><slip>2</slip>" } }, "expected a chance from 0 to 1");
 }
 
+TEST_CASE("computers: how one looks ahead at a board, read and refused", "[computers]")
+{
+	const Game reversi{ "descriptions/reversi.xml" };
+	const auto named = [&](const char* name) -> const Computer&
+	{
+		const Computer* computer = reversi.computerNamed(Name::of(name));
+		REQUIRE(computer);
+		return *computer;
+	};
+	CHECK(named("alphabeta").lookahead == Lookahead::AlphaBeta);
+	CHECK(named("minimax").lookahead == Lookahead::Minimax);
+	CHECK(named("minimax").depth == 3);
+	CHECK(named("greedy").lookahead == Lookahead::AlphaBeta);
+	CHECK(named("greedy").depth == 1);
+	CHECK(named("playouts").lookahead == Lookahead::Playouts);
+	CHECK(named("playouts").games == 200);
+
+	const auto fails = [](const std::string& lookahead, const std::string& said)
+	{
+		const Changed changed({ { "<lookahead><depth>4</depth></lookahead>", lookahead } });
+		CHECK_THROWS_WITH(Game{ changed.path.string() }, ContainsSubstring(said));
+	};
+	fails("<lookahead method=\"playouts\"><depth>4</depth></lookahead>", "it takes <games>");
+	fails("<lookahead><games>20</games></lookahead>", "only for method=\"playouts\"");
+	fails("<lookahead method=\"playouts\"><games>0</games></lookahead>", "validate against the schema");
+	fails("<lookahead method=\"minimax\"><seconds>2</seconds></lookahead>", "method= for one at a board");
+}
+
+TEST_CASE("computers: every move looked at, or only those that matter, are the same moves played", "[computers][think]")
+{
+	// The computer against itself from one seed, so that equal moves are drawn alike.
+	const auto played = [](const std::string& game, const std::string& method)
+	{
+		const Changed changed({ { "<lookahead><depth>4</depth></lookahead>", "<lookahead method=\"" + method + "\"><depth>3</depth></lookahead>" } }, game);
+		played::Played board(changed.path.string());
+		board.game.startRandom(7);
+		board.tap(KeyCode::Num0);
+		std::string pieces;
+		for (int i = 0; i < 30; ++i)
+		{
+			board.frames(60);
+			for (const Object& object : board.game.getCurrentObjects())
+			{
+				if (!object.exists || !object.onCells) { continue; }
+				const auto place = board.game.place(object);
+				pieces += object.objClass + ' ' + std::to_string(std::lround(place.column)) + ' ' + std::to_string(std::lround(place.row)) + '\n';
+			}
+		}
+		return pieces;
+	};
+	for (const std::string game : { "foxfold", "checkers" })
+	{
+		INFO(game);
+		CHECK(played(game, "minimax") == played(game, "alphabeta"));
+	}
+}
+
 TEST_CASE("computers: a fox that always slips takes a move a step worse than its best", "[computers][think]")
 {
 	const Changed changed({ { "<beat>0.35</beat>", "<beat>0.35</beat>\n        <slip>1</slip>" } });

@@ -212,6 +212,7 @@ namespace xge
 			if (arg == "--physics-rate") return 'R';
 			if (arg == "--physics-fraction") return 'Z';
 			if (arg == "--search") return 'H';
+			if (arg == "--lookahead") return 'B';
 			if (arg == "--nearby") return 'N';
 			if (arg == "--directions") return 'D';
 			if (arg == "--distances") return 'I';
@@ -257,6 +258,7 @@ namespace xge
 			case 'D': return "number of directions";
 			case 'I': return "distances";
 			case 'H': return "search";
+			case 'B': return "lookahead";
 			case 'k': return "file";
 			case 'd': return "file";
 			case 'e': return "number of frames";
@@ -469,6 +471,13 @@ namespace xge
 				}
 				options.search = methodNamed(kSearchNames, "search", value);
 				haveSearch = true;
+				break;
+			case 'B':
+				if (options.lookahead)
+				{
+					throw CliError("--lookahead was given more than once");
+				}
+				options.lookahead = methodNamed(kLookaheadNames, "lookahead", value);
 				break;
 			case 'k':
 				if (!options.keys.empty())
@@ -935,6 +944,10 @@ namespace xge
 			"                       breadth (out from its target, the usual one), dijkstra (slow\n"
 			"                       ground counts as further), astar (toward the hunter first)\n"
 			"                       or shared (one map for all who hunt the same)\n"
+			"  --lookahead <name>   how every computer looks ahead at a board, in place of what\n"
+			"                       its <lookahead> says: alphabeta (what cannot matter left\n"
+			"                       out, the usual one), minimax (every move there is) or\n"
+			"                       playouts (each move played out by chance)\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"
 			"                       game's <framerate>; each plays the time that passed\n"
 			"  --seed <n>           the random numbers start from n, so a game plays the\n"

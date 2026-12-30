@@ -14,17 +14,23 @@
 // new piece in a cell and the pieces it turns, a side with no move passes,
 // and the game is over when neither side can move.
 //
+// That is one way to look ahead (Lookahead::AlphaBeta, or Minimax, which
+// leaves nothing out). The other plays each move out to the end of the game
+// many times, both sides moving by chance, and takes the one that wins most.
+//
 // The table is all the search reads: it holds its own copy of what it
 // needs of each kind of piece, so the search can run beside the game, on a
 // thread of its own, while the game goes on drawing and playing sounds.
 
 #include "game/think.h"
+#include "engine/work.h"
 #include "game/cells.h"
 #include "game/few.h"
 #include "game/game.h"
 #include "game/random.h"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstdint>
@@ -46,6 +52,12 @@ namespace xge
 
 		// A won or lost game, worth more than any count of pieces.
 		constexpr float decided = 1.0e6f;
+
+		// A game played out by chance that is not over after so many moves
+		// goes to whoever is better off.
+		constexpr int longestPlayout = 200;
+
+		std::atomic<std::optional<Lookahead>> lookaheadGiven{ std::nullopt };
 
 		// What the search needs of a kind of piece: its class, its rules
 		// and its looks (a copy, so the game may change while it thinks).
@@ -266,6 +278,21 @@ namespace xge
 				const PieceKind* kind = kinds[side];
 				const Object::MoveSet* set = kind ? setOf(*kind, kind->look) : nullptr;
 				return set && !set->flanks.empty();
+			}
+
+			// How many more side 0 has than side 1 when neither can go on:
+			// boxes claimed, or pieces.
+			int lead() const
+			{
+				int total = 0;
+				for (const Piece& piece : pieces)
+				{
+					if (!piece.alive) { continue; }
+					if (!claims()) { total += piece.side == 0 ? 1 : piece.side == 1 ? -1 : 0; }
+					else if (piece.owner == 0 || piece.object->ownedBy[0]) { ++total; }
+					else if (piece.owner == 1 || piece.object->ownedBy[1]) { --total; }
+				}
+				return total;
 			}
 
 			// Whether the piece just put makes a line of a <line> rule, or a
@@ -1163,6 +1190,8 @@ namespace xge
 			Board& board;
 			const CmdThink& think;
 			const std::atomic<bool>& stop;
+			const Lookahead how;
+			unsigned long long looked{ 0 };   // boards
 
 			// Boards already worked out, by their key, whose turn and how
 			// deep: the same lines drawn in another order are not looked at
@@ -1274,6 +1303,13 @@ namespace xge
 			{
 				// Its turn is over or the game was put back: nothing is wanted.
 				if (stop.load(std::memory_order_relaxed)) { return 0.0f; }
+				++looked;
+				const bool cuts = how == Lookahead::AlphaBeta;
+				if (!cuts)
+				{
+					alpha = -std::numeric_limits<float>::infinity();
+					beta = std::numeric_limits<float>::infinity();
+				}
 				const float now = side == 0 ? score() : -score();
 				// The last of the moves looked at: only whether the game is
 				// over is wanted, not every move there is.
@@ -1288,8 +1324,9 @@ namespace xge
 					if (!board.canMove(1 - side))
 					{
 						if (!board.flanks(side) && !board.claims()) { return 0.0f; }
+						const float more = static_cast<float>(side == 0 ? board.lead() : -board.lead());
 						const float sooner = static_cast<float>(depth);
-						return now > 0.0f ? decided + sooner + now : now < 0.0f ? -decided - sooner + now : 0.0f;
+						return more > 0.0f ? decided + sooner + more : more < 0.0f ? -decided - sooner + more : 0.0f;
 					}
 					if (depth <= 0) { return now; }
 					return -value(1 - side, depth - 1, -beta, -alpha);
@@ -1298,7 +1335,7 @@ namespace xge
 				if (depth <= 0) { return now; }
 
 				const std::uint64_t key = board.key() ^ Board::mix(static_cast<std::uint64_t>(side) * std::uint64_t{ 1000003 } + static_cast<std::uint64_t>(depth));
-				if (const auto found = known.find(key); found != known.end())
+				if (const auto found = known.find(key); cuts && found != known.end())
 				{
 					const Known& seen = found->second;
 					if (seen.bound == Known::Bound::exact) { return seen.value; }
@@ -1341,14 +1378,52 @@ namespace xge
 					alpha = std::max(alpha, got);
 					if (alpha >= beta) { break; }
 				}
-				if (!stop.load(std::memory_order_relaxed))
+				if (cuts && !stop.load(std::memory_order_relaxed))
 				{
 					known[key] = { alpha, alpha <= from ? Known::Bound::atMost : alpha >= beta ? Known::Bound::atLeast : Known::Bound::exact };
 				}
 				return alpha;
 			}
+
+			// Who wins when, with `side` to move, each moves by chance to the
+			// end: 1 for the computer's side, 0 for the other, a half for
+			// neither. The board is then as it was.
+			float playedOut(int side, RandomNumbers& numbers)
+			{
+				std::vector<std::pair<Move, Board::Undo>> made;
+				const auto winner = [](float more) { return more > 0.0f ? 1.0f : more < 0.0f ? 0.0f : 0.5f; };
+				const auto result = [&]()
+				{
+					for (int i = 0; i < longestPlayout; ++i)
+					{
+						if (stop.load(std::memory_order_relaxed)) { return 0.5f; }
+						++looked;
+						std::vector<Move> moves = board.moves(side);
+						if (moves.empty())
+						{
+							if (!board.puts(side)) { return winner(side == 0 ? -1.0f : 1.0f); }
+							if (!board.canMove(1 - side)) { return board.flanks(side) || board.claims() ? winner(static_cast<float>(board.lead())) : 0.5f; }
+							side = 1 - side;
+							continue;
+						}
+						const std::size_t pick = std::min(moves.size() - 1, static_cast<std::size_t>(numbers.between(0.0f, static_cast<float>(moves.size()))));
+						Board::Undo undo = board.make(moves[pick]);
+						const bool won = board.madeLine(moves[pick]);
+						const bool again = !undo.closed.empty();
+						made.emplace_back(std::move(moves[pick]), std::move(undo));
+						if (won) { return winner(side == 0 ? 1.0f : -1.0f); }
+						if (!again) { side = 1 - side; }
+					}
+					return winner(score());
+				}();
+				for (; !made.empty(); made.pop_back()) { board.unmake(made.back().first, made.back().second); }
+				return result;
+			}
 		};
 	}
+
+	std::optional<Lookahead> givenLookahead() noexcept { return lookaheadGiven.load(); }
+	void giveLookahead(std::optional<Lookahead> how) noexcept { lookaheadGiven = how; }
 
 	// A search: the table it is made on, what it is asked, and, once it is
 	// done, the best moves. `stop` tells it to give up (its turn is over).
@@ -1359,7 +1434,9 @@ namespace xge
 		int pickerRow{};
 		std::atomic<bool> stop{ false };
 		std::atomic<bool> done{ false };
+		unsigned long long looked{ 0 };
 		Computer computer;
+		RandomNumbers numbers;   // the playouts' own, so that the search may run beside the game
 		std::vector<std::vector<std::pair<int, int>>> best;
 		std::vector<std::vector<std::pair<int, int>>> second;
 	};
@@ -1371,6 +1448,7 @@ namespace xge
 		made->think = think;
 		made->computer = playing;
 		made->pickerRow = whole(game.place(picker).row);
+		if (playing.lookahead == Lookahead::Playouts) { made->numbers.start(static_cast<unsigned int>(randomBetween(0.0f, 1.0e6f))); }
 		// Pieces along a route (a race with dice): the best move of the
 		// turn's dice; with none to make, the button where the picker is
 		// (it rolls, or passes).
@@ -1552,7 +1630,8 @@ namespace xge
 		{
 			Board& board = asked.board;
 			const CmdThink& think = asked.think;
-			Search search{ board, think, asked.stop, {} };
+			const Lookahead how = asked.computer.lookahead;
+			Search search{ board, think, asked.stop, how, 0, {} };
 			if (asked.computer.hasStrategy())
 			{
 				for (std::size_t i = 0; i < kMeasures; ++i) { search.weights[i] = asked.computer.weights[i].value_or(0.0f); }
@@ -1584,7 +1663,14 @@ namespace xge
 				// move is looked at only until it is plainly worse; unless
 				// it slips, when how much worse matters too.
 				const float low = slips ? -infinity : bestValue - 0.5f;
+				const auto wins = [&]()
+				{
+					float won = 0.0f;
+					for (int i = 0; i < asked.computer.games; ++i) { won += search.playedOut(undo.closed.empty() ? 1 : 0, asked.numbers); }
+					return won;
+				};
 				const float got = board.madeLine(move) ? decided + static_cast<float>(think.depth)
+					: how == Lookahead::Playouts ? wins()
 					: !undo.closed.empty() ? search.value(0, think.depth - 1, low, infinity)
 					: -search.value(1, think.depth - 1, -infinity, -low);
 				board.unmake(move, undo);
@@ -1609,6 +1695,7 @@ namespace xge
 				}
 				else if (slips && got == secondValue) { second.insert(second.end(), these.begin(), these.end()); }
 			}
+			asked.looked = search.looked;
 			const auto cellsOf = [&](const Move& move)
 			{
 				std::vector<std::pair<int, int>> cells(move.cells.begin(), move.cells.end());
@@ -1667,6 +1754,7 @@ namespace xge
 				// As its <computers> entry says, else as the <think> does.
 				const Computer* named = think.computer.empty() ? nullptr : game.computerNamed(think.computer);
 				playing = named ? *named : Computer{};
+				playing.lookahead = given.value_or(playing.lookahead);
 				CmdThink asked = think;
 				if (named)
 				{
@@ -1677,6 +1765,7 @@ namespace xge
 			}
 			thinking += seconds;
 			if (!job->done) { return std::nullopt; }
+			countWork(Deed::Boards, static_cast<std::size_t>(job->looked));
 			// Now and then, one that slips takes a move a step worse.
 			const bool slip = !job->second.empty() && randomBetween(0.0f, 1.0f) < playing.slip;
 			const std::vector<std::vector<std::pair<int, int>>> best = std::move(slip ? job->second : job->best);

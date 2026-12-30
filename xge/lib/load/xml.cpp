@@ -4175,6 +4175,13 @@ namespace xge
 						}
 						continue;
 					}
+					const std::string method = partName == "lookahead" ? part->getAttribute("method") : std::string();
+					if (!method.empty())
+					{
+						const auto named = std::find_if(std::begin(kLookaheadNames), std::end(kLookaheadNames), [&](const auto& each) { return each.first == method; });
+						if (named == std::end(kLookaheadNames)) { fail(at + " > <lookahead>", "has method=\"" + method + "\", which is no way to look ahead"); }
+						computer.lookahead = named->second;
+					}
 					for (std::unique_ptr<XmlNode> child = part->getFirstChild(); child != nullptr; child = child->getNextSibling())
 					{
 						const std::string tag = child->getName();
@@ -4211,12 +4218,21 @@ namespace xge
 						const float number = readPlainNumber(*child, childAt);
 						if (partName == "lookahead" && tag == "depth")
 						{
+							if (computer.lookahead == Lookahead::Playouts) { fail(childAt, "is not for a computer that plays its moves out by chance: it takes <games>"); }
 							if (!(number >= 1.0f && number <= 9.0f) || number != std::floor(number)) { fail(childAt, "is " + formatDisplayNumber(number) + "; expected a whole number from 1 to 9"); }
 							computer.depth = static_cast<int>(number);
 							continue;
 						}
+						if (partName == "lookahead" && tag == "games")
+						{
+							if (computer.lookahead != Lookahead::Playouts) { fail(childAt, "is only for method=\"playouts\""); }
+							if (!(number >= 1.0f && number <= 10000.0f) || number != std::floor(number)) { fail(childAt, "is " + formatDisplayNumber(number) + "; expected a whole number from 1 to 10000"); }
+							computer.games = static_cast<int>(number);
+							continue;
+						}
 						if (partName == "lookahead" && tag == "seconds")
 						{
+							if (!method.empty()) { fail(childAt, "is for a computer that plays any game, and method= for one at a board"); }
 							if (!(number > 0.0f && number <= 10.0f)) { fail(childAt, "is " + formatDisplayNumber(number) + "; expected seconds, more than 0 and at most 10"); }
 							computer.seconds = number;
 							continue;
