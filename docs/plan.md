@@ -134,7 +134,7 @@ It uses the same test of sight as `<sees>`.
 Each step: the ways, each picked by name; what each costs in time and in memory; and a game that shows them apart. The first two are the ones to begin with.
 
 - [x] **1. Random numbers:** a shift register, linear congruential, a table and a bag beside the twister, several at once, stepped on and back and read as bits ([random numbers](designs/67-random-numbers.md)); Fenlight, 255 screens in one byte.
-- [ ] **2. Board players (M).** Today: negamax with alpha-beta. Beside it: plain minimax, greedy (one move ahead), and random play-outs (Monte Carlo). **Check:** each plays each at every board game shipped, and the scores are kept.
+- [ ] **2. Board players (M),** words to agree first ([the draft](designs/70-board-players.md)). Today: negamax with alpha-beta, which one move ahead is greedy. Beside it: plain minimax, and random play-outs (Monte Carlo). **Check:** each plays each at every board game shipped, and the scores are kept.
 - [ ] **3. Chasing and crowds (M).** Today: straight at it, and the nearest tile. Beside it: heading it off, keeping apart and together as a flock does, a field of ways that a whole crowd follows, and rounds walked from a table.
 - [ ] **4. Sight (M),** with [Light](#e-light). Today: a straight line to each thing. Beside it: shadows cast tile by tile, a line walked over tiles (Bresenham), and a ray stepped by how near the nearest wall is.
 - [ ] **5. Sound (M).** Today: plain waves. Beside it: one wave bending another (FM), a wave drawn by hand (wavetable), noise from a shift register, and a plucked string (Karplus-Strong).
