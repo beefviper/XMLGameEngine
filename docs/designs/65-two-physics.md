@@ -59,7 +59,7 @@ Boxes of 8 by 8 going every way and bouncing off each other, spread as thinly wh
 | 20, among 2,980 that stand still | 2.5 | 0.7 | 0.8 |
 
 - **The two are as quick as each other,** though the list compares 15 to 25 times as many: one compare of the next in a list is about the cheapest thing a machine does.
-- **In the shipped games it hardly matters.** Added up over all 88, a frame's moving is 0.63 ms with pairs, 0.66 with the grid and 0.53 with the list. Short Order, the busiest, goes from 0.09 to 0.02; most have too few things to gain. So `pairs` stays the default.
+- **In the shipped games it hardly matters.** Added up over all 88, a frame's moving is 0.63 ms with pairs, 0.66 with the grid and 0.53 with the list. Short Order, the busiest, goes from 0.09 to 0.02; most have too few things to gain. So `pairs` stays the default, though in hard sums the list [saves a third](68-methods-compared.md).
 - **What is left at 3,000** is mostly the 95 touches of a frame, each followed by a look at every object for what its rules changed.
 
 ## Written out
