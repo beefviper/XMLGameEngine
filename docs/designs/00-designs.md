@@ -79,6 +79,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [the old ways](69-old-ways.md) | What machines with no multiply did: coarse places, tables, rough distances, work spread over frames | Built |
 | [board players](70-board-players.md) | Three ways a computer looks ahead at a board, picked by name, and how they play each other | Built |
 | [chasing and crowds](71-chasing-and-crowds.md) | Heading off, ways round walls for a crowd, flocks and rounds from a table, and what each costs | Built |
+| [four ways to see](72-four-ways-to-see.md) | A line, a walk over tiles, shadows cast tile by tile and a ray in jumps, for a sight and a light | Draft |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |
 
 ## Keeping these files
