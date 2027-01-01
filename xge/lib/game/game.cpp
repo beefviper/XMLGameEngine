@@ -1918,6 +1918,8 @@ namespace xge
 			{
 				body->spin = 0.0f;
 				body->struck = 0.0f;
+				body->resting = 0.0f;
+				object.atRest = false;
 				body->stands = false;
 			}
 			if (Object::Tie* tie = parts.ties.find(object.id))

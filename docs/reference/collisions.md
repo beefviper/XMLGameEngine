@@ -52,6 +52,7 @@ In order: `<off />` (no touches until a [`<touchable />`](commands.md#in-and-out
 - **Who is looked at.** The pairs some rule answers for. An object mid-jump is in no pair, and one where nothing happened is skipped. One of the two must have:
   - moved: it has a velocity, rides or was riding, or is not where the last frame left it (a hop, a `<set>` of `x`, a `<shift>`);
   - changed its picture: a look, an animation's frame, its size, mirrored. A hippo whose mouth opens under a still Ivy in Vine Run touches Ivy;
+  - come to [rest](objects.md#bodies), or been stirred from it;
   - come into play (so a shot made on a still target meets it), or had its collisions turned on.
 
   Being loaded or reset is not a move.

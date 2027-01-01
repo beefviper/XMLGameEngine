@@ -1,0 +1,377 @@
+<!-- hayhoist.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Hay Hoist, an original game of swinging and stacking: the hay is up in the loft, the
+  wagon stands on the yard, and the rain is coming. A trolley on the barn's beam takes
+  a bale from the loft on a rope. You run it over the wagon and cut, and the bale goes
+  the way it was swinging.
+
+  When the pile lies still at the red mark, the wagon leaves. Each bale still on it at
+  the gate is 10 points, and a wagon away puts the rain off for 30 seconds. Then the
+  next one comes, with its mark a bale higher. A bale on the ground is lost; five lost,
+  or the rain, ends it.
+
+  A and D, or the left and right arrows, run the trolley; Space cuts the rope. At the
+  loft it takes the next bale. 1 starts, Space plays again, Pause pauses.
+
+  How it is written:
+  * The trolley, the bales, the yard and the wagon each have a <body>, and that is all
+    it takes for bales to swing, tumble and lie in a pile. Only a bale has a <mass>, so
+    only bales are moved by it.
+  * The rope is a <tie> from the trolley to the nearest bale. <cut> parts it, and a
+    <reset> ties it again, to the bale just taken.
+  * The wagon goes by its own speed, and friction takes the bales along.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Hay Hoist">
+    <width>720</width>
+    <height>480</height>
+    <background>darkblue</background>
+  </window>
+  <variables>
+    <variable name="pull">600</variable>
+    <variable name="yard">440</variable>
+    <variable name="stands">390</variable>
+    <!-- the mark for a pile three bales high, and the most it goes up to -->
+    <variable name="firstmark">326</variable>
+    <variable name="topmark">270</variable>
+    <variable name="bale">28</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>64</size><color>gold</color></style>
+    <style name="prompt"><size>28</size></style>
+    <style name="help"><size>19</size><color>lightgrey</color></style>
+    <style name="hud"><size>24</size></style>
+  </styles>
+  <objects>
+    <object name="bale" class="bale">
+      <sprite><bitmap from="bale" /></sprite>
+      <acceleration><x>0</x><y>pull</y></acceleration>
+      <drag>4</drag>
+      <friction>0.7</friction>
+      <mass>6</mass>
+      <body />
+      <collisions>
+        <collision class="yard">
+          <inc variable="status.lost" />
+          <spawn object="straw" />
+          <play sound="lost" />
+          <despawn />
+        </collision>
+        <collision class="bale"><play sound="thud" /></collision>
+        <collision class="wagon"><play sound="thud" /></collision>
+        <collision class="mark">
+          <condition who="self" variable="resting"><equal>1</equal></condition>
+          <condition object="status" variable="leaving"><equal>0</equal></condition>
+          <trigger object="status" action="leave" />
+        </collision>
+        <!-- at the gate, on the wagon -->
+        <collision edge="right">
+          <inc variable="status.score">10</inc>
+          <play sound="home" />
+          <despawn />
+        </collision>
+      </collisions>
+    </object>
+    <object name="straw">
+      <sprite><bitmap from="straw" /></sprite>
+      <timers>
+        <timer><after>0.5</after><despawn /></timer>
+      </timers>
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>HAY HOIST</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-120</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>4</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
+          <row number="1"><sprite><text><content>pile the wagon up to the red mark, before the rain</content></text></sprite></row>
+          <row number="2"><sprite><text><content>a and d, or left and right, run the trolley</content></text></sprite></row>
+          <row number="3"><sprite><text><content>space cuts the rope: a bale goes the way it swings</content></text></sprite></row>
+          <row number="4"><sprite><text><content>the next one is at the loft; five on the ground is the end</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>120</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <!-- the wagon stands, leaves, and comes back empty -->
+            <action name="leave">
+              <set variable="status.leaving">1</set>
+              <set variable="wagon.velocity.x">90</set>
+              <play sound="away" />
+            </action>
+            <action name="return">
+              <set variable="status.leaving">2</set>
+              <inc variable="status.wagons" />
+              <inc variable="status.time">30</inc>
+              <set variable="wagon.velocity.x">-220</set>
+              <condition object="mark" variable="y"><above>topmark</above><set variable="mark.y"><subtract><value>mark.y</value><value>bale</value></subtract></set></condition>
+            </action>
+            <action name="stand">
+              <reset object="wagon" />
+              <set variable="status.leaving">0</set>
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="wagons">0</variable>
+            <variable name="lost">0</variable>
+            <variable name="time">90</variable>
+            <variable name="leaving">0</variable>
+          </variables>
+        </object>
+        <object name="barn">
+          <sprite><rectangle><width>110</width><height>440</height><color>brown</color></rectangle></sprite>
+          <position><x>0</x><y>0</y></position>
+        </object>
+        <object name="loftdoor">
+          <sprite><rectangle><width>60</width><height>90</height><color>black</color></rectangle></sprite>
+          <position><x>20</x><y>120</y></position>
+        </object>
+        <object name="beam">
+          <sprite><rectangle><width>660</width><height>8</height><color>orange</color></rectangle></sprite>
+          <position><x>0</x><y>56</y></position>
+        </object>
+        <object name="yard" class="yard">
+          <sprite><rectangle><width>720</width><height>40</height><color>darkgreen</color></rectangle></sprite>
+          <position><x>0</x><y>yard</y></position>
+          <body />
+        </object>
+        <object name="mark" class="mark">
+          <sprite><rectangle><width>184</width><height>2</height><color>red</color></rectangle></sprite>
+          <position><x><add><value>stands</value><value>8</value></add></x><y>firstmark</y></position>
+          <collisions />
+        </object>
+        <object name="wagon" class="wagon">
+          <sprite><bitmap from="wagon" /></sprite>
+          <position><x>stands</x><y>410</y></position>
+          <friction>0.9</friction>
+          <body />
+        </object>
+        <object name="loft" class="loft">
+          <sprite><rectangle><width>30</width><height>20</height><color>orange</color></rectangle></sprite>
+          <position><x>0</x><y>46</y></position>
+          <collisions />
+        </object>
+        <object name="stopper" class="stopper">
+          <sprite><rectangle><width>10</width><height>20</height><color>orange</color></rectangle></sprite>
+          <position><x>650</x><y>46</y></position>
+          <collisions />
+        </object>
+        <object name="rope">
+          <tie from="trolley" to="bale">
+            <rope><links>10</links><thickness>3</thickness><color>peach</color></rope>
+            <from><y>8</y></from>
+            <to><y>-14</y></to>
+          </tie>
+        </object>
+        <object name="trolley">
+          <sprite><bitmap from="trolley" /></sprite>
+          <!-- it comes to the loft by itself, and takes the first -->
+          <position><x>60</x><y>44</y></position>
+          <velocity><x>-100</x></velocity>
+          <body />
+          <collisions>
+            <collision class="stopper"><stick /></collision>
+            <collision class="loft">
+              <condition object="rope" variable="tied"><equal>0</equal></condition>
+              <trigger action="take" />
+            </collision>
+            <collision class="loft"><stick /></collision>
+          </collisions>
+          <actions>
+            <action name="left"><move direction="left">190</move></action>
+            <action name="right"><move direction="right">190</move></action>
+            <action name="take">
+              <spawn object="bale">
+                <position><x>trolley.x</x><y>170</y></position>
+              </spawn>
+              <reset object="rope" />
+              <play sound="take" />
+            </action>
+            <action name="cut">
+              <condition object="rope" variable="tied"><equal>1</equal><cut object="rope" /><play sound="cut" /></condition>
+            </action>
+          </actions>
+        </object>
+        <object name="scorelabel">
+          <sprite><text style="hud"><content>score </content><number>status.score</number></text></sprite>
+          <position><x>120</x><y>8</y></position>
+        </object>
+        <object name="wagonlabel">
+          <sprite><text style="hud"><content>wagons </content><number>status.wagons</number></text></sprite>
+          <position><x>270</x><y>8</y></position>
+        </object>
+        <object name="timelabel">
+          <sprite><text style="hud"><content>rain in </content><number>status.time</number></text></sprite>
+          <position><x>420</x><y>8</y></position>
+        </object>
+        <object name="lostlabel">
+          <sprite><text style="hud"><content>lost </content><number>status.lost</number><content> of 5</content></text></sprite>
+          <position><x>580</x><y>8</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="trolley" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="trolley" action="right" /></input>
+        <input><button>space</button><button>pad1.a</button><trigger object="trolley" action="cut" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="lost"><atleast>5</atleast><push state="over" /></condition>
+        <condition object="status" variable="time"><atmost>0</atmost><push state="over" /></condition>
+        <condition object="wagon" variable="x"><above>760</above><trigger object="status" action="return" /></condition>
+        <condition object="status" variable="leaving">
+          <equal>2</equal>
+          <condition object="wagon" variable="x"><atmost>stands</atmost><trigger object="status" action="stand" /></condition>
+        </condition>
+      </conditions>
+      <timers>
+        <timer><every>1</every><dec variable="status.time" /></timer>
+      </timers>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>DAY IS DONE</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="take" wave="triangle"><volume>0.3</volume><note pitch="E4" to="A4">0.12</note></sound>
+    <sound name="cut" wave="noise"><volume>0.3</volume><note pitch="C6">0.05</note></sound>
+    <sound name="thud" wave="triangle"><volume>0.4</volume><note pitch="G2" to="C2">0.1</note></sound>
+    <sound name="lost"><volume>0.3</volume><note pitch="A3" to="A2">0.3</note></sound>
+    <sound name="away"><volume>0.3</volume><note pitch="C4">0.08</note><note pitch="E4">0.08</note><note pitch="G4">0.16</note></sound>
+    <sound name="home" wave="triangle"><volume>0.4</volume><note pitch="G5">0.06</note><note pitch="C6">0.1</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="bale">
+      <row>oooooooooooooooooooooo</row>
+      <row>o**b***********b****bo</row>
+      <row>o**b**oo**o****b**oo*o</row>
+      <row>oo*b***********b*****o</row>
+      <row>o**b*o***oo**o*b*o***o</row>
+      <row>o**b***********b*****o</row>
+      <row>o*ob****o****o*b***o*o</row>
+      <row>o**b**o***o****b*****o</row>
+      <row>o**b***********b**o**o</row>
+      <row>oo*b*oo**o***o*b*****o</row>
+      <row>o**b***********b**oo*o</row>
+      <row>o**b***o***oo**b*****o</row>
+      <row>o*ob***********b*o***o</row>
+      <row>oooooooooooooooooooooo</row>
+      <scale>2</scale>
+      <color>gold</color>
+      <color char="o">orange</color>
+      <color char="b">brown</color>
+    </bitmap>
+    <bitmap name="straw">
+      <row>*......*....*.......*.</row>
+      <row>.*...*...*.....*..*...</row>
+      <row>...*...*...**....*...*</row>
+      <row>.*...*....*...*....*..</row>
+      <row>..**...*.*..*...**...*</row>
+      <row>*...**..*...***...**..</row>
+      <scale>2</scale>
+      <color>gold</color>
+    </bitmap>
+    <bitmap name="wagon">
+      <row>*kk**********************************************************************************************kk*</row>
+      <row>*kk**********************************************************************************************kk*</row>
+      <row>*kk**********************************************************************************************kk*</row>
+      <row>*kk*************bbbbb**********************************************************bbbbb*************kk*</row>
+      <row>kkkkkkkkkkkkkkkbbbbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbbbbbkkkkkkkkkkkkkkk</row>
+      <row>..............bbooooobb......................................................bbooooobb..............</row>
+      <row>.............bbooooooobb....................................................bbooooooobb.............</row>
+      <row>.............booooboooob....................................................booooboooob.............</row>
+      <row>.............booobbbooob....................................................booobbbooob.............</row>
+      <row>.............booobbbooob....................................................booobbbooob.............</row>
+      <row>.............booooboooob....................................................booooboooob.............</row>
+      <row>.............bbooooooobb....................................................bbooooooobb.............</row>
+      <row>..............bbooooobb......................................................bbooooobb..............</row>
+      <row>...............bbbbbbb........................................................bbbbbbb...............</row>
+      <row>................bbbbb..........................................................bbbbb................</row>
+      <scale>2</scale>
+      <color>red</color>
+      <color char="k">darkgrey</color>
+      <color char="b">brown</color>
+      <color char="o">orange</color>
+    </bitmap>
+    <bitmap name="trolley">
+      <row>...kkk......kkk...</row>
+      <row>..k***k....k***k..</row>
+      <row>..k*k*k....k*k*k..</row>
+      <row>..k***k....k***k..</row>
+      <row>...kkk......kkk...</row>
+      <row>....k........k....</row>
+      <row>..rrrrrrrrrrrrrr..</row>
+      <row>.rrrrrrrrrrrrrrrr.</row>
+      <row>.rrrrrrrrrrrrrrrr.</row>
+      <row>..rrrrrrrrrrrrrr..</row>
+      <row>.......kkkk.......</row>
+      <row>.......k..k.......</row>
+      <row>.......kkkk.......</row>
+      <scale>2</scale>
+      <color>lightgrey</color>
+      <color char="k">grey</color>
+      <color char="r">red</color>
+    </bitmap>
+  </pictures>
+  <demo><seed>1</seed><seconds>40</seconds><press button="num1">0.5</press><release button="num1">0.6</release><press button="d">1.2</press><release button="d">3.75</release><press button="space">4.45</press><release button="space">4.55</release><press button="a">4.65</press><release button="a">7.5</release><press button="d">7.7</press><release button="d">10.25</release><press button="space">10.95</press><release button="space">11.05</release><press button="a">11.15</press><release button="a">14.0</release><press button="d">18.7</press><release button="d">20.85</release><press button="space">21.55</press><release button="space">21.65</release><press button="a">21.75</press><release button="a">24.2</release><press button="d">24.4</press><release button="d">26.15</release><press button="space">26.85</press><release button="space">26.95</release><press button="a">27.05</press><release button="a">29.1</release><press button="d">29.3</press><release button="d">31.85</release><press button="space">33.35</press><release button="space">33.45</release><press button="a">33.55</press><release button="a">36.4</release></demo>
+</game>

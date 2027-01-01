@@ -1445,20 +1445,22 @@ namespace xge
 
 		// What it showed when the last frame ended: a picture that changed
 		// can touch what the old one did not, though nothing moved (a
-		// hippo's mouth opening under Ivy in Vine Run).
+		// hippo's mouth opening under Ivy in Vine Run). So can a body that has
+		// come to rest: its rules may wait for that.
 		struct Shown
 		{
 			std::size_t look{};
 			std::size_t animationIndex{};
 			Vector2f size{};
 			bool mirrored{ false };
+			bool rests{ false };
 			bool operator==(const Shown& other) const noexcept
 			{
-				return look == other.look && animationIndex == other.animationIndex && size == other.size && mirrored == other.mirrored;
+				return look == other.look && animationIndex == other.animationIndex && size == other.size && mirrored == other.mirrored && rests == other.rests;
 			}
 		};
 		Shown shownBefore;
-		Shown shown() const noexcept { return { looks.shown, animation.index, size, mirror.flipped }; }
+		Shown shown() const noexcept { return { looks.shown, animation.index, size, mirror.flipped, atRest }; }
 		// Whether it was carried along the last frame (see `riding`).
 		bool rodeBefore{ false };
 
@@ -2500,6 +2502,9 @@ namespace xge
 			// struck (live number struck), in pixels a second.
 			float spin{};
 			float struck{};
+			// 1 once it has come to rest, until something stirs it (live number
+			// resting).
+			float resting{};
 			// What speeds it up this frame, a second each second, and the rate
 			// its speed is lost at; and whether its keys turn it, and how fast.
 			Vector2f pull;
@@ -2617,6 +2622,8 @@ namespace xge
 		Vector2f riding{};
 		// It has a <body>: others with one meet it through Parts::bodies.
 		bool isBody{ false };
+		// A body the solver has put to sleep (live number resting).
+		bool atRest{ false };
 		// It has a <tie>, which only bodies touch.
 		bool isTie{ false };
 		// How far its middle is from the flowing ground it rides, so that of

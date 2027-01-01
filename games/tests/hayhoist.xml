@@ -1,0 +1,116 @@
+<!-- hayhoist.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  What Hay Hoist should do.
+
+  A bale is 44 by 28, the wagon's bed is at 410, and the yard at 440. "overhead" is the
+  trolley standing over the middle of the wagon with a bale that hangs still, which is
+  then cut straight down onto it.
+-->
+<tests game="hayhoist" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts the day, with a bale on the rope at the loft</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect class="bale" total="count"><equal>1</equal><within>0.6</within></expect>
+    <expect object="rope" variable="tied"><equal>1</equal><within>0.1</within></expect>
+    <wait>0.5</wait>
+    <expect object="bale.1" variable="y"><above>150</above></expect>
+    <expect object="bale.1" variable="y"><below>180</below></expect>
+  </test>
+  <test name="swinging" from="playing">
+    <says>the bale lags behind a trolley that sets off, and swings past one that stops</says>
+    <press button="d" />
+    <wait>0.3</wait>
+    <expect object="bale.1" variable="x"><below><subtract><value>trolley.x</value><value>20</value></subtract></below></expect>
+    <wait>1</wait>
+    <release button="d" />
+    <expect object="bale.1" variable="x"><above><add><value>trolley.x</value><value>20</value></add></above><within>1.5</within></expect>
+    <expect object="rope" variable="tied"><equal>1</equal></expect>
+  </test>
+  <test name="ends" from="playing">
+    <says>the trolley stops at the beam's end, and back at the loft takes no second bale while it has one</says>
+    <press button="right" />
+    <wait>4</wait>
+    <expect object="trolley" variable="x"><above>612</above></expect>
+    <expect object="trolley" variable="x"><below>616</below></expect>
+    <release button="right" />
+    <press button="a" />
+    <wait>4</wait>
+    <expect object="trolley" variable="x"><below>32</below></expect>
+    <expect class="bale" total="count"><equal>1</equal></expect>
+  </test>
+
+  <test name="overhead" from="playing">
+    <says>a bale hanging still over the wagon pulls the rope by its own weight</says>
+    <set variable="trolley.x">472</set>
+    <set variable="bale.1.x">468</set>
+    <wait>7</wait>
+    <expect object="rope" variable="pull"><above>3400</above></expect>
+    <expect object="rope" variable="pull"><below>3800</below></expect>
+  </test>
+  <test name="cut" from="overhead">
+    <says>cut, it lies on the wagon, and what is left of the rope hangs on</says>
+    <tap button="space" />
+    <expect sound="cut" />
+    <expect object="rope" variable="tied"><equal>0</equal><within>0.1</within></expect>
+    <expect sound="thud"><within>1.5</within></expect>
+    <wait>2</wait>
+    <expect object="bale.1" variable="resting"><equal>1</equal><within>4</within></expect>
+    <expect object="bale.1" variable="velocity.y"><equal>0</equal></expect>
+    <expect object="status" variable="lost"><equal>0</equal></expect>
+  </test>
+  <test name="next" from="cut">
+    <says>at the loft the trolley takes the next bale, on the same rope</says>
+    <press button="a" />
+    <expect class="bale" total="count"><equal>2</equal><within>3</within></expect>
+    <release button="a" />
+    <expect object="rope" variable="tied"><equal>1</equal><within>0.1</within></expect>
+  </test>
+  <test name="lost" from="playing">
+    <says>one on the ground is lost, and the fifth ends the day</says>
+    <set variable="trolley.x">200</set>
+    <set variable="bale.1.x">196</set>
+    <set variable="status.lost">4</set>
+    <wait>0.2</wait>
+    <tap button="space" />
+    <expect sound="lost"><within>2</within></expect>
+    <expect state="over"><within>0.2</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+  <test name="away" from="overhead">
+    <says>a bale that lies at the mark sends the wagon off, which takes it to the gate</says>
+    <set variable="mark.y">385</set>
+    <tap button="space" />
+    <expect object="status" variable="leaving"><equal>1</equal><within>6</within></expect>
+    <expect object="status" variable="score"><equal>10</equal><within>4</within></expect>
+    <expect class="bale" total="count"><equal>0</equal></expect>
+    <expect object="status" variable="wagons"><equal>1</equal><within>3</within></expect>
+    <expect object="status" variable="leaving"><equal>0</equal><within>3</within></expect>
+    <expect object="wagon" variable="x"><equal>390</equal></expect>
+    <expect object="mark" variable="y"><equal>357</equal></expect>
+  </test>
+  <test name="rain" from="playing">
+    <says>the rain ends the day too</says>
+    <set variable="status.time">1</set>
+    <expect state="over"><within>1.1</within></expect>
+  </test>
+  <test name="paused" from="playing">
+    <says>Pause holds it all, the bale in mid swing</says>
+    <press button="d" />
+    <wait>0.4</wait>
+    <release button="d" />
+    <tap button="pause" />
+    <expect state="paused" />
+    <remember name="held" object="bale" />
+    <wait>1</wait>
+    <tap button="pause" />
+    <expect state="playing" />
+    <expect object="rope" variable="tied"><equal>1</equal></expect>
+  </test>
+</tests>

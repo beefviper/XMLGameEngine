@@ -230,6 +230,8 @@ namespace xge
 			}
 			body.spin = now.spin;
 
+			object.atRest = solid.asleep;
+			body.resting = solid.asleep ? 1.0f : 0.0f;
 			body.stands = solver.stands(solid.id);
 			object.footing.grounded = body.stands;
 			if (body.stands) { object.footing.jumping = false; }
@@ -334,7 +336,7 @@ namespace xge
 			{
 				link.ghost = !object.collisionsOn;
 				// Left alone, a rope comes to hang still.
-				constexpr double kStills = 1.0;
+				constexpr double kStills = 3.0;
 				if (!link.asleep) { link.velocity = link.velocity * std::exp(-kStills * seconds); }
 				solids.push_back(link);
 				objectOf.push_back(i);

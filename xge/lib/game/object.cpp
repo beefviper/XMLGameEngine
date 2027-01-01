@@ -617,9 +617,9 @@ namespace xge
 	namespace
 	{
 		bool hasBody(const Parts& parts, const Object& object) { return parts.bodies.has(object.id); }
-		float& struckNumber(Parts& parts, Object& object)
+		float& bodyNumber(Parts& parts, Object& object, float Object::Body::* number)
 		{
-			if (Object::Body* body = parts.bodies.find(object.id)) { return body->struck; }
+			if (Object::Body* body = parts.bodies.find(object.id)) { return body->*number; }
 			thread_local float none;
 			none = 0.0f;
 			return none;
@@ -661,7 +661,8 @@ namespace xge
 			{ "moves", [](Parts& p, Object& o) -> float& { return movesNumber(p, o); }, true, hasMoves },
 			{ "along", [](Parts& p, Object& o) -> float& { return alongNumber(p, o); }, true, hasMoves },
 			{ "arrived", [](Parts& p, Object& o) -> float& { return arrivedNumber(p, o); }, true, hasMoves },
-			{ "struck", [](Parts& p, Object& o) -> float& { return struckNumber(p, o); }, true, hasBody },
+			{ "struck", [](Parts& p, Object& o) -> float& { return bodyNumber(p, o, &Object::Body::struck); }, true, hasBody },
+			{ "resting", [](Parts& p, Object& o) -> float& { return bodyNumber(p, o, &Object::Body::resting); }, true, hasBody },
 			{ "pull", [](Parts& p, Object& o) -> float& { return tieNumber(p, o, &Object::Tie::pulling); }, true, hasTie },
 			{ "tied", [](Parts& p, Object& o) -> float& { return tieNumber(p, o, &Object::Tie::tied); }, true, hasTie },
 			{ "claimed", [](Parts& p, Object& o) -> float& { return claimedNumber(p, o); }, true, hasField },
