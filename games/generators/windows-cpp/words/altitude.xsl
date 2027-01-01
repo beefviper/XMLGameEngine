@@ -60,7 +60,11 @@ inline void flyOn(const std::vector&lt;Thing*&gt;&amp; things, float seconds)
 	for (Thing* thing : things)
 	{
 		const float slower = thing->fall * seconds;
-		thing->altitude += (thing->rise - slower / 2) * seconds;
+		thing->altitude += (thing->rise<xsl:choose>
+  <xsl:when test="$gains-when = 'each'"> - slower * thing->early</xsl:when>
+  <xsl:when test="$gains-when = 'before'"> - slower</xsl:when>
+  <xsl:when test="$gains-when = 'after'" />
+  <xsl:otherwise> - slower / 2</xsl:otherwise></xsl:choose>) * seconds;
 		thing->rise -= slower;
 		if (thing->altitude > 0) { continue; }
 		thing->altitude = 0;

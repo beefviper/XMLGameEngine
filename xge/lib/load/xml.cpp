@@ -11,6 +11,7 @@
 #include "load/reading.h"
 #include "load/spelling.h"
 #include "play/sums.h"
+#include "play/ticks.h"
 #include "verbs/verb.h"
 
 #include <algorithm>
@@ -3975,8 +3976,27 @@ namespace xge
 			}
 		}
 
-		// <sums> (optional): <angles> and <distances>, each by its method.
-		void readSums(const Children& top, Sums& sums)
+		// <time method="ticks"> (optional), its <rate> and its <between />.
+		void readTime(const Children& top, TimeWay& time)
+		{
+			const XmlNode* node = top.find("time");
+			if (!node) { return; }
+			time.method = readNamed(*node, "method", kTimeNames, TimeWay::Method::Passed, "<time>");
+			const bool passed = time.method == TimeWay::Method::Passed;
+			if (const auto rate = findChild(node, "rate"))
+			{
+				if (passed) { fail("<time>", "a frame of the time that passed is no tick, so passed has no <rate>"); }
+				time.rate = readText(*rate);
+			}
+			if (findChild(node, "between"))
+			{
+				if (passed) { fail("<time>", "passed has no ticks to draw between, so no <between />"); }
+				time.between = true;
+			}
+		}
+
+		// <sums> (optional): <angles>, <distances>, <pulls> and <speeds>, each by its method.
+		void readSums(const Children& top, const TimeWay& time, Sums& sums)
 		{
 			const XmlNode* node = top.find("sums");
 			if (!node) { return; }
@@ -3991,6 +4011,21 @@ namespace xge
 			if (const auto distances = findChild(node, "distances"))
 			{
 				sums.distances = readNamed(*distances, "method", kDistanceNames, Sums::Distances::Exact, "<distances>");
+			}
+			for (std::unique_ptr<XmlNode> child = node->getFirstChild(); child; child = child->getNextSibling())
+			{
+				if (child->getName() != "pulls") { continue; }
+				const std::string ofClass = child->getAttribute("class");
+				if (std::any_of(sums.pulls.begin(), sums.pulls.end(), [&](const auto& pulls) { return pulls.first == ofClass; }))
+				{
+					fail("<sums>", ofClass.empty() ? "has two <pulls> with no class=" : "has two <pulls class=\"" + ofClass + "\">");
+				}
+				sums.pulls.emplace_back(ofClass, readNamed(*child, "method", kPullNames, Sums::Pulls::Verlet, "<pulls>"));
+			}
+			if (const auto speeds = findChild(node, "speeds"))
+			{
+				sums.wholeSpeeds = speeds->getAttribute("method") == "pixels";
+				if (sums.wholeSpeeds && time.method == TimeWay::Method::Passed) { fail("<speeds>", "pixels are so many a tick, so the game needs a <time method=\"ticks\"> or \"frames\""); }
 			}
 		}
 
@@ -4457,9 +4492,10 @@ namespace xge
 		std::unique_ptr<XmlNode> objectsNode = findChild(states, "objects"); // none: every object is a state's own
 
 		readWindow(*window, windowDesc);
+		readTime(top, data.time);
 		readScreen(top, data.screen);
 		readPhysics(top, data.physics, data.nearWay);
-		readSums(top, data.sums);
+		readSums(top, data.time, data.sums);
 		readRandoms(*root, data.randoms);
 
 		// load variables

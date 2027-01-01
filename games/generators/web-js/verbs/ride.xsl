@@ -76,13 +76,14 @@ function isMostlyOn(thing, others, share) {
     <xsl:param name="it" select="'thing'" />
     <xsl:param name="axis" />
     <xsl:choose>
+      <xsl:when test="$whole-speeds"><xsl:value-of select="concat('(', $it, '.pace', $axis, ' ?? 0)')" /></xsl:when>
       <xsl:when test="$riders or $striding"><xsl:value-of select="concat('goes', $axis, '(', $it, ')')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($it, '.velocity', $axis)" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
   <xsl:template name="riding">
-    <xsl:if test="$riders and not($striding)">
+    <xsl:if test="$riders and not($striding or $whole-speeds)">
       <xsl:text>
 // How fast a thing goes, with what takes it along.
 function goesX({ velocityX, riding }) {
@@ -94,7 +95,7 @@ function goesY({ velocityY, riding }) {
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$striding">
+    <xsl:if test="$striding and not($whole-speeds)">
       <xsl:variable name="rides"><xsl:if test="$riders">, riding</xsl:if></xsl:variable>
       <xsl:text>
 // How fast a thing goes this frame</xsl:text><xsl:if test="$riders">, with what takes it along</xsl:if><xsl:text>: what is stepped, only as it steps.

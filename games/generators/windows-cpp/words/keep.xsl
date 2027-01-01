@@ -21,7 +21,7 @@
     <xsl:choose>
       <xsl:when test="$kept-rows[@name = current()/@object]" />
       <xsl:when test="not($object)">of a group</xsl:when>
-      <xsl:when test="$object/velocity or $object/actions//*[not(self::action or self::condition or self::first or self::otherwise or self::become or self::play or self::set)]">of a thing that moves</xsl:when>
+      <xsl:when test="$object/velocity or $object/actions//*[not(self::action or self::condition or self::first or self::otherwise or self::become or self::play or ancestor-or-self::set or self::above or self::below or self::atleast or self::atmost or self::equal or self::unequal)]">of a thing that moves</xsl:when>
     </xsl:choose>
   </xsl:template>
 

@@ -114,6 +114,7 @@ set(ENGINE_SOURCES
 	"xge/lib/play/whole.cpp"
 	"xge/lib/play/physics.cpp"
 	"xge/lib/play/sums.cpp"
+	"xge/lib/play/ticks.cpp"
 	"xge/lib/play/maze.cpp"
 	"xge/lib/play/fields.cpp"
 	"xge/lib/game/random.cpp"

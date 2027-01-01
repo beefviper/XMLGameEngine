@@ -1248,6 +1248,7 @@ function firstMeeting(pairs, seconds, met) {
 // a rule does to them on the way.
 function couldMeet(thing, other, seconds) {
   const reach = 40 + seconds * (</xsl:text><xsl:choose>
+      <xsl:when test="$whole-speeds">Math.hypot(thing.paceX ?? 0, thing.paceY ?? 0) + Math.hypot(other.paceX ?? 0, other.paceY ?? 0)</xsl:when>
       <xsl:when test="$striding">Math.hypot(goesX(thing), goesY(thing)) + Math.hypot(goesX(other), goesY(other))</xsl:when>
       <xsl:otherwise>Math.hypot(thing.velocityX, thing.velocityY) + Math.hypot(other.velocityX, other.velocityY)</xsl:otherwise>
     </xsl:choose><xsl:text>);
@@ -1288,6 +1289,7 @@ function moveAll(seconds) {
       </xsl:choose>
     </xsl:if>
     <xsl:if test="$carriers"><xsl:text>  takeAlong();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$whole-speeds">  setPaces(<xsl:choose><xsl:when test="$gathered">movers</xsl:when><xsl:when test="$some-still">moving</xsl:when><xsl:otherwise>things</xsl:otherwise></xsl:choose>, seconds);&#10;</xsl:if>
     <xsl:if test="$crowded"><xsl:text>  const near = pairs.filter(({ thing, other }) =&gt; !other || couldMeet(thing, other, seconds));
 </xsl:text></xsl:if>
     <xsl:choose>
@@ -1332,6 +1334,7 @@ function moveAll(seconds) {
     const { thing, other } = next.pair;
 </xsl:text>
     <xsl:call-template name="run-rules"><xsl:with-param name="edges" select="$edges" /></xsl:call-template>
+    <xsl:if test="$whole-speeds">    setPaces(<xsl:choose><xsl:when test="$gathered">movers</xsl:when><xsl:when test="$some-still">moving</xsl:when><xsl:otherwise>things</xsl:otherwise></xsl:choose>, left, true);&#10;</xsl:if>
     <xsl:text>  }
 </xsl:text>
       </xsl:otherwise>

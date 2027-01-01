@@ -96,7 +96,7 @@ inline void takeAlong(const std::vector&lt;Thing*>&amp; things)
 	for (Thing* thing : things)
 	{
 		if (!thing->carries) { continue; }
-		if (thing->visible &amp;&amp; thing->carries->visible) { thing->carries->riding = motion(*thing) - thing->carries->velocity; }
+		if (thing->visible &amp;&amp; thing->carries->visible) { thing->carries->riding = </xsl:text><xsl:choose><xsl:when test="$whole-speeds">thing->velocity<xsl:if test="$striders"> * thing->stride</xsl:if> + thing->riding</xsl:when><xsl:otherwise>motion(*thing)</xsl:otherwise></xsl:choose><xsl:text> - thing->carries->velocity; }
 		else { letGo(*thing); }
 	}
 }

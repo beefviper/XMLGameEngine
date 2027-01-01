@@ -56,7 +56,11 @@ namespace xge
 		for (const WrittenScreen::Most& most : ownScreen.mosts) { screenClasses.push_back(NameStore::program().of(most.ofClass)); }
 		ownPhysics = data.physics;
 		ownNearWay = data.nearWay;
-		sums = SumTable(sumsFor(data.sums));
+		ownTime = timeFor(data.time);
+		const Sums summed = sumsFor(data.sums);
+		// Whole pixels a step are for steps of one length.
+		if (summed.wholeSpeeds && ownTime.method == TimeWay::Method::Passed) { ownTime.method = TimeWay::Method::Ticks; }
+		sums = SumTable(summed);
 		const UsingSums bySums(sums);
 		writtenVariables = std::move(data.variables);
 		writtenStates = std::move(data.states);
@@ -101,6 +105,7 @@ namespace xge
 		}
 		checkDemo();
 		checkScreen();
+		checkTime(summed);
 
 		for (const auto& state : states)
 		{
@@ -305,6 +310,7 @@ namespace xge
 	void Game::updateObjects(float seconds)
 	{
 		const UsingSums bySums(sums);
+		sums.countStep();
 		beginStep(seconds);
 		// Anything changed from outside since (a test moving an object to
 		// another scene) is seen, and so is anything this frame changes.
@@ -1333,6 +1339,33 @@ namespace xge
 			most.push_back(static_cast<int>(named ? *named : std::stof(each.number)));
 		}
 		return most;
+	}
+
+	int Game::ticksASecond()
+	{
+		const std::optional<float> named = numberNow(ownTime.rate);
+		return std::clamp(static_cast<int>(std::lround(named ? *named : std::stof(ownTime.rate))), TimeWay::kFewestTicks, TimeWay::kMostTicks);
+	}
+
+	void Game::checkTime(const Sums& written)
+	{
+		const std::string& rate = ownTime.rate;
+		const std::string where = "<time> > <rate>";
+		if (rate.find_first_not_of("0123456789") != std::string::npos)
+		{
+			if (!numberNow(rate)) { throw std::runtime_error(where + ": '" + rate + "' is no whole number, and names none"); }
+		}
+		else if (rate.empty() || rate.size() > 4 || std::stoi(rate) < TimeWay::kFewestTicks || std::stoi(rate) > TimeWay::kMostTicks)
+		{
+			throw std::runtime_error(where + " is from " + std::to_string(TimeWay::kFewestTicks) + " to " + std::to_string(TimeWay::kMostTicks) + " ticks a second, or the name of a number");
+		}
+		for (const auto& [ofClass, way] : written.pulls)
+		{
+			if (!ofClass.empty() && std::none_of(objects.begin(), objects.end(), [&](const Object& object) { return object.objClass == ofClass; }))
+			{
+				throw std::runtime_error("<sums> > <pulls class=\"" + ofClass + "\">: no object has the class '" + ofClass + "'");
+			}
+		}
 	}
 
 	std::size_t Game::limitOf(const Object& object) const noexcept

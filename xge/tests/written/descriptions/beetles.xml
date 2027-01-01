@@ -1,0 +1,70 @@
+<!-- beetles.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Beetles: a game in ticks and whole pixels, as a small machine had them. One beetle
+  walks two and a half pixels a tick, which is three; one walks a third of a pixel,
+  which is one every third tick. One stands on a belt and hops by Space, and a gnat falls
+  by a pull of its own.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Beetles">
+    <width>400</width>
+    <height>240</height>
+  </window>
+  <time method="ticks">
+    <rate>60</rate>
+  </time>
+  <sums>
+    <pulls method="symplectic" />
+    <pulls class="gnat" method="euler" />
+    <speeds method="pixels" />
+  </sums>
+  <variables>
+    <variable name="pace">150</variable>
+  </variables>
+  <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="playing">
+      <objects>
+        <object name="quick">
+          <sprite><rectangle><width>10</width><height>8</height><color>green</color></rectangle></sprite>
+          <position><x>20</x><y>20</y></position>
+          <velocity><x>pace</x></velocity>
+        </object>
+        <object name="slow">
+          <sprite><rectangle><width>10</width><height>8</height><color>gold</color></rectangle></sprite>
+          <position><x>20</x><y>50</y></position>
+          <velocity><x>20</x></velocity>
+        </object>
+        <object name="belt">
+          <sprite><rectangle><width>360</width><height>10</height><color>grey</color></rectangle></sprite>
+          <position><x>20</x><y>200</y></position>
+          <surface><flow><x>60</x><y>0</y></flow></surface>
+          <collisions />
+        </object>
+        <object name="rider">
+          <sprite><rectangle><width>10</width><height>10</height><color>red</color></rectangle></sprite>
+          <position><x>40</x><y>190</y></position>
+          <acceleration><x>0</x><y>600</y></acceleration>
+          <collisions>
+            <collision object="belt"><land /><ride /></collision>
+          </collisions>
+        </object>
+        <object name="gnat" class="gnat">
+          <sprite><rectangle><width>4</width><height>4</height><color>white</color></rectangle></sprite>
+          <position><x>380</x><y>20</y></position>
+          <acceleration><x>0</x><y>120</y></acceleration>
+        </object>
+      </objects>
+      <inputs>
+        <input button="space"><set variable="rider.velocity.y">-200</set></input>
+      </inputs>
+    </state>
+  </states>
+</game>

@@ -415,6 +415,23 @@ TEST_CASE("physics picks how things move, and measure asks for what it took", "[
 	for (const char* option : { "--physics", "--physics-rate", "--measure", "--measure-to" }) { CHECK(usageText().find(option) != std::string::npos); }
 }
 
+TEST_CASE("how a game moves in time is picked by --pulls, --speeds, --time and --time-rate", "[cli][moving_in_time]")
+{
+	const CliOptions none = parseCommandLine({ "volley" });
+	CHECK_FALSE(none.sums.pulls);
+	CHECK_FALSE(none.sums.wholeSpeeds);
+	CHECK_FALSE(none.time.method);
+	CHECK_FALSE(none.time.rate);
+	CHECK(parseCommandLine({ "volley", "--pulls", "euler" }).sums.pulls == Sums::Pulls::Euler);
+	CHECK(parseCommandLine({ "volley", "--speeds", "pixels" }).sums.wholeSpeeds == true);
+	CHECK(parseCommandLine({ "volley", "--time", "frames" }).time.method == TimeWay::Method::Frames);
+	CHECK(parseCommandLine({ "volley", "--time-rate", "15" }).time.rate == 15);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--pulls", "runge" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--time-rate", "3" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--time-rate", "1001" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--time", "ticks", "--time", "passed" }), CliError);
+}
+
 TEST_CASE("step sets the length of each step frames plays, and framerate a window's most frames a second", "[cli][frames]")
 {
 	CHECK_FALSE(parseCommandLine({ "volley", "--frames", "10" }).step);

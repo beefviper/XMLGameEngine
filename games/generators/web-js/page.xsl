@@ -98,6 +98,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="along-paths" />
     <xsl:call-template name="gripping" />
     <xsl:call-template name="feeling" />
+    <xsl:call-template name="adding-up" />
     <xsl:call-template name="dragging" />
     <xsl:call-template name="settling" />
     <xsl:call-template name="swinging" />
@@ -111,7 +112,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:text>
 function </xsl:text>
     <xsl:choose>
-      <xsl:when test="$demo">advance</xsl:when>
+      <xsl:when test="$demo or $in-ticks">advance</xsl:when>
       <xsl:otherwise>frame</xsl:otherwise>
     </xsl:choose>
     <xsl:text>(seconds) {
@@ -155,6 +156,7 @@ function </xsl:text>
           </xsl:choose>
         </xsl:variable>
         <xsl:choose>
+          <xsl:when test="$gains-when != 'halves'"><xsl:call-template name="gain-note" /></xsl:when>
           <xsl:when test="$speeds = 'slowDown'"><xsl:text>  // half the slowing before the move and half after, so that a thing rolls as far
   // whatever a frame's length
 </xsl:text></xsl:when>
@@ -163,7 +165,7 @@ function </xsl:text>
 </xsl:text></xsl:otherwise>
         </xsl:choose>
         <xsl:call-template name="off-ground" />
-        <xsl:value-of select="concat('  ', $speeds, '(seconds / 2);&#10;  moveAll(seconds);&#10;  ', $speeds, '(seconds / 2);&#10;')" />
+        <xsl:call-template name="gain-and-move"><xsl:with-param name="verb" select="$speeds" /></xsl:call-template>
       </xsl:when>
       <xsl:when test="$moving"><xsl:text>  moveAll(seconds);&#10;</xsl:text></xsl:when>
     </xsl:choose>
@@ -182,7 +184,8 @@ function </xsl:text>
     <xsl:if test="$loops"><xsl:text>  loopSounds();&#10;</xsl:text></xsl:if>
     <xsl:text>}
 </xsl:text>
-    <xsl:if test="$demo">
+    <xsl:if test="$in-ticks"><xsl:call-template name="ticks" /></xsl:if>
+    <xsl:if test="$demo and not($in-ticks)">
       <xsl:text>
 function frame(seconds) {
   if (demoPlaying) playDemo(seconds);
@@ -211,7 +214,7 @@ function play(now) {
     </xsl:text></xsl:if><xsl:text>frame(Math.min((now - last) / 1000, 0.1));
   }
   last = now;
-  draw();
+  </xsl:text><xsl:choose><xsl:when test="$part-way">drawPartWay</xsl:when><xsl:otherwise>draw</xsl:otherwise></xsl:choose><xsl:text>();
   requestAnimationFrame(play);
 }
 </xsl:text>

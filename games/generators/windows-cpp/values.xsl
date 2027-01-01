@@ -285,7 +285,7 @@
       </xsl:when>
       <xsl:otherwise>
         <xsl:text>std::fmod(</xsl:text><xsl:apply-templates select="value[1]" mode="value"><xsl:with-param name="self" select="$self" /></xsl:apply-templates>
-        <xsl:text>, </xsl:text><xsl:apply-templates select="value[2]" mode="value"><xsl:with-param name="self" select="$self" /></xsl:apply-templates><xsl:text>)</xsl:text>
+        <xsl:text>, </xsl:text><xsl:apply-templates select="value[2]" mode="value"><xsl:with-param name="self" select="$self" /></xsl:apply-templates><xsl:if test="floor(value[2]) = number(value[2])">.0f</xsl:if><xsl:text>)</xsl:text>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>

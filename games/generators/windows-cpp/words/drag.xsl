@@ -28,6 +28,7 @@
     <xsl:call-template name="limit-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
     <xsl:call-template name="foot-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
     <xsl:call-template name="mirror-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+    <xsl:call-template name="pull-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
     <xsl:call-template name="altitude-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
   </xsl:template>
 
@@ -35,11 +36,11 @@
     <xsl:if test="not($felt)">
 <xsl:variable name="its"><xsl:choose><xsl:when test="$surfaces">thing->under.drag</xsl:when><xsl:otherwise>thing->drag</xsl:otherwise></xsl:choose></xsl:variable>
 // What drags loses half its speed every `drag` seconds.
-inline void slowDown(const std::vector&lt;Thing*&gt;&amp; things, float seconds)
+inline void slowDown(const std::vector&lt;Thing*&gt;&amp; things, float seconds<xsl:value-of select="$gained-span" />)
 {
 	for (Thing* thing : things)
 	{
-		if (<xsl:value-of select="$its" /> > 0) { thing->velocity *= std::pow(0.5f, seconds / <xsl:value-of select="$its" />); }
+		if (<xsl:value-of select="$its" /> > 0) { thing->velocity *= std::pow(0.5f, <xsl:value-of select="$gained-of" /> / <xsl:value-of select="$its" />); }
 	}
 }
 </xsl:if>

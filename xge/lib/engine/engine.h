@@ -12,16 +12,19 @@
 #include "game/game.h"
 #include "engine/keys.h"
 #include "game/object.h"
+#include "play/ticks.h"
 #include "window/picture.h"
 #include "window/window.h"
 #include "engine/workers.h"
 
 #include <array>
 #include <chrono>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <set>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -417,6 +420,32 @@ namespace xge
 		// the held keys, everything moved and checked, sounds played.
 		void step(float seconds);
 		void playFor(float seconds);   // update, not measured
+		// One step of the game, of the time that passed or a tick.
+		void playStep(float seconds);
+
+		TickClock ticksLeft;
+		// Where everything was before the last tick, and how fast it went,
+		// for a game drawn between its ticks.
+		struct Was
+		{
+			ObjectId id;
+			Vector2f place;
+			float speed{};
+		};
+		std::unordered_map<std::uint32_t, Was> placesBefore;   // by its id's index
+		void rememberPlaces();
+		// While it lives, everything is where it is to be drawn.
+		class BetweenTicks
+		{
+		public:
+			explicit BetweenTicks(Engine& engine);
+			~BetweenTicks();
+			BetweenTicks(const BetweenTicks&) = delete;
+			BetweenTicks& operator=(const BetweenTicks&) = delete;
+
+		private:
+			std::vector<std::pair<Object*, Vector2f>> moved;
+		};
 		Work* measured{ nullptr };
 
 		// Where what the game keeps is written (empty: nowhere), and

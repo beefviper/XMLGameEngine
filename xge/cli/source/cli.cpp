@@ -219,6 +219,10 @@ namespace xge
 			if (arg == "--nearby") return 'N';
 			if (arg == "--directions") return 'D';
 			if (arg == "--distances") return 'I';
+			if (arg == "--pulls") return 'u';
+			if (arg == "--speeds") return 'z';
+			if (arg == "--time") return 'y';
+			if (arg == "--time-rate") return 'j';
 			if (arg == "--measure") return 'W';
 			if (arg == "--measure-to") return 'X';
 			if (arg == "--keys")   return 'k';
@@ -260,6 +264,10 @@ namespace xge
 			case 'Z': return "bits";
 			case 'D': return "number of directions";
 			case 'I': return "distances";
+			case 'u': return "pulls";
+			case 'z': return "speeds";
+			case 'y': return "time";
+			case 'j': return "ticks a second";
 			case 'H': return "search";
 			case 'B': return "lookahead";
 			case 'J': return "chase";
@@ -462,6 +470,38 @@ namespace xge
 					throw CliError("--distances was given more than once");
 				}
 				options.sums.distances = methodNamed(kDistanceNames, "distances", value);
+				break;
+			case 'u':
+				if (options.sums.pulls)
+				{
+					throw CliError("--pulls was given more than once");
+				}
+				options.sums.pulls = methodNamed(kPullNames, "pulls", value);
+				break;
+			case 'z':
+				if (options.sums.wholeSpeeds)
+				{
+					throw CliError("--speeds was given more than once");
+				}
+				options.sums.wholeSpeeds = methodNamed(kSpeedNames, "speeds", value);
+				break;
+			case 'y':
+				if (options.time.method)
+				{
+					throw CliError("--time was given more than once");
+				}
+				options.time.method = methodNamed(kTimeNames, "time", value);
+				break;
+			case 'j':
+				if (options.time.rate)
+				{
+					throw CliError("--time-rate was given more than once");
+				}
+				options.time.rate = static_cast<int>(wholeNumber(value, "--time-rate", TimeWay::kFewestTicks));
+				if (*options.time.rate > TimeWay::kMostTicks)
+				{
+					throw CliError("--time-rate is at most " + std::to_string(TimeWay::kMostTicks) + " ticks a second");
+				}
 				break;
 			case 'N':
 				if (options.nearWay)
@@ -966,6 +1006,17 @@ namespace xge
 			"                       place of the game's <angles>\n"
 			"  --distances <name>   how far apart things are, in place of the game's <distances>:\n"
 			"                       exact (the usual one) or rough (with no square root)\n"
+			"  --pulls <name>       how every pull is added up, in place of the game's <pulls>:\n"
+			"                       verlet (by the mean of what it was and becomes, the usual\n"
+			"                       one), exact (by the mean speed), euler (moved, then pulled)\n"
+			"                       or symplectic (pulled, then moved)\n"
+			"  --speeds <name>      how far a step goes, in place of the game's <speeds>: exact\n"
+			"                       (the usual one) or pixels (whole ones, in ticks)\n"
+			"  --time <name>        when the game moves, in place of its <time>: passed (each\n"
+			"                       frame plays the time that passed, the usual one), ticks (all\n"
+			"                       of one length) or frames (a tick a frame at most, so a slow\n"
+			"                       machine slows the game)\n"
+			"  --time-rate <n>      n ticks a second, 4 to 1000, in place of the game's <rate>\n"
 			"  --search <name>      how every hunter that searches finds its way through a maze,\n"
 			"                       in place of what its <search> says:\n"
 			"                       breadth (out from its target, the usual one), dijkstra (slow\n"

@@ -54,6 +54,27 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="timeMethodType">
+    <xs:restriction base="xs:NMTOKEN">
+      <xs:enumeration value="passed" />
+      <xs:enumeration value="ticks" />
+      <xs:enumeration value="frames" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="pullsMethodType">
+    <xs:restriction base="xs:NMTOKEN">
+      <xs:enumeration value="verlet" />
+      <xs:enumeration value="exact" />
+      <xs:enumeration value="euler" />
+      <xs:enumeration value="symplectic" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="speedsMethodType">
+    <xs:restriction base="xs:NMTOKEN">
+      <xs:enumeration value="exact" />
+      <xs:enumeration value="pixels" />
+    </xs:restriction>
+  </xs:simpleType>
   <xs:simpleType name="distancesMethodType">
     <xs:annotation>
       <xs:documentation>exact: the square root; rough: the longer side and half the shorter</xs:documentation>
@@ -5005,6 +5026,30 @@
             <xs:attribute name="name" type="xs:string" use="required" />
           </xs:complexType>
         </xs:element>
+        <xs:element name="time" minOccurs="0">
+          <xs:annotation>
+            <xs:documentation>when the game moves; left out: passed</xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="rate" type="xs:string" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>so many ticks a second, 4 to 1000: a number, or the name of one; left out: 60</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="between" type="emptyType" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>what moves is drawn part way from one tick to the next</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="method" type="timeMethodType" use="required">
+              <xs:annotation>
+                <xs:documentation>passed: each frame plays the time that passed; ticks: steps of one length, as many as have passed; frames: one of them a frame at most, so a slow machine slows the game</xs:documentation>
+              </xs:annotation>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
         <xs:element name="screen" minOccurs="0">
           <xs:annotation>
             <xs:documentation>how each frame is drawn; left out: hardware</xs:documentation>
@@ -5101,6 +5146,28 @@
               <xs:element name="distances" minOccurs="0">
                 <xs:complexType>
                   <xs:attribute name="method" type="distancesMethodType" use="required" />
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="pulls" minOccurs="0" maxOccurs="unbounded">
+                <xs:annotation>
+                  <xs:documentation>how a pull is added up, for the things of a class or for all others</xs:documentation>
+                </xs:annotation>
+                <xs:complexType>
+                  <xs:attribute name="class" type="xs:NMTOKEN" />
+                  <xs:attribute name="method" type="pullsMethodType" use="required">
+                    <xs:annotation>
+                      <xs:documentation>verlet, the usual one: by the mean speed, and the mean of a pull that turns; exact: by the mean speed; euler: moved, then pulled; symplectic: pulled, then moved</xs:documentation>
+                    </xs:annotation>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="speeds" minOccurs="0">
+                <xs:complexType>
+                  <xs:attribute name="method" type="speedsMethodType" use="required">
+                    <xs:annotation>
+                      <xs:documentation>exact: any part of a pixel; pixels: whole pixels a tick, rounded, a slower thing one every so many ticks</xs:documentation>
+                    </xs:annotation>
+                  </xs:attribute>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>

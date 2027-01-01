@@ -25,15 +25,15 @@
 </xsl:text>
       <xsl:choose>
         <xsl:when test="count($speeding) = count($dragged) and not($thrusting | $accelerating | $felt)">// What drags loses half its speed every `drag` seconds.
-function slowDown(seconds) {</xsl:when>
+function slowDown(<xsl:value-of select="$gained-span" />) {</xsl:when>
         <xsl:when test="$felt">// What is pushed gains speed, and what drags, or is in the air or the water, loses
 // half of it every so many seconds.
-function changeSpeeds(seconds) {</xsl:when>
+function changeSpeeds(<xsl:value-of select="$gained-span" />) {</xsl:when>
         <xsl:when test="not($dragged)">// What is pushed gains speed.
-function speedUp(seconds) {</xsl:when>
+function speedUp(<xsl:value-of select="$gained-span" />) {</xsl:when>
         <xsl:otherwise>// What is pushed gains speed, and what drags loses half of it every `drag` seconds:
 // it nears the speed at which the one makes up for the other.
-function changeSpeeds(seconds) {</xsl:otherwise>
+function changeSpeeds(<xsl:value-of select="$gained-span" />) {</xsl:otherwise>
       </xsl:choose>
       <xsl:text>
   for (const thing of </xsl:text>
@@ -46,6 +46,7 @@ function changeSpeeds(seconds) {</xsl:otherwise>
       </xsl:choose>
       <xsl:text>) {
 </xsl:text>
+      <xsl:if test="$gains-when = 'each'"><xsl:text>    const seconds = whole * shareOfGain(thing, before);&#10;</xsl:text></xsl:if>
       <xsl:variable name="all-drag" select="not($speeding[not(drag)])" />
       <xsl:choose>
         <xsl:when test="$felt">

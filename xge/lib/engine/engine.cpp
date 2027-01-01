@@ -10,6 +10,7 @@
 #include "game/random.h"
 #include "game/warning.h"
 #include "play/sums.h"
+#include "play/ticks.h"
 
 #include <algorithm>
 #include <chrono>
@@ -314,6 +315,29 @@ namespace xge
 	void Engine::playFor(float seconds)
 	{
 		requireWindow();
+		if (game.timeBy().method == TimeWay::Method::Passed)
+		{
+			playStep(seconds);
+			return;
+		}
+		const bool between = game.timeBy().between;
+		ticksLeft.pass(static_cast<double>(seconds));
+		double tick = 1.0 / game.ticksASecond();
+		while (ticksLeft.take(tick, between))
+		{
+			if (between) { rememberPlaces(); }
+			playStep(static_cast<float>(tick));
+			tick = 1.0 / game.ticksASecond();
+			if (game.timeBy().method == TimeWay::Method::Frames)
+			{
+				ticksLeft.forgive(tick);
+				break;
+			}
+		}
+	}
+
+	void Engine::playStep(float seconds)
+	{
 		const UsingSums bySums(game.sumsBy());
 		game.tellStep(seconds);
 		if (demoPlaying) { playRecording(demoPlayback, seconds); }
@@ -343,7 +367,8 @@ namespace xge
 		while (playback.next < keys.size() && keys[playback.next].seconds < end - halfMillisecond)
 		{
 			const DemoKey& key = keys[playback.next];
-			if (key.seconds - playback.seconds > halfMillisecond)
+			// A tick is never cut: its keys are pressed as it begins.
+			if (key.seconds - playback.seconds > halfMillisecond && game.timeBy().method == TimeWay::Method::Passed)
 			{
 				step(static_cast<float>(key.seconds - playback.seconds));
 				playback.seconds = key.seconds;
@@ -526,6 +551,7 @@ namespace xge
 		const double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 		if (const std::optional<float> scale = settledFit.update(window->fit(), now)) { window->setPictureScale(*scale); }
 
+		const BetweenTicks between(*this);
 		if (game.drawnBy() != DrawWay::Hardware)
 		{
 			renderOwn();
@@ -539,6 +565,41 @@ namespace xge
 		drawFrame(*window, game.getCurrentObjects(), game.getWindowDesc().background,
 			[&](const Object& object) { return object.isDrawn && game.isStill(object); },
 			[&](const Object& object) { return object.isDrawn && game.isShown(object); });
+	}
+
+	static float speedOf(const Object& object) noexcept
+	{
+		const Vector2f goes = object.velocity + object.riding;
+		return std::hypot(goes.x, goes.y);
+	}
+
+	void Engine::rememberPlaces()
+	{
+		placesBefore.clear();
+		for (const Object& object : game.getCurrentObjects()) { placesBefore[object.id.index] = { object.id, object.position, speedOf(object) }; }
+	}
+
+	Engine::BetweenTicks::BetweenTicks(Engine& engine)
+	{
+		if (!engine.game.timeBy().between || engine.placesBefore.empty()) { return; }
+		const double tick = 1.0 / engine.game.ticksASecond();
+		const float still = 1.0f - engine.ticksLeft.shareOf(tick);
+		for (Object& object : engine.game.getCurrentObjects())
+		{
+			const auto was = engine.placesBefore.find(object.id.index);
+			if (was == engine.placesBefore.end() || was->second.id != object.id || was->second.place == object.position) { continue; }
+			// Put somewhere, not gone there: a hop, a side of the window to the other.
+			const Vector2f went = object.position - was->second.place;
+			const float furthest = std::max(was->second.speed, speedOf(object)) * static_cast<float>(tick) * 1.5f + 1.0f;
+			if (std::hypot(went.x, went.y) > furthest) { continue; }
+			moved.emplace_back(&object, object.position);
+			object.position = object.position - went * still;
+		}
+	}
+
+	Engine::BetweenTicks::~BetweenTicks()
+	{
+		for (const auto& [object, place] : moved) { object->position = place; }
 	}
 
 	// The frame drawn into a picture of the game's own size, which the window

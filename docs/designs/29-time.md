@@ -8,7 +8,7 @@ A game plays the same whatever the frame rate: at 8 frames a second, at 60, at 1
 
 ## Decided by the author
 
-- **A real step of the time that passed.** Each frame the engine measures the time since the last one and plays one step of that length. No fixed step behind the scenes, and no splitting a step into smaller ones. It stays the default; a stepped physics to choose instead is planned beside it ([block X](../plan.md#x-two-ways-to-do-one-thing)), for comparison and for small machines.
+- **A real step of the time that passed.** Each frame the engine measures the time since the last one and plays one step of that length. No fixed step behind the scenes, and no splitting a step into smaller ones. It stays the default; a game may choose [ticks of one length](76-moving-in-time.md) or a [stepped physics](65-two-physics.md) instead.
 - **Everything in the engine respects it:** movement, timers, animations, jumps, swings, cell ticks, held keys.
 - **A game file writes per-second numbers.** `<velocity><x>300</x>` is 300 pixels a second.
 - **Games that move in ticks** (Prism Fall's lattice, Snake) are still played and drawn every frame; only their own tick decides when they move.
@@ -34,6 +34,7 @@ A game plays the same whatever the frame rate: at 8 frames a second, at 60, at 1
 With steps of any length, the sums must give the same answer however a second is cut up.
 
 - **Constant pull:** the position moves by `velocity * t + acceleration * t * t / 2`, then the velocity gains `acceleration * t`. A jump is the same height at any rate.
+- **A pull toward a thing** changes along the way, so it is asked for where the step begins and where it ends, and the velocity gains the mean of the two: what circles a star [keeps its circle](76-moving-in-time.md#a-pull-toward-a-thing-drifted) at any rate.
 - **Losses:** a half-life `h` is read as a rate `k = ln 2 / h` (0 is an infinite rate); what is kept over a step is `e^(-k t)`.
 - **Easing toward a wanted speed** (`<grip>`): the same, on the gap.
 - **Drag with a pull** is the exact sum of `v' = a - k v` over the step (`k` the drag's rate): Void Drift's thrust then came out 6% short at 8 steps a second, and the same at every rate with it. The sweep goes the step's true mean speed.

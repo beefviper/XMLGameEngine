@@ -115,6 +115,8 @@ struct Thing
     <xsl:if test="$gaining">&#9;sf::Vector2f acceleration; // what it gains in speed, a second&#10;</xsl:if>
     <xsl:if test="$riders">&#9;sf::Vector2f riding; // how fast <xsl:choose><xsl:when test="//ride">what it stands on</xsl:when><xsl:otherwise>what carries it</xsl:otherwise></xsl:choose> takes it along&#10;<xsl:if test="$flowing">&#9;float off = 0; // how far its middle is from that&#10;</xsl:if><xsl:if test="//ride">&#9;bool rode = false; // something took it along in the last frame&#10;</xsl:if></xsl:if>
     <xsl:call-template name="stride-fields" />
+    <xsl:call-template name="pull-fields" />
+    <xsl:if test="$part-way">&#9;sf::Vector2f before; // where the last tick found it&#10;</xsl:if>
     <xsl:if test="$shared-out">&#9;float untold = 0; // the seconds since its timers were last looked at&#10;</xsl:if>
     <xsl:call-template name="carry-fields" />
     <xsl:call-template name="altitude-fields" />
@@ -158,6 +160,7 @@ void add(List&amp; list, Groups&amp;... groups)
 </xsl:text></xsl:if>
     <xsl:call-template name="swing-helpers" />
     <xsl:if test="$touches or $steppers"><xsl:call-template name="touching" /></xsl:if>
+    <xsl:if test="$whole-speeds and not($touches or $steppers)"><xsl:call-template name="motion-verb" /></xsl:if>
     <xsl:if test="($shaped or $onto-hops or ($hands | $owners)//hop) and not($touches or $steppers)"><xsl:call-template name="side-type" /></xsl:if>
     <xsl:if test="$walkers and not($touches or $steppers)"><xsl:call-template name="opposite-side" /></xsl:if>
     <xsl:call-template name="friction-verbs" />
@@ -178,6 +181,7 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:call-template name="how-many-verb" />
     <xsl:call-template name="total-verbs" />
     <xsl:call-template name="meld-verbs" />
+    <xsl:call-template name="pull-verbs" />
     <xsl:call-template name="turn-verb" />
     <xsl:if test="$timed or $looking-ahead or $card-thinking or $mannered or $goers or $moving-looks">
       <xsl:text>
@@ -252,6 +256,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$pads">&#9;&#9;void pad(int number, Pad button, bool pressed);&#10;</xsl:if>
     <xsl:if test="$sticks">&#9;&#9;void padStick(int number, sf::Vector2f at);&#10;</xsl:if>
     <xsl:text>&#9;&#9;void frame(float elapsed);&#10;</xsl:text>
+    <xsl:if test="$part-way">&#9;&#9;std::vector&lt;std::pair&lt;Thing*, sf::Vector2f&gt;&gt; goPartWay();&#10;</xsl:if>
     <xsl:if test="$keeping">&#10;&#9;&#9;void keep(std::ostream&amp; out) const;&#10;&#9;&#9;void recall(std::istream&amp; in);&#10;</xsl:if>
     <xsl:if test="$screens">
       <xsl:text>
@@ -336,8 +341,9 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="holding-names" />
     <xsl:call-template name="manner-names" />
     <xsl:if test="$demo or $screens or //collision or $steppers"><xsl:text>&#10;</xsl:text></xsl:if>
+    <xsl:if test="$in-ticks and not($screens)">&#9;&#9;void advance(float elapsed);&#10;</xsl:if>
     <xsl:if test="$screens">
-      <xsl:if test="$demo">&#9;&#9;void advance(float elapsed);&#10;</xsl:if>
+      <xsl:if test="$demo or $in-ticks">&#9;&#9;void advance(float elapsed);&#10;</xsl:if>
       <xsl:call-template name="timers-name" />
       <xsl:for-each select="$framed">
         <xsl:text>&#9;&#9;void frame</xsl:text><xsl:apply-templates select="." mode="screen-title" /><xsl:text>(</xsl:text><xsl:if test="count(. | $moving) = count($moving)">float elapsed</xsl:if><xsl:text>);&#10;</xsl:text>
@@ -391,6 +397,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="pile-fields" />
     <xsl:call-template name="turn-fields" />
     <xsl:call-template name="maze-fields" />
+    <xsl:call-template name="tick-members" />
     <xsl:call-template name="demo-fields" />
     <xsl:if test="$chances">
       <xsl:text>
@@ -547,6 +554,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="step-functions" />
     <xsl:call-template name="timers-function" />
     <xsl:call-template name="noise-functions" />
+    <xsl:call-template name="tick-functions" />
     <xsl:call-template name="frames" />
     <xsl:call-template name="demo-functions" />
     <xsl:call-template name="keep-functions" />
@@ -560,10 +568,10 @@ constexpr float slack = 0.0001f;
   <xsl:template name="frames">
     <xsl:choose>
       <xsl:when test="not($screens)">
-        <xsl:apply-templates select="$states" mode="frame"><xsl:with-param name="function" select="'frame'" /></xsl:apply-templates>
+        <xsl:apply-templates select="$states" mode="frame"><xsl:with-param name="function" select="concat(substring('advance', 1, 7 * $in-ticks), substring('frame', 1, 5 * not($in-ticks)))" /></xsl:apply-templates>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:if test="$demo">
+        <xsl:if test="$demo and not($in-ticks)">
           <xsl:text>
 	void Game::frame(float elapsed)
 	{
@@ -573,7 +581,7 @@ constexpr float slack = 0.0001f;
 </xsl:text>
         </xsl:if>
         <xsl:text>&#10;&#9;void Game::</xsl:text>
-        <xsl:choose><xsl:when test="$demo">advance</xsl:when><xsl:otherwise>frame</xsl:otherwise></xsl:choose>
+        <xsl:choose><xsl:when test="$demo or $in-ticks">advance</xsl:when><xsl:otherwise>frame</xsl:otherwise></xsl:choose>
         <xsl:variable name="body">
         <xsl:if test="$asking and $screens">&#9;&#9;const Screen before = screen();&#10;</xsl:if>
         <xsl:if test="$card-thinking">&#9;&#9;computerPlays(elapsed);&#10;</xsl:if>
@@ -683,24 +691,20 @@ constexpr float slack = 0.0001f;
     <!-- where anything of the game is in air or water, one sum for them all -->
     <xsl:variable name="as-one" select="$felt and ($feels or $drags or $gains)" />
     <xsl:if test="$as-one">
-      <xsl:text>		// half the change of speed before the move and half after, so that a thing goes
-		// as far whatever a frame's length
-		const float halfway = elapsed / 2;
-</xsl:text>
-      <xsl:value-of select="concat('&#9;&#9;changeSpeeds(', $list, ', halfway);&#10;')" />
+      <xsl:call-template name="gain-span"><xsl:with-param name="what">change of speed before the move and half after, so that a thing goes
+		// as far whatever a frame's length</xsl:with-param></xsl:call-template>
+      <xsl:call-template name="gain-call"><xsl:with-param name="verb" select="'changeSpeeds'" /><xsl:with-param name="list" select="$list" /><xsl:with-param name="before" select="true()" /></xsl:call-template>
     </xsl:if>
     <xsl:if test="($drags or $gains) and not($as-one)">
-      <xsl:text>		// half the </xsl:text><xsl:choose><xsl:when test="$gains and $drags">slowing and the push</xsl:when><xsl:when test="$gains">push</xsl:when><xsl:otherwise>slowing</xsl:otherwise></xsl:choose><xsl:text> before the move and half after, so that
-		// a thing goes as far whatever a frame's length
-		const float halfway = elapsed / 2;
-</xsl:text>
-      <xsl:if test="$drags"><xsl:value-of select="concat('&#9;&#9;slowDown(', $list, ', halfway);&#10;')" /></xsl:if>
-      <xsl:if test="$gains"><xsl:value-of select="concat('&#9;&#9;speedUp(', $list, ', halfway);&#10;')" /></xsl:if>
+      <xsl:call-template name="gain-span"><xsl:with-param name="what"><xsl:choose><xsl:when test="$gains and $drags">slowing and the push</xsl:when><xsl:when test="$gains">push</xsl:when><xsl:otherwise>slowing</xsl:otherwise></xsl:choose> before the move and half after, so that
+		// a thing goes as far whatever a frame's length</xsl:with-param></xsl:call-template>
+      <xsl:if test="$drags"><xsl:call-template name="gain-call"><xsl:with-param name="verb" select="'slowDown'" /><xsl:with-param name="list" select="$list" /><xsl:with-param name="before" select="true()" /></xsl:call-template></xsl:if>
+      <xsl:if test="$gains"><xsl:call-template name="gain-call"><xsl:with-param name="verb" select="'speedUp'" /><xsl:with-param name="list" select="$list" /><xsl:with-param name="before" select="true()" /></xsl:call-template></xsl:if>
     </xsl:if>
     <xsl:if test="$its/altitude | $its/member/altitude"><xsl:value-of select="concat('&#9;&#9;flyOn(', $list, ', elapsed);&#10;')" /></xsl:if>
     <xsl:variable name="rides" select="$its//ride | $its//collisions//carry" />
     <xsl:for-each select="$its[count(. | $rippling) = count($rippling)]"><xsl:variable name="block"><xsl:apply-templates select="." mode="field" /></xsl:variable><xsl:value-of select="concat('&#9;&#9;rippleOn(', $block, ', ', $block, 'Round, elapsed);&#10;')" /></xsl:for-each>
-    <xsl:variable name="going"><xsl:choose><xsl:when test="$rides or $its[count(. | $striders) = count($striders)]">motion(*thing)</xsl:when><xsl:otherwise>thing->velocity</xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:variable name="going"><xsl:choose><xsl:when test="$rides or $whole-speeds or $its[count(. | $striders) = count($striders)]">motion(*thing)</xsl:when><xsl:otherwise>thing->velocity</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:if test="$rides"><xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { ', substring('thing->rode = thing->riding != sf::Vector2f{}; ', 1, 47 * boolean(//ride)), 'thing->riding = {}; }', substring(' // until it is touched again', 1, 29 * boolean($its//ride)), '&#10;')" /></xsl:if>
     <xsl:if test="$its//collisions//carry"><xsl:call-template name="take-along"><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:if>
     <xsl:choose>
@@ -714,11 +718,13 @@ constexpr float slack = 0.0001f;
             <xsl:call-template name="stepped-loop"><xsl:with-param name="list" select="$list" /><xsl:with-param name="touched" select="$touched" /></xsl:call-template>
           </xsl:when>
           <xsl:otherwise>
+        <xsl:if test="$whole-speeds">&#9;&#9;bool onWay = false;&#10;</xsl:if>
         <xsl:text>		Touches touches;
 		do
 		{
 			touches.within(elapsed);
 </xsl:text>
+        <xsl:if test="$whole-speeds"><xsl:value-of select="concat('&#9;&#9;&#9;setPaces(', $list, ', elapsed, ticks, onWay);&#10;&#9;&#9;&#9;onWay = true;&#10;')" /></xsl:if>
         <xsl:call-template name="near-loops"><xsl:with-param name="touched" select="$touched" /><xsl:with-param name="seconds" select="'touches.time'" /></xsl:call-template>
         <xsl:value-of select="concat('&#10;&#9;&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there)" />
         <xsl:choose>
@@ -733,6 +739,7 @@ constexpr float slack = 0.0001f;
         </xsl:choose>
       </xsl:when>
       <xsl:when test="$its//velocity or $its//acceleration or $its[count(. | $hands | $owners) != count($hands | $owners)]//action[not(../action/slide or $shaped)] or (not($screens) and not($goers))">
+        <xsl:if test="$whole-speeds"><xsl:value-of select="concat('&#9;&#9;setPaces(', $list, ', elapsed, ticks);&#10;')" /></xsl:if>
         <xsl:value-of select="concat('&#9;&#9;for (Thing* thing : ', $list, ') { ', $if-there)" />
         <xsl:choose>
           <xsl:when test="$swinging">moveOn(*thing, elapsed);</xsl:when>
@@ -741,11 +748,12 @@ constexpr float slack = 0.0001f;
         <xsl:value-of select="concat($and-there, ' }&#10;')" />
       </xsl:when>
     </xsl:choose>
+    <xsl:if test="$pulled-twice and $its[count(. | $pulled) = count($pulled)]"><xsl:value-of select="concat('&#9;&#9;pullAgain(', $list, ');&#10;')" /></xsl:if>
     <xsl:choose>
-      <xsl:when test="$as-one"><xsl:value-of select="concat('&#9;&#9;changeSpeeds(', $list, ', halfway);&#10;')" /></xsl:when>
+      <xsl:when test="$as-one"><xsl:call-template name="gain-call"><xsl:with-param name="verb" select="'changeSpeeds'" /><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:when>
       <xsl:otherwise>
-        <xsl:if test="$gains"><xsl:value-of select="concat('&#9;&#9;speedUp(', $list, ', halfway);&#10;')" /></xsl:if>
-        <xsl:if test="$drags"><xsl:value-of select="concat('&#9;&#9;slowDown(', $list, ', halfway);&#10;')" /></xsl:if>
+        <xsl:if test="$gains"><xsl:call-template name="gain-call"><xsl:with-param name="verb" select="'speedUp'" /><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:if>
+        <xsl:if test="$drags"><xsl:call-template name="gain-call"><xsl:with-param name="verb" select="'slowDown'" /><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:if>
       </xsl:otherwise>
     </xsl:choose>
     <xsl:apply-templates select="$fields[@name = $field-riders/rides/@object]" mode="keep-in" />
@@ -887,6 +895,7 @@ int main(int, char* argv[])
 </xsl:text>
     <xsl:if test="$sounds">&#9;&#9;speaker.play(game.heard);&#10;&#9;&#9;game.heard.clear();&#10;</xsl:if>
     <xsl:if test="$loops">&#9;&#9;speaker.goRound(game.goingRound());&#10;</xsl:if>
+    <xsl:if test="$part-way">&#9;&#9;const auto places = game.goPartWay();&#10;</xsl:if>
     <xsl:value-of select="concat('&#10;&#9;&#9;', $canvas, substring('.begin(', 1, 7 * boolean($drawn-by)), substring('.clear(', 1, 7 * not($drawn-by)))" />
     <xsl:for-each select="window/background">
       <xsl:if test="normalize-space(.) != 'white' and normalize-space(.) != 'black'"><xsl:value-of select="concat($game, '::')" /></xsl:if>
@@ -897,7 +906,7 @@ int main(int, char* argv[])
 		{
 </xsl:text><xsl:if test="$drawn-by">&#9;&#9;&#9;canvas.next(*thing);&#10;</xsl:if><xsl:if test="$glowing">&#9;&#9;&#9;if (thing->visible<xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if> &amp;&amp; thing->glow) { drawSight(<xsl:value-of select="$canvas" />, *thing, game.things<xsl:if test="$screens">()</xsl:if>); }&#10;</xsl:if><xsl:text>			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>) { </xsl:text><xsl:if test="$outlines"><xsl:value-of select="concat('thing->outline ? drawWall(', $canvas, ', *thing, walls) : ')" /></xsl:if><xsl:value-of select="concat('draw(', $canvas, ', *thing);')" /><xsl:text> }
 		}
-</xsl:text><xsl:if test="$drawn-by">&#9;&#9;canvas.show(window<xsl:if test="$most-on-line">, game.mostOnLine()</xsl:if>);&#10;</xsl:if><xsl:text>		window.display();
+</xsl:text><xsl:if test="$drawn-by">&#9;&#9;canvas.show(window<xsl:if test="$most-on-line">, game.mostOnLine()</xsl:if>);&#10;</xsl:if><xsl:if test="$part-way">&#9;&#9;for (const auto&amp; [thing, place] : places) { thing->position = place; }&#10;</xsl:if><xsl:text>		window.display();
 	}
 </xsl:text>
     <xsl:if test="$keeping">&#10;&#9;std::ofstream kept(keptFile);&#10;&#9;game.keep(kept);&#10;</xsl:if>

@@ -64,6 +64,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_stepped.cpp"
 	"xge/tests/engine/test_nearby.cpp"
 	"xge/tests/engine/test_old_ways.cpp"
+	"xge/tests/engine/test_moving_in_time.cpp"
 	"xge/tests/engine/test_random_numbers.cpp"
 	"xge/tests/engine/test_sound.cpp"
 	"xge/tests/engine/test_voice.cpp"

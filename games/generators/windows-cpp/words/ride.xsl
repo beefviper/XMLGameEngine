@@ -64,13 +64,18 @@ inline void ride(Thing&amp; thing, const Thing&amp; other)
   <xsl:template name="motion">
     <xsl:param name="thing" />
     <xsl:choose>
-      <xsl:when test="$riders or $striders"><xsl:value-of select="concat('motion(', $thing, ')')" /></xsl:when>
+      <xsl:when test="$riders or $striders or $whole-speeds"><xsl:value-of select="concat('motion(', $thing, ')')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($thing, '.velocity')" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
   <xsl:template name="motion-verb">
     <xsl:call-template name="overlapping-verb" />
-    <xsl:if test="$riders or $striders">
+    <xsl:if test="$whole-speeds">
+// How fast it goes in this tick<xsl:if test="$riders">, what takes it along and all</xsl:if>.
+inline sf::Vector2f motion(const Thing&amp; thing) { return thing.pace; }
+</xsl:if>
+    <xsl:call-template name="pace-verbs" />
+    <xsl:if test="not($whole-speeds) and ($riders or $striders)">
 // How fast it goes<xsl:if test="$striders"> in this frame</xsl:if><xsl:if test="$riders">, what takes it along and all</xsl:if>.
 inline sf::Vector2f motion(const Thing&amp; thing) { return thing.velocity<xsl:if test="$striders"> * thing.stride</xsl:if><xsl:if test="$riders"> + thing.riding</xsl:if>; }
 </xsl:if>

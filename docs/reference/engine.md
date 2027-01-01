@@ -42,7 +42,7 @@ How a game is loaded and played, the libraries behind it, how to build it, and w
 
 An object is **in play** when it is not out of play (`<waiting />`, dead, despawned) and belongs to the current state, its current scene, or the game, or is shown by the state. Timers count seconds, and every speed is a second.
 
-**Pace.** `update` steps the game by the real time that passed since the last frame. There is no fixed step and no sub-step: every sum takes the step's length ([time](../designs/29-time.md)).
+**Pace.** `update` steps the game by the real time that passed since the last frame. There is no fixed step and no sub-step: every sum takes the step's length ([time](../designs/29-time.md)). A game with a [`<time>`](format.md#time) is handed ticks of one length instead (`TickClock`, `play/ticks.h`), and with `<between />` is drawn part way (`Engine::BetweenTicks`).
 
 - `<framerate>` is the most frames a second: a frame waits until that much time has passed. On Windows the engine asks for 1 ms sleeps while it runs (`timeBeginPeriod`), or a wait would end on the 15.6 ms tick.
 - Every library waits for the screen's refresh (vsync) but sets no speed of its own, so a game plays at the same speed with any library and on any screen.
@@ -241,7 +241,8 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/fields.cpp` | a field claimed by drawing lines: its polygons and picture, its riders, closing a line |
 | | `play/nearby.*` | [what is near](#what-is-near) enough to be looked at |
 | | `play/ripple.*` | a formation that goes [one at a time](collisions.md#lockstep) |
-| | `play/sums.*` | a game's [`<sums>`](format.md#sums): the table of directions, the rough distance |
+| | `play/sums.*` | a game's [`<sums>`](format.md#sums): the table of directions, the rough distance, the ways to add up a pull, whole pixels |
+| | `play/ticks.*` | a game's [`<time>`](format.md#time), and the time handed out in ticks |
 | | `play/numbers.h` | the one-number operations of a value (`sign`, `sine`, `cosine`) |
 | pictures | `picture/bitmap.cpp`, `outline.cpp`, `svg.cpp`, `image.cpp`, `font.cpp`, `color.cpp` | pixels, flips and turns, and what of a turned drawing is at one pixel (`TurnedDrawing`); a tile of a [wall](pictures.md#outlines), by the ones beside it (`game/outlines.cpp` finds those); SVG with lunasvg; picture sheets cut and shrunk (`<pictures>`); text, and the engine's two fonts (`picture/fonts/`, put into the programs by the build); colour names |
 | resources | `engine/resources.cpp` | `Resources`, one a game (in its `Evaluator`, `Game::resources()`): every picture loaded or made, held once and named by a `PictureId`, which objects hold; each sound's samples, shared by sounds that sound the same and handed to the audio library (`Audio::load`); a sheet's picture while the game loads |

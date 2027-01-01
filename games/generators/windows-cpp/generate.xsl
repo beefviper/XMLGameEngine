@@ -57,6 +57,8 @@
   <xsl:include href="words/despawn.xsl" />
   <xsl:include href="words/die.xsl" />
   <xsl:include href="words/drag.xsl" />
+  <xsl:include href="words/time.xsl" />
+  <xsl:include href="words/pulls.xsl" />
   <xsl:include href="words/drawing.xsl" />
   <xsl:include href="words/field.xsl" />
   <xsl:include href="words/fire.xsl" />

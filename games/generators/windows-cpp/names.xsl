@@ -34,13 +34,16 @@
     <xsl:if test="contains($taken, concat(' ', $name, ' '))">_</xsl:if>
   </xsl:template>
 
+  <!-- What every thing holds for a way of moving in time. -->
+  <xsl:variable name="ways-hold" select="concat(substring(' before', 1, 99 * $part-way), substring(' pace paced', 1, 99 * $whole-speeds), substring(' drawnTo pull pulled', 1, 99 * boolean($pulled-twice)), substring(' early', 1, 99 * ($gains-when = 'each')), ' ')" />
+
   <!-- A game number: margin; wall_ when an object is the wall. -->
   <xsl:variable name="object-names"><xsl:for-each select="$objects | $lists | $maps | $grids"><xsl:text> </xsl:text><xsl:apply-templates select="." mode="field" /></xsl:for-each><xsl:text> </xsl:text></xsl:variable>
   <xsl:template name="number-name">
     <xsl:param name="name" select="@name" />
     <xsl:call-template name="free-name">
       <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:with-param>
-      <xsl:with-param name="taken" select="concat($reserved, $used, $object-names)" />
+      <xsl:with-param name="taken" select="concat($reserved, $used, $object-names, $ways-hold)" />
     </xsl:call-template>
   </xsl:template>
 
@@ -56,7 +59,7 @@
   <xsl:template name="member-name">
     <xsl:call-template name="free-name">
       <xsl:with-param name="name"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:with-param>
-      <xsl:with-param name="taken" select="concat($reserved, ' position velocity size visible color round text textSize look Look picture riding rode acceleration byPixels was timer touchable drag mass cell gone animation at shownFor lookBefore start hitbox hitboxes heading aim thickness number hidden going way every wait links growing carries carriedAt carrier dropped ', substring('altitude rise fall springs ', 1, 27 * boolean($flying)), substring('spin stroke swayed pivot ', 1, 200 * boolean(//sway | //pivot)), substring('light dark lit opaque lights ', 1, 29 * boolean($darks)), substring('angle reach glow hides mind ', 1, 28 * boolean($watchers | $minded)), substring('patches ', 1, 8 * boolean(//rides)), substring('facing ', 1, 7 * boolean($lookers)), substring('grounded jumping climbing climb ladder floor across ', 1, 60 * boolean($footed)))" />
+      <xsl:with-param name="taken" select="concat($reserved, $ways-hold, ' position velocity size visible color round text textSize look Look picture riding rode acceleration byPixels was timer touchable drag mass cell gone animation at shownFor lookBefore start hitbox hitboxes heading aim thickness number hidden going way every wait links growing carries carriedAt carrier dropped ', substring('altitude rise fall springs ', 1, 27 * boolean($flying)), substring('spin stroke swayed pivot ', 1, 200 * boolean(//sway | //pivot)), substring('light dark lit opaque lights ', 1, 29 * boolean($darks)), substring('angle reach glow hides mind ', 1, 28 * boolean($watchers | $minded)), substring('patches ', 1, 8 * boolean(//rides)), substring('facing ', 1, 7 * boolean($lookers)), substring('grounded jumping climbing climb ladder floor across ', 1, 60 * boolean($footed)))" />
     </xsl:call-template>
   </xsl:template>
 

@@ -45,6 +45,8 @@
   <xsl:include href="copies.xsl" />
   <xsl:include href="demo.xsl" />
   <xsl:include href="drag.xsl" />
+  <xsl:include href="time.xsl" />
+  <xsl:include href="pulls.xsl" />
   <xsl:include href="drawings.xsl" />
   <xsl:include href="driving.xsl" />
   <xsl:include href="fields.xsl" />

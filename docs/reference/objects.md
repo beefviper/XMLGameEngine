@@ -33,7 +33,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<density>` | how heavy it is for its size, [water](#air-water-and-gravity) being 1: below that it floats |
 | `<surface>` | this is ground: a `<drag>` and `<grip>` that a gripping thing over it takes, and a `<flow>` that carries what rides it ([surfaces](pictures.md#surfaces)) |
 | `<air>`, `<water>`, `<gravity>` | something to be in, which moves what has a `<mass>` ([air, water and gravity](#air-water-and-gravity)) |
-| `<pull object="sun">strength</pull>` | that much more speed, in pixels a second each second, toward the nearest of that name; several add up |
+| `<pull object="sun">strength</pull>` | that much more speed, in pixels a second each second, toward the nearest of that name; several add up, [as the game's `<pulls>` say](format.md#sums) |
 | `<seek object="ship">degrees</seek>` | a homing missile: its way turns toward the nearest of that name, at most that many degrees a second, keeping its speed |
 | `<light>`, `<dark>` | how far it lights; drawn only when lit ([light and dark](pictures.md#light-and-dark)) |
 | `<altitude>`, `<shadow object>` | height off the ground; kept under another ([height and shadows](pictures.md#height-and-shadows)) |

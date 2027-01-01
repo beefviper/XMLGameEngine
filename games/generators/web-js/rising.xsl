@@ -36,7 +36,12 @@ function riseAll(seconds) {
       <xsl:value-of select="$flat" />
       <xsl:text>) {
     if (thing.altitude === undefined</xsl:text><xsl:if test="$hides"> || !thing.visible</xsl:if><xsl:text>) continue;
-    thing.altitude += (thing.rise - thing.fall * seconds / 2) * seconds;
+    thing.altitude += (thing.rise</xsl:text><xsl:choose>
+        <xsl:when test="$gains-when = 'each'"> - thing.fall * seconds * shareOfGain(thing, true)</xsl:when>
+        <xsl:when test="$gains-when = 'before'"> - thing.fall * seconds</xsl:when>
+        <xsl:when test="$gains-when = 'after'" />
+        <xsl:otherwise> - thing.fall * seconds / 2</xsl:otherwise>
+      </xsl:choose><xsl:text>) * seconds;
     thing.rise -= thing.fall * seconds;
     if (thing.altitude &gt; 0) continue;
     thing.altitude = 0;

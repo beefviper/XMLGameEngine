@@ -31,8 +31,13 @@ namespace xge
 		}
 	}
 
-	SumTable::SumTable(const Sums& sums) : rough(sums.distances == Sums::Distances::Rough)
+	SumTable::SumTable(const Sums& sums) : wholeSpeeds(sums.wholeSpeeds), rough(sums.distances == Sums::Distances::Rough)
 	{
+		for (const auto& [ofClass, way] : sums.pulls)
+		{
+			if (ofClass.empty()) { usualPulls = way; }
+			else { pullsByClass.emplace_back(Name::of(ofClass), way); }
+		}
 		if (sums.directions == 0) { return; }
 		const std::size_t quarter = static_cast<std::size_t>(sums.directions) / 4;
 		const float step = 0.5f * kPi / static_cast<float>(quarter);
@@ -65,6 +70,23 @@ namespace xge
 		const int count = static_cast<int>(sines.size());
 		const int fromUp = way.y > 0.0f ? count / 2 - fromUpright : fromUpright;
 		return way.x < 0.0f && fromUp > 0 ? count - fromUp : fromUp;
+	}
+
+	float SumTable::wholePixels(float distance) const noexcept
+	{
+		// Exactly between two whole numbers it is the faster, whatever a
+		// float makes of it.
+		constexpr float kHair = 1e-3f;
+		const float far = std::abs(distance);
+		if (far >= 1.0f) { return std::copysign(std::round(far + kHair), distance); }
+		constexpr float kNearlyStill = 1e-4f;
+		if (far < kNearlyStill || steps % std::lround(1.0f / far - kHair) != 0) { return 0.0f; }
+		return distance < 0.0f ? -1.0f : 1.0f;
+	}
+
+	Vector2f SumTable::wholePixels(const Vector2f& distance) const noexcept
+	{
+		return { wholePixels(distance.x), wholePixels(distance.y) };
 	}
 
 	UsingSums::UsingSums(const SumTable& table) noexcept : outer(inUse())
@@ -103,6 +125,11 @@ namespace xge
 
 	Sums sumsFor(const Sums& own) noexcept
 	{
-		return { given().directions.value_or(own.directions), given().distances.value_or(own.distances) };
+		Sums sums = own;
+		sums.directions = given().directions.value_or(own.directions);
+		sums.distances = given().distances.value_or(own.distances);
+		if (given().pulls) { sums.pulls = { { std::string(), *given().pulls } }; }
+		sums.wholeSpeeds = given().wholeSpeeds.value_or(own.wholeSpeeds);
+		return sums;
 	}
 }

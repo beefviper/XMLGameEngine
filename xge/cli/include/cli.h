@@ -10,6 +10,7 @@
 #include "game/computer.h"
 #include "play/physics.h"
 #include "play/sums.h"
+#include "play/ticks.h"
 #include "play/chasing.h"
 #include "play/search.h"
 #include "play/seeing.h"
@@ -106,6 +107,8 @@ namespace xge
 		std::optional<NearWay> nearWay;
 		// How the hard sums are done, whatever the game's <sums> says.
 		GivenSums sums;
+		// --time NAME, --time-rate N: when the game moves.
+		GivenTime time;
 		// --search NAME: how a hunter finds its way through a maze.
 		std::optional<WaySearch> search;
 		// --chase NAME: how a chaser heads for its quarry.

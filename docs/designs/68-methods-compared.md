@@ -4,6 +4,15 @@
 
 Every shipped game under every method: what a frame costs, and what plays differently.
 
+## Where a method is written
+
+It follows from what the method changes.
+
+- **It changes the game,** so it is the game's own, and named in its file: which random numbers make its map, how far a moon drifts.
+- **It changes only the cost.** Then the file may name it, and a program or a [target](../plan.md#3c-targets-with-limits) may take another.
+
+Either way the usual one is used when nothing is said, and `xgecli` can play any game by another, to compare.
+
 ## What it says
 
 - **Finding what is near matters more than which physics.** The sorted list alone takes a third off the usual game's hard sums; small steps in whole numbers a quarter.

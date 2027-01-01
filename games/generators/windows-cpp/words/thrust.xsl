@@ -104,8 +104,15 @@
         <xsl:value-of select="concat('&#9;&#9;', $one, '.acceleration = ')" />
         <xsl:for-each select="pull">
           <xsl:if test="position() &gt; 1"> + </xsl:if>
-          <xsl:value-of select="concat('wayTo(', $one, ', ')" /><xsl:call-template name="nearest-of"><xsl:with-param name="name" select="@object" /><xsl:with-param name="thing" select="$one" /></xsl:call-template><xsl:text>) * </xsl:text>
+          <xsl:variable name="way"><xsl:apply-templates select=".." mode="pull-way" /></xsl:variable>
+          <xsl:value-of select="concat(substring('pullOf(', 1, 7 * ($way = 'verlet')), substring('wayTo(', 1, 6 * ($way != 'verlet')), $one, ', ')" /><xsl:call-template name="nearest-of"><xsl:with-param name="name" select="@object" /><xsl:with-param name="thing" select="$one" /></xsl:call-template>
+          <xsl:choose><xsl:when test="$way = 'verlet'">, </xsl:when><xsl:otherwise>) * </xsl:otherwise></xsl:choose>
           <xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$one" /></xsl:apply-templates>
+          <xsl:choose>
+            <xsl:when test="$way = 'verlet'">)</xsl:when>
+            <xsl:when test="number(.) = floor(number(.))">.0f</xsl:when>
+            <xsl:when test="number(.) = number(.)">f</xsl:when>
+          </xsl:choose>
         </xsl:for-each>
         <xsl:if test="pull and ($thrusts or acceleration)"> + </xsl:if>
         <xsl:if test="acceleration"><xsl:text>sf::Vector2f</xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="'acceleration'" /></xsl:call-template><xsl:if test="$thrusts"> + </xsl:if></xsl:if>
@@ -158,6 +165,7 @@ inline sf::Vector2f wayTo(const Thing&amp; from, const Thing* to)
 	return length > 0 ? <xsl:call-template name="one-long"><xsl:with-param name="way" select="'way'" /><xsl:with-param name="length" select="'length'" /></xsl:call-template> : sf::Vector2f{};
 }
 </xsl:if>
+    <xsl:call-template name="pulled-twice-verbs" />
     <xsl:if test="$driving/thrust/@burn">
 // Burns 60 of its fuel a second; false when there is none left.
 inline bool burn(float&amp; fuel, float seconds)
@@ -169,18 +177,18 @@ inline bool burn(float&amp; fuel, float seconds)
 </xsl:if>
     <xsl:if test="$gaining and not($felt)">
 // What each gains in speed by itself or is pushed to.
-inline void speedUp(const std::vector&lt;Thing*&gt;&amp; things, float seconds)
+inline void speedUp(const std::vector&lt;Thing*&gt;&amp; things, float seconds<xsl:value-of select="$gained-span" />)
 {
 <xsl:choose><xsl:when test="$rubbing">	for (Thing* thing : things)
 	{
 		thing->rest.ago += seconds;
-		if (!lies(*thing)) { thing->velocity += thing->acceleration * seconds; }
+		if (!lies(*thing)) { thing->velocity += thing->acceleration * <xsl:value-of select="$gained-of" />; }
 	}
 </xsl:when><xsl:when test="$footed">	for (Thing* thing : things)
 	{
-		if (!thing->grounded<xsl:if test="$climbs"> &amp;&amp; !thing->climbing</xsl:if>) { thing->velocity += thing->acceleration * seconds; }
+		if (!thing->grounded<xsl:if test="$climbs"> &amp;&amp; !thing->climbing</xsl:if>) { thing->velocity += thing->acceleration * <xsl:value-of select="$gained-of" />; }
 	}
-</xsl:when><xsl:otherwise>	for (Thing* thing : things) { thing->velocity += thing->acceleration * seconds; }
+</xsl:when><xsl:otherwise>	for (Thing* thing : things) { thing->velocity += thing->acceleration * <xsl:value-of select="$gained-of" />; }
 </xsl:otherwise></xsl:choose>}
 </xsl:if>
   </xsl:template>

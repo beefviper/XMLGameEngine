@@ -25,6 +25,7 @@
 function reachOf(thing</xsl:text><xsl:value-of select="$in-time" /><xsl:text>) {
   return 1 + </xsl:text><xsl:if test="not($whole)">seconds * </xsl:if><xsl:text>Math.hypot(</xsl:text><xsl:choose>
       <xsl:when test="$whole">toPixels(thing.wentX ?? 0), toPixels(thing.wentY ?? 0)</xsl:when>
+      <xsl:when test="$whole-speeds">thing.paceX ?? 0, thing.paceY ?? 0</xsl:when>
       <xsl:when test="$striding or $riders">goesX(thing), goesY(thing)</xsl:when>
       <xsl:otherwise>thing.velocityX, thing.velocityY</xsl:otherwise>
     </xsl:choose><xsl:text>)</xsl:text><xsl:if test="$swinging"> + Math.hypot(thing.width, thing.height)</xsl:if><xsl:text>;

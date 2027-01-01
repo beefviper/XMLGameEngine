@@ -15,6 +15,7 @@
 #include "window/painter.h"
 #include "game/random.h"
 #include "play/sums.h"
+#include "play/ticks.h"
 
 #include <string>
 #include <utility>
@@ -49,6 +50,7 @@ namespace xge
 	{
 		std::string file; // it was read from; empty when from none
 		WindowDesc window;
+		TimeWay time;
 		WrittenScreen screen;
 		Physics physics;
 		NearWay nearWay;

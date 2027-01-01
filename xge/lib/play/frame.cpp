@@ -371,6 +371,19 @@ namespace xge
 			}
 		}
 
+		// How much of what a pull gains a speed this step the move is to go
+		// without (Object::Motion::gained): all of it goes by the mean. By euler
+		// it still leans that way, so that what stands on something meets it.
+		float gainedShare(const Object& object) noexcept
+		{
+			switch (sumsInUse().pullsOf(object.objClass))
+			{
+			case Sums::Pulls::Euler: return 2.0f - 2.0f / 1024.0f;
+			case Sums::Pulls::Symplectic: return 0.0f;
+			default: return 1.0f;
+			}
+		}
+
 		// A constant pull (<acceleration>, gravity being one with only a y)
 		// and held thrust (<thrust direction>) both change an object's velocity,
 		// once a frame, before it is moved. Thrust that burns a variable takes
@@ -518,7 +531,7 @@ namespace xge
 				if (drag == 0.0f)
 				{
 					object.velocity += change * t;
-					object.motion.gained = object.velocity - was;
+					object.motion.gained = (object.velocity - was) * gainedShare(object);
 				}
 				else if (std::isinf(drag) || !(t > 0.0f))
 				{
@@ -529,13 +542,13 @@ namespace xge
 				{
 					// In doubles, as what barely touches the water loses so
 					// little that a float would not hold it.
-					const double k = drag;
-					const double whole = t;
+					const auto k = static_cast<double>(drag);
+					const auto whole = static_cast<double>(t);
 					const double lost = -std::expm1(-k * whole) / k;
 					const auto lag = static_cast<float>((whole - lost) / k);
 					object.velocity = was * kept(drag) + change * static_cast<float>(lost);
 					const Vector2f mean = (was * static_cast<float>(lost) + change * lag) * (1.0f / t);
-					object.motion.gained = (object.velocity - mean) * 2.0f;
+					object.motion.gained = (object.velocity - mean) * (2.0f * gainedShare(object));
 				}
 			}
 		}
@@ -691,15 +704,28 @@ namespace xge
 				if (!rules.inPlay(object)) { return; }
 
 				const Vector2f middle = middleOf(object);
-				for (const auto& [name, strength] : pull->toward)
+				const auto pulledAt = [&](const Vector2f& place)
 				{
-					const Object* toward = nearestInPlay(objects, object, name, inPlay);
-					if (!toward) { continue; }
-					if (const auto way = wayTo(middle, middleOf(*toward)))
+					Vector2f gains;
+					for (const auto& [name, strength] : pull->toward)
 					{
-						object.velocity = object.velocity + *way * (strength * t);
-						object.motion.gained += *way * (strength * t);
+						const Object* toward = nearestInPlay(objects, object, name, inPlay);
+						if (!toward) { continue; }
+						if (const auto way = wayTo(place, middleOf(*toward))) { gains += *way * (strength * t); }
 					}
+					return gains;
+				};
+				const Vector2f gains = pulledAt(middle);
+				object.velocity += gains;
+				object.motion.gained += gains * gainedShare(object);
+				if (!pull->toward.empty() && sumsInUse().pullsOf(object.objClass) == Sums::Pulls::Verlet)
+				{
+					// The pull where the step ends, were nothing touched on the
+					// way: the speed gains the mean of the two, and the move
+					// stays what the first gave it.
+					const Vector2f more = pulledAt(middle + sweptMotion(object, t)) - gains;
+					object.velocity += more * 0.5f;
+					object.motion.gained += more;
 				}
 
 				if (pull->seek.empty()) { return; }
@@ -728,9 +754,9 @@ namespace xge
 				const Object::Aloft* aloft = &part;
 				if (!aloft->has || !rules.inPlay(object)) { return; }
 				// A constant fall: the altitude goes by the mean of the rise
-				// before and after.
+				// before and after, or as the game's <pulls> say.
 				const float fall = aloft->fall * t;
-				object.altitude += (object.rise - fall * 0.5f) * t;
+				object.altitude += (object.rise - fall * (1.0f - gainedShare(object) * 0.5f)) * t;
 				object.rise -= fall;
 				if (object.altitude > 0.0f) { return; }
 				object.altitude = 0.0f;

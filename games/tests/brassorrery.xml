@@ -1,0 +1,209 @@
+<!-- brassorrery.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  What Brass Orrery should do.
+
+  The spoon winds up 70 a second, and a flick of 59 straight up keeps a marble on its
+  circle.
+-->
+<tests game="brassorrery" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts it, with five marbles and two to keep going round</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="table" variable="tray"><equal>5</equal></expect>
+    <expect object="table" variable="want"><equal>2</equal></expect>
+  </test>
+
+  <!-- the spoon -->
+
+  <test name="winds" from="playing">
+    <says>Space held winds the spoon up, and no further than 100</says>
+    <press button="space" />
+    <wait>0.5</wait>
+    <expect object="spoon" variable="power"><above>30</above></expect>
+    <expect object="spoon" variable="power"><below>40</below></expect>
+    <wait>1.5</wait>
+    <expect object="spoon" variable="power"><equal>100</equal></expect>
+  </test>
+
+  <test name="turns" from="playing">
+    <says>a and d turn it, and the arrows do</says>
+    <press button="d" /> <wait>0.5</wait> <release button="d" />
+    <expect object="spoon" variable="heading"><above>40</above></expect>
+    <expect object="spoon" variable="heading"><below>50</below></expect>
+    <press button="left" /> <wait>1</wait> <release button="left" />
+    <expect object="spoon" variable="heading"><above>310</above></expect>
+    <expect object="spoon" variable="heading"><below>320</below></expect>
+  </test>
+
+  <test name="flicked" from="playing">
+    <says>let go it flicks a marble, the first of glass, and the next is of tin</says>
+    <press button="space" /> <wait>0.843</wait> <release button="space" />
+    <expect object="glass.1"><shown /><within>0.1</within></expect>
+    <expect object="table" variable="tray"><equal>4</equal></expect>
+    <expect object="spoon" variable="power"><equal>0</equal></expect>
+    <expect object="spoon" variable="next"><equal>2</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="kinds" from="flicked">
+    <says>then one of lead, and glass again</says>
+    <press button="space" /> <wait>0.5</wait> <release button="space" />
+    <expect object="tin.1"><shown /><within>0.1</within></expect>
+    <wait>0.3</wait>
+    <press button="space" /> <wait>0.5</wait> <release button="space" />
+    <expect object="lead.1"><shown /><within>0.1</within></expect>
+    <expect object="spoon" variable="next"><equal>1</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="empty" from="playing">
+    <says>with none in the tray nothing is flicked</says>
+    <set variable="table.tray">0</set>
+    <press button="space" /> <wait>0.8</wait> <release button="space" />
+    <wait>0.1</wait>
+    <expect object="glass" total="count"><equal>0</equal></expect>
+    <expect object="table" variable="tray"><equal>0</equal></expect>
+  </test>
+
+  <!-- marbles -->
+
+  <test name="counts" from="flicked">
+    <says>one counts once it has gone round for five seconds, and shines</says>
+    <expect object="table" variable="circling"><equal>0</equal><for>4.5</for></expect>
+    <expect object="table" variable="circling"><equal>1</equal><within>1</within></expect>
+    <expect object="glass.1" sprite="shining" />
+  </test>
+
+  <test name="burns" from="playing">
+    <says>too soft, and it falls into the sun</says>
+    <press button="space" /> <wait>0.1</wait> <release button="space" />
+    <expect object="glass.1"><shown /><within>0.1</within></expect>
+    <expect sound="burn"><within>3</within></expect>
+    <expect object="glass.1"><hidden /><within>0.1</within></expect>
+    <expect object="table" variable="circling"><equal>0</equal><for>3</for></expect>
+  </test>
+
+  <test name="flies" from="playing">
+    <says>too hard, and it rolls off the table</says>
+    <press button="space" /> <wait>1.6</wait> <release button="space" />
+    <expect object="glass.1"><shown /><within>0.1</within></expect>
+    <expect sound="off"><within>4</within></expect>
+    <expect object="glass.1"><hidden /><within>0.1</within></expect>
+  </test>
+
+  <test name="lost" from="counts">
+    <says>one that counted and is lost counts no more</says>
+    <set variable="glass.1.x">sun.x</set> <set variable="glass.1.y">sun.y</set>
+    <expect object="table" variable="circling"><equal>0</equal><within>0.2</within></expect>
+    <expect object="glass.1"><hidden /></expect>
+  </test>
+
+  <test name="knocks" from="flicked">
+    <says>a marble that meets the moon is knocked off it, and the moon goes on as it went</says>
+    <set variable="glass.1.velocity.x">0</set> <set variable="glass.1.velocity.y">0</set>
+    <set variable="moon.x">388</set> <set variable="moon.y">158</set> <set variable="moon.velocity.x">0</set> <set variable="moon.velocity.y">0</set>
+    <set variable="glass.1.x">394</set> <set variable="glass.1.y">130</set> <set variable="glass.1.velocity.y">200</set>
+    <expect sound="click"><within>0.2</within></expect>
+    <expect object="glass.1" variable="velocity.y"><below>-100</below></expect>
+    <expect object="moon" variable="velocity.y"><below>100</below></expect>
+  </test>
+
+  <test name="moon" from="playing">
+    <says>the moon keeps to its circle</says>
+    <expect object="moon" distance="sun"><above>148</above><for>20</for></expect>
+    <expect object="moon" distance="sun"><below>152</below></expect>
+  </test>
+
+  <!-- what the marbles are made of, and the ticks -->
+
+  <test name="slow">
+    <says>t picks the ticks a second: 60, 30, 15 and round again</says>
+    <tap button="t" />
+    <expect object="options" variable="ticks"><equal>30</equal></expect>
+    <tap button="t" />
+    <expect object="options" variable="ticks"><equal>15</equal></expect>
+    <tap button="t" />
+    <expect object="options" variable="ticks"><equal>60</equal></expect>
+  </test>
+
+  <test name="alltin">
+    <says>m picks what all of them are: glass, tin, lead, each in turn</says>
+    <tap button="m" /> <tap button="m" />
+    <tap button="num1" />
+    <wait>0.2</wait>
+    <press button="space" /> <wait>0.843</wait> <release button="space" />
+    <expect object="tin.1"><shown /><within>0.1</within></expect>
+    <expect object="spoon" variable="next"><equal>2</equal><for>0.3</for></expect>
+  </test>
+
+  <test name="holds">
+    <says>fifteen ticks a second are enough for glass to keep to its circle</says>
+    <tap button="t" /> <tap button="t" />
+    <tap button="num1" />
+    <wait>0.2</wait>
+    <press button="space" /> <wait>0.843</wait> <release button="space" />
+    <expect object="glass.1"><shown /><within>0.2</within></expect>
+    <set variable="table.want">0</set>
+    <set variable="moon.x">100000</set>
+    <expect object="glass.1" distance="sun"><above>205</above><for>20</for></expect>
+    <expect object="glass.1" distance="sun"><below>255</below></expect>
+  </test>
+
+  <test name="drifts">
+    <says>and far too few for tin, which is off the table in no time</says>
+    <tap button="t" /> <tap button="t" /> <tap button="m" /> <tap button="m" />
+    <tap button="num1" />
+    <wait>0.2</wait>
+    <press button="space" /> <wait>0.843</wait> <release button="space" />
+    <expect object="tin.1"><shown /><within>0.2</within></expect>
+    <expect object="tin.1"><hidden /><within>12</within></expect>
+  </test>
+
+  <!-- the bell -->
+
+  <test name="enough" from="playing">
+    <says>at the bell each marble going round is 100 points, there are three more in the tray, and it wants two more of them</says>
+    <set variable="table.circling">2</set>
+    <wait>24</wait>
+    <expect object="table" variable="score"><equal>0</equal></expect>
+    <expect object="table" variable="score"><equal>200</equal><within>1.5</within></expect>
+    <expect object="table" variable="tray"><equal>8</equal></expect>
+    <expect object="table" variable="want"><equal>4</equal></expect>
+    <expect state="playing" />
+  </test>
+
+  <test name="toofew" from="playing">
+    <says>with too few of them it has run down, and Space goes back to the title</says>
+    <expect state="playing"><for>24</for></expect>
+    <expect state="over"><within>1.5</within></expect>
+    <tap button="space" />
+    <expect state="title" />
+  </test>
+
+  <test name="paused" from="flicked">
+    <says>pause stops all of it</says>
+    <wait>0.3</wait>
+    <tap button="pause" />
+    <expect state="paused" />
+  </test>
+
+  <test name="goeson" from="paused">
+    <says>all of it stays as it was, until pause again</says>
+    <wait>1</wait>
+    <expect same="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+  <test name="demo">
+    <says>the title left alone for ten seconds plays the demo</says>
+    <wait>9.5</wait>
+    <expect state="title" />
+    <expect state="playing"><within>4</within></expect>
+  </test>
+</tests>

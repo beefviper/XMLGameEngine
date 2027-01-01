@@ -125,11 +125,12 @@ inline void feel(const std::vector&lt;Thing*&gt;&amp; things, float seconds)
 
 // What is pushed gains speed, and what drags, or is in the air or the water, loses half
 // of it every so many seconds.
-inline void changeSpeeds(const std::vector&lt;Thing*&gt;&amp; things, float seconds)
+inline void changeSpeeds(const std::vector&lt;Thing*&gt;&amp; things, float <xsl:choose><xsl:when test="$gains-when = 'each'">whole, bool before</xsl:when><xsl:otherwise>seconds</xsl:otherwise></xsl:choose>)
 {
 	for (Thing* thing : things)
 	{
-<xsl:if test="$rubbing">		thing->rest.ago += seconds;
+<xsl:if test="$gains-when = 'each'">		const float seconds = shareOf(*thing, whole, before);
+</xsl:if><xsl:if test="$rubbing">		thing->rest.ago += seconds;
 		if (lies(*thing)) { continue; }
 </xsl:if><xsl:if test="$footed">		if (thing->grounded<xsl:if test="$climbs"> || thing->climbing</xsl:if>) { continue; }
 </xsl:if><xsl:if test="$gaining or $zones">		sf::Vector2f push = <xsl:choose>

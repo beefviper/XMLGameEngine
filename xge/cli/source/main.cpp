@@ -51,6 +51,7 @@ int main(int argc, char* argv[])
 		xge::givePhysics(options.physics);
 		xge::giveNearWay(options.nearWay);
 		xge::giveSums(options.sums);
+		xge::giveTime(options.time);
 		xge::giveSearch(options.search);
 		xge::giveLookahead(options.lookahead);
 		xge::giveChase(options.chase);
@@ -194,6 +195,7 @@ int main(int argc, char* argv[])
 		request.physics = options.physics;
 		request.nearWay = options.nearWay;
 		request.sums = options.sums;
+		request.time = options.time;
 		request.search = options.search;
 		request.lookahead = options.lookahead;
 		request.chase = options.chase;

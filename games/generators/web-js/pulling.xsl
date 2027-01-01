@@ -11,6 +11,8 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="pulled" select="$movable[ancestor-or-self::*[pull]]" />
+  <!-- some are looked at again after the move, and some are not -->
+  <xsl:variable name="pulls-differ" select="$pulled-twice and $ways-to-pull[@class][(@method = 'verlet') != ($usual-pull = 'verlet')]" />
   <xsl:variable name="seeking" select="$movable[ancestor-or-self::*[seek]]" />
   <xsl:variable name="pullers" select="//objects//*[self::object or self::group][pull or seek][.//sprite or ancestor::*/sprite]" />
 
@@ -31,6 +33,16 @@
     </xsl:for-each>
   </xsl:template>
 
+  <xsl:template name="drawn-list">
+    <xsl:choose>
+      <xsl:when test="$gathered">current().movers</xsl:when>
+      <xsl:when test="$staged and $some-still">current().moving ?? current().things</xsl:when>
+      <xsl:when test="$staged">current().things</xsl:when>
+      <xsl:when test="$some-still">moving</xsl:when>
+      <xsl:otherwise>things</xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:template name="pulling">
     <xsl:if test="$pulled | $seeking">
       <xsl:for-each select="$pullers">
@@ -49,6 +61,10 @@
           <xsl:apply-templates select="." mode="target"><xsl:with-param name="it" select="$one" /></xsl:apply-templates>
           <xsl:text>, </xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="wrap" select="1 * boolean(self::seek)" /></xsl:apply-templates>
           <xsl:if test="self::seek"> * seconds</xsl:if>
+          <xsl:if test="self::pull and $pulls-differ">
+            <xsl:variable name="way"><xsl:apply-templates select=".." mode="pull-way" /></xsl:variable>
+            <xsl:if test="$way = 'verlet'">, true</xsl:if>
+          </xsl:if>
           <xsl:text>);&#10;</xsl:text>
         </xsl:for-each>
         <xsl:text>}&#10;</xsl:text>
@@ -56,12 +72,16 @@
       <xsl:if test="$pulled">
         <xsl:text>
 // Pushes a thing towards another: what it gains in speed each second.
-function pull(thing, other, push) {
+function pull(thing, other, push</xsl:text><xsl:if test="$pulls-differ">, again</xsl:if><xsl:text>) {
   if (!other) return;
   const { x, y } = wayTo(thing, other);
   thing.accelerationX += x * push;
   thing.accelerationY += y * push;
-}
+</xsl:text>
+        <xsl:if test="$pulled-twice">
+          <xsl:value-of select="concat('  ', substring('if (again) ', 1, 99 * boolean($pulls-differ)), 'thing.pulledBy = { other, push, x, y };&#10;')" />
+        </xsl:if>
+        <xsl:text>}
 </xsl:text>
       </xsl:if>
       <xsl:if test="$seeking">
@@ -88,14 +108,7 @@ function seek(thing, other, most) {
       <xsl:if test="not(//aim or //chase or //flock)"><xsl:call-template name="aiming" /></xsl:if>
       <xsl:text>
 function drawAllTo(seconds) {
-  for (const thing of </xsl:text>
-      <xsl:choose>
-        <xsl:when test="$gathered">current().movers</xsl:when>
-        <xsl:when test="$staged and $some-still">current().moving ?? current().things</xsl:when>
-        <xsl:when test="$staged">current().things</xsl:when>
-        <xsl:when test="$some-still">moving</xsl:when>
-        <xsl:otherwise>things</xsl:otherwise>
-      </xsl:choose>
+  for (const thing of </xsl:text><xsl:call-template name="drawn-list" />
       <xsl:text>) </xsl:text><xsl:if test="$hides">if (thing.visible) </xsl:if><xsl:text>thing.drawnTo?.(thing, seconds);
 }
 </xsl:text>

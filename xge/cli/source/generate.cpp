@@ -449,6 +449,44 @@ namespace xge
 				dropChild(sums, "distances");
 				sayMethod(newChild(sums, "distances"), nameIn(kDistanceNames, *given.distances));
 			}
+			if (given.pulls)
+			{
+				while (childNamed(sums, "pulls")) { dropChild(sums, "pulls"); }
+				sayMethod(newChild(sums, "pulls"), nameIn(kPullNames, *given.pulls));
+			}
+			if (given.wholeSpeeds)
+			{
+				dropChild(sums, "speeds");
+				sayMethod(newChild(sums, "speeds"), nameIn(kSpeedNames, *given.wholeSpeeds));
+			}
+		}
+
+		bool movesInTicks(xmlNode* game)
+		{
+			xmlNode* time = childNamed(game, "time");
+			if (!time) { return false; }
+			xmlChar* method = xmlGetProp(time, xml("method"));
+			const bool ticks = method && xmlStrcmp(method, xml("passed")) != 0;
+			xmlFree(method);
+			return ticks;
+		}
+
+		void sayTime(xmlNode* game, const GivenTime& given)
+		{
+			xmlNode* time = childNamed(game, "time");
+			if (!time) { time = xmlAddNextSibling(childNamed(game, "window"), xmlNewNode(nullptr, xml("time"))); }
+			if (!given.method && !movesInTicks(game)) { sayMethod(time, "ticks"); }
+			if (given.method) { sayMethod(time, nameIn(kTimeNames, *given.method)); }
+			if (given.method == TimeWay::Method::Passed)
+			{
+				dropChild(time, "rate");
+				dropChild(time, "between");
+			}
+			else if (given.rate)
+			{
+				dropChild(time, "rate");
+				sayNumberFirst(time, "rate", *given.rate);
+			}
 		}
 
 		// Hardware leaves nothing out of a line.
@@ -470,7 +508,9 @@ namespace xge
 			if (request.sight) { saySights(game, *request.sight); }
 			if (request.screen) { sayScreen(game, *request.screen); }
 			if (request.lookahead) { sayLookaheads(game, *request.lookahead); }
-			if (request.sums.directions || request.sums.distances) { saySums(request.sums, game); }
+			if (request.sums.directions || request.sums.distances || request.sums.pulls || request.sums.wholeSpeeds) { saySums(request.sums, game); }
+			const bool needsTicks = request.sums.wholeSpeeds.value_or(false) && !movesInTicks(game);
+			if (request.time.method || request.time.rate || needsTicks) { sayTime(game, request.time); }
 			if (!request.physics && !request.nearWay) { return; }
 
 			xmlNode* physics = childNamed(game, "physics");

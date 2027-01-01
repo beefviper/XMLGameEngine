@@ -357,7 +357,7 @@
 
   <!-- in verbs.h -->
   <xsl:template name="touching">
-    <xsl:variable name="speed-of"><xsl:choose><xsl:when test="$riders or $striders">going</xsl:when><xsl:otherwise>thing.velocity</xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:variable name="speed-of"><xsl:choose><xsl:when test="$riders or $striders or $whole-speeds">going</xsl:when><xsl:otherwise>thing.velocity</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:variable name="box-one"><xsl:choose><xsl:when test="$boxed and not($pixels)">its</xsl:when><xsl:otherwise>one</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:variable name="box-other"><xsl:choose><xsl:when test="$boxed and not($pixels)">others</xsl:when><xsl:otherwise>other</xsl:otherwise></xsl:choose></xsl:variable>
 <xsl:call-template name="motion-verb" /><xsl:if test="$placing">
@@ -671,7 +671,7 @@ inline std::optional&lt;Meeting&gt; touching(const Thing&amp; one, const Thing&a
 </xsl:otherwise></xsl:choose>inline std::optional&lt;float&gt; reaching(const Thing&amp; thing, Side side, float seconds)
 {
 	if (<xsl:if test="$dying">!thing.visible || </xsl:if><xsl:if test="$rooms">!thing.here || </xsl:if><xsl:if test="$untouched">!thing.touchable || </xsl:if><xsl:if test="$leaps">thing.leap || </xsl:if><xsl:variable name="apart" select="$swinging and ($dying or $rooms or $untouched or $leaps) and not($placing)" /><xsl:if test="$apart">(</xsl:if><xsl:call-template name="still"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template><xsl:if test="$apart">)</xsl:if>) { return std::nullopt; }
-<xsl:if test="$riders or $striders">	const sf::Vector2f going = motion(thing);
+<xsl:if test="$riders or $striders or $whole-speeds">	const sf::Vector2f going = motion(thing);
 </xsl:if>	float distance = 0;
 	float speed = 0;
 	switch (side)

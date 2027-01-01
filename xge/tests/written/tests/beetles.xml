@@ -1,0 +1,39 @@
+<!-- beetles.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!-- What Beetles should do. -->
+<tests game="beetles" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="walk">
+    <says>two and a half pixels a tick are three, and a third of one is one every third tick</says>
+    <wait>1</wait>
+    <expect object="quick" variable="x"><atleast>194</atleast></expect> <expect object="quick" variable="x"><atmost>203</atmost></expect>
+    <expect object="slow" variable="x"><atleast>39</atleast></expect> <expect object="slow" variable="x"><atmost>41</atmost></expect>
+  </test>
+
+  <test name="rides">
+    <says>what stands on the belt stays on it, and goes a pixel a tick with it</says>
+    <wait>2</wait>
+    <expect object="rider" variable="y"><atleast>189</atleast></expect> <expect object="rider" variable="y"><atmost>191</atmost></expect>
+    <expect object="rider" variable="x"><atleast>155</atleast></expect> <expect object="rider" variable="x"><atmost>161</atmost></expect>
+  </test>
+
+  <test name="hops">
+    <says>Space sends it off the belt, and its pull brings it back on to it</says>
+    <wait>0.5</wait>
+    <tap button="space" />
+    <wait>0.3</wait>
+    <expect object="rider" variable="y"><below>170</below></expect>
+    <wait>0.7</wait>
+    <expect object="rider" variable="y"><atleast>189</atleast></expect> <expect object="rider" variable="y"><atmost>191</atmost></expect>
+  </test>
+
+  <test name="falls">
+    <says>the gnat gains speed as it falls</says>
+    <wait>1</wait>
+    <expect object="gnat" variable="velocity.y"><atleast>116</atleast></expect> <expect object="gnat" variable="velocity.y"><atmost>121</atmost></expect>
+    <expect object="gnat" variable="y"><above>70</above></expect> <expect object="gnat" variable="y"><below>90</below></expect>
+  </test>
+</tests>

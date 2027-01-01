@@ -24,6 +24,7 @@
 #include "game/goals.h"
 #include "play/seeing.h"
 #include "play/sums.h"
+#include "play/ticks.h"
 
 #include <functional>
 #include <string>
@@ -75,6 +76,9 @@ namespace xge
 		// How its near pairs are found from now on, in place of what its file says.
 		void findBy(const std::optional<NearWay>& how) noexcept { foundBy = how; }
 		NearWay nearWay() const noexcept override { return foundBy.value_or(ownNearWay); }
+		// When it moves, and its ticks a second (a <rate> may change as it goes).
+		const TimeWay& timeBy() const noexcept { return ownTime; }
+		int ticksASecond();
 		// Its <screen>, and how it is drawn from now on, in place of what that says.
 		const WrittenScreen& screen() const noexcept { return ownScreen; }
 		void drawBy(std::optional<DrawWay> how) noexcept { shownBy = how; }
@@ -954,6 +958,7 @@ namespace xge
 		std::uint64_t ticksPlayed = 0;   // sixtieths of a second, for those that take turns
 		float tickOwed = 0.0f;
 
+		TimeWay ownTime;
 		WrittenScreen ownScreen; // its file's <screen>
 		std::vector<Name> screenClasses; // those its <most>s name, in order
 		std::optional<DrawWay> shownBy{ givenDrawWay() };
@@ -1050,6 +1055,8 @@ namespace xge
 		void checkDemo(void) const;
 		// Each <most> names a class that something has, and a number.
 		void checkScreen();
+		// The same of its <time> and its <pulls>.
+		void checkTime(const Sums& written);
 
 		// One player's own game while another plays (see startTurns): every
 		// object (those the game keeps are left alone), every state's and

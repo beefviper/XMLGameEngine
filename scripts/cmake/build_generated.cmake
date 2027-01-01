@@ -38,7 +38,7 @@ if (GENERATE STREQUAL "web-js")
 	endif()
 	if (PLAYED)
 		execute_process(
-			COMMAND "${XGECLI}" "${GAME}" --generate ${GENERATE} --answers -o "${OUTPUT}"
+			COMMAND "${XGECLI}" "${GAME}" --generate ${GENERATE} ${methods} --answers -o "${OUTPUT}"
 			WORKING_DIRECTORY "${xgecli_dir}"
 			COMMAND_ERROR_IS_FATAL ANY OUTPUT_QUIET)
 		set(player "\"${NODE}\" \"${CHECKS}/player.js\" \"${OUTPUT}/${name}.html\" \"${OUTPUT}/tests/answers.js\"")
@@ -50,7 +50,7 @@ else()
 	set(build "${OUTPUT}/build")
 	if (PLAYED)
 		execute_process(
-			COMMAND "${XGECLI}" "${GAME}" --generate ${GENERATE} --answers -o "${build}/played"
+			COMMAND "${XGECLI}" "${GAME}" --generate ${GENERATE} ${methods} --answers -o "${build}/played"
 			WORKING_DIRECTORY "${xgecli_dir}"
 			COMMAND_ERROR_IS_FATAL ANY OUTPUT_QUIET)
 	endif()

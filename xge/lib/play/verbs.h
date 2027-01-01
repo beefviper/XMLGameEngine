@@ -11,6 +11,7 @@
 #include "game/types.h"
 #include "play/geometry.h"
 #include "play/ripple.h"
+#include "play/sums.h"
 
 #include <string>
 #include <vector>
@@ -71,6 +72,16 @@ namespace xge
 	// constant pull moves it v t + a t t / 2 however the time is cut.
 	inline Vector2f sweptMotion(const Object& object, float t) noexcept
 	{
+		if (const SumTable& sums = sumsInUse(); sums.inWholePixels())
+		{
+			// What it rides goes by its own whole pixels, so it keeps its place there.
+			// In a step that gives it no pixel it only leans that way: what stands
+			// on something, pulled, still meets it.
+			constexpr float kLean = 1e-6f;
+			const Vector2f goes = motionOf(object, t);
+			const Vector2f pixels = sums.wholePixels(goes - object.riding * t - object.motion.gained * (t * 0.5f)) + sums.wholePixels(object.riding * t);
+			return { pixels.x == 0.0f ? goes.x * kLean : pixels.x, pixels.y == 0.0f ? goes.y * kLean : pixels.y };
+		}
 		if (object.animation.frames.shows().stepped || object.motion.gained == Vector2f{}) { return motionOf(object, t); }
 		return motionOf(object, t) - object.motion.gained * (t * 0.5f);
 	}

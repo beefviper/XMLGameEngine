@@ -19,7 +19,7 @@
   <xsl:variable name="coarse" select="$whole and /game/physics/fraction and $bits &lt; 16" />
   <xsl:variable name="place"><xsl:choose><xsl:when test="$coarse">placeOf</xsl:when><xsl:otherwise>toWhole</xsl:otherwise></xsl:choose></xsl:variable>
   <!-- what a part of a thing has of it besides where it is -->
-  <xsl:variable name="went-too" select="concat(substring(', wentX, wentY', 1, 14 * $whole), substring(', paceX, paceY', 1, 14 * $coarse))" />
+  <xsl:variable name="went-too" select="concat(substring(', wentX, wentY', 1, 14 * $whole), substring(', paceX, paceY', 1, 14 * boolean($coarse or $whole-speeds)))" />
   <!-- what the length of a move is given in -->
   <xsl:variable name="span"><xsl:choose><xsl:when test="$whole">gone</xsl:when><xsl:otherwise>seconds</xsl:otherwise></xsl:choose></xsl:variable>
 

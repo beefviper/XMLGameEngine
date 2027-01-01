@@ -10,8 +10,10 @@ One `<game>` root, its children in this order (the schema enforces it):
 <game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="../xgedef.xsd">
   <window name="Volley"> ... </window>   <!-- size, scale, background, frame rate -->
+  <time method="ticks" />              <!-- optional: when the game moves -->
+  <screen method="whole" />            <!-- optional: how a frame is drawn -->
   <physics method="stepped" />         <!-- optional: how things are moved -->
-  <sums> ... </sums>                   <!-- optional: how angles and distances are worked out -->
+  <sums> ... </sums>                   <!-- optional: how angles, distances and pulls are worked out -->
   <random method="register" />         <!-- optional, one or more: how random numbers are made -->
   <variables> ... </variables>         <!-- numbers the whole game uses -->
   <paths> ... </paths>                 <!-- optional: routes objects fly -->
@@ -263,6 +265,29 @@ Names are dotted, and every dot means "inside":
 | `<fullscreen />` | a window | starts on the whole screen; the [`<fullscreen />` command](commands.md#flow) goes to it and back |
 | `<framerate>` | 60 | the most frames a second, 1 or more. Each frame plays the time that passed, so the game's speed does not change with it; a slow game keeps 60 and steps on a timer |
 
+## Time
+
+When the game moves. Optional, right after the window; a game without it plays, each frame, the time that passed since the one before.
+
+```xml
+<time method="ticks">
+  <rate>50</rate>      <!-- ticks a second, 60 when left out -->
+  <between />          <!-- drawn on the way from one tick to the next -->
+</time>
+```
+
+| `method=` | How |
+|---|---|
+| `passed`, the same as no `<time>` | each frame plays the time that passed |
+| `ticks` | in ticks of one length, as many as the time that passed holds: none in some frames, several in a slow one |
+| `frames` | the same, but one a frame at most, so a machine too slow for the rate slows the game |
+
+- A tick is a whole step of the game: keys, timers, moves, touches and rules. Every number in the game stays one a second.
+- `<rate>` is 4 to 1000, or the name of a number (`options.ticks`), which may change in play.
+- With `<between />` what moves is drawn part way from where the last tick left it to where it is: smooth on any screen, and up to a tick late. Only the drawing changes.
+
+`xgecli --time` and `--time-rate` play any game another way. Brass Orrery (`brassorrery.xml`) has a key for its ticks. Why: [moving in time](../designs/76-moving-in-time.md).
+
 ## Screen
 
 How a frame is drawn. Optional, after the window; a game without it is drawn by the window's library, as most are:
@@ -333,12 +358,15 @@ How everything is moved and its touches found. Optional, after the window:
 
 ## Sums
 
-How two hard sums are done, each as an old machine would. Optional, after the physics:
+How a few sums are done: two hard ones as an old machine would, how a pull is added up, and how far a speed goes. Optional, after the physics:
 
 ```xml
 <sums>
   <angles method="table"><directions>32</directions></angles>
   <distances method="rough" />
+  <pulls method="euler" />
+  <pulls class="moon" method="verlet" />
+  <speeds method="pixels" />
 </sums>
 ```
 
@@ -348,10 +376,18 @@ How two hard sums are done, each as an old machine would. Optional, after the ph
 | | `table` | there are so many `<directions>`, 32 when left out, and the sine of each is looked up. A heading, an aim, a chase and a bounce off a paddle take the nearest one, found by comparing |
 | `<distances>` | `exact`, the same as none | the square root |
 | | `rough` | the longer side and half the shorter: right along a side, up to an eighth too far between |
+| `<pulls>` | `verlet`, the same as none | a step goes by the mean of the speed before and after, and a pull toward a thing is the mean of what it is where the step begins and ends. What goes round a sun keeps to its way |
+| | `exact` | the same, with every pull as it was at the start: what goes round drifts outward |
+| | `euler` | moved, then pulled: a jump goes a little higher, and what goes round drifts out twice as fast |
+| | `symplectic` | pulled, then moved: a jump goes a little lower, and what goes round wobbles and stays |
+| `<speeds>` | `exact`, the same as none | any part of a pixel |
+| | `pixels` | whole pixels a tick, rounded, a slower thing one every so many ticks. Needs a [`<time>`](#time) of ticks |
 
 - `<directions>` is a multiple of 4, from 4 to 256.
 - What swings, turns about a pivot or hangs goes through every angle, by either.
-- These change how a game plays: a shot goes a little beside its mark, and what chases slantwise is slower. `xgecli --directions` and `--distances` play any game by another.
+- `<pulls>` are `<pull>`, `<acceleration>`, `<thrust>`, `<gravity>` and the `<fall>` of a thing with an altitude. With a `class=` they are for that class only; there may be several, and one without.
+- By `pixels` a speed is what it rounds to: at 60 ticks a second 150 is 2.5 pixels a tick and goes 3, so pick speeds that come out whole.
+- These change how a game plays: a shot goes a little beside its mark, and what chases slantwise is slower. `xgecli --directions`, `--distances`, `--pulls` and `--speeds` play any game by another.
 
 ## Random numbers
 

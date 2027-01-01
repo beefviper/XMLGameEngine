@@ -71,13 +71,12 @@ namespace
 	// or it goes from the schema.
 	const std::map<std::string, std::string> kUnused{
 		{ "physics", "each shipped game plays the same by any of them, and is written out as swept" },
-		{ "rate", "physics' own" },
 		{ "nearby", "physics' own; it matters to a crowd larger than any game has" },
 		{ "fraction", "physics' own" },
-		{ "sums", "how a much weaker machine would do them; it changes where a shot goes" },
-		{ "angles", "sums' own" },
+		{ "angles", "sums' own; how a much weaker machine would do them, which changes where a shot goes" },
 		{ "directions", "sums' own" },
 		{ "distances", "sums' own" },
+		{ "speeds", "sums' own; it changes how fast a game goes" },
 		{ "modulo", "how a congruential draws; no shipped game is made of one" },
 		{ "shifts", "for a machine that cannot look at a whole crowd in a frame" },
 		{ "tiles", "for one that cannot search a whole maze in a frame" },

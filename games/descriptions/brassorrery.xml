@@ -1,0 +1,405 @@
+<!-- brassorrery.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Brass Orrery, an original game of marbles and gravity: a clockmaker's blue table with a
+  brass sun in the middle that pulls at everything on it. Flick marbles so that they
+  go round it. Too hard, and one rolls off the table; too soft, and it falls into the
+  sun. One that has been round for a while shines, and counts.
+
+  Each time the bell rings as many marbles as it says have to be going round: each is
+  100 points, and the sun gets three more marbles and wants two more of them. They
+  knock each other about, and a moon of lead goes round among them.
+
+  A and D (or left and right) turn the spoon, Space held winds it up and let go
+  flicks. 1 starts, Space plays again, Pause pauses. On the title M picks what the
+  marbles are made of and T how many times a second the clockwork ticks.
+
+  How it is written:
+  * The marbles have a <pull> towards the sun and nothing else. What tells glass, tin
+    and lead apart is only how their pull is added up (<pulls> in <sums>): glass keeps
+    to its way round, tin drifts out a little with every turn, as a game does that
+    moves first and adds after, and lead wobbles.
+  * <time> has the game go in ticks, and their <rate> is a number the title sets: at
+    fifteen a second tin is soon off the table and glass still is not. With <between />
+    it looks as smooth at fifteen as at sixty.
+  * A marble counts from five seconds after it was flicked (a <timer>), so a last one
+    just before the bell is of no use.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Brass Orrery">
+    <width>800</width>
+    <height>600</height>
+    <background>darkblue</background>
+  </window>
+  <time method="ticks">
+    <rate>options.ticks</rate>
+    <between />
+  </time>
+  <sums>
+    <pulls class="tin" method="euler" />
+    <pulls class="lead" method="symplectic" />
+  </sums>
+  <variables>
+    <variable name="pull">240</variable>
+    <!-- the middle of the table, and how far from it the spoon and the moon are -->
+    <variable name="middlex">400</variable>
+    <variable name="middley">320</variable>
+    <variable name="reach">230</variable>
+    <variable name="orbit">150</variable>
+    <!-- on a circle that far out: the square root of 240 times 150 -->
+    <variable name="moonspeed">189.74</variable>
+    <!-- a flick: 100 is as hard as it goes, and 59 keeps a marble on its circle -->
+    <variable name="wind">70</variable>
+    <variable name="flick">4</variable>
+    <variable name="turnrate">90</variable>
+    <variable name="turn">25</variable>       <!-- seconds from bell to bell -->
+    <variable name="settle">5</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>84</size><color>gold</color></style>
+    <style name="prompt"><size>34</size><color>white</color></style>
+    <style name="help"><size>22</size><color>lightgrey</color></style>
+    <style name="hud"><size>24</size><color>gold</color></style>
+  </styles>
+  <objects>
+    <object name="marble">
+      <sprite name="new"><circle><radius>6</radius><color>grey</color></circle></sprite>
+      <mass>1</mass>
+      <pull object="sun">pull</pull>
+      <collisions>
+        <collision edge="all"><trigger action="lost" /><play sound="off" /></collision>
+        <collision object="sun"><trigger action="lost" /><play sound="burn" /></collision>
+        <collision class="glass"><knock /><play sound="click" /></collision>
+        <collision class="tin"><knock /><play sound="click" /></collision>
+        <collision class="lead"><knock /><play sound="click" /></collision>
+      </collisions>
+      <actions>
+        <action name="lost">
+          <dec variable="table.circling"><self>counts</self></dec>
+          <despawn />
+        </action>
+      </actions>
+      <variables>
+        <variable name="counts">0</variable>
+      </variables>
+      <timers>
+        <timer>
+          <after>settle</after>
+          <set who="self" variable="counts">1</set>
+          <inc variable="table.circling" />
+          <become sprite="shining" />
+          <play sound="settled" />
+        </timer>
+      </timers>
+    </object>
+    <object name="glass" class="glass" from="marble">
+      <sprite name="new"><circle><radius>6</radius><color>green</color></circle></sprite>
+      <sprite name="shining"><circle><radius>6</radius><color>cyan</color></circle></sprite>
+    </object>
+    <object name="tin" class="tin" from="marble">
+      <sprite name="new"><circle><radius>6</radius><color>darkgrey</color></circle></sprite>
+      <sprite name="shining"><circle><radius>6</radius><color>white</color></circle></sprite>
+    </object>
+    <object name="lead" class="lead" from="marble">
+      <sprite name="new"><circle><radius>6</radius><color>purple</color></circle></sprite>
+      <sprite name="shining"><circle><radius>6</radius><color>magenta</color></circle></sprite>
+    </object>
+  </objects>
+  <keeps>
+    <keep object="options" />
+  </keeps>
+  <states>
+    <objects>
+      <object name="options">
+        <actions>
+          <!-- 60, 30, 15 and round again -->
+          <action name="slower">
+            <set variable="options.ticks"><divide><value>options.ticks</value><value>2</value></divide></set>
+            <condition variable="ticks"><below>15</below><set variable="options.ticks">60</set></condition>
+          </action>
+        </actions>
+        <variables>
+          <variable name="metal">0</variable>
+          <variable name="ticks">60</variable>
+        </variables>
+      </object>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>70</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>BRASS ORRERY</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-190</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>3</rows>
+          <padding><y>34</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-70</offset></centered></y></position>
+          <row number="1"><sprite><text><content>flick marbles round the sun, and have enough going round at each bell</content></text></sprite></row>
+          <row number="2"><sprite><text><content>too hard and they roll off, too soft and they fall in</content></text></sprite></row>
+          <row number="3"><sprite><text><content>a and d or the arrows turn the spoon, hold spacebar and let go to flick</content></text></sprite></row>
+        </group>
+        <object name="metals">
+          <sprite><text style="hud"><content>m: marbles of </content><choose><by>options.metal</by><word>every kind in turn</word><word>glass</word><word>tin</word><word>lead</word></choose></text></sprite>
+          <position><x><centered /></x><y><centered><offset>40</offset></centered></y></position>
+        </object>
+        <object name="rates">
+          <sprite><text style="hud"><content>t: ticks a second </content><number>options.ticks</number></text></sprite>
+          <position><x><centered /></x><y><centered><offset>80</offset></centered></y></position>
+        </object>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>160</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input>
+          <button>num1</button><button>numpad1</button><button>pad1.start</button>
+          <push state="playing" />
+        </input>
+        <input button="m"><set variable="options.metal"><remainder><value><add><value>options.metal</value><value>1</value></add></value><value>4</value></remainder></set></input>
+        <input button="t"><trigger object="options" action="slower" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <!-- the table, its rings engraved in it -->
+        <object name="rim"><sprite><circle><radius>233</radius><color>brown</color></circle></sprite><position><x><centered>middlex</centered></x><y><centered>middley</centered></y></position></object>
+        <object name="felt"><sprite><circle><radius>230</radius><color>darkblue</color></circle></sprite><position><x><centered>middlex</centered></x><y><centered>middley</centered></y></position></object>
+        <object name="ring2"><sprite><circle><radius>151</radius><color>brown</color></circle></sprite><position><x><centered>middlex</centered></x><y><centered>middley</centered></y></position></object>
+        <object name="felt2"><sprite><circle><radius>149</radius><color>darkblue</color></circle></sprite><position><x><centered>middlex</centered></x><y><centered>middley</centered></y></position></object>
+        <object name="ring1"><sprite><circle><radius>76</radius><color>brown</color></circle></sprite><position><x><centered>middlex</centered></x><y><centered>middley</centered></y></position></object>
+        <object name="felt1"><sprite><circle><radius>74</radius><color>darkblue</color></circle></sprite><position><x><centered>middlex</centered></x><y><centered>middley</centered></y></position></object>
+        <object name="sun">
+          <sprite><circle><radius>22</radius><color>gold</color></circle></sprite>
+          <position><x><centered>middlex</centered></x><y><centered>middley</centered></y></position>
+          <collisions />
+        </object>
+        <object name="moon">
+          <sprite><circle><radius>12</radius><color>lightgrey</color></circle></sprite>
+          <position><x><centered><add><value>middlex</value><value>orbit</value></add></centered></x><y><centered>middley</centered></y></position>
+          <velocity><x>0</x><y><negate><value>moonspeed</value></negate></y></velocity>
+          <pull object="sun">pull</pull>
+          <collisions>
+            <collision class="glass"><knock /><play sound="click" /></collision>
+            <collision class="tin"><knock /><play sound="click" /></collision>
+            <collision class="lead"><knock /><play sound="click" /></collision>
+          </collisions>
+        </object>
+        <object name="spoon">
+          <sprite><drawing from="spoon" /></sprite>
+          <position><x><centered><subtract><value>middlex</value><value>reach</value></subtract></centered></x><y><centered>middley</centered></y></position>
+          <heading>0</heading>
+          <actions>
+            <action name="left"><turn direction="counterclockwise">turnrate</turn></action>
+            <action name="right"><turn direction="clockwise">turnrate</turn></action>
+            <action name="wind">
+              <inc who="self" variable="power">wind</inc>
+              <set who="self" variable="power"><smallest><value><self>power</self></value><value>100</value></smallest></set>
+            </action>
+            <!-- `wound` is how far it was wound up, until the next frame -->
+            <action name="flick">
+              <set who="self" variable="last"><self>wound</self></set>
+              <set who="self" variable="power">0</set>
+              <condition object="table" variable="tray">
+                <above>0</above>
+                <condition variable="next">
+                  <equal>1</equal>
+                  <spawn object="glass">
+                    <position><x><centered><subtract><value>middlex</value><value>reach</value></subtract></centered></x><y><centered>middley</centered></y></position>
+                    <velocity><x><multiply><value><self>wound</self></value><value>flick</value><value><sine><value><self>heading</self></value></sine></value></multiply></x><y><multiply><value><self>wound</self></value><value>flick</value><value>-1</value><value><cosine><value><self>heading</self></value></cosine></value></multiply></y></velocity>
+                  </spawn>
+                  <trigger action="sent" />
+                </condition>
+                <condition variable="next">
+                  <equal>2</equal>
+                  <spawn object="tin">
+                    <position><x><centered><subtract><value>middlex</value><value>reach</value></subtract></centered></x><y><centered>middley</centered></y></position>
+                    <velocity><x><multiply><value><self>wound</self></value><value>flick</value><value><sine><value><self>heading</self></value></sine></value></multiply></x><y><multiply><value><self>wound</self></value><value>flick</value><value>-1</value><value><cosine><value><self>heading</self></value></cosine></value></multiply></y></velocity>
+                  </spawn>
+                  <trigger action="sent" />
+                </condition>
+                <condition variable="next">
+                  <equal>3</equal>
+                  <spawn object="lead">
+                    <position><x><centered><subtract><value>middlex</value><value>reach</value></subtract></centered></x><y><centered>middley</centered></y></position>
+                    <velocity><x><multiply><value><self>wound</self></value><value>flick</value><value><sine><value><self>heading</self></value></sine></value></multiply></x><y><multiply><value><self>wound</self></value><value>flick</value><value>-1</value><value><cosine><value><self>heading</self></value></cosine></value></multiply></y></velocity>
+                  </spawn>
+                  <trigger action="sent" />
+                </condition>
+              </condition>
+            </action>
+            <action name="sent">
+              <dec variable="table.tray" />
+              <inc who="self" variable="flicked" />
+              <play sound="flick" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="power">0</variable>
+            <variable name="last">0</variable>
+            <variable name="wound" update="live"><round><value><self>power</self></value></round></variable>
+            <variable name="flicked">0</variable>
+            <!-- what is in it, 1 glass, 2 tin or 3 lead: the one picked, or each in turn -->
+            <variable name="next" update="live">
+              <add>
+                <value>options.metal</value>
+                <value>
+                  <multiply>
+                    <value><subtract><value>1</value><value><smallest><value>options.metal</value><value>1</value></smallest></value></subtract></value>
+                    <value><add><value>1</value><value><remainder><value><self>flicked</self></value><value>3</value></remainder></value></add></value>
+                  </multiply>
+                </value>
+              </add>
+            </variable>
+          </variables>
+        </object>
+        <object name="table">
+          <variables>
+            <variable name="tray">5</variable>
+            <variable name="circling">0</variable>
+            <variable name="want">2</variable>
+            <variable name="score">0</variable>
+            <variable name="rundown">0</variable>
+          </variables>
+          <timers>
+            <timer name="bell">
+              <every>turn</every>
+              <play sound="bell" />
+              <condition variable="circling">
+                <below>table.want</below>
+                <set variable="table.rundown">1</set>
+              </condition>
+              <condition variable="circling">
+                <atleast>table.want</atleast>
+                <inc variable="table.score"><multiply><value>table.circling</value><value>100</value></multiply></inc>
+                <inc variable="table.tray">3</inc>
+                <inc variable="table.want">2</inc>
+              </condition>
+            </timer>
+          </timers>
+        </object>
+        <object name="bellshown">
+          <sprite><text style="hud"><content>BELL IN </content><number>table.bell</number></text></sprite>
+          <position><x>20</x><y>14</y></position>
+        </object>
+        <object name="circlingshown">
+          <sprite><text style="hud"><content>GOING ROUND </content><number>table.circling</number><content> OF </content><number>table.want</number></text></sprite>
+          <position><x>20</x><y>44</y></position>
+        </object>
+        <object name="trayshown">
+          <sprite><text style="hud"><content>TRAY </content><number>table.tray</number><content> NEXT </content><choose><by>spoon.next</by><word>GLASS</word><word>GLASS</word><word>TIN</word><word>LEAD</word></choose></text></sprite>
+          <position><x>20</x><y>550</y></position>
+        </object>
+        <object name="scoreshown">
+          <sprite><text style="hud"><content>SCORE </content><number>table.score</number></text></sprite>
+          <position><x><right><offset>20</offset></right></x><y>14</y></position>
+        </object>
+        <object name="powershown">
+          <sprite><text style="hud"><content>FLICK </content><number>spoon.wound</number><content> LAST </content><number>spoon.last</number></text></sprite>
+          <position><x><right><offset>20</offset></right></x><y>550</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="spoon" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="spoon" action="right" /></input>
+        <input on="hold"><button>space</button><button>pad1.a</button><trigger object="spoon" action="wind" /></input>
+        <input on="release"><button>space</button><button>pad1.a</button><trigger object="spoon" action="flick" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="table" variable="rundown"><equal>1</equal><push state="over" /></condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>RUN DOWN</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-60</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="flick" wave="triangle"><volume>0.4</volume><note pitch="300" to="900">0.07</note></sound>
+    <sound name="click" wave="sine"><volume>0.3</volume><note pitch="2200" to="1500">0.03</note></sound>
+    <sound name="burn" wave="noise"><volume>0.3</volume><note pitch="500" to="60">0.3</note></sound>
+    <sound name="off" wave="triangle"><volume>0.3</volume><note pitch="400" to="90">0.25</note></sound>
+    <sound name="settled" wave="sine"><volume>0.25</volume><note pitch="E6">0.06</note><note pitch="A6">0.12</note></sound>
+    <sound name="bell" wave="sine"><volume>0.5</volume><note pitch="A5">0.3</note><note pitch="E5">0.5</note></sound>
+  </sounds>
+  <pictures>
+    <!-- a spoon on its pin, which is in the middle, so that it turns about it -->
+    <drawing name="spoon">
+      <line><from><x>20</x><y>20</y></from><to><x>20</x><y>4</y></to><color>gold</color><thickness>4</thickness></line>
+      <line><from><x>20</x><y>4</y></from><to><x>13</x><y>12</y></to><color>gold</color><thickness>3</thickness></line>
+      <line><from><x>20</x><y>4</y></from><to><x>27</x><y>12</y></to><color>gold</color><thickness>3</thickness></line>
+      <line><from><x>10</x><y>20</y></from><to><x>30</x><y>20</y></to><color>orange</color><thickness>4</thickness></line>
+      <line><from><x>10</x><y>20</y></from><to><x>10</x><y>36</y></to><color>orange</color><thickness>4</thickness></line>
+      <line><from><x>30</x><y>20</y></from><to><x>30</x><y>36</y></to><color>orange</color><thickness>4</thickness></line>
+    </drawing>
+  </pictures>
+  <demo>
+    <seed>1</seed>
+    <seconds>30</seconds>
+    <press button="num1">0.5</press>
+    <release button="num1">0.6</release>
+    <press button="space">1.3</press>
+    <release button="space">2.14</release>
+    <press button="d">2.94</press>
+    <release button="d">3.03</release>
+    <press button="space">3.28</press>
+    <release button="space">4.2</release>
+    <press button="a">5</press>
+    <release button="a">5.2</release>
+    <press button="space">5.45</press>
+    <release button="space">6.26</release>
+    <press button="d">7.06</press>
+    <release button="d">7.39</release>
+    <press button="space">7.64</press>
+    <release button="space">8.39</release>
+    <press button="a">9.19</press>
+    <release button="a">9.41</release>
+    <press button="space">9.66</press>
+    <release button="space">10.3</release>
+    <press button="space">26.8</press>
+    <release button="space">27.64</release>
+    <press button="space">28.14</press>
+    <release button="space">28.93</release>
+  </demo>
+</game>

@@ -40,6 +40,7 @@
       <xsl:value-of select="concat($indent, 'accelerationX: ')" /><xsl:apply-templates select="." mode="push"><xsl:with-param name="axis" select="'x'" /></xsl:apply-templates>
       <xsl:text>, accelerationY: </xsl:text><xsl:apply-templates select="." mode="push"><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates>
       <xsl:text>,&#10;</xsl:text>
+      <xsl:call-template name="early-field"><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       <xsl:if test="count(. | $halted) = count($halted)"><xsl:value-of select="concat($indent, 'stopped: false,&#10;')" /></xsl:if>
     </xsl:if>
   </xsl:template>

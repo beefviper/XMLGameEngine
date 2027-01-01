@@ -129,7 +129,7 @@ inline std::optional&lt;Meeting&gt; turningMeeting(const Thing&amp; one, const T
 	const auto degrees = [](const Thing&amp; thing, float time) { return <xsl:call-template name="seen-turned"><xsl:with-param name="heading" select="'thing.heading + thing.spin * time'" /></xsl:call-template>; };
 	const auto place = [&amp;](const Thing&amp; thing, float time)
 	{
-		return thing.position + <xsl:choose><xsl:when test="$riders">motion(thing)</xsl:when><xsl:otherwise>thing.velocity</xsl:otherwise></xsl:choose> * time<xsl:if test="$hinged"> + turnedBy(thing.pivot, <xsl:call-template name="seen-turned"><xsl:with-param name="heading" select="'thing.heading'" /></xsl:call-template>) - turnedBy(thing.pivot, degrees(thing, time))</xsl:if>;
+		return thing.position + <xsl:choose><xsl:when test="$riders or $whole-speeds">motion(thing)</xsl:when><xsl:otherwise>thing.velocity</xsl:otherwise></xsl:choose> * time<xsl:if test="$hinged"> + turnedBy(thing.pivot, <xsl:call-template name="seen-turned"><xsl:with-param name="heading" select="'thing.heading'" /></xsl:call-template>) - turnedBy(thing.pivot, degrees(thing, time))</xsl:if>;
 	};
 	const auto parts = [&amp;](const Thing&amp; thing, const Box&amp; all, float time)
 	{

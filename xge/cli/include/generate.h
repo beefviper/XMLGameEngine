@@ -12,6 +12,7 @@
 #include "play/seeing.h"
 #include "window/painter.h"
 #include "play/sums.h"
+#include "play/ticks.h"
 
 #include <filesystem>
 #include <optional>
@@ -45,6 +46,7 @@ namespace xge
 		std::optional<Physics> physics{};
 		std::optional<NearWay> nearWay{};
 		GivenSums sums{};
+		GivenTime time{};
 		std::optional<WaySearch> search{};
 		std::optional<Lookahead> lookahead{};
 		std::optional<ChaseWay> chase{};

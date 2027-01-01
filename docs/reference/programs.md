@@ -53,6 +53,10 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--physics-fraction <n>` | with `--physics whole`: n bits of a place are its part of a pixel, 0 to 16 |
 | `--directions <n>` | in place of the game's [`<sums>`](format.md#sums): n directions to face, 4 to 256, looked up in a table; 0: any way |
 | `--distances <name>` | in place of the game's [`<sums>`](format.md#sums): `exact` or `rough` |
+| `--pulls <name>` | in place of the game's [`<pulls>`](format.md#sums), to compare: `verlet`, `exact`, `euler` or `symplectic` |
+| `--speeds <name>` | in place of the game's [`<speeds>`](format.md#sums): `exact` or `pixels`, which needs ticks |
+| `--time <name>` | in place of the game's [`<time>`](format.md#time), to compare: `passed`, `ticks` or `frames` |
+| `--time-rate <n>` | n ticks a second, 4 to 1000, in place of its `<rate>` |
 | `--nearby <name>` | in place of the game's [`<nearby>`](format.md#physics), to compare: `pairs`, `grid`, `sorted`, `tiles` or `rows` ([what is near](engine.md#what-is-near)) |
 | `--search <name>` | in place of what each [`<search>`](commands.md#hunting) says, to compare: `breadth`, `dijkstra`, `astar` or `shared` ([four searches](engine.md#four-searches)) |
 | `--lookahead <name>` | in place of what each [`<lookahead>`](states.md#named-computers) at a board says, to compare: `alphabeta`, `minimax` or `playouts` |
