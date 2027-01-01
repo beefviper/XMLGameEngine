@@ -15,11 +15,11 @@
     xmlns:files="urn:xge:files"
     exclude-result-prefixes="exsl files">
 
-  <xsl:template match="objects//sprite/image[not(width)][substring(path, string-length(path) - 3) = '.png']" mode="sized">
+  <xsl:template match="objects//sprite/image[not(width) and substring(path, string-length(path) - 3) = '.png']" mode="sized">
     <xsl:copy><xsl:copy-of select="@* | node()" /><xsl:call-template name="png-size"><xsl:with-param name="path" select="path" /></xsl:call-template></xsl:copy>
   </xsl:template>
 
-  <xsl:template match="objects//sprite/cell[@sheet][not(width)]" mode="sized">
+  <xsl:template match="objects//sprite/cell[@sheet and not(width)]" mode="sized">
     <xsl:variable name="sheet" select="/game/pictures/sheet[@name = current()/@sheet]" />
     <xsl:variable name="size"><xsl:apply-templates select="$sheet" mode="cell-size" /></xsl:variable>
     <xsl:variable name="scale" select="number(scale)" />

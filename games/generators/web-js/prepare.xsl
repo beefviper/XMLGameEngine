@@ -67,7 +67,7 @@
 
   <!-- Members that wait in each scene until they are revealed: as many as the scene
        with the most of them has. -->
-  <xsl:template match="scene/objects/group[member][not(*[not(self::member)])]" mode="named">
+  <xsl:template match="scene/objects/group[member and not(*[not(self::member)])]" mode="named">
     <xsl:variable name="kind" select="/game/objects/group[@name = current()/@name][not(member)]" />
     <xsl:variable name="waits" select="$kind[waiting] | /game/objects/group[@name = $kind/@from][waiting]" />
     <xsl:variable name="most">
@@ -97,7 +97,7 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="familied" /></xsl:copy>
   </xsl:template>
   <xsl:template match="@piece" mode="familied" />
-  <xsl:template match="objects/*[@piece][not(@copies)]" mode="familied">
+  <xsl:template match="objects/*[@piece and not(@copies)]" mode="familied">
     <xsl:variable name="piece" select="@piece" />
     <xsl:variable name="its" select="../*[@piece = $piece][not(@copies)][name() = name(current())]" />
     <xsl:variable name="last" select="$its[last()]" />
@@ -170,18 +170,18 @@
   <xsl:template match="/game/@named" mode="placed" />
 
   <!-- a number of the group's in its own text is that of each: <self>score</self> -->
-  <xsl:template match="objects//group/sprite/text/*[self::number or self::letter][starts-with(normalize-space(.), concat(ancestor::group[1]/@name, '.'))]" mode="placed">
+  <xsl:template match="objects//group/sprite/text/*[(self::number or self::letter) and starts-with(normalize-space(.), concat(ancestor::group[1]/@name, '.'))]" mode="placed">
     <xsl:copy><self><xsl:value-of select="substring-after(normalize-space(.), '.')" /></self></xsl:copy>
   </xsl:template>
 
   <!-- a member's own numbers, where what follows them is worked out -->
-  <xsl:template match="objects//member//*[ancestor-or-self::*/@update = 'live'][not(*)][starts-with(normalize-space(.), concat(ancestor::member/@name, '.'))]" mode="placed">
+  <xsl:template match="objects//member//*[ancestor-or-self::*/@update = 'live' and not(*) and starts-with(normalize-space(.), concat(ancestor::member/@name, '.'))]" mode="placed">
     <xsl:copy><self><xsl:value-of select="substring-after(normalize-space(.), '.')" /></self></xsl:copy>
   </xsl:template>
 
   <!-- What is cut by holes and is drawn another way in each scene: one picture, the scene's.
        <bitmap by="scenes"> of the pictures ground-field1, ground-field2. -->
-  <xsl:template match="objects/object[@looks = 'scenes'][collisions//hole][not(sprite[not(bitmap[row or polygon][not(@from)])])]" mode="placed">
+  <xsl:template match="objects/object[@looks = 'scenes' and collisions//hole and not(sprite[not(bitmap[row or polygon][not(@from)])])]" mode="placed">
     <xsl:copy>
       <xsl:copy-of select="@*[name() != 'looks']" />
       <sprite><bitmap by="scenes" from="{@name}-{sprite[1]/@name}"><xsl:copy-of select="sprite[1]/bitmap/*[self::width or self::height]" /></bitmap></sprite>
@@ -200,21 +200,21 @@
   <!-- What scores the cards of another by one pattern and holds none itself only says
        whether they make that: <made object="cup" pattern="house" /> -->
   <xsl:key name="judge" match="objects/object[holds/score[@patterns][with/@object][not(melds)]][holds/score/@patterns = /game/patterns[count(pattern) = 1]/@name]" use="@name" />
-  <xsl:template match="objects/object[key('judge', @name)][not(//@object = @name or //@into = @name or //objects//@from[not(parent::bitmap)] = @name)]" mode="placed" />
-  <xsl:template match="objects//*[not(*)][substring-after(normalize-space(.), '.') = 'pattern'][key('judge', substring-before(normalize-space(.), '.'))]" mode="placed">
+  <xsl:template match="objects/object[key('judge', @name) and not(//@object = @name or //@into = @name or //objects//@from[not(parent::bitmap)] = @name)]" mode="placed" />
+  <xsl:template match="objects//*[not(*) and substring-after(normalize-space(.), '.') = 'pattern' and key('judge', substring-before(normalize-space(.), '.'))]" mode="placed">
     <xsl:variable name="score" select="key('judge', substring-before(normalize-space(.), '.'))/holds/score" />
     <xsl:copy><xsl:copy-of select="@*" /><made object="{$score/with/@object}" pattern="{$score/@patterns}" /></xsl:copy>
   </xsl:template>
 
   <!-- it starts as it stands -->
-  <xsl:template match="objects//*[poses][sprite[1]/@name != poses/standing/@sprite]" mode="placed">
+  <xsl:template match="objects//*[poses and sprite[1]/@name != poses/standing/@sprite]" mode="placed">
     <xsl:copy>
       <xsl:copy-of select="@* | sprite[@name = current()/poses/standing/@sprite]" />
       <xsl:copy-of select="*[not(self::sprite and @name = current()/poses/standing/@sprite)]" />
     </xsl:copy>
   </xsl:template>
 
-  <xsl:template match="objects//group[row/sprite][not(column/sprite or cell/sprite or row[sprite][velocity])]" mode="placed">
+  <xsl:template match="objects//group[row/sprite and not(column/sprite or cell/sprite or row[sprite][velocity])]" mode="placed">
     <xsl:variable name="outer" select="." />
     <xsl:variable name="alternate" select="not(row[sprite][@number or number]) and not(row[sprite][odd and even])" />
     <group>
@@ -249,8 +249,8 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="objects//group[member[3]][sprite[not(text)]][timers or sprite[2] or sprite/animation][not(group or columns or rows or @copies or parent::map)]
-      [not(member/@* or member/*[not(self::position or self::velocity)])]" mode="placed">
+  <xsl:template match="objects//group[member[3] and sprite[not(text)] and (timers or sprite[2] or sprite/animation) and not(group or columns or rows or @copies or parent::map)
+      and not(member/@* or member/*[not(self::position or self::velocity)])]" mode="placed">
     <xsl:variable name="names" select="ancestor-or-self::group/@name" />
     <xsl:choose>
       <xsl:when test="//reveal[@object = $names] or //text()[starts-with(normalize-space(.), concat(current()/@name, '.'))]

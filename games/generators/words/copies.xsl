@@ -69,7 +69,7 @@
     <xsl:if test="not(starts-with($home, concat(generate-id(ancestor::state), ' ')))"><xsl:copy-of select="." /></xsl:if>
   </xsl:template>
 
-  <xsl:template match="map/object[not(@char)][@name = //trail/@object or @name = //fill/@object]" mode="copied">
+  <xsl:template match="map/object[not(@char) and (@name = //trail/@object or @name = //fill/@object)]" mode="copied">
     <group><xsl:apply-templates select="@* | node()" mode="copied" /></group>
   </xsl:template>
 
@@ -163,7 +163,7 @@
   <!-- The state a piece's copies are in, and "scenes" when they are a scene's;
        nothing for a group with more to it than named members, or one made in more states than one. -->
   <xsl:template match="*" mode="home" />
-  <xsl:template match="object[not(most/*)] | group[member][not(most/* | member/most | columns | rows | group)]" mode="home">
+  <xsl:template match="object[not(most/*)] | group[member and not(most/* | member/most | columns | rows | group)]" mode="home">
     <xsl:param name="asked" select="' '" />
     <xsl:variable name="by-turns" select="self::group and (not(member[not(@name)]) or key('made', @name))
         and (not(key('made', @name)) or not(most or key('made', member/@name) or member/*[not(self::sprite or self::position or self::velocity)] or member[count(sprite) &gt; 1]))" />

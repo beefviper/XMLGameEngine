@@ -22,7 +22,7 @@
   </xsl:template>
 
   <!-- its one place, measured from a thing by name, or on things of a class -->
-  <xsl:template match="condition[count(distance | touching | sees | seen | here | around | beside | nearest) = 1][distance[@object] or touching[@class]][not(.//*[@who = 'other'])]" mode="places">
+  <xsl:template match="condition[count(distance | touching | sees | seen | here | around | beside | nearest) = 1 and (distance[@object] or touching[@class]) and not(.//*[@who = 'other'])]" mode="places">
     <xsl:variable name="place" select="distance | touching" />
     <xsl:variable name="rest" select="node()[count(. | $place) != count($place)]" />
     <xsl:choose>
@@ -47,12 +47,12 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="condition[distance or touching or sees or seen][@class or @object][ancestor::action or ancestor::timer[not(../parent::state)]][not(ancestor::collision)][.//*[@who = 'other']]" mode="places" priority="2">
+  <xsl:template match="condition[(distance or touching or sees or seen) and (@class or @object) and (ancestor::action or ancestor::timer[not(../parent::state)]) and not(ancestor::collision) and .//*[@who = 'other']]" mode="places" priority="2">
     <found><xsl:apply-templates select="@* | node()" mode="places" /></found>
   </xsl:template>
 
   <!-- those in a place told to do something: found, and each told -->
-  <xsl:template match="trigger[@class][distance or sees or seen][not(here or around or beside or touching or nearest)][ancestor::action or ancestor::timer[not(../parent::state)]]" mode="places">
+  <xsl:template match="trigger[@class and (distance or sees or seen) and not(here or around or beside or touching or nearest) and (ancestor::action or ancestor::timer[not(../parent::state)])]" mode="places">
     <found class="{@class}"><xsl:copy-of select="distance | sees | seen" /><trigger who="other" action="{@action}" /></found>
   </xsl:template>
 
@@ -117,7 +117,7 @@
   <xsl:template match="@variable[contains(., 'flow.x') or contains(., 'flow.y')]" mode="places">
     <xsl:attribute name="variable"><xsl:value-of select="concat(substring-before(., 'flow.'), 'flow-', substring-after(., 'flow.'))" /></xsl:attribute>
   </xsl:template>
-  <xsl:template match="text()[contains(., 'flow.x') or contains(., 'flow.y')][not(parent::content)]" mode="places"><xsl:value-of select="concat(substring-before(., 'flow.'), 'flow-', substring-after(., 'flow.'))" /></xsl:template>
+  <xsl:template match="text()[(contains(., 'flow.x') or contains(., 'flow.y')) and not(parent::content)]" mode="places"><xsl:value-of select="concat(substring-before(., 'flow.'), 'flow-', substring-after(., 'flow.'))" /></xsl:template>
 
   <xsl:key name="named-of-class" match="objects//*[self::object or self::group or self::member][@name]" use="@class" />
   <xsl:template match="chase/@class | aim/@class | hunt/@class | avoid/@class | flock/@class | flock/toward/@class | flock/from/@class" mode="places">

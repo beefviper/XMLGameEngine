@@ -21,8 +21,8 @@
 
   <!-- Of a thing's looks the animations come first, then the sprites, then what is
        played once: it starts as the first. -->
-  <xsl:template match="objects//*[self::object or self::group or self::member][sprite]/animation[@name]" mode="animated" priority="1" />
-  <xsl:template match="objects//*[self::object or self::group or self::member][animation[@name]]/sprite" mode="animated" priority="1">
+  <xsl:template match="objects//*[(self::object or self::group or self::member) and sprite]/animation[@name]" mode="animated" priority="1" />
+  <xsl:template match="objects//*[(self::object or self::group or self::member) and animation[@name]]/sprite" mode="animated" priority="1">
     <xsl:if test="not(preceding-sibling::sprite)"><xsl:apply-templates select="../animation[not(once or @from = /game/pictures/animation[once]/@name)]" mode="a-look" /></xsl:if>
     <xsl:apply-templates select="." mode="a-look" />
     <xsl:if test="not(following-sibling::sprite)"><xsl:apply-templates select="../animation[once or @from = /game/pictures/animation[once]/@name]" mode="a-look" /></xsl:if>
@@ -51,7 +51,7 @@
   </xsl:template>
   <!-- looks an inner group changes, that are the frames of an animation around it:
        the animation, with those -->
-  <xsl:template match="objects//group//*[self::group or self::member][not(animation)][sprite][sprite/@name = ancestor::group/animation[not(@name)]/frame/@sprite]/sprite" mode="animated" priority="2">
+  <xsl:template match="objects//group//*[(self::group or self::member) and not(animation) and sprite and sprite/@name = ancestor::group/animation[not(@name)]/frame/@sprite]/sprite" mode="animated" priority="2">
     <xsl:variable name="own" select="../sprite" />
     <xsl:variable name="outer" select="ancestor::group[animation[not(@name)]][1]" />
     <xsl:variable name="animation" select="$outer/animation[not(@name)]" />
@@ -75,7 +75,7 @@
   </xsl:template>
   <!-- an inner group's animation of looks that the group around it says, or says
        more of: with those as the inner one has them -->
-  <xsl:template match="objects//group/group/animation[not(@name or @from)][frame[@sprite]][frame/@sprite = ../../sprite/@name][not(../sprite[not(@name = ../animation/frame/@sprite)])]" mode="animated" priority="2">
+  <xsl:template match="objects//group/group/animation[not(@name or @from) and frame[@sprite] and frame/@sprite = ../../sprite/@name and not(../sprite[not(@name = ../animation/frame/@sprite)])]" mode="animated" priority="2">
     <xsl:variable name="own" select="../sprite" />
     <xsl:variable name="outer" select="../../sprite" />
     <sprite>
@@ -92,7 +92,7 @@
     </sprite>
   </xsl:template>
   <!-- a row's own pictures in the group's animation -->
-  <xsl:template match="objects//group[animation[not(@name)]]/row[sprite][not(animation)]" mode="animated" priority="1">
+  <xsl:template match="objects//group[animation[not(@name)]]/row[sprite and not(animation)]" mode="animated" priority="1">
     <xsl:variable name="row" select="." />
     <xsl:variable name="animation" select="../animation" />
     <xsl:copy>
@@ -122,7 +122,7 @@
   </xsl:template>
   <!-- a group in a group that says more of the pictures the frames name, a color of its
        own: its animation shows those -->
-  <xsl:template match="objects//group/group[not(animation)][sprite/@name = ../animation[@name]/frame/@sprite]/sprite[1]" mode="animated" priority="2">
+  <xsl:template match="objects//group/group[not(animation) and sprite/@name = ../animation[@name]/frame/@sprite]/sprite[1]" mode="animated" priority="2">
     <xsl:variable name="own" select="../sprite" />
     <xsl:variable name="group-s" select="../../sprite" />
     <xsl:for-each select="../../animation[@name][frame/@sprite = $own/@name]">
