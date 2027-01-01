@@ -378,31 +378,11 @@ namespace xge
 		return order;
 	}
 
-	// One picture of a game: the background, then the objects `which` says
-	// in drawingOrder.
+	// The objects `which` says, in drawingOrder.
 	template <typename Which>
 	void drawInOrder(Window& window, std::vector<Object>& objects, Which which)
 	{
 		for (Object* object : drawingOrder(objects, which)) { drawObject(window, *object); }
-	}
-
-	template <typename InPlay>
-	void drawFrame(Window& window, std::vector<Object>& objects, const std::string& background, InPlay inPlay)
-	{
-		window.clear(background);
-		drawInOrder(window, objects, inPlay);
-		window.display();
-	}
-
-	// The same, with what is drawn still first, underneath (a paused game
-	// behind its pause): every object `still` says, then every object in play.
-	template <typename Still, typename InPlay>
-	void drawFrame(Window& window, std::vector<Object>& objects, const std::string& background, Still still, InPlay inPlay)
-	{
-		window.clear(background);
-		drawInOrder(window, objects, still);
-		drawInOrder(window, objects, inPlay);
-		window.display();
 	}
 
 	enum class WindowBackend

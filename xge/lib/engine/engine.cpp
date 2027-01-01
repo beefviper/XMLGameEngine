@@ -11,6 +11,7 @@
 #include "game/warning.h"
 #include "play/sums.h"
 #include "play/ticks.h"
+#include "window/view.h"
 
 #include <algorithm>
 #include <chrono>
@@ -562,9 +563,7 @@ namespace xge
 			drawing.reset();
 			for (Object& object : game.getCurrentObjects()) { object.drawn.visualDirty = true; }
 		}
-		drawFrame(*window, game.getCurrentObjects(), game.getWindowDesc().background,
-			[&](const Object& object) { return object.isDrawn && game.isStill(object); },
-			[&](const Object& object) { return object.isDrawn && game.isShown(object); });
+		drawGame(*window, game);
 	}
 
 	static float speedOf(const Object& object) noexcept
@@ -619,9 +618,7 @@ namespace xge
 			}
 			drawing->painter().drawBy(game.drawnBy());
 			limit(*drawing, game);
-			drawFrame(*drawing, game.getCurrentObjects(), game.getWindowDesc().background,
-				[&](const Object& object) { return object.isDrawn && game.isStill(object); },
-				[&](const Object& object) { return object.isDrawn && game.isShown(object); });
+			drawGame(*drawing, game);
 			countWork(Deed::Drawn, drawing->painter().pixelsDrawn());
 		}
 		if (!finished.drawn.bitmap || drawing->painter().pixelsDrawn() > 0)

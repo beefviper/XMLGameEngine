@@ -16,6 +16,7 @@
 #include "play/solver.h"
 #include "play/seeing.h"
 #include "window/painter.h"
+#include "window/view.h"
 #include "window/window.h"
 #include "xml/document.h"
 
@@ -119,6 +120,8 @@ namespace xge
 		std::optional<SightWay> sight;
 		// --screen NAME: how each frame is drawn.
 		std::optional<DrawWay> screen;
+		// --view NAME: how every map is shown.
+		std::optional<ViewWay> view;
 		// --lookahead NAME: how a computer looks ahead at a board.
 		std::optional<Lookahead> lookahead;
 

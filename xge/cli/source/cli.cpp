@@ -216,6 +216,7 @@ namespace xge
 			if (arg == "--chase") return 'J';
 			if (arg == "--sight") return 'K';
 			if (arg == "--screen") return 'U';
+			if (arg == "--view") return 'v';
 			if (arg == "--nearby") return 'N';
 			if (arg == "--bodies") return 'Q';
 			if (arg == "--directions") return 'D';
@@ -275,6 +276,7 @@ namespace xge
 			case 'J': return "chase";
 			case 'K': return "sight";
 			case 'U': return "screen";
+			case 'v': return "view";
 			case 'k': return "file";
 			case 'd': return "file";
 			case 'e': return "number of frames";
@@ -554,6 +556,13 @@ namespace xge
 					throw CliError("--screen was given more than once");
 				}
 				options.screen = methodNamed(kDrawNames, "screen", value);
+				break;
+			case 'v':
+				if (options.view)
+				{
+					throw CliError("--view was given more than once");
+				}
+				options.view = methodNamed(kViewNames, "view", value);
 				break;
 			case 'k':
 				if (!options.keys.empty())
@@ -1050,6 +1059,8 @@ namespace xge
 			"                       hardware (by the window's library, the usual one, with\n"
 			"                       nothing left out of a line), whole (by the engine), changed\n"
 			"                       (only what changed) or lines (a line at a time)\n"
+			"  --view <name>        how every map is shown: above (as it is, the usual one),\n"
+			"                       fronts, leaning, isometric or slanted\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"
 			"                       game's <framerate>; each plays the time that passed\n"
 			"  --seed <n>           the random numbers start from n, so a game plays the\n"

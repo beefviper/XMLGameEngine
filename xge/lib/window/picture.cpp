@@ -6,6 +6,7 @@
 #include "window/picture.h"
 
 #include "game/game.h"
+#include "window/view.h"
 
 #include <plutovg.h>
 
@@ -86,9 +87,7 @@ namespace xge
 		if (drawnHere) { desc.scale = 1; }
 		PictureWindow picture(desc);
 		if (drawnHere) { limit(picture, game); }
-		drawFrame(picture, objects, game.getWindowDesc().background,
-			[&](const Object& object) { return object.isDrawn && game.isStill(object); },
-			[&](const Object& object) { return object.isDrawn && game.isShown(object); });
+		drawGame(picture, game);
 
 		for (std::size_t at = 0; at < objects.size(); ++at) { objects[at].drawn.visualDirty = dirty[at]; }
 		return drawnHere ? enlarged(picture.capture(), scale) : picture.capture();

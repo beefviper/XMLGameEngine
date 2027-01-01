@@ -64,6 +64,7 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--chase <name>` | in place of what each [`<chase>`](commands.md#ways-to-chase) says, to compare: `straight`, `meet`, `eight` or `four` |
 | `--sight <name>` | in place of what each [`<sight>` and `<light>`](states.md#ways-to-see) says, to compare: `line`, `tiles`, `shadows` or `steps` |
 | `--screen <name>` | in place of the game's [`<screen>`](format.md#screen), to compare: `hardware`, `whole`, `changed` or `lines` |
+| `--view <name>` | how every map is shown, to try: `above` (as it is), `fronts`, `leaning`, `isometric` or `slanted` ([views](../designs/60-views.md)). Only the drawing changes, so the game plays the same; the mouse still points at the flat map |
 | `--measure` | [what each frame takes and does](#what-a-frame-takes), as a table once the play is over. In a window, with `--frames` or with `--playtest` |
 | `--measure-to <file>` | the same, and each frame a line in the file, with commas between, for a spreadsheet (`.csv`). Not with `--playtest` |
 

@@ -58,6 +58,7 @@ int main(int argc, char* argv[])
 		xge::giveChase(options.chase);
 		xge::giveSight(options.sight);
 		xge::giveDrawWay(options.screen);
+		xge::giveView(options.view);
 
 		// The games folder (descriptions/ and assets/) is looked for in the
 		// working directory, next to the program, and one folder above it (see

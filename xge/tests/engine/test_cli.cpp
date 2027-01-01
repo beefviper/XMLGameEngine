@@ -405,6 +405,11 @@ TEST_CASE("physics picks how things move, and measure asks for what it took", "[
 	CHECK_THROWS_AS(parseCommandLine({ "swarmdive", "--screen", "paper" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "swarmdive", "--screen", "whole", "--screen", "whole" }), CliError);
 
+	CHECK_FALSE(parseCommandLine({ "volley" }).view);
+	CHECK(parseCommandLine({ "crumbs", "--view", "isometric" }).view == ViewWay::Isometric);
+	CHECK_THROWS_AS(parseCommandLine({ "crumbs", "--view", "sideways" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "crumbs", "--view", "fronts", "--view", "fronts" }), CliError);
+
 	CHECK_FALSE(parseCommandLine({ "volley" }).measure);
 	CHECK(parseCommandLine({ "volley", "--measure" }).measure);
 	CHECK(parseCommandLine({ "volley", "--measure-to", "work.csv" }).measure);

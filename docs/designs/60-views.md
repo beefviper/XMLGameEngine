@@ -1,6 +1,6 @@
 # Views
 
-**Status:** Views 2 to 5 chosen, not built ([plan, block Q](../plan.md#q-ways-to-show-a-map)); 8 to 10 wait for the camera.
+**Status:** Views 2 to 5 chosen; where things go in them is built, to try with `xgecli --view`, and the words for a game file are not ([plan, block Q](../plan.md#q-ways-to-show-a-map)); 8 to 10 wait for the camera.
 
 A map drawn as rows of characters could be shown in other ways than straight down or from the side. Which views are there, and do they all come from a grid?
 
