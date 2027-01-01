@@ -114,8 +114,7 @@ std::vector&lt;Thing*> allOf(Groups&amp;... groups)
 	(addOne(groups), ...);
 	return all;
 }
-</xsl:if><xsl:text>
-</xsl:text></xsl:template>
+</xsl:if></xsl:template>
 
   <!-- bale.body = Body{ boxOf(sizeOf(balePicture)) }; -->
   <xsl:template name="body-weights">
