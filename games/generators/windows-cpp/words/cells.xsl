@@ -179,7 +179,7 @@
       <xsl:call-template name="stack-calls" />
       <xsl:call-template name="who-is-here" />
       <xsl:for-each select="$states[not(shows/show/@state) and not(scenes/@rooms)]">
-        <xsl:variable name="first" select="($kinds[not(ancestor::state)][ancestor-or-self::*/@name = current()/shows/show/@object] | objects/descendant::*[self::object or self::group])[sprite or member/sprite][not(ancestor::object)][1]" />
+        <xsl:variable name="first" select="($kinds[not(ancestor::state)][ancestor-or-self::*/@name = current()/shows/show/@object] | objects/descendant::*[self::object or self::group])[sprite or tie or member/sprite][not(ancestor::object)][1]" />
         <xsl:if test="$first[columns | rows | self::group[parent::map or @copies]]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:if>
       </xsl:for-each>
       <xsl:for-each select="$listed[.//group/@copies]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="list" /><xsl:text>.clear();&#10;</xsl:text></xsl:for-each>

@@ -452,6 +452,22 @@ private:
 			parts[name].numbers["heading"] = { [&own] { return own.heading - 360 * std::floor(own.heading / 360); }, [&own](float value) { own.heading = value; } };
 		}
 		if constexpr (requires { own.altitude; }) { number(name, "altitude", own.altitude); }
+		if constexpr (requires { own.body; })
+		{
+			if (own.body)
+			{
+				live(name, "struck", [&own] { return own.body->struck; });
+				live(name, "resting", [&own] { return own.body->resting; });
+			}
+		}
+		if constexpr (requires { own.tie; })
+		{
+			if (own.tie)
+			{
+				live(name, "tied", [&own] { return own.tie->tied; });
+				live(name, "pull", [&own] { return own.tie->pull; });
+			}
+		}
 		if constexpr (requires { own.rise; }) { number(name, "rise", own.rise); }
 		if constexpr (requires { own.light; }) { number(name, "light", own.light); }
 		if constexpr (requires { own.reach; }) { number(name, "reach", own.reach); }

@@ -51,7 +51,7 @@
       <xsl:for-each select="$rooms/scene">
         <xsl:variable name="names" select="has/@object" />
         <xsl:variable name="list" select="concat('inRooms[', position() - 1, ']')" />
-        <xsl:variable name="its" select="$kinds[sprite or member/sprite][ancestor-or-self::*/@name = $names] | $kinds[sprite or member/sprite]/member[@name = $names]" />
+        <xsl:variable name="its" select="$kinds[sprite or tie or member/sprite][ancestor-or-self::*/@name = $names] | $kinds[sprite or tie or member/sprite]/member[@name = $names]" />
         <!-- a list of blocks first is not there to be filled yet -->
         <xsl:if test="$its[1][columns or rows or @copies]"><xsl:value-of select="concat('&#9;&#9;', $list, '.clear();&#10;')" /></xsl:if>
         <xsl:call-template name="fill-list"><xsl:with-param name="list" select="$list" /><xsl:with-param name="its" select="$its" /></xsl:call-template>

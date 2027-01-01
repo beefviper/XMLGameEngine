@@ -127,4 +127,22 @@
       <xsl:otherwise><xsl:copy /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <!-- A body that can be pushed and may turn has a heading of its own, and is marked; a
+       box of it that is drawn by its size turns by its four corners. -->
+  <xsl:key name="with-mass" match="*[mass or member/mass]" use="@name | @from" />
+  <xsl:template match="body[not(upright)][(.. | ../ancestor::group)/mass or key('with-mass', ../@name)]" mode="places">
+    <xsl:if test="not(../heading)"><heading>0</heading></xsl:if>
+    <body turns="yes"><xsl:apply-templates select="@* | node()" mode="places" /></body>
+  </xsl:template>
+  <xsl:template match="sprite/rectangle[(../.. | ../../ancestor::group)/body[not(upright)]][(../.. | ../../ancestor::group)/mass]" mode="places">
+    <bitmap>
+      <polygon>
+        <point><x>0</x><y>0</y></point>
+        <point><x><xsl:copy-of select="width/node()" /></x><y>0</y></point>
+        <point><x><xsl:copy-of select="width/node()" /></x><y><xsl:copy-of select="height/node()" /></y></point>
+        <point><x>0</x><y><xsl:copy-of select="height/node()" /></y></point>
+        <xsl:copy-of select="color" />
+      </polygon>
+    </bitmap>
+  </xsl:template>
 </xsl:stylesheet>

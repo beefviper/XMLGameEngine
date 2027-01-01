@@ -102,7 +102,11 @@
           </xsl:choose>
           <xsl:value-of select="concat(' - ', $made, '->size.', name(), ' / 2')" />
         </xsl:when>
-        <xsl:otherwise><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:otherwise>
+        <xsl:otherwise>
+          <xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates>
+          <xsl:variable name="half" select="self::*[parent::position]" />
+          <xsl:if test="$half"><xsl:for-each select="$copied[@name = current()/../../@object]"><xsl:call-template name="square-margin"><xsl:with-param name="half" select="$half" /><xsl:with-param name="thing" select="string($made)" /><xsl:with-param name="by" select="'->'" /></xsl:call-template></xsl:for-each></xsl:if>
+        </xsl:otherwise>
       </xsl:choose>
       <xsl:text>; </xsl:text>
     </xsl:for-each>

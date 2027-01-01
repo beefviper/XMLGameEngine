@@ -6,7 +6,7 @@
 # A program windows-cpp wrote, built by its own CMakeLists.txt as a person would
 # build it, and what checks it: play_<game>, which the game's own tests play, and
 # check_<game>, from <game>.cpp here where there is one, both with the program's own
-# <game>.cpp (and board.cpp). Configured by scripts/cmake/build_generated.cmake,
+# <game>.cpp (and board.cpp or bodies.cpp). Configured by scripts/cmake/build_generated.cmake,
 # never by the main build.
 #
 #     GAME      its name
@@ -21,7 +21,7 @@ add_subdirectory("${WRITTEN}" "${GAME}")
 find_package(SFML 3 COMPONENTS Graphics QUIET)
 
 # a board game has its rules in a file of their own
-file(GLOB BOARD CONFIGURE_DEPENDS "${WRITTEN}/source/board.cpp")
+file(GLOB BOARD CONFIGURE_DEPENDS "${WRITTEN}/source/board.cpp" "${WRITTEN}/source/bodies.cpp")
 function(xge_check NAME)
 	add_executable(${NAME} ${ARGN} ${BOARD})
 	target_compile_features(${NAME} PRIVATE cxx_std_20)

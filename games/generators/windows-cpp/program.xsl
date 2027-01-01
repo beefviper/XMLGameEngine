@@ -67,6 +67,7 @@ struct Cell
     <xsl:call-template name="light-types" />
     <xsl:call-template name="looking-types" />
     <xsl:call-template name="friction-types" />
+    <xsl:call-template name="body-types" />
     <xsl:call-template name="walk-types" />
     <xsl:call-template name="leap-type" />
     <xsl:call-template name="patch-type" />
@@ -130,6 +131,7 @@ struct Thing
     <xsl:call-template name="path-fields" />
     <xsl:call-template name="swing-fields" />
     <xsl:call-template name="friction-fields" />
+    <xsl:call-template name="body-fields" />
     <xsl:call-template name="walk-fields" />
     <xsl:call-template name="leap-fields" />
     <xsl:if test="$weighed-in">&#9;float mass = 0; // none: as heavy as can be&#10;</xsl:if>
@@ -164,6 +166,7 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:if test="($shaped or $onto-hops or ($hands | $owners)//hop) and not($touches or $steppers)"><xsl:call-template name="side-type" /></xsl:if>
     <xsl:if test="$walkers and not($touches or $steppers)"><xsl:call-template name="opposite-side" /></xsl:if>
     <xsl:call-template name="friction-verbs" />
+    <xsl:call-template name="body-verbs" />
     <xsl:call-template name="looking-verbs" />
     <xsl:call-template name="it-itself" />
     <xsl:call-template name="nearness" />
@@ -207,7 +210,7 @@ constexpr float slack = 0.0001f;
 
 #pragma once
 
-</xsl:text><xsl:if test="$pieces">#include "board.h"&#10;</xsl:if><xsl:text>#include "verbs.h"
+</xsl:text><xsl:if test="$pieces">#include "board.h"&#10;</xsl:if><xsl:if test="$bodies">#include "bodies.h"&#10;</xsl:if><xsl:text>#include "verbs.h"
 
 #include &lt;SFML/Window/Keyboard.hpp&gt;
 </xsl:text><xsl:if test="$clicks">#include &lt;SFML/Window/Mouse.hpp&gt;&#10;</xsl:if><xsl:text>
@@ -369,6 +372,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="$sticks">&#9;&#9;std::array&lt;sf::Vector2f, 2&gt; sticks{ sf::Vector2f{ windowWidth, windowHeight } / 2.0f, sf::Vector2f{ windowWidth, windowHeight } / 2.0f }; // where each pad's was&#10;</xsl:if>
     <xsl:if test="$thinking">&#9;&#9;std::set&lt;Key&gt; computerKeys;&#10;</xsl:if>
     <xsl:call-template name="tap-fields" />
+    <xsl:if test="$bodies">&#9;&#9;Bodies bodies;&#10;</xsl:if>
     <xsl:call-template name="holding-fields" />
     <xsl:call-template name="manner-fields" />
     <xsl:if test="$loops-played">&#9;&#9;std::set&lt;Sound&gt; looping; // until they are silenced&#10;</xsl:if>
@@ -439,7 +443,7 @@ constexpr float slack = 0.0001f;
     <xsl:text>&#9;{&#10;</xsl:text>
     <xsl:call-template name="randoms-from"><xsl:with-param name="seed" select="'seed'" /></xsl:call-template>
     <xsl:if test="not($new-game)"><xsl:call-template name="randoms-again" /></xsl:if>
-    <xsl:apply-templates select="$kinds[sprite or (holds and position)][self::object or columns or rows] | $kinds[not(columns or rows)]/member" mode="create" />
+    <xsl:apply-templates select="$kinds[sprite or tie or (holds and position)][self::object or columns or rows] | $kinds[not(columns or rows)]/member" mode="create" />
     <xsl:apply-templates select="$grids[not(sprite)]" mode="counted" />
     <xsl:if test="not($new-game)"><xsl:apply-templates select="$groups-restarted[descendant-or-self::group[count(. | $grids-started) = count($grids-started)]]" mode="new-game" /></xsl:if>
     <xsl:call-template name="fill-piles" />
@@ -702,6 +706,7 @@ constexpr float slack = 0.0001f;
       <xsl:if test="$gains"><xsl:call-template name="gain-call"><xsl:with-param name="verb" select="'speedUp'" /><xsl:with-param name="list" select="$list" /><xsl:with-param name="before" select="true()" /></xsl:call-template></xsl:if>
     </xsl:if>
     <xsl:if test="$its/altitude | $its/member/altitude"><xsl:value-of select="concat('&#9;&#9;flyOn(', $list, ', elapsed);&#10;')" /></xsl:if>
+    <xsl:call-template name="bodies-go"><xsl:with-param name="list" select="$list" /><xsl:with-param name="its" select="$its" /></xsl:call-template>
     <xsl:variable name="rides" select="$its//ride | $its//collisions//carry" />
     <xsl:for-each select="$its[count(. | $rippling) = count($rippling)]"><xsl:variable name="block"><xsl:apply-templates select="." mode="field" /></xsl:variable><xsl:value-of select="concat('&#9;&#9;rippleOn(', $block, ', ', $block, 'Round, elapsed);&#10;')" /></xsl:for-each>
     <xsl:variable name="going"><xsl:choose><xsl:when test="$rides or $whole-speeds or $its[count(. | $striders) = count($striders)]">motion(*thing)</xsl:when><xsl:otherwise>thing->velocity</xsl:otherwise></xsl:choose></xsl:variable>
@@ -748,6 +753,7 @@ constexpr float slack = 0.0001f;
         <xsl:value-of select="concat($and-there, ' }&#10;')" />
       </xsl:when>
     </xsl:choose>
+    <xsl:call-template name="bodies-settle"><xsl:with-param name="its" select="$its" /><xsl:with-param name="among" select="$its[not(self::group[group])]" /></xsl:call-template>
     <xsl:if test="$pulled-twice and $its[count(. | $pulled) = count($pulled)]"><xsl:value-of select="concat('&#9;&#9;pullAgain(', $list, ');&#10;')" /></xsl:if>
     <xsl:choose>
       <xsl:when test="$as-one"><xsl:call-template name="gain-call"><xsl:with-param name="verb" select="'changeSpeeds'" /><xsl:with-param name="list" select="$list" /></xsl:call-template></xsl:when>
@@ -956,6 +962,7 @@ void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Th
     </xsl:if>
     <xsl:call-template name="draw-patches" />
     <xsl:call-template name="draw-lines" />
+    <xsl:call-template name="draw-ties" />
     <xsl:if test="$painted and $shown-pictures">
       <xsl:text>	if (thing.picture)
 	{

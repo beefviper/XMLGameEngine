@@ -133,6 +133,8 @@
       <xsl:when test="$part = 'height'">size.y</xsl:when>
       <xsl:when test="$part = 'untyped' and words">word.size()</xsl:when>
       <xsl:when test="($part = 'angle' or $part = 'reach') and (. | parent::group)/sight"><xsl:value-of select="$part" /></xsl:when>
+      <xsl:when test="($part = 'resting' or $part = 'struck') and (. | ancestor::group)/body"><xsl:value-of select="concat('body->', $part)" /></xsl:when>
+      <xsl:when test="($part = 'pull' or $part = 'tied') and tie"><xsl:value-of select="concat('tie->', $part)" /></xsl:when>
       <xsl:when test="$part = 'heading' or $part = 'light' or $part = 'altitude' or $part = 'rise' or $part = 'blink'"><xsl:value-of select="$part" /></xsl:when>
       <xsl:otherwise><xsl:message terminate="yes">windows-cpp cannot write the number <xsl:value-of select="$part" /> of <xsl:value-of select="@name" /> yet</xsl:message></xsl:otherwise>
     </xsl:choose>

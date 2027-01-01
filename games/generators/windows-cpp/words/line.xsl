@@ -137,7 +137,7 @@ inline sf::Vector2f sizeOf(const Drawing&amp; drawing)
 	return { std::ceil(drawing.size.x * drawing.scale - 0.001f), std::ceil(drawing.size.y * drawing.scale - 0.001f) };
 }
 </xsl:if>
-    <xsl:if test="$drawn-with-lines or $turned-pixels or $with-polygons or $with-drawings">
+    <xsl:if test="$drawn-with-lines or $turned-pixels or $with-polygons or $with-drawings or $bodies and $in-rows">
       <xsl:text>
 inline sf::Vector2f sizeOf(const Picture&amp; picture)
 {

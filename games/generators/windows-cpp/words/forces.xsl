@@ -17,7 +17,7 @@
   <xsl:variable name="floating" select="$felt[density][$fluids/water]" />
   <xsl:variable name="flowing" select="$kinds[surface/flow]" />
   <xsl:variable name="with-flow" select="$kinds[surface/flow or air/flow or water/flow]" />
-  <xsl:variable name="weighed-in" select="//knock or //throw or $felt" />
+  <xsl:variable name="weighed-in" select="//knock or //throw or $felt or $bodies" />
 
   <xsl:template match="object/air | object/water | object/gravity | object/density | group/air | group/water | group/gravity | group/density
       | air/flow | water/flow | surface/flow | flow/x | flow/y | air/drag | water/drag | gravity/x | gravity/y" mode="knows" />

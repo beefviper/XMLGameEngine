@@ -12,7 +12,7 @@
 
   <xsl:template match="object/friction" mode="knows"><xsl:if test="ancestor::map">of what is in a map</xsl:if></xsl:template>
 
-  <xsl:variable name="rubbing" select="$kinds[friction]" />
+  <xsl:variable name="rubbing" select="$kinds[friction][not(body)]" />
   <!-- what is pulled, and bounces off or knocks others -->
   <xsl:variable name="settling" select="$accelerating[not(ancestor::map)][(. | ancestor::group)/collisions//collision[not(@edge)]//*[self::bounce or self::knock] or //knock and (. | ancestor::group)/mass]" />
 

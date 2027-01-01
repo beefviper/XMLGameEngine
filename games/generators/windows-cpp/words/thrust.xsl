@@ -182,13 +182,13 @@ inline void speedUp(const std::vector&lt;Thing*&gt;&amp; things, float seconds<x
 <xsl:choose><xsl:when test="$rubbing">	for (Thing* thing : things)
 	{
 		thing->rest.ago += seconds;
-		if (!lies(*thing)) { thing->velocity += thing->acceleration * <xsl:value-of select="$gained-of" />; }
+		if (<xsl:if test="$bodies">!thing->body &amp;&amp; </xsl:if>!lies(*thing)) { thing->velocity += thing->acceleration * <xsl:value-of select="$gained-of" />; }
 	}
 </xsl:when><xsl:when test="$footed">	for (Thing* thing : things)
 	{
-		if (!thing->grounded<xsl:if test="$climbs"> &amp;&amp; !thing->climbing</xsl:if>) { thing->velocity += thing->acceleration * <xsl:value-of select="$gained-of" />; }
+		if (<xsl:if test="$bodies">!thing->body &amp;&amp; </xsl:if>!thing->grounded<xsl:if test="$climbs"> &amp;&amp; !thing->climbing</xsl:if>) { thing->velocity += thing->acceleration * <xsl:value-of select="$gained-of" />; }
 	}
-</xsl:when><xsl:otherwise>	for (Thing* thing : things) { thing->velocity += thing->acceleration * <xsl:value-of select="$gained-of" />; }
+</xsl:when><xsl:otherwise>	for (Thing* thing : things) { <xsl:if test="$bodies">if (!thing->body) { </xsl:if>thing->velocity += thing->acceleration * <xsl:value-of select="$gained-of" />;<xsl:if test="$bodies"> }</xsl:if> }
 </xsl:otherwise></xsl:choose>}
 </xsl:if>
   </xsl:template>

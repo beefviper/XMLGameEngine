@@ -197,19 +197,23 @@
        at when either has a rule about the other. -->
   <xsl:template name="what-touches">
     <xsl:param name="among" />
-    <xsl:for-each select="$among[(. | ancestor::group)/collisions or count(. | $wholes) = count($wholes)]">
+    <!-- of two bodies, or a tie: what struck each other -->
+    <xsl:param name="struck" select="false()" />
+    <xsl:for-each select="$among[(. | ancestor::group)/*[self::collisions or self::body] or count(. | $wholes) = count($wholes)]">
       <xsl:variable name="one" select="." />
-      <xsl:if test="self::group and not(parent::map) and (. | ancestor::group)/collisions/collision[not(@edge)][not(@class or @object) or @class = $one/ancestor-or-self::group/@class or @object = $one/ancestor-or-self::group/@name or @object = $one/member/@name]">
+      <xsl:variable name="one-bodied" select="count(. | $bodied) = count($bodied)" />
+      <xsl:if test="$one-bodied = $struck and self::group and not(parent::map) and (. | ancestor::group)/collisions/collision[not(@edge)][not(@class or @object) or @class = $one/ancestor-or-self::group/@class or @object = $one/ancestor-or-self::group/@name or @object = $one/member/@name]">
         <xsl:call-template name="among-themselves" />
       </xsl:if>
-      <xsl:for-each select="$among[(. | ancestor::group)/collisions or count(. | $wholes) = count($wholes)][preceding::*[generate-id() = generate-id($one)]]">
+      <xsl:for-each select="$among[(. | ancestor::group)/*[self::collisions or self::body] or count(. | $wholes) = count($wholes)][preceding::*[generate-id() = generate-id($one)]]">
         <xsl:variable name="apart"><xsl:call-template name="rooms-apart"><xsl:with-param name="one" select="$one" /><xsl:with-param name="other" select="." /></xsl:call-template></xsl:variable>
         <xsl:variable name="its" select=". | ancestor::group" />
         <xsl:variable name="ones" select="$one | $one/ancestor::group" />
         <xsl:variable name="as-one" select="$its/collisions/collision[@object = $one/member/@name]" />
         <xsl:variable name="as-other" select="$ones/collisions/collision[@object = current()/member/@name]" />
         <xsl:variable name="another" select="." />
-        <xsl:if test="$apart = '' and not(parent::map and $one/parent::map) and ($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
+        <xsl:variable name="both-bodied" select="$one-bodied and count(. | $bodied) = count($bodied)" />
+        <xsl:if test="$both-bodied = $struck and $apart = '' and not(parent::map and $one/parent::map) and ($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
           <!-- two groups of one group: ball and nextBall -->
           <xsl:variable name="called"><xsl:apply-templates select="." mode="one" /></xsl:variable>
           <xsl:variable name="one-called"><xsl:if test="$one/self::group[count(member) != 1]"><xsl:apply-templates select="$one" mode="one" /></xsl:if></xsl:variable>
@@ -223,7 +227,7 @@
           </xsl:call-template>
         </xsl:if>
         <!-- a rule about one of a group only -->
-        <xsl:if test="$apart = '' and ($as-one or $as-other) and not($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
+        <xsl:if test="$both-bodied = $struck and $apart = '' and ($as-one or $as-other) and not($ones/collisions/collision[not(@edge)][not(@class or @object) or @class = $its/@class or @object = $its/@name] or $its/collisions/collision[not(@edge)][not(@class or @object) or @class = $ones/@class or @object = $ones/@name])">
           <xsl:for-each select="($one/member | $another/member)[@name = ($as-one | $as-other)/@object]">
             <xsl:variable name="its-other" select="($one | $another)[generate-id() != generate-id(current()/..)]" />
             <xsl:apply-templates select="$its-other" mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
@@ -235,7 +239,7 @@
         </xsl:if>
       </xsl:for-each>
     </xsl:for-each>
-    <xsl:for-each select="$among[not(parent::map/cells)][count(. | $striders) != count($striders)][(. | ancestor::group)/collisions/collision[@edge]]">
+    <xsl:for-each select="$among[not($struck)][not(parent::map/cells)][count(. | $striders) != count($striders)][(. | ancestor::group)/collisions/collision[@edge]]">
       <xsl:apply-templates select="." mode="loop"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /></xsl:apply-templates>
       <xsl:call-template name="in-loop">
         <xsl:with-param name="loops" select="self::group[count(member) != 1]" />
@@ -349,10 +353,13 @@
   <!-- one that goes nowhere, and is where the last frame left it -->
   <xsl:template name="still">
     <xsl:param name="thing" />
+    <xsl:if test="$bodies">(</xsl:if>
     <xsl:choose>
       <xsl:when test="$placing"><xsl:value-of select="concat('!moving(', $thing, ')')" /></xsl:when>
       <xsl:otherwise><xsl:call-template name="motion"><xsl:with-param name="thing" select="$thing" /></xsl:call-template> == sf::Vector2f{}<xsl:if test="$swinging"> &amp;&amp; <xsl:value-of select="$thing" />.spin == 0</xsl:if></xsl:otherwise>
     </xsl:choose>
+    <!-- what it lies in asks one that comes to rest once more -->
+    <xsl:if test="$bodies"><xsl:value-of select="concat(' &amp;&amp; !(', $thing, '.body &amp;&amp; ', $thing, '.body->justRested))')" /></xsl:if>
   </xsl:template>
 
   <!-- in verbs.h -->

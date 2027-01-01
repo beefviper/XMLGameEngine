@@ -31,7 +31,7 @@
   <xsl:template match="game/physics | physics/@method | physics/rate | physics/nearby | physics/nearby/@method | physics/nearby/cell | physics/fraction | physics/nearby/row" mode="knows" />
   <xsl:template match="object" mode="knows">
     <xsl:choose>
-      <xsl:when test="not(sprite) and (not(variables/variable) and not(timers) and not(holds) or *[not(self::variables or self::timers or self::actions or self::holds)])">an object with no &lt;sprite&gt; that has more than numbers and timers</xsl:when>
+      <xsl:when test="not(sprite or tie) and (not(variables/variable) and not(timers) and not(holds) or *[not(self::variables or self::timers or self::actions or self::holds)])">an object with no &lt;sprite&gt; that has more than numbers and timers</xsl:when>
       <xsl:when test="$kinds[@name = current()/@name][2]">two of one name</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -259,7 +259,7 @@
     </xsl:for-each>
     <xsl:if test="sprite/bitmap/@scene or $again-here and not($bare) and sprite/animation and not(sprite[2])"><xsl:apply-templates select="sprite" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates></xsl:if>
     <xsl:if test="sprite | parent::group/sprite"><xsl:apply-templates select="self::*[not(pivot or parent::group/pivot)]" mode="put-in-place" /><xsl:call-template name="heading-again"><xsl:with-param name="thing" select="$field" /><xsl:with-param name="bare" select="$bare" /></xsl:call-template></xsl:if>
-    <xsl:if test="(sprite | parent::group/sprite) and (velocity | parent::group/velocity or acceleration | ancestor::group/acceleration or ($whole or $again-here) and (count(. | $held-things) = count($held-things) or (. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::flock or self::hop or self::go or self::hunt or self::wander or self::bounce or self::knock or self::thrust or self::follow or self::reset[not(@*)]] or //*[starts-with(@variable, concat(current()/@name, '.velocity'))]))">
+    <xsl:if test="(sprite | parent::group/sprite) and (velocity | parent::group/velocity or (. | ancestor::group)/body or acceleration | ancestor::group/acceleration or ($whole or $again-here) and (count(. | $held-things) = count($held-things) or (. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::flock or self::hop or self::go or self::hunt or self::wander or self::bounce or self::knock or self::thrust or self::follow or self::reset[not(@*)]] or //*[starts-with(@variable, concat(current()/@name, '.velocity'))]))">
       <xsl:apply-templates select="." mode="speed-again" />
       <xsl:call-template name="let-go-again"><xsl:with-param name="thing" select="$field" /></xsl:call-template>
       <xsl:call-template name="off-feet"><xsl:with-param name="thing" select="$field" /></xsl:call-template>
@@ -316,14 +316,14 @@
         <xsl:choose>
           <xsl:when test="$placed and $corner and $x//random">0</xsl:when>
           <xsl:when test="$placed and not($corner)"><xsl:apply-templates select="." mode="its-half"><xsl:with-param name="half" select="$x" /><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:when>
-          <xsl:when test="$x"><xsl:apply-templates select="$x" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates></xsl:when>
+          <xsl:when test="$x"><xsl:apply-templates select="$x" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates><xsl:if test="$part = 'position'"><xsl:call-template name="square-margin"><xsl:with-param name="half" select="$x" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:if></xsl:when>
           <xsl:otherwise>0</xsl:otherwise>
         </xsl:choose>
         <xsl:text>, </xsl:text>
         <xsl:choose>
           <xsl:when test="$placed and $corner and $y//random">0</xsl:when>
           <xsl:when test="$placed and not($corner)"><xsl:apply-templates select="." mode="its-half"><xsl:with-param name="half" select="$y" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="axis" select="'y'" /></xsl:apply-templates></xsl:when>
-          <xsl:when test="$y"><xsl:apply-templates select="$y" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates></xsl:when>
+          <xsl:when test="$y"><xsl:apply-templates select="$y" mode="value"><xsl:with-param name="self" select="." /></xsl:apply-templates><xsl:if test="$part = 'position'"><xsl:call-template name="square-margin"><xsl:with-param name="half" select="$y" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:if></xsl:when>
           <xsl:otherwise>0</xsl:otherwise>
         </xsl:choose>
         <xsl:text> }</xsl:text>

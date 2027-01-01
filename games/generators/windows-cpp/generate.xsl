@@ -36,6 +36,8 @@
   <xsl:include href="words/become.xsl" />
   <xsl:include href="words/bitmap.xsl" />
   <xsl:include href="words/board.xsl" />
+  <xsl:include href="words/bodies.xsl" />
+  <xsl:include href="words/solver.xsl" />
   <xsl:include href="words/bounce.xsl" />
   <xsl:include href="words/cells.xsl" />
   <xsl:include href="words/chase.xsl" />
@@ -204,6 +206,12 @@
         <exsl:document href="source/board.h" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($board-header-text)" /></xsl:call-template></exsl:document>
         <exsl:document href="source/board.cpp" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($board-text)" /><xsl:with-param name="known" select="concat($verbs-text, $board-header-text)" /></xsl:call-template></exsl:document>
       </xsl:if>
+      <xsl:if test="$bodies">
+        <xsl:variable name="solver-header-text"><xsl:call-template name="solver-header" /></xsl:variable>
+        <xsl:variable name="solver-text"><xsl:call-template name="solver-file" /></xsl:variable>
+        <exsl:document href="source/bodies.h" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($solver-header-text)" /></xsl:call-template></exsl:document>
+        <exsl:document href="source/bodies.cpp" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($solver-text)" /><xsl:with-param name="known" select="concat($verbs-text, $solver-header-text)" /></xsl:call-template></exsl:document>
+      </xsl:if>
       <xsl:if test="$demo">
         <exsl:document href="source/demo.h" method="text" encoding="UTF-8"><xsl:call-template name="demo-file" /></exsl:document>
       </xsl:if>
@@ -231,6 +239,10 @@ output/
       <xsl:if test="$pieces">
         <file path="source/board.h" />
         <file path="source/board.cpp" />
+      </xsl:if>
+      <xsl:if test="$bodies">
+        <file path="source/bodies.h" />
+        <file path="source/bodies.cpp" />
       </xsl:if>
       <xsl:if test="$demo"><file path="source/demo.h" /></xsl:if>
       <file path="CMakeLists.txt" />
