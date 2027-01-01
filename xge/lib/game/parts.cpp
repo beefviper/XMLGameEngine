@@ -55,6 +55,7 @@ namespace xge
 		pulls.remove(id);
 		alofts.remove(id);
 		rests.remove(id);
+		bodies.remove(id);
 		carries.remove(id);
 		pickers.remove(id);
 		turns.remove(id);
@@ -105,6 +106,7 @@ namespace xge
 		copyPart(pulls, from.pulls, id);
 		copyPart(alofts, from.alofts, id);
 		copyPart(rests, from.rests, id);
+		copyPart(bodies, from.bodies, id);
 		copyPart(carries, from.carries, id);
 		copyPart(pickers, from.pickers, id);
 		copyPart(turns, from.turns, id);

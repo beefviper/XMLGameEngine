@@ -25,7 +25,7 @@ The number is the order, which may change; the letter is the block's name, which
 |---|---|---|---|---|
 | | **What a game world does** | | | |
 | 1 | [X. Two ways to do one thing](#x-two-ways-to-do-one-thing) | a second physics (small fixed steps) and more searches, picked in the game file, and measured against the first | L, in steps | steps 1 to 10 done; the last waits for its words |
-| 2 | [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
+| 2 | [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, in steps | being built, [as designed](designs/77-bodies.md) |
 | | **How it is drawn** | | | |
 | 3 | [Q. Ways to show a map](#q-ways-to-show-a-map) | the same rows drawn straight down, with fronts, leaning or isometric, and switched as a game plays | L, in steps | chosen |
 | 4 | [E. Light](#e-light) | darkness by degrees, soft and colored light, shadows, a torch's beam, day and night | L, in steps | chosen |
@@ -124,12 +124,13 @@ It uses the same test of sight as `<sees>`.
 
 It is the largest piece here, and both generators write it out as well, so it stays as small as it can be: circles, boxes and convex polygons, touches and ties, and nothing else.
 
-- [ ] **1. The design (M), and the author.** [Drafted](designs/77-bodies.md). Written before any code, together with [block X](#x-two-ways-to-do-one-thing): how piles and ties are worked out in each of the two physics, or in the stepped one alone; our own solver or a library (one must also be readable code in a written-out game, in C++ and in JavaScript); and how it lives beside `<knock>`, `<land />` and `<ride />`, or takes their place.
 - [ ] **2. Bodies that turn (L).** A knock off centre spins it, friction rolls it, and it comes to rest on a side. **Check:** a box dropped on a corner ends flat.
 - [ ] **3. Piles (L).** **Check:** ten boxes stand still for a minute at 30, 60 and 144 frames a second, and fall when the lowest is taken.
 - [ ] **4. Ties (M):** a pin, a stiff rod, a spring, a rope of links; each may break past a strain. **Check:** a pendulum keeps its length; a cut rope drops its load.
 - [ ] **5. Both generators (L).** The same games pass their own tests.
 - [ ] **6. Games:** a tower to knock down, a rope to cut, a bridge to build.
+- [ ] **7. Libraries beside it (M, each):** Box2D, then Chipmunk2D, behind the same interface and picked for testing (`--bodies`), as Xerces stands beside our own validator. Only in the engine: the generators write out our own. **Check:** the games' own tests under each, and a table of how they behave and what they cost.
+- [ ] **8. The older ways (M):** rounds of pushes once a frame, and points and sticks, picked in the game file.
 
 ## How it is drawn
 

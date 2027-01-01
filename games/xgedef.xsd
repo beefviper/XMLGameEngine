@@ -758,6 +758,21 @@
     <xs:attribute name="wave" type="waveType" use="optional" />
   </xs:complexType>
 
+  <xs:complexType name="bodyType">
+    <xs:sequence>
+      <xs:element name="upright" type="emptyType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>it never turns: a walker who pushes crates</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="bounce" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>how much of its speed it keeps as it strikes another, 0 (left out) to 1; of two, the bouncier counts</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
   <xs:complexType name="tetherType">
     <xs:sequence>
       <xs:element name="thickness" type="valueType" minOccurs="0" />
@@ -4330,6 +4345,11 @@
       <xs:element name="density" type="valueType" minOccurs="0">
         <xs:annotation>
           <xs:documentation>how heavy it is for its size, water being 1: below 1 it floats, that share of it under; left out, water only slows it</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="body" type="bodyType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[it stacks, topples and hangs with every other <body>: pushed, turned and held by all it touches; with no <mass> it is not moved, and is what the others lie on]]></xs:documentation>
         </xs:annotation>
       </xs:element>
       <xs:element name="surface" type="surfaceType" minOccurs="0">

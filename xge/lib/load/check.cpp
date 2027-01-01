@@ -986,6 +986,47 @@ namespace xge
 			}
 		}
 
+		// The first of these that would hold or push its object off another,
+		// which the solver does already where both have a <body>.
+		const Command* findPushing(const std::vector<Command>& commands)
+		{
+			for (const Command& command : commands)
+			{
+				const Command& shape = shapeOf(command);
+				if (std::holds_alternative<CmdKnock>(shape) || std::holds_alternative<CmdBounce>(shape) || std::holds_alternative<CmdStop>(shape)
+					|| std::holds_alternative<CmdLand>(shape) || std::holds_alternative<CmdRide>(shape) || std::holds_alternative<CmdStick>(shape)
+					|| std::holds_alternative<CmdDeflect>(shape)) { return &command; }
+				const auto* when = std::get_if<CmdWhen>(&shape);
+				if (!when || !when->body) { continue; }
+				if (const Command* inner = findPushing(when->body->commands)) { return inner; }
+				if (const Command* inner = findPushing(when->body->otherwise)) { return inner; }
+			}
+			return nullptr;
+		}
+
+		void checkBodyRules(const Object& object, const std::vector<Object>& objects, const std::string& where)
+		{
+			if (!object.isBody) { return; }
+			for (const CollisionRule& rule : object.kind->collisionData.others)
+			{
+				const Command* pushing = findPushing(rule.commands);
+				if (!pushing) { continue; }
+				const auto touches = [&](const Object& other)
+				{
+					if (&other == &object || !other.collisionsOn) { return false; }
+					if (!rule.filterObject.empty()) { return other.named(rule.filterObject); }
+					return rule.filterClass.empty() || rule.filterClass == other.objClass;
+				};
+				const bool bodies = std::any_of(objects.begin(), objects.end(), touches)
+					&& std::all_of(objects.begin(), objects.end(), [&](const Object& other) { return !touches(other) || other.isBody; });
+				if (!bodies) { continue; }
+				onLine(rule.line, [&]
+				{
+					throw std::runtime_error(where + " > <collision>: " + tagOf(*pushing) + " would push two that each have a <body>, which push and hold each other already: take it out");
+				});
+			}
+		}
+
 		// Turning and thrust along the heading, jumps and climbs need what
 		// they move by.
 		void checkActionMoves(const Object& object, const std::vector<Object>& objects, const Parts& parts, const std::string& name, const std::vector<Command>& commands, const std::string& where)
@@ -1000,17 +1041,18 @@ namespace xge
 				}
 
 				// A jump rises against the object's own pull, and only
-				// from the ground, which a <land /> rule gives it.
+				// from the ground, which a <land /> rule gives it, or what its
+				// <body> stands on.
 				if (std::holds_alternative<CmdJump>(shapeOf(command)) && !(object.acceleration.y > 0.0f))
 				{
 					throw std::runtime_error(where + ": action '" + name + "' has a <jump>, and nothing pulls the object down to come back:"
 						" give it an <acceleration> with a <y> above 0, and a <collision> with <land /> to stand on");
 				}
-				if (std::holds_alternative<CmdJump>(shapeOf(command)) && std::none_of(object.kind->collisionData.others.begin(), object.kind->collisionData.others.end(),
+				if (std::holds_alternative<CmdJump>(shapeOf(command)) && !object.isBody && std::none_of(object.kind->collisionData.others.begin(), object.kind->collisionData.others.end(),
 					[](const CollisionRule& rule) { return std::any_of(rule.commands.begin(), rule.commands.end(), [](const Command& c) { return std::holds_alternative<CmdLand>(shapeOf(c)); }); }))
 				{
 					throw std::runtime_error(where + ": action '" + name + "' has a <jump>, and the object never stands on anything to jump from:"
-						" give it a <collision> with <land /> (<collision class=\"girder\"><land /></collision>)");
+						" give it a <collision> with <land /> (<collision class=\"girder\"><land /></collision>), or a <body />");
 				}
 				if (const auto* climb = std::get_if<CmdClimb>(&shapeOf(command)))
 				{
@@ -1038,6 +1080,7 @@ namespace xge
 					const std::string where = "object '" + object.name + "'";
 
 					checkWalksAndHoles(object, objects, checks.parts, where);
+					checkBodyRules(object, objects, where);
 
 					for (const auto& timer : object.kind->timers)
 					{

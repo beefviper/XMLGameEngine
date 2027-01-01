@@ -9,6 +9,7 @@
 #include "game/object.h"
 #include "game/parts.h"
 #include "game/types.h"
+#include "play/bodies.h"
 #include "play/geometry.h"
 #include "play/nearby.h"
 #include "play/physics.h"
@@ -300,6 +301,8 @@ namespace xge
 		MoveLists& moveLists() noexcept { return roomToMove; }
 		// What finds ways through a maze, and the maps it has kept.
 		Searcher& searcher() noexcept { return finder; }
+		// What works out how its bodies stack, topple and hang.
+		Bodies& bodies() noexcept { return heaps; }
 
 		// The tiles of the <map> named `map` (empty when there is none),
 		// found once for the whole game: a map's pieces never move from
@@ -329,6 +332,7 @@ namespace xge
 		MoveLists roomToMove;
 		std::map<int, Ripple> rippling;
 		Searcher finder;
+		Bodies heaps;
 	};
 
 	// Plays one frame of a game, in the one order every game runs in:

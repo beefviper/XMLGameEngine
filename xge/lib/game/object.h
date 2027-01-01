@@ -780,6 +780,11 @@ namespace xge
 		std::optional<WrittenVector2> writtenGravity;
 		// <density>: how heavy it is for its size, water being 1.
 		std::optional<WrittenValue> writtenDensity;
+		// <body>: it stacks, topples and hangs with the others (play/solver.h);
+		// <upright />: it never turns; its <bounce> if written.
+		bool hasBody{ false };
+		bool upright{ false };
+		std::optional<WrittenValue> writtenBodyBounce;
 		// <pull object="sun">strength</pull>s: what pulls it, and how hard.
 		std::vector<std::pair<std::string, WrittenValue>> writtenPulls;
 		// <seek object="ship">degrees</seek>: what it turns toward, and how
@@ -840,7 +845,7 @@ namespace xge
 			{
 				if (*each) { visit((*each)->x); visit((*each)->y); }
 			}
-			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenFluidDrag, &writtenDensity, &writtenLight, &writtenAngle, &writtenReach, &writtenGrip })
+			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenFluidDrag, &writtenDensity, &writtenBodyBounce, &writtenLight, &writtenAngle, &writtenReach, &writtenGrip })
 			{
 				if (*each) { visit(**each); }
 			}
@@ -2452,6 +2457,35 @@ namespace xge
 			float settledAge{ 1000.0f };
 		};
 
+		// <body>: it is pushed, turned and held by every other body it touches
+		// or is tied to, all worked out together (play/bodies.h). A part
+		// (Parts::bodies), for an object with a <body> only.
+		struct Body
+		{
+			// Its shape, from the middle of its picture as drawn upright: the
+			// corners of a convex one, clockwise, or none and a radius.
+			std::vector<Vector2f> corners;
+			float radius{};
+			// How much of the square it turns in is beside its picture, as
+			// drawn, to the left and above.
+			Vector2f margin;
+			bool upright{ false };
+			bool rough{ false };   // it says its <friction>
+			float bounce{};
+
+			// How fast it turns, in degrees a second, and how hard it was last
+			// struck (live number struck), in pixels a second.
+			float spin{};
+			float struck{};
+			// What speeds it up this frame, a second each second, and the rate
+			// its speed is lost at; and whether its keys turn it, and how fast.
+			Vector2f pull;
+			float drag{};
+			std::optional<float> turned;
+			// Something held it from below as the last frame ended.
+			bool stands{ false };
+		};
+
 		// What draws it toward other things each frame (see playOneFrame). A
 		// part (Parts::pulls), for an object with a <pull> or a <seek>.
 		struct Pull
@@ -2526,6 +2560,8 @@ namespace xge
 		// `hopPending` is a hop queued by a hop.*() action, made at the start
 		// of the next frame's move (playOneFrame).
 		Vector2f riding{};
+		// It has a <body>: others with one meet it through Parts::bodies.
+		bool isBody{ false };
 		// How far its middle is from the flowing ground it rides, so that of
 		// two belts under it the nearer carries it.
 		float fromFlow{ std::numeric_limits<float>::infinity() };

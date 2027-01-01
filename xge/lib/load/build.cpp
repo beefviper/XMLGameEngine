@@ -295,6 +295,57 @@ namespace xge
 		return written == 0.0f ? std::numeric_limits<float>::infinity() : std::log(2.0f) / written;
 	}
 
+	// <body>: its shape, from the middle of the picture it starts with, drawn
+	// upright: a circle, its one convex <polygon>, or its box.
+	void Evaluator::buildBody(const WrittenObject& writtenObject, Object& object, const std::string& where)
+	{
+		const std::string here = where + " > <body>";
+		if (object.onCells) { throw std::runtime_error(here + ": it goes from cell to cell, so nothing pushes it; a body goes by its speed"); }
+		if (writtenObject.writtenPivot && writtenObject.writtenMass) { throw std::runtime_error(here + ": it turns about its own weight, not a <pivot>; <tie> it there with a <pin>"); }
+		Object::Body& body = parts->bodies.add(object.id, parts->orderOf(object.id), {});
+		object.isBody = true;
+		body.upright = writtenObject.upright;
+		body.rough = writtenObject.writtenFriction.has_value();
+		if (writtenObject.writtenBodyBounce)
+		{
+			body.bounce = evaluate(*writtenObject.writtenBodyBounce, here + " > <bounce>");
+			if (!(body.bounce >= 0.0f && body.bounce <= 1.0f)) { throw std::runtime_error(here + ": <bounce> is " + formatDisplayNumber(body.bounce) + "; expected 0 up to 1"); }
+		}
+
+		const Vector2f drawn = drawnUpright(object.drawn.picture, object.drawn.turnables.empty() ? nullptr : object.drawn.turnables.front().get());
+		const Vector2f half = drawn * 0.5f;
+		if (!(half.x > 0.0f && half.y > 0.0f)) { throw std::runtime_error(here + ": it has no size, so nothing could touch it"); }
+		body.margin = (measureShapeSize(object.drawn.picture) - drawn) * 0.5f;
+		if (writtenObject.sprite.kind == "circle")
+		{
+			body.radius = half.x;
+			return;
+		}
+		if (writtenObject.sprite.kind == "polygon" && writtenObject.sprite.polygons.size() == 1)
+		{
+			for (const WrittenVector2& point : writtenObject.sprite.polygons.front().points)
+			{
+				body.corners.push_back(Vector2f{ evaluate(point.x, here), evaluate(point.y, here) } - half);
+			}
+			float area = 0.0f;
+			const auto crossOf = [](const Vector2f& a, const Vector2f& b) { return a.x * b.y - a.y * b.x; };
+			for (std::size_t k = 0; k < body.corners.size(); ++k) { area += crossOf(body.corners[k], body.corners[(k + 1) % body.corners.size()]); }
+			if (area < 0.0f) { std::reverse(body.corners.begin(), body.corners.end()); }
+			for (std::size_t k = 0; k < body.corners.size(); ++k)
+			{
+				const Vector2f& at = body.corners[k];
+				const Vector2f& next = body.corners[(k + 1) % body.corners.size()];
+				const Vector2f& after = body.corners[(k + 2) % body.corners.size()];
+				if (!(crossOf(next - at, after - next) > 0.0f))
+				{
+					throw std::runtime_error(here + ": its <polygon> has a corner that goes in, or lies on a straight side; a body's shape bulges at each of its corners");
+				}
+			}
+			return;
+		}
+		body.corners = { { -half.x, -half.y }, { half.x, -half.y }, { half.x, half.y }, { -half.x, half.y } };
+	}
+
 	// makeObject's ways of moving: drag, surface, friction, mass, pulls,
 	// seeking, light and dark, altitude, a tether and which way it faces.
 	void Evaluator::buildMotion(WrittenObject& writtenObject, Object& object, const std::string& where)
@@ -337,6 +388,8 @@ namespace xge
 		{
 			parts->gravities.add(object.id, parts->orderOf(object.id), { { evaluate(writtenObject.writtenGravity->x, where + " > <gravity>"), evaluate(writtenObject.writtenGravity->y, where + " > <gravity>") } });
 		}
+
+		if (writtenObject.hasBody) { buildBody(writtenObject, object, where); }
 
 		if (writtenObject.writtenDensity)
 		{
@@ -919,6 +972,14 @@ namespace xge
 		}
 
 		object.showHeading();
+
+		// A body's <position> is where its picture is drawn upright, in the
+		// middle of the square it turns in.
+		if (Object::Body* body = parts->bodies.find(object.id); body && !writtenObject.writtenPivot && body->margin != Vector2f{})
+		{
+			object.position = object.position - body->margin;
+			startFor(object).position = object.position;
+		}
 
 		// <pivot>: the point it turns about, from the middle of the picture as
 		// drawn; its <position> is where that point is on the screen, so the

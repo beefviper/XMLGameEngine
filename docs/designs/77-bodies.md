@@ -1,6 +1,6 @@
 # Bodies
 
-**Status:** A draft to agree on; nothing of it is built. The steps are in [the plan](../plan.md#b-bodies).
+**Status:** Agreed, and being built. The steps are in [the plan](../plan.md#b-bodies).
 
 `<knock>` meets things in pairs. They never turn from it, and one lying on another is held by special rules. A tower that topples, a bale on a rope and a bridge that sags need every touch and tie worked out together. That is all this adds: circles, boxes and convex polygons, their touches, and ties between them. It is optional, and a game without it plays as before.
 
@@ -60,7 +60,7 @@ All touches and ties are gone over again and again, each pushed right in turn, u
 | a rope of 20 links, its load 50 times a link, is stretched | to 27 times its length at 15 frames, 1.05 at 144 | 1.13 | 1.06 as bare points |
 | a box dropped on a corner | flat | flat | flat |
 
-**The middle one is suggested as the usual way.** It is the only one that passed each check, and its small steps are of one length, so a pile does the same on every machine. Its cost here was 0.1 ms a frame for ten boxes and 0.8 for 55; a frame has 16.
+**The middle one is the usual way.** It is the only one that passed each check, and its small steps are of one length, so a pile does the same on every machine. Its cost here was 0.1 ms a frame for ten boxes and 0.8 for 55; a frame has 16.
 
 - **The third may do better with more care** than a page of trial gave it. It is simple, and it is what suits a small machine: points and sticks.
 - **Later, for the collection:** `<physics><bodies method="rounds|points">`, as with the other methods, and a `<rate>` of steps. They come last, and change nothing for who does not ask.
@@ -73,7 +73,9 @@ All touches and ties are gone over again and again, each pushed right in turn, u
 | Our own, perhaps 600 lines | written out in C++ and in JavaScript as code to read; the same play in all three | ours to get right |
 | [Box2D](https://github.com/erincatto/box2d) | proven, MIT licence, fast with thousands | a page needs a port of it, which plays differently; a written-out game would be a call into a library |
 
-**Our own is suggested.** The description is the point, and how a pile stands is part of it. Our steps are Box2D 3's, which are published.
+**Our own, with the libraries beside it** (the author). Ours is the usual one, and the only one the generators write out: the description is the point, and how a pile stands is part of it. Its steps are Box2D 3's, which are published.
+
+A library sits behind the same interface inside the engine, as Xerces does beside our own validator, and is picked for testing. A mature one shows what ours ought to do, and what it ought to cost. Box2D comes first, then [Chipmunk2D](https://github.com/slembcke/Chipmunk2D). Bullet is for three dimensions, so it is no measure here.
 
 ## Beside what is there
 

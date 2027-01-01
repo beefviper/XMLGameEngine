@@ -62,6 +62,8 @@ add_executable(xgetest
 	"xge/tests/engine/test_seeing.cpp"
 	"xge/tests/engine/test_painter.cpp"
 	"xge/tests/engine/test_stepped.cpp"
+	"xge/tests/engine/test_solver.cpp"
+	"xge/tests/engine/test_bodies.cpp"
 	"xge/tests/engine/test_nearby.cpp"
 	"xge/tests/engine/test_old_ways.cpp"
 	"xge/tests/engine/test_moving_in_time.cpp"

@@ -159,6 +159,12 @@ namespace xge
 		const Vector2f middle = self ? self->position + sizeOf(*self) * 0.5f - size * 0.5f : made->position;
 		made->position.x = !spawn.x ? middle.x : spawn.centerX ? *spawn.x - size.x * 0.5f : *spawn.x;
 		made->position.y = !spawn.y ? middle.y : spawn.centerY ? *spawn.y - size.y * 0.5f : *spawn.y;
+		// Written, it is where a body is drawn upright, as its <position> is.
+		if (const Object::Body* body = game.parts().bodies.find(made->id); body && !made->turning.hasPivot)
+		{
+			if (spawn.x && !spawn.centerX) { made->position.x -= body->margin.x; }
+			if (spawn.y && !spawn.centerY) { made->position.y -= body->margin.y; }
+		}
 		if (spawn.velocityX) { made->velocity.x = *spawn.velocityX; }
 		if (spawn.velocityY) { made->velocity.y = *spawn.velocityY; }
 		if (spawn.accelerationX) { made->acceleration.x = *spawn.accelerationX; }

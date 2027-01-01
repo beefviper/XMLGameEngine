@@ -133,6 +133,7 @@ namespace xge
 		// makeObject's ways of moving: drag, surface, friction, mass, pulls,
 		// seeking, light and dark, altitude, a tether and which way it faces.
 		void buildMotion(WrittenObject& writtenObject, Object& object, const std::string& where);
+		void buildBody(const WrittenObject& writtenObject, Object& object, const std::string& where);
 		// makeObject's timers, a named one's time left a number of its own.
 		void buildTimers(WrittenObject& writtenObject, Object& object, const std::string& where);
 		// makeObject's looks given it, the first one's animation, the look for
@@ -482,4 +483,12 @@ namespace xge
 		// game draws from too); nullopt goes back to a new start each load.
 		static void fixRandomSeed(std::optional<unsigned int> value) noexcept { xge::fixRandomSeed(value); }
 	};
+
+	// How large a picture is as written, before it is turned: of one that turns,
+	// not the square it turns in.
+	Vector2f drawnUpright(const Picture& picture, const Turnable* turns);
+
+	// A body that is pushed turns, so it has a heading whether it says so or
+	// not; and one that turns shows its <rectangle> as a <polygon>, which can.
+	void makeBodyTurn(WrittenObject& written);
 }

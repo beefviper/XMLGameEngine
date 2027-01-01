@@ -614,6 +614,18 @@ namespace xge
 		}
 	}
 
+	namespace
+	{
+		bool hasBody(const Parts& parts, const Object& object) { return parts.bodies.has(object.id); }
+		float& struckNumber(Parts& parts, Object& object)
+		{
+			if (Object::Body* body = parts.bodies.find(object.id)) { return body->struck; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
+	}
+
 	const std::vector<LivePart>& liveParts()
 	{
 		static const std::vector<LivePart> parts{
@@ -637,6 +649,7 @@ namespace xge
 			{ "moves", [](Parts& p, Object& o) -> float& { return movesNumber(p, o); }, true, hasMoves },
 			{ "along", [](Parts& p, Object& o) -> float& { return alongNumber(p, o); }, true, hasMoves },
 			{ "arrived", [](Parts& p, Object& o) -> float& { return arrivedNumber(p, o); }, true, hasMoves },
+			{ "struck", [](Parts& p, Object& o) -> float& { return struckNumber(p, o); }, true, hasBody },
 			{ "claimed", [](Parts& p, Object& o) -> float& { return claimedNumber(p, o); }, true, hasField },
 			{ "untyped", [](Parts& p, Object& o) -> float& { return untypedNumber(p, o); }, true, hasWord },
 			{ "drawing", [](Parts& p, Object& o) -> float& { return drawingNumber(p, o); }, false, isRider },

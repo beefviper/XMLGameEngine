@@ -224,6 +224,28 @@ namespace xge
 		}
 	}
 
+	Vector2f drawnUpright(const Picture& picture, const Turnable* turns)
+	{
+		if (!turns || !turns->picture) { return measureShapeSize(picture); }
+		return { static_cast<float>(turns->picture->width), static_cast<float>(turns->picture->height) };
+	}
+
+	void makeBodyTurn(WrittenObject& written)
+	{
+		if (!written.hasBody) { return; }
+		if (written.writtenMass && !written.upright && !written.writtenHeading) { written.writtenHeading = WrittenValue::expression("0"); }
+		if (!written.writtenHeading) { return; }
+		const auto turnRectangle = [](WrittenSprite& sprite)
+		{
+			if (sprite.kind != "rectangle") { return; }
+			const WrittenValue none = WrittenValue::expression("0");
+			sprite.polygons = { { { { none, none }, { sprite.width, none }, { sprite.width, sprite.height }, { none, sprite.height } }, sprite.color } };
+			sprite.kind = "polygon";
+		};
+		turnRectangle(written.sprite);
+		for (WrittenSprite& look : written.looks) { turnRectangle(look); }
+	}
+
 	Picture Evaluator::buildPicture(const WrittenSprite& sprite, const std::string& where,
 		PictureId* bitmap, std::shared_ptr<const Turnable>* turnable, const WrittenObject* self)
 	{

@@ -399,12 +399,14 @@ namespace xge
 		// kept as it came out, so that a <random> in it gives the size used here
 		// and the size drawn the same number.
 		std::map<std::string, Picture> firstPassPictures;
+		std::map<std::string, Picture> laidOutAs;
 		std::map<std::string, PictureId> firstPassBitmaps;
 		std::map<std::string, std::shared_ptr<const Turnable>> firstPassTurned;
 		std::map<std::string, std::vector<PictureId>> firstPassAnimation;
 		std::map<std::string, std::vector<std::shared_ptr<const Turnable>>> firstPassAnimationTurned;
 		for (auto& writtenObject : writtenObjects)
 		{
+			if (!objectSizes.count(writtenObject.name)) { makeBodyTurn(writtenObject); }
 			if (objectSizes.count(writtenObject.name))
 			{
 				continue; // measured already
@@ -413,8 +415,14 @@ namespace xge
 			const Picture picture = buildPicture(writtenObject.sprite, "object '" + writtenObject.name + "'", &firstPassBitmaps[writtenObject.name],
 				writtenObject.writtenHeading ? &firstPassTurned[writtenObject.name] : nullptr, &writtenObject);
 			objectShapeKinds[writtenObject.name] = picture.kind;
-			objectSizes[writtenObject.name] = measureShapeSize(picture);
 			firstPassPictures[writtenObject.name] = picture;
+			// A body is put where it is drawn upright, not by the square it turns in.
+			Picture& asPlaced = laidOutAs[writtenObject.name] = picture;
+			if (writtenObject.hasBody && writtenObject.writtenHeading && !writtenObject.writtenPivot)
+			{
+				asPlaced.size = drawnUpright(picture, firstPassTurned[writtenObject.name].get());
+			}
+			objectSizes[writtenObject.name] = measureShapeSize(asPlaced);
 
 			if (writtenObject.hasAnimation)
 			{
@@ -429,7 +437,7 @@ namespace xge
 		}
 
 		// Where each cell of a group laid out in <columns> and <rows> goes.
-		const std::map<std::string, Vector2f> cellOffsets = layOutCells(writtenObjects, firstPassPictures);
+		const std::map<std::string, Vector2f> cellOffsets = layOutCells(writtenObjects, laidOutAs);
 
 		// Objects in lockstep share a number: every member of a <group> moves
 		// as one block with the others of its group. A plain object that asks

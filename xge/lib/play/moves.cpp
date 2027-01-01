@@ -40,6 +40,7 @@ namespace xge
 	{
 		if (!a.collisionsOn || !b.collisionsOn) { return false; }
 		if (a.isAirborne() || b.isAirborne()) { return false; }
+		if (a.isBody && b.isBody) { return false; }
 		return a.kind->collisionData.lockstep == 0 || a.kind->collisionData.lockstep != b.kind->collisionData.lockstep;
 	}
 

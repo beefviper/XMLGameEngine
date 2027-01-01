@@ -399,6 +399,19 @@ namespace xge
 			}
 		}
 
+		// <body>: it may stay <upright />, and say how much it <bounce>s.
+		void readBody(const XmlNode& body, WrittenObject& writtenObject, const std::string& where)
+		{
+			writtenObject.hasBody = true;
+			// Others with one meet it, unless its <collisions>, read next, are <off />.
+			writtenObject.writtenCollisionData.enabled = true;
+			for (std::unique_ptr<XmlNode> child = body.getFirstChild(); child != nullptr; child = child->getNextSibling())
+			{
+				if (child->getName() == "upright") { writtenObject.upright = true; }
+				else { writtenObject.writtenBodyBounce = readValue(*child, where + " > <body> > <bounce>"); }
+			}
+		}
+
 		// One <polygon>: its <point>s, three or more, and optionally its color.
 		WrittenPolygon readPolygon(const XmlNode& polygon, const std::string& where)
 		{
@@ -2218,6 +2231,7 @@ namespace xge
 			{ "water", readFluid },
 			{ "gravity", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readGravity(node, into, where); } },
 			{ "density", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.writtenDensity = readValue(node, where); } },
+			{ "body", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readBody(node, into, where); } },
 			{ "facing", [](const XmlNode& node, WrittenObject& into, const std::string&) { into.facing = readText(node); } },
 			{ "maze", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.maze = readMaze(node, where); } },
 			{ "field", readField },

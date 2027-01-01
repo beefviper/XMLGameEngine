@@ -1914,6 +1914,12 @@ namespace xge
 				picker->marks.copies.clear();
 			}
 			if (Object::Rest* rest = parts.rests.find(object.id)) { *rest = {}; }
+			if (Object::Body* body = parts.bodies.find(object.id))
+			{
+				body->spin = 0.0f;
+				body->struck = 0.0f;
+				body->stands = false;
+			}
 			if (Object::Turns* turns = parts.turns.find(object.id)) { turns->supply = static_cast<float>(turns->supplyStart); }
 			if (Object::Cells* cells = parts.cells.find(object.id)) { cells->place = cells->start; }
 			object.turning.spin = 0.0f;

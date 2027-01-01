@@ -417,10 +417,14 @@ namespace xge
 				// On a ladder nothing pulls it (applyClimbing moves it).
 				if (object.footing.climbing) { continue; }
 
+				// A body takes its pull through the frame, with all that pushes
+				// it (Bodies::play).
+				Object::Body* body = object.isBody && object.motion.mass > 0.0f ? rules.parts().bodies.find(object.id) : nullptr;
+
 				// At rest (Object::Rest): nothing pulls it while it lies
 				// where it came to rest, still, on something still there as
 				// it was. Anything else wakes it.
-				if (Object::Rest* rest = rules.parts().rests.find(object.id); rest && object.motion.friction > 0.0f)
+				if (Object::Rest* rest = body ? nullptr : rules.parts().rests.find(object.id); rest && object.motion.friction > 0.0f)
 				{
 					if (rest->settledAge < 1000.0f) { rest->settledAge += seconds; }
 					if (rest->resting)
@@ -470,7 +474,11 @@ namespace xge
 				{
 					const float turn = drive.turn[static_cast<std::size_t>(Direction::Right)]
 						- drive.turn[static_cast<std::size_t>(Direction::Left)];
-					if (turn != 0.0f)
+					if (body)
+					{
+						if (turn != 0.0f) { body->turned = turn; }
+					}
+					else if (turn != 0.0f)
 					{
 						object.heading = std::fmod(object.heading + turn * t, 360.0f);
 						if (object.heading < 0.0f) { object.heading += 360.0f; }
@@ -528,7 +536,12 @@ namespace xge
 				// sweep takes off the step's end speed to go the step's true
 				// way: twice the end speed less the step's mean.
 				const float drag = object.ground.drag + around.drag;
-				if (drag == 0.0f)
+				if (body)
+				{
+					body->pull = change;
+					body->drag = drag;
+				}
+				else if (drag == 0.0f)
 				{
 					object.velocity += change * t;
 					object.motion.gained = (object.velocity - was) * gainedShare(object);
@@ -716,6 +729,11 @@ namespace xge
 					return gains;
 				};
 				const Vector2f gains = pulledAt(middle);
+				if (Object::Body* body = object.isBody && object.motion.mass > 0.0f ? rules.parts().bodies.find(object.id) : nullptr)
+				{
+					if (t > 0.0f) { body->pull += gains * (1.0f / t); }
+					return;
+				}
 				object.velocity += gains;
 				object.motion.gained += gains * gainedShare(object);
 				if (!pull->toward.empty() && sumsInUse().pullsOf(object.objClass) == Sums::Pulls::Verlet)
@@ -929,13 +947,17 @@ namespace xge
 			lendCarried(all, rules);
 
 			const Physics physics = rules.physics();
-			FrameMoves frame(all, window, rules, seconds);
-			switch (physics.method)
+			rules.bodies().play(all, rules, seconds);
 			{
-			case Physics::Method::Swept:   moveSwept(frame); break;
-			case Physics::Method::Stepped: moveStepped(frame, physics.rate); break;
-			case Physics::Method::Whole:   moveWhole(frame, physics); break;
+				FrameMoves frame(all, window, rules, seconds);
+				switch (physics.method)
+				{
+				case Physics::Method::Swept:   moveSwept(frame); break;
+				case Physics::Method::Stepped: moveStepped(frame, physics.rate); break;
+				case Physics::Method::Whole:   moveWhole(frame, physics); break;
+				}
 			}
+			rules.bodies().settle(all, rules);
 		}
 	}
 
