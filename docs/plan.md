@@ -137,7 +137,7 @@ Each step: the ways, each picked by name; what each costs in time and in memory;
 - [x] **2. Board players:** plain minimax and random play-outs beside negamax with alpha-beta, played against each other at ten games ([board players](designs/70-board-players.md)); Reversi's title picks them.
 - [x] **3. Chasing and crowds:** running to meet it, and the two ways of old machines, beside straight at it; a field of ways a whole crowd reads; flocks; rounds from a table ([chasing and crowds](designs/71-chasing-and-crowds.md)); Cabbage Row shows them.
 - [x] **4. Sight:** a line walked over tiles, shadows cast tile by tile and a ray in jumps, beside a straight line to each thing, for a sight and a light ([four ways to see](designs/72-four-ways-to-see.md)); Owl Loft shows them. Soft edges wait for [Light](#e-light).
-- [ ] **5. Sound (M).** Today: plain waves. Beside it: one wave bending another (FM), a wave drawn by hand (wavetable), noise from a shift register, and a plucked string (Karplus-Strong).
+- [ ] **5. Sound (M),** words to agree first ([the draft](designs/73-more-waves.md)). Today: plain waves. Beside it: one wave bending another (FM), a wave drawn by hand (wavetable), noise from a shift register, and a plucked string (Karplus-Strong).
 - [ ] **6. Drawing (M),** with [block H](#h-drawn-by-the-graphics-card)'s software way. Today: everything, every frame. Beside it: only what changed, a line of the screen at a time, and so many sprites to a line, the rest left out in turn, which is what made them flicker.
 - [ ] **7. Moving in time (M).** Today: the time that passed. Beside it: fixed ticks, whole pixels a frame, and other ways of adding up a pull (Euler, Verlet).
 
