@@ -2770,11 +2770,14 @@
       <xs:element name="near" type="valueType" minOccurs="0" />
       <xs:element name="avoid" minOccurs="0">
         <xs:annotation>
-          <xs:documentation>Goes round those of class= or object= when they are between it and its quarry; field: by one map of ways from the quarry outward, shared by all who chase it. tile: how finely the ground is looked at, in pixels; its own size when left out</xs:documentation>
+          <xs:documentation>Goes round those of class= or object= when they are between it and its quarry; field: by one map of ways from the quarry outward, shared by all who chase it. corners: from corner to corner of what is in the way, the shortest there is; mesh: through the open ground cut into a few boxes. tile, by field: how finely the ground is looked at, in pixels; its own size when left out. bend, by the others: rounds each corner, turning from so many pixels before it</xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:sequence>
-            <xs:element name="tile" type="valueType" minOccurs="0" />
+            <xs:choice minOccurs="0">
+              <xs:element name="tile" type="valueType" />
+              <xs:element name="bend" type="valueType" />
+            </xs:choice>
           </xs:sequence>
           <xs:attribute name="method" type="avoidMethodType" />
           <xs:attributeGroup ref="whichOne" />
@@ -2800,6 +2803,8 @@
   <xs:simpleType name="avoidMethodType">
     <xs:restriction base="xs:NMTOKEN">
       <xs:enumeration value="field" />
+      <xs:enumeration value="corners" />
+      <xs:enumeration value="mesh" />
     </xs:restriction>
   </xs:simpleType>
 

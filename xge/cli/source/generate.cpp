@@ -390,6 +390,21 @@ namespace xge
 			}
 		}
 
+		// What one way is told of has no meaning to another.
+		void sayAvoids(xmlNode* from, AvoidWay way)
+		{
+			for (xmlNode* node = from->children; node; node = node->next)
+			{
+				if (node->type != XML_ELEMENT_NODE) { continue; }
+				if (xmlStrEqual(node->name, xml("avoid")))
+				{
+					sayMethod(node, nameIn(kAvoidNames, way));
+					dropChild(node, way == AvoidWay::Field ? "bend" : "tile");
+				}
+				sayAvoids(node, way);
+			}
+		}
+
 		// Each sight, and each light with something in its way; a line has no
 		// use for tiles.
 		void saySights(xmlNode* from, SightWay way)
@@ -506,6 +521,7 @@ namespace xge
 		{
 			if (request.search) { saySearches(game, nameIn(kSearchNames, *request.search)); }
 			if (request.chase) { sayChases(game, nameIn(kChaseNames, *request.chase)); }
+			if (request.avoid) { sayAvoids(game, *request.avoid); }
 			if (request.sight) { saySights(game, *request.sight); }
 			if (request.screen) { sayScreen(game, *request.screen); }
 			if (request.lookahead) { sayLookaheads(game, *request.lookahead); }

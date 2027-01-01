@@ -34,7 +34,11 @@ namespace xge
 			chase.avoidClass = avoid->getAttribute("class");
 			chase.avoidObject = avoid->getAttribute("object");
 			if (chase.avoidClass.empty() == chase.avoidObject.empty()) { fail(here + " > <avoid>", "goes round the things of a class= or an object=, one of the two"); }
+			chase.avoidBy = readNamed(*avoid, "method", kAvoidNames, AvoidWay::Field, here + " > <avoid>");
 			if (auto tile = findChild(avoid.get(), "tile")) { chase.avoidTile = readValue(*tile, here + " > <avoid>"); }
+			if (auto bend = findChild(avoid.get(), "bend")) { chase.avoidBend = readValue(*bend, here + " > <avoid>"); }
+			if (chase.avoidTile && chase.avoidBy != AvoidWay::Field) { fail(here + " > <avoid>", "goes by no tiles this way, so it has no <tile>"); }
+			if (chase.avoidBend && chase.avoidBy == AvoidWay::Field) { fail(here + " > <avoid>", "has a <bend> only by method=\"corners\" or \"mesh\""); }
 		}
 	}
 
@@ -47,7 +51,9 @@ namespace xge
 		if (stopWithin < 0.0f) { throw std::runtime_error("<chase object=\"" + written.object + "\">: the <near> is below 0"); }
 		const float tile = valueOr(own.avoidTile, 0.0f, evaluate);
 		if (own.avoidTile && tile < 1.0f) { throw std::runtime_error("<chase object=\"" + written.object + "\">: the <tile> is below 1"); }
-		return CmdChase{ written.object, speed, stopWithin, givenChase().value_or(own.way), Name::of(own.avoidClass), Name::of(own.avoidObject), tile };
+		const float bend = valueOr(own.avoidBend, 0.0f, evaluate);
+		if (bend < 0.0f) { throw std::runtime_error("<chase object=\"" + written.object + "\">: the <bend> is below 0"); }
+		return CmdChase{ written.object, speed, stopWithin, givenChase().value_or(own.way), Name::of(own.avoidClass), Name::of(own.avoidObject), givenAvoid().value_or(own.avoidBy), tile, bend };
 	}
 
 	static void checkChase(const CmdChase& chase, const Checking& checking)

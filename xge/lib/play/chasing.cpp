@@ -30,32 +30,32 @@ namespace xge
 
 		// How many quarries' tiles are kept a map of, for one kind of chaser.
 		constexpr std::size_t kMostMaps = 8;
+	}
 
-		bool lineMeets(const Box& box, Vector2f from, Vector2f to) noexcept
+	bool lineMeets(const Box& box, Vector2f from, Vector2f to) noexcept
+	{
+		float first = 0.0f;
+		float last = 1.0f;
+		const auto within = [&](float start, float way, float low, float high)
 		{
-			float first = 0.0f;
-			float last = 1.0f;
-			const auto within = [&](float start, float way, float low, float high)
+			if (way == 0.0f) { return start > low && start < high; }
+			float in = (low - start) / way;
+			float out = (high - start) / way;
+			if (in > out) { std::swap(in, out); }
+			first = std::max(first, in);
+			last = std::min(last, out);
+			return first < last;
+		};
+		const Vector2f way = to - from;
+		return within(from.x, way.x, box.left(), box.right()) && within(from.y, way.y, box.top(), box.bottom());
+	}
+
+	bool sameBoxes(const std::vector<Box>& a, const std::vector<Box>& b)
+	{
+		return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](const Box& one, const Box& other)
 			{
-				if (way == 0.0f) { return start > low && start < high; }
-				float in = (low - start) / way;
-				float out = (high - start) / way;
-				if (in > out) { std::swap(in, out); }
-				first = std::max(first, in);
-				last = std::min(last, out);
-				return first < last;
-			};
-			const Vector2f way = to - from;
-			return within(from.x, way.x, box.left(), box.right()) && within(from.y, way.y, box.top(), box.bottom());
-		}
-
-		bool sameBoxes(const std::vector<Box>& a, const std::vector<Box>& b)
-		{
-			return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](const Box& one, const Box& other)
-				{
-					return one.position == other.position && one.size == other.size;
-				});
-		}
+				return one.position == other.position && one.size == other.size;
+			});
 	}
 
 	std::optional<ChaseWay> givenChase() noexcept { return given; }
@@ -124,7 +124,7 @@ namespace xge
 				for (int column = columnOf(box.position); column <= columnOf(box.position + box.size); ++column)
 				{
 					const Vector2f middle = middleOfTile(column, row);
-					if (middle.x > box.left() && middle.x < box.right() && middle.y > box.top() && middle.y < box.bottom()) { shut[placeOf(column, row)] = 1; }
+					if (isInside(box, middle)) { shut[placeOf(column, row)] = 1; }
 				}
 			}
 		}

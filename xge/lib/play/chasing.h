@@ -41,6 +41,12 @@ namespace xge
 	// the longer (Four), no further in `t` seconds than level with it.
 	Vector2f alongAxes(ChaseWay way, Vector2f apart, float speed, float t) noexcept;
 
+	// Whether a straight line goes through the inside of a box, not only along
+	// its edge.
+	bool lineMeets(const Box& box, Vector2f from, Vector2f to) noexcept;
+	inline bool isInside(const Box& box, Vector2f at) noexcept { return at.x > box.left() && at.x < box.right() && at.y > box.top() && at.y < box.bottom(); }
+	bool sameBoxes(const std::vector<Box>& a, const std::vector<Box>& b);
+
 	// The ground of a window as one that walks freely sees it round what is in
 	// its way (<avoid>): cut into tiles, with a map of ways from each tile to a
 	// quarry's, kept while neither that tile nor what is in the way changes.

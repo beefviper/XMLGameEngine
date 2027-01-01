@@ -1014,9 +1014,11 @@ namespace xge
 			Name objClass;
 			Name object;
 			Vector2f walker;
+			AvoidWay by{ AvoidWay::Field };
 			float tile{};
+			float bend{};
 			unsigned long stage{};
-			OpenGround ground;
+			RoundGround ground;
 		};
 		std::vector<Around> grounds;
 

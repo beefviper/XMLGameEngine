@@ -214,6 +214,7 @@ namespace xge
 			if (arg == "--search") return 'H';
 			if (arg == "--lookahead") return 'B';
 			if (arg == "--chase") return 'J';
+			if (arg == "--avoid") return 'q';
 			if (arg == "--sight") return 'K';
 			if (arg == "--screen") return 'U';
 			if (arg == "--view") return 'v';
@@ -274,6 +275,7 @@ namespace xge
 			case 'H': return "search";
 			case 'B': return "lookahead";
 			case 'J': return "chase";
+			case 'q': return "avoid";
 			case 'K': return "sight";
 			case 'U': return "screen";
 			case 'v': return "view";
@@ -542,6 +544,13 @@ namespace xge
 					throw CliError("--chase was given more than once");
 				}
 				options.chase = methodNamed(kChaseNames, "chase", value);
+				break;
+			case 'q':
+				if (options.avoid)
+				{
+					throw CliError("--avoid was given more than once");
+				}
+				options.avoid = methodNamed(kAvoidNames, "avoid", value);
 				break;
 			case 'K':
 				if (options.sight)
@@ -1051,6 +1060,10 @@ namespace xge
 			"                       <chase> says: straight (at it, the usual one), meet (where\n"
 			"                       they will meet), eight (across and down at once) or four\n"
 			"                       (along the longer of the two)\n"
+			"  --avoid <name>       how every chaser finds its way round what is between, in\n"
+			"                       place of what its <avoid> says: field (over tiles, the\n"
+			"                       usual one), corners (from corner to corner) or mesh\n"
+			"                       (through the open ground cut into boxes)\n"
 			"  --sight <name>       how every <sight> and <light> looks past what is in the\n"
 			"                       way, in place of what it says: line (a straight line, the\n"
 			"                       usual one), tiles (a line over tiles), shadows (cast tile\n"

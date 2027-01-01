@@ -11,14 +11,20 @@
 #include "game/game.h"
 #include "play/chasing.h"
 #include "play/geometry.h"
+#include "play/round.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
 
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
+#include <random>
 #include <string>
+#include <vector>
 
 using namespace xge;
 using Catch::Approx;
@@ -112,6 +118,180 @@ TEST_CASE("one that walks freely heads round what is in the way, and straight wh
 	CHECK_FALSE(shut);
 }
 
+namespace
+{
+	const Vector2f kYard{ 640.0f, 400.0f };
+	const Vector2f kWalker{ 18.0f, 18.0f };
+
+	// Boxes here and there with room to pass between, always the same for a number.
+	std::vector<Box> yardOf(unsigned number, std::size_t count, float least, float most)
+	{
+		std::mt19937 random(number);
+		const auto between = [&](float low, float high) { return low + (high - low) * static_cast<float>(random() % 1000u) / 1000.0f; };
+		std::vector<Box> boxes;
+		for (int tries = 0; tries < 4000 && boxes.size() < count; ++tries)
+		{
+			const Vector2f size{ between(least, most), between(least, most) };
+			const Box box = boxAt(between(0.0f, kYard.x - size.x), between(0.0f, kYard.y - size.y), size.x, size.y);
+			const bool apart = std::none_of(boxes.begin(), boxes.end(), [&](const Box& each)
+				{
+					return box.left() < each.right() + 24.0f && each.left() < box.right() + 24.0f && box.top() < each.bottom() + 24.0f && each.top() < box.bottom() + 24.0f;
+				});
+			if (apart) { boxes.push_back(box); }
+		}
+		return boxes;
+	}
+
+	float lengthOfWay(const std::vector<Vector2f>& way)
+	{
+		float length = 0.0f;
+		for (std::size_t i = 1; i < way.size(); ++i) { length += lengthOf(way[i] - way[i - 1]); }
+		return length;
+	}
+
+	struct Walked { bool arrived{}; bool clipped{}; float length{}; float sharpest{}; };
+
+	// Walks a ground as a <chase> does: two pixels at a time, asking anew each time.
+	template <typename Ground>
+	Walked walkOver(Ground& ground, const std::vector<Box>& boxes, Vector2f at, Vector2f to)
+	{
+		const Obstacles solid = [&] { Obstacles made(kYard, kWalker); made.take(boxes); return made; }();
+		Walked walk;
+		Vector2f before{};
+		while (walk.length < 3000.0f)
+		{
+			const auto next = ground.toward(at, to);
+			if (!next && !solid.clear(at, to)) { return walk; }
+			const Vector2f way = next.value_or(to) - at;
+			const float length = lengthOf(way);
+			if (!next && length < 2.0f)
+			{
+				walk.arrived = true;
+				return walk;
+			}
+			const Vector2f step = way * (std::min(2.0f, length) / std::max(length, 0.0001f));
+			if (lengthOf(before) > 1.0f && length > 1.0f)
+			{
+				const float cosine = (before.x * step.x + before.y * step.y) / (lengthOf(before) * lengthOf(step));
+				walk.sharpest = std::max(walk.sharpest, std::acos(std::clamp(cosine, -1.0f, 1.0f)) * 57.29578f);
+			}
+			before = step;
+			at += step;
+			walk.length += lengthOf(step);
+			for (const Box& box : solid.grown())
+			{
+				walk.clipped = walk.clipped || (at.x > box.left() + 0.01f && at.x < box.right() - 0.01f && at.y > box.top() + 0.01f && at.y < box.bottom() - 0.01f);
+			}
+		}
+		return walk;
+	}
+}
+
+TEST_CASE("from corner to corner is never longer than over tiles or through the mesh, and all arrive", "[chase][avoid]")
+{
+	struct Kind { std::size_t count; float least; float most; };
+	float overTiles = 0.0f;
+	float byCorners = 0.0f;
+	float byMesh = 0.0f;
+	int walked = 0;
+	for (const Kind kind : { Kind{ 7, 40.0f, 110.0f }, Kind{ 18, 20.0f, 60.0f }, Kind{ 50, 6.0f, 20.0f } })
+	{
+		for (unsigned number = 0; number < 12; ++number)
+		{
+			const std::vector<Box> boxes = yardOf(number, kind.count, kind.least, kind.most);
+			OpenGround field(kYard, kWalker, 18.0f);
+			CornerGround corners(kYard, kWalker, 0.0f);
+			MeshGround mesh(kYard, kWalker, 0.0f);
+			CornerGround cornersBent(kYard, kWalker, 30.0f);
+			MeshGround meshBent(kYard, kWalker, 30.0f);
+			field.blockedBy(boxes);
+			corners.blockedBy(boxes);
+			mesh.blockedBy(boxes);
+			cornersBent.blockedBy(boxes);
+			meshBent.blockedBy(boxes);
+			Obstacles solid(kYard, kWalker);
+			solid.take(boxes);
+			for (const float down : { 30.0f, 200.0f, 370.0f })
+			{
+				const Vector2f from = solid.nearestOpen({ 12.0f, down });
+				const Vector2f to = solid.nearestOpen({ 628.0f, 400.0f - down });
+				if (!solid.open(from) || !solid.open(to) || solid.clear(from, to)) { continue; }
+				INFO("yard " << number << " of " << kind.count << ", from " << down);
+				const float shortest = lengthOfWay(corners.way(from, to));
+				if (shortest == 0.0f) { continue; }
+				++walked;
+				CHECK(shortest <= lengthOfWay(mesh.way(from, to)) + 0.05f);
+
+				const Walked tiles = walkOver(field, boxes, from, to);
+				const Walked cornered = walkOver(corners, boxes, from, to);
+				const Walked meshed = walkOver(mesh, boxes, from, to);
+				CHECK(cornered.arrived);
+				CHECK(meshed.arrived);
+				CHECK_FALSE(cornered.clipped);
+				CHECK_FALSE(meshed.clipped);
+				if (tiles.arrived)
+				{
+					CHECK(cornered.length <= tiles.length + 4.0f);
+					overTiles += tiles.length;
+					byCorners += cornered.length;
+					byMesh += meshed.length;
+				}
+
+				const Walked cornersRound = walkOver(cornersBent, boxes, from, to);
+				const Walked meshRound = walkOver(meshBent, boxes, from, to);
+				CHECK(cornersRound.arrived);
+				CHECK(meshRound.arrived);
+				CHECK_FALSE(cornersRound.clipped);
+				CHECK_FALSE(meshRound.clipped);
+				CHECK(cornersRound.length < cornered.length * 1.15f + 10.0f);
+			}
+		}
+	}
+	CHECK(walked > 60);
+	INFO("over tiles " << overTiles / byCorners << " times as long, through the mesh " << byMesh / byCorners);
+	CHECK(byCorners < overTiles);
+	CHECK(byMesh < overTiles);
+}
+
+TEST_CASE("a bend turns a little at a time where without one it turns at once", "[chase][avoid]")
+{
+	const std::vector<Box> boxes{ boxAt(200.0f, 0.0f, 60.0f, 300.0f) };
+	const Vector2f from{ 40.0f, 60.0f };
+	const Vector2f to{ 420.0f, 60.0f };
+	const auto sharpestBy = [&](auto ground)
+	{
+		ground.blockedBy(boxes);
+		return walkOver(ground, boxes, from, to).sharpest;
+	};
+	CHECK(sharpestBy(CornerGround(kYard, kWalker, 0.0f)) > 40.0f);
+	CHECK(sharpestBy(CornerGround(kYard, kWalker, 40.0f)) < 15.0f);
+	CHECK(sharpestBy(MeshGround(kYard, kWalker, 40.0f)) < 15.0f);
+}
+
+TEST_CASE("round what moved, by corners and by the mesh, and straight where no way leads", "[chase][avoid]")
+{
+	const auto tries = [](auto ground)
+	{
+		ground.blockedBy({ boxAt(200.0f, 0.0f, 20.0f, 300.0f) });
+		const auto under = ground.toward({ 100.0f, 100.0f }, { 300.0f, 100.0f });
+		REQUIRE(under);
+		CHECK(under->y == Approx(309.0f));
+		ground.blockedBy({ boxAt(200.0f, 100.0f, 20.0f, 300.0f) });
+		const auto over = ground.toward({ 100.0f, 200.0f }, { 300.0f, 200.0f });
+		REQUIRE(over);
+		CHECK(over->y == Approx(91.0f));
+		ground.blockedBy({ boxAt(200.0f, 0.0f, 20.0f, 400.0f) });
+		CHECK_FALSE(ground.toward({ 100.0f, 200.0f }, { 300.0f, 200.0f }));
+		// a gap the walker is too wide for is none
+		ground.blockedBy({ boxAt(200.0f, 0.0f, 20.0f, 192.0f), boxAt(200.0f, 208.0f, 20.0f, 192.0f) });
+		CHECK_FALSE(ground.toward({ 100.0f, 200.0f }, { 300.0f, 190.0f }));
+		ground.blockedBy({ boxAt(200.0f, 0.0f, 20.0f, 190.0f), boxAt(200.0f, 210.0f, 20.0f, 190.0f) });
+		CHECK(ground.toward({ 100.0f, 200.0f }, { 300.0f, 120.0f }));
+	};
+	tries(CornerGround(kYard, kWalker, 0.0f));
+	tries(MeshGround(kYard, kWalker, 0.0f));
+}
+
 TEST_CASE("mistakes with chasing and flocks are turned away when the game loads, saying where", "[chase][flock][errors]")
 {
 	CHECK_NOTHROW(load("<chase object=\"b\" method=\"four\">20<near>5</near><avoid object=\"b\"><tile>8</tile></avoid></chase>"));
@@ -120,6 +300,11 @@ TEST_CASE("mistakes with chasing and flocks are turned away when the game loads,
 	CHECK_THROWS_WITH(load("<chase object=\"b\">20<avoid class=\"wall\" object=\"b\" /></chase>"), ContainsSubstring("one of the two"));
 	CHECK_THROWS_WITH(load("<chase object=\"b\">20<avoid object=\"c\" /></chase>"), ContainsSubstring("'c'"));
 	CHECK_THROWS_WITH(load("<chase object=\"b\">20<avoid object=\"b\"><tile>0</tile></avoid></chase>"), ContainsSubstring("<tile>"));
+	CHECK_NOTHROW(load("<chase object=\"b\">20<avoid object=\"b\" method=\"corners\"><bend>8</bend></avoid></chase>"));
+	CHECK_THROWS_WITH(load("<chase object=\"b\">20<avoid object=\"b\" method=\"luck\" /></chase>"), ContainsSubstring("luck"));
+	CHECK_THROWS_WITH(load("<chase object=\"b\">20<avoid object=\"b\" method=\"mesh\"><tile>8</tile></avoid></chase>"), ContainsSubstring("no <tile>"));
+	CHECK_THROWS_WITH(load("<chase object=\"b\">20<avoid object=\"b\"><bend>8</bend></avoid></chase>"), ContainsSubstring("<bend>"));
+	CHECK_THROWS_WITH(load("<chase object=\"b\">20<avoid object=\"b\" method=\"mesh\"><bend>-1</bend></avoid></chase>"), ContainsSubstring("below 0"));
 
 	CHECK_NOTHROW(load("<flock object=\"b\">20<near>50</near><apart>1</apart><from object=\"b\">2</from></flock>"));
 	CHECK_THROWS_WITH(load("<flock>20<near>50</near></flock>"), ContainsSubstring("one of the two"));

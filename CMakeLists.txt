@@ -113,6 +113,7 @@ set(ENGINE_SOURCES
 	"xge/lib/play/solvers/own.cpp"
 	"xge/lib/play/bodies.cpp"
 	"xge/lib/play/chasing.cpp"
+	"xge/lib/play/round.cpp"
 	"xge/lib/play/seeing.cpp"
 	"xge/lib/play/steps.cpp"
 	"xge/lib/play/whole.cpp"

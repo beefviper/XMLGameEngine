@@ -2180,10 +2180,16 @@ namespace xge
 		const float tile = chase.avoidTile > 0.0f ? chase.avoidTile : std::max({ whole.x, whole.y, 1.0f });
 		const auto here = std::find_if(grounds.begin(), grounds.end(), [&](const Around& each)
 			{
-				return each.objClass == chase.avoidClass && each.object == chase.avoidObject && each.walker == whole && each.tile == tile;
+				return each.objClass == chase.avoidClass && each.object == chase.avoidObject && each.walker == whole && each.by == chase.avoidBy && each.tile == tile && each.bend == chase.avoidBend;
 			});
-		Around& around = here != grounds.end() ? *here : grounds.emplace_back(Around{ chase.avoidClass, chase.avoidObject, whole, tile, 0,
-			OpenGround{ { getWindowDesc().width, getWindowDesc().height }, whole, tile } });
+		const auto groundBy = [&]() -> RoundGround
+		{
+			const Vector2f window{ getWindowDesc().width, getWindowDesc().height };
+			if (chase.avoidBy == AvoidWay::Corners) { return CornerGround{ window, whole, chase.avoidBend }; }
+			if (chase.avoidBy == AvoidWay::Mesh) { return MeshGround{ window, whole, chase.avoidBend }; }
+			return OpenGround{ window, whole, tile };
+		};
+		Around& around = here != grounds.end() ? *here : grounds.emplace_back(Around{ chase.avoidClass, chase.avoidObject, whole, chase.avoidBy, tile, chase.avoidBend, 0, groundBy() });
 
 		// What is in the way is looked at once until something in play changes.
 		if (around.stage != stage)
@@ -2195,9 +2201,9 @@ namespace xge
 				if (!(chase.avoidObject.empty() ? object.objClass == chase.avoidClass : object.named(chase.avoidObject))) { continue; }
 				if ((object.collisionsOn || !object.kind->collisionData.written) && isShown(object)) { boxes.push_back({ object.position, sizeOf(object) }); }
 			}
-			around.ground.blockedBy(std::move(boxes));
+			std::visit([&](auto& ground) { ground.blockedBy(std::move(boxes)); }, around.ground);
 		}
-		return around.ground.toward(middleOf(walker), to);
+		return std::visit([&](auto& ground) { return ground.toward(middleOf(walker), to); }, around.ground);
 	}
 
 	void Game::applyPaths(float seconds)

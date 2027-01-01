@@ -56,6 +56,7 @@ int main(int argc, char* argv[])
 		xge::giveSearch(options.search);
 		xge::giveLookahead(options.lookahead);
 		xge::giveChase(options.chase);
+		xge::giveAvoid(options.avoid);
 		xge::giveSight(options.sight);
 		xge::giveDrawWay(options.screen);
 		xge::giveView(options.view);
@@ -202,6 +203,7 @@ int main(int argc, char* argv[])
 		request.search = options.search;
 		request.lookahead = options.lookahead;
 		request.chase = options.chase;
+		request.avoid = options.avoid;
 		request.sight = options.sight;
 		request.screen = options.screen;
 		request.generators = base / "generators";

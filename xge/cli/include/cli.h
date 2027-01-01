@@ -12,6 +12,7 @@
 #include "play/sums.h"
 #include "play/ticks.h"
 #include "play/chasing.h"
+#include "play/round.h"
 #include "play/search.h"
 #include "play/solver.h"
 #include "play/seeing.h"
@@ -116,6 +117,9 @@ namespace xge
 		std::optional<WaySearch> search;
 		// --chase NAME: how a chaser heads for its quarry.
 		std::optional<ChaseWay> chase;
+
+		// --avoid NAME: how a chaser finds its way round what is between.
+		std::optional<AvoidWay> avoid;
 		// --sight NAME: how a sight or a light looks past what is in the way.
 		std::optional<SightWay> sight;
 		// --screen NAME: how each frame is drawn.

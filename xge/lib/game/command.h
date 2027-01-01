@@ -11,6 +11,7 @@
 #include "game/types.h"
 #include "picture/bitmap.h"
 #include "play/chasing.h"
+#include "play/round.h"
 #include "play/search.h"
 
 #include <functional>
@@ -424,8 +425,8 @@ namespace xge
 	// name or <group>, at `speed` pixels a second; within `near` pixels of it
 	// (0 when left out: never) it stops instead. Once: a timer that repeats
 	// it keeps it on the trail. `way` is how it heads for it (method=); with an
-	// <avoid>, round those of a class or name, on tiles of that size (0: its
-	// own).
+	// <avoid>, round those of a class or name, as `avoidBy` finds the way: on
+	// tiles of that size (0: its own), or with its corners rounded so much.
 	struct CmdChase
 	{
 		Name target;
@@ -434,7 +435,9 @@ namespace xge
 		ChaseWay way{ ChaseWay::Straight };
 		Name avoidClass;
 		Name avoidObject;
+		AvoidWay avoidBy{ AvoidWay::Field };
 		float avoidTile{};
+		float avoidBend{};
 		bool avoids() const noexcept { return !avoidClass.empty() || !avoidObject.empty(); }
 	};
 
@@ -1395,8 +1398,10 @@ namespace xge
 		ChaseWay way{ ChaseWay::Straight };
 		std::string avoidClass;
 		std::string avoidObject;
+		AvoidWay avoidBy{ AvoidWay::Field };
 		std::optional<WrittenValue> avoidTile;
-		static auto values(auto& own) { return std::tie(own.speed, own.near, own.avoidTile); }
+		std::optional<WrittenValue> avoidBend;
+		static auto values(auto& own) { return std::tie(own.speed, own.near, own.avoidTile, own.avoidBend); }
 	};
 
 	// <flock class="...">speed<near>N</near> and its pulls: a number each, and
