@@ -935,6 +935,7 @@
     <xsl:apply-templates select="." mode="turned-back"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
     <xsl:apply-templates select="." mode="carry-back"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
     <xsl:apply-templates select="." mode="foot-back"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
+    <xsl:apply-templates select="." mode="body-back"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
   </xsl:template>
 
   <!-- resetBall, and startBall for the whole of it -->

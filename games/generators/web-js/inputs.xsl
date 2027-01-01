@@ -338,6 +338,7 @@
       <xsl:apply-templates select="." mode="called" />
       <xsl:choose>
         <xsl:when test="$footed">.wantedX = 0;&#10;</xsl:when>
+        <xsl:when test="$one-way = 'left' and (. | ancestor::group)/body/upright">.body.walks = 0;&#10;</xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('.', $speed, ' = 0;&#10;')" /></xsl:otherwise>
       </xsl:choose>
       <xsl:for-each select="$triggers">

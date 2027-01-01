@@ -1,0 +1,128 @@
+<!-- planktwine.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  What Plank and Twine should do.
+
+  The goat starts at 100 and is across at 640, which takes nine seconds. Its place, as
+  any body's that is not a box, is that of its picture. The hand starts at hook 4 of 7,
+  and a day that says so has a rotten hook.
+-->
+<tests game="planktwine" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts the first day: four twines, and none is tied yet</says>
+    <tap button="num1" />
+    <wait>0.2</wait>
+    <expect state="playing" />
+    <expect object="status" variable="twines"><equal>4</equal></expect>
+    <expect class="twine" variable="tied" total="highest"><equal>0</equal></expect>
+    <expect class="pin" variable="tied" total="lowest"><equal>1</equal></expect>
+  </test>
+  <test name="knot" from="playing">
+    <says>up ties a twine at the hand's hook, and up again takes it off</says>
+    <tap button="w" />
+    <expect sound="tie" />
+    <expect object="twine4" variable="tied"><equal>1</equal><within>0.1</within></expect>
+    <expect object="status" variable="twines"><equal>3</equal></expect>
+    <wait>0.2</wait>
+    <tap button="up" />
+    <expect sound="untie" />
+    <expect object="twine4" variable="tied"><equal>0</equal><within>0.1</within></expect>
+    <expect object="status" variable="twines"><equal>4</equal></expect>
+  </test>
+  <test name="hooks" from="playing">
+    <says>the hand goes along the hooks one at a time, and not past the last</says>
+    <tap button="d" />
+    <expect object="hand" variable="at"><equal>5</equal></expect>
+    <tap button="right" />
+    <tap button="right" />
+    <tap button="right" />
+    <expect object="hand" variable="at"><equal>7</equal></expect>
+    <tap button="a" />
+    <expect object="hand" variable="at"><equal>6</equal></expect>
+  </test>
+  <test name="spent" from="playing">
+    <says>with no twine left, none is tied</says>
+    <set variable="status.twines">0</set>
+    <tap button="w" />
+    <expect sound="no" />
+    <wait>0.1</wait>
+    <expect object="twine4" variable="tied"><equal>0</equal></expect>
+  </test>
+  <test name="rotten" from="playing">
+    <says>a rotten hook takes no twine</says>
+    <set variable="status.rotten">4</set>
+    <tap button="w" />
+    <expect sound="no" />
+    <wait>0.1</wait>
+    <expect object="twine4" variable="tied"><equal>0</equal></expect>
+    <expect object="status" variable="twines"><equal>4</equal></expect>
+  </test>
+  <test name="waits" from="playing">
+    <says>the goat gets no further than the gate while the raft is there</says>
+    <press button="d" />
+    <wait>2</wait>
+    <expect object="goat" variable="x"><above>120</above></expect>
+    <expect object="goat" variable="x"><below>130</below></expect>
+  </test>
+
+  <test name="tied" from="playing">
+    <says>twines at the second, fourth and sixth hooks carry the bridge when the raft goes</says>
+    <tap button="w" />
+    <tap button="d" />
+    <tap button="d" />
+    <tap button="w" />
+    <tap button="a" />
+    <tap button="a" />
+    <tap button="a" />
+    <tap button="a" />
+    <tap button="w" />
+    <wait>0.5</wait>
+    <expect object="status" variable="twines"><equal>1</equal></expect>
+    <tap button="space" />
+    <wait>3</wait>
+    <expect object="raft" variable="y"><above>430</above></expect>
+    <expect class="pin" variable="tied" total="lowest"><equal>1</equal></expect>
+    <expect object="plank4" variable="y"><below>330</below></expect>
+  </test>
+  <test name="across" from="tied">
+    <says>the goat walks over them, for 100 points and 50 for the twine left, and a new day comes</says>
+    <press button="d" />
+    <expect object="status" variable="day"><equal>2</equal><within>11</within></expect>
+    <expect object="status" variable="score"><equal>150</equal></expect>
+    <expect object="status" variable="goats"><equal>3</equal></expect>
+    <expect object="status" variable="twines"><equal>4</equal></expect>
+    <expect object="status" variable="rotten"><atleast>3</atleast></expect>
+    <expect object="status" variable="rotten"><atmost>6</atmost></expect>
+    <release button="d" />
+    <wait>0.2</wait>
+    <expect object="goat" variable="x"><below>102</below></expect>
+    <expect class="twine" variable="tied" total="highest"><equal>0</equal></expect>
+  </test>
+  <test name="bare" from="playing">
+    <says>with no twine at all a pin breaks under the goat, and it falls in the stream</says>
+    <tap button="space" />
+    <press button="d" />
+    <expect class="pin" variable="tied" total="lowest"><equal>0</equal><within>8</within></expect>
+    <expect object="status" variable="strain"><atleast>90</atleast></expect>
+    <expect sound="splash"><within>5</within></expect>
+    <expect object="status" variable="goats"><equal>2</equal></expect>
+    <release button="d" />
+    <wait>0.3</wait>
+    <expect class="pin" variable="tied" total="lowest"><equal>1</equal></expect>
+    <expect object="goat" variable="x"><below>102</below></expect>
+  </test>
+  <test name="over" from="playing">
+    <says>the last goat in the stream ends it, and space plays again</says>
+    <set variable="status.goats">1</set>
+    <set variable="goat.x">300</set>
+    <set variable="goat.y">380</set>
+    <expect state="over"><within>2</within></expect>
+    <tap button="space" />
+    <expect state="title"><within>0.2</within></expect>
+  </test>
+
+</tests>

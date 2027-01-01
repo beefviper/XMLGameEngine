@@ -325,10 +325,11 @@ void Bodies::take(const std::vector&lt;Thing*>&amp; things<xsl:if test="$dragged
 	{
 		if (!thing->body<xsl:if test="$dying"> || !thing->visible</xsl:if>) { continue; }
 		Solid&amp; solid = solidOf(*thing);
-		const bool known = std::exchange(solid.known, true);
+		const bool known = std::exchange(solid.known, true) &amp;&amp; !std::exchange(thing->body->fresh, false);
 		solid.there = true;
-<xsl:if test="$flowing">		solid.flow = Spot(thing->flow.value_or(sf::Vector2f{}));
-</xsl:if>		if (solid.lightness == 0)
+<xsl:choose><xsl:when test="$flowing">		solid.flow = Spot(thing->flow.value_or(sf::Vector2f{}));
+</xsl:when><xsl:otherwise><xsl:if test="$upright-bodies">		solid.flow = {};
+</xsl:if></xsl:otherwise></xsl:choose>		if (solid.lightness == 0)
 		{
 			// it goes its own way, and what it touches feels how
 			const Spot was = solid.at;
@@ -341,6 +342,7 @@ void Bodies::take(const std::vector&lt;Thing*>&amp; things<xsl:if test="$dragged
 			continue;
 		}
 
+		if (!known) { solid.spin = 0; }
 		solid.placed = !known || thing->position != solid.position<xsl:if test="$headings"> || (solid.turnability > 0 &amp;&amp; thing->heading != solid.heading)</xsl:if>;
 		solid.disturbed = solid.placed;
 		if (solid.placed) { put(solid); }

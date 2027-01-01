@@ -107,20 +107,24 @@ namespace xge
 				if (tag == "collision") { return Match::Added; }
 				return tag == "solid" || tag == "hitbox" ? Match::All : Match::Tag;
 			}
-			if (parent == "position" || parent == "velocity" || parent == "acceleration" || parent == "pivot" || parent == "padding" || parent == "flow" || parent == "gravity") { return Match::Tag; }
+			if (parent == "position" || parent == "velocity" || parent == "acceleration" || parent == "pivot" || parent == "padding" || parent == "flow" || parent == "gravity" || parent == "tie") { return Match::Tag; }
 			if (tag == "hears") { return Match::Added; }
 			if (tag == "sprite" || tag == "animation") { return Match::Whole; }
 			if (tag == "group" || tag == "object") { return Match::Deep; }
 			if (tag == "position" || tag == "velocity" || tag == "acceleration" || tag == "pivot" || tag == "padding"
-				|| tag == "variables" || tag == "actions" || tag == "timers" || tag == "collisions") { return Match::Inner; }
+				|| tag == "variables" || tag == "actions" || tag == "timers" || tag == "collisions" || tag == "tie") { return Match::Inner; }
 			return isLayout(tag) ? Match::All : Match::Tag;
 		}
 
-		// Two tags that are one setting said either way: <ready /> written over
-		// a <waiting /> takes its place, as a tag does its own.
+		// Tags that are one setting: <ready /> written over a <waiting /> takes
+		// its place, as a tag does its own, and so does one kind of <tie> another.
 		bool alike(const std::string& one, const std::string& other)
 		{
-			const auto kind = [](const std::string& tag) { return tag == "ready" ? std::string("waiting") : tag; };
+			const auto kind = [](const std::string& tag)
+			{
+				if (tag == "ready") { return std::string("waiting"); }
+				return tag == "rod" || tag == "spring" || tag == "rope" ? std::string("pin") : tag;
+			};
 			return kind(one) == kind(other);
 		}
 
@@ -692,12 +696,14 @@ namespace xge
 	ElementPtr changed(const ElementPtr& base, const ElementPtr& over, const std::string& where)
 	{
 		Made made = std::make_shared<Element>(*base);
-		dropAttribute(*made, "from");
+		// A <tie>'s from= is one of the two it ties, not what it is taken from.
+		const bool ties = base->name == "tie";
+		if (!ties) { dropAttribute(*made, "from"); }
 		// A group from= an object is a group, its members sharing what the object has.
 		if (base->name == "object" && over->name == "group") { made->name = "group"; }
 		for (const auto& [key, value] : over->attributes)
 		{
-			if (key != "from") { setAttribute(*made, key, value); }
+			if (ties || key != "from") { setAttribute(*made, key, value); }
 		}
 		made->children = mergeChildren(base->name, base->children, over->children, where);
 		return made;

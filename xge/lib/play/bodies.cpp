@@ -140,7 +140,7 @@ namespace xge
 			if (!moved)
 			{
 				// By its own ways; what it touches feels how it goes.
-				solid.disturbed = false;
+				solid.placed = solid.disturbed = false;
 				const Vector2f now = middleOf(object);
 				Vector2f before = now;
 				if (object.turning.spin != 0.0f && object.turning.hasPivot)
@@ -156,7 +156,7 @@ namespace xge
 
 			const bool putSomewhere = !known || object.position != as->position || object.heading != as->heading;
 			if (putSomewhere) { placeAt(middleOf(object), object.heading); }
-			solid.disturbed = putSomewhere;
+			solid.placed = solid.disturbed = putSomewhere;
 
 			// One that walks goes at its keys' speed by pushing off what it
 			// stands on, and in the air straight away.

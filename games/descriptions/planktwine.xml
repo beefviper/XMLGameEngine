@@ -1,0 +1,453 @@
+<!-- planktwine.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Plank and Twine, an original game of getting a goat over a stream. Eight planks are
+  pinned end to end from bank to bank, and lie on a raft while the bridge is made. From
+  the beam above, twines are tied down to where the planks meet, but there are only a
+  few of them, and on most days one hook is rotten and takes none.
+
+  Then the raft is let go, and the goat walks over. A pin that is pulled harder than it
+  holds breaks, and the goat is in the stream. The strain at the top says how near it
+  came. A goat that gets across is 100 points, and 50 more for each twine left over.
+  Three wet goats end it.
+
+  A and D, or left and right, go along the hooks, and W or up ties a twine there, or
+  takes it off again. Space lets the raft go; then the same keys walk the goat. 1 starts,
+  Space plays again, Pause pauses.
+
+  How it is written:
+  * A pin is a <tie>, which <holds> so much and no more. So is a twine, one with a
+    <spring>, which gives a little: it is taken off by <cut>, and tied again by <reset>.
+  * The goat is a <body> that stays <upright>. Its wool is what the planks feel, and is
+    wide at the top and narrow at the feet, so that it steps from plank to plank; its
+    face and feet are drawn over it.
+  * The gate that keeps the goat back is a <body> as well, set higher when the raft goes.
+  * Each try is the <scene> as it started.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Plank and Twine">
+    <width>720</width>
+    <height>480</height>
+    <background>black</background>
+  </window>
+  <variables>
+    <variable name="pull">600</variable>
+    <!-- what a pin holds before it breaks -->
+    <variable name="pinholds">32000</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>64</size><color>orange</color></style>
+    <style name="prompt"><size>28</size></style>
+    <style name="help"><size>19</size><color>lightgrey</color></style>
+    <style name="hud"><size>24</size></style>
+  </styles>
+  <objects>
+    <object name="plank" class="plank">
+      <sprite><rectangle><width>40.5</width><height>8</height><color>orange</color></rectangle></sprite>
+      <acceleration><x>0</x><y>pull</y></acceleration>
+      <drag>0.5</drag>
+      <friction>1</friction>
+      <mass>2</mass>
+      <body />
+    </object>
+    <!-- from the end of one plank to the start of the next -->
+    <object name="pin" class="pin">
+      <tie from="plank1" to="plank2">
+        <pin />
+        <from><x>20.25</x><y>0</y></from>
+        <to><x>-20.25</x><y>0</y></to>
+        <holds>pinholds</holds>
+      </tie>
+    </object>
+    <object name="hook" class="hook">
+      <sprite><rectangle><width>8</width><height>8</height><color>grey</color></rectangle></sprite>
+      <position><x>0</x><y>108</y></position>
+      <body />
+    </object>
+    <object name="twine" class="twine">
+      <tie from="hook1" to="plank1">
+        <spring><length>200</length><bounces>5</bounces><fade>0.3</fade><thickness>2</thickness><color>peach</color></spring>
+        <to><x>20.25</x><y>0</y></to>
+      </tie>
+      <actions>
+        <action name="knot">
+          <condition>
+            <condition who="self" variable="tied"><equal>1</equal><cut /><inc variable="status.twines" /><play sound="untie" /></condition>
+            <condition object="status" variable="twines"><above>0</above><reset /><dec variable="status.twines" /><play sound="tie" /></condition>
+            <otherwise><play sound="no" /></otherwise>
+          </condition>
+        </action>
+      </actions>
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>PLANK AND TWINE</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-120</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>4</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
+          <row number="1"><sprite><text><content>hold the bridge up with a few twines, and walk the goat over</content></text></sprite></row>
+          <row number="2"><sprite><text><content>a and d, or left and right: from hook to hook</content></text></sprite></row>
+          <row number="3"><sprite><text><content>w or up: tie a twine there, or take it off</content></text></sprite></row>
+          <row number="4"><sprite><text><content>space lets the raft go; then a and d walk the goat</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>120</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <action name="across">
+              <inc variable="status.score"><add><value>100</value><value><multiply><value>50</value><value>status.twines</value></multiply></value></add></inc>
+              <inc variable="status.day" />
+              <!-- two days with four twines, two with three, and then two a day -->
+              <set variable="status.given"><largest><value>2</value><value><subtract><value>5</value><value><ceiling><value><divide><value>status.day</value><value>2</value></divide></value></ceiling></value></subtract></value></largest></set>
+              <set variable="status.rotten"><floor><value><random><min>3</min><max>6.99</max></random></value></floor></set>
+              <play sound="across" />
+              <trigger object="status" action="morning" />
+            </action>
+            <action name="splash">
+              <dec variable="status.goats" />
+              <play sound="splash" />
+              <condition object="status" variable="goats">
+                <above>0</above>
+                <trigger object="status" action="morning" />
+              </condition>
+            </action>
+            <action name="morning">
+              <set variable="status.twines">status.given</set>
+              <set variable="status.strain">0</set>
+              <reset><current /></reset>
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="day">1</variable>
+            <variable name="goats">3</variable>
+            <variable name="given">4</variable>
+            <variable name="twines">4</variable>
+            <variable name="rotten">-9</variable>
+            <!-- the hardest a pin was pulled, in hundredths of what it holds -->
+            <variable name="strain">0</variable>
+          </variables>
+        </object>
+        <object name="leftbank">
+          <sprite><rectangle><width>200</width><height>180</height><color>brown</color></rectangle></sprite>
+          <position><x>0</x><y>300</y></position>
+          <body />
+        </object>
+        <object name="rightbank">
+          <sprite><rectangle><width>200</width><height>180</height><color>brown</color></rectangle></sprite>
+          <position><x>520</x><y>300</y></position>
+          <body />
+        </object>
+        <object name="leftgrass">
+          <sprite><rectangle><width>200</width><height>10</height><color>green</color></rectangle></sprite>
+          <position><x>0</x><y>300</y></position>
+        </object>
+        <object name="rightgrass">
+          <sprite><rectangle><width>200</width><height>10</height><color>green</color></rectangle></sprite>
+          <position><x>520</x><y>300</y></position>
+        </object>
+        <object name="leftpost">
+          <sprite><rectangle><width>10</width><height>200</height><color>brown</color></rectangle></sprite>
+          <position><x>176</x><y>100</y></position>
+        </object>
+        <object name="rightpost">
+          <sprite><rectangle><width>10</width><height>200</height><color>brown</color></rectangle></sprite>
+          <position><x>534</x><y>100</y></position>
+        </object>
+        <object name="beam">
+          <sprite><rectangle><width>380</width><height>12</height><color>brown</color></rectangle></sprite>
+          <position><x>170</x><y>96</y></position>
+        </object>
+        <object name="scorelabel">
+          <sprite><text style="hud"><content>score </content><number>status.score</number></text></sprite>
+          <position><x>20</x><y>8</y></position>
+        </object>
+        <object name="daylabel">
+          <sprite><text style="hud"><content>day </content><number>status.day</number></text></sprite>
+          <position><x>190</x><y>8</y></position>
+        </object>
+        <object name="twineslabel">
+          <sprite><text style="hud"><content>twines </content><number>status.twines</number></text></sprite>
+          <position><x>300</x><y>8</y></position>
+        </object>
+        <object name="strainlabel">
+          <sprite><text style="hud"><content>strain </content><number>status.strain</number></text></sprite>
+          <position><x>440</x><y>8</y></position>
+        </object>
+        <object name="goatslabel">
+          <sprite><text style="hud"><content>goats </content><number>status.goats</number></text></sprite>
+          <position><x>600</x><y>8</y></position>
+        </object>
+      </objects>
+      <scenes>
+        <scene name="stream">
+          <objects>
+          <object name="hook1" from="hook"><position><x>234.5</x></position></object>
+          <object name="hook2" from="hook"><position><x>275.0</x></position></object>
+          <object name="hook3" from="hook"><position><x>315.5</x></position></object>
+          <object name="hook4" from="hook"><position><x>356.0</x></position></object>
+          <object name="hook5" from="hook"><position><x>396.5</x></position></object>
+          <object name="hook6" from="hook"><position><x>437.0</x></position></object>
+          <object name="hook7" from="hook"><position><x>477.5</x></position></object>
+            <object name="rot">
+              <sprite><rectangle><width>12</width><height>12</height><color>red</color></rectangle></sprite>
+              <position>
+                <x update="live"><add><value>196</value><value><multiply><value>40.5</value><value>status.rotten</value></multiply></value></add></x>
+                <y>106</y>
+              </position>
+            </object>
+          <object name="plank1" from="plank"><position><x>199</x><y>306</y></position><heading>17.2</heading></object>
+          <object name="plank2" from="plank"><position><x>238.5</x><y>312</y></position></object>
+          <object name="plank3" from="plank"><position><x>279</x><y>312</y></position></object>
+          <object name="plank4" from="plank"><position><x>319.5</x><y>312</y></position></object>
+          <object name="plank5" from="plank"><position><x>360</x><y>312</y></position></object>
+          <object name="plank6" from="plank"><position><x>400.5</x><y>312</y></position></object>
+          <object name="plank7" from="plank"><position><x>441</x><y>312</y></position></object>
+          <object name="plank8" from="plank"><position><x>480.5</x><y>306</y></position><heading>342.8</heading></object>
+          <object name="pin1" from="pin"><tie from="leftbank" to="plank1"><from><x>100</x><y>-86</y></from></tie></object>
+          <object name="pin2" from="pin"><tie from="plank1" to="plank2" /></object>
+          <object name="pin3" from="pin"><tie from="plank2" to="plank3" /></object>
+          <object name="pin4" from="pin"><tie from="plank3" to="plank4" /></object>
+          <object name="pin5" from="pin"><tie from="plank4" to="plank5" /></object>
+          <object name="pin6" from="pin"><tie from="plank5" to="plank6" /></object>
+          <object name="pin7" from="pin"><tie from="plank6" to="plank7" /></object>
+          <object name="pin8" from="pin"><tie from="plank7" to="plank8" /></object>
+          <object name="pin9" from="pin"><tie from="plank8" to="rightbank"><to><x>-100</x><y>-86</y></to></tie></object>
+          <object name="twine1" from="twine"><tie from="hook1" to="plank1" /></object>
+          <object name="twine2" from="twine"><tie from="hook2" to="plank2" /></object>
+          <object name="twine3" from="twine"><tie from="hook3" to="plank3" /></object>
+          <object name="twine4" from="twine"><tie from="hook4" to="plank4" /></object>
+          <object name="twine5" from="twine"><tie from="hook5" to="plank5" /></object>
+          <object name="twine6" from="twine"><tie from="hook6" to="plank6" /></object>
+          <object name="twine7" from="twine"><tie from="hook7" to="plank7" /></object>
+            <object name="raft">
+              <sprite><rectangle><width>236</width><height>14</height><color>brown</color></rectangle></sprite>
+              <position><x>242</x><y>320</y></position>
+              <velocity><x>0</x><y>0</y></velocity>
+              <body />
+              <variables><variable name="away">0</variable></variables>
+            </object>
+            <object name="gate">
+              <sprite><rectangle><width>8</width><height>44</height><color>orange</color></rectangle></sprite>
+              <position><x>158</x><y>256</y></position>
+              <body />
+            </object>
+            <object name="water" class="water">
+              <sprite><rectangle><width>320</width><height>60</height><color>blue</color></rectangle></sprite>
+              <position><x>200</x><y>420</y></position>
+              <collisions />
+            </object>
+            <object name="hand">
+              <sprite><bitmap from="hand" /></sprite>
+              <position><x update="live"><add><value>193</value><value><multiply><value>40.5</value><value>hand.at</value></multiply></value></add></x><y>68</y></position>
+              <actions>
+                <action name="back">
+                  <condition object="raft" variable="away">
+                    <equal>0</equal>
+                    <condition object="hand" variable="at"><above>1</above><dec variable="hand.at" /><play sound="step" /></condition>
+                  </condition>
+                </action>
+                <action name="on">
+                  <condition object="raft" variable="away">
+                    <equal>0</equal>
+                    <condition object="hand" variable="at"><below>7</below><inc variable="hand.at" /><play sound="step" /></condition>
+                  </condition>
+                </action>
+                <action name="knot">
+                  <condition>
+                    <condition object="raft" variable="away"><equal>1</equal><play sound="no" /></condition>
+                    <condition object="hand" variable="at"><equal>status.rotten</equal><play sound="no" /></condition>
+                  <condition object="hand" variable="at"><equal>1</equal><trigger object="twine1" action="knot" /></condition>
+                  <condition object="hand" variable="at"><equal>2</equal><trigger object="twine2" action="knot" /></condition>
+                  <condition object="hand" variable="at"><equal>3</equal><trigger object="twine3" action="knot" /></condition>
+                  <condition object="hand" variable="at"><equal>4</equal><trigger object="twine4" action="knot" /></condition>
+                  <condition object="hand" variable="at"><equal>5</equal><trigger object="twine5" action="knot" /></condition>
+                  <condition object="hand" variable="at"><equal>6</equal><trigger object="twine6" action="knot" /></condition>
+                  <condition object="hand" variable="at"><equal>7</equal><trigger object="twine7" action="knot" /></condition>
+                  </condition>
+                </action>
+                <action name="launch">
+                  <condition object="raft" variable="away">
+                    <equal>0</equal>
+                    <set variable="raft.away">1</set>
+                    <set variable="raft.velocity.y">40</set>
+                    <set variable="gate.y">220</set>
+                    <play sound="launch" />
+                  </condition>
+                </action>
+              </actions>
+              <variables><variable name="at">4</variable></variables>
+            </object>
+            <object name="goat" class="goat">
+              <sprite><polygon><point><x>4</x><y>0</y></point><point><x>26</x><y>0</y></point><point><x>30</x><y>8</y></point><point><x>28</x><y>16</y></point><point><x>20</x><y>26</y></point><point><x>10</x><y>26</y></point><point><x>2</x><y>16</y></point><point><x>0</x><y>8</y></point><color>lightgrey</color></polygon></sprite>
+              <position><x>100</x><y>273</y></position>
+              <acceleration><x>0</x><y>pull</y></acceleration>
+              <mass>12</mass>
+              <body><upright /></body>
+              <collisions>
+                <collision class="water"><trigger object="status" action="splash" /></collision>
+              </collisions>
+              <actions>
+                <action name="walk"><move direction="right">60</move></action>
+                <action name="turnback"><move direction="left">60</move></action>
+              </actions>
+            </object>
+            <object name="face">
+              <sprite><bitmap from="face" /></sprite>
+              <position><x update="live">goat.x</x><y update="live"><subtract><value>goat.y</value><value>10</value></subtract></y></position>
+            </object>
+          </objects>
+          <timers>
+            <!-- each twine starts off its hook -->
+            <timer>
+              <after>0.01</after>
+              <cut object="twine1" />
+              <cut object="twine2" />
+              <cut object="twine3" />
+              <cut object="twine4" />
+              <cut object="twine5" />
+              <cut object="twine6" />
+              <cut object="twine7" />
+            </timer>
+            <timer>
+              <every>0.03</every>
+              <condition object="raft" variable="away">
+                <equal>1</equal>
+                <set variable="status.strain">
+                  <largest>
+                    <value>status.strain</value>
+                    <value><floor><value><divide><value><multiply><value>100</value><value><largest><value>pin1.pull</value><value>pin2.pull</value><value>pin3.pull</value><value>pin4.pull</value><value>pin5.pull</value><value>pin6.pull</value><value>pin7.pull</value><value>pin8.pull</value><value>pin9.pull</value></largest></value></multiply></value><value>pinholds</value></divide></value></floor></value>
+                  </largest>
+                </set>
+              </condition>
+            </timer>
+          </timers>
+        </scene>
+      </scenes>
+      <inputs>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="hand" action="back" /><trigger object="goat" action="turnback" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="hand" action="on" /><trigger object="goat" action="walk" /></input>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="hand" action="knot" /></input>
+        <input><button>space</button><button>pad1.a</button><trigger object="hand" action="launch" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="goats"><equal>0</equal><push state="over" /></condition>
+        <condition object="goat" variable="x"><above>640</above><trigger object="status" action="across" /></condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>NO DRY GOAT LEFT</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="step" wave="triangle"><volume>0.15</volume><note pitch="A5">0.02</note></sound>
+    <sound name="tie" wave="triangle"><volume>0.3</volume><note pitch="C5">0.04</note><note pitch="G5">0.06</note></sound>
+    <sound name="untie" wave="triangle"><volume>0.3</volume><note pitch="G5">0.04</note><note pitch="C5">0.06</note></sound>
+    <sound name="no" wave="square"><volume>0.1</volume><note pitch="C3">0.08</note></sound>
+    <sound name="launch" wave="noise"><volume>0.2</volume><note pitch="C4" to="C6">0.4</note></sound>
+    <sound name="splash" wave="noise"><volume>0.4</volume><note pitch="C7" to="C4">0.5</note></sound>
+    <sound name="across" wave="triangle"><volume>0.4</volume><note pitch="G4">0.08</note><note pitch="C5">0.08</note><note pitch="E5">0.16</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="hand">
+      <row>...**...</row>
+      <row>..****..</row>
+      <row>..****..</row>
+      <row>.******.</row>
+      <row>.******.</row>
+      <row>**.**.**</row>
+      <row>*..**..*</row>
+      <row>...**...</row>
+      <row>...*....</row>
+      <row>...**...</row>
+      <row>....*...</row>
+      <row>...**...</row>
+      <scale>2</scale>
+      <color>yellow</color>
+    </bitmap>
+    <bitmap name="face">
+      <row>..........o.o......</row>
+      <row>...........o.o.....</row>
+      <row>...........o.o.....</row>
+      <row>.............***...</row>
+      <row>*...........**b**..</row>
+      <row>.*..........******.</row>
+      <row>............*****..</row>
+      <row>............****...</row>
+      <row>.............o.....</row>
+      <row>...................</row>
+      <row>...................</row>
+      <row>...................</row>
+      <row>...................</row>
+      <row>...................</row>
+      <row>...................</row>
+      <row>.....o...o.........</row>
+      <row>.....o...o.........</row>
+      <row>.....o...o.........</row>
+      <scale>2</scale>
+      <color>white</color>
+      <color char="o">brown</color>
+      <color char="b">black</color>
+    </bitmap>
+  </pictures>
+  <demo><seed>1</seed><seconds>46.3</seconds><press button="num1">0.5</press><release button="num1">0.58</release><press button="w">1.3</press><release button="w">1.38</release><press button="d">1.65</press><release button="d">1.73</release><press button="d">2</press><release button="d">2.08</release><press button="w">2.35</press><release button="w">2.43</release><press button="a">2.7</press><release button="a">2.78</release><press button="a">3.05</press><release button="a">3.13</release><press button="a">3.4</press><release button="a">3.48</release><press button="a">3.75</press><release button="a">3.83</release><press button="w">4.1</press><release button="w">4.18</release><press button="space">4.75</press><release button="space">4.83</release><press button="d">5.95</press><release button="d">15.35</release><press button="a">16.25</press><release button="a">16.33</release><press button="a">16.6</press><release button="a">16.68</release><press button="w">16.95</press><release button="w">17.03</release><press button="d">17.3</press><release button="d">17.38</release><press button="d">17.65</press><release button="d">17.73</release><press button="d">18</press><release button="d">18.08</release><press button="w">18.35</press><release button="w">18.43</release><press button="space">19</press><release button="space">19.08</release><press button="d">20.2</press><release button="d">29.6</release><press button="w">30.5</press><release button="w">30.58</release><press button="d">30.85</press><release button="d">30.93</release><press button="w">31.2</press><release button="w">31.28</release><press button="a">31.55</press><release button="a">31.63</release><press button="a">31.9</press><release button="a">31.98</release><press button="a">32.25</press><release button="a">32.33</release><press button="a">32.6</press><release button="a">32.68</release><press button="w">32.95</press><release button="w">33.03</release><press button="a">33.3</press><release button="a">33.38</release><press button="w">33.65</press><release button="w">33.73</release><press button="space">34.3</press><release button="space">34.38</release><press button="d">35.5</press><release button="d">44.9</release></demo>
+</game>

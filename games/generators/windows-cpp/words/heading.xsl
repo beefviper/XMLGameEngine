@@ -29,6 +29,7 @@
     <xsl:for-each select="(heading | ancestor::group/heading)[last()][not($revealed)]">
       <xsl:value-of select="concat($indent, $thing, '.heading = ')" /><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:if test="(. | ancestor::group)/body and (. | ancestor::group)/mass and not($revealed)"><xsl:value-of select="concat($indent, $thing, '.body->fresh = true;&#10;')" /></xsl:if>
     <xsl:call-template name="hang-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
     <xsl:if test="not($revealed) and (. | parent::group)[count(. | $aimers) = count($aimers)]"><xsl:value-of select="concat($indent, $thing, '.aim = {};&#10;')" /></xsl:if>
     <xsl:if test="not($bare or $revealed)"><xsl:call-template name="facing-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:if>

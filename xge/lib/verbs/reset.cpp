@@ -68,6 +68,7 @@ namespace xge
 		object.altitude = start.altitude;
 		object.rise = start.rise;
 		object.showHeading();
+		if (Object::Tie* tie = game.parts().ties.find(object.id)) { tie->tieAgain(); }
 	}
 
 	static bool runReset(const Command& command, const Doer& doer)

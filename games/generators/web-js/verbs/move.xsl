@@ -91,7 +91,11 @@ function stepNoMore(thing) {
     <xsl:if test="$some != ''"><xsl:text>
 // Going that way, on top of any other way it is asked to go.
 function move(thing, direction, speed) {
-  if (direction === 'left') thing.velocityX -= speed;
+</xsl:text><xsl:if test="$upright-bodies"><xsl:text>  if (thing.body?.upright &amp;&amp; (direction === 'left' || direction === 'right')) {
+    thing.body.walks += direction === 'left' ? -speed : speed; // along what it stands on
+    return;
+  }
+</xsl:text></xsl:if><xsl:text>  if (direction === 'left') thing.velocityX -= speed;
   if (direction === 'right') thing.velocityX += speed;
   if (direction === 'up') thing.velocityY -= speed;
   if (direction === 'down') thing.velocityY += speed;

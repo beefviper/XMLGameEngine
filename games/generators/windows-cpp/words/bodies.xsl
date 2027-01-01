@@ -29,6 +29,7 @@ struct Body
 	bool stands = false;
 </xsl:if>	bool known = false; // taken up already
 	float spin = 0; // degrees a second
+	bool fresh = true; // put where it starts, and lying still
 	float struck = 0; // how hard it last struck another, or was struck
 	float resting = 0; // 1 when it lies still
 	bool justRested = false; // in this frame: what it lies in asks it again
@@ -167,6 +168,8 @@ std::vector&lt;Thing*> allOf(Groups&amp;... groups)
   </xsl:template>
 
   <!-- tieAgain(rope); -->
+  <!-- a <reset /> of its own ties it again -->
+  <xsl:template match="object[tie]/actions/action//reset[not(@*)]" mode="statement" priority="3"><xsl:text>tieAgain(</xsl:text><xsl:apply-templates select="ancestor::object[1]" mode="field" /><xsl:text>);</xsl:text></xsl:template>
   <xsl:template match="object[tie]" mode="start" priority="2"><xsl:text>&#9;&#9;tieAgain(</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>);&#10;</xsl:text></xsl:template>
   <xsl:template match="object[tie]" mode="new-game" priority="2">
     <xsl:choose>

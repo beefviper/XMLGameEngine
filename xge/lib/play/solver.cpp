@@ -293,7 +293,7 @@ namespace xge
 		{
 			const std::size_t first = indexOf(each.firstId);
 			const std::size_t second = indexOf(each.secondId);
-			return first == kNone || second == kNone || solids[first].disturbed || solids[second].disturbed;
+			return first == kNone || second == kNone || solids[first].placed || solids[second].placed;
 		});
 	}
 
@@ -733,7 +733,7 @@ namespace xge
 			heldUp(solids[pair.second], pair.normal);
 		}
 		sleep(solids, bonds, seconds);
-		for (Solid& solid : solids) { solid.disturbed = false; }
+		for (Solid& solid : solids) { solid.placed = solid.disturbed = false; }
 
 		stood.clear();
 		for (const Known& each : known)

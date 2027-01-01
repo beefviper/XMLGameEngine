@@ -437,6 +437,7 @@ namespace xge
 					else if (name == "color") { line.color = readText(*part); }
 				}
 			}
+			if (read.kind.empty()) { fail(here, "says no kind: a <pin />, a <rod>, a <spring> or a <rope>"); }
 			writtenObject.tie = std::move(read);
 			writtenObject.sprite = std::move(line);
 			// Bodies touch a rope, unless its <collisions>, read next, are <off />.

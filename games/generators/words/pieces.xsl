@@ -190,6 +190,14 @@
               <xsl:copy-of select="$same/*" />
             </xsl:copy>
           </xsl:when>
+          <xsl:when test="self::tie">
+            <xsl:copy>
+              <xsl:copy-of select="@* | $same/@*" />
+              <xsl:copy-of select="$same/*" />
+              <xsl:copy-of select="(pin | rod | spring | rope)[not($same/*[self::pin or self::rod or self::spring or self::rope])]" />
+              <xsl:copy-of select="from[not($same/from)] | to[not($same/to)] | holds[not($same/holds)]" />
+            </xsl:copy>
+          </xsl:when>
           <xsl:when test="self::variables or self::actions or self::timers or self::ways or self::conditions">
             <xsl:copy>
               <xsl:copy-of select="@* | $same/@*" />
@@ -216,7 +224,7 @@
             <xsl:if test="not($there[string(@name) = string(current()/@name)])"><xsl:copy-of select="." /></xsl:if>
           </xsl:when>
           <xsl:when test="self::position or self::velocity or self::acceleration or self::padding or self::variables or self::actions
-              or self::timers or self::ways or self::conditions or self::collisions">
+              or self::timers or self::ways or self::conditions or self::collisions or self::tie">
             <xsl:if test="not($there)"><xsl:copy-of select="." /></xsl:if>
           </xsl:when>
           <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>

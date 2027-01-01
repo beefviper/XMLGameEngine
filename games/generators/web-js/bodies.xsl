@@ -34,7 +34,7 @@
           <xsl:text>)</xsl:text>
         </xsl:otherwise>
       </xsl:choose>
-      <xsl:if test="$body/upright">, upright: true</xsl:if>
+      <xsl:if test="$body/upright">, upright: true, walks: 0</xsl:if>
       <xsl:for-each select="$body/bounce">, bounce: <xsl:apply-templates select="." mode="value" /></xsl:for-each>
       <xsl:text>, struck: 0, resting: 0 },&#10;</xsl:text>
     </xsl:if>
@@ -73,6 +73,16 @@
     <xsl:if test="self::tie and not(($objects | $kinds | $families)[not(ancestor::map)]/@name = @from and ($objects | $kinds | $families)[not(ancestor::map)]/@name = @to)">of what is no one thing, or not there</xsl:if>
   </xsl:template>
 
+  <!-- plank.heading = 17.2; plank.body.fresh = true; -->
+  <xsl:template match="object | member" mode="body-back" />
+  <xsl:template match="*[(. | ancestor::group)/body][(. | ancestor::group)/mass]" mode="body-back">
+    <xsl:param name="it" />
+    <xsl:for-each select="(. | ancestor::group)/heading[1]"><xsl:value-of select="concat('  ', $it, '.heading = ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
+    <xsl:value-of select="concat('  ', $it, '.body.fresh = true;&#10;')" />
+  </xsl:template>
+  <!-- a <reset /> of its own ties it again, wherever it stands -->
+  <xsl:template match="object[tie]/actions/action//condition//reset[not(@*)]" mode="knows" priority="3" />
+  <xsl:template match="object[tie]/actions/action//condition//reset[not(@*)]" mode="do" priority="3"><xsl:text>tieAgain(</xsl:text><xsl:apply-templates select="ancestor::object[1]" mode="called" /><xsl:text>);</xsl:text></xsl:template>
   <xsl:template match="object[tie]" mode="back" priority="2"><xsl:text>  tieAgain(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>);&#10;</xsl:text></xsl:template>
 
   <xsl:template match="cut" mode="do">
@@ -296,7 +306,8 @@ const bodies = (() => {
     for (const thing of things) {
       if (!thing.body<xsl:if test="$hides"> || !thing.visible</xsl:if>) continue;
       const solid = solidOf(thing);
-      const known = solid.known;
+      const known = solid.known &amp;&amp; !thing.body.fresh;
+      thing.body.fresh = false;
       solid.known = solid.there = true;
 <xsl:choose><xsl:when test="$flowing">      solid.flow = { x: thing.flowX ?? 0, y: thing.flowY ?? 0 };
 </xsl:when><xsl:otherwise><xsl:if test="$upright-bodies">      solid.flow = { x: 0, y: 0 };
@@ -312,6 +323,7 @@ const bodies = (() => {
         continue;
       }
 
+      if (!known) solid.spin = 0;
       solid.placed = !known || thing.x !== solid.left || thing.y !== solid.top || solid.turnability > 0 &amp;&amp; thing.heading !== solid.heading;
       solid.disturbed = solid.placed;
       if (solid.placed) put(solid);

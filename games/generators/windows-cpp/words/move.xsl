@@ -120,6 +120,8 @@
       <xsl:variable name="waits" select="$axis = 'x' and count(. | $footed) = count($footed)" />
       <xsl:choose>
         <xsl:when test="$waits"><xsl:value-of select="concat('&#9;&#9;', $one, '.across = ')" /></xsl:when>
+        <!-- what walks upright goes by what it stands on (bodies.xsl) -->
+        <xsl:when test="$axis = 'x' and (. | ancestor::*[self::object or self::group])/body/upright"><xsl:value-of select="concat('&#9;&#9;', $one, '.body->walks = ')" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;', $one, '.velocity.', $axis, ' = ')" /></xsl:otherwise>
       </xsl:choose>
       <xsl:if test="$on"><xsl:apply-templates select="$on" mode="steer"><xsl:with-param name="alone" select="not($back)" /></xsl:apply-templates></xsl:if>

@@ -74,7 +74,9 @@ namespace xge
 		bool link{ false };
 		std::uint64_t ties[2]{};
 
-		// Something but the solver put it where it is or gave it its speed.
+		// Something but the solver put it where it is, so what it touched is
+		// told anew; or gave it its speed, which wakes it too.
+		bool placed{ false };
 		bool disturbed{ false };
 
 		// At rest until something wakes it, with all it then touched (`heap`).

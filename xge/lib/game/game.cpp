@@ -1922,13 +1922,7 @@ namespace xge
 				object.atRest = false;
 				body->stands = false;
 			}
-			if (Object::Tie* tie = parts.ties.find(object.id))
-			{
-				tie->tied = 0.0f;
-				tie->pulling = 0.0f;
-				tie->cut = false;
-				tie->parted = false;
-			}
+			if (Object::Tie* tie = parts.ties.find(object.id)) { tie->tieAgain(); }
 			if (Object::Turns* turns = parts.turns.find(object.id)) { turns->supply = static_cast<float>(turns->supplyStart); }
 			if (Object::Cells* cells = parts.cells.find(object.id)) { cells->place = cells->start; }
 			object.turning.spin = 0.0f;

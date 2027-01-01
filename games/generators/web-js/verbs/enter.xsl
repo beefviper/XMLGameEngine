@@ -29,7 +29,7 @@
   <xsl:template match="enter/@way | enter/@scene | reset/@way | reset/@scene" mode="knows" />
   <xsl:template match="reset[@numbered][not(@numbered = following-sibling::*[1]/self::enter/@numbered)]" mode="knows" priority="7">of a scene that may not be the one played</xsl:template>
   <xsl:template match="reset[@way or @scene][/game/states/state/scenes/@rooms]" mode="knows" priority="7">of a scene that is gone back to</xsl:template>
-  <xsl:template match="input/reset[@way or @scene] | conditions//condition/reset[@way or @scene] | state/timers/timer/reset[@way or @scene]" mode="knows">
+  <xsl:template match="input/reset[@way or @scene] | action/reset[@way or @scene] | conditions//condition/reset[@way or @scene] | state/timers/timer/reset[@way or @scene]" mode="knows">
     <xsl:variable name="own" select="ancestor::scene/@name" />
     <xsl:variable name="from" select="$scenes[not($own) or @name = $own or conditions/@like = $own]" />
     <xsl:if test="$from[not(@name = current()/@scene or @name = ways/way[@name = current()/@way]/@scene)]">of a scene that may not be the one played</xsl:if>

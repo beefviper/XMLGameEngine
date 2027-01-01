@@ -775,7 +775,7 @@
 
   <xs:complexType name="tieType">
     <xs:sequence>
-      <xs:choice>
+      <xs:choice minOccurs="0">
         <xs:element name="pin" type="emptyType">
           <xs:annotation>
             <xs:documentation>the two are kept together at a point, free to turn: a hinge, a wheel</xs:documentation>

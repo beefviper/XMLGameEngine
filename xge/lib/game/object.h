@@ -2544,6 +2544,15 @@ namespace xge
 			std::size_t gap{ static_cast<std::size_t>(-1) };
 			std::vector<Vector2f> drawnAs;
 			std::size_t drawnGap{ static_cast<std::size_t>(-1) };
+
+			// Laid anew in the next frame.
+			void tieAgain() noexcept
+			{
+				tied = 0.0f;
+				pulling = 0.0f;
+				cut = false;
+				parted = false;
+			}
 		};
 
 		// What draws it toward other things each frame (see playOneFrame). A
