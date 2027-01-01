@@ -22,7 +22,7 @@
       substring(' unplayed drawPartWay ticks wholePixels setPaces ', 1, 99 * $in-ticks),
       substring(' bodies boxOf cornersFrom cut tieAgain drawTie ', 1, 99 * boolean($bodies)), substring(' shareOfGain ', 1, 99 * ($gains-when = 'each')), substring(' pullAgain ', 1, 99 * boolean($pulled-twice)),
       substring(' outlookOf tileOf isTileClear walkOver castShadows isClearByJumps seesTile isInSight drawTiles ', 1, 200 * boolean(//sight[@method != 'line'] | //light[@method != 'line'])),
-      substring(' chaseToMeet whereMet chaseBothWays chaseLongerWay upTo turnAhead goRound grounds groundRound placeAt placesAbout aboutOne isClear lengthsTo flock pullTo pullFrom ', 1, 999 * boolean(//chase/@method or //chase/avoid or //flock)),
+      substring(' chaseToMeet whereMet chaseBothWays chaseLongerWay upTo turnAhead goRound waysRound isClear isInside overTiles isOpen farFrom nearestOpen cornersOf bentRound goingRound takeNearest byCorners throughMesh cutUpright flock pullTo pullFrom ', 1, 999 * boolean(//chase/@method or //chase/avoid or //flock)),
       substring(' screenPen reaches sketch note sketches sketchOf overlap redraw within repeat limits shownWhole showings leaveOut rowsShown showFrame sketchesBefore changesSince isSame looksSame ', 1, 999 * boolean(/game/screen)),
       substring(' waves recorded bent drawn rattled plucked movedOn ', 1, 999 * boolean($made)),
       substring(' outlines standing goesOnFrom joinWalls waysRound drawWall pictureFor paintTile inwardIn colorAt ', 1, 999 * boolean($outlines)),

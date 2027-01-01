@@ -1,6 +1,6 @@
 # Finding a way
 
-**Status:** Built: four searches behind `<search />`, breadth first the default. Next: [plan](../plan.md#x-two-ways-to-do-one-thing). Reference: [four searches](../reference/engine.md#four-searches).
+**Status:** Built: four searches behind `<search />`, breadth first the default. Ground walked freely: [round what is in the way](71-chasing-and-crowds.md#round-what-is-in-the-way). Reference: [four searches](../reference/engine.md#four-searches).
 
 ## What was wanted
 

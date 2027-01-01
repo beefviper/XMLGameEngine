@@ -1,6 +1,6 @@
 # Two physics
 
-**Status:** Built: swept (the default), stepped with fractions, and stepped in whole numbers. Next: [plan](../plan.md#x-two-ways-to-do-one-thing). Reference: [two physics](../reference/engine.md#two-physics).
+**Status:** Built: swept (the default), stepped with fractions, and stepped in whole numbers. Reference: [two physics](../reference/engine.md#two-physics).
 
 ## Why a second
 

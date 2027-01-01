@@ -107,6 +107,6 @@ What the next blocks need:
 ## What to watch
 
 - **Cells and pixels** ask alike but count differently: a map answers in cells.
-- **Cost.** Asked every frame of hundreds of things, this is the engine's most repeated work; [block X](../plan.md#x-two-ways-to-do-one-thing)'s ways of finding what is near serve it.
+- **Cost.** Asked every frame of hundreds of things, this is the engine's most repeated work; [the ways of finding what is near](65-two-physics.md#what-is-near) serve it.
 - **Views and cameras** change nothing: a question is about the world, never the screen.
 - **Written out,** it is a plain loop with a test in it. A condition with one place that only asks is turned back into one test of a number before either generator starts (`words/places.xsl`), so what they knew before still serves.

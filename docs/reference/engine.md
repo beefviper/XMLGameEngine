@@ -247,6 +247,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/maze.cpp` | walking a map's tiles |
 | | `play/search.cpp` | the shortest way through them, by any of [four searches](#four-searches) |
 | | `play/chasing.cpp` | the [ways to chase](commands.md#ways-to-chase), and the map of ways round what is in the way (`OpenGround`) |
+| | `play/round.cpp` | the two other ways [round what is in the way](commands.md#round-what-is-in-the-way), corner to corner and through a mesh, and the bend |
 | | `play/seeing.cpp` | the [ways to see](states.md#ways-to-see) past walls but the line: the window in tiles, the shadows cast over them, and the jumps (`SightGround`) |
 | | `play/fields.cpp` | a field claimed by drawing lines: its polygons and picture, its riders, closing a line |
 | | `play/bodies.*`, `play/solver.*`, `play/solvers/` | [what stacks, topples and hangs](bodies.md): objects as solids and ties as bonds, and [what plays them](#bodies-by-a-library) |

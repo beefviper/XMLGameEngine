@@ -253,6 +253,18 @@ TEST_CASE("from corner to corner is never longer than over tiles or through the 
 	CHECK(byMesh < overTiles);
 }
 
+TEST_CASE("over tiles a chaser does not stand trembling where a corner hides the next tile", "[chase][avoid]")
+{
+	const std::vector<Box> boxes{ boxAt(119.0f, 119.0f, 132.0f, 24.0f) };
+	OpenGround ground(kYard, kWalker, 20.0f);
+	ground.blockedBy(boxes);
+	for (float across = 90.0f; across < 180.0f; across += 1.3f)
+	{
+		INFO("from " << across);
+		CHECK(walkOver(ground, boxes, { across, 109.5f }, { 143.0f, 202.0f }).arrived);
+	}
+}
+
 TEST_CASE("a bend turns a little at a time where without one it turns at once", "[chase][avoid]")
 {
 	const std::vector<Box> boxes{ boxAt(200.0f, 0.0f, 60.0f, 300.0f) };

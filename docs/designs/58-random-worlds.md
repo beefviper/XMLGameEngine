@@ -98,7 +98,7 @@ Left out: Gabor, wavelet and sparse convolution noise, which are for film and te
 
 - One word for making a map, holding a method's name as a tag and its few numbers, and characters to fill; the rows as they are now stay the plain way.
 - A field is named once, like a sound or a picture, and mixed by nesting, as arithmetic is.
-- A method is part of the description here, not a [switch of the engine](../plan.md#x-two-ways-to-do-one-thing): a backtracker maze plays unlike a divided one. How it is worked out may still differ.
+- A method is part of the description here, not a [switch of the engine](65-two-physics.md): a backtracker maze plays unlike a divided one. How it is worked out may still differ.
 - The same seed must give the same world in the engine and in every written-out program, so the draws and the sums are fixed down to the last bit: whole numbers where they can be.
 
 ## Read

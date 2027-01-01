@@ -13,14 +13,14 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="chase | chase/@object | chase/@method | chase/near | chase/avoid | avoid/@object | avoid/@method | avoid/tile | flock | flock/@object | flock/*[self::near or self::apart or self::alike or self::together or self::toward or self::from] | flock/*/@object" mode="knows">
+  <xsl:template match="chase | chase/@object | chase/@method | chase/near | chase/avoid | avoid/@object | avoid/@method | avoid/tile | avoid/bend | flock | flock/@object | flock/*[self::near or self::apart or self::alike or self::together or self::toward or self::from] | flock/*/@object" mode="knows">
     <xsl:if test="self::chase">
       <xsl:choose>
         <xsl:when test="not(ancestor::timer[parent::timers[parent::object or parent::group]])">but by a thing's timer</xsl:when>
         <xsl:when test="remembered"><xsl:if test="not(ancestor::*[count(. | $minded) = count($minded)])">of what it never has in mind</xsl:if></xsl:when>
         <xsl:when test="not(($objects | $kinds | $outer-groups)[not(ancestor::map)]/@name = @object)">of what is not there, or in a map</xsl:when>
         <xsl:when test="heading">of what turns</xsl:when>
-        <xsl:when test="avoid[not(($kinds | $objects)[not(ancestor::map)][not(.//sprite/circle)]/@name = @object)]">round what is not there, or no box</xsl:when>
+        <xsl:when test="avoid[not(($kinds | $objects | $outer-groups)[not(ancestor::map)][not(.//sprite/circle)]/@name = @object)]">round what is not there, or no box</xsl:when>
       </xsl:choose>
     </xsl:if>
     <xsl:if test="self::flock">
@@ -44,15 +44,16 @@
     </xsl:choose></xsl:variable>
     <xsl:variable name="near"><xsl:apply-templates select="near" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:variable>
     <xsl:variable name="within" select="concat(substring(', ', 1, 2 * boolean(near)), $near)" />
-    <!-- if (const Thing* its = nearest(goose, cabbages); !goRound(goose, its, 40, elapsed, hedges, 18)) { chase(goose, its, 40, elapsed); } -->
+    <!-- if (const Thing* its = nearest(goose, cabbages); !goRound<OverTiles>(goose, its, 40, elapsed, hedges, 18)) { chase(goose, its, 40, elapsed); } -->
     <xsl:if test="avoid">
-      <xsl:value-of select="concat('if (const Thing* its = ', $other, '; !goRound(', $thing, ', its, ', $speed, ', elapsed, ')" />
+      <xsl:variable name="way-round"><xsl:choose><xsl:when test="avoid/@method = 'corners'">ByCorners</xsl:when><xsl:when test="avoid/@method = 'mesh'">ThroughMesh</xsl:when><xsl:otherwise>OverTiles</xsl:otherwise></xsl:choose></xsl:variable>
+      <xsl:value-of select="concat('if (const Thing* its = ', $other, '; !goRound&lt;', $way-round, '&gt;(', $thing, ', its, ', $speed, ', elapsed, ')" />
       <xsl:for-each select="avoid"><xsl:call-template name="all-named" /></xsl:for-each>
-      <xsl:text>, </xsl:text><xsl:apply-templates select="avoid/tile" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates>
-      <xsl:if test="not(avoid/tile)"><xsl:text>0</xsl:text></xsl:if>
+      <xsl:text>, </xsl:text><xsl:apply-templates select="avoid/tile | avoid/bend" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates>
+      <xsl:if test="not(avoid/tile or avoid/bend)"><xsl:text>0</xsl:text></xsl:if>
       <xsl:value-of select="concat($within, ')) { ')" />
     </xsl:if>
-    <xsl:value-of select="concat('chase', $how, substring('Ahead', 1, 5 * ($turns and $how = '')), '(', $thing, ', ')" />
+    <xsl:value-of select="concat('chase', $how, substring('Ahead', 1, 5 * ($turns and $how = '' and not(avoid))), '(', $thing, ', ')" />
     <xsl:choose><xsl:when test="avoid">its</xsl:when><xsl:otherwise><xsl:value-of select="$other" /></xsl:otherwise></xsl:choose>
     <xsl:value-of select="concat(', ', $speed, ', elapsed', $within, ');', substring(' }', 1, 2 * boolean(avoid)))" />
     <xsl:if test="$turns and (avoid or $how != '')"><xsl:value-of select="concat(' turnAhead(', $thing, ');')" /></xsl:if>
@@ -62,6 +63,7 @@
   <xsl:template name="all-named">
     <xsl:variable name="one" select="$objects[@name = current()/@object]" />
     <xsl:for-each select="$kinds[@name = current()/@object] | $one[not($kinds/@name = @name)]"><xsl:call-template name="all-of-kind" /></xsl:for-each>
+    <xsl:apply-templates select="$outer-groups[@name = current()/@object]" mode="list" />
   </xsl:template>
   <xsl:template name="all-of-kind">
     <xsl:choose>
@@ -276,161 +278,7 @@ inline void chaseLongerWay(Thing&amp; thing, const Thing* other, float speed, fl
 	else { thing.velocity = { 0, upTo(way.y, speed, elapsed) }; }
 }
 </xsl:if>
-<xsl:if test="//chase/avoid">
-// The ground about some boxes, as one sees it that goes round them: cut into tiles,
-// and for each tile it was after something on, how far every other is from there.
-class Ground
-{
-public:
-	// `grown`: the boxes, each larger by half of the one that goes round.
-	Ground(std::vector&lt;sf::FloatRect&gt; grown, float tileSize) :
-		boxes(std::move(grown)), tile(tileSize),
-		columns(static_cast&lt;int&gt;(std::ceil(windowWidth / tileSize))), rows(static_cast&lt;int&gt;(std::ceil(windowHeight / tileSize)))
-	{
-		for (int place = 0; place &lt; columns * rows; ++place) { shut.push_back(inBox(middleOf(place))); }
-	}
-
-	bool is(const std::vector&lt;sf::FloatRect&gt;&amp; grown, float tileSize) const { return tile == tileSize &amp;&amp; boxes == grown; }
-
-	// The middle of the tile beside `from` that the shortest way to `to` goes by and
-	// that can be walked to straight; nothing when `to` can be, or no way leads there.
-	std::optional&lt;sf::Vector2f&gt; toward(sf::Vector2f from, sf::Vector2f to)
-	{
-		if (isClear(from, to)) { return std::nullopt; }
-		const std::vector&lt;int&gt;&amp; lengths = lengthsTo(placeAt(to));
-		std::optional&lt;sf::Vector2f&gt; best;
-		std::optional&lt;sf::Vector2f&gt; bestShut;
-		float least = std::numeric_limits&lt;float&gt;::max();
-		float leastShut = least;
-		for (const int place : around(placeAt(from)))
-		{
-			if (place &lt; 0 || lengths[static_cast&lt;std::size_t&gt;(place)] &lt; 0) { continue; }
-			const sf::Vector2f middle = middleOf(place);
-			const float length = static_cast&lt;float&gt;(lengths[static_cast&lt;std::size_t&gt;(place)]) * tile / 5 + std::hypot(middle.x - from.x, middle.y - from.y);
-			if (length &lt; least &amp;&amp; isClear(from, middle))
-			{
-				least = length;
-				best = middle;
-			}
-			if (length &lt; leastShut)
-			{
-				leastShut = length;
-				bestShut = middle;
-			}
-		}
-		return best ? best : bestShut;
-	}
-
-private:
-	std::vector&lt;sf::FloatRect&gt; boxes;
-	float tile;
-	int columns;
-	int rows;
-	std::vector&lt;char&gt; shut;
-	std::map&lt;int, std::vector&lt;int&gt;&gt; kept; // by the tile they lead to
-
-	sf::Vector2f middleOf(int place) const { return { (static_cast&lt;float&gt;(place % columns) + 0.5f) * tile, (static_cast&lt;float&gt;(place / columns) + 0.5f) * tile }; }
-	int placeAt(sf::Vector2f point) const
-	{
-		const int column = std::clamp(static_cast&lt;int&gt;(std::floor(point.x / tile)), 0, columns - 1);
-		return std::clamp(static_cast&lt;int&gt;(std::floor(point.y / tile)), 0, rows - 1) * columns + column;
-	}
-	bool inBox(sf::Vector2f point) const
-	{
-		return std::any_of(boxes.begin(), boxes.end(), [point](const sf::FloatRect&amp; box)
-			{
-				const sf::Vector2f end = box.position + box.size;
-				return point.x > box.position.x &amp;&amp; point.x &lt; end.x &amp;&amp; point.y > box.position.y &amp;&amp; point.y &lt; end.y;
-			});
-	}
-
-	// The tiles about one, those beside it first; -1 past the edge.
-	std::array&lt;int, 8&gt; around(int place) const
-	{
-		const int column = place % columns;
-		const int row = place / columns;
-		const auto at = [this](int c, int r) { return c &lt; 0 || r &lt; 0 || c >= columns || r >= rows ? -1 : r * columns + c; };
-		return { at(column, row - 1), at(column - 1, row), at(column, row + 1), at(column + 1, row),
-			at(column - 1, row - 1), at(column - 1, row + 1), at(column + 1, row + 1), at(column + 1, row - 1) };
-	}
-
-	// Whether a straight line goes through no box.
-	bool isClear(sf::Vector2f from, sf::Vector2f to) const
-	{
-		const sf::Vector2f way = to - from;
-		return std::none_of(boxes.begin(), boxes.end(), [&amp;](const sf::FloatRect&amp; box)
-			{
-				float first = 0;
-				float last = 1;
-				const auto within = [&amp;](float start, float along, float low, float high)
-				{
-					if (along == 0) { return start > low &amp;&amp; start &lt; high; }
-					const auto [in, out] = std::minmax({ (low - start) / along, (high - start) / along });
-					first = std::max(first, in);
-					last = std::min(last, out);
-					return first &lt; last;
-				};
-				return within(from.x, way.x, box.position.x, box.position.x + box.size.x) &amp;&amp; within(from.y, way.y, box.position.y, box.position.y + box.size.y);
-			});
-	}
-
-	// How far every tile is from that one round what is shut, out from it: 5 to a
-	// tile beside, 7 to one at a corner, never past the corner of a box; -1, no way.
-	const std::vector&lt;int&gt;&amp; lengthsTo(int there)
-	{
-		const auto [found, isNew] = kept.try_emplace(there, shut.size(), -1);
-		std::vector&lt;int&gt;&amp; lengths = found->second;
-		if (!isNew) { return lengths; }
-		std::set&lt;std::pair&lt;int, int&gt;&gt; open{ { 0, there } };
-		while (!open.empty())
-		{
-			const auto [length, place] = *open.begin();
-			open.erase(open.begin());
-			if (lengths[static_cast&lt;std::size_t&gt;(place)] >= 0) { continue; }
-			lengths[static_cast&lt;std::size_t&gt;(place)] = length;
-			const std::array&lt;int, 8&gt; next = around(place);
-			const auto isOpen = [&amp;](int each) { return each >= 0 &amp;&amp; !shut[static_cast&lt;std::size_t&gt;(each)]; };
-			for (std::size_t i = 0; i &lt; next.size(); ++i)
-			{
-				const bool corner = i >= 4;
-				if (!isOpen(next[i]) || (corner &amp;&amp; !(isOpen(next[i - 4]) &amp;&amp; isOpen(next[(i - 3) % 4])))) { continue; }
-				open.insert({ length + (corner ? 7 : 5), next[i] });
-			}
-		}
-		return lengths;
-	}
-};
-
-// Round some things to the other, when they are in between: whether it is. On tiles
-// that large, or its own size.
-template &lt;typename Things&gt;
-bool goRound(Thing&amp; thing, const Thing* other, float speed, float elapsed, const Things&amp; things, float tile, float within = 0)
-{
-	static std::vector&lt;Ground&gt; grounds; // as it was seen, while the things stay
-	if (!other || !other->visible || distance(thing, *other) &lt;= within) { return false; }
-	const sf::Vector2f size{ std::ceil(thing.size.x), std::ceil(thing.size.y) };
-	if (tile == 0) { tile = std::max({ size.x, size.y, 1.0f }); }
-	std::vector&lt;sf::FloatRect&gt; boxes;
-	for (const auto&amp; each : things)
-	{
-		const Thing&amp; box = itself(each);
-		if (box.visible<xsl:if test="$rooms"> &amp;&amp; box.here</xsl:if>) { boxes.push_back({ box.position - size / 2.0f, box.size + size }); }
-	}
-	auto ground = std::find_if(grounds.begin(), grounds.end(), [&amp;](const Ground&amp; each) { return each.is(boxes, tile); });
-	if (ground == grounds.end())
-	{
-		if (grounds.size() == 8) { grounds.erase(grounds.begin()); }
-		ground = grounds.emplace(grounds.end(), std::move(boxes), tile);
-	}
-	const sf::Vector2f here = thing.position + thing.size / 2.0f;
-	const std::optional&lt;sf::Vector2f&gt; next = ground->toward(here, here + towards(thing, *other));
-	if (!next) { return false; }
-	const sf::Vector2f way = *next - here;
-	const float length = std::hypot(way.x, way.y);
-	thing.velocity = length == 0 ? sf::Vector2f{} : way * (std::min(speed, length / elapsed) / length);
-	return true;
-}
-</xsl:if></xsl:template>
+<xsl:if test="//chase/avoid"><xsl:call-template name="go-round" /></xsl:if></xsl:template>
 
   <xsl:template name="faced-ahead">
     <xsl:if test="$flying-ahead">

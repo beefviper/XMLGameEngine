@@ -206,13 +206,11 @@ namespace xge
 		std::optional<Vector2f> bestBlocked;
 		float least = std::numeric_limits<float>::max();
 		float leastBlocked = least;
-		for (const Beside& step : kAround)
+		const auto look = [&](int c, int r, float more)
 		{
-			const int c = column + step.across;
-			const int r = row + step.down;
-			if (c < 0 || r < 0 || c >= columns || r >= rows || costs[placeOf(c, r)] < 0) { continue; }
+			if (c < 0 || r < 0 || c >= columns || r >= rows || costs[placeOf(c, r)] < 0) { return; }
 			const Vector2f middle = middleOfTile(c, r);
-			const float length = static_cast<float>(costs[placeOf(c, r)]) * tile / static_cast<float>(kBeside) + lengthOf(middle - from);
+			const float length = static_cast<float>(costs[placeOf(c, r)]) * tile / static_cast<float>(kBeside) + lengthOf(middle - from) + more;
 			if (length < least && clear(from, middle))
 			{
 				least = length;
@@ -223,7 +221,10 @@ namespace xge
 				leastBlocked = length;
 				bestBlocked = middle;
 			}
-		}
+		};
+		for (const Beside& step : kAround) { look(column + step.across, row + step.down, 0.0f); }
+		// Its own, when a box's corner hides the next one from the edge of it.
+		if (lengthOf(middleOfTile(column, row) - from) > 1.0f) { look(column, row, tile * 0.1f); }
 		return best ? best : bestBlocked;
 	}
 }

@@ -1,0 +1,150 @@
+<!-- moorings.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  What Moorings should do.
+
+  "quiet" is the harbour with both launches far below it, so nobody is caught.
+  The three "round" tests put a launch above the barge at the top left and the
+  dinghy below it: each way has to come round an end, and never over the barge.
+-->
+<tests game="moorings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts the first evening: a dozen pots and three boats</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect class="pot" total="count"><equal>12</equal></expect>
+    <expect class="barge" total="count"><equal>8</equal></expect>
+    <expect object="status" variable="boats"><equal>3</equal></expect>
+  </test>
+
+  <test name="choosing">
+    <says>C on the title goes through the three ways the launches go, and round again</says>
+    <wait>0.1</wait>
+    <expect object="ways" sprite="corners" />
+    <tap button="c" /> <expect object="ways" sprite="mesh"><within>0.1</within></expect>
+    <tap button="c" /> <expect object="ways" sprite="field"><within>0.1</within></expect>
+    <tap button="c" /> <expect object="ways" sprite="corners"><within>0.1</within></expect>
+  </test>
+
+  <test name="quiet" from="playing">
+    <says>nobody comes yet</says>
+    <set variable="launch1.y">9000</set> <set variable="launch2.y">9000</set>
+    <wait>0.1</wait>
+    <expect object="dinghy" variable="x"><equal>46</equal></expect>
+  </test>
+
+  <test name="rowing" from="quiet">
+    <says>the dinghy rows the four ways, and looks where it goes</says>
+    <press button="d" /> <expect object="dinghy" variable="x"><above>60</above><within>0.3</within></expect>
+    <expect object="dinghy" sprite="right" /> <release button="d" />
+    <press button="w" /> <expect object="dinghy" variable="y"><below>290</below><within>0.3</within></expect>
+    <expect object="dinghy" sprite="up" /> <release button="w" />
+    <press button="s" /> <expect object="dinghy" variable="y"><above>300</above><within>0.3</within></expect>
+    <expect object="dinghy" sprite="down" /> <release button="s" />
+    <press button="a" /> <wait>1</wait>
+    <expect object="dinghy" sprite="left" />
+    <expect object="dinghy" variable="x"><above>33</above></expect>
+    <expect object="dinghy" variable="x"><below>35</below></expect>
+  </test>
+  <test name="barge-in-the-way" from="quiet">
+    <says>a barge stops it</says>
+    <set variable="dinghy.x">190</set> <set variable="dinghy.y">310</set>
+    <press button="d" /> <wait>1</wait>
+    <expect object="dinghy" variable="x"><below>215</below></expect>
+  </test>
+  <test name="pot" from="quiet">
+    <says>a pot lifted is 10 points, and gone</says>
+    <set variable="dinghy.x">130</set> <set variable="dinghy.y">196</set>
+    <press button="d" />
+    <expect sound="pot"><within>0.6</within></expect>
+    <expect object="status" variable="score"><equal>10</equal></expect>
+    <expect class="pot" total="count"><equal>11</equal></expect>
+  </test>
+
+  <test name="round-by-corners" from="quiet">
+    <says>from corner to corner, a launch comes round the end of the barge in a curve and has the dinghy</says>
+    <set variable="dinghy.x">130</set> <set variable="dinghy.y">190</set>
+    <set variable="launch1.x">130</set> <set variable="launch1.y">70</set>
+    <expect object="launch1" variable="x"><below>90</below><within>2</within></expect>
+    <expect object="launch1" variable="y"><below>115</below></expect>
+    <expect object="launch1" variable="y"><above>150</above><within>2.5</within></expect>
+    <expect object="launch1" variable="x"><below>112</below></expect>
+    <expect object="status" variable="boats"><equal>2</equal><within>3</within></expect>
+  </test>
+  <test name="round-by-the-mesh" from="quiet">
+    <says>through the open water it comes round too</says>
+    <set variable="options.way">2</set>
+    <set variable="dinghy.x">130</set> <set variable="dinghy.y">190</set>
+    <set variable="launch1.x">130</set> <set variable="launch1.y">70</set>
+    <expect object="launch1" variable="x"><below>90</below><within>2</within></expect>
+    <expect object="launch1" variable="y"><above>150</above><within>3</within></expect>
+    <expect object="launch1" variable="x"><below>112</below></expect>
+    <expect object="status" variable="boats"><equal>2</equal><within>3</within></expect>
+  </test>
+  <test name="round-over-tiles" from="quiet">
+    <says>and over tiles</says>
+    <set variable="options.way">3</set>
+    <set variable="dinghy.x">130</set> <set variable="dinghy.y">190</set>
+    <set variable="launch1.x">130</set> <set variable="launch1.y">70</set>
+    <expect object="launch1" variable="x"><below>90</below><within>2.5</within></expect>
+    <expect object="status" variable="boats"><equal>2</equal><within>6</within></expect>
+  </test>
+
+  <test name="tide" from="quiet">
+    <says>the horn sounds and three barges swing over, lie there, and swing back</says>
+    <expect object="barge6" variable="x"><equal>420</equal></expect>
+    <wait>15.5</wait>
+    <expect sound="tide"><within>0.6</within></expect>
+    <wait>5</wait>
+    <expect object="barge6" variable="x"><below>309</below></expect>
+    <expect object="barge6" variable="x"><above>307</above></expect>
+    <expect object="barge7" variable="x"><below>539</below></expect>
+    <expect object="barge8" variable="x"><above>231</above></expect>
+    <expect object="barge1" variable="x"><equal>110</equal></expect>
+    <wait>16</wait>
+    <expect object="barge6" variable="x"><above>419</above></expect>
+    <expect object="barge8" variable="x"><below>121</below></expect>
+  </test>
+  <test name="round-what-swung" from="quiet">
+    <says>after the tide a launch goes round the barge where it lies now</says>
+    <wait>21</wait>
+    <set variable="dinghy.x">240</set> <set variable="dinghy.y">540</set>
+    <set variable="launch1.x">240</set> <set variable="launch1.y">420</set>
+    <expect object="launch1" variable="x"><below>206</below><within>3</within></expect>
+    <expect object="status" variable="boats"><equal>2</equal><within>4</within></expect>
+  </test>
+
+  <test name="caught" from="playing">
+    <says>caught, a boat is lost, and all are back where they began</says>
+    <set variable="launch1.x">80</set> <set variable="launch1.y">300</set>
+    <expect sound="caught"><within>1</within></expect>
+    <expect object="status" variable="boats"><equal>2</equal></expect>
+    <expect object="launch1" variable="x"><above>700</above></expect>
+    <expect object="dinghy" variable="x"><below>47</below></expect>
+  </test>
+  <test name="over" from="caught">
+    <says>the third time it is over, and Space plays again</says>
+    <set variable="launch1.x">80</set> <set variable="launch1.y">300</set>
+    <expect object="status" variable="boats"><equal>1</equal><within>1</within></expect>
+    <set variable="launch1.x">80</set> <set variable="launch1.y">300</set>
+    <expect state="over"><within>1</within></expect>
+    <tap button="space" />
+    <expect state="title"><within>0.1</within></expect>
+  </test>
+
+  <test name="evening" from="quiet">
+    <says>with every pot aboard the next evening comes, for 50, and the launches are quicker</says>
+    <set group="pots" variable="x">48</set> <set group="pots" variable="y">250</set>
+    <press button="w" />
+    <expect object="status" variable="evening"><equal>2</equal><within>1</within></expect>
+    <expect object="status" variable="score"><equal>170</equal></expect>
+    <expect object="status" variable="hurry"><equal>8</equal></expect>
+    <release button="w" />
+    <expect class="pot" total="count"><equal>12</equal><within>0.1</within></expect>
+    <expect object="pot1" variable="x"><equal>345</equal></expect>
+  </test>
+</tests>

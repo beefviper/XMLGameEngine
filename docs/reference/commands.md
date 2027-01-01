@@ -101,9 +101,30 @@ An object out of play does nothing when its action is pressed or triggered; lett
 
 `xgecli --chase <name>` picks one for every `<chase>`, to compare.
 
-**`<avoid>`** is for a chaser that walks freely, not along a `<maze>`: where a thing of that class (or `object=`) is between it and its quarry, it goes round, by the shortest way over the window cut into tiles. `<tile>` is how finely, in pixels; left out, the chaser's own size. A gap narrower than the chaser and a tile may be missed. With no way there it goes straight at it, as it does once nothing is between them.
+**`<avoid>`** has one that walks freely go [round what is in the way](#round-what-is-in-the-way).
 
-`method="field"`, the same as none, makes one map of ways from the quarry's tile, and every chaser of that size reads it: fifty cost little more than one. It is made again when the quarry reaches another tile or what is in the way changes.
+### Round what is in the way
+
+```xml
+<chase object="dinghy">64
+  <avoid class="barge" method="corners"><bend>34</bend></avoid>
+</chase>
+```
+
+For a chaser that walks freely, not along a `<maze>`. Where a thing of that class (or `object=`) is between it and its quarry, it goes round. With no way there it goes straight at it, as it does once nothing is between them.
+
+| `method=` | It goes | For |
+|---|---|---|
+| `field`, the same as none | over the window cut into tiles, by one map of ways from the quarry's tile | a crowd after one quarry: fifty chasers of one size share the map |
+| `corners` | from corner to corner, by lines between those that see each other: the shortest way there is | a few things that stay put |
+| `mesh` | through the open ground cut into a few boxes, then pulled tight: nearly the shortest | many things, or things that move |
+
+- **`<tile>`** is how finely `field` cuts, in pixels; left out, the chaser's own size. A gap narrower than the chaser and a tile may be missed. The other two find any gap the chaser fits through.
+- **`<bend>`** has `corners` and `mesh` go round each corner in a curve, that many pixels from its middle; with none they turn at once. Where there is no room for the curve it takes the corner. With a `<heading>` the chaser turns as it goes.
+- **What is in the way** is the upright box each thing is drawn in: a round or turned one counts as all of that box. The chaser counts as its own box; one with a `<heading>`, as the square it turns in.
+- Each looks again when something in the way moves or goes.
+
+`xgecli --avoid <name>` picks one for every `<avoid>`, to compare. What each costs: [the design](../designs/71-chasing-and-crowds.md#round-what-is-in-the-way).
 
 ### A flock
 

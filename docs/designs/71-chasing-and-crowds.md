@@ -1,6 +1,6 @@
 # Chasing and crowds
 
-**Status:** Built. Reference: [ways to chase](../reference/commands.md#ways-to-chase), [a flock](../reference/commands.md#a-flock), [paths](../reference/timers.md#paths).
+**Status:** Built. Reference: [ways to chase](../reference/commands.md#ways-to-chase), [round what is in the way](../reference/commands.md#round-what-is-in-the-way), [a flock](../reference/commands.md#a-flock), [paths](../reference/timers.md#paths).
 
 A `<chase>` went straight at where its quarry was, through walls, and a crowd of chasers ended up as one heap. A round was made by hand: Slyfoot's dog walks its corners with invisible posts, a place in mind and three commands. The well-known ways to do better now stand beside it, picked by name. All are optional, and a game that names none plays as it did.
 
@@ -46,7 +46,26 @@ One map against a map for each chaser, in Cabbage Row's garden with tiles of 18 
 
 A search of its own could stop when it comes to its chaser, and would look at fewer than a whole map. Even at a fifth of them, fifty searches cost more than seven times the one map. The worst frame is a whole map either way, 987 tiles.
 
-**`corners`** is [block X](../plan.md#x-two-ways-to-do-one-thing)'s search with no tiles, from corner to corner of the obstacles. The two will share `<avoid>`.
+## Round it with no tiles
+
+- **`corners`** is a visibility graph: a point at each outward corner, a line between every two that see each other, and A* over the lines. Only lines that go on past a corner are kept, since the shortest way never turns away from one.
+- **`mesh`** is a navigation mesh. Every obstacle is an upright box, so the open ground cuts into boxes too, and no triangles are needed. A* goes from box to box, and the way is pulled tight through the doorways between them (the funnel). It picks its doorways before it pulls, so it can choose the wrong side of something.
+
+The same 60 chases in an 800 by 600 window by a chaser of 26 pixels, over tiles of 20, in millionths of a second:
+
+| | `field` | `corners` | `mesh` |
+|---|---|---|---|
+| Way, against the shortest: 6, 20, 60 obstacles | 3, 4, 5% longer | the shortest | 0.5% longer |
+| The worst of them | 14% longer | the shortest | 6% longer |
+| Made ready: 6, 20, 60 | 2, 6, 7 | 7, 107, 1,555 | 4, 18, 68 |
+| One look: 6, 20, 60 | 0.4, 0.7, 1.0 | 0.5, 2.4, 14.6 | 0.5, 1.2, 2.8 |
+| Places looked at a frame, Moorings' demo | 23.5 | 1.5 | 4.4 |
+
+- **`corners` is for a few obstacles that stay.** Joining them grows with the square and more, and comes again at every frame one moves. With Moorings' eight barges even that is nothing.
+- **`mesh` is for many, or for those that move.**
+- **`field` stays the usual way:** its one map serves a crowd, and it is the simplest to write out. On open ground its ways are only a little longer, because a chaser heads for the furthest tile beside it that it can walk straight to.
+
+**The bend** is worked out from where the chaser is, with nothing kept. A circle lies in each corner, its edge on the corner itself, and a chaser whose straight line would cut it goes along the tangent. Cutting the corners off the way itself was tried first: as soon as the quarry came into sight the chaser turned at once.
 
 ## A flock
 
@@ -63,7 +82,11 @@ Old games kept a guard's round as a few bytes: a way, and how long. A path was t
 
 **Cabbage Row:** a gardener at dusk keeps the cabbages until dark. Starlings come as a flock and scatter from the gardener, geese find their way round the hedges by one field, a dog walks its round by a table, and a hare makes for the gap in the fence with the dog after it. A key on the title picks which of the four chases the dog uses. It needed no word beyond these.
 
+**Moorings:** two patrol launches after a dinghy between moored barges, some of which swing when the tide turns. A key on the title picks which of the three ways round the launches take.
+
 ## Left out
+
+- **Round and slanted obstacles** as they are drawn: their upright box serves, and keeps both searches to corners of boxes.
 
 - **Slowing down on arrival:** `<near>` stops a chaser already, and a second timer can slow it.
 - **Lanes, queues and formations that walk:** no game asks yet.

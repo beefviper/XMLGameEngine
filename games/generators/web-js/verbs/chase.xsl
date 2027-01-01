@@ -13,7 +13,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="object/timers//chase | group/timers//chase | chase/@object | chase/@method | chase/near | chase/avoid | avoid/@method | avoid/tile" mode="knows" />
+  <xsl:template match="object/timers//chase | group/timers//chase | chase/@object | chase/@method | chase/near | chase/avoid | avoid/@method | avoid/tile | avoid/bend" mode="knows" />
   <xsl:template match="object/timers//flock | group/timers//flock | flock/near | flock/apart | flock/alike | flock/together | flock/toward | flock/from" mode="knows" />
   <xsl:template match="chase[ancestor::*[self::object or self::group][1][facing and .//fire]]" mode="knows" priority="3">by a thing that fires the way it faces</xsl:template>
   <xsl:template match="avoid/@object | flock/@object | flock/*/@object" mode="knows"><xsl:if test="not($kinds[ancestor-or-self::*/@name = current()] or $objects/@name = current())">what is not there</xsl:if></xsl:template>
@@ -25,7 +25,7 @@
   </xsl:template>
 
   <!-- chase(wolf, nearest(wolf, lambs), status.pace, seconds);
-       goRound(goose, hedges, 18, nearest(goose, cabbages), 40, seconds) || chase(goose, ...); -->
+       goRound(goose, hedges, overTiles, 18, nearest(goose, cabbages), 40, seconds) || chase(goose, ...); -->
   <xsl:template match="chase" mode="do">
     <xsl:param name="it" />
     <xsl:variable name="how">
@@ -35,9 +35,14 @@
       <xsl:text>)</xsl:text>
     </xsl:variable>
     <xsl:for-each select="avoid">
-      <xsl:value-of select="concat('goRound(', $it, ', ')" /><xsl:call-template name="all-named" /><xsl:text>, </xsl:text>
-      <xsl:apply-templates select="tile" mode="value" />
-      <xsl:if test="not(tile)"><xsl:value-of select="concat('Math.ceil(Math.max(', $it, '.width, ', $it, '.height))')" /></xsl:if>
+      <xsl:value-of select="concat('goRound(', $it, ', ')" /><xsl:call-template name="all-named" />
+      <xsl:choose>
+        <xsl:when test="@method = 'corners'">, byCorners, </xsl:when>
+        <xsl:when test="@method = 'mesh'">, throughMesh, </xsl:when>
+        <xsl:otherwise>, overTiles, </xsl:otherwise>
+      </xsl:choose>
+      <xsl:apply-templates select="tile | bend" mode="value" />
+      <xsl:if test="not(tile or bend)">0</xsl:if>
       <xsl:value-of select="concat($how, ' || ')" />
     </xsl:for-each>
     <xsl:text>chase</xsl:text><xsl:choose><xsl:when test="@method = 'meet'">ToMeet</xsl:when><xsl:when test="@method = 'eight'">BothWays</xsl:when><xsl:when test="@method = 'four'">LongerWay</xsl:when></xsl:choose>
@@ -127,107 +132,6 @@ function chaseLongerWay(thing, other, speed, seconds</xsl:text><xsl:value-of sel
   thing.velocityY = isFar &amp;&amp; !isAcross ? upTo(down, speed, seconds) : 0;</xsl:text><xsl:value-of select="$ahead" /><xsl:text>
 }
 </xsl:text></xsl:if>
-  </xsl:template>
-
-  <xsl:template name="go-round">
-    <xsl:text>
-// The ground about some boxes, as one sees it that goes round them: cut into tiles,
-// and for each tile it was after something on, how far every other is from there.
-const grounds = new Map();
-function groundRound(boxes, tile) {
-  const looks = `${tile} ${boxes.map(box =&gt; Object.values(box)).join(' ')}`;
-  if (!grounds.has(looks)) {
-    if (grounds.size === 8) grounds.delete(grounds.keys().next().value);
-    const columns = Math.ceil(windowWidth / tile);
-    const rows = Math.ceil(windowHeight / tile);
-    const middleOf = place =&gt; ({ x: (place % columns + 0.5) * tile, y: (Math.floor(place / columns) + 0.5) * tile });
-    const isShut = ({ x, y }) =&gt; boxes.some(box =&gt; x &gt; box.left &amp;&amp; x &lt; box.right &amp;&amp; y &gt; box.top &amp;&amp; y &lt; box.bottom);
-    const shut = Array.from({ length: columns * rows }, (none, place) =&gt; isShut(middleOf(place)));
-    grounds.set(looks, { boxes, tile, columns, rows, middleOf, shut, kept: new Map() });
-  }
-  return grounds.get(looks);
-}
-
-// The place on the ground a point is at; and those about one, beside it first and
-// nothing past the edge.
-function placeAt({ tile, columns, rows }, { x, y }) {
-  const within = (number, count) =&gt; Math.max(0, Math.min(count - 1, Math.floor(number / tile)));
-  return within(y, rows) * columns + within(x, columns);
-}
-const aboutOne = [[0, -1], [-1, 0], [0, 1], [1, 0], [-1, -1], [-1, 1], [1, 1], [1, -1]];
-function placesAbout({ columns, rows }, place) {
-  return aboutOne.map(([across, down]) =&gt; {
-    const column = place % columns + across;
-    const row = Math.floor(place / columns) + down;
-    return column &lt; 0 || row &lt; 0 || column &gt;= columns || row &gt;= rows ? undefined : row * columns + column;
-  });
-}
-
-// Whether a straight line goes through none of the boxes.
-function isClear({ boxes }, from, to) {
-  return !boxes.some(box =&gt; {
-    let first = 0;
-    let last = 1;
-    const isWithin = (start, along, low, high) =&gt; {
-      if (along === 0) return start &gt; low &amp;&amp; start &lt; high;
-      const ends = [(low - start) / along, (high - start) / along];
-      first = Math.max(first, Math.min(...ends));
-      last = Math.min(last, Math.max(...ends));
-      return first &lt; last;
-    };
-    return isWithin(from.x, to.x - from.x, box.left, box.right) &amp;&amp; isWithin(from.y, to.y - from.y, box.top, box.bottom);
-  });
-}
-
-// How far every place is from that one round what is shut, out from it: 5 to one
-// beside, 7 to one at a corner, never past the corner of a box.
-function lengthsTo(ground, there) {
-  const { kept, shut } = ground;
-  if (kept.has(there)) return kept.get(there);
-  const lengths = [];
-  const open = [[there]]; // by how far they are
-  for (let length = 0; length &lt; open.length; length += 1) {
-    for (const place of open[length] ?? []) {
-      if (lengths[place] !== undefined) continue;
-      lengths[place] = length;
-      const about = placesAbout(ground, place);
-      const isOpen = index =&gt; about[index] !== undefined &amp;&amp; !shut[about[index]];
-      about.forEach((next, index) =&gt; {
-        const isCorner = index &gt;= 4;
-        if (!isOpen(index) || isCorner &amp;&amp; !(isOpen(index - 4) &amp;&amp; isOpen((index - 3) % 4))) return;
-        (open[length + (isCorner ? 7 : 5)] ??= []).push(next);
-      });
-    }
-  }
-  kept.set(there, lengths);
-  return lengths;
-}
-
-// Sends a thing round some others to another, when they are in between: whether they
-// are. Of the tiles about it, it goes to the one on the shortest way that it can go
-// straight to.
-function goRound(thing, others, tile, other, speed, seconds</xsl:text><xsl:value-of select="$near-given" /><xsl:text>) {
-  if (!other</xsl:text><xsl:if test="$stopping-near"> || wayTo(thing, other).distance &lt;= near</xsl:if><xsl:text>) return false;
-  const halfWidth = Math.ceil(thing.width) / 2;
-  const halfHeight = Math.ceil(thing.height) / 2;
-  const boxes = others</xsl:text><xsl:if test="$hides">.filter(one =&gt; one.visible)</xsl:if><xsl:text>.map(({ x, y, width, height }) =&gt; (
-    { left: x - halfWidth, right: x + width + halfWidth, top: y - halfHeight, bottom: y + height + halfHeight }));
-  const ground = groundRound(boxes, tile);
-  const middle = one =&gt; ({ x: one.x + one.width / 2, y: one.y + one.height / 2 });
-  const from = middle(thing);
-  const to = middle(other);
-  if (isClear(ground, from, to)) return false;
-  const lengths = lengthsTo(ground, placeAt(ground, to));
-  const ways = placesAbout(ground, placeAt(ground, from))
-    .filter(place =&gt; lengths[place] !== undefined)
-    .map(place =&gt; ({ ...ground.middleOf(place), far: lengths[place] * tile / 5 }));
-  for (const way of ways) way.far += Math.hypot(way.x - from.x, way.y - from.y);
-  const shortest = some =&gt; some.reduce((best, way) =&gt; way.far &lt; (best?.far ?? Infinity) ? way : best, undefined);
-  const next = shortest(ways.filter(way =&gt; isClear(ground, from, way))) ?? shortest(ways);
-  if (next) chase(thing, { x: next.x, y: next.y, width: 0, height: 0 }, speed, seconds);
-  return next !== undefined;
-}
-</xsl:text>
   </xsl:template>
 
   <!-- flock(starling, starlings, { speed: 70, near: 70, apart: 1.1 }, pullTo(...), pullFrom(...)); -->

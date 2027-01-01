@@ -1,6 +1,6 @@
 # The shipped games
 
-98 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
+99 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
 
 ## The key convention
 
@@ -86,6 +86,7 @@ The tables list only keys beyond that.
 | `crumbs` | W A S D steer | an original maze chase: a mouse, crumbs and cheese in a kitchen maze drawn as a [map](maps.md) of 20 by 30 tiles, its cupboards by an [`<outline>`](pictures.md#outlines), four cats hunting their own ways ([hunting](commands.md#hunting)); their schedule is a holder of waves in order ([a list](cards.md#the-pack)) |
 | `wicket` | W A S D steer | an original maze game of swinging gates: each gate four arms round a crossing, two of them [walls](maps.md#walking-a-map) to the foxes and two open; the rabbit walks through, and its touch swings every arm (`<untouchable />`, `<touchable />`); the hedges are an [`<outline>`](pictures.md#outlines) of leaves |
 | `hencourt` | W A S D or the arrows walk, Q and E look from another side | an original game of looking round corners: six hens in a court of tall hedges, to be gathered before the fox has three of them; the court has three [views](maps.md#ways-to-show-a-map), and a hen hidden in one is seen in another |
+| `moorings` | W A S D or the arrows row; title C how the launches find their way | an original chase in a harbour: lift a dozen lobster pots while two patrol launches come round the moored barges, from [corner to corner](commands.md#round-what-is-in-the-way), through a mesh or over tiles, and curve at each corner; when the tide turns some of the barges swing on a [path](timers.md#paths) |
 | `sapper` | W A S D walk and climb, Q and E dig left and right | an original climbing and digging game seen from the side: an [upright maze](maps.md#upright-mazes) with ladders and falling, guards hunting with `<search />`, holes that fill back in and bury a guard caught in one, a guard in a hole a `<stand>` to walk over |
 | `shortorder` | W A S D walk and climb, Q and E throw flour left and right | an original stacking game on shelves and ladders ([upright maze](maps.md#upright-mazes)): a sandwich layer is a group of four pieces that drops whole once each is stepped on ([`who="group"`](format.md#pronouns)), knocks the one below down and squashes mice; flour dazes one |
 | `burrow` | W A S D dig, Space puffs | an original digging game: soil is [map](maps.md) tiles the mole digs away by touching them, and a wall to the bugs only [while they are awake](maps.md#walking-a-map); stones dug under rock, then drop and crush them |

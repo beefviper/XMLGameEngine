@@ -98,6 +98,7 @@
   <xsl:include href="verbs/bounce.xsl" />
   <xsl:include href="verbs/carry.xsl" />
   <xsl:include href="verbs/chase.xsl" />
+  <xsl:include href="verbs/round.xsl" />
   <xsl:include href="verbs/climb.xsl" />
   <xsl:include href="verbs/copy.xsl" />
   <xsl:include href="verbs/count.xsl" />
