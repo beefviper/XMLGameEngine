@@ -15,7 +15,7 @@
   <xsl:variable name="secret" select="$dying and $kinds[hidden or member/hidden]" />
   <xsl:template name="unseen"><xsl:choose><xsl:when test="$secret">.hidden = true;</xsl:when><xsl:otherwise>.visible = false;</xsl:otherwise></xsl:choose></xsl:template>
 
-  <xsl:template match="collision/die[not(@* or node())] | action/die[not(@* or node())] | object/timers//die[not(@* or node())] | group/timers//die[not(@* or node())] | animation/then/die[not(@* or node())]" mode="knows">
+  <xsl:template match="collision/die[not(@* or node())] | action//die[not(@* or node())] | object/timers//die[not(@* or node())] | group/timers//die[not(@* or node())] | animation/then/die[not(@* or node())]" mode="knows">
     <xsl:choose>
       <xsl:when test="ancestor::map">of one of a map's</xsl:when>
     </xsl:choose>

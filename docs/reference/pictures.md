@@ -467,6 +467,7 @@ What is `<dark>` is drawn only where there is light. Something in play with a `<
 - Darkness changes only drawing: a dark thing moves and touches as ever.
 - The light is a live number, so a `<set>` strikes a match and a timer burns it down.
 - **`<past class="wall" />`** after the reach: the light does not shine through that class. A dark thing is lit only if the line from the light to its nearest part crosses none in play; the wall itself is lit on the light's side (Dark Manor: `<light>near<past class="wall" /></light>`).
+- **`method=`** on a light with a `<past>` picks how it looks past that class, and `<tile>` how large its tiles are, as for a [sight](states.md#ways-to-see): `<light method="shadows">96<past class="wall" /><tile>16</tile></light>`.
 
 ## Height and shadows
 

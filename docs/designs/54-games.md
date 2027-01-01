@@ -104,6 +104,7 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 | Updraft | belts and wind | [ground that goes, air by weight and a gravity of its own](64-forces.md); its power is `<reveal>` and `<die />` |
 | Puddle Pop | floating, sinking and blasts | [water, a density and a throw](64-forces.md), with places for who is near and what shelters |
 | Cabbage Row | crowds | [a flock, chasers that come round hedges, four ways to run after a hare and a round from a table](71-chasing-and-crowds.md) |
+| Owl Loft | hiding | [the floor a watcher sees, by four ways to see](72-four-ways-to-see.md) |
 | Fenlight | a world made of random numbers | [a shift register's bytes as screens](67-random-numbers.md), and all a game says in 128 by 64 pixels of two colors |
 
 ## Games written by another AI

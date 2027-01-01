@@ -785,12 +785,14 @@ namespace xge
 				}
 			}
 			if (!anyDark) { return; }
+			const auto byTiles = [](const Light& light) { return light.past && light.past->way != SightWay::Line; };
+			if (std::any_of(lights.begin(), lights.end(), byTiles)) { rules.lookAgain(); }
 
 			// Each light's blockers, gathered once a frame: those of its
 			// <past> classes in play within its reach.
 			for (Light& light : lights)
 			{
-				if (!light.past) { continue; }
+				if (!light.past || byTiles(light)) { continue; }
 				const Box reach{ light.middle - Vector2f{ light.reach, light.reach }, Vector2f{ light.reach, light.reach } * 2.0f };
 				for (const Object& other : objects)
 				{
@@ -807,6 +809,7 @@ namespace xge
 			const auto blocked = [](const Light& light, const Object& lit, const Vector2f& point)
 			{
 				const Box line = sweptBox({ light.middle, {} }, point - light.middle);
+				countWork(Deed::Sights, light.blockers.size());
 				for (const auto& [other, box] : light.blockers)
 				{
 					if (other == &lit || !boxesMeet(line, box)) { continue; }
@@ -831,7 +834,7 @@ namespace xge
 						const Vector2f in = middle - Vector2f{ x, y };
 						const float far = lengthOf(in);
 						const Vector2f point = far > 1.0f ? Vector2f{ x, y } + in * (1.0f / far) : middle;
-						return !blocked(light, object, point);
+						return byTiles(light) ? rules.isLitPast(*light.object, object, point) : !blocked(light, object, point);
 					});
 				if (object.dark.kind == Object::Darkness::Unseen)
 				{

@@ -29,7 +29,7 @@
       <xsl:when test="../sprite[not(bitmap or animation[frame/bitmap])]">of what is not a &lt;bitmap&gt;</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="object/variables | object/variables/variable | group[turns]/member/variables | group[turns]/member/variables/variable | group/variables | group/variables/variable" mode="knows" />
+  <xsl:template match="object/variables | object/variables/variable | group/member/variables | group/member/variables/variable | group/variables | group/variables/variable" mode="knows" />
   <xsl:template match="object/hidden | group/hidden | member/hidden | object/waiting | group/waiting | member/waiting | object/ready" mode="knows" />
   <xsl:template match="object/@name[. = ../preceding::*[(self::object or self::group or self::member) and ancestor::objects]/@name]" mode="knows" priority="2">that another has already</xsl:template>
 

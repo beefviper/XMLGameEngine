@@ -37,6 +37,7 @@ How well a thing sees is said once, on the thing, beside its `<facing>`:
 - **What is seen is a middle,** as every distance here is measured: the cone a player reads and the one that catches them are the same.
 - **It is seen through,** so an egg or a hero in it still shows. Drawn beneath everything, it would be lost under a floor made of tiles.
 - **`angle` and `reach` are live numbers,** as a `<light>` is, so an alarm can widen every guard's eyes.
+- **How it looks past the walls** has [four ways](72-four-ways-to-see.md), picked with `method=`.
 
 ### Noise
 

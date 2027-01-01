@@ -77,6 +77,11 @@
       <xsl:text>, </xsl:text><xsl:call-template name="pair"><xsl:with-param name="part" select="'size'" /></xsl:call-template><xsl:text> },&#10;</xsl:text>
     </xsl:for-each>
     <xsl:text>&#9;&#9;});&#10;</xsl:text>
+    <xsl:variable name="weights">
+      <xsl:call-template name="light-weights"><xsl:with-param name="thing" select="'block'" /><xsl:with-param name="indent" select="' '" /></xsl:call-template>
+      <xsl:call-template name="sight-weights"><xsl:with-param name="thing" select="'block'" /><xsl:with-param name="indent" select="' '" /></xsl:call-template>
+    </xsl:variable>
+    <xsl:if test="$weights != ''"><xsl:text>&#9;&#9;for (Thing&amp; block : </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:value-of select="concat(') {', translate($weights, '&#10;', ''), ' }&#10;')" /></xsl:if>
   </xsl:template>
 
   <!-- fit(ledges, { 20, 6 }, brown); for rows of things of which no more is said than a size and a color -->

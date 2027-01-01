@@ -12,6 +12,7 @@
 #include "play/sums.h"
 #include "play/chasing.h"
 #include "play/search.h"
+#include "play/seeing.h"
 #include "window/window.h"
 #include "xml/document.h"
 
@@ -108,6 +109,8 @@ namespace xge
 		std::optional<WaySearch> search;
 		// --chase NAME: how a chaser heads for its quarry.
 		std::optional<ChaseWay> chase;
+		// --sight NAME: how a sight or a light looks past what is in the way.
+		std::optional<SightWay> sight;
 		// --lookahead NAME: how a computer looks ahead at a board.
 		std::optional<Lookahead> lookahead;
 

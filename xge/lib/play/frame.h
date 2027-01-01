@@ -200,6 +200,12 @@ namespace xge
 		// pass reads of a part few objects have.
 		virtual Parts& parts() noexcept = 0;
 
+		// What is in the way of the lights that look by tiles may have moved.
+		virtual void lookAgain() {}
+		// Whether a light with <past>es that looks by tiles, or by jumps,
+		// reaches that point of what is lit, as far as what is in the way goes.
+		virtual bool isLitPast(const Object& lamp, const Object& lit, const Vector2f& point) { (void)lamp; (void)lit; (void)point; return true; }
+
 		// The game's pictures: where an object's own picture (a tether's
 		// line) is drawn again.
 		virtual Resources& resources() noexcept = 0;

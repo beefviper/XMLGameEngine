@@ -26,7 +26,7 @@ namespace xge
 			"moving", "rules of touches", "carried and followed", "pictures drawn again", "conditions", "the rest"
 		};
 		constexpr std::array<const char*, kDeeds> deedNames{
-			"pairs that could touch", "looks for what is near", "tests for a touch", "pixels compared", "small steps", "touches", "maze tiles searched", "boards looked at", "verbs run", "conditions looked at"
+			"pairs that could touch", "looks for what is near", "tests for a touch", "pixels compared", "small steps", "touches", "looks past walls", "maze tiles searched", "boards looked at", "verbs run", "conditions looked at"
 		};
 
 		// What this thread is measured by, and the stage it is in, since when.

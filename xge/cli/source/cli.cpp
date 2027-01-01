@@ -214,6 +214,7 @@ namespace xge
 			if (arg == "--search") return 'H';
 			if (arg == "--lookahead") return 'B';
 			if (arg == "--chase") return 'J';
+			if (arg == "--sight") return 'K';
 			if (arg == "--nearby") return 'N';
 			if (arg == "--directions") return 'D';
 			if (arg == "--distances") return 'I';
@@ -261,6 +262,7 @@ namespace xge
 			case 'H': return "search";
 			case 'B': return "lookahead";
 			case 'J': return "chase";
+			case 'K': return "sight";
 			case 'k': return "file";
 			case 'd': return "file";
 			case 'e': return "number of frames";
@@ -487,6 +489,13 @@ namespace xge
 					throw CliError("--chase was given more than once");
 				}
 				options.chase = methodNamed(kChaseNames, "chase", value);
+				break;
+			case 'K':
+				if (options.sight)
+				{
+					throw CliError("--sight was given more than once");
+				}
+				options.sight = methodNamed(kSightNames, "sight", value);
 				break;
 			case 'k':
 				if (!options.keys.empty())
@@ -961,6 +970,10 @@ namespace xge
 			"                       <chase> says: straight (at it, the usual one), meet (where\n"
 			"                       they will meet), eight (across and down at once) or four\n"
 			"                       (along the longer of the two)\n"
+			"  --sight <name>       how every <sight> and <light> looks past what is in the\n"
+			"                       way, in place of what it says: line (a straight line, the\n"
+			"                       usual one), tiles (a line over tiles), shadows (cast tile\n"
+			"                       by tile) or steps (in jumps along the line)\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"
 			"                       game's <framerate>; each plays the time that passed\n"
 			"  --seed <n>           the random numbers start from n, so a game plays the\n"

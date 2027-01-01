@@ -146,7 +146,7 @@
     <!-- a number no rule changes, of its own among the members of its group -->
     <xsl:for-each select="self::member/variables/variable[normalize-space(.) != normalize-space(../../../variables/variable[@name = current()/@name])]
         | self::member/../variables/variable[@name = ../../member/variables/variable/@name][not(@name = current()/variables/variable/@name)]">
-      <xsl:if test="not(.//random or @update = 'live') and not(//count/@into[substring-after(., '.') = current()/@name] or //*[self::inc or self::dec or self::set][@variable = current()/@name or substring-after(@variable, '.') = current()/@name])">
+      <xsl:if test="not(.//random or @update = 'live') and not(//count/@into[substring-after(., '.') = current()/@name] or //*[self::inc or self::dec or self::set][@variable = current()/@name or substring-after(@variable, '.') = current()/@name][not(substring-before(@variable, '.') = $objects[not(parent::group/@name = current()/ancestor::group[1]/@name)]/@name)])">
         <xsl:value-of select="concat('&#9;&#9;', $field, '.')" /><xsl:call-template name="member-name" /><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text>
       </xsl:if>
     </xsl:for-each>

@@ -22,6 +22,7 @@
 #include "game/players.h"
 #include "game/sounds.h"
 #include "game/goals.h"
+#include "play/seeing.h"
 #include "play/sums.h"
 
 #include <functional>
@@ -962,6 +963,8 @@ namespace xge
 		bool sticksAt(const Object& object, Edge edge) override;
 		bool canCollide(const Object& a, const Object& b) override;
 		std::vector<std::size_t> answerGroups(const std::vector<Object>& among) override;
+		void lookAgain() override { stageChanged(); }
+		bool isLitPast(const Object& lamp, const Object& lit, const Vector2f& point) override;
 		bool touchesByPicture(const Object& a, const Object& b) override;
 		bool hasRules(const Object& object) override { return std::any_of(object.kind->collisionData.others.begin(), object.kind->collisionData.others.end(), [](const CollisionRule& rule) { return !rule.heard; }); }
 		void touched(Object& a, Object& b, const Contact& contact) override;
@@ -1110,6 +1113,24 @@ namespace xge
 			std::vector<Name> past;
 		};
 		std::vector<Noise> noises;
+		static const std::vector<Name> kNoClasses;
+		// The ground as those that look past the same things see it, by tiles,
+		// and the `stage` that was last looked over in.
+		struct Sighted
+		{
+			std::vector<Name> classes;
+			ObjectId without;   // the one that looks, where it is of those classes
+			Name map;           // whose tiles, or none
+			float tile{};
+			unsigned long stage{};
+			SightGround ground;
+		};
+		std::vector<Sighted> sighted;
+		std::vector<Box> inTheWay;
+		SightGround& sightGround(const Object& watcher, const std::vector<Name>& classes, const std::vector<Name>& more, float tile);
+		bool seesByTiles(const Object& watcher, const Object& thing, const Object::Sight& sight, const std::vector<Name>& past);
+		void seenCone(const Object& watcher, const Object::Sight& sight, std::vector<Vector2f>& cone);
+		void seenTiles(const Object& watcher, const Object::Sight& sight, std::vector<Vector2f>& corners);
 		bool crossesOne(const Vector2f& from, const Vector2f& to, const std::vector<Name>& classes, const Object* one, const Object* other);
 		// A name in the condition, with self the object testing it.
 		Name selfIn(const Condition& condition, Name name) const noexcept;

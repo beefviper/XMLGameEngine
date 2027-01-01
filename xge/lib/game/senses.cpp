@@ -8,10 +8,12 @@
 
 #include "game/game.h"
 #include "game/words.h"
+#include "engine/work.h"
 #include "picture/bitmap.h"
 #include "play/collision.h"
 #include "play/executor.h"
 #include "play/geometry.h"
+#include "play/seeing.h"
 #include "play/sums.h"
 #include "verbs/verb.h"
 
@@ -53,7 +55,49 @@ namespace xge
 			if (way.y < 0.0f) { share = std::min(share, -from.y / way.y); }
 			return share;
 		}
+
+		// Whether what is so far off that way is in the watcher's <angle> and
+		// <reach>.
+		bool isInCone(const Object& watcher, const Object::Sight& sight, const Vector2f& way)
+		{
+			const float apart = howFar(way);
+			if (apart > sight.reach) { return false; }
+			return sight.angle >= kAllRound || apart == 0.0f || std::abs(turnBetween(faces(watcher), headingOf(way))) <= sight.angle * 0.5f;
+		}
+
+		// Boxes, each by two corners, in one color with nothing round them.
+		void drawBoxes(Bitmap& bitmap, std::span<const Vector2f> corners, const Vector2f& size, Color color)
+		{
+			bitmap.width = static_cast<int>(std::ceil(size.x));
+			bitmap.height = static_cast<int>(std::ceil(size.y));
+			bitmap.touching.clear();
+			bitmap.rgba.assign(static_cast<std::size_t>(bitmap.width) * static_cast<std::size_t>(bitmap.height) * 4, 0);
+			for (std::size_t i = 0; i + 1 < corners.size(); i += 2)
+			{
+				const int left = static_cast<int>(std::lround(corners[i].x));
+				const int right = std::min(bitmap.width, static_cast<int>(std::lround(corners[i + 1].x)));
+				const int bottom = std::min(bitmap.height, static_cast<int>(std::lround(corners[i + 1].y)));
+				for (int y = static_cast<int>(std::lround(corners[i].y)); y < bottom; ++y)
+				{
+					std::size_t at = (static_cast<std::size_t>(y) * static_cast<std::size_t>(bitmap.width) + static_cast<std::size_t>(left)) * 4;
+					for (int x = left; x < right; ++x)
+					{
+						bitmap.rgba[at++] = color.r;
+						bitmap.rgba[at++] = color.g;
+						bitmap.rgba[at++] = color.b;
+						bitmap.rgba[at++] = color.a;
+					}
+				}
+			}
+		}
+
+		int tilesWithin(const SightGround& ground, float reach)
+		{
+			return static_cast<int>(std::min(std::ceil(reach / ground.tileSize()) + 1.0f, static_cast<float>(ground.columns() + ground.rows())));
+		}
 	}
+
+	const std::vector<Name> Game::kNoClasses;
 
 	// Whether anything in play of those classes, but the two, lies across the
 	// line.
@@ -65,6 +109,7 @@ namespace xge
 			{
 				const Object& across = objects[index];
 				if (&across == one || &across == other || !isShown(across)) { continue; }
+				countWork(Deed::Sights);
 				if (lineCrosses(from, to, across)) { return true; }
 			}
 		}
@@ -76,15 +121,97 @@ namespace xge
 		const Vector2f start = middleOf(watcher);
 		const Vector2f end = middleOf(thing);
 		const Object::Sight* sight = objectParts.sights.find(watcher.id);
+		if (sight && sight->way != SightWay::Line) { return seesByTiles(watcher, thing, *sight, past); }
 		if (sight)
 		{
-			const Vector2f way = end - start;
-			const float apart = howFar(way);
-			if (apart > sight->reach) { return false; }
-			if (sight->angle < kAllRound && apart > 0.0f && std::abs(turnBetween(faces(watcher), headingOf(way))) > sight->angle * 0.5f) { return false; }
+			if (!isInCone(watcher, *sight, end - start)) { return false; }
 			if (crossesOne(start, end, sight->past, &watcher, &thing)) { return false; }
 		}
 		return !crossesOne(start, end, past, &watcher, &thing);
+	}
+
+	// The ground for one that looks past those of two lists of classes, looked
+	// over once until something in play changes.
+	SightGround& Game::sightGround(const Object& watcher, const std::vector<Name>& classes, const std::vector<Name>& more, float tile)
+	{
+		const auto blocks = [&](Name objClass)
+		{
+			return std::find(classes.begin(), classes.end(), objClass) != classes.end() || std::find(more.begin(), more.end(), objClass) != more.end();
+		};
+		const ObjectId without = blocks(watcher.objClass) ? watcher.id : ObjectId{};
+		const MazeGrid* grid = nullptr;
+		Name map;
+		if (const Maze* maze = tile > 0.0f ? nullptr : mazeOf(watcher))
+		{
+			map = maze->map;
+			grid = &mazeGrid(objects, map);
+			if (grid->tile.x != grid->tile.y || !(grid->tile.x > 0.0f)) { grid = nullptr; map = Name{}; }
+		}
+		const Vector2f size = watcher.size;
+		const float side = grid ? grid->tile.x : tile > 0.0f ? tile : std::max({ std::ceil(size.x), std::ceil(size.y), 1.0f });
+
+		auto here = std::find_if(sighted.begin(), sighted.end(), [&](const Sighted& each)
+			{
+				return each.tile == side && each.map == map && each.without == without && each.classes.size() == classes.size() + more.size()
+					&& std::equal(classes.begin(), classes.end(), each.classes.begin())
+					&& std::equal(more.begin(), more.end(), each.classes.begin() + static_cast<std::ptrdiff_t>(classes.size()));
+			});
+		if (here == sighted.end())
+		{
+			std::vector<Name> all = classes;
+			all.insert(all.end(), more.begin(), more.end());
+			const auto tiles = [side](float length) { return std::max(1, static_cast<int>(std::ceil(length / side))); };
+			here = sighted.insert(sighted.end(), Sighted{ std::move(all), without, map, side, 0,
+				grid ? SightGround(grid->origin, grid->columns, grid->rows, side) : SightGround({}, tiles(windowDesc.width), tiles(windowDesc.height), side) });
+		}
+		if (here->stage != stage)
+		{
+			here->stage = stage;
+			inTheWay.clear();
+			for (const Object& object : objects)
+			{
+				if (blocks(object.objClass) && object.id != without && isShown(object)) { inTheWay.push_back({ object.position, object.size }); }
+			}
+			here->ground.blockedBy(inTheWay);
+		}
+		return here->ground;
+	}
+
+	// By tiles, one is seen where the tile its middle is on is; what is off the
+	// ground is not, and sees nothing.
+	bool Game::seesByTiles(const Object& watcher, const Object& thing, const Object::Sight& sight, const std::vector<Name>& past)
+	{
+		SightGround& ground = sightGround(watcher, sight.past, past, sight.tile);
+		const Vector2f from = middleOf(watcher);
+		const Vector2f to = middleOf(thing);
+		if (sight.way == SightWay::Steps)
+		{
+			if (!isInCone(watcher, sight, to - from)) { return false; }
+			const Box own{ thing.position, thing.size };
+			return ground.clearBySteps(from, to, &own);
+		}
+		const auto here = ground.tileAt(from);
+		const auto there = ground.tileAt(to);
+		if (!here || !there) { return false; }
+		if (*here == *there) { return true; }
+		if (!isInCone(watcher, sight, ground.middleOfTile(*there) - from)) { return false; }
+		return ground.clear(sight.way, *here, *there, tilesWithin(ground, sight.reach));
+	}
+
+	bool Game::isLitPast(const Object& lamp, const Object& lit, const Vector2f& point)
+	{
+		const Object::LightPast* past = objectParts.lightPasts.find(lamp.id);
+		if (!past) { return true; }
+		const Object::LightPast& shade = *past;
+		SightGround& ground = sightGround(lamp, shade.classes, kNoClasses, shade.tile);
+		if (shade.way == SightWay::Steps)
+		{
+			const Box own{ lit.position, lit.size };
+			return ground.clearBySteps(middleOf(lamp), point, &own);
+		}
+		const auto here = ground.tileAt(middleOf(lamp));
+		const auto there = ground.tileAt(point);
+		return here && there && ground.clear(shade.way, *here, *there, tilesWithin(ground, lamp.light));
 	}
 
 	void Game::makeNoise(const Object& maker, float reach, const std::vector<Name>& past)
@@ -153,11 +280,74 @@ namespace xge
 		memory->place->facing = facing;
 	}
 
+	// The corners of what it sees, rays side by side cut off at what is in the
+	// way.
+	void Game::seenCone(const Object& watcher, const Object::Sight& sight, std::vector<Vector2f>& cone)
+	{
+		static thread_local std::vector<const Object*> blockers;
+		const Vector2f window{ windowDesc.width, windowDesc.height };
+		const Vector2f from = middleOf(watcher);
+		const float reach = std::min(sight.reach, lengthOf(window));
+		const float angle = std::min(sight.angle, kAllRound);
+		const Box around{ from - Vector2f{ reach, reach }, Vector2f{ reach, reach } * 2.0f };
+		blockers.clear();
+		for (const Name objClass : sight.past)
+		{
+			for (const std::size_t index : matching(objClass, Name{}))
+			{
+				const Object& other = objects[index];
+				if (&other != &watcher && boxesMeet(around, Box{ other.position, other.size }) && isShown(other)) { blockers.push_back(&other); }
+			}
+		}
+
+		const int rays = std::clamp(static_cast<int>(std::ceil(angle / 180.0f * 3.14159265f * reach / kBetweenRays)), 2, kMostRays);
+		const bool inside = from.x >= 0.0f && from.y >= 0.0f && from.x <= window.x && from.y <= window.y;
+		const float first = faces(watcher) - angle * 0.5f;
+		if (angle < kAllRound) { cone.push_back(from); }
+		for (int i = 0; i <= rays; ++i)
+		{
+			Vector2f way = exactlyAhead(first + angle * static_cast<float>(i) / static_cast<float>(rays)) * reach;
+			if (inside) { way = way * shareInside(from, way, window); }
+			float share = 1.0f;
+			const Box line = sweptBox({ from, {} }, way);
+			for (const Object* other : blockers)
+			{
+				if (!boxesMeet(line, Box{ other->position, other->size })) { continue; }
+				if (const std::optional<float> met = lineMeets(from, from + way, *other)) { share = std::min(share, *met); }
+			}
+			cone.push_back(from + way * share);
+		}
+	}
+
+	// The open tiles it sees, each row's that lie side by side as one box: its
+	// first corner and the one across from it.
+	void Game::seenTiles(const Object& watcher, const Object::Sight& sight, std::vector<Vector2f>& corners)
+	{
+		SightGround& ground = sightGround(watcher, sight.past, kNoClasses, sight.tile);
+		const Vector2f from = middleOf(watcher);
+		const auto here = ground.tileAt(from);
+		if (!here) { return; }
+		const int within = tilesWithin(ground, sight.reach);
+		for (int row = std::max(0, here->row - within); row <= std::min(ground.rows() - 1, here->row + within); ++row)
+		{
+			bool wasSeen = false;
+			for (int column = std::max(0, here->column - within); column <= std::min(ground.columns() - 1, here->column + within); ++column)
+			{
+				const SightGround::Place place{ column, row };
+				const bool seen = place == *here || (!ground.isShut(place) && isInCone(watcher, sight, ground.middleOfTile(place) - from) && ground.clear(sight.way, *here, place, within));
+				if (seen)
+				{
+					if (!wasSeen) { corners.push_back(ground.cornerOfTile(place)); corners.emplace_back(); }
+					corners.back() = ground.cornerOfTile({ column + 1, row + 1 });
+				}
+				wasSeen = seen;
+			}
+		}
+	}
+
 	void Game::drawSights()
 	{
 		if (objectParts.sights.size() == 0) { return; }
-		const Vector2f window{ windowDesc.width, windowDesc.height };
-		static thread_local std::vector<const Object*> blockers;
 		static thread_local std::vector<Vector2f> cone;
 
 		objectParts.sights.each([&](ObjectId id, Object::Sight& sight)
@@ -168,37 +358,9 @@ namespace xge
 			if (!isShown(watcher)) { return; }
 
 			const Vector2f from = middleOf(watcher);
-			const float reach = std::min(sight.reach, lengthOf(window));
-			const float angle = std::min(sight.angle, kAllRound);
-			const Box around{ from - Vector2f{ reach, reach }, Vector2f{ reach, reach } * 2.0f };
-			blockers.clear();
-			for (const Name objClass : sight.past)
-			{
-				for (const std::size_t index : matching(objClass, Name{}))
-				{
-					const Object& other = objects[index];
-					if (&other != &watcher && boxesMeet(around, Box{ other.position, other.size }) && isShown(other)) { blockers.push_back(&other); }
-				}
-			}
-
-			const int rays = std::clamp(static_cast<int>(std::ceil(angle / 180.0f * 3.14159265f * reach / kBetweenRays)), 2, kMostRays);
-			const bool inside = from.x >= 0.0f && from.y >= 0.0f && from.x <= window.x && from.y <= window.y;
-			const float first = faces(watcher) - angle * 0.5f;
 			cone.clear();
-			if (angle < kAllRound) { cone.push_back(from); }
-			for (int i = 0; i <= rays; ++i)
-			{
-				Vector2f way = exactlyAhead(first + angle * static_cast<float>(i) / static_cast<float>(rays)) * reach;
-				if (inside) { way = way * shareInside(from, way, window); }
-				float share = 1.0f;
-				const Box line = sweptBox({ from, {} }, way);
-				for (const Object* other : blockers)
-				{
-					if (!boxesMeet(line, Box{ other->position, other->size })) { continue; }
-					if (const std::optional<float> met = lineMeets(from, from + way, *other)) { share = std::min(share, *met); }
-				}
-				cone.push_back(from + way * share);
-			}
+			if (sight.way == SightWay::Tiles || sight.way == SightWay::Shadows) { seenTiles(watcher, sight, cone); }
+			else { seenCone(watcher, sight, cone); }
 
 			Vector2f corner = from;
 			Vector2f end = from;
@@ -227,12 +389,20 @@ namespace xge
 			if (!fresh && cone == sight.cone) { return; }
 
 			sight.cone = cone;
-			FilledPolygon shape;
-			shape.color = *sight.color;
-			shape.color.a = kConeAlpha;
-			shape.points.reserve(cone.size());
-			for (const Vector2f& point : cone) { shape.points.emplace_back(point.x, point.y); }
-			expr.resources.redraw(beneath->drawn.bitmap, [&](Bitmap& bitmap) { rasterizePolygons(bitmap, std::span<const FilledPolygon>(&shape, 1)); });
+			Color color = *sight.color;
+			color.a = kConeAlpha;
+			if (sight.way == SightWay::Tiles || sight.way == SightWay::Shadows)
+			{
+				expr.resources.redraw(beneath->drawn.bitmap, [&](Bitmap& bitmap) { drawBoxes(bitmap, cone, end - corner, color); });
+			}
+			else
+			{
+				FilledPolygon shape;
+				shape.color = color;
+				shape.points.reserve(cone.size());
+				for (const Vector2f& point : cone) { shape.points.emplace_back(point.x, point.y); }
+				expr.resources.redraw(beneath->drawn.bitmap, [&](Bitmap& bitmap) { rasterizePolygons(bitmap, std::span<const FilledPolygon>(&shape, 1)); });
+			}
 			beneath->size = { static_cast<float>(beneath->drawn.bitmap->width), static_cast<float>(beneath->drawn.bitmap->height) };
 			beneath->drawn.picture.edit().kind = ShapeKind::Line;
 			beneath->drawn.picture.edit().size = beneath->size;

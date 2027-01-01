@@ -12,8 +12,8 @@
 
   <xsl:variable name="watchers" select="$kinds[sight]" />
   <xsl:variable name="glowing" select="$watchers[sight/color]" />
-  <!-- those a sight that is drawn ends at -->
-  <xsl:variable name="hiding" select="$kinds[ancestor-or-self::*/@class = $glowing/sight/past/@class]" />
+  <!-- those a sight that is drawn, or looks by tiles, ends at -->
+  <xsl:variable name="hiding" select="$kinds[ancestor-or-self::*/@class = ($glowing/sight | $sights-looking)/past/@class]" />
 
   <xsl:template match="object/sight | group/sight" mode="knows">
     <xsl:choose>
@@ -36,12 +36,14 @@
     <xsl:if test="$watchers">&#9;float angle = 0; // how wide it sees, in degrees&#10;&#9;float reach = 0; // and how far&#10;</xsl:if>
     <xsl:if test="$glowing">&#9;std::optional&lt;sf::Color&gt; glow; // what it sees, drawn in that&#10;</xsl:if>
     <xsl:if test="$hiding">&#9;bool hides = false; // what is behind it is not seen&#10;</xsl:if>
+    <xsl:call-template name="looking-fields" />
   </xsl:template>
   <xsl:template name="sight-weights">
     <xsl:param name="thing" />
     <xsl:param name="indent" />
     <xsl:for-each select="(. | parent::group[current()/self::member])/sight/color"><xsl:value-of select="concat($indent, $thing, '.glow = ')" /><xsl:apply-templates select="." mode="color" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
-    <xsl:if test="count((. | parent::group[current()/self::member]) | $hiding) = count($hiding)"><xsl:value-of select="concat($indent, $thing, '.hides = true;&#10;')" /></xsl:if>
+    <xsl:call-template name="looking-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+    <xsl:if test="count((self::object | self::group | self::member/parent::group) | $hiding) = count($hiding)"><xsl:value-of select="concat($indent, $thing, '.hides = true;&#10;')" /></xsl:if>
   </xsl:template>
   <xsl:template name="sight-again">
     <xsl:param name="thing" />
@@ -49,6 +51,9 @@
     <xsl:for-each select="(. | parent::group[current()/self::member])/sight">
       <xsl:value-of select="concat($indent, $thing, '.angle = ')" /><xsl:choose><xsl:when test="angle"><xsl:apply-templates select="angle" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:when><xsl:otherwise>360</xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text>
       <xsl:value-of select="concat($indent, $thing, '.reach = ')" /><xsl:choose><xsl:when test="reach"><xsl:apply-templates select="reach" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates></xsl:when><xsl:otherwise>std::hypot(windowWidth, windowHeight)</xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="(. | parent::group[current()/self::member])/*[count(. | $tiles-looking) = count($tiles-looking)][tile]">
+      <xsl:value-of select="concat($indent, $thing, '.', substring('lookshine', 1 + 4 * boolean(self::light), 4 + boolean(self::light)), 'Tile = ')" /><xsl:apply-templates select="tile" mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>;&#10;</xsl:text>
     </xsl:for-each>
     <xsl:if test="(. | parent::group[current()/self::member])[count(. | $minded) = count($minded)]"><xsl:value-of select="concat($indent, $thing, '.mind = {};&#10;')" /></xsl:if>
   </xsl:template>
@@ -59,8 +64,15 @@
     <xsl:param name="one" />
     <xsl:param name="to" />
     <xsl:variable name="sight" select="($by | $by/self::member/parent::group)/sight" />
+    <xsl:variable name="other"><xsl:value-of select="substring(concat('*', $to), 1, 200 * not(starts-with($to, '&amp;')))" /><xsl:value-of select="substring($to, 2, 200 * starts-with($to, '&amp;'))" /></xsl:variable>
+    <xsl:variable name="all"><xsl:choose><xsl:when test="$screens">things()</xsl:when><xsl:otherwise>things</xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:choose>
+    <xsl:when test="$sight[count(. | $sights-looking) = count($sights-looking)]"><xsl:value-of select="concat('seesBy', substring('TilesJumps', 1 + 5 * ($sight/@method = 'steps'), 5), '(', $one, ', ', $other, ', ', $all, ')')" /></xsl:when>
+    <xsl:otherwise>
     <xsl:if test="$sight"><xsl:value-of select="concat('inSight(', $one, ', ', substring(concat('*', $to), 1, 200 * not(starts-with($to, '&amp;'))), substring($to, 2, 200 * starts-with($to, '&amp;')), ')')" /></xsl:if>
     <xsl:for-each select="$sight[past]"><xsl:text> &amp;&amp; </xsl:text><xsl:call-template name="sees-past"><xsl:with-param name="one" select="$one" /><xsl:with-param name="to" select="$to" /></xsl:call-template></xsl:for-each>
+    </xsl:otherwise>
+    </xsl:choose>
     <xsl:if test="$sight and past"> &amp;&amp; </xsl:if>
     <xsl:if test="past"><xsl:call-template name="sees-past"><xsl:with-param name="one" select="$one" /><xsl:with-param name="to" select="$to" /></xsl:call-template></xsl:if>
   </xsl:template>
@@ -89,16 +101,41 @@
     <xsl:if test="//seen or //sees">
 // Whether another is near enough to be seen, and no further to a side than half of
 // how wide that is.
-inline bool inSight(const Thing&amp; one, const Thing&amp; other)
+inline bool inSight(const Thing&amp; one, <xsl:choose><xsl:when test="$sights-looking">sf::Vector2f way)
+{
+</xsl:when><xsl:otherwise>const Thing&amp; other)
 {
 	if (!one.visible || !other.visible) { return false; }
 	const sf::Vector2f way = towards(one, other);
-	const float apart = <xsl:call-template name="how-long" />;
+</xsl:otherwise></xsl:choose>	const float apart = <xsl:call-template name="how-long" />;
 	if (apart &gt; one.reach) { return false; }
 	const float aside = std::remainder(<xsl:choose><xsl:when test="$tabled">degreesOf(directionOver(way))</xsl:when><xsl:otherwise>std::atan2(way.x, -way.y) * 180 / std::numbers::pi_v&lt;float&gt;</xsl:otherwise></xsl:choose> - one.heading, 360.0f);
 	return apart == 0 || std::abs(aside) &lt;= one.angle / 2;
 }
-</xsl:if>
+<xsl:if test="$sights-looking">inline bool inSight(const Thing&amp; one, const Thing&amp; other)
+{
+	return one.visible &amp;&amp; other.visible &amp;&amp; inSight(one, towards(one, other));
+}
+</xsl:if><xsl:if test="$sights-looking[@method != 'steps']">
+// Whether one sees a tile: its middle is in its sight, and nothing is between.
+inline bool seesTile(const Thing&amp; one, const Outlook&amp; outlook, sf::Vector2i there)
+{
+	return outlook.here == there || (inSight(one, outlook.middleOf(there) - one.position - one.size / 2.0f) &amp;&amp; isTileClear(outlook, there));
+}
+
+inline bool seesByTiles(const Thing&amp; one, const Thing&amp; other, const std::vector&lt;Thing*&gt;&amp; things)
+{
+	if (!one.visible || !other.visible) { return false; }
+	const Outlook outlook = outlookOf(one, things, &amp;Thing::hides, one.looks, one.lookTile, one.reach);
+	const sf::Vector2i there = outlook.tileOf(other.position + other.size / 2.0f);
+	return outlook.has(outlook.here) &amp;&amp; outlook.has(there) &amp;&amp; seesTile(one, outlook, there);
+}
+</xsl:if><xsl:if test="$sights-looking[@method = 'steps']">
+inline bool seesByJumps(const Thing&amp; one, const Thing&amp; other, const std::vector&lt;Thing*&gt;&amp; things)
+{
+	return inSight(one, other) &amp;&amp; isClearByJumps(one, towards(one, other), other, things, &amp;Thing::hides);
+}
+</xsl:if></xsl:if>
     <xsl:if test="not(//sees or //seen) and past"><xsl:call-template name="sees-verb" /></xsl:if>
   </xsl:template>
 
@@ -135,7 +172,7 @@ void drawSight(sf::RenderWindow&amp; window, const Thing&amp; thing, const std::
 {
 	sf::Color color = *thing.glow;
 	color.a = 72;
-	const sf::Vector2f from = thing.position + thing.size / 2.0f;
+</xsl:text><xsl:call-template name="tiles-drawn" /><xsl:text>	const sf::Vector2f from = thing.position + thing.size / 2.0f;
 	const float reach = std::min(thing.reach, windowWidth + windowHeight);
 	const int lines = std::max(2, static_cast&lt;int&gt;(thing.angle * std::numbers::pi_v&lt;float&gt; / 180 * reach / 1.5f));
 	sf::VertexArray cone(sf::PrimitiveType::TriangleFan);

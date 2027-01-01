@@ -1,0 +1,101 @@
+<!-- watchtower.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Watchtower: the four ways to see, side by side. Four lamps look up at a yard of
+  pillars, each past them by another way, and wake when they see the hare, which the
+  keys move; the same pillars stand in the way of three lanterns, each shining by
+  another way on stones in the dark.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Watchtower">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="grain">10</variable>
+  </variables>
+  <objects>
+    <object name="eye">
+      <sprite name="asleep"><bitmap from="lamp"><color>grey</color></bitmap></sprite>
+      <sprite name="awake"><bitmap from="lamp"><color>yellow</color></bitmap></sprite>
+      <position><x>195</x><y>255</y></position>
+      <heading>0</heading>
+      <timers>
+        <timer>
+          <every>0.05</every>
+          <become sprite="asleep" />
+          <condition object="hare"><seen />
+            <become sprite="awake" />
+          </condition>
+        </timer>
+      </timers>
+    </object>
+  </objects>
+  <states>
+    <state name="yard">
+      <objects>
+        <group name="pillars" class="pillar">
+          <collisions />
+          <member name="pillar1"><sprite><rectangle><width>20</width><height>20</height><color>brown</color></rectangle></sprite><position><x>190</x><y>150</y></position></member>
+          <member name="pillar2"><sprite><rectangle><width>60</width><height>10</height><color>brown</color></rectangle></sprite><position><x>60</x><y>100</y></position></member>
+          <member name="pillar3"><sprite><rectangle><width>10</width><height>70</height><color>brown</color></rectangle></sprite><position><x>280</x><y>110</y></position></member>
+        </group>
+        <object name="eye1" from="eye"><sight><angle>150</angle><reach>240</reach><past class="pillar" /><color>yellow</color></sight></object>
+        <object name="eye2" from="eye"><sight method="tiles"><angle>150</angle><reach>240</reach><past class="pillar" /><tile>grain</tile><color>orange</color></sight></object>
+        <object name="eye3" from="eye"><sight method="shadows"><angle>150</angle><reach>240</reach><past class="pillar" /><color>white</color></sight></object>
+        <object name="eye4" from="eye"><sight method="steps"><angle>150</angle><reach>240</reach><past class="pillar" /></sight></object>
+        <object name="lantern1">
+          <sprite><rectangle><width>6</width><height>6</height><color>white</color></rectangle></sprite>
+          <position><x>17</x><y>197</y></position>
+          <light method="tiles">120<past class="pillar" /><tile>10</tile></light>
+        </object>
+        <object name="lantern2">
+          <sprite><rectangle><width>6</width><height>6</height><color>white</color></rectangle></sprite>
+          <position><x>82</x><y>32</y></position>
+          <light method="shadows">150<past class="pillar" /><tile>10</tile></light>
+        </object>
+        <object name="lantern3">
+          <sprite><rectangle><width>6</width><height>6</height><color>white</color></rectangle></sprite>
+          <position><x>342</x><y>142</y></position>
+          <light method="steps">90<past class="pillar" /></light>
+        </object>
+        <group name="stones" class="stone">
+          <sprite><rectangle><width>8</width><height>8</height><color>white</color></rectangle></sprite>
+          <dark>unlit</dark>
+          <member name="stone1"><position><x>41</x><y>181</y></position></member>
+          <member name="stone2"><position><x>86</x><y>136</y></position></member>
+          <member name="stone3"><position><x>21</x><y>91</y></position></member>
+          <member name="stone4"><position><x>261</x><y>141</y></position></member>
+          <member name="stone5"><position><x>311</x><y>111</y></position></member>
+        </group>
+        <object name="hare">
+          <sprite><rectangle><width>8</width><height>8</height><color>red</color></rectangle></sprite>
+          <position><x>196</x><y>66</y></position>
+          <collisions />
+          <actions>
+            <action name="left"><move direction="left">100</move></action>
+            <action name="right"><move direction="right">100</move></action>
+          </actions>
+        </object>
+      </objects>
+      <inputs>
+        <input button="a"><trigger object="hare" action="left" /></input>
+        <input button="d"><trigger object="hare" action="right" /></input>
+      </inputs>
+    </state>
+  </states>
+  <pictures>
+    <bitmap name="lamp">
+      <row>..*..</row>
+      <row>.***.</row>
+      <row>*****</row>
+      <row>.***.</row>
+      <row>.***.</row>
+      <scale>2</scale>
+    </bitmap>
+  </pictures>
+</game>

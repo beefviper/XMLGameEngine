@@ -473,6 +473,7 @@ function speedOf(thing) {
   <xsl:template name="conditions">
     <xsl:if test="(//throw or //found/distance or //distance[not(*) or remembered] or $watchers or $hearers) and not(//aim or //chase or //flock or //seek or //pull)"><xsl:call-template name="aiming" /></xsl:if>
     <xsl:call-template name="sensing" />
+    <xsl:call-template name="looking" />
     <xsl:if test="//sees | //seen | //noise/past">
       <xsl:text>
 // Whether the straight line from the middle of a thing to that of another goes

@@ -1,6 +1,6 @@
 # The shipped games
 
-90 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
+91 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
 
 ## The key convention
 
@@ -74,6 +74,7 @@ The tables list only keys beyond that.
 | `cellarpests` | A/D walk, W or Space jumps; title 1 one player, 2 for Bess on the arrows | an original pest-bumping game for one or two: a knock through a shelf, [`<poses>`](pictures.md#poses-mirror-grip-and-blinking), a window [`<scale>`](format.md#window), [palette swaps](format.md#palette-swap), six phases |
 | `vinerun` | A/D run, Space jumps, W/S climb | an original explorer game: screens built from [pieces](objects.md#pieces-and-from), stone wheels, mud, hippos, four relics |
 | `cabbagerow` | W A S D or arrows walk; title C the dog's way to chase | an original garden game: keep two dozen cabbages until dark from a [flock](commands.md#a-flock) of starlings, geese that [come round the hedges](commands.md#ways-to-chase) and a hare, with a dog on a [round](timers.md#paths) that runs after it in one of four ways |
+| `owlloft` | W A S D or arrows run; title O how the owl sees | an original game of hiding: a mouse gathers grain while an owl turns its head, and the floor it [sees](states.md#ways-to-see) is pale, in smooth cones or in tiles; more grain and fewer sheaves each night |
 | `fenlight` | A/D walk, Space or W jumps, S goes into a drain | an original explorer game, 128 by 64 in two colors: ten letters for ten lit huts on a ring of 255 screens, none of them stored: each is a byte of a [shift register](format.md#random-numbers), drawn on or back by the side walked off |
 | `robothalls` | W A S D walk and face, Space fires | an original robot-maze shooter: rooms as [maps](maps.md), robots that line up and fire, a warden that cannot be shot |
 | `threekeys` | W A S D walk, Space drops | an original quest: seven rooms, [`<carry />`](commands.md#touching), three trolls that wake (not Moss while the hero is in the reeds: [`<touching>`](states.md#which-things)), a magpie that steals, three keys |

@@ -12,6 +12,7 @@
 #include "game/name.h"
 #include "game/types.h"
 #include "game/variables.h"
+#include "play/seeing.h"
 
 #include <algorithm>
 #include <array>
@@ -793,9 +794,13 @@ namespace xge
 		std::optional<WrittenValue> writtenAngle;
 		std::optional<WrittenValue> writtenReach;
 		std::vector<std::string> sightPast;
+		SightWay sightWay{ SightWay::Line };
+		std::optional<WrittenValue> writtenSightTile;
 		std::string sightColor;
 		// <light>'s <past class>es: what its light does not shine through.
 		std::vector<std::string> lightPast;
+		SightWay lightWay{ SightWay::Line };
+		std::optional<WrittenValue> writtenLightTile;
 		// <dark>unlit</dark> or <dark>unseen</dark>; "" for neither.
 		std::string dark;
 		// <altitude> with its <start>, <rise>, <fall> and <bounce>, each
@@ -2608,6 +2613,8 @@ namespace xge
 		struct LightPast
 		{
 			std::vector<Name> classes;
+			SightWay way{ SightWay::Line };
+			float tile{};   // 0: as large as what shines
 		};
 
 		// <sight>: how wide it sees, half to each side of the way it faces,
@@ -2620,8 +2627,11 @@ namespace xge
 			float angleStart{ 360.0f };
 			float reachStart{};
 			std::vector<Name> past;
+			SightWay way{ SightWay::Line };
+			float tile{};                 // 0: its map's, or as large as it is
 			std::optional<Color> color;   // none: its cone is not drawn
-			// The corners of its cone as last drawn (Drawn::beneath).
+			// The corners of its cone, or of each tile of it, as last drawn
+			// (Drawn::beneath).
 			std::vector<Vector2f> cone;
 		};
 

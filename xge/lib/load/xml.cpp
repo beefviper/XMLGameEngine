@@ -913,6 +913,16 @@ namespace xge
 			object.animation = std::move(chosen);
 		}
 
+		// How finely the ground is cut for a sight or a light that looks by
+		// tiles; none when left out.
+		std::optional<WrittenValue> readSightTile(const XmlNode& node, SightWay way, const std::string& here)
+		{
+			auto tile = findChild(&node, "tile");
+			if (!tile) { return std::nullopt; }
+			if (way == SightWay::Line) { fail(here, "cuts the ground into <tile>s, and a line needs none; it needs method=\"tiles\", \"shadows\" or \"steps\""); }
+			return readValue(*tile, here + " > <tile>");
+		}
+
 		// An object's <pull>s and its <seek>, each naming what with object=.
 		// A <light>: how far it reaches, then a <past class> for each class
 		// it does not shine through.
@@ -924,8 +934,15 @@ namespace xge
 			{
 				if (past->getName() == "past") { writtenObject.lightPast.push_back(past->getAttribute("class")); }
 			}
-			writtenObject.writtenLight = writtenObject.lightPast.empty() ? readValue(light, here)
-				: readLeadValue(light, { "past" }, "how far it reaches, then a <past class=\"...\" /> for each class it does not shine through", here);
+			writtenObject.lightWay = readNamed(light, "method", kSightNames, SightWay::Line, here);
+			writtenObject.writtenLightTile = readSightTile(light, writtenObject.lightWay, here);
+			if (writtenObject.lightPast.empty())
+			{
+				if (!light.getAttribute("method").empty()) { fail(here, "says how it looks for what is in the way, and nothing is; it needs a <past class=\"...\" />"); }
+				writtenObject.writtenLight = readValue(light, here);
+				return;
+			}
+			writtenObject.writtenLight = readLeadValue(light, { "past", "tile" }, "how far it reaches, then a <past class=\"...\" /> for each class it does not shine through, and a <tile> if wanted", here);
 		}
 
 		// A <sight>: its <angle>, <reach>, <past>s and <color>, each if given.
@@ -937,6 +954,8 @@ namespace xge
 			writtenObject.writtenReach.reset();
 			writtenObject.sightPast.clear();
 			writtenObject.sightColor.clear();
+			writtenObject.sightWay = readNamed(sight, "method", kSightNames, SightWay::Line, here);
+			writtenObject.writtenSightTile = readSightTile(sight, writtenObject.sightWay, here);
 			for (std::unique_ptr<XmlNode> child = sight.getFirstChild(); child != nullptr; child = child->getNextSibling())
 			{
 				const std::string tag = child->getName();
@@ -944,7 +963,7 @@ namespace xge
 				else if (tag == "reach") { writtenObject.writtenReach = readValue(*child, here); }
 				else if (tag == "past") { writtenObject.sightPast.push_back(requireAttribute(*child, "class", here + " > <past>")); }
 				else if (tag == "color") { writtenObject.sightColor = readText(*child); }
-				else { fail(here, "holds <" + tag + ">; expected <angle>, <reach>, <past class=\"...\" /> or <color>"); }
+				else if (tag != "tile") { fail(here, "holds <" + tag + ">; expected <angle>, <reach>, <past class=\"...\" />, <tile> or <color>"); }
 			}
 		}
 

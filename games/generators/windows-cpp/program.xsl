@@ -65,6 +65,7 @@ struct Cell
     <xsl:call-template name="ground-type" />
     <xsl:call-template name="force-types" />
     <xsl:call-template name="light-types" />
+    <xsl:call-template name="looking-types" />
     <xsl:call-template name="friction-types" />
     <xsl:call-template name="walk-types" />
     <xsl:call-template name="leap-type" />
@@ -159,6 +160,7 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:if test="($shaped or $onto-hops or ($hands | $owners)//hop) and not($touches or $steppers)"><xsl:call-template name="side-type" /></xsl:if>
     <xsl:if test="$walkers and not($touches or $steppers)"><xsl:call-template name="opposite-side" /></xsl:if>
     <xsl:call-template name="friction-verbs" />
+    <xsl:call-template name="looking-verbs" />
     <xsl:call-template name="it-itself" />
     <xsl:call-template name="nearness" />
     <xsl:call-template name="speed-of" />

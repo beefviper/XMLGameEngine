@@ -27,6 +27,7 @@
         <xsl:value-of select="concat($indent, 'shade: () =&gt; ')" />
         <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/light/past/@class]" /></xsl:call-template>
         <xsl:text>,&#10;</xsl:text>
+        <xsl:for-each select="light"><xsl:call-template name="seeing-fields"><xsl:with-param name="how" select="'shines'" /><xsl:with-param name="side" select="'shineTile'" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:for-each>
       </xsl:if>
     </xsl:if>
     <xsl:if test="dark"><xsl:value-of select="concat($indent, &quot;dark: '&quot;, dark, &quot;',&#10;&quot;, $indent, 'lit: false,&#10;')" /></xsl:if>
@@ -48,7 +49,10 @@
 function lightAll() {
   const there = </xsl:text><xsl:if test="$staged">current().</xsl:if><xsl:text>things</xsl:text><xsl:value-of select="$flat" /><xsl:if test="$hides">.filter(thing =&gt; thing.visible)</xsl:if><xsl:text>;
   const lights = there.filter(thing =&gt; thing.light &gt; 0);
-  for (const thing of there) {
+</xsl:text><xsl:if test="$tiles-looking[self::light]"><xsl:text>  for (const light of lights) {
+    light.outlook = light.shines === 'tiles' || light.shines === 'shadows' ? outlookOf(light, light.shade(), light.shines, light.shineTile, light.light) : undefined;
+  }
+</xsl:text></xsl:if><xsl:text>  for (const thing of there) {
     </xsl:text>
       <xsl:choose>
         <xsl:when test="$dark/dark = 'unseen' and $dark/dark = 'unlit'">if (thing.dark === 'unlit' || thing.dark &amp;&amp; !thing.lit)</xsl:when>
@@ -76,7 +80,9 @@ function shinesOn(light, thing) {
   const far = Math.max(1, Math.hypot(inX, inY));
   const across = nearX + inX / far - x;
   const down = nearY + inY / far - y;
-  return !light.shade().some(wall =&gt; </xsl:text><xsl:if test="$hides">wall.visible &amp;&amp; </xsl:if><xsl:text>wall !== thing &amp;&amp; isAcross(wall, x, y, across, down));
+</xsl:text><xsl:if test="$tiles-looking[self::light]"><xsl:text>  if (light.outlook) return isTileClear(light.outlook, tileOf(light.outlook, x + across, y + down));
+</xsl:text></xsl:if><xsl:if test="$by-steps[self::light]"><xsl:text>  if (light.shines === 'steps') return isClearByJumps(x, y, across, down, light.shade().filter(wall =&gt; </xsl:text><xsl:if test="$hides">wall.visible &amp;&amp; </xsl:if><xsl:text>wall !== thing &amp;&amp; wall !== light));
+</xsl:text></xsl:if><xsl:text>  return !light.shade().some(wall =&gt; </xsl:text><xsl:if test="$hides">wall.visible &amp;&amp; </xsl:if><xsl:text>wall !== thing &amp;&amp; isAcross(wall, x, y, across, down));
 }
 </xsl:text></xsl:when>
         <xsl:otherwise><xsl:text>  return Math.hypot(nearX - x, nearY - y) &lt;= light.light;

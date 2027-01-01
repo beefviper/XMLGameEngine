@@ -9,6 +9,7 @@
 #include "play/physics.h"
 #include "play/chasing.h"
 #include "play/search.h"
+#include "play/seeing.h"
 #include "play/sums.h"
 
 #include <filesystem>
@@ -46,6 +47,7 @@ namespace xge
 		std::optional<WaySearch> search{};
 		std::optional<Lookahead> lookahead{};
 		std::optional<ChaseWay> chase{};
+		std::optional<SightWay> sight{};
 		bool answers{ false };             // not the program: what the game's tests ask of it (tests/answers.cpp)
 	};
 

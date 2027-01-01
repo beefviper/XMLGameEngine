@@ -389,6 +389,22 @@ namespace xge
 			}
 		}
 
+		// Each sight, and each light with something in its way; a line has no
+		// use for tiles.
+		void saySights(xmlNode* from, SightWay way)
+		{
+			for (xmlNode* node = from->children; node; node = node->next)
+			{
+				if (node->type != XML_ELEMENT_NODE) { continue; }
+				if (xmlStrEqual(node->name, xml("sight")) || (xmlStrEqual(node->name, xml("light")) && childNamed(node, "past")))
+				{
+					sayMethod(node, nameIn(kSightNames, way));
+					if (way == SightWay::Line) { dropChild(node, "tile"); }
+				}
+				saySights(node, way);
+			}
+		}
+
 		// Each named computer's, whose numbers for another way go.
 		void sayLookaheads(xmlNode* game, Lookahead how)
 		{
@@ -440,6 +456,7 @@ namespace xge
 		{
 			if (request.search) { saySearches(game, nameIn(kSearchNames, *request.search)); }
 			if (request.chase) { sayChases(game, nameIn(kChaseNames, *request.chase)); }
+			if (request.sight) { saySights(game, *request.sight); }
 			if (request.lookahead) { sayLookaheads(game, *request.lookahead); }
 			if (request.sums.directions || request.sums.distances) { saySums(request.sums, game); }
 			if (!request.physics && !request.nearWay) { return; }

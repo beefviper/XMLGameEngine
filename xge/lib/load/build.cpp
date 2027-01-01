@@ -379,12 +379,20 @@ namespace xge
 			}
 		}
 
+		const auto sightTile = [&](const std::optional<WrittenValue>& written, const std::string& here)
+		{
+			if (!written) { return 0.0f; }
+			const float tile = evaluate(*written, here + " > <tile>");
+			if (tile < 1.0f) { throw std::runtime_error(here + ": <tile> is " + formatDisplayNumber(tile) + " pixels; expected 1 or more"); }
+			return tile;
+		};
 		if (writtenObject.writtenLight)
 		{
 			object.light = evaluate(*writtenObject.writtenLight, where + " > <light>");
 			if (object.light < 0.0f) { throw std::runtime_error(where + ": <light> reaches " + formatDisplayNumber(object.light) + " pixels; expected 0 or more"); }
 			startFor(object).light = object.light;
-			if (!writtenObject.lightPast.empty()) { parts->lightPasts.add(object.id, parts->orderOf(object.id), { NameStore::program().of(writtenObject.lightPast) }); }
+			if (!writtenObject.lightPast.empty()) { parts->lightPasts.add(object.id, parts->orderOf(object.id), { NameStore::program().of(writtenObject.lightPast),
+				givenSight().value_or(writtenObject.lightWay), sightTile(writtenObject.writtenLightTile, where + " > <light>") }); }
 		}
 		if (writtenObject.hasSight)
 		{
@@ -403,6 +411,8 @@ namespace xge
 			sight.angleStart = sight.angle;
 			sight.reachStart = sight.reach;
 			sight.past = NameStore::program().of(writtenObject.sightPast);
+			sight.way = givenSight().value_or(writtenObject.sightWay);
+			sight.tile = sightTile(writtenObject.writtenSightTile, here);
 			if (!writtenObject.sightColor.empty())
 			{
 				checkColor(writtenObject.sightColor, here + " > <color>");

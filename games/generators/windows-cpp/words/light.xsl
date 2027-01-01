@@ -46,7 +46,7 @@ enum class Dark { No, Unlit, Unseen };
     <xsl:param name="indent" />
     <xsl:if test="$darks">
       <xsl:if test="(. | ancestor::group)/dark[normalize-space(.) = 'unlit']"><xsl:value-of select="concat($indent, $thing, '.dark = Dark::Unlit;&#10;')" /></xsl:if>
-      <xsl:if test="count((. | parent::group[current()/self::member]) | $opaque) = count($opaque)"><xsl:value-of select="concat($indent, $thing, '.opaque = true;&#10;')" /></xsl:if>
+      <xsl:if test="count((self::object | self::group | self::member/parent::group) | $opaque) = count($opaque)"><xsl:value-of select="concat($indent, $thing, '.opaque = true;&#10;')" /></xsl:if>
     </xsl:if>
   </xsl:template>
   <!-- and what does, as it starts -->
@@ -76,7 +76,13 @@ inline bool lights(const Thing&amp; lamp, const Thing&amp; other<xsl:if test="$o
 	// a pixel in, so that one it only touches is not in the way
 	const sf::Vector2f in = other.position + other.size / 2.0f - nearest;
 	const sf::Vector2f way = nearest + in / std::max(1.0f, std::hypot(in.x, in.y)) - from;
-	return std::none_of(things.begin(), things.end(), [&amp;](const Thing* thing)
+<xsl:if test="$lights-looking[@method != 'steps']">	if (lamp.shines == Looks::Tiles || lamp.shines == Looks::Shadows)
+	{
+		const Outlook outlook = outlookOf(lamp, things, &amp;Thing::opaque, lamp.shines, lamp.shineTile, lamp.light);
+		return isTileClear(outlook, outlook.tileOf(from + way));
+	}
+</xsl:if><xsl:if test="$lights-looking[@method = 'steps']">	if (lamp.shines == Looks::Steps) { return isClearByJumps(lamp, way, other, things, &amp;Thing::opaque); }
+</xsl:if>	return std::none_of(things.begin(), things.end(), [&amp;](const Thing* thing)
 	{
 		return thing-&gt;opaque<xsl:if test="$opaque[count(. | $dying) = count($dying)]"> &amp;&amp; thing-&gt;visible</xsl:if> &amp;&amp; thing != &amp;other &amp;&amp; thing != &amp;lamp &amp;&amp; crosses(from, way, *thing);
 	});

@@ -244,6 +244,33 @@ How well a thing sees is said once, on the thing:
 - **The cone is drawn just beneath its thing,** seen through, and cut off at the edge of what blocks it.
 - **`angle` and `reach` are live numbers,** read and set as `dog.reach`: a later night's dog sees further.
 
+#### Ways to see
+
+`method=` on a `<sight>` picks how it looks past what blocks it. Leave it out unless a game wants the look, or the cost, of another:
+
+```xml
+<sight method="shadows">
+  <angle>80</angle>
+  <past class="sheaf" />
+  <tile>18</tile>
+  <color>white</color>
+</sight>
+```
+
+| `method=` | How it looks |
+|---|---|
+| `line`, the same as none | a straight line from middle to middle, tried against each thing in the way |
+| `tiles` | a line walked from tile to tile |
+| `shadows` | all the tiles it sees at once, each wall leaving a shadow behind it |
+| `steps` | along the line in jumps, each as long as the nearest wall is far; within half a pixel of a wall it is stopped |
+
+- **By `tiles` and `shadows`** the window is cut into tiles, and a thing is seen when the tile its middle is on is seen: that tile's middle is in the cone, and no shut tile is between. Two see each other or neither does. The `<color>` is drawn in whole tiles.
+- **A tile is shut** when its middle is inside what blocks the sight. Something smaller than a tile may lie between the middles and hide nothing, so put what hides on the tiles, as Owl Loft does.
+- **`<tile>`** is how large they are, in pixels. Left out, it is the tile of the map the watcher walks, else the watcher's own size. With a `line` it stops the load.
+- **Off the window** nothing is seen by tiles, and nothing sees.
+
+A `<light>` [takes the same](pictures.md#light-and-dark). `xgecli --sight <name>` picks one for every sight and light, to compare. A watcher with no `<sight>` always looks along a line. What each costs: [four ways to see](../designs/72-four-ways-to-see.md).
+
 #### Noises
 
 `<noise>` is a command: how far it carries, and what it does not carry through. A `<hears>` on an object is a rule for the noises that reach it, as a `<collision>` is for touches:

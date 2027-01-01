@@ -1871,7 +1871,9 @@
                 <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
               </xs:complexType>
             </xs:element>
+            <xs:element name="tile" type="valueType" minOccurs="0" />
           </xs:sequence>
+          <xs:attribute name="method" type="sightMethodType" />
         </xs:complexType>
       </xs:element>
       <xs:element name="dark" type="darkType" minOccurs="0">
@@ -2196,13 +2198,30 @@
           <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="tile" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>how finely the ground is cut for the methods that look by tiles, in pixels; left out, its map's tiles, or its own size</xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="color" type="xs:string" minOccurs="0">
         <xs:annotation>
           <xs:documentation>what it sees is drawn beneath it in this color, seen through, cut off by what it does not see through; left out, it is not drawn</xs:documentation>
         </xs:annotation>
       </xs:element>
     </xs:sequence>
+    <xs:attribute name="method" type="sightMethodType" />
   </xs:complexType>
+  <xs:simpleType name="sightMethodType">
+    <xs:annotation>
+      <xs:documentation>how it looks past what is in the way. line: a straight line, tried against each thing (when left out); tiles: a line walked from tile to tile; shadows: all the tiles it sees at once, each wall leaving a shadow; steps: along the line in jumps, each as long as the nearest thing is far</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:NMTOKEN">
+      <xs:enumeration value="line" />
+      <xs:enumeration value="tiles" />
+      <xs:enumeration value="shadows" />
+      <xs:enumeration value="steps" />
+    </xs:restriction>
+  </xs:simpleType>
   <xs:complexType name="sightType">
     <xs:sequence>
       <xs:element name="past" minOccurs="0" maxOccurs="unbounded">

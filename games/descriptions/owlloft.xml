@@ -1,0 +1,430 @@
+<!-- owlloft.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Owl Loft, an original game of keeping out of sight: a mouse gathers grain on a
+  barn floor while an owl on its beam in the middle turns its head. The floor the
+  owl sees is pale. A mouse on it has about a second to get behind a sheaf or a
+  post, or the owl has it.
+
+  A grain is 10 points. With all of them gathered the hole is home, for 50 more,
+  and the next night has more grain, fewer sheaves and a quicker owl. Caught
+  three times, it is over.
+
+  W A S D or the arrows run. 1 starts, Space plays again, Pause pauses. On the
+  title O picks how the owl sees: along a line, by tiles, by shadows or in steps.
+
+  How it is written:
+  * The four owls are one piece, taken four times, each with a <sight> of its own
+    method=, all looking the way one number says. As play begins all but the one
+    picked leave.
+  * Sheaves and posts stand on tiles of 18, and so do the tiles of the owl's
+    sight: what stands on a tile shuts all of it.
+  * How long the mouse was seen is a number that goes up while it is and down
+    while it is not.
+  * Each night all sheaves and all grain are put back, and those whose night it
+    is not leave.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Owl Loft">
+    <width>720</width>
+    <height>540</height>
+    <background>brown</background>
+  </window>
+  <variables>
+    <variable name="run">130</variable>
+    <!-- how long seen, in twentieths of a second, and it is caught -->
+    <variable name="enough">20</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>64</size><color>orange</color></style>
+    <style name="prompt"><size>28</size></style>
+    <style name="help"><size>19</size><color>lightgrey</color></style>
+    <style name="hud"><size>24</size></style>
+  </styles>
+  <objects>
+    <object name="owl" class="owl">
+      <sprite name="calm"><bitmap from="owl" /></sprite>
+      <sprite name="staring"><bitmap from="owl"><color char="e">red</color></bitmap></sprite>
+      <position><x>345</x><y>258</y></position>
+      <heading update="live">status.turned</heading>
+      <actions>
+        <action name="leave"><die /></action>
+      </actions>
+      <timers>
+        <timer>
+          <every>0.05</every>
+          <condition object="mouse"><seen /><inc variable="status.seen">2</inc></condition>
+        </timer>
+        <timer sprite="calm">
+          <every>0.05</every>
+          <condition object="status" variable="seen"><above>0</above><become sprite="staring" /><play sound="hoot" /></condition>
+        </timer>
+        <timer sprite="staring">
+          <every>0.05</every>
+          <condition object="status" variable="seen"><atmost>0</atmost><become sprite="calm" /></condition>
+        </timer>
+      </timers>
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="options">
+        <variables>
+          <variable name="sees">3</variable>
+        </variables>
+      </object>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>OWL LOFT</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-150</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>3</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+          <row number="1"><sprite><text><content>gather the grain: w a s d or the arrows run</content></text></sprite></row>
+          <row number="2"><sprite><text><content>the owl sees the pale floor: get behind a sheaf</content></text></sprite></row>
+          <row number="3"><sprite><text><content>with all of it gathered, run home to your hole</content></text></sprite></row>
+        </group>
+        <object name="owlsees">
+          <sprite name="line"><text style="help"><content>o   the owl sees along a line</content><color>yellow</color></text></sprite>
+          <sprite name="tiles"><text style="help"><content>o   the owl sees from tile to tile</content><color>yellow</color></text></sprite>
+          <sprite name="shadows"><text style="help"><content>o   the owl sees what is in no shadow</content><color>yellow</color></text></sprite>
+          <sprite name="steps"><text style="help"><content>o   the owl sees in steps</content><color>yellow</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+          <actions>
+            <action name="next">
+              <set variable="options.sees"><add><value><remainder><value>options.sees</value><value>4</value></remainder></value><value>1</value></add></set>
+              <trigger action="say" />
+            </action>
+            <action name="say">
+              <condition object="options" variable="sees"><equal>1</equal><become sprite="line" /></condition>
+              <condition object="options" variable="sees"><equal>2</equal><become sprite="tiles" /></condition>
+              <condition object="options" variable="sees"><equal>3</equal><become sprite="shadows" /></condition>
+              <condition object="options" variable="sees"><equal>4</equal><become sprite="steps" /></condition>
+            </action>
+          </actions>
+          <timers>
+            <timer><after>0</after><trigger action="say" /></timer>
+          </timers>
+        </object>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>130</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+        <input><button>o</button><button>pad1.y</button><trigger object="owlsees" action="next" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <!-- home with all of it: the next night -->
+            <action name="home">
+              <inc variable="status.score">50</inc>
+              <inc variable="status.night" />
+              <inc variable="status.pace">0.15</inc>
+              <play sound="home" />
+              <reset object="mouse" />
+              <reset object="cover" />
+              <reset object="grain" />
+              <trigger object="cover" action="sort" />
+              <trigger object="grain" action="sort" />
+            </action>
+            <action name="caught">
+              <set variable="status.seen">0</set>
+              <dec variable="status.tries" />
+              <play sound="caught" />
+              <reset object="mouse" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="night">1</variable>
+            <variable name="tries">3</variable>
+            <variable name="seen">0</variable>
+            <!-- which way the owl looks, and how far it turns in a twentieth of a second -->
+            <variable name="turned">90</variable>
+            <variable name="pace">1.2</variable>
+            <variable name="way">1</variable>
+          </variables>
+          <timers>
+            <timer>
+              <after>0</after>
+              <trigger object="grain" action="sort" />
+              <condition object="options" variable="sees"><unequal>1</unequal><trigger object="owl1" action="leave" /></condition>
+              <condition object="options" variable="sees"><unequal>2</unequal><trigger object="owl2" action="leave" /></condition>
+              <condition object="options" variable="sees"><unequal>3</unequal><trigger object="owl3" action="leave" /></condition>
+              <condition object="options" variable="sees"><unequal>4</unequal><trigger object="owl4" action="leave" /></condition>
+            </timer>
+            <!-- it stares at what it sees, and turns on when that is gone -->
+            <timer>
+              <every>0.05</every>
+              <condition variable="seen"><atmost>0</atmost><inc variable="status.turned"><multiply><value>status.way</value><value>status.pace</value></multiply></inc></condition>
+              <condition variable="seen"><above>0</above><dec variable="status.seen" /></condition>
+              <condition variable="seen"><atleast>enough</atleast><trigger action="caught" /></condition>
+            </timer>
+            <!-- now and then the other way round -->
+            <timer>
+              <every><random><min>3</min><max>9</max></random></every>
+              <set variable="status.way"><subtract><value>0</value><value>status.way</value></subtract></set>
+            </timer>
+          </timers>
+        </object>
+        <object name="hole">
+          <sprite><circle><radius>18</radius><color>black</color></circle></sprite>
+          <position><x>18</x><y>486</y></position>
+          <collisions>
+            <collision object="mouse">
+              <condition class="grain"><remaining>0</remaining></condition>
+              <trigger object="status" action="home" />
+            </collision>
+          </collisions>
+        </object>
+        <!-- each with the last night it stands -->
+        <group name="cover" class="cover">
+          <sprite><rectangle><width>36</width><height>36</height><color>gold</color></rectangle></sprite>
+          <collisions />
+          <actions>
+            <action name="sort"><condition variable="last"><below>status.night</below><die /></condition></action>
+          </actions>
+          <variables>
+            <variable name="last">99</variable>
+          </variables>
+          <member name="sheaf1"><position><x>144</x><y>108</y></position></member>
+          <member name="sheaf2"><position><x>504</x><y>108</y></position></member>
+          <member name="sheaf3"><position><x>234</x><y>198</y></position></member>
+          <member name="sheaf4"><position><x>450</x><y>324</y></position></member>
+          <member name="sheaf5"><position><x>162</x><y>360</y></position><variables><variable name="last">8</variable></variables></member>
+          <member name="sheaf6"><position><x>540</x><y>360</y></position><variables><variable name="last">7</variable></variables></member>
+          <member name="sheaf7"><position><x>324</x><y>126</y></position><variables><variable name="last">6</variable></variables></member>
+          <member name="sheaf8"><position><x>378</x><y>378</y></position><variables><variable name="last">5</variable></variables></member>
+          <member name="sheaf9"><position><x>594</x><y>234</y></position><variables><variable name="last">4</variable></variables></member>
+          <member name="sheaf10"><position><x>90</x><y>234</y></position><variables><variable name="last">3</variable></variables></member>
+          <member name="sheaf11"><position><x>288</x><y>306</y></position><variables><variable name="last">2</variable></variables></member>
+          <member name="sheaf12"><position><x>414</x><y>180</y></position><variables><variable name="last">1</variable></variables></member>
+          <!-- and the posts of the loft, every night -->
+          <member name="post1"><sprite><rectangle><width>18</width><height>18</height><color>darkgrey</color></rectangle></sprite><position><x>216</x><y>288</y></position></member>
+          <member name="post2"><sprite><rectangle><width>18</width><height>18</height><color>darkgrey</color></rectangle></sprite><position><x>486</x><y>216</y></position></member>
+          <member name="post3"><sprite><rectangle><width>18</width><height>18</height><color>darkgrey</color></rectangle></sprite><position><x>324</x><y>432</y></position></member>
+          <member name="post4"><sprite><rectangle><width>18</width><height>18</height><color>darkgrey</color></rectangle></sprite><position><x>378</x><y>72</y></position></member>
+        </group>
+        <!-- each with the first night it lies there -->
+        <group name="grain" class="grain">
+          <sprite><bitmap from="grain" /></sprite>
+          <collisions>
+            <collision object="mouse"><inc variable="status.score">10</inc><play sound="grain" /><die /></collision>
+          </collisions>
+          <actions>
+            <action name="sort"><condition variable="first"><above>status.night</above><die /></condition></action>
+          </actions>
+          <variables>
+            <variable name="first">1</variable>
+          </variables>
+          <member name="grain1"><position><x>648</x><y>72</y></position></member>
+          <member name="grain2"><position><x>72</x><y>144</y></position></member>
+          <member name="grain3"><position><x>342</x><y>54</y></position></member>
+          <member name="grain4"><position><x>630</x><y>432</y></position></member>
+          <member name="grain5"><position><x>180</x><y>450</y></position></member>
+          <member name="grain6"><position><x>504</x><y>162</y></position></member>
+          <member name="grain7"><position><x>216</x><y>90</y></position><variables><variable name="first">2</variable></variables></member>
+          <member name="grain8"><position><x>432</x><y>468</y></position><variables><variable name="first">2</variable></variables></member>
+          <member name="grain9"><position><x>666</x><y>270</y></position><variables><variable name="first">3</variable></variables></member>
+          <member name="grain10"><position><x>252</x><y>360</y></position><variables><variable name="first">3</variable></variables></member>
+          <member name="grain11"><position><x>558</x><y>306</y></position><variables><variable name="first">4</variable></variables></member>
+          <member name="grain12"><position><x>126</x><y>306</y></position><variables><variable name="first">4</variable></variables></member>
+          <member name="grain13"><position><x>360</x><y>162</y></position><variables><variable name="first">5</variable></variables></member>
+          <member name="grain14"><position><x>576</x><y>486</y></position><variables><variable name="first">5</variable></variables></member>
+        </group>
+        <object name="mouse">
+          <sprite><bitmap from="mouse" /></sprite>
+          <position><x>25</x><y>497</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <facing>right</facing>
+          <mirror>left</mirror>
+          <collisions>
+            <collision edge="all"><stick /></collision>
+            <collision class="cover"><stick /></collision>
+          </collisions>
+          <actions>
+            <action name="up"><move direction="up">run</move></action>
+            <action name="down"><move direction="down">run</move></action>
+            <action name="left"><move direction="left">run</move></action>
+            <action name="right"><move direction="right">run</move></action>
+          </actions>
+        </object>
+        <object name="owl1" from="owl">
+          <sight><angle>80</angle><past class="cover" /><color>white</color></sight>
+        </object>
+        <object name="owl2" from="owl">
+          <sight method="tiles"><angle>80</angle><past class="cover" /><tile>18</tile><color>white</color></sight>
+        </object>
+        <object name="owl3" from="owl">
+          <sight method="shadows"><angle>80</angle><past class="cover" /><tile>18</tile><color>white</color></sight>
+        </object>
+        <object name="owl4" from="owl">
+          <sight method="steps"><angle>80</angle><past class="cover" /><color>white</color></sight>
+        </object>
+        <object name="scorelabel">
+          <sprite><text style="hud"><content>score </content><number>status.score</number></text></sprite>
+          <position><x>16</x><y>6</y></position>
+        </object>
+        <object name="trieslabel">
+          <sprite><text style="hud"><content>tries </content><number>status.tries</number></text></sprite>
+          <position><x>310</x><y>6</y></position>
+        </object>
+        <object name="nightlabel">
+          <sprite><text style="hud"><content>night </content><number>status.night</number></text></sprite>
+          <position><x>600</x><y>6</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="mouse" action="up" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="mouse" action="down" /></input>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="mouse" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="mouse" action="right" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="tries"><atmost>0</atmost><push state="over" /></condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>THE OWL HAS IT</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="grain" wave="triangle"><volume>0.4</volume><note pitch="E5">0.05</note><note pitch="A5">0.07</note></sound>
+    <sound name="hoot" wave="triangle"><volume>0.4</volume><note pitch="A4" to="F4">0.12</note><rest>0.05</rest><note pitch="A4" to="E4">0.2</note></sound>
+    <sound name="home" wave="triangle"><volume>0.4</volume><note pitch="C5">0.07</note><note pitch="E5">0.07</note><note pitch="G5">0.14</note></sound>
+    <sound name="caught"><volume>0.35</volume><note pitch="A4" to="A2">0.4</note></sound>
+  </sounds>
+  <pictures>
+    <!-- from above, looking up -->
+    <bitmap name="owl">
+      <row>.....k.....</row>
+      <row>...wwkww...</row>
+      <row>..weewwee..</row>
+      <row>..weewwee..</row>
+      <row>.*wwwwwww*.</row>
+      <row>.*********.</row>
+      <row>***b***b***</row>
+      <row>**b**b**b**</row>
+      <row>.*********.</row>
+      <row>..*******..</row>
+      <row>....***....</row>
+      <row>....b.b....</row>
+      <scale>3</scale>
+      <color>orange</color>
+      <color char="w">white</color>
+      <color char="e">black</color>
+      <color char="k">grey</color>
+      <color char="b">brown</color>
+    </bitmap>
+    <bitmap name="mouse">
+      <row>......pp..</row>
+      <row>.*****pp..</row>
+      <row>*******k*.</row>
+      <row>**********</row>
+      <row>p.*...*...</row>
+      <scale>2</scale>
+      <color>lightgrey</color>
+      <color char="p">peach</color>
+      <color char="k">black</color>
+    </bitmap>
+    <bitmap name="grain">
+      <row>...*..</row>
+      <row>.*.**.</row>
+      <row>.****.</row>
+      <row>..**..</row>
+      <row>...*..</row>
+      <row>..*...</row>
+      <scale>3</scale>
+      <color>yellow</color>
+    </bitmap>
+  </pictures>
+  <demo>
+    <seed>24</seed>
+    <seconds>30</seconds>
+    <press button="num1">0.5</press>
+    <release button="num1">0.6</release>
+    <press button="w">0.8</press>
+    <release button="w">1.12</release>
+    <press button="d">1.14</press>
+    <release button="d">2.32</release>
+    <press button="d">2.34</press>
+    <release button="d">5.94</release>
+    <press button="w">5.96</press>
+    <release button="w">8.87</release>
+    <press button="a">9.71</press>
+    <release button="a">10.1</release>
+    <press button="w">10.12</press>
+    <release button="w">10.26</release>
+    <press button="a">10.28</press>
+    <release button="a">12.24</release>
+    <press button="a">13.51</press>
+    <release button="a">14.52</release>
+    <press button="s">14.54</press>
+    <release button="s">15.23</release>
+    <press button="a">15.25</press>
+    <release button="a">15.81</release>
+    <press button="a">15.83</press>
+    <release button="a">16.33</release>
+    <press button="d">16.35</press>
+    <release button="d">17.29</release>
+    <press button="s">17.31</press>
+    <release button="s">17.45</release>
+    <press button="d">17.47</press>
+    <release button="d">19.85</release>
+    <press button="d">19.87</press>
+    <release button="d">20.84</release>
+    <press button="s">20.86</press>
+    <release button="s">22.94</release>
+  </demo>
+</game>

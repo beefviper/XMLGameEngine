@@ -20,6 +20,8 @@
   <xsl:template match="sight/angle | sight/reach | sight/past | sight/color" mode="knows" />
   <xsl:template match="sight/past/@class | noise/past/@class" mode="knows"><xsl:if test="$kinds[ancestor-or-self::*[@class][1]/@class = current()][sprite/bitmap or sprite/circle or sprite/text]">that are no rectangles</xsl:if></xsl:template>
   <xsl:template match="variables/variable[@name = 'angle' or @name = 'reach']" mode="knows" priority="5"><xsl:if test="ancestor::*/sight">named as a field of its own</xsl:if></xsl:template>
+  <xsl:template match="variables/variable[@name = 'looks' or @name = 'tile' or @name = 'shines' or @name = 'shineTile']" mode="knows" priority="5"><xsl:if test="ancestor::*/*[count(. | $tiles-looking | $by-steps) = count($tiles-looking | $by-steps)]">named as a field of its own</xsl:if></xsl:template>
+  <xsl:template match="sees/past | seen/past" mode="knows" priority="6"><xsl:if test="$kinds/sight[@method != 'line']">past more than its sight, which is not by a line</xsl:if></xsl:template>
   <xsl:template match="variables/variable[@name = 'blockers' or @name = 'glow' or @name = 'hear' or @name = 'mind']" mode="knows" priority="5"><xsl:if test="$watchers or $hearers or //remember">named as a field of its own</xsl:if></xsl:template>
 
   <xsl:template match="object | group" mode="sense-fields">
@@ -29,6 +31,7 @@
       <xsl:text>, reach: </xsl:text><xsl:choose><xsl:when test="reach"><xsl:apply-templates select="reach" mode="value" /></xsl:when><xsl:otherwise>Infinity</xsl:otherwise></xsl:choose>
       <xsl:value-of select="concat(',&#10;', $indent, 'blockers: () =&gt; ')" />
       <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/past/@class]" /></xsl:call-template><xsl:text>,&#10;</xsl:text>
+      <xsl:call-template name="seeing-fields"><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       <xsl:if test="color"><xsl:value-of select="concat($indent, 'glow: ')" /><xsl:apply-templates select="color" mode="color" /><xsl:text>,&#10;</xsl:text></xsl:if>
     </xsl:for-each>
     <xsl:if test="hears">
@@ -137,11 +140,38 @@ function remember(thing, other) {
 // sight is wide, and behind nothing that is in the way.
 function sees(thing, other) {
   if (!other) return false;
-  const { x, y, distance } = wayTo(thing, other);
+</xsl:text>
+      <xsl:if test="$tiles-looking[self::sight]"><xsl:text>  if (</xsl:text>
+        <xsl:for-each select="($by-walks[self::sight])[1] | ($by-shadows[self::sight])[1]"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:value-of select="concat(&quot;thing.looks === '&quot;, @method, &quot;'&quot;)" /></xsl:for-each>
+        <xsl:text>) {
+    const outlook = outlookOf(thing, thing.blockers(), thing.looks, thing.tile, thing.reach);
+    return seesTile(thing, outlook, tileOf(outlook, other.x + other.width / 2, other.y + other.height / 2));
+  }
+</xsl:text></xsl:if>
+      <xsl:choose>
+        <xsl:when test="$tiles-looking[self::sight] or $by-steps[self::sight]"><xsl:text>  const { x, y, distance } = wayTo(thing, other);
+  if (!isInSight(thing, x * distance, y * distance)) return false;
+</xsl:text><xsl:if test="$by-steps[self::sight]"><xsl:text>  if (thing.looks === 'steps') {
+    const walls = thing.blockers().filter(wall =&gt; </xsl:text><xsl:if test="$hides">wall.visible &amp;&amp; </xsl:if><xsl:text>wall !== thing &amp;&amp; wall !== other);
+    return isClearByJumps(thing.x + thing.width / 2, thing.y + thing.height / 2, x * distance, y * distance, walls);
+  }
+</xsl:text></xsl:if><xsl:text>  return canSee(thing, other, thing.blockers());
+}
+
+// Whether what is so far across and down is in a thing's sight: near enough, and no
+// further to a side than that is wide.
+function isInSight(thing, across, down) {
+  const distance = Math.hypot(across, down);
+  const aside = Math.abs((headingOf(across, down) - thing.heading + 540) % 360 - 180);
+  return distance &lt;= thing.reach &amp;&amp; (distance === 0 || aside &lt;= thing.angle / 2);
+}
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>  const { x, y, distance } = wayTo(thing, other);
   const aside = Math.abs((headingOf(x, y) - thing.heading + 540) % 360 - 180);
   return distance &lt;= thing.reach &amp;&amp; (distance === 0 || aside &lt;= thing.angle / 2) &amp;&amp; canSee(thing, other, thing.blockers());
 }
-</xsl:text>
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
     </xsl:if>
     <xsl:if test="$hearers and $noisy">
       <xsl:text>
@@ -167,7 +197,11 @@ function hearAll() {
 // What a thing sees, lying beneath it: lines side by side from its middle, each as
 // long as what is in the way leaves it.
 function drawSight(thing) {
-  const x = thing.x + thing.width / 2;
+</xsl:text><xsl:if test="$tiles-looking[self::sight][color]"><xsl:text>  if (thing.looks === 'tiles' || thing.looks === 'shadows') {
+    drawTiles(thing);
+    return;
+  }
+</xsl:text></xsl:if><xsl:text>  const x = thing.x + thing.width / 2;
   const y = thing.y + thing.height / 2;
   const reach = Math.min(thing.reach, windowWidth + windowHeight);
   const walls = thing.blockers()</xsl:text><xsl:if test="$hides">.filter(wall =&gt; wall.visible)</xsl:if><xsl:text>;
@@ -194,6 +228,7 @@ function freeUntil(wall, x, y, across, down) {
   return Math.max(inX, inY) &lt; Math.min(outX, outY) ? Math.max(inX, inY) : 1;
 }
 </xsl:text>
+      <xsl:call-template name="tiles-drawing" />
     </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

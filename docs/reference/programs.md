@@ -57,6 +57,7 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--search <name>` | in place of what each [`<search>`](commands.md#hunting) says, to compare: `breadth`, `dijkstra`, `astar` or `shared` ([four searches](engine.md#four-searches)) |
 | `--lookahead <name>` | in place of what each [`<lookahead>`](states.md#named-computers) at a board says, to compare: `alphabeta`, `minimax` or `playouts` |
 | `--chase <name>` | in place of what each [`<chase>`](commands.md#ways-to-chase) says, to compare: `straight`, `meet`, `eight` or `four` |
+| `--sight <name>` | in place of what each [`<sight>` and `<light>`](states.md#ways-to-see) says, to compare: `line`, `tiles`, `shadows` or `steps` |
 | `--measure` | [what each frame takes and does](#what-a-frame-takes), as a table once the play is over. In a window, with `--frames` or with `--playtest` |
 | `--measure-to <file>` | the same, and each frame a line in the file, with commas between, for a spreadsheet (`.csv`). Not with `--playtest` |
 
@@ -186,7 +187,7 @@ xgecli scaffold --playtest 2 --measure           # over all the plays, the title
 | `the rest` | what lies between: copies joining, sounds asked for |
 
 - **For each part:** its milliseconds a frame, the longest in one, and how often it asked for memory. A part begun inside another counts as its own, so together they are the whole frame. Drawing is not in it; a window's own line says that.
-- **What is counted,** a frame and the most in one: pairs that could touch (with `<nearby>` as `pairs`; else those near enough to), looks for what is near, tests for a touch, pixels compared, small steps, touches, tiles searched for a way (of a maze, or round what a chaser avoids), verbs run, conditions looked at, and the boards a computer [thinking](states.md#thinking) looked at. Nothing else that a computer player tries is counted.
+- **What is counted,** a frame and the most in one: pairs that could touch (with `<nearby>` as `pairs`; else those near enough to), looks for what is near, tests for a touch, pixels compared, small steps, touches, looks past walls (a wall tried against a line, or a tile on the way), tiles searched for a way (of a maze, or round what a chaser avoids), verbs run, conditions looked at, and the boards a computer [thinking](states.md#thinking) looked at. Nothing else that a computer player tries is counted.
 - **The longest frame's number** is given: it is the step number in the [log](#the-log) of the same play, which says what happened then.
 - **The first frame is left out** of the table, since it makes what the others use again. The file has it.
 
@@ -299,7 +300,7 @@ xgecli sapper --generate web-js --search astar          # with that search, what
 
 **Every shipped game is written by both,** and since every word of the language is in one of them, both know every word. `ctest --test-dir build/generated` writes each out, builds it and plays [the game's own tests](tests.md) in it.
 
-**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics`, `--physics-fraction`, `--nearby`, `--directions`, `--distances`, `--lookahead` and `--chase` say otherwise for one program, as they do for a game played.
+**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics`, `--physics-fraction`, `--nearby`, `--directions`, `--distances`, `--lookahead`, `--chase` and `--sight` say otherwise for one program, as they do for a game played.
 
 | | Written |
 |---|---|

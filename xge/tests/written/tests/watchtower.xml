@@ -1,0 +1,37 @@
+<!-- watchtower.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!-- What Watchtower should do. -->
+<tests game="watchtower" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="behind-the-pillar">
+    <says>straight behind the pillar no one sees the hare</says>
+    <wait>0.2</wait>
+    <expect object="eye1" sprite="asleep" /> <expect object="eye2" sprite="asleep" />
+    <expect object="eye3" sprite="asleep" /> <expect object="eye4" sprite="asleep" />
+  </test>
+
+  <test name="in-the-open">
+    <says>well out to a side all four see it</says>
+    <set variable="hare.x">250</set> <wait>0.2</wait>
+    <expect object="eye1" sprite="awake" /> <expect object="eye2" sprite="awake" />
+    <expect object="eye3" sprite="awake" /> <expect object="eye4" sprite="awake" />
+  </test>
+
+  <test name="too-far-round">
+    <says>nor does any see what is beside it, or under it</says>
+    <set variable="hare.x">300</set> <set variable="hare.y">270</set> <wait>0.2</wait>
+    <expect object="eye1" sprite="asleep" /> <expect object="eye2" sprite="asleep" />
+    <expect object="eye3" sprite="asleep" /> <expect object="eye4" sprite="asleep" />
+  </test>
+
+  <test name="lanterns">
+    <says>each lantern lights what is in the open and not what is behind a pillar</says>
+    <wait>0.1</wait>
+    <expect object="stone1"><shown /></expect> <expect object="stone2"><shown /></expect>
+    <expect object="stone3"><shown /></expect>
+    <expect object="stone4"><hidden /></expect> <expect object="stone5"><shown /></expect>
+  </test>
+</tests>
