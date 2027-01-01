@@ -783,7 +783,6 @@ namespace xge
 			object.mirror.on = true;
 			object.mirror.way = writtenObject.mirror == "right" ? Direction::Right : Direction::Left;
 			object.mirror.goingLeft = object.facing == Direction::Left;
-			object.looks.set->flips = flipsOf(object);
 			object.faceMirror();
 		}
 

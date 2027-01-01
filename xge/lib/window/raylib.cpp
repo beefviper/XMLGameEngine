@@ -10,7 +10,6 @@
 #include "picture/color.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <memory>
 #include <cstdlib>
@@ -83,7 +82,6 @@ namespace xge
 		// Not raylib's own WHITE macro: it expands to an unqualified
 		// `Color{...}` literal, which inside namespace xge resolves to
 		// xge::Color instead of the global raylib ::Color it actually means.
-		constexpr ::Color kWhite{ 255, 255, 255, 255 };
 	}
 
 	RaylibWindow::RaylibWindow(const WindowDesc& windowDesc)
@@ -129,7 +127,6 @@ namespace xge
 	{
 		if (isOpenFlag)
 		{
-			visuals.clear();
 			textures.forEach([](Texture2D& texture) { if (texture.id != 0) { UnloadTexture(texture); } });
 			textures.clear();
 
@@ -157,14 +154,6 @@ namespace xge
 	void RaylibWindow::toggleFullscreen()
 	{
 		ToggleFullscreen();
-	}
-
-	void RaylibWindow::init(std::vector<Object>& objects)
-	{
-		for (auto& object : objects)
-		{
-			build(object, visuals[object.name]);
-		}
 	}
 
 	std::vector<std::pair<KeyCode, bool>> RaylibWindow::pollEvents()
@@ -231,31 +220,22 @@ namespace xge
 		ClearBackground(toRaylibColor(colorFromName(colorName)));
 	}
 
-	void RaylibWindow::prepare(Object& object)
+	void RaylibWindow::show(const Shown& shown)
 	{
-		CachedVisual& visual = visuals[object.name];
-
-		if (object.drawn.visualDirty || !visual.built || (object.drawnAtScale() && visual.drawnAt != pictureScale()))
-		{
-			build(object, visual);
-		}
-	}
-
-	void RaylibWindow::draw(Object& object)
-	{
-		prepare(object);
-		CachedVisual& visual = visuals[object.name];
-		if (visual.texture.id == 0)
+		const Texture2D& texture = textureOf(shown);
+		if (texture.id == 0)
 		{
 			return;
 		}
 
-		// Stretched over the object's size in the game's pixels, scale window
-		// pixels to each of them (<window><scale>).
-		const Vector2f size = object.pictureSize();
-		const ::Rectangle source{ 0.0f, 0.0f, static_cast<float>(visual.texture.width), static_cast<float>(visual.texture.height) };
-		const ::Rectangle where{ std::floor(object.position.x) * scale, std::floor(object.position.y) * scale, size.x * scale, size.y * scale };
-		DrawTexturePro(visual.texture, source, where, ::Vector2{ 0.0f, 0.0f }, 0.0f, kWhite);
+		// In window pixels, scale to each of the game's (<window><scale>),
+		// and turned about its middle. A source of less than no width is
+		// raylib's way to flip one.
+		const auto wide = static_cast<float>(texture.width);
+		const ::Rectangle source{ 0.0f, 0.0f, shown.flipped ? -wide : wide, static_cast<float>(texture.height) };
+		const ::Vector2 middle{ shown.size.x * scale / 2.0f, shown.size.y * scale / 2.0f };
+		const ::Rectangle where{ shown.position.x * scale + middle.x, shown.position.y * scale + middle.y, shown.size.x * scale, shown.size.y * scale };
+		DrawTexturePro(texture, source, where, middle, shown.degrees, toRaylibColor(shown.tint));
 	}
 
 	float RaylibWindow::fit() const
@@ -304,14 +284,14 @@ namespace xge
 		return bitmap;
 	}
 
-	// The engine's picture of the object, at pictureScale().
-	void RaylibWindow::build(Object& object, CachedVisual& visual)
+	void RaylibWindow::ready(const Shown& shown)
 	{
-		object.drawn.visualDirty = false;
-		visual.drawnAt = pictureScale();
-		visual.built = true;
-		const bool smooth = object.drawnAtScale();
-		visual.texture = textures.of(pictureOf(object), [&](const Bitmap& picture, Texture2D& made)
+		textureOf(shown);
+	}
+
+	const Texture2D& RaylibWindow::textureOf(const Shown& shown)
+	{
+		return textures.of(shown.picture, [&](const Bitmap& picture, Texture2D& made)
 		{
 			if (picture.rgba.empty())
 			{
@@ -343,7 +323,7 @@ namespace xge
 
 			if (made.id != 0)
 			{
-				SetTextureFilter(made, smooth ? TEXTURE_FILTER_BILINEAR : TEXTURE_FILTER_POINT);
+				SetTextureFilter(made, shown.smooth ? TEXTURE_FILTER_BILINEAR : TEXTURE_FILTER_POINT);
 			}
 		});
 	}

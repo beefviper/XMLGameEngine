@@ -13,6 +13,7 @@
 // Small games are written to a scratch file and loaded by a real xge::Game,
 // and frames are played with Game::updateObjects(xge::kSixtieth); none of it needs a window.
 
+#include "as_shown.h"
 #include "scratch.h"
 #include "file_text.h"
 #include "picture/bitmap.h"
@@ -503,7 +504,7 @@ TEST_CASE("a picture is turned a whole degree at a time, and a full circle is no
 	CHECK(different > 300);
 }
 
-TEST_CASE("an object keeps the one original, and draws a turned copy only when the whole degree changes", "[bitmap][heading][xml]")
+TEST_CASE("an object keeps the one original, and turns it to the nearest whole degree with no copy", "[bitmap][heading][xml]")
 {
 	Loaded loaded{ gameXml(objectWith(kCorner, "", "<heading>0</heading>"), "<show object=\"thing\" />") };
 	Object& thing = loaded.game.object("thing");
@@ -517,19 +518,23 @@ TEST_CASE("an object keeps the one original, and draws a turned copy only when t
 	const auto drawn = thing.drawn.bitmap;
 	CHECK(thing.drawn.turnedDegrees == 30);
 
-	// Less than half a degree away: the same picture, nothing marked.
+	// Less than half a degree away: as it was.
 	thing.drawn.visualDirty = false;
 	thing.heading = 30.4f;
 	thing.showHeading();
 	CHECK(thing.drawn.bitmap == drawn);
 	CHECK_FALSE(thing.drawn.visualDirty);
 
-	// A degree on: a new one.
+	CHECK(thing.drawn.turnedDegrees == 30);
+
+	// A degree on: the same picture, turned further, and still none made.
+	const std::size_t held = loaded.game.resources().pictureCount();
 	thing.heading = 31.0f;
 	thing.showHeading();
-	CHECK(thing.drawn.bitmap != drawn);
+	CHECK(thing.drawn.bitmap == drawn);
 	CHECK(thing.drawn.turnedDegrees == 31);
-	CHECK(thing.drawn.visualDirty);
+	CHECK_FALSE(thing.drawn.visualDirty);
+	CHECK(loaded.game.resources().pictureCount() == held);
 
 	// Round the top of the circle and back to 0.
 	thing.heading = 359.6f;
@@ -553,12 +558,11 @@ TEST_CASE("an object with a <heading> can be a bitmap: drawn once, then turned t
 	CHECK(thing.size.x == 5.0f);
 	CHECK(thing.size.y == 5.0f);
 
-	thing.drawn.visualDirty = false;
 	thing.heading = 90.0f;
 	thing.showHeading();
 	CHECK(thing.drawn.turnedDegrees == 90);
-	CHECK(thing.drawn.bitmap->solidAt(3, 1));
-	CHECK(thing.drawn.visualDirty);
+	CHECK(asShown(thing).solidAt(3, 1));
+	CHECK(thing.pictureTouchesAt(3, 1));
 }
 
 TEST_CASE("a bitmap that turns can be tested by its pixels at the heading it faces", "[bitmap][heading][xml]")
@@ -566,8 +570,8 @@ TEST_CASE("a bitmap that turns can be tested by its pixels at the heading it fac
 	Loaded loaded{ gameXml(objectWith(kCorner, "", "<heading>180</heading>"), "<show object=\"thing\" />") };
 	Object& thing = loaded.game.object("thing");
 
-	CHECK(thing.drawn.bitmap->solidAt(3, 3));
-	CHECK_FALSE(thing.drawn.bitmap->solidAt(1, 1));
+	CHECK(thing.pictureTouchesAt(3, 3));
+	CHECK_FALSE(thing.pictureTouchesAt(1, 1));
 }
 
 // -------------------------------------------------------------- animation
@@ -1201,28 +1205,28 @@ TEST_CASE("an animated object that turns keeps its picture and its heading toget
 	REQUIRE(thing.drawn.turnables.size() == 2);
 	CHECK(thing.drawn.turnables[0]->at(0.0f).width == thing.drawn.turnables[1]->at(0.0f).width);
 	CHECK(thing.drawn.turnables[0]->at(0.0f).rgba != thing.drawn.turnables[1]->at(0.0f).rgba);
-	CHECK(thing.drawn.bitmap->rgba == thing.drawn.turnables[0]->at(0.0f).rgba);
+	CHECK(asShown(thing).rgba == thing.drawn.turnables[0]->at(0.0f).rgba);
 
 	// Turning keeps the picture that is showing.
 	thing.heading = 90.0f;
 	thing.showHeading();
-	CHECK(thing.drawn.bitmap->rgba == thing.drawn.turnables[0]->at(90.0f).rgba);
+	CHECK(asShown(thing).rgba == thing.drawn.turnables[0]->at(90.0f).rgba);
 
 	// The next picture comes up at the heading it is facing.
 	frames(game, 30);
-	CHECK(thing.drawn.bitmap->rgba == thing.drawn.turnables[1]->at(90.0f).rgba);
+	CHECK(asShown(thing).rgba == thing.drawn.turnables[1]->at(90.0f).rgba);
 
 	thing.heading = 181.0f;
 	thing.showHeading();
-	CHECK(thing.drawn.bitmap->rgba == thing.drawn.turnables[1]->at(181.0f).rgba);
+	CHECK(asShown(thing).rgba == thing.drawn.turnables[1]->at(181.0f).rgba);
 
 	frames(game, 30);
-	CHECK(thing.drawn.bitmap->rgba == thing.drawn.turnables[0]->at(181.0f).rgba);
+	CHECK(asShown(thing).rgba == thing.drawn.turnables[0]->at(181.0f).rgba);
 
 	// A reset faces it as it started, and starts the animation again.
 	game.resetAll();
 	CHECK(thing.heading == 0.0f);
-	CHECK(thing.drawn.bitmap->rgba == thing.drawn.turnables[0]->at(0.0f).rgba);
+	CHECK(asShown(thing).rgba == thing.drawn.turnables[0]->at(0.0f).rgba);
 }
 
 // -------------------------------------------------------------- Prism Fall

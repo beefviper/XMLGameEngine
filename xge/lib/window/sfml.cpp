@@ -115,14 +115,6 @@ namespace xge
 		fitView();
 	}
 
-	void SFMLWindow::init(std::vector<Object>& objects)
-	{
-		for (auto& object : objects)
-		{
-			build(object, visuals[object.name]);
-		}
-	}
-
 	std::vector<std::pair<KeyCode, bool>> SFMLWindow::pollEvents()
 	{
 		std::vector<std::pair<KeyCode, bool>> events;
@@ -201,24 +193,17 @@ namespace xge
 		window.clear(sf::Color(c.r, c.g, c.b, c.a));
 	}
 
-	void SFMLWindow::prepare(Object& object)
+	void SFMLWindow::show(const Shown& shown)
 	{
-		CachedVisual& visual = visuals[object.name];
-
-		if (object.drawn.visualDirty || !visual.sprite || (object.drawnAtScale() && visual.drawnAt != pictureScale()))
-		{
-			build(object, visual);
-		}
-	}
-
-	void SFMLWindow::draw(Object& object)
-	{
-		prepare(object);
-		CachedVisual& visual = visuals[object.name];
-
-		// Set every frame: an object moves without its picture changing.
-		visual.sprite->setPosition({ object.position.x, object.position.y });
-		window.draw(*visual.sprite);
+		const sf::Texture& texture = textureOf(shown);
+		const sf::Vector2f across{ static_cast<float>(texture.getSize().x), 0.0f };
+		const sf::Vector2f down{ 0.0f, static_cast<float>(texture.getSize().y) };
+		const sf::Vector2f inPicture[4] = { {}, across, down, across + down };
+		const sf::Color tint(shown.tint.r, shown.tint.g, shown.tint.b, shown.tint.a);
+		const std::array<Vector2f, 4> corners = cornersOf(shown);
+		sf::Vertex vertices[4];
+		for (std::size_t i = 0; i < 4; ++i) { vertices[i] = { { corners[i].x, corners[i].y }, tint, inPicture[i] }; }
+		window.draw(vertices, 4, sf::PrimitiveType::TriangleStrip, sf::RenderStates(&texture));
 	}
 
 	void SFMLWindow::display()
@@ -349,35 +334,28 @@ namespace xge
 		return bitmap;
 	}
 
-	// The engine's picture of the object, as a texture stretched over the
-	// object's size in the game's pixels.
-	void SFMLWindow::build(Object& object, CachedVisual& visual)
+	void SFMLWindow::ready(const Shown& shown)
 	{
-		const bool smooth = object.drawnAtScale();
-		const sf::Texture& texture = textures.of(pictureOf(object), [&](const Bitmap& picture, sf::Texture& made)
+		textureOf(shown);
+	}
+
+	const sf::Texture& SFMLWindow::textureOf(const Shown& shown)
+	{
+		return textures.of(shown.picture, [&](const Bitmap& picture, sf::Texture& made)
 		{
 			const auto width = static_cast<unsigned int>(std::max(picture.width, 1));
 			const auto height = static_cast<unsigned int>(std::max(picture.height, 1));
 			if (picture.rgba.empty())
 			{
 				const std::uint8_t clear[4] = { 0, 0, 0, 0 };
-				if (!made.resize({ 1, 1 })) { warn("SFML: failed to make a texture for '", object.name, "'"); }
+				if (!made.resize({ 1, 1 })) { warn("SFML: failed to make a texture for '", shown.of, "'"); }
 				made.update(clear);
 			}
 			else if (!made.loadFromImage(sf::Image(sf::Vector2u(width, height), picture.rgba.data())))
 			{
-				warn("SFML: failed to make a texture from the picture of '", object.name, "'");
+				warn("SFML: failed to make a texture from the picture of '", shown.of, "'");
 			}
-			made.setSmooth(smooth);
+			made.setSmooth(shown.smooth);
 		});
-
-		visual.sprite = std::make_unique<sf::Sprite>(texture);
-		const Vector2f size = object.pictureSize();
-		const sf::Vector2u made = texture.getSize();
-		visual.sprite->setScale({ size.x / static_cast<float>(made.x), size.y / static_cast<float>(made.y) });
-		visual.sprite->setPosition({ object.position.x, object.position.y });
-		visual.drawnAt = pictureScale();
-
-		object.drawn.visualDirty = false;
 	}
 }

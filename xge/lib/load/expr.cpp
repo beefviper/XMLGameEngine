@@ -234,9 +234,8 @@ namespace xge
 
 		bool sameLookSet(const Object::LookSet& a, const Object::LookSet& b)
 		{
-			const bool sameFlips = a.flips == b.flips || (a.flips && b.flips && *a.flips == *b.flips);
 			return a.first == b.first && a.hasPoses == b.hasPoses && a.poses == b.poses && a.hasJoins == b.hasJoins && a.joins == b.joins
-				&& a.changed == b.changed && sameFlips && sameLooks(a.all, b.all)
+				&& a.changed == b.changed && sameLooks(a.all, b.all)
 				&& std::equal(a.palettes.begin(), a.palettes.end(), b.palettes.begin(), b.palettes.end(), samePalette);
 		}
 	}
@@ -827,7 +826,6 @@ namespace xge
 		Object made = makeObject(written, first, from.layout.cellOffset, from.kind->collisionData.lockstep);
 		made.looks.set->palettes = from.looks.set->palettes;
 		made.looks.worn = from.looks.worn;
-		if (made.mirror.on) { made.looks.set->flips = from.looks.set->flips; }
 		return made;
 	}
 

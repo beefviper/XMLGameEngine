@@ -50,9 +50,10 @@ namespace xge
 			return made;
 		}
 
-		// The picture flipped left to right (a <mirror>'s), made once; the
-		// flip of that is the picture again.
-		PictureId flippedLeftRight(PictureId picture);
+		// How many pictures have been let go of so far, and whether the one
+		// of this number is: a window then lets go of its texture.
+		std::size_t letGo() const noexcept { return released; }
+		bool isLetGo(std::uint32_t index) const noexcept { return index >= 1 && index <= pictures.size() && !pictures[index - 1].bitmap; }
 
 		// One object's own picture, which nothing else shows (a picture with
 		// holes cut in it, a tether's line): drawn again in place by
@@ -107,6 +108,7 @@ namespace xge
 
 		std::deque<PictureId::Held> pictures;   // [0] is id 1
 		Bitmap spare;                           // what redraw draws in
+		std::size_t released{};
 		bool trying{ false };
 		std::vector<std::pair<std::uint32_t, PictureId::Held>> changedInTry;   // each picture as it was, by index
 		std::vector<std::uint32_t> madeInTry;

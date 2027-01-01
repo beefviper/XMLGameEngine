@@ -27,7 +27,7 @@ A map drawn as rows of characters could be shown in other ways than straight dow
 
 - **1, 6 and 7 are here.** Hexagons are cells that join six ways, not only a way of drawing.
 - **2 to 5 are one feature.** Three pairs of numbers say them all: where one tile across, one tile down and one unit of height go on the screen. A thing keeps its size wherever it stands, so pictures are drawn once. They fit on one screen and need no camera.
-- **8 to 10 shrink with distance.** They need a place to look from, which is a camera, and pictures stretched as they are drawn ([plan, block H](../plan.md#h-drawn-by-the-graphics-card)). Each is a way of drawing of its own, though 8 and 10 still read an ordinary map.
+- **8 to 10 shrink with distance.** They need a place to look from, which is a camera, and pictures stretched as they are drawn ([the graphics card](75-the-graphics-card.md) does that). Each is a way of drawing of its own, though 8 and 10 still read an ordinary map.
 
 ## What 2 to 5 need besides
 

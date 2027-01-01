@@ -10,7 +10,7 @@ The prototype was hard-wired to Xerces and SFML. Each library sits behind an int
 
 - Dropping some to save upkeep was proposed and rejected.
 - Lower-level ones were wanted beside the friendly ones (OpenGL, Vulkan, Direct3D 9 to 12), and Xerces as the full validator with a lighter built-in one behind the other parsers is intended.
-- A backend is cheap: with text and image files made by the engine, it only opens a window, shows bitmaps and reads keys, and a test opens every one built (`test_backends.cpp`). The next is added the way Direct3D 9 to 12 and Vulkan were, one small file at a time.
+- A backend is cheap: with text and image files made by the engine, it only opens a window, shows bitmaps (turned, mirrored and tinted) and reads keys, and a test opens every one built (`test_backends.cpp`). The next is added the way Direct3D 9 to 12 and Vulkan were, one small file at a time.
 
 ## XML: `XmlDocument` and `XmlNode`
 
@@ -29,7 +29,7 @@ The prototype was hard-wired to Xerces and SFML. Each library sits behind an int
 
 ## Window and sound
 
-- **`Window`** speaks only in engine terms (`Object`, `KeyCode`, `Color`): `init`, `pollEvents`, `controls`, `clear`, `prepare`, `draw`, `display`, `setTitle`. Every picture is made by the engine (`Window::pictureOf`; plutovg reads fonts and image files and fills circles), so a window shows only bitmaps. Every library opens a window of its own and throws if it cannot start. What a window must do is a numbered contract in [the engine](../reference/engine.md#what-a-window-must-do).
+- **`Window`** speaks only in engine terms (`Object`, `KeyCode`, `Color`): `init`, `pollEvents`, `controls`, `clear`, `prepare`, `draw`, `display`, `setTitle`, and for a library to fill in, `ready` and `show` ([one picture and how to show it](75-the-graphics-card.md)). Every picture is made by the engine (plutovg reads fonts and image files and fills circles), so a window shows only bitmaps. Every library opens a window of its own and throws if it cannot start. What a window must do is a numbered contract in [the engine](../reference/engine.md#what-a-window-must-do).
 - **Text and shapes are drawn by the engine**, so they look and measure the same in every window and a window holds no font or drawing code ([text](32-text.md)). Circles had been filled four ways: SFML's polygon, Qt's smoothed ellipse, and a hard pixel test in SDL2 and OpenGL.
 - **A window measures nothing.** Every size is known when the game loads, so a window only turns finished bitmaps into textures and changes nothing on an object but `drawn.visualDirty`.
 - **`Audio`**: `load`, `play`, `loop`, `stop`, `stopAll`, `update` ([sound](33-sound.md)).
@@ -42,8 +42,8 @@ The prototype was hard-wired to Xerces and SFML. Each library sits behind an int
 - **Direct3D 9** (older machines): the same rectangles drawn by the fixed pipeline, already in the window's pixels, so no shaders and no compiler. Managed textures outlive a reset, so a resize or a lost device needs only `Reset`. The device is made with `FPU_PRESERVE`: without it Direct3D 9 drops the whole program's sums to single precision.
 - **One Win32 window** (`window/win32.cpp`) serves every Direct3D backend: its messages, keys, XInput pads, and where the game is fitted in it. A Direct3D backend adds only its drawing.
 - **Vulkan** opens its window with GLFW, not Win32, so it runs on Linux too and is built and tested there (Mesa's software driver under Xvfb, with the validation layer) before Windows sees it. No SDK: volk finds the driver's library at run time, Khronos's headers are fetched, and the two shaders are kept in the source as SPIR-V words, with their GLSL beside them. One frame in flight; a picture replaced while drawing is let go once that frame is done.
-- **Direct3D 12** has Vulkan's shape on the shared Win32 window: one frame in flight behind a fence, pictures copied up through an upload buffer, each a slot in one shader-visible heap, the same rectangle drawn from four corners with no vertex buffer, and both samplers fixed in the root signature (a constant picks one). Its shaders are compiled when the window opens, as Direct3D 11's. A Debug build turns on the debug layer when Windows has it ("Graphics Tools"). It cannot be built off Windows, so it is written blind and tested by the author.
-- **Direct3D 10** (Windows Vista and 7 machines without 11): Direct3D 11's window line for line, since 11 grew out of 10. The device does the drawing itself (no device context), and the shaders compile for shader model 4. Written blind, like Direct3D 12.
+- **Direct3D 12** has Vulkan's shape on the shared Win32 window: one frame in flight behind a fence, pictures copied up through an upload buffer, each a slot in one shader-visible heap, the same rectangle drawn from four corners with no vertex buffer, and both samplers fixed in the root signature (a constant picks one). Its shaders are compiled when the window opens, as Direct3D 11's. A Debug build turns on the debug layer when Windows has it ("Graphics Tools"). Off Windows it can be built with MinGW and run under Wine, as the other three ([how](../agents/tools.md#build)); the author tests it on Windows.
+- **Direct3D 10** (Windows Vista and 7 machines without 11): Direct3D 11's window line for line, since 11 grew out of 10. The device does the drawing itself (no device context), and the shaders compile for shader model 4.
 
 ### Around them
 

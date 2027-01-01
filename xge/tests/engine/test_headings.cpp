@@ -8,6 +8,7 @@
 // the mistakes a game file can make with headings, drag and spawns, tried with
 // Void Drift.
 
+#include "as_shown.h"
 #include "scratch.h"
 #include "file_text.h"
 #include "picture/bitmap.h"
@@ -317,27 +318,26 @@ TEST_CASE("the picture shown and tested is the one for the heading", "[voiddrift
 {
 	Field field;
 	Object& ship = field.ship();
-	const auto upright = ship.drawn.bitmap;
+	const Bitmap upright = asShown(ship);
 
-	// 22 frames at 4 degrees is 88: very nearly a quarter turn, and a different
-	// picture; the visual is marked to be rebuilt.
-	ship.drawn.visualDirty = false;
+	// 22 frames at 4 degrees is 88: very nearly a quarter turn, and turned from
+	// the same picture.
 	field.key("right", true);
 	field.frames(22);
 	field.key("right", false);
 
-	CHECK(ship.drawn.bitmap != upright);
-	CHECK(ship.drawn.visualDirty);
-	CHECK(ship.drawn.bitmap->width == upright->width);
-	CHECK(ship.drawn.bitmap->height == upright->height);
+	const Bitmap turned = asShown(ship);
+	CHECK(turned.rgba != upright.rgba);
+	CHECK(turned.width == upright.width);
+	CHECK(turned.height == upright.height);
 
 	// It is drawn at the heading to the nearest whole degree, 88, which is all
 	// but a quarter turn: the nose is the right-most pixel, near the middle.
 	CHECK(ship.drawn.turnedDegrees == 88);
-	CHECK(ship.drawn.bitmap->rgba == ship.drawn.turnables[0]->at(88.0f).rgba);
-	const Extent nose = extentOf(*ship.drawn.bitmap);
-	const int middle = ship.drawn.bitmap->height / 2;
-	CHECK((ship.drawn.bitmap->solidAt(nose.right, middle - 1) || ship.drawn.bitmap->solidAt(nose.right, middle) || ship.drawn.bitmap->solidAt(nose.right, middle + 1)));
+	CHECK(turned.rgba == ship.drawn.turnables[0]->at(88.0f).rgba);
+	const Extent nose = extentOf(turned);
+	const int middle = turned.height / 2;
+	CHECK((turned.solidAt(nose.right, middle - 1) || turned.solidAt(nose.right, middle) || turned.solidAt(nose.right, middle + 1)));
 	CHECK(nose.right - nose.left > nose.bottom - nose.top);
 
 	// A full turn comes back to the first picture.
@@ -345,7 +345,7 @@ TEST_CASE("the picture shown and tested is the one for the heading", "[voiddrift
 	field.frames(68); // 88 + 272 = 360
 	field.key("right", false);
 	CHECK_THAT(ship.heading, WithinAbs(0.0f, 1e-2f));
-	CHECK(ship.drawn.bitmap->rgba == upright->rgba);
+	CHECK(asShown(ship).rgba == upright.rgba);
 }
 
 TEST_CASE("held thrust shows the flickering flame, turned with the ship; letting go puts it out", "[voiddrift][heading]")
@@ -355,33 +355,33 @@ TEST_CASE("held thrust shows the flickering flame, turned with the ship; letting
 	Object& ship = field.ship();
 	const Vector2f size = ship.size;
 	CHECK(ship.lookName() == "coasting");
-	const auto coasting = ship.drawn.bitmap;
+	const Bitmap coasting = asShown(ship);
 
 	// Turned a quarter, then thrust: the flame shows at that heading, and
 	// flickers with the plain ship every three frames.
 	field.key("right", true);
 	field.frames(22);
 	field.key("right", false);
-	const auto turned = ship.drawn.bitmap;
+	const Bitmap turned = asShown(ship);
 	field.key("thrust", true);
 	field.frames(1);
 	CHECK(ship.lookName() == "burning");
-	CHECK(ship.drawn.bitmap != turned);
-	CHECK(ship.drawn.bitmap->rgba == ship.drawn.turnables[0]->at(88.0f).rgba);
+	CHECK(asShown(ship).rgba != turned.rgba);
+	CHECK(asShown(ship).rgba == ship.drawn.turnables[0]->at(88.0f).rgba);
 	CHECK(ship.size == size);
 	bool flickered = false;
 	for (int i = 0; i < 6; ++i)
 	{
 		field.frames(1);
-		if (ship.drawn.bitmap->rgba == turned->rgba) { flickered = true; }
+		if (asShown(ship).rgba == turned.rgba) { flickered = true; }
 	}
 	CHECK(flickered);
 
 	field.key("thrust", false);
 	field.frames(1);
 	CHECK(ship.lookName() == "coasting");
-	CHECK(ship.drawn.bitmap->rgba == turned->rgba);
-	CHECK(ship.drawn.bitmap->rgba != coasting->rgba);
+	CHECK(asShown(ship).rgba == turned.rgba);
+	CHECK(asShown(ship).rgba != coasting.rgba);
 }
 
 namespace

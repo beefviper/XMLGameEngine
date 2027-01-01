@@ -120,9 +120,9 @@ A `Window` (`window/window.h`) is everything a window library adds. It must:
 
 1. **Open** a window the game's size times its `<scale>`, titled with its name, or throw `std::runtime_error`.
 2. **Keep the game's proportions** when the window is resized: the game's pixels as large as fit, centred, the rest bars.
-3. **Ask each object's picture** in `init()`, and again when `drawn.visualDirty` is set (`prepare()`), then clear it. Sizes are the game's own (`Object::pictureSize`), never the window's.
-4. **Take the picture from the engine, a texture a picture:** `Window::pictureOf(object)` gives every kind as a `PictureId` from the game's `Resources`, so pictures look and measure the same in every window. Keep one texture a picture id (`Window::Textures`), however many objects show it, and make it again only when the picture's `version()` changes. When `pictureScale()` changes, ask again for objects that are `drawnAtScale()`.
-5. **Draw** each object's picture stretched over `pictureSize()` at its `position`, its top left, each frame (`draw()`), after `clear()` with the background colour and before `display()`: smoothed if it is `drawnAtScale()`, hard edged if not.
+3. **Make ready** each object's pictures in `init()`, and again when `drawn.visualDirty` is set (`prepare()`), then clear it: `Window` does this, and calls `ready(shown)` for each. Sizes are the game's own (`Object::pictureSize`), never the window's.
+4. **Keep one texture a picture** (`Window::Textures`), by its `PictureId` from the game's `Resources`, however many objects show it. It is made again only when the picture's `version()` changes, and let go when the game lets go of the picture. When `pictureScale()` changes, objects that are `drawnAtScale()` are asked for again.
+5. **Show what it is given** (`show(shown)`), after `clear()` with the background colour and before `display()`. A `Shown` is a picture, its top left and its size in the game's pixels, turned clockwise about its middle by `degrees`, mirrored left to right if `flipped`, its colours times `tint` (whose alpha is the opacity), smoothed if `smooth` and hard edged if not. `cornersOf(shown)` gives the four corners for a library that takes those.
 6. **Report keys** that went down or up since the last call (`pollEvents()`), as `KeyCode`s, and close itself when asked to.
 7. **Report the mouse and pads** (`controls()`), the mouse in the game's own pixels; a library without them reports nothing.
 8. **Say its size** (`fit()`): how many of its pixels show one of the game's now, and start `pictureScale()` at that when it opens.
@@ -135,11 +135,11 @@ It may assume:
 
 It changes nothing on an object but `drawn.visualDirty`; it draws its texts and shapes into the game's `Resources`, which the engine gives it (`usePictures`). It counts the textures it makes (`texturesMade()`). It may also hand back what it drew (`capture()`), for the test below.
 
-**The window test** (`test_backends.cpp`, hidden: `xgetest "[window]"`) holds every backend built to this list: it opens a 160 by 120 window, draws a bitmap, a rectangle and a circle, reads the pixels back, presses A (xdotool on X, `SendInput` on Windows) and closes. A new backend passes it before it is done.
+**The window test** (`test_backends.cpp`, hidden: `xgetest "[window]"`) holds every backend built to this list: it opens a 160 by 120 window, draws a bitmap, a rectangle and a circle, a picture turned, one mirrored and a line half see-through, reads the pixels back, presses A (xdotool on X, `SendInput` on Windows) and closes. A new backend passes it before it is done.
 
 **Sharp at any size.** Once a window's `fit()` has held still a quarter of a second after a change (`SettledFit`), the engine sets its `pictureScale()`, and text, circles and rectangles are drawn again with that many pixels to each of the game's. While a window is being dragged it stretches what it has. Positions, sizes and touches stay in the game's pixels. Bitmaps and image files keep their own pixels, shown hard edged. SVGs are bitmaps for now, so they stretch.
 
-Design: [backends](../designs/50-backends.md), [gui](../designs/53-gui.md).
+Design: [backends](../designs/50-backends.md), [the graphics card](../designs/75-the-graphics-card.md), [gui](../designs/53-gui.md).
 
 ## Building
 
@@ -243,7 +243,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/ripple.*` | a formation that goes [one at a time](collisions.md#lockstep) |
 | | `play/sums.*` | a game's [`<sums>`](format.md#sums): the table of directions, the rough distance |
 | | `play/numbers.h` | the one-number operations of a value (`sign`, `sine`, `cosine`) |
-| pictures | `picture/bitmap.cpp`, `outline.cpp`, `svg.cpp`, `image.cpp`, `font.cpp`, `color.cpp` | pixels, flips and turns; a tile of a [wall](pictures.md#outlines), by the ones beside it (`game/outlines.cpp` finds those); SVG with lunasvg; picture sheets cut and shrunk (`<pictures>`); text, and the engine's two fonts (`picture/fonts/`, put into the programs by the build); colour names |
+| pictures | `picture/bitmap.cpp`, `outline.cpp`, `svg.cpp`, `image.cpp`, `font.cpp`, `color.cpp` | pixels, flips and turns, and what of a turned drawing is at one pixel (`TurnedDrawing`); a tile of a [wall](pictures.md#outlines), by the ones beside it (`game/outlines.cpp` finds those); SVG with lunasvg; picture sheets cut and shrunk (`<pictures>`); text, and the engine's two fonts (`picture/fonts/`, put into the programs by the build); colour names |
 | resources | `engine/resources.cpp` | `Resources`, one a game (in its `Evaluator`, `Game::resources()`): every picture loaded or made, held once and named by a `PictureId`, which objects hold; each sound's samples, shared by sounds that sound the same and handed to the audio library (`Audio::load`); a sheet's picture while the game loads |
 | | `engine/ahead.cpp`, `engine/workers.*` | the computer that looks ahead (`Engine::Ahead`): plans of held keys tried on a snapshot of the game, the best kept; each round's tries on `Workers`, threads kept for the game, each with its own copy (`Game::makeCopy`) |
 | packages | `engine/package.cpp`, `load/pack.cpp` | any file read, on the disk or in a `.xge` (`wholeFile`); a game packed into one (`packGame`) |

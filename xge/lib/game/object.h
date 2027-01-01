@@ -1511,10 +1511,9 @@ namespace xge
 			// (a <turn> in its actions), get pushed along it (a <thrust>) or fire
 			// along it (a <fire>). A sprite of <line>s or a <bitmap> that has a heading is kept
 			// once as it was written (Drawn::turnables, shared by every object
-			// made from the one definition) and `drawn.bitmap` is that turned to the
-			// heading, to the nearest whole degree, so what is shown and what a
-			// pixel collision tests turn with it - see showHeading. That makes two
-			// pictures an object has to hold, the original and the one it shows.
+			// made from the one definition) and shown, and touched with, at the
+			// heading's nearest whole degree - see showHeading. A graphics card
+			// turns it as it draws, and a touch looks its points up turned back.
 			bool hasHeading{ false };
 
 			// <pivot>: it turns about that point of its picture, not its middle;
@@ -2274,9 +2273,6 @@ namespace xge
 			bool hasJoins{ false };
 			// Changed while it played (Looks::change): no longer as loaded.
 			bool changed{ false };
-			// For a <mirror>: each of its pictures and that picture flipped,
-			// both ways round, made as the game loads.
-			std::shared_ptr<const std::map<PictureId, PictureId>> flips;
 		};
 		struct Looks
 		{
@@ -2303,7 +2299,7 @@ namespace xge
 		// left to right, when `on`; `flipped` is whether they are now.
 		// `goingLeft` is the way across it last went: what keys it holds say,
 		// else the hop or jump it is making, else its velocity (a stop leaves
-		// it as it was). Its pictures flipped are its looks' (LookSet::flips).
+		// it as it was). It is flipped as it is drawn, and as it is touched.
 		struct Mirror
 		{
 			bool on{ false };
@@ -2313,8 +2309,12 @@ namespace xge
 		};
 		Mirror mirror;
 
-		// The picture to show for `picture`: flipped while mirrored.
-		PictureId facingPicture(PictureId shown) const;
+		// Whether its picture, as it shows now (turned, or flipped), touches
+		// at this pixel.
+		bool pictureTouchesAt(int x, int y) const noexcept;
+
+		// The drawing it turns, as it shows; none for one that does not turn.
+		const Turnable* turningDrawing() const noexcept;
 
 		// Flips its picture, if it now goes the other way to the one it
 		// is drawn for (see goingLeft).
@@ -2676,14 +2676,16 @@ namespace xge
 
 			// A sprite of <line>s or a <bitmap> with a heading: as it was
 			// written, shared by every object made from the one definition;
-			// `bitmap` is that turned to the heading (see Object::Turning).
+			// `bitmap` is the square it turns in, with it upright (see
+			// Object::Turning).
 			std::vector<std::shared_ptr<const Turnable>> turnables;
 
-			// What `bitmap` was last drawn at: the whole degrees of the heading and
-			// which of the turnables, so that a heading that has not moved by a
-			// whole degree costs nothing. -1 for nothing drawn yet.
+			// How it shows: the whole degrees of the heading and which of the
+			// turnables, so that a heading that has not moved by a whole
+			// degree costs nothing. -1 for nothing shown yet.
 			int turnedDegrees{ -1 };
 			std::size_t turnedFrame{};
+			TurnedDrawing turned;   // for touches: that one, at those degrees
 		};
 		Drawn drawn;
 

@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <span>
 #include <string>
 #include <map>
@@ -189,6 +190,9 @@ namespace xge
 	// std::invalid_argument for a negative coordinate as rasterizeLines does.
 	Bitmap rasterizeTurned(const std::vector<LineSegment>& lines, float degrees);
 
+	// The point the lines are turned about.
+	std::pair<float, float> middleOfLines(const std::vector<LineSegment>& lines) noexcept;
+
 	// A finished picture turned the same way. Each pixel of the result takes
 	// the colour of the one pixel of the original that lies under it (no
 	// blending), so chunky pixel art stays chunky and what is drawn is exactly
@@ -197,14 +201,55 @@ namespace xge
 	// square. Returns an empty bitmap for an empty picture.
 	Bitmap turnBitmap(const Bitmap& picture, float degrees);
 
+	// A drawing as it is at one heading, with no picture made of it: each
+	// point is looked up in the drawing as it was written. It answers for
+	// exactly the pixels Turnable::at would draw. Good while its Turnable is.
+	class TurnedDrawing
+	{
+	public:
+		// Whether a pixel collision touches with this pixel of the square the
+		// drawing turns in.
+		bool touchesAt(int x, int y) const noexcept;
+
+	private:
+		friend struct Turnable;
+		// A line as it lies in the square: the pixels its ends are stamped
+		// from, and the bar between their middles.
+		struct Line
+		{
+			int fromX{};
+			int fromY{};
+			int toX{};
+			int toY{};
+			int thickness{ 1 };
+			bool drawn{ true };   // its colour is not a clear one
+			bool touchesAt(int x, int y) const noexcept;
+		};
+		struct Lines
+		{
+			int side{};
+			std::vector<Line> lines;
+		};
+
+		const Bitmap* picture{ nullptr };
+		const Lines* turned{ nullptr };
+		float cosine{ 1.0f };
+		float sine{};
+		int side{};
+	};
+
 	// What an object that turns is drawn from, kept once and shared by every
 	// object made from one definition: either a drawing of lines or a picture.
-	// An object keeps just this and the one picture it shows now, and asks for
-	// a new one only when its heading, rounded to a whole degree, changes.
+	// An object keeps just this and the heading it shows, in whole degrees.
 	struct Turnable
 	{
 		std::vector<LineSegment> lines;
 		PictureId picture;
+
+		// Held while either map below is read or added to: a turnable is
+		// shared by copies of the game a computer tries moves on, each on
+		// its own thread.
+		static std::mutex& turning();
 
 		// Where its turned drawings are kept, and the key of the drawing
 		// they are turned from (everything that decides its pixels).
@@ -214,11 +259,18 @@ namespace xge
 		// again.
 		mutable std::map<int, PictureId> asked;
 
-		// The drawing at a whole number of degrees, as at() draws it: made
-		// once by the game's Resources for every object that turns this
-		// drawing (engine/resources.cpp), so a swing or a block of turning
-		// ships goes through the same few.
+		// The drawing's lines at each heading it has been touched with at.
+		mutable std::map<int, TurnedDrawing::Lines> turnedLines;
+
+		// A picture of the drawing at a whole number of degrees, as at()
+		// draws it: made once by the game's Resources for every object that
+		// turns this drawing (engine/resources.cpp). At 0 it is the size of
+		// the thing; at the rest, only what the engine draws itself needs it
+		// (Window::pictureOf): a graphics card turns the one picture.
 		PictureId turned(int degrees) const;
+
+		// The same with no picture made, for touches.
+		TurnedDrawing lookedUp(int degrees) const;
 
 		// The drawing at the heading: the lines turned if there are lines,
 		// otherwise the picture turned.

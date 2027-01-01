@@ -26,14 +26,15 @@ namespace xge
 {
 	namespace
 	{
-		// One rectangle's corner: where it is in the game's pixels, and where
-		// in the picture.
+		// One rectangle's corner: where it is in the game's pixels, where in
+		// the picture, and the picture's tint.
 		struct Corner
 		{
 			float x;
 			float y;
 			float u;
 			float v;
+			float tint[4];
 		};
 
 		// The game's size, for the vertex shader to turn its pixels into
@@ -46,22 +47,23 @@ namespace xge
 		};
 
 		// One textured rectangle: positions in the game's pixels, the picture
-		// as it is (straight alpha, blended over what is there). The same
+		// times its tint (straight alpha, blended over what is there). The same
 		// shaders as Direct3D 11's: shader model 4 is Direct3D 10's own.
 		constexpr char kShaders[] = R"(
 cbuffer Frame : register(b0) { float2 gameSize; float2 unused; };
-struct Corner { float2 position : POSITION; float2 uv : TEXCOORD0; };
-struct Shaded { float4 position : SV_POSITION; float2 uv : TEXCOORD0; };
+struct Corner { float2 position : POSITION; float2 uv : TEXCOORD0; float4 tint : COLOR0; };
+struct Shaded { float4 position : SV_POSITION; float2 uv : TEXCOORD0; float4 tint : COLOR0; };
 Shaded vs(Corner corner)
 {
 	Shaded shaded;
 	shaded.position = float4(corner.position.x / gameSize.x * 2.0 - 1.0, 1.0 - corner.position.y / gameSize.y * 2.0, 0.0, 1.0);
 	shaded.uv = corner.uv;
+	shaded.tint = corner.tint;
 	return shaded;
 }
 Texture2D picture : register(t0);
 SamplerState how : register(s0);
-float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv); }
+float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv) * shaded.tint; }
 )";
 
 		ComPtr<ID3DBlob> compile(const char* entry, const char* target)
@@ -82,14 +84,6 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv); }
 	// and draws, and buffers and textures map themselves.
 	struct Direct3D10Window::Parts
 	{
-		// What an object shows: its picture on the graphics card, which
-		// objects showing the same picture share.
-		struct Visual
-		{
-			ComPtr<ID3D10ShaderResourceView> picture;
-			float drawnAt{ 0.0f };   // the pictureScale it was drawn at
-		};
-
 		Parts(Window& owner, const WindowDesc& windowDesc) : frame(windowDesc, "Direct3D 10"), textures(owner) {}
 
 		Win32Window frame;
@@ -108,7 +102,6 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv); }
 		ComPtr<ID3D10RasterizerState> rasterizer;
 
 		Window::Textures<ComPtr<ID3D10ShaderResourceView>> textures;
-		std::unordered_map<Name, Visual> visuals;  // by object name
 
 		void makeTarget()
 		{
@@ -145,12 +138,11 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv); }
 			return port;
 		}
 
-		void build(Object& object, float scale, PictureId showing)
+		// The picture on the card, which all that show it share; none for an
+		// empty one.
+		const ComPtr<ID3D10ShaderResourceView>& pictureOf(const Shown& shown)
 		{
-			object.drawn.visualDirty = false;
-			Visual& visual = visuals[object.name];
-			visual.drawnAt = scale;
-			visual.picture = textures.of(showing, [this](const Bitmap& picture, ComPtr<ID3D10ShaderResourceView>& made) { made = cardPicture(picture); });
+			return textures.of(shown.picture, [this](const Bitmap& picture, ComPtr<ID3D10ShaderResourceView>& made) { made = cardPicture(picture); });
 		}
 
 		// A picture on the graphics card; none for an empty one.
@@ -204,8 +196,9 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv); }
 		const D3D10_INPUT_ELEMENT_DESC corner[] = {
 			{ "POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 0, D3D10_INPUT_PER_VERTEX_DATA, 0 },
 			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 8, D3D10_INPUT_PER_VERTEX_DATA, 0 },
+			{ "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 16, D3D10_INPUT_PER_VERTEX_DATA, 0 },
 		};
-		p.device->CreateInputLayout(corner, 2, vertexCode->GetBufferPointer(), vertexCode->GetBufferSize(), &p.layout);
+		p.device->CreateInputLayout(corner, 3, vertexCode->GetBufferPointer(), vertexCode->GetBufferSize(), &p.layout);
 
 		D3D10_BUFFER_DESC corners{};
 		corners.ByteWidth = sizeof(Corner) * 4;
@@ -275,7 +268,6 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv); }
 	{
 		Parts& p = *parts;
 		if (!p.frame.handle()) { return; }
-		p.visuals.clear();
 		p.textures.clear();
 		if (p.device) { p.device->ClearState(); }
 		p.frame.destroy();
@@ -299,14 +291,6 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv); }
 	void Direct3D10Window::toggleFullscreen()
 	{
 		parts->frame.toggleFullscreen();
-	}
-
-	void Direct3D10Window::init(std::vector<Object>& objects)
-	{
-		for (auto& object : objects)
-		{
-			parts->build(object, pictureScale(), pictureOf(object));
-		}
 	}
 
 	std::vector<std::pair<KeyCode, bool>> Direct3D10Window::pollEvents()
@@ -348,42 +332,32 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv); }
 		p.device->PSSetShader(p.pixelShader.Get());
 	}
 
-	void Direct3D10Window::prepare(Object& object)
+	void Direct3D10Window::ready(const Shown& shown)
 	{
-		Parts& p = *parts;
-		const auto found = p.visuals.find(object.name);
-		if (object.drawn.visualDirty || found == p.visuals.end() || (object.drawnAtScale() && found->second.drawnAt != pictureScale()))
-		{
-			p.build(object, pictureScale(), pictureOf(object));
-		}
+		parts->pictureOf(shown);
 	}
 
-	void Direct3D10Window::draw(Object& object)
+	void Direct3D10Window::show(const Shown& shown)
 	{
-		prepare(object);
 		Parts& p = *parts;
-		const Parts::Visual& visual = p.visuals[object.name];
-		if (!visual.picture) { return; }
+		const ComPtr<ID3D10ShaderResourceView>& picture = p.pictureOf(shown);
+		if (!picture) { return; }
 
-		// Whole game pixels, so a picture is never sampled between two of
-		// its pixels; stretched over the object's size.
-		const Vector2f size = object.pictureSize();
-		const float x0 = std::floor(object.position.x);
-		const float y0 = std::floor(object.position.y);
-		const Corner corners[4] = {
-			{ x0, y0, 0.0f, 0.0f },
-			{ x0 + size.x, y0, 1.0f, 0.0f },
-			{ x0, y0 + size.y, 0.0f, 1.0f },
-			{ x0 + size.x, y0 + size.y, 1.0f, 1.0f },
-		};
+		const std::array<Vector2f, 4> places = cornersOf(shown);
+		Corner corners[4];
+		for (std::size_t i = 0; i < 4; ++i)
+		{
+			corners[i] = { places[i].x, places[i].y, i % 2 == 0 ? 0.0f : 1.0f, i < 2 ? 0.0f : 1.0f,
+				{ shown.tint.r / 255.0f, shown.tint.g / 255.0f, shown.tint.b / 255.0f, shown.tint.a / 255.0f } };
+		}
 		void* mapped = nullptr;
 		if (FAILED(p.corners->Map(D3D10_MAP_WRITE_DISCARD, 0, &mapped))) { return; }
 		std::memcpy(mapped, corners, sizeof(corners));
 		p.corners->Unmap();
 
-		ID3D10ShaderResourceView* pictures[] = { visual.picture.Get() };
+		ID3D10ShaderResourceView* pictures[] = { picture.Get() };
 		p.device->PSSetShaderResources(0, 1, pictures);
-		ID3D10SamplerState* samplers[] = { object.drawnAtScale() ? p.smooth.Get() : p.hardEdges.Get() };
+		ID3D10SamplerState* samplers[] = { shown.smooth ? p.smooth.Get() : p.hardEdges.Get() };
 		p.device->PSSetSamplers(0, 1, samplers);
 		p.device->Draw(4, 0);
 	}

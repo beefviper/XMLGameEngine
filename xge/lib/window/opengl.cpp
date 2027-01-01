@@ -13,7 +13,6 @@
 #include <algorithm>
 #include <GLFW/glfw3.h>
 
-#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <memory>
@@ -80,7 +79,6 @@ namespace xge
 
 		// Everything OpenGL made goes while its context is current.
 		glfwMakeContextCurrent(window);
-		visuals.clear();
 		textures.forEach([](unsigned int& texture) { if (texture) { glDeleteTextures(1, &texture); } });
 		textures.clear();
 
@@ -134,14 +132,6 @@ namespace xge
 		}
 		glfwGetWindowPos(window, &windowedX, &windowedY);
 		glfwSetWindowMonitor(window, glfwGetPrimaryMonitor(), 0, 0, width * scale, height * scale, GLFW_DONT_CARE);
-	}
-
-	void OpenGLWindow::init(std::vector<Object>& objects)
-	{
-		for (auto& object : objects)
-		{
-			build(object, visuals[object.name]);
-		}
 	}
 
 	Controls OpenGLWindow::controls()
@@ -200,44 +190,19 @@ namespace xge
 		glClear(GL_COLOR_BUFFER_BIT);
 
 		glEnable(GL_TEXTURE_2D);
-		glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 	}
 
-	void OpenGLWindow::prepare(Object& object)
+	void OpenGLWindow::show(const Shown& shown)
 	{
-		CachedVisual& visual = visuals[object.name];
-
-		if (object.drawn.visualDirty || !visual.texture || (object.drawnAtScale() && visual.drawnAt != pictureScale()))
-		{
-			build(object, visual);
-		}
-	}
-
-	void OpenGLWindow::draw(Object& object)
-	{
-		prepare(object);
-		CachedVisual& visual = visuals[object.name];
-
-		if (!visual.texture)
-		{
-			return;
-		}
-
-		// Whole game pixels, as the SDL2 backend draws them: a texture
-		// sampled halfway between two pixels is smeared. Stretched over the
-		// object's size in the game's pixels.
-		const Vector2f size = object.pictureSize();
-		const float x0 = std::floor(object.position.x);
-		const float y0 = std::floor(object.position.y);
-		const float x1 = x0 + size.x;
-		const float y1 = y0 + size.y;
-
-		glBindTexture(GL_TEXTURE_2D, visual.texture);
-		glBegin(GL_QUADS);
-		glTexCoord2f(0.0f, 0.0f); glVertex2f(x0, y0);
-		glTexCoord2f(1.0f, 0.0f); glVertex2f(x1, y0);
-		glTexCoord2f(1.0f, 1.0f); glVertex2f(x1, y1);
-		glTexCoord2f(0.0f, 1.0f); glVertex2f(x0, y1);
+		const unsigned int texture = textureOf(shown);
+		const std::array<Vector2f, 4> corners = cornersOf(shown);
+		glBindTexture(GL_TEXTURE_2D, texture);
+		glColor4ub(shown.tint.r, shown.tint.g, shown.tint.b, shown.tint.a);
+		glBegin(GL_TRIANGLE_STRIP);
+		glTexCoord2f(0.0f, 0.0f); glVertex2f(corners[0].x, corners[0].y);
+		glTexCoord2f(1.0f, 0.0f); glVertex2f(corners[1].x, corners[1].y);
+		glTexCoord2f(0.0f, 1.0f); glVertex2f(corners[2].x, corners[2].y);
+		glTexCoord2f(1.0f, 1.0f); glVertex2f(corners[3].x, corners[3].y);
 		glEnd();
 	}
 
@@ -287,13 +252,15 @@ namespace xge
 		return bitmap;
 	}
 
-	// The engine's picture of the object, at pictureScale().
-	void OpenGLWindow::build(Object& object, CachedVisual& visual)
+	void OpenGLWindow::ready(const Shown& shown)
 	{
-		object.drawn.visualDirty = false;
-		visual.drawnAt = pictureScale();
-		const GLint filter = object.drawnAtScale() ? GL_LINEAR : GL_NEAREST;
-		visual.texture = textures.of(pictureOf(object), [&](const Bitmap& picture, unsigned int& made)
+		textureOf(shown);
+	}
+
+	unsigned int OpenGLWindow::textureOf(const Shown& shown)
+	{
+		const GLint filter = shown.smooth ? GL_LINEAR : GL_NEAREST;
+		return textures.of(shown.picture, [&](const Bitmap& picture, unsigned int& made)
 		{
 			const Bitmap blank = picture.rgba.empty() ? filledBitmap(1, 1) : Bitmap{};
 			const Bitmap& source = picture.rgba.empty() ? blank : picture;

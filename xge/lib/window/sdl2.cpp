@@ -9,7 +9,6 @@
 #include "game/warning.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <memory>
 #include <cstdlib>
@@ -152,7 +151,6 @@ namespace xge
 			return;
 		}
 
-		visuals.clear();
 		textures.forEach([](SDL_Texture* texture) { if (texture) { SDL_DestroyTexture(texture); } });
 		textures.clear();
 
@@ -258,14 +256,6 @@ namespace xge
 		return controls;
 	}
 
-	void SDL2Window::init(std::vector<Object>& objects)
-	{
-		for (auto& object : objects)
-		{
-			build(object, visuals[object.name]);
-		}
-	}
-
 	std::vector<std::pair<KeyCode, bool>> SDL2Window::pollEvents()
 	{
 		std::vector<std::pair<KeyCode, bool>> events;
@@ -303,31 +293,18 @@ namespace xge
 		SDL_RenderClear(renderer);
 	}
 
-	void SDL2Window::prepare(Object& object)
+	void SDL2Window::show(const Shown& shown)
 	{
-		CachedVisual& visual = visuals[object.name];
-
-		if (object.drawn.visualDirty || !visual.built || (object.drawnAtScale() && visual.drawnAt != pictureScale()))
-		{
-			build(object, visual);
-		}
-	}
-
-	void SDL2Window::draw(Object& object)
-	{
-		prepare(object);
-		CachedVisual& visual = visuals[object.name];
-
-		if (!visual.texture)
+		SDL_Texture* texture = textureOf(shown);
+		if (!texture)
 		{
 			return;
 		}
 
-		// Whole game pixels, so a texture is never sampled between two of
-		// its pixels; stretched over the object's size in the game's pixels.
-		const Vector2f size = object.pictureSize();
-		const SDL_FRect where{ std::floor(object.position.x), std::floor(object.position.y), size.x, size.y };
-		SDL_RenderCopyF(renderer, visual.texture, nullptr, &where);
+		SDL_SetTextureColorMod(texture, shown.tint.r, shown.tint.g, shown.tint.b);
+		SDL_SetTextureAlphaMod(texture, shown.tint.a);
+		const SDL_FRect where{ shown.position.x, shown.position.y, shown.size.x, shown.size.y };
+		SDL_RenderCopyExF(renderer, texture, nullptr, &where, static_cast<double>(shown.degrees), nullptr, shown.flipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 	}
 
 	float SDL2Window::fit() const
@@ -359,14 +336,14 @@ namespace xge
 		return bitmap;
 	}
 
-	// The engine's picture of the object, at pictureScale().
-	void SDL2Window::build(Object& object, CachedVisual& visual)
+	void SDL2Window::ready(const Shown& shown)
 	{
-		object.drawn.visualDirty = false;
-		visual.drawnAt = pictureScale();
-		visual.built = true;
-		const bool smooth = object.drawnAtScale();
-		visual.texture = textures.of(pictureOf(object), [&](const Bitmap& picture, SDL_Texture*& made)
+		textureOf(shown);
+	}
+
+	SDL_Texture* SDL2Window::textureOf(const Shown& shown)
+	{
+		return textures.of(shown.picture, [&](const Bitmap& picture, SDL_Texture*& made)
 		{
 			if (made)
 			{
@@ -384,18 +361,18 @@ namespace xge
 				picture.width, picture.height, 32, picture.width * 4, SDL_PIXELFORMAT_RGBA32);
 			if (!surface)
 			{
-				warn("SDL2: failed to make a surface from the picture of '", object.name, "': ", SDL_GetError());
+				warn("SDL2: failed to make a surface from the picture of '", shown.of, "': ", SDL_GetError());
 				return;
 			}
 
 			made = SDL_CreateTextureFromSurface(renderer, surface);
 			SDL_FreeSurface(surface);
 
-			if (!made) { warn("SDL2: failed to make a texture from the picture of '", object.name, "': ", SDL_GetError()); }
+			if (!made) { warn("SDL2: failed to make a texture from the picture of '", shown.of, "': ", SDL_GetError()); }
 			else
 			{
 				SDL_SetTextureBlendMode(made, SDL_BLENDMODE_BLEND);
-				SDL_SetTextureScaleMode(made, smooth ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);
+				SDL_SetTextureScaleMode(made, shown.smooth ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);
 			}
 		});
 	}

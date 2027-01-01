@@ -26,7 +26,6 @@ namespace xge
 
 		bool isOpen() const override { return open; }
 		void close() override { open = false; }
-		void init(std::vector<Object>& objects) override;
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override { return {}; }
 		void clear(const std::string& colorName) override { (void)colorName; }
 		// Its textures are counted, not made: one a picture, and one each
@@ -34,12 +33,19 @@ namespace xge
 		void prepare(Object& object) override
 		{
 			if (!object.drawn.visualDirty) { return; }
-			if (object.drawn.picture->kind == ShapeKind::Text) { madeTexture(); }
-			else { textures.of(pictureOf(object), [](const Bitmap&, char&) {}); }
+			if (object.drawn.picture->kind != ShapeKind::Text)
+			{
+				Window::prepare(object);
+				return;
+			}
+			madeTexture();
 			object.drawn.visualDirty = false;
 		}
 		void draw(Object& object) override { prepare(object); }
 		void display() override {}
+
+	protected:
+		void ready(const Shown& shown) override { textures.of(shown.picture, [](const Bitmap&, char&) {}); }
 
 	private:
 		bool open{ true };

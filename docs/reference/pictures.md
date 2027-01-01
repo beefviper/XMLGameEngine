@@ -27,7 +27,7 @@ A `<radius>`, `<width>` or `<height>` below 0, or a text `<size>` of 0 or less, 
 - A `pixel` [collision](collisions.md#how-a-touch-is-found) tests exactly what is drawn. Text and image files cannot be `pixel`.
 - In a window bigger than the game, text, circles and rectangles are drawn again at the window's size once it stops changing, so they stay sharp ([engine](engine.md#what-a-window-must-do)).
 
-**Turning.** An object with a `<heading>` shows its picture turned, to the nearest whole degree, redrawn only when that changes. Lines are redrawn turned, so they stay sharp; a bitmap's pixels are turned one for one, so chunky pixels stay chunky. Every heading gives the same square, which is the object's size.
+**Turning.** An object with a `<heading>` shows its picture turned, to the nearest whole degree. The graphics card turns it, so no more pictures are made however it turns. Lines are drawn as lines, so they stay sharp; a bitmap's pixels are turned one for one, so chunky pixels stay chunky. Every heading gives the same square, which is the object's size.
 
 ### Lines
 

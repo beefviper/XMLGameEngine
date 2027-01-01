@@ -8,8 +8,11 @@
 #include "picture/font.h"
 #include "picture/shapes.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
+#include <string>
 
 namespace xge
 {
@@ -26,8 +29,130 @@ namespace xge
 
 	PictureId Window::pictureOf(const Object& object)
 	{
+		if (const Turnable* drawing = object.turningDrawing()) { return drawing->turned(std::max(object.drawn.turnedDegrees, 0)); }
 		const PictureId shown = pictureNow(object);
-		return shown.get() ? shown : gamePictures->picture("nothing", [] { return Bitmap{}; });
+		if (!shown.get()) { return gamePictures->picture("nothing", [] { return Bitmap{}; }); }
+		if (!object.mirror.flipped) { return shown; }
+		return gamePictures->picture("mirrored|" + std::to_string(shown.index()), [&] { return flipBitmap(*shown, true, false); });
+	}
+
+	void Window::prepare(Object& object)
+	{
+		Ready& now = readied[object.name];
+		if (!object.drawn.visualDirty && now.picture && (!object.drawnAtScale() || now.drawnAt == pictureScale())) { return; }
+		now.picture = pictureNow(object);
+		now.drawnAt = pictureScale();
+		object.drawn.visualDirty = false;
+		for (const Shown& shown : shownOf(object)) { ready(shown); }
+	}
+
+	void Window::draw(Object& object)
+	{
+		for (const Shown& shown : shownOf(object)) { show(shown); }
+	}
+
+	const std::vector<Window::Shown>& Window::shownOf(Object& object)
+	{
+		prepare(object);
+		showing.clear();
+		Shown whole;
+		whole.picture = readied[object.name].picture;
+		whole.position = onWholePixels() ? Vector2f{ std::floor(object.position.x), std::floor(object.position.y) } : object.position;
+		whole.size = object.pictureSize();
+		whole.flipped = object.mirror.flipped;
+		whole.smooth = object.drawnAtScale();
+		whole.of = object.name;
+
+		const Turnable* drawing = object.turningDrawing();
+		if (!drawing)
+		{
+			showing.push_back(whole);
+			return showing;
+		}
+
+		whole.degrees = static_cast<float>(std::max(object.drawn.turnedDegrees, 0));
+		if (!drawing->lines.empty())
+		{
+			showLines(*drawing, whole);
+			return showing;
+		}
+		// In the middle of the square it turns in. Half a pixel across from
+		// the square's own, a pixel of the screen would be on the line between
+		// two of its own: a little less than half settles which, the one the
+		// engine takes (turnBitmap).
+		constexpr float settled = 1.0f / 32.0f;
+		const Vector2f size{ static_cast<float>(drawing->picture->width), static_cast<float>(drawing->picture->height) };
+		whole.picture = drawing->picture;
+		whole.position += (whole.size - size) * 0.5f - Vector2f{ settled, settled };
+		whole.size = size;
+		showing.push_back(whole);
+		return showing;
+	}
+
+	void Window::showLines(const Turnable& drawing, const Shown& square)
+	{
+		if (!dot)
+		{
+			dot = gamePictures->picture("white dot", [] { return Bitmap{ 1, 1, { 255, 255, 255, 255 }, {} }; });
+		}
+		const Vector2f middle = square.position + square.size * 0.5f;
+		const auto [aboutX, aboutY] = middleOfLines(drawing.lines);
+		const Vector2f about{ aboutX, aboutY };
+		const auto placed = [&](float x, float y) { return middle + turnedBy(Vector2f{ x, y } - about, square.degrees); };
+		for (const LineSegment& line : drawing.lines)
+		{
+			const int thickness = std::max(line.thickness, 1);
+			const auto thick = static_cast<float>(thickness);
+			const Vector2f from = placed(line.x1, line.y1);
+			const Vector2f to = placed(line.x2, line.y2);
+			const Vector2f along = to - from;
+			// Half a pixel more at each end: a thin line has the whole of the
+			// pixels there, and a thick one no gap before its round end.
+			const float length = std::hypot(along.x, along.y) + 1.0f;
+
+			Shown bar = square;
+			bar.picture = dot;
+			bar.size = { length, thick };
+			bar.position = (from + to) * 0.5f - bar.size * 0.5f;
+			bar.degrees = std::atan2(along.y, along.x) * 180.0f / 3.14159265358979323846f;
+			bar.tint = line.color;
+			showing.push_back(bar);
+			if (thickness == 1) { continue; }
+
+			Round& round = rounds[thickness];
+			if (!round.picture || round.drawnAt != pictureScale())
+			{
+				round.picture = gamePictures->picture("white round|" + std::to_string(thickness) + "|" + keyNumber(pictureScale()),
+					[&]
+					{
+						Bitmap drawn = drawCircle(thick / 2.0f, { 255, 255, 255, 255 }, pictureScale());
+						// White where it is clear too, so smoothing finds no dark to mix in at its edge.
+						for (std::size_t i = 0; i < drawn.rgba.size(); ++i) { if (i % 4 != 3) { drawn.rgba[i] = 255; } }
+						return drawn;
+					});
+				round.drawnAt = pictureScale();
+			}
+			for (const Vector2f& end : { from, to })
+			{
+				Shown cap = bar;
+				cap.picture = round.picture;
+				cap.size = { thick, thick };
+				cap.position = end - cap.size * 0.5f;
+				cap.degrees = 0.0f;
+				cap.smooth = true;
+				showing.push_back(cap);
+			}
+		}
+	}
+
+	std::array<Vector2f, 4> Window::cornersOf(const Shown& shown) noexcept
+	{
+		const Vector2f half = shown.size * 0.5f;
+		const Vector2f middle = shown.position + half;
+		const float left = shown.flipped ? half.x : -half.x;
+		std::array<Vector2f, 4> corners{ Vector2f{ left, -half.y }, Vector2f{ -left, -half.y }, Vector2f{ left, half.y }, Vector2f{ -left, half.y } };
+		for (Vector2f& corner : corners) { corner = middle + (shown.degrees != 0.0f ? turnedBy(corner, shown.degrees) : corner); }
+		return corners;
 	}
 
 	PictureId Window::pictureNow(const Object& object)

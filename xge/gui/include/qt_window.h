@@ -9,10 +9,13 @@
 
 #include <QImage>
 #include <QPainter>
+#include <QTransform>
 
+#include <map>
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace xge
@@ -34,32 +37,32 @@ namespace xge
 		bool isOpen() const override;
 		void close() override;
 		void toggleFullscreen() override;
-		void init(std::vector<Object>& objects) override;
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
 		Controls controls() override;
 		void clear(const std::string& colorName) override;
-		void draw(Object& object) override;
 		void display() override;
 		float fit() const override;
+
+	protected:
+		void ready(const Shown& shown) override;
+		void show(const Shown& shown) override;
+		bool onWholePixels() const noexcept override { return false; }
 
 	private:
 		GameView& view;
 
 		bool open{ true };
 
-		// What an object shows: the image of its picture, which objects
-		// showing the same picture share, asked again when its visualDirty
-		// flag says it changed or the pictures' scale did; and that image
-		// stretched to the screen pixels it covers, kept while they stay.
-		struct Visual
+		// The image of a picture, which all that show it share, and that
+		// image stretched to the screen pixels each thing covers, kept while
+		// they stay.
+		struct Stretched
 		{
-			QImage image;
-			float drawnAt{ 0.0f };   // the pictureScale it was drawn at
 			QImage sized;
 			qint64 sizedFrom{ 0 };   // the image's cacheKey it was stretched from
 		};
 		Textures<QImage> images{ *this };
-		std::unordered_map<Name, Visual> visuals;  // by object name
+		std::unordered_map<Name, Stretched> stretched;  // by object name
 
 		// A frame: its background, then each picture at the frame's pixels.
 		// draw() only notes what to draw; display() paints it, unless it is
@@ -68,7 +71,15 @@ namespace xge
 		{
 			QImage image;
 			QRect where;
-			bool operator==(const Placed& other) const { return where == other.where && image.cacheKey() == other.image.cacheKey(); }
+			// Of one turned, flipped, tinted or faded, which is painted as it
+			// is shown; none for one that only lies there.
+			QTransform how;
+			double opacity{ 1.0 };
+			bool smooth{ false };
+			bool operator==(const Placed& other) const
+			{
+				return where == other.where && image.cacheKey() == other.image.cacheKey() && how == other.how && opacity == other.opacity && smooth == other.smooth;
+			}
 		};
 		struct Frame
 		{
@@ -80,6 +91,9 @@ namespace xge
 		Frame frame;
 		Frame painted;
 
-		void build(Object& object, Visual& visual);
+		const QImage& imageOf(const Shown& shown);
+		// The image in a colour of its own, each kept (the bars of lines).
+		const QImage& tinted(const Shown& shown);
+		std::map<std::pair<qint64, QRgb>, QImage> inColor;
 	};
 }

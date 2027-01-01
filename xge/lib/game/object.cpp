@@ -106,7 +106,7 @@ namespace xge
 		if (index != looks.shown && looks.shown < looks.all().size() && !looks.all()[looks.shown].frames.shows().once) { animation.lookBefore = looks.shown; }
 		looks.shown = index;
 		drawn.picture = looks.all()[index].picture;
-		drawn.bitmap = facingPicture(looks.all()[index].bitmap);
+		drawn.bitmap = looks.all()[index].bitmap;
 		drawn.outline = looks.all()[index].outline;
 		animation.frames = looks.all()[index].frames;
 		animation.done = false;
@@ -139,7 +139,7 @@ namespace xge
 		if (looks.all().empty())
 		{
 			animation.frames.edit().bitmaps = worn.animation;
-			drawn.bitmap = facingPicture(worn.bitmap);
+			drawn.bitmap = worn.bitmap;
 		}
 		else
 		{
@@ -154,27 +154,21 @@ namespace xge
 		drawn.visualDirty = true;
 	}
 
-	PictureId Object::facingPicture(PictureId shown) const
+	bool Object::pictureTouchesAt(int x, int y) const noexcept
 	{
-		if (!mirror.flipped || !looks.set->flips || !shown) { return shown; }
-		const auto found = looks.set->flips->find(shown);
-		return found == looks.set->flips->end() ? shown : found->second;
+		if (!drawn.turnables.empty()) { return drawn.turned.touchesAt(x, y); }
+		return drawn.bitmap && drawn.bitmap->touchesAt(mirror.flipped ? drawn.bitmap->width - 1 - x : x, y);
+	}
+
+	const Turnable* Object::turningDrawing() const noexcept
+	{
+		return drawn.turnables.empty() ? nullptr : drawn.turnables[drawn.turnedFrame].get();
 	}
 
 	void Object::faceMirror()
 	{
 		if (!mirror.on) { return; }
-		const bool want = mirror.goingLeft == (mirror.way == Direction::Left);
-		if (want == mirror.flipped) { return; }
-
-		// Flipping twice is no flip, so what shows now flips back the same way.
-		mirror.flipped = want;
-		if (drawn.bitmap && looks.set->flips)
-		{
-			const auto found = looks.set->flips->find(drawn.bitmap);
-			if (found != looks.set->flips->end()) { drawn.bitmap = found->second; }
-		}
-		drawn.visualDirty = true;
+		mirror.flipped = mirror.goingLeft == (mirror.way == Direction::Left);
 	}
 
 	bool addEdgeRule(WrittenCollisionData& collisions, const std::string& edges, const std::vector<WrittenCommand>& commands,
@@ -1472,12 +1466,14 @@ namespace xge
 
 		if (drawn.bitmap && drawn.turnedDegrees == degrees && drawn.turnedFrame == frame) { return; }
 
-		drawn.bitmap = drawn.turnables[frame]->turned(degrees);
+		drawn.turned = drawn.turnables[frame]->lookedUp(degrees);
+		const PictureId square = drawn.turnables[frame]->turned(0);
+		if (drawn.bitmap != square) { drawn.visualDirty = true; }
+		drawn.bitmap = square;
 		drawn.turnedDegrees = degrees;
 		drawn.turnedFrame = frame;
-		drawn.visualDirty = true;
-		// The turned picture is the size it is now, not at the next draw: what
-		// the edges and the touches of this frame look at.
+		// It is the size it is now, not at the next draw: what the edges and
+		// the touches of this frame look at.
 		size = pictureSize();
 	}
 
@@ -1556,7 +1552,7 @@ namespace xge
 	void Object::showAnimationFrame()
 	{
 		if (!drawn.turnables.empty()) { showHeading(); }
-		else { drawn.bitmap = facingPicture(animation.frames.shows().bitmaps[animation.index]); }
+		else { drawn.bitmap = animation.frames.shows().bitmaps[animation.index]; }
 		drawn.visualDirty = true;
 		size = pictureSize();
 	}

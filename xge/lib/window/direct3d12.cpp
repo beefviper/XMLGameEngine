@@ -17,7 +17,6 @@
 #include <climits>
 #include <cstddef>
 #include <cstdint>
-#include <cmath>
 #include <cstring>
 #include <stdexcept>
 
@@ -34,31 +33,31 @@ namespace xge
 		constexpr UINT kPictureSlots = 8192;
 
 		// What the vertex shader is given for each rectangle (root constants):
-		// where it is in the game's pixels, the game's size, and whether the
+		// where its corners are in the game's pixels, its tint, the game's size, and whether the
 		// picture is sampled smoothly.
 		struct Place
 		{
-			float left;
-			float top;
-			float right;
-			float bottom;
+			std::array<Vector2f, 4> corners;
+			float tint[4];
 			float gameWidth;
 			float gameHeight;
 			float soft;
 			float unused;
 		};
+		static_assert(sizeof(Place) == 16 * sizeof(float));
 
 		// One rectangle from four corners and no vertex buffer, turned into
-		// Direct3D's -1 to 1; the picture as it is (straight alpha, blended
+		// Direct3D's -1 to 1; the picture times its tint (straight alpha, blended
 		// over what is there), hard-edged or smooth.
 		constexpr char kShaders[] = R"(
-cbuffer Place : register(b0) { float2 topLeft; float2 bottomRight; float2 gameSize; float soft; float unused; };
+cbuffer Place : register(b0) { float4 upper; float4 lower; float4 tint; float2 gameSize; float soft; float unused; };
 struct Shaded { float4 position : SV_POSITION; float2 uv : TEXCOORD0; };
 Shaded vs(uint corner : SV_VertexID)
 {
 	Shaded shaded;
 	shaded.uv = float2(corner & 1, corner >> 1);
-	float2 at = lerp(topLeft, bottomRight, shaded.uv) / gameSize;
+	float4 across = corner < 2 ? upper : lower;
+	float2 at = ((corner & 1) ? across.zw : across.xy) / gameSize;
 	shaded.position = float4(at.x * 2.0 - 1.0, 1.0 - at.y * 2.0, 0.0, 1.0);
 	return shaded;
 }
@@ -67,7 +66,7 @@ SamplerState hardEdges : register(s0);
 SamplerState smoothly : register(s1);
 float4 ps(Shaded shaded) : SV_TARGET
 {
-	return soft > 0.5 ? picture.Sample(smoothly, shaded.uv) : picture.Sample(hardEdges, shaded.uv);
+	return (soft > 0.5 ? picture.Sample(smoothly, shaded.uv) : picture.Sample(hardEdges, shaded.uv)) * tint;
 }
 )";
 
@@ -176,7 +175,6 @@ float4 ps(Shaded shaded) : SV_TARGET
 		Stage stage{ Stage::Idle };
 
 		Window::Textures<Picture> textures;
-		std::unordered_map<Name, Visual> visuals;  // by object name
 		// Pictures replaced while a frame may still draw them: let go once it
 		// is done.
 		std::vector<Picture> retired;
@@ -231,14 +229,11 @@ float4 ps(Shaded shaded) : SV_TARGET
 			return target;
 		}
 
-		// The engine's picture of the object, at `scale`.
-		void build(Object& object, float scale, PictureId showing)
+		// The picture on the card, which all that show it share; none for an
+		// empty one.
+		const Picture& pictureOf(const Shown& shown)
 		{
-			object.drawn.visualDirty = false;
-			Visual& visual = visuals[object.name];
-			visual.drawnAt = scale;
-			visual.soft = object.drawnAtScale();
-			visual.picture = textures.of(showing, [this](const Bitmap& source, Picture& made)
+			return textures.of(shown.picture, [this](const Bitmap& source, Picture& made)
 			{
 				if (made.texture) { retired.push_back(made); }
 				made = cardPicture(source);
@@ -495,7 +490,6 @@ float4 ps(Shaded shaded) : SV_TARGET
 		Parts& p = *parts;
 		if (!p.frame.handle()) { return; }
 		p.waitIdle();
-		p.visuals.clear();
 		p.textures.clear();
 		p.retired.clear();
 		p.frame.destroy();
@@ -519,14 +513,6 @@ float4 ps(Shaded shaded) : SV_TARGET
 	void Direct3D12Window::toggleFullscreen()
 	{
 		parts->frame.toggleFullscreen();
-	}
-
-	void Direct3D12Window::init(std::vector<Object>& objects)
-	{
-		for (auto& object : objects)
-		{
-			parts->build(object, pictureScale(), pictureOf(object));
-		}
 	}
 
 	std::vector<std::pair<KeyCode, bool>> Direct3D12Window::pollEvents()
@@ -578,35 +564,23 @@ float4 ps(Shaded shaded) : SV_TARGET
 		p.stage = Parts::Stage::Recording;
 	}
 
-	void Direct3D12Window::prepare(Object& object)
+	void Direct3D12Window::ready(const Shown& shown)
 	{
-		Parts& p = *parts;
-		if (!p.frame.handle()) { return; }
-		const auto found = p.visuals.find(object.name);
-		if (object.drawn.visualDirty || found == p.visuals.end() || (object.drawnAtScale() && found->second.drawnAt != pictureScale()))
-		{
-			p.build(object, pictureScale(), pictureOf(object));
-		}
+		if (parts->device) { parts->pictureOf(shown); }
 	}
 
-	void Direct3D12Window::draw(Object& object)
+	void Direct3D12Window::show(const Shown& shown)
 	{
 		Parts& p = *parts;
 		if (p.stage != Parts::Stage::Recording) { return; }
-		prepare(object);
-		const Parts::Visual& visual = p.visuals[object.name];
-		if (!visual.picture.texture) { return; }
+		const Parts::Picture& picture = p.pictureOf(shown);
+		if (!picture.texture) { return; }
 
-		// Whole game pixels, so a picture is never sampled between two of
-		// its pixels; stretched over the object's size.
-		const Vector2f size = object.pictureSize();
-		const float left = std::floor(object.position.x);
-		const float top = std::floor(object.position.y);
-		const Place place{ left, top, left + size.x, top + size.y, p.frame.gameWidth(), p.frame.gameHeight(),
-			visual.soft ? 1.0f : 0.0f, 0.0f };
+		const Place place{ cornersOf(shown), { shown.tint.r / 255.0f, shown.tint.g / 255.0f, shown.tint.b / 255.0f, shown.tint.a / 255.0f },
+			p.frame.gameWidth(), p.frame.gameHeight(), shown.smooth ? 1.0f : 0.0f, 0.0f };
 		p.frameList->SetGraphicsRoot32BitConstants(0, sizeof(Place) / 4, &place, 0);
 		D3D12_GPU_DESCRIPTOR_HANDLE slot = p.pictureHeap->GetGPUDescriptorHandleForHeapStart();
-		slot.ptr += static_cast<UINT64>(visual.picture.slot) * p.pictureStep;
+		slot.ptr += static_cast<UINT64>(picture.slot) * p.pictureStep;
 		p.frameList->SetGraphicsRootDescriptorTable(1, slot);
 		p.frameList->DrawInstanced(4, 1, 0, 0);
 	}

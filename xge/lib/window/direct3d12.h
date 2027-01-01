@@ -9,7 +9,6 @@
 
 #include <memory>
 #include <string>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -33,15 +32,16 @@ namespace xge
 		void setPosition(int x, int y) override;
 		void setTitle(const std::string& title) override;
 		void toggleFullscreen() override;
-		void init(std::vector<Object>& objects) override;
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
 		Controls controls() override;
 		void clear(const std::string& colorName) override;
-		void prepare(Object& object) override;
-		void draw(Object& object) override;
 		void display() override;
 		float fit() const override;
 		Bitmap capture() override;
+
+	protected:
+		void ready(const Shown& shown) override;
+		void show(const Shown& shown) override;
 
 	private:
 		struct Parts;

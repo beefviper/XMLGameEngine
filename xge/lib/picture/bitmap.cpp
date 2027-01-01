@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -365,44 +366,60 @@ namespace xge
 		return flipped;
 	}
 
+	namespace
+	{
+		// The side of the square a picture turns in.
+		int turningSide(const Bitmap& picture)
+		{
+			return std::max({ static_cast<int>(std::ceil(std::hypot(static_cast<float>(picture.width), static_cast<float>(picture.height)))), picture.width, picture.height });
+		}
+
+		struct Turn
+		{
+			float cosine{};
+			float sine{};
+		};
+
+		Turn turnOf(int degrees) noexcept
+		{
+			const float pi = 3.14159265358979323846f;
+			const float angle = 2.0f * pi * static_cast<float>(degrees) / 360.0f;
+			// 90, 180 and 270 degrees should be exact, not a hair off.
+			return { degrees == 90 || degrees == 270 ? 0.0f : std::cos(angle), degrees == 0 || degrees == 180 ? 0.0f : std::sin(angle) };
+		}
+
+		// The pixel of a picture that lies under the middle of a pixel of the
+		// square it is turned in: turned back the other way (a clockwise turn
+		// on a screen, where y grows downward). The small amount keeps a pixel
+		// that lands exactly on an edge from tipping the wrong way through
+		// rounding.
+		Point under(const Bitmap& picture, const Turn& turn, int side, int x, int y) noexcept
+		{
+			const float middle = static_cast<float>(side) / 2.0f;
+			const float dx = static_cast<float>(x) + 0.5f - middle;
+			const float dy = static_cast<float>(y) + 0.5f - middle;
+			return { static_cast<int>(std::floor(dx * turn.cosine + dy * turn.sine + static_cast<float>(picture.width) / 2.0f + 0.0001f)),
+				static_cast<int>(std::floor(-dx * turn.sine + dy * turn.cosine + static_cast<float>(picture.height) / 2.0f + 0.0001f)) };
+		}
+	}
+
 	Bitmap turnBitmap(const Bitmap& picture, float degrees)
 	{
 		if (picture.width < 1 || picture.height < 1) { return Bitmap{}; }
 
-		const float width = static_cast<float>(picture.width);
-		const float height = static_cast<float>(picture.height);
-		const int side = std::max({ static_cast<int>(std::ceil(std::hypot(width, height))), picture.width, picture.height });
-		const float middle = static_cast<float>(side) / 2.0f;
-		const float pi = 3.14159265358979323846f;
-
-		const float angle = 2.0f * pi * static_cast<float>(wholeDegrees(degrees)) / 360.0f;
-		const float c = std::cos(angle);
-		const float s = std::sin(angle);
+		const int side = turningSide(picture);
+		const Turn turn = turnOf(wholeDegrees(degrees));
 
 		Bitmap turned;
 		turned.width = side;
 		turned.height = side;
 		turned.rgba.assign(static_cast<std::size_t>(side) * static_cast<std::size_t>(side) * 4, 0);
 
-		// 90, 180 and 270 degrees should be exact, not a hair off.
-		const int whole = wholeDegrees(degrees);
-		const float cosine = whole == 90 || whole == 270 ? 0.0f : c;
-		const float sine = whole == 0 || whole == 180 ? 0.0f : s;
-
 		for (int y = 0; y < side; ++y)
 		{
 			for (int x = 0; x < side; ++x)
 			{
-				// The pixel's centre, turned back the other way (a clockwise
-				// turn on a screen, where y grows downward) to find what lies
-				// under it in the original. The small amount keeps a pixel
-				// that lands exactly on an edge from tipping the wrong way
-				// through rounding.
-				const float dx = static_cast<float>(x) + 0.5f - middle;
-				const float dy = static_cast<float>(y) + 0.5f - middle;
-				const int sx = static_cast<int>(std::floor(dx * cosine + dy * sine + width / 2.0f + 0.0001f));
-				const int sy = static_cast<int>(std::floor(-dx * sine + dy * cosine + height / 2.0f + 0.0001f));
-
+				const auto [sx, sy] = under(picture, turn, side, x, y);
 				if (!picture.solidAt(sx, sy)) { continue; }
 
 				const std::size_t from = (static_cast<std::size_t>(sy) * static_cast<std::size_t>(picture.width) + static_cast<std::size_t>(sx)) * 4;
@@ -419,69 +436,170 @@ namespace xge
 		return turned;
 	}
 
-	Bitmap rasterizeTurned(const std::vector<LineSegment>& lines, float degrees)
+	std::pair<float, float> middleOfLines(const std::vector<LineSegment>& lines) noexcept
 	{
-		if (lines.empty()) { return Bitmap{}; }
-
+		if (lines.empty()) { return {}; }
 		float left = lines.front().x1;
 		float right = left;
 		float top = lines.front().y1;
 		float bottom = top;
-		int thickest = 1;
-
 		for (const LineSegment& line : lines)
 		{
-			if (line.x1 < 0 || line.y1 < 0 || line.x2 < 0 || line.y2 < 0)
-			{
-				throw std::invalid_argument("a line has a negative coordinate; a sprite's lines are measured from its top left corner");
-			}
-
 			for (const float x : { line.x1, line.x2 }) { left = std::min(left, x); right = std::max(right, x); }
 			for (const float y : { line.y1, line.y2 }) { top = std::min(top, y); bottom = std::max(bottom, y); }
-			thickest = std::max(thickest, line.thickness);
 		}
+		return { (left + right) / 2.0f, (top + bottom) / 2.0f };
+	}
 
-		const float middleX = (left + right) / 2.0f;
-		const float middleY = (top + bottom) / 2.0f;
-
-		// The furthest any end lies from the middle is how far the drawing can
-		// reach at any heading, and half its thickness more on either side.
-		float reach = 0.0f;
-		for (const LineSegment& line : lines)
+	namespace
+	{
+		// The lines turned about the middle of the box their ends lie in, as
+		// they lie in the square of `side` every heading comes out as.
+		struct LinesTurned
 		{
-			reach = std::max(reach, std::hypot(line.x1 - middleX, line.y1 - middleY));
-			reach = std::max(reach, std::hypot(line.x2 - middleX, line.y2 - middleY));
-		}
-
-		const int half = static_cast<int>(std::ceil(reach)) + thickest;
-		const int side = 2 * half + 1;
-		const float pi = 3.14159265358979323846f;
-
-		const float angle = 2.0f * pi * static_cast<float>(wholeDegrees(degrees)) / 360.0f;
-		const float c = std::cos(angle);
-		const float s = std::sin(angle);
-
-		// A clockwise turn on a screen, where y grows downward.
-		const auto place = [&](float x, float y)
-		{
-			const float dx = x - middleX;
-			const float dy = y - middleY;
-			return std::pair<float, float>{ static_cast<float>(half) + dx * c - dy * s, static_cast<float>(half) + dx * s + dy * c };
+			int side{};
+			std::vector<LineSegment> lines;
 		};
 
-		std::vector<LineSegment> turnedLines = lines;
-		for (LineSegment& line : turnedLines)
+		LinesTurned turnLines(const std::vector<LineSegment>& lines, float degrees)
 		{
-			// Its stamps are put by their top left corner: the line itself goes through where it is placed.
-			const auto corner = static_cast<float>((std::max(line.thickness, 1) - 1) / 2);
-			const auto from = place(line.x1, line.y1);
-			const auto to = place(line.x2, line.y2);
-			line.x1 = from.first - corner;
-			line.y1 = from.second - corner;
-			line.x2 = to.first - corner;
-			line.y2 = to.second - corner;
+			int thickest = 1;
+
+			for (const LineSegment& line : lines)
+			{
+				if (line.x1 < 0 || line.y1 < 0 || line.x2 < 0 || line.y2 < 0)
+				{
+					throw std::invalid_argument("a line has a negative coordinate; a sprite's lines are measured from its top left corner");
+				}
+
+				thickest = std::max(thickest, line.thickness);
+			}
+
+			const auto [middleX, middleY] = middleOfLines(lines);
+
+			// The furthest any end lies from the middle is how far the drawing can
+			// reach at any heading, and half its thickness more on either side.
+			float reach = 0.0f;
+			for (const LineSegment& line : lines)
+			{
+				reach = std::max(reach, std::hypot(line.x1 - middleX, line.y1 - middleY));
+				reach = std::max(reach, std::hypot(line.x2 - middleX, line.y2 - middleY));
+			}
+
+			const int half = static_cast<int>(std::ceil(reach)) + thickest;
+			const int side = 2 * half + 1;
+			const float pi = 3.14159265358979323846f;
+
+			const float angle = 2.0f * pi * static_cast<float>(wholeDegrees(degrees)) / 360.0f;
+			const float c = std::cos(angle);
+			const float s = std::sin(angle);
+
+			// A clockwise turn on a screen, where y grows downward.
+			const auto place = [&, acrossMiddle = middleX, downMiddle = middleY](float x, float y)
+			{
+				const float dx = x - acrossMiddle;
+				const float dy = y - downMiddle;
+				return std::pair<float, float>{ static_cast<float>(half) + dx * c - dy * s, static_cast<float>(half) + dx * s + dy * c };
+			};
+
+			std::vector<LineSegment> turnedLines = lines;
+			for (LineSegment& line : turnedLines)
+			{
+				// Its stamps are put by their top left corner: the line itself goes through where it is placed.
+				const auto corner = static_cast<float>((std::max(line.thickness, 1) - 1) / 2);
+				const auto from = place(line.x1, line.y1);
+				const auto to = place(line.x2, line.y2);
+				line.x1 = from.first - corner;
+				line.y1 = from.second - corner;
+				line.x2 = to.first - corner;
+				line.y2 = to.second - corner;
+			}
+
+			return { side, std::move(turnedLines) };
+		}
+	}
+
+	Bitmap rasterizeTurned(const std::vector<LineSegment>& lines, float degrees)
+	{
+		if (lines.empty()) { return Bitmap{}; }
+		const LinesTurned turned = turnLines(lines, degrees);
+		return rasterizeLines(turned.lines, turned.side, turned.side);
+	}
+
+	// As rasterizeLines draws it: a thick one the pixels whose middles are
+	// within half its thickness, a thin one a pixel for each step of its
+	// longer way.
+	bool TurnedDrawing::Line::touchesAt(int x, int y) const noexcept
+	{
+		if (!drawn || x < std::min(fromX, toX) || y < std::min(fromY, toY) || x >= std::max(fromX, toX) + thickness || y >= std::max(fromY, toY) + thickness) { return false; }
+		if (thickness > 1)
+		{
+			const float half = static_cast<float>(thickness) / 2.0f;
+			const float ax = static_cast<float>(fromX) + half;
+			const float ay = static_cast<float>(fromY) + half;
+			const float bx = static_cast<float>(toX) + half;
+			const float by = static_cast<float>(toY) + half;
+			const float lengthSquared = (bx - ax) * (bx - ax) + (by - ay) * (by - ay);
+			const float px = static_cast<float>(x) + 0.5f;
+			const float py = static_cast<float>(y) + 0.5f;
+			const float share = lengthSquared > 0.0f ? std::clamp(((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / lengthSquared, 0.0f, 1.0f) : 0.0f;
+			const float dx = px - (ax + (bx - ax) * share);
+			const float dy = py - (ay + (by - ay) * share);
+			return dx * dx + dy * dy <= half * half;
 		}
 
-		return rasterizeLines(turnedLines, side, side);
+		const int across = std::abs(toX - fromX);
+		const int down = std::abs(toY - fromY);
+		const int goneAcross = std::abs(x - fromX);
+		const int goneDown = std::abs(y - fromY);
+		if (across >= down) { return across == 0 || goneDown == (2 * down * goneAcross + across) / (2 * across); }
+		return goneAcross == (2 * across * goneDown + down) / (2 * down);
+	}
+
+	bool TurnedDrawing::touchesAt(int x, int y) const noexcept
+	{
+		if (x < 0 || y < 0 || x >= side || y >= side) { return false; }
+		if (turned) { return std::any_of(turned->lines.begin(), turned->lines.end(), [&](const Line& line) { return line.touchesAt(x, y); }); }
+		if (!picture) { return false; }
+		const auto [sx, sy] = under(*picture, { cosine, sine }, side, x, y);
+		return picture->touchesAt(sx, sy);
+	}
+
+	std::mutex& Turnable::turning()
+	{
+		static std::mutex one;
+		return one;
+	}
+
+	TurnedDrawing Turnable::lookedUp(int degrees) const
+	{
+		TurnedDrawing found;
+		if (lines.empty())
+		{
+			if (!picture || picture->width < 1 || picture->height < 1) { return found; }
+			const Turn turn = turnOf(degrees);
+			found.picture = picture.get();
+			found.cosine = turn.cosine;
+			found.sine = turn.sine;
+			found.side = turningSide(*picture);
+			return found;
+		}
+
+		const std::lock_guard<std::mutex> hold(turning());
+		TurnedDrawing::Lines& known = turnedLines[degrees];
+		if (known.lines.empty())
+		{
+			const LinesTurned turned = turnLines(lines, static_cast<float>(degrees));
+			known.side = turned.side;
+			for (const LineSegment& line : turned.lines)
+			{
+				const Point from = rounded(line.x1, line.y1);
+				const Point to = rounded(line.x2, line.y2);
+				known.lines.push_back({ from.x, from.y, to.x, to.y, std::max(line.thickness, 1), line.color.a != 0 });
+			}
+		}
+		found.turned = &known;
+		found.side = known.side;
+		return found;
 	}
 }

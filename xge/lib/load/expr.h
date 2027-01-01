@@ -374,9 +374,6 @@ namespace xge
 		// bitmap that takes a style.
 		void makePalettes(const std::vector<WrittenObject>& writtenObjects, std::vector<Object>& objects, const std::map<std::string, std::vector<std::string>>& wanted);
 
-		// The flips (Object::Mirror::flips) of every picture `object` can show.
-		std::shared_ptr<const std::map<PictureId, PictureId>> flipsOf(const Object& object);
-
 		// The pictures of an object's <animation>, each drawn once, in the order
 		// of its <frame>s. Throws std::runtime_error (saying whose) when a frame
 		// is not a <bitmap> or a drawing of <line>s, or when the frames are not

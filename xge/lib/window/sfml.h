@@ -13,7 +13,6 @@
 
 #include <memory>
 #include <optional>
-#include <unordered_map>
 
 namespace xge
 {
@@ -29,25 +28,21 @@ namespace xge
 		void setPosition(int x, int y) override;
 		void setTitle(const std::string& title) override;
 		void toggleFullscreen() override;
-		void init(std::vector<Object>& objects) override;
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
 		Controls controls() override;
 		void clear(const std::string& colorName) override;
-		void prepare(Object& object) override;
-		void draw(Object& object) override;
 		void display() override;
 		float fit() const override;
 		Bitmap capture() override;
 
-	private:
-		// What an object shows: a sprite over the texture of its picture,
-		// which objects showing the same picture share.
-		struct CachedVisual
-		{
-			std::unique_ptr<sf::Sprite> sprite;
-			float drawnAt{ 0.0f };   // the pictureScale it was drawn at
-		};
+	protected:
+		void ready(const Shown& shown) override;
+		void show(const Shown& shown) override;
+		// The view is drawn at the window's own size, so a thing moves by
+		// parts of a game pixel.
+		bool onWholePixels() const noexcept override { return false; }
 
+	private:
 		sf::RenderWindow window;
 		sf::String shownTitle;
 		bool fullscreen{ false };
@@ -58,11 +53,10 @@ namespace xge
 		void fitView();
 		float fitNow{ 1.0f };  // window pixels to a game pixel, as fitView left it
 		Textures<sf::Texture> textures{ *this };
-		std::unordered_map<Name, CachedVisual> visuals;  // by object name
+
+		// The texture of its picture, which all that show it share.
+		const sf::Texture& textureOf(const Shown& shown);
 
 		static KeyCode sfmlKeyToKeyCode(sf::Keyboard::Key key) noexcept;
-
-		// Makes the object's picture again, at pictureScale().
-		void build(Object& object, CachedVisual& visual);
 	};
 }

@@ -11,9 +11,4 @@ namespace xge
 	{
 		(void)windowDesc; // its size is the game's, and nothing is drawn at it
 	}
-
-	void NullWindow::init(std::vector<Object>& objects)
-	{
-		for (Object& object : objects) { prepare(object); }
-	}
 }

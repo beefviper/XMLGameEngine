@@ -13,6 +13,7 @@ Tips for changing the libraries behind the engine, the build, the generators and
 
 - Backend files compile only behind `XGE_WITH_<NAME>`: build with no options as well as with tests when touching the factories, `cli.cpp` or `session_options.cpp`.
 - SFML and raylib both static from source fail to link on Linux; `-DBUILD_SHARED_LIBS=ON` links.
+- **Direct3D without Windows:** configure with a MinGW toolchain file (`g++-mingw-w64-x86-64-posix`), `-DXGE_WITH_SFML3=OFF` and the Direct3D windows on, then run `xgecli.exe` with Wine under Xvfb. All four draw there. MSVC's own warnings still need Windows.
 - A target named `m` collides with plutovg's `-lm`.
 - Never share one fetched copy of a library between two build folders (`FETCHCONTENT_SOURCE_DIR_*`): SFML's unity build then breaks.
 

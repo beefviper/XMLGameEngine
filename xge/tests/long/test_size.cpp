@@ -30,30 +30,22 @@ namespace
 	public:
 		bool isOpen() const override { return true; }
 		void close() override {}
-		void init(std::vector<xge::Object>& objects) override
-		{
-			for (xge::Object& object : objects) { prepare(object); }
-		}
 		std::vector<std::pair<xge::KeyCode, bool>> pollEvents() override { return {}; }
 		void clear(const std::string& colorName) override { (void)colorName; }
-		void prepare(xge::Object& object) override
-		{
-			const bool fresh = asked.insert(object.name).second;
-			if (!fresh && !object.drawn.visualDirty) { return; }
-			const xge::PictureId picture = pictureOf(object);
-			pictures.insert(picture.index());
-			made.of(picture, [this](const xge::Bitmap& bitmap, char&) { textureBytes += bitmap.rgba.size(); });
-			object.drawn.visualDirty = false;
-		}
-		void draw(xge::Object& object) override { prepare(object); }
 		void display() override {}
 
 		std::size_t textures() const { return pictures.size(); }   // one a picture, as the backends keep them
 		std::size_t builds() const { return texturesMade(); }      // textures made, counting each made again
 		std::size_t textureBytes{};                                // pixels sent over all those builds
 
+	protected:
+		void ready(const Shown& shown) override
+		{
+			pictures.insert(shown.picture.index());
+			made.of(shown.picture, [this](const xge::Bitmap& bitmap, char&) { textureBytes += bitmap.rgba.size(); });
+		}
+
 	private:
-		std::set<std::string> asked;   // the objects asked for once already
 		std::set<std::uint32_t> pictures;
 		Textures<char> made{ *this };
 	};
@@ -96,10 +88,6 @@ namespace
 				add(palette.bitmap);
 				for (const auto& frame : palette.animation) { add(frame); }
 				addLooks(palette.looks);
-			}
-			if (object.looks.set->flips)
-			{
-				for (const auto& [from, to] : *object.looks.set->flips) { (void)from; add(to); }
 			}
 		}
 	};

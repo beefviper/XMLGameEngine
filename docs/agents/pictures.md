@@ -4,7 +4,8 @@ Tips for changing how things are drawn. Back to [the notes](readme.md).
 
 ## Pictures
 
-- Every engine-drawn picture is `ShapeKind::Line`, built in `buildPicture`. Never draw or turn in a backend.
+- Every engine-drawn picture is `ShapeKind::Line`, built in `buildPicture`. Never draw in a window; it is told how to turn and mirror (`Window::Shown`).
+- **A turning object's `drawn.bitmap` is the square it turns in, upright,** and a mirrored one's is not mirrored. Ask `pictureTouchesAt` for what is under a pixel, and `Window::pictureOf` for the finished picture.
 - **A picture that outlives a function belongs to the game's `Resources`** (`engine/resources.h`): ask it by a key of everything that decides the pixels. No static caches; fonts are the one exception, opened once for the program ([why](../designs/16-engine-structure.md)). A window keeps its textures by picture id (`Window::Textures`), never by object.
 - An object holds a `PictureId`, read like the picture (`*id`, `id->width`). One object's own picture (holed, a tether's line) is `own`ed, redrawn with `redraw`, and let go with `release` at a reset or when the copy leaves.
 - **An object and its looks share a `HeldPicture`** (`drawn.picture`). Read through `->`; write through `edit()`, which copies a shared one first. A write that skips `edit()` will not compile.

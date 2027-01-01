@@ -9,8 +9,10 @@
 #include "engine/keys.h"
 #include "engine/resources.h"
 #include "game/object.h"
+#include "picture/color.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -26,16 +28,15 @@ namespace xge
 	// docs/reference/engine.md "What a window must do". A window must:
 	//   1. open at the game's size times its scale, or throw runtime_error;
 	//   2. keep the game's proportions when resized (fit, centre, bars);
-	//   3. ask each object's picture (pictureOf) in init(), and again when
-	//      visualDirty is set (prepare()), clearing visualDirty; sizes are
-	//      the game's own (Object::pictureSize), never the window's;
+	//   3. make the texture of a picture it is told of (ready()), before
+	//      the game starts and as new ones come; sizes are the game's own
+	//      (Object::pictureSize), never the window's;
 	//   4. keep one texture a picture, by its id (Textures), however many
 	//      objects show it, made again only when that picture is drawn anew
-	//      (PictureId::version); ask again when pictureScale() has changed
-	//      for an object that is drawnAtScale();
-	//   5. draw each object's picture over pictureSize() at its position,
-	//      its top left, between clear() and display(), smoothed if it is
-	//      drawnAtScale() and with hard edges if not;
+	//      (PictureId::version);
+	//   5. show() each picture it is given, between clear() and display():
+	//      where and as large as it says, turned about its middle, flipped,
+	//      its colours times the tint, smoothed or with hard edges;
 	//   6. report keys that changed (pollEvents()) and close when asked;
 	//   7. report the mouse, in the game's pixels, and the pads (controls());
 	//   8. say how many of its pixels go to one of the game's now (fit()),
@@ -47,6 +48,25 @@ namespace xge
 	class Window
 	{
 	public:
+		// One picture as the graphics card is to show it. The game's own
+		// pixels: where its top left is before it is turned, and how large.
+		struct Shown
+		{
+			PictureId picture;
+			Vector2f position;
+			Vector2f size;
+			float degrees{ 0.0f };      // clockwise, about its middle
+			bool flipped{ false };      // left to right
+			bool smooth{ false };
+			Color tint{ 255, 255, 255, 255 };   // its alpha: how much of it is there
+			Name of;                    // who shows it
+		};
+
+		// Where its corners come: top left, top right, bottom left and bottom
+		// right of the picture as it was drawn, so a flip is the left ones
+		// changed for the right.
+		static std::array<Vector2f, 4> cornersOf(const Shown& shown) noexcept;
+
 		virtual ~Window() = default;
 
 		virtual bool isOpen() const = 0;
@@ -73,7 +93,7 @@ namespace xge
 		// constructor): makes every object's picture (rule 3 above) and clears
 		// Object::Drawn::visualDirty. Positions and sizes are already final: the
 		// game works them out when it loads.
-		virtual void init(std::vector<Object>& objects) = 0;
+		virtual void init(std::vector<Object>& objects) { for (Object& object : objects) { prepare(object); } }
 
 		// Every key that changed since the last call. A close request closes
 		// the window; callers check isOpen().
@@ -91,9 +111,10 @@ namespace xge
 		// Makes an object's picture again if its visualDirty flag is set (a
 		// text's number changed, a new look) and clears the flag. draw()
 		// calls it first.
-		virtual void prepare(Object& object) { (void)object; }
+		virtual void prepare(Object& object);
 
-		virtual void draw(Object& object) = 0;
+		// Shows what the object is made of (shownOf), a picture at a time.
+		virtual void draw(Object& object);
 
 		virtual void display() = 0;
 
@@ -118,18 +139,34 @@ namespace xge
 		// and shapes into (the Engine gives them); until then its own.
 		void usePictures(Resources& resources) noexcept { gamePictures = &resources; }
 
-		// The picture to show for the object now: its own bitmap or image,
-		// or its circle, rectangle or text drawn at pictureScale(). A circle
-		// or rectangle is shared by every object of that size and colour; a
-		// text is the object's own picture, drawn again when its words or
-		// the scale change.
+		// The object as one finished picture, turned and flipped by the
+		// engine: what it draws itself is made of these. Its own bitmap or
+		// image, or its circle, rectangle or text drawn at pictureScale(). A
+		// circle or rectangle is shared by every object of that size and
+		// colour; a text is the object's own picture, drawn again when its
+		// words or the scale change.
 		PictureId pictureOf(const Object& object);
+
+		// The object as a graphics card is to show it: its picture as it was
+		// drawn, and how to turn and flip it. A turning drawing of lines is
+		// a bar for each line, with round ends if it is thick, so it stays
+		// sharp at any size. Good until the next call.
+		const std::vector<Shown>& shownOf(Object& object);
 
 		// How many textures the window has made since it opened: one a
 		// picture, and again for a picture drawn anew.
 		std::size_t texturesMade() const noexcept { return madeTextures; }
 
 	protected:
+		// The picture's texture is made, if it is not yet.
+		virtual void ready(const Shown& shown) { (void)shown; }
+		virtual void show(const Shown& shown) { ready(shown); }
+
+		// A window that places pictures on the game's whole pixels, so none
+		// is sampled between two of its own; false for one that moves them
+		// by parts of a pixel.
+		virtual bool onWholePixels() const noexcept { return true; }
+
 		// One more texture made, for a window that counts without Textures.
 		void madeTexture() noexcept { ++madeTextures; }
 
@@ -146,6 +183,7 @@ namespace xge
 			template <typename Make>
 			Texture& of(PictureId picture, Make&& make)
 			{
+				letGo(make);
 				Held& held = kept[picture.index()];
 				if (!held.made || held.version != picture.version())
 				{
@@ -167,6 +205,23 @@ namespace xge
 			void clear() { kept.clear(); }
 
 		private:
+			// Those whose pictures the game has let go of: made of nothing,
+			// which takes the least a library can.
+			template <typename Make>
+			void letGo(Make&& make)
+			{
+				const std::size_t gone = owner.gamePictures->letGo();
+				if (gone == seenGone) { return; }
+				seenGone = gone;
+				static const Bitmap none;
+				for (auto& [index, held] : kept)
+				{
+					if (!held.made || !owner.gamePictures->isLetGo(index)) { continue; }
+					make(none, held.texture);
+					held.made = false;
+				}
+			}
+
 			struct Held
 			{
 				Texture texture{};
@@ -175,10 +230,32 @@ namespace xge
 			};
 			Window& owner;
 			std::unordered_map<std::uint32_t, Held> kept;
+			std::size_t seenGone{};
 		};
 
 	private:
 		PictureId pictureNow(const Object& object);
+		void showLines(const Turnable& drawing, const Shown& square);
+
+		// What each object showed when it was last made ready, and the
+		// pictureScale it was drawn at.
+		struct Ready
+		{
+			PictureId picture;
+			float drawnAt{ 0.0f };
+		};
+		std::unordered_map<Name, Ready> readied;   // by object name
+		std::vector<Shown> showing;             // shownOf's
+
+		// What the bars of lines are made of: a white pixel, and a white
+		// round of each thickness at the scale they were drawn at.
+		PictureId dot;
+		struct Round
+		{
+			PictureId picture;
+			float drawnAt{ 0.0f };
+		};
+		std::unordered_map<int, Round> rounds;
 
 		float drawnScale{ 1.0f };
 		Resources ownPictures;

@@ -78,7 +78,7 @@ namespace xge
 		{
 			if (object.kind->collisionData.type == CollisionType::Pixel && object.drawn.bitmap)
 			{
-				return object.drawn.bitmap->touchesAt(static_cast<int>(std::floor(local.x)), static_cast<int>(std::floor(local.y)));
+				return object.pictureTouchesAt(static_cast<int>(std::floor(local.x)), static_cast<int>(std::floor(local.y)));
 			}
 
 			return solidShapeAt(boxOf(object, part).size, isRound(object, part), local);
@@ -274,23 +274,24 @@ namespace xge
 		// Where one of a pair is `time` through a sweep, moving by `move` and
 		// turning by `turn` degrees over it: its box, and whether a point of
 		// it (from that box's top left) touches with. One turning is turned
-		// about its pivot, which goes with the move, and is the picture
-		// showHeading would show then (at the nearest whole degree, kept by
-		// Turnable::turned), so the sweep and the touch see one shape.
+		// about its pivot, which goes with the move, and is the drawing as
+		// showHeading would show it then (at the nearest whole degree), so
+		// the sweep and the touch see one shape.
 		struct Posed
 		{
 			Box box;
 			const Object* object{};
-			const Bitmap* drawing{};
+			bool turned{ false };
+			TurnedDrawing drawing;
 			bool round{};
 			std::size_t part{ picture };
 
 			bool solidAt(const Vector2f& local) const
 			{
-				if (!drawing) { return xge::solidAt(*object, local, part); }
+				if (!turned) { return xge::solidAt(*object, local, part); }
 				if (object->kind->collisionData.type == CollisionType::Pixel)
 				{
-					return drawing->touchesAt(static_cast<int>(std::floor(local.x)), static_cast<int>(std::floor(local.y)));
+					return drawing.touchesAt(static_cast<int>(std::floor(local.x)), static_cast<int>(std::floor(local.y)));
 				}
 				return solidShapeAt(box.size, round, local);
 			}
@@ -426,11 +427,12 @@ namespace xge
 				return at;
 			}
 
-			// Drawn and placed as showHeading would at that moment: the
-			// picture at the nearest whole degree, turned about its pivot.
+			// Turned and placed as showHeading would at that moment: the
+			// drawing at the nearest whole degree, turned about its pivot.
 			const std::size_t frame = object.drawn.turnables.size() > 1 && object.animation.index < object.drawn.turnables.size() ? object.animation.index : 0;
 			const int degrees = wholeDegrees(facingFor(object.heading + turn * time));
-			at.drawing = object.drawn.turnables[frame]->turned(degrees).get();
+			at.turned = true;
+			at.drawing = object.drawn.turnables[frame]->lookedUp(degrees);
 			const Vector2f arm = object.turning.hasPivot ? object.turning.pivotFromMiddle : Vector2f{};
 			at.box = { object.position + move * time + turnedBy(arm, static_cast<float>(object.pivotDegrees)) - turnedBy(arm, static_cast<float>(degrees)), object.size };
 			return at;

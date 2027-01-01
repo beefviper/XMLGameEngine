@@ -51,7 +51,7 @@ Looked at and not taken: a full ECS, built for tens of thousands of alike things
 
 ## Resources
 
-Pictures (turned, flipped, recoloured), sheets, fonts, sounds and a window's textures are held once by `Resources` (`engine/resources.h`). A hundred objects with one picture share it.
+Pictures (each drawn once, and recoloured), sheets, fonts, sounds and a window's textures are held once by `Resources` (`engine/resources.h`). A hundred objects with one picture share it.
 
 - A picture's id is one pointer to where the manager keeps it, so it reads like the picture wherever an object is at hand, with no manager passed in.
 - The manager belongs to the game being played, not to the program: two games can be open at once in `xgegui`, and the search plays copies of a game beside it.

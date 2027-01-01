@@ -8,7 +8,6 @@
 #include "window/window.h"
 
 #include <string>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -32,25 +31,18 @@ namespace xge
 		void setPosition(int x, int y) override;
 		void setTitle(const std::string& title) override;
 		void toggleFullscreen() override;
-		void init(std::vector<Object>& objects) override;
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
 		Controls controls() override;
 		void clear(const std::string& colorName) override;
-		void prepare(Object& object) override;
-		void draw(Object& object) override;
 		void display() override;
 		float fit() const override;
 		Bitmap capture() override;
 
-	private:
-		// What an object shows: the OpenGL texture of its picture, which
-		// objects showing the same picture share.
-		struct CachedVisual
-		{
-			unsigned int texture{ 0 };
-			float drawnAt{ 0.0f };   // the pictureScale it was drawn at
-		};
+	protected:
+		void ready(const Shown& shown) override;
+		void show(const Shown& shown) override;
 
+	private:
 		GLFWwindow* window{ nullptr };
 		int width{ 0 };
 		int height{ 0 };
@@ -63,13 +55,11 @@ namespace xge
 		std::vector<std::pair<KeyCode, bool>> pendingKeys;
 
 		Textures<unsigned int> textures{ *this };
-		std::unordered_map<Name, CachedVisual> visuals;  // by object name
+		// The texture of its picture, which all that show it share.
+		unsigned int textureOf(const Shown& shown);
 
 		static void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 
 		void setUpProjection() const;
-
-		// Makes the object's picture again, at pictureScale().
-		void build(Object& object, CachedVisual& visual);
 	};
 }

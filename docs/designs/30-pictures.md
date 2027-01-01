@@ -4,7 +4,7 @@
 
 ## The one decision behind all of it
 
-**The engine draws every picture it can, once, at load, into its own `Bitmap`; backends only show that bitmap.** One path, `buildPicture` (`load/pictures.cpp`): read, draw, flip, keep a `Turnable` for objects with a heading. What an object shows is a typed `Picture`, never strings a backend parses. So:
+**The engine draws every picture it can, once, at load, into its own `Bitmap`; a window only shows that bitmap,** turned, mirrored or stretched as it is told ([the graphics card](75-the-graphics-card.md)). One path, `buildPicture` (`load/pictures.cpp`): read, draw, flip, keep a `Turnable` for objects with a heading. What an object shows is a typed `Picture`, never strings a backend parses. So:
 
 - adding a picture kind changes no window backend, and every library shows the same pixels;
 - an object's size is known without a window (`name.width` works in tests);
@@ -55,7 +55,8 @@ Text and `<image>` files are made by the engine as well (plutovg reads both), so
 ## Flip and turning
 
 - `<flip>` is applied right after drawing, before turning, so the size is exact.
-- **Turning by heading, on demand:** an object keeps the original (`Turnable`) and one current bitmap, asked for when the whole-degree heading changes; each heading's drawing is made once by the game's `Resources` and shared by every object turning that drawing. Nearest sample keeps hard edges; lines are redrawn turned. Every heading is the same square. Rejected: 72 pictures made at load.
+- **Turning by heading makes no pictures:** an object keeps the original (`Turnable`), the window turns it as it is shown, and a touch looks the turned pixel up in it ([the graphics card](75-the-graphics-card.md)). The square it turns in is the same at every heading, and is the object's size. Nearest sample keeps hard edges; lines are drawn turned. Only the [software ways](74-ways-to-draw.md) make a turned picture, once for each degree seen. Rejected: 72 pictures made at load; one for each degree, kept.
+- **`<mirror>` makes none either:** the window shows the picture the other way round.
 - Not done: smooth turned edges, fractions of a degree.
 
 ## Tethers

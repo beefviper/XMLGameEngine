@@ -11,7 +11,6 @@
 #include <d3d9.h>
 #include <wrl/client.h>
 
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <stdexcept>
@@ -23,30 +22,22 @@ namespace xge
 	namespace
 	{
 		// One rectangle's corner, already in the window's pixels (the fixed
-		// pipeline draws it as it is), and where in the picture.
+		// pipeline draws it as it is), its tint, and where in the picture.
 		struct Corner
 		{
 			float x;
 			float y;
 			float z;
 			float rhw;
+			DWORD tint;
 			float u;
 			float v;
 		};
-		constexpr DWORD kCorner = D3DFVF_XYZRHW | D3DFVF_TEX1;
+		constexpr DWORD kCorner = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1;
 	}
 
 	struct Direct3D9Window::Parts
 	{
-		// What an object shows: its picture on the graphics card, which
-		// objects showing the same picture share. A managed texture keeps a
-		// copy in memory, so it outlives a reset of the device.
-		struct Visual
-		{
-			ComPtr<IDirect3DTexture9> picture;
-			float drawnAt{ 0.0f };   // the pictureScale it was drawn at
-		};
-
 		Parts(Window& owner, const WindowDesc& windowDesc) : frame(windowDesc, "Direct3D 9"), textures(owner) {}
 
 		Win32Window frame;
@@ -57,7 +48,6 @@ namespace xge
 		bool drawing{ false };   // between BeginScene and EndScene
 
 		Window::Textures<ComPtr<IDirect3DTexture9>> textures;
-		std::unordered_map<Name, Visual> visuals;  // by object name
 
 		// Fits the window's drawing to its size again, after a resize or when
 		// the device was lost (another program took the screen) and is back.
@@ -78,15 +68,15 @@ namespace xge
 			return SUCCEEDED(state);
 		}
 
-		void build(Object& object, float scale, PictureId showing)
+		// The picture on the card, which all that show it share; none for an
+		// empty one.
+		const ComPtr<IDirect3DTexture9>& pictureOf(const Shown& shown)
 		{
-			object.drawn.visualDirty = false;
-			Visual& visual = visuals[object.name];
-			visual.drawnAt = scale;
-			visual.picture = textures.of(showing, [this](const Bitmap& picture, ComPtr<IDirect3DTexture9>& made) { made = cardPicture(picture); });
+			return textures.of(shown.picture, [this](const Bitmap& picture, ComPtr<IDirect3DTexture9>& made) { made = cardPicture(picture); });
 		}
 
-		// A picture on the graphics card; none for an empty one.
+		// A picture on the graphics card; none for an empty one. A managed
+		// texture keeps a copy in memory, so it outlives a reset of the device.
 		ComPtr<IDirect3DTexture9> cardPicture(const Bitmap& picture)
 		{
 			if (picture.rgba.empty() || picture.width <= 0 || picture.height <= 0) { return {}; }
@@ -161,7 +151,6 @@ namespace xge
 	{
 		Parts& p = *parts;
 		if (!p.frame.handle()) { return; }
-		p.visuals.clear();
 		p.textures.clear();
 		p.device.Reset();
 		p.direct3d.Reset();
@@ -186,14 +175,6 @@ namespace xge
 	void Direct3D9Window::toggleFullscreen()
 	{
 		parts->frame.toggleFullscreen();
-	}
-
-	void Direct3D9Window::init(std::vector<Object>& objects)
-	{
-		for (auto& object : objects)
-		{
-			parts->build(object, pictureScale(), pictureOf(object));
-		}
 	}
 
 	std::vector<std::pair<KeyCode, bool>> Direct3D9Window::pollEvents()
@@ -232,10 +213,12 @@ namespace xge
 		p.device->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);    // straight alpha, over what is there
 		p.device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 		p.device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
-		p.device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);   // the picture as it is
+		p.device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);   // the picture times its tint
 		p.device->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-		p.device->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+		p.device->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+		p.device->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
 		p.device->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+		p.device->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
 		p.device->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
 		p.device->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
 		p.device->SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
@@ -244,48 +227,36 @@ namespace xge
 		p.drawing = SUCCEEDED(p.device->BeginScene());
 	}
 
-	void Direct3D9Window::prepare(Object& object)
+	void Direct3D9Window::ready(const Shown& shown)
 	{
-		Parts& p = *parts;
-		if (!p.device) { return; }
-		const auto found = p.visuals.find(object.name);
-		if (object.drawn.visualDirty || found == p.visuals.end() || (object.drawnAtScale() && found->second.drawnAt != pictureScale()))
-		{
-			p.build(object, pictureScale(), pictureOf(object));
-		}
+		if (parts->device) { parts->pictureOf(shown); }
 	}
 
-	void Direct3D9Window::draw(Object& object)
+	void Direct3D9Window::show(const Shown& shown)
 	{
 		Parts& p = *parts;
 		if (!p.drawing) { return; }
-		prepare(object);
-		const Parts::Visual& visual = p.visuals[object.name];
-		if (!visual.picture) { return; }
+		const ComPtr<IDirect3DTexture9>& picture = p.pictureOf(shown);
+		if (!picture) { return; }
 
-		// Whole game pixels, so a picture is never sampled between two of
-		// its pixels; stretched over the object's size, then put where the
-		// game is shown. Direct3D 9 puts a pixel's centre on whole numbers,
-		// hence the half.
-		const Win32Window::Shown& shown = p.frame.shown();
-		const float acrossX = shown.width / p.frame.gameWidth();
-		const float acrossY = shown.height / p.frame.gameHeight();
-		const Vector2f size = object.pictureSize();
-		const float x0 = shown.left + std::floor(object.position.x) * acrossX - 0.5f;
-		const float y0 = shown.top + std::floor(object.position.y) * acrossY - 0.5f;
-		const float x1 = x0 + size.x * acrossX;
-		const float y1 = y0 + size.y * acrossY;
-		const Corner corners[4] = {
-			{ x0, y0, 0.0f, 1.0f, 0.0f, 0.0f },
-			{ x1, y0, 0.0f, 1.0f, 1.0f, 0.0f },
-			{ x0, y1, 0.0f, 1.0f, 0.0f, 1.0f },
-			{ x1, y1, 0.0f, 1.0f, 1.0f, 1.0f },
-		};
+		// Put where the game is shown. Direct3D 9 puts a pixel's centre on
+		// whole numbers, hence the half.
+		const Win32Window::Shown& game = p.frame.shown();
+		const float acrossX = game.width / p.frame.gameWidth();
+		const float acrossY = game.height / p.frame.gameHeight();
+		const std::array<Vector2f, 4> places = cornersOf(shown);
+		const DWORD tint = D3DCOLOR_RGBA(shown.tint.r, shown.tint.g, shown.tint.b, shown.tint.a);
+		Corner corners[4];
+		for (std::size_t i = 0; i < 4; ++i)
+		{
+			corners[i] = { game.left + places[i].x * acrossX - 0.5f, game.top + places[i].y * acrossY - 0.5f, 0.0f, 1.0f, tint,
+				i % 2 == 0 ? 0.0f : 1.0f, i < 2 ? 0.0f : 1.0f };
+		}
 
-		const DWORD filter = object.drawnAtScale() ? D3DTEXF_LINEAR : D3DTEXF_POINT;
+		const DWORD filter = shown.smooth ? D3DTEXF_LINEAR : D3DTEXF_POINT;
 		p.device->SetSamplerState(0, D3DSAMP_MINFILTER, filter);
 		p.device->SetSamplerState(0, D3DSAMP_MAGFILTER, filter);
-		p.device->SetTexture(0, visual.picture.Get());
+		p.device->SetTexture(0, picture.Get());
 		p.device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, corners, sizeof(Corner));
 	}
 

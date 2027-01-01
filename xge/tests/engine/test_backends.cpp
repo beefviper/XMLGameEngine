@@ -357,6 +357,59 @@ TEST_CASE("every window backend keeps the window contract", "[.][window]")
 				pictureAt("rectangle", 30.0f, 4.0f, [](Object& o) { o.drawn.picture.edit().kind = ShapeKind::Rectangle; o.drawn.picture.edit().size = { 10.0f, 6.0f }; o.drawn.picture.edit().color = heldNames.of("green"); }),
 				pictureAt("circle", 20.0f, 28.0f, [](Object& o) { o.drawn.picture.edit().kind = ShapeKind::Circle; o.drawn.picture.edit().radius = 6.0f; o.drawn.picture.edit().color = heldNames.of("blue"); }),
 			};
+			// A picture red on its left and green on its right, turned a
+			// quarter (red on top), flipped, and a turning blue line.
+			Bitmap halves;
+			halves.width = 8;
+			halves.height = 8;
+			for (int i = 0; i < 64; ++i)
+			{
+				const bool left = i % 8 < 4;
+				halves.rgba.insert(halves.rgba.end(), { static_cast<std::uint8_t>(left ? 255 : 0), static_cast<std::uint8_t>(left ? 0 : 255), 0, 255 });
+			}
+			const PictureId twoHalves = resources.own(std::move(halves));
+			const auto turning = [&resources](const std::string& key)
+			{
+				auto made = std::make_shared<Turnable>();
+				made->resources = &resources;
+				made->key = key;
+				return made;
+			};
+			objects.push_back(pictureAt("turned", 50.0f, 50.0f, [&](Object& o)
+			{
+				const auto drawing = turning("halves");
+				drawing->picture = twoHalves;
+				o.drawn.picture.edit().kind = ShapeKind::Line;
+				o.drawn.turnables = { drawing };
+				o.heading = 90.0f;
+				o.showHeading();
+			}));
+			objects.push_back(pictureAt("flipped", 80.0f, 50.0f, [&](Object& o)
+			{
+				o.drawn.picture.edit().kind = ShapeKind::Line;
+				o.drawn.bitmap = twoHalves;
+				o.mirror.flipped = true;
+			}));
+			objects.push_back(pictureAt("line", 100.0f, 50.0f, [&](Object& o)
+			{
+				const auto drawing = turning("line");
+				drawing->lines = { { 0.0f, 0.0f, 20.0f, 0.0f, { 0, 0, 255, 255 }, 5 } };
+				o.drawn.picture.edit().kind = ShapeKind::Line;
+				o.drawn.turnables = { drawing };
+				o.heading = 90.0f;
+				o.showHeading();
+			}));
+			objects.push_back(pictureAt("faded", 20.0f, 70.0f, [&](Object& o)
+			{
+				const auto drawing = turning("faded");
+				drawing->lines = { { 0.0f, 0.0f, 20.0f, 0.0f, { 255, 255, 0, 128 }, 5 } };
+				o.drawn.picture.edit().kind = ShapeKind::Line;
+				o.drawn.turnables = { drawing };
+				o.showHeading();
+			}));
+			const Vector2f fadedMiddle = objects[6].position + objects[6].size * 0.5f;
+			const Vector2f turnedMiddle = objects[3].position + objects[3].size * 0.5f;
+			const Vector2f lineMiddle = objects[5].position + objects[5].size * 0.5f;
 			window->init(objects);
 			for (const Object& object : objects) { CHECK_FALSE(object.drawn.visualDirty); }
 
@@ -377,6 +430,20 @@ TEST_CASE("every window backend keeps the window contract", "[.][window]")
 				CHECK(looksLike(pixelAt(shot, 2, 2), { 0, 0, 0 }));        // the background
 				CHECK(looksLike(pixelAt(shot, 150, 110), { 0, 0, 0 }));
 				CHECK(looksLike(pixelAt(shot, 20, 28), { 0, 0, 0 }));      // outside the circle's round
+				const int across = static_cast<int>(turnedMiddle.x);
+				const int down = static_cast<int>(turnedMiddle.y);
+				CHECK(looksLike(pixelAt(shot, across - 2, down - 2), { 255, 0, 0 }));    // turned: red on top
+				CHECK(looksLike(pixelAt(shot, across + 2, down - 2), { 255, 0, 0 }));
+				CHECK(looksLike(pixelAt(shot, across - 2, down + 2), { 0, 255, 0 }));
+				CHECK(looksLike(pixelAt(shot, across + 2, down + 2), { 0, 255, 0 }));
+				CHECK(looksLike(pixelAt(shot, 82, 54), { 0, 255, 0 }));    // flipped: green on the left
+				CHECK(looksLike(pixelAt(shot, 86, 54), { 255, 0, 0 }));
+				const int lineAt = static_cast<int>(lineMiddle.x);
+				const int lineDown = static_cast<int>(lineMiddle.y);
+				CHECK(looksLike(pixelAt(shot, lineAt, lineDown - 9), { 0, 0, 255 }));    // the line, upright now
+				CHECK(looksLike(pixelAt(shot, lineAt, lineDown + 9), { 0, 0, 255 }));
+				CHECK(looksLike(pixelAt(shot, lineAt - 9, lineDown), { 0, 0, 0 }));
+				CHECK(looksLike(pixelAt(shot, static_cast<int>(fadedMiddle.x), static_cast<int>(fadedMiddle.y)), { 128, 128, 0 }));    // half there
 			}
 
 			// Rule 6: a key pressed in the window is reported down, then up.

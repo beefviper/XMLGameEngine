@@ -100,7 +100,7 @@ namespace xge
 			// As loaded: the colors it starts in, and a reset puts back.
 			Object::Palette loaded;
 			loaded.looks = object.looks.all();
-			loaded.bitmap = object.looks.all().empty() ? object.facingPicture(object.drawn.bitmap) : object.looks.all().front().bitmap;
+			loaded.bitmap = object.looks.all().empty() ? object.drawn.bitmap : object.looks.all().front().bitmap;
 			if (object.looks.all().empty()) { loaded.animation = object.animation.frames.shows().bitmaps; }
 			object.looks.set->palettes.push_back(std::move(loaded));
 
@@ -135,7 +135,6 @@ namespace xge
 				}
 				object.looks.set->palettes.push_back(std::move(palette));
 			}
-			if (object.mirror.on) { object.looks.set->flips = flipsOf(object); }
 		}
 	}
 
@@ -618,36 +617,6 @@ namespace xge
 		}
 
 		return pictures;
-	}
-
-	std::shared_ptr<const std::map<PictureId, PictureId>> Evaluator::flipsOf(const Object& object)
-	{
-		auto flips = std::make_shared<std::map<PictureId, PictureId>>();
-		const auto add = [&](const PictureId& picture)
-		{
-			if (!picture || flips->count(picture)) { return; }
-			const PictureId flipped = resources.flippedLeftRight(picture);
-			(*flips)[picture] = flipped;
-			(*flips)[flipped] = picture;
-		};
-		const auto addLooks = [&](const std::vector<Object::Look>& looks)
-		{
-			for (const Object::Look& look : looks)
-			{
-				add(look.bitmap);
-				for (const auto& picture : look.frames.shows().bitmaps) { add(picture); }
-			}
-		};
-		add(object.drawn.bitmap);
-		for (const auto& picture : object.animation.frames.shows().bitmaps) { add(picture); }
-		addLooks(object.looks.all());
-		for (const Object::Palette& palette : object.looks.set->palettes)
-		{
-			add(palette.bitmap);
-			for (const auto& picture : palette.animation) { add(picture); }
-			addLooks(palette.looks);
-		}
-		return flips;
 	}
 
 	float Evaluator::animationSecondsOf(const WrittenValue& interval, const std::string& where)

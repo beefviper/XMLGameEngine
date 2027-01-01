@@ -8,6 +8,7 @@
 // <mirror> that flips its pictures going one way, a <grip> that makes it
 // slide into a walk and out of one, and owner.blink, seconds of blinking.
 
+#include "as_shown.h"
 #include "played.h"
 #include "play/executor.h"
 
@@ -56,7 +57,7 @@ namespace
 			"</actions></object>";
 	}
 
-	bool litAt(const Object& object, int column) { return object.drawn.bitmap && object.drawn.bitmap->solidAt(column, 0); }
+	bool litAt(const Object& object, int column) { return object.drawn.bitmap && asShown(object).solidAt(column, 0); }
 }
 
 TEST_CASE("a named <animation> is a look that moves, and an object starts as its first", "[poses][animation]")

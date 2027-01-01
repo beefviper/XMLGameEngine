@@ -10,6 +10,7 @@
 // written to a scratch file and loaded by a real xge::Game; nothing needs a
 // window.
 
+#include "as_shown.h"
 #include "scratch.h"
 #include "picture/bitmap.h"
 #include "picture/image.h"
@@ -149,7 +150,7 @@ TEST_CASE("with a heading, every kind of picture is drawn once, flipped, and tur
 		CHECK(kept.lines.empty());
 
 		// What is shown is the kept (already flipped) picture turned to the heading.
-		CHECK(samePixels(*object.drawn.bitmap, turnBitmap(*kept.picture, 90.0f)));
+		CHECK(samePixels(asShown(object), turnBitmap(*kept.picture, 90.0f)));
 	}
 
 	// The kept bitmap is the flipped one.
@@ -160,7 +161,7 @@ TEST_CASE("with a heading, every kind of picture is drawn once, flipped, and tur
 	const Object& drawing = pictures.object(3);
 	REQUIRE(drawing.drawn.turnables.size() == 1);
 	CHECK(drawing.drawn.turnables.front()->lines.size() == 2);
-	CHECK(samePixels(*drawing.drawn.bitmap, rasterizeTurned(drawing.drawn.turnables.front()->lines, 90.0f)));
+	CHECK(samePixels(asShown(drawing), rasterizeTurned(drawing.drawn.turnables.front()->lines, 90.0f)));
 }
 
 TEST_CASE("a flip that is not horizontal or vertical is turned away, saying where", "[pictures][flip][errors]")

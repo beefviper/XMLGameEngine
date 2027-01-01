@@ -19,22 +19,10 @@ namespace xge
 
 	PictureId Turnable::turned(int degrees) const
 	{
-		// A turnable is shared by copies of the game a computer tries moves
-		// on, each on its own thread.
-		static std::mutex turning;
-		const std::lock_guard<std::mutex> hold(turning);
+		const std::lock_guard<std::mutex> hold(turning());
 		PictureId& known = asked[degrees];
 		if (!known) { known = resources->picture(key + "|turned " + std::to_string(degrees), [&] { return at(static_cast<float>(degrees)); }); }
 		return known;
-	}
-
-	PictureId Resources::flippedLeftRight(PictureId picture)
-	{
-		const std::string key = "flipped|" + std::to_string(picture.index());
-		const bool fresh = byKey.find(key) == byKey.end();
-		const PictureId made = this->picture(key, [&] { return flipBitmap(*picture, true, false); });
-		if (fresh) { byKey.emplace("flipped|" + std::to_string(made.index()), picture); }
-		return made;
 	}
 
 	PictureId Resources::own(Bitmap made)
@@ -68,6 +56,7 @@ namespace xge
 		if (!owned || !holds(owned)) { return; }
 		noteChange(owned);
 		held(owned).bitmap.reset();
+		++released;
 	}
 
 	void Resources::noteChange(PictureId id)

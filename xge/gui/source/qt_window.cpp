@@ -57,14 +57,6 @@ namespace xge
 		else { top->showFullScreen(); }
 	}
 
-	void QtWindow::init(std::vector<Object>& objects)
-	{
-		for (auto& object : objects)
-		{
-			build(object, visuals[object.name]);
-		}
-	}
-
 	std::vector<std::pair<KeyCode, bool>> QtWindow::pollEvents()
 	{
 		return view.takeKeyEvents();
@@ -89,38 +81,49 @@ namespace xge
 		frame.placed.clear();
 	}
 
-	void QtWindow::draw(Object& object)
+	void QtWindow::ready(const Shown& shown)
 	{
-		Visual& visual = visuals[object.name];
+		imageOf(shown);
+	}
 
-		if (object.drawn.visualDirty || visual.image.isNull() || (object.drawnAtScale() && visual.drawnAt != pictureScale()))
+	void QtWindow::show(const Shown& shown)
+	{
+		const QImage& image = tinted(shown);
+		const double scale = frame.scale;
+		if (shown.degrees != 0.0f || shown.flipped || shown.tint.a != 255)
 		{
-			build(object, visual);
+			// From the image's own pixels to the screen's, about its middle.
+			QTransform how;
+			how.translate(static_cast<double>(shown.position.x + shown.size.x / 2.0f) * scale, static_cast<double>(shown.position.y + shown.size.y / 2.0f) * scale);
+			how.rotate(static_cast<double>(shown.degrees));
+			how.scale((shown.flipped ? -1.0 : 1.0) * static_cast<double>(shown.size.x) * scale / image.width(), static_cast<double>(shown.size.y) * scale / image.height());
+			how.translate(-image.width() / 2.0, -image.height() / 2.0);
+			frame.placed.push_back({ image, {}, how, shown.tint.a / 255.0, shown.smooth });
+			return;
 		}
 
 		// The screen pixels it covers: its size in the game's pixels at the
 		// frame's scale.
-		const double scale = frame.scale;
-		const Vector2f size = object.pictureSize();
-		const int left = static_cast<int>(std::lround(static_cast<double>(object.position.x) * scale));
-		const int top = static_cast<int>(std::lround(static_cast<double>(object.position.y) * scale));
-		const int right = static_cast<int>(std::lround(static_cast<double>(object.position.x + size.x) * scale));
-		const int bottom = static_cast<int>(std::lround(static_cast<double>(object.position.y + size.y) * scale));
+		const int left = static_cast<int>(std::lround(static_cast<double>(shown.position.x) * scale));
+		const int top = static_cast<int>(std::lround(static_cast<double>(shown.position.y) * scale));
+		const int right = static_cast<int>(std::lround(static_cast<double>(shown.position.x + shown.size.x) * scale));
+		const int bottom = static_cast<int>(std::lround(static_cast<double>(shown.position.y + shown.size.y) * scale));
 		const QRect where(left, top, std::max(right - left, 1), std::max(bottom - top, 1));
 
 		// Drawn as it is when it is that size already; else stretched once,
 		// smoothed for a text or a shape, hard edged for a bitmap, and kept.
-		if (visual.image.size() == where.size())
+		if (image.size() == where.size())
 		{
-			frame.placed.push_back({ visual.image, where });
+			frame.placed.push_back({ image, where, {} });
 			return;
 		}
-		if (visual.sized.size() != where.size() || visual.sizedFrom != visual.image.cacheKey())
+		Stretched& kept = stretched[shown.of];
+		if (kept.sized.size() != where.size() || kept.sizedFrom != image.cacheKey())
 		{
-			visual.sized = visual.image.scaled(where.size(), Qt::IgnoreAspectRatio, object.drawnAtScale() ? Qt::SmoothTransformation : Qt::FastTransformation);
-			visual.sizedFrom = visual.image.cacheKey();
+			kept.sized = image.scaled(where.size(), Qt::IgnoreAspectRatio, shown.smooth ? Qt::SmoothTransformation : Qt::FastTransformation);
+			kept.sizedFrom = image.cacheKey();
 		}
-		frame.placed.push_back({ visual.sized, where });
+		frame.placed.push_back({ kept.sized, where, {} });
 	}
 
 	void QtWindow::display()
@@ -134,17 +137,26 @@ namespace xge
 		QPainter painter(&picture);
 		for (const Placed& each : frame.placed)
 		{
-			painter.drawImage(each.where.topLeft(), each.image);
+			if (!each.where.isNull())
+			{
+				painter.drawImage(each.where.topLeft(), each.image);
+				continue;
+			}
+			painter.setTransform(each.how);
+			painter.setOpacity(each.opacity);
+			painter.setRenderHint(QPainter::SmoothPixmapTransform, each.smooth);
+			painter.drawImage(QPointF(0.0, 0.0), each.image);
+			painter.resetTransform();
+			painter.setOpacity(1.0);
 		}
 		painter.end();
 		painted = frame;
 		view.present();
 	}
 
-	// The engine's picture of the object, at pictureScale().
-	void QtWindow::build(Object& object, Visual& visual)
+	const QImage& QtWindow::imageOf(const Shown& shown)
 	{
-		visual.image = images.of(pictureOf(object), [](const Bitmap& picture, QImage& made)
+		return images.of(shown.picture, [](const Bitmap& picture, QImage& made)
 		{
 			if (picture.width <= 0 || picture.height <= 0 || picture.rgba.empty())
 			{
@@ -156,7 +168,28 @@ namespace xge
 				made = wrapped.convertToFormat(QImage::Format_ARGB32_Premultiplied);
 			}
 		});
-		visual.drawnAt = pictureScale();
-		object.drawn.visualDirty = false;
+	}
+
+	const QImage& QtWindow::tinted(const Shown& shown)
+	{
+		const QImage& image = imageOf(shown);
+		const QRgb color = qRgb(shown.tint.r, shown.tint.g, shown.tint.b);
+		if (color == qRgb(255, 255, 255)) { return image; }
+		const auto [found, fresh] = inColor.try_emplace({ image.cacheKey(), color });
+		QImage& made = found->second;
+		if (fresh)
+		{
+			made = image;
+			for (int y = 0; y < made.height(); ++y)
+			{
+				auto* line = reinterpret_cast<QRgb*>(made.scanLine(y));
+				for (int x = 0; x < made.width(); ++x)
+				{
+					const QRgb was = line[x];
+					line[x] = qRgba(qRed(was) * shown.tint.r / 255, qGreen(was) * shown.tint.g / 255, qBlue(was) * shown.tint.b / 255, qAlpha(was));
+				}
+			}
+		}
+		return made;
 	}
 }

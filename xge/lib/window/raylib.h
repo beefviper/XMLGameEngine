@@ -12,7 +12,6 @@
 #include <array>
 #include <cstddef>
 #include <string>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -31,28 +30,20 @@ namespace xge
 		void setPosition(int x, int y) override;
 		void setTitle(const std::string& title) override;
 		void toggleFullscreen() override;
-		void init(std::vector<Object>& objects) override;
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
 		Controls controls() override;
 		void clear(const std::string& colorName) override;
-		void prepare(Object& object) override;
-		void draw(Object& object) override;
 		void display() override;
 		float fit() const override;
 		Bitmap capture() override;
 
+	protected:
+		void ready(const Shown& shown) override;
+		void show(const Shown& shown) override;
+
 	private:
 		// <window><scale>: window pixels to one of the game's.
 		float scale{ 1.0f };
-
-		// What an object shows: the texture of its picture, which objects
-		// showing the same picture share (id 0 for an empty picture).
-		struct CachedVisual
-		{
-			Texture2D texture{};
-			float drawnAt{ 0.0f };   // the pictureScale it was drawn at
-			bool built{ false };
-		};
 
 		bool isOpenFlag{ false };
 
@@ -67,9 +58,7 @@ namespace xge
 		bool frameControlChecked{ false };
 		bool manualFrameControl{ false };
 		Textures<Texture2D> textures{ *this };
-		std::unordered_map<Name, CachedVisual> visuals;  // by object name
-
-		// Makes the object's picture again, at pictureScale().
-		void build(Object& object, CachedVisual& visual);
+		// The texture of its picture, which all that show it share.
+		const Texture2D& textureOf(const Shown& shown);
 	};
 }

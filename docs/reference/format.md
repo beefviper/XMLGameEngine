@@ -276,7 +276,7 @@ How a frame is drawn. Optional, after the window; a game without it is drawn by 
 
 | `method=` | How |
 |---|---|
-| `hardware`, the same as no `<screen>` | the window's library shows each thing's picture, on the graphics card |
+| `hardware`, the same as no `<screen>` | the window's library shows each thing's picture, and the graphics card turns, mirrors and stretches it |
 | `whole` | the engine draws the background and then everything, into a picture it keeps |
 | `changed` | the same picture, kept from the frame before: where something came, went, moved or looks different, that patch is drawn again |
 | `lines` | the engine draws a line of the screen at a time, from the top |

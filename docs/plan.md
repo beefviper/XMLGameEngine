@@ -28,7 +28,6 @@ The number is the order, which may change; the letter is the block's name, which
 | 2 | [M. Collections of methods](#m-collections-of-methods) | several known ways to do one thing, side by side: random numbers, board players, chasing, sight, sound and more | L, in steps | chosen |
 | 3 | [B. Bodies](#b-bodies) | a real physics solver: things that stack and topple, ropes, hinges, springs | L, split first | chosen |
 | | **How it is drawn** | | | |
-| 4 | [H. Drawn by the graphics card](#h-drawn-by-the-graphics-card) | turning, mirroring, tinting and fading done as things are drawn, with no copies; today's drawing kept as the software one | L, in steps | chosen |
 | 5 | [Q. Ways to show a map](#q-ways-to-show-a-map) | the same rows drawn straight down, with fronts, leaning or isometric, and switched as a game plays | L, in steps | chosen |
 | 6 | [E. Light](#e-light) | darkness by degrees, soft and colored light, shadows, a torch's beam, day and night | L, in steps | chosen |
 | 7 | [P. Particles](#p-particles) | sparks, smoke and rain by the hundred | M | chosen |
@@ -66,7 +65,6 @@ The number is the order, which may change; the letter is the block's name, which
 
 - **X's first two steps, with B's design, before the rest of either.** B is the largest piece, so what it will be is best known early.
 - **M's random numbers early:** nearly every game draws them, and Z's worlds are made of them. Its other steps can come at any time.
-- **H before Q, E and P:** heights, half-dark and smoke all want pictures stretched, tinted and faded as they are drawn.
 - **Y's page of text before I:** a box of talk holds one. Y's last step (orders picked from a panel) waits for I's menus.
 - **S after Z and I,** as a random world is saved as its seed and the saves are picked from a menu; **T after S,** whose record it builds on.
 - **K and O once the large blocks have settled their words,** since those may fill some of the gaps. Any one step of them can be taken early.
@@ -138,7 +136,7 @@ Each step: the ways, each picked by name; what each costs in time and in memory;
 - [x] **3. Chasing and crowds:** running to meet it, and the two ways of old machines, beside straight at it; a field of ways a whole crowd reads; flocks; rounds from a table ([chasing and crowds](designs/71-chasing-and-crowds.md)); Cabbage Row shows them.
 - [x] **4. Sight:** a line walked over tiles, shadows cast tile by tile and a ray in jumps, beside a straight line to each thing, for a sight and a light ([four ways to see](designs/72-four-ways-to-see.md)); Owl Loft shows them. Soft edges wait for [Light](#e-light).
 - [x] **5. Sound:** one wave bending another (FM), a wave drawn by hand (wavetable), noise from a shift register and a plucked string (Karplus-Strong), beside the plain ones ([more waves](designs/73-more-waves.md)); Kettle Band plays them.
-- [x] **6. Drawing:** the engine draws the frame itself, all of it, only what changed or a line of the screen at a time, beside the window library's way, with so many things to a line and the rest in turn, which is what made old sprites flicker ([ways to draw a frame](designs/74-ways-to-draw.md)); Lantern Bay shows them. What the graphics card is asked for is [block H](#h-drawn-by-the-graphics-card).
+- [x] **6. Drawing:** the engine draws the frame itself, all of it, only what changed or a line of the screen at a time, beside the window library's way, with so many things to a line and the rest in turn, which is what made old sprites flicker ([ways to draw a frame](designs/74-ways-to-draw.md)); Lantern Bay shows them. What the graphics card does is in [a page of its own](designs/75-the-graphics-card.md).
 - [ ] **7. Moving in time (M).** Today: the time that passed. Beside it: fixed ticks, whole pixels a frame, and other ways of adding up a pull (Euler, Verlet).
 
 Two more have blocks of their own: [mazes and maps made by chance](#z-random-worlds), and finding what is near, [block X](#x-two-ways-to-do-one-thing)'s step 6.
@@ -158,23 +156,6 @@ It is the largest piece here, and both generators write it out as well, so it st
 
 ## How it is drawn
 
-### H. Drawn by the graphics card
-
-**Why.** The engine makes every picture, which is right: sizes are known when a game loads, everything is in one place ([`Resources`](designs/30-pictures.md)), and a game can be drawn and tested with no window. But it also makes a new picture for each whole degree a thing turns, up to 360 of one drawing, each a texture as well. A graphics card turns, mirrors, stretches, tints and fades a picture as it draws it, and every window library offers that.
-
-So two ways, as in [block X](#x-two-ways-to-do-one-thing), and compared like them:
-
-- **Software:** the engine does all of it, and the window shows one finished picture. Built: [`<screen>`](reference/format.md#screen)'s `whole`, `changed` and `lines`.
-- **Hardware,** the default: the engine loads or draws each picture once and keeps it, so sizes are known from the start; the window is told how to show it. Today it is still handed every turned and stretched copy ready made.
-
-What to watch: nine of the shipped games turn things that touch by their **pixels**. A touch needs the turned shape whoever draws it, so it has to look the point up in the picture as it was, turned back, with no copy made.
-
-- [ ] **1. How a picture is shown (M).** A picture, a place, a size, a turn about a point, mirrored, a tint and an opacity, handed to the window as one thing. The [painter](designs/74-ways-to-draw.md) carries it out for the software ways. **Check:** every game's frames are the same as before, pixel for pixel.
-- [ ] **2. Touching with no copies (M).** The turned touch asks the unturned picture. **Check:** the nine games' tests pass; turned bitmaps are no longer kept for touching (Ravine's grow to about 33 MB in half a minute).
-- [ ] **3. One library first (S):** SFML, with a switch to choose the way. **Check:** a turning game makes one texture a drawing, and its frame is near the software one. The window lets go of a texture when the game lets go of its picture.
-- [ ] **4. The other libraries (L),** each saying what it can do; the engine does the rest for it. **Check:** the window test turns, mirrors, tints and fades in each.
-- [ ] **5. Compared (S),** in block X's page: textures made, memory, time a frame, for every game that turns something.
-
 ### Q. Ways to show a map
 
 **Why.** A game thinks in a flat grid, and how the grid is drawn can be a thing of its own: down with fronts, leaning, isometric or an uneven slant are [one feature](designs/60-views.md), three pairs of numbers. Because nothing but the drawing changes, a game can switch views as it plays (the author). Its walls are the [outlines](reference/pictures.md#outlines) of a map.
@@ -193,7 +174,7 @@ The views that shrink with distance (a floor going away, a road, through the eye
 
 **Why.** A `<dark>` thing is drawn or not drawn: no glow, no color, no half light. The words are suggestions.
 
-- [ ] **1. Opacity (S).** From 0 to 1, a live number: ghosts, fades, smoke. Block H's way of showing a picture carries it.
+- [ ] **1. Opacity (S).** From 0 to 1, a live number: ghosts, fades, smoke. [What a window shows](designs/75-the-graphics-card.md) carries it already.
 - [ ] **2. How dark a place is (M).** A scene's own darkness and its color, live, so day and night is a number that moves. A light lifts it, bright in the middle and fading to its reach. `<dark>` stays for what is not to be seen at all.
 - [ ] **3. A light's color, flicker and shape (S):** the shape is a [`<sight>`](reference/states.md#sight)'s cone, for a torch.
 - [ ] **4. Shadows (M).** Walls cut the light, by the same shape as the cone cut off by walls. **Check:** no light past a wall's corner.
@@ -523,6 +504,7 @@ What only eyes and ears can judge; everything a test can ask is asked. Whoever l
 **Do they work on a real screen?**
 
 - **A pad's right stick** in Picnic, on each window library.
+- **Turning things on a graphics card,** in each window library, Direct3D 9 to 12 above all: Tank Duel, Void Drift, Pinball and Owl Loft look as they did, and `--measure` says what a frame takes ([the graphics card](designs/75-the-graphics-card.md)).
 - **F11 on each window library:** the whole screen and back, the game fitted with bars, the mouse still right. Under Linux only SFML could be seen to change.
 - **xgegui:** the Cost tab, and the physics changed in Options as a game goes on; Help and About, the box for a value over several lines, the File tab's edit and reload, a `.xge` opened and unpacked.
 - **A `.xge` renamed to `.zip`** opens in Windows' own zip folder.

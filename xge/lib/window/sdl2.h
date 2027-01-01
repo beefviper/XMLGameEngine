@@ -10,7 +10,6 @@
 #include <SDL.h>
 
 #include <array>
-#include <unordered_map>
 
 namespace xge
 {
@@ -27,26 +26,18 @@ namespace xge
 		void setPosition(int x, int y) override;
 		void setTitle(const std::string& title) override;
 		void toggleFullscreen() override;
-		void init(std::vector<Object>& objects) override;
 		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
 		Controls controls() override;
 		void clear(const std::string& colorName) override;
-		void prepare(Object& object) override;
-		void draw(Object& object) override;
 		void display() override;
 		float fit() const override;
 		Bitmap capture() override;
 
-	private:
-		// What an object shows: the texture of its picture, which objects
-		// showing the same picture share (none for an empty picture).
-		struct CachedVisual
-		{
-			SDL_Texture* texture{ nullptr };
-			float drawnAt{ 0.0f };   // the pictureScale it was drawn at
-			bool built{ false };
-		};
+	protected:
+		void ready(const Shown& shown) override;
+		void show(const Shown& shown) override;
 
+	private:
 		SDL_Window* window{ nullptr };
 		SDL_Renderer* renderer{ nullptr };
 		// <window><scale>: window pixels to one of the game's.
@@ -69,11 +60,10 @@ namespace xge
 		bool closeRequested{ false };
 
 		Textures<SDL_Texture*> textures{ *this };
-		std::unordered_map<Name, CachedVisual> visuals;  // by object name
+		// The texture of its picture, which all that show it share (none for
+		// an empty picture).
+		SDL_Texture* textureOf(const Shown& shown);
 
 		static KeyCode sdlKeyToKeyCode(SDL_Keycode key) noexcept;
-
-		// Makes the object's picture again, at pictureScale().
-		void build(Object& object, CachedVisual& visual);
 	};
 }

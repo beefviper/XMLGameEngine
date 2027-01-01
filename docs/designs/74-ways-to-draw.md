@@ -19,12 +19,12 @@ One tag after the `<window>`, as `<physics>` is. All of it is optional, and a ga
 
 | `method=` | How | Who drew so |
 |---|---|---|
-| `hardware`, the default | the window's library shows a picture a thing, on the graphics card | computers with a graphics card |
+| `hardware`, the default | the window's library shows a picture a thing, and the graphics card turns and mirrors it | computers with a graphics card |
 | `whole` | the background, then everything, into a picture the engine keeps | most computers with the time and the memory |
 | `changed` | the same picture, kept from the frame before: where something moved, changed or went, that patch is cleared and drawn again | computers with a picture in memory and little time |
 | `lines` | a line of the screen at a time, from the top, with memory for that one line | consoles such as the [NES](https://www.nesdev.org/wiki/PPU_sprite_evaluation), whose chips had no picture to keep |
 
-- **The choice of software or hardware is in the same list** (the author's wish): the last three are the engine's own work, and the window shows one finished picture. What more a graphics card could be asked for is [block H](../plan.md#h-drawn-by-the-graphics-card).
+- **The choice of software or hardware is in the same list** (the author's wish): the last three are the engine's own work, and the window shows one finished picture. What the card is asked for has [its own page](75-the-graphics-card.md).
 - **The three show the same picture,** pixel for pixel. Only the work and the memory differ, so a program for another machine may take another.
 - **That picture is the game's own size,** not times its `<scale>`, since that is what an old machine had. A text or a circle is then as coarse as a bitmap. By `hardware` it stays sharp.
 - **The methods may be said for any game** by `xgecli --screen`, and a generator writes the one it is told.

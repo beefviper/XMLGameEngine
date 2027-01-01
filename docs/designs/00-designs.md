@@ -82,6 +82,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [four ways to see](72-four-ways-to-see.md) | A line, a walk over tiles, shadows cast tile by tile and a ray in jumps, for a sight and a light | Built |
 | [more waves](73-more-waves.md) | A wave bent by another, one drawn by hand, a shift register and a plucked string, each made once and named | Built |
 | [ways to draw a frame](74-ways-to-draw.md) | Everything, only what changed or a line at a time, and so many things to a line, with flicker | Built |
+| [the graphics card](75-the-graphics-card.md) | Each picture kept once, and turned, mirrored and tinted by the card as it is drawn; touches with no turned copies | Built |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |
 
 ## Keeping these files
