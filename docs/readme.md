@@ -34,6 +34,7 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 | [Pictures](reference/pictures.md) | shapes, lines, polygons, bitmaps, SVG, sheets, text, animation, looks, poses, turning, light, height |
 | [Sounds](reference/sounds.md) | notes, waves, music, recordings, playing |
 | [Collisions](reference/collisions.md) | rules, filters, how a touch is found, hitboxes, knocks |
+| [Bodies](reference/bodies.md) | what stacks, topples and hangs: a body, ties, cutting, how it is worked out |
 | [Commands](reference/commands.md) | every verb, where each may go, refused presses |
 | [Input](reference/input.md) | keys, mouse and pads, press/hold/release, held keys |
 | [Timers and paths](reference/timers.md) | timers, time left, paths |
@@ -56,11 +57,12 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 | touching | `bounce`, `deflect`, `knock`, `stick`, `wrap`, `ride` (its share), `carry`, `hole` | [touching](reference/commands.md#touching), [knocks](reference/collisions.md#knocks) |
 | forces | `air` and `water` (`flow`, `drag`), `gravity`, `density`, `mass`; `flow` in a `surface`; `throw` (`fade`); live `flow.x`, `flow.y` | [air, water and gravity](reference/objects.md#air-water-and-gravity), [ground that goes](reference/pictures.md#surfaces), [throw](reference/commands.md#touching) |
 | in and out of play | `die`, `reveal`, `fire`, `drop`, `spawn` (`member`), `despawn`, `untouchable`, `touchable`, `reset`; `waiting` (`ready`), `hidden` on an object | [in and out of play](reference/commands.md#in-and-out-of-play), [spawn](reference/objects.md#spawn-and-despawn) |
+| bodies | `body` (`upright`, `bounce`), `tie` (`from=`, `to=`) with `pin`, `rod`, `spring` (`bounces`, `fade`) or `rope` (`links`), `length`, `thickness`, `from`, `to` and `holds`; `cut`; live `struck`, `resting`, `tied` and `pull` | [bodies](reference/bodies.md) |
 | places | `centered` (`offset`), `left`, `right`, `top`, `bottom` (`offset` in from the side) in a position | [places](reference/objects.md#places) |
 | the window | `window` (`width`, `height`, `right`, `bottom`, `x` or `y` with `center`) in a value | [the window's numbers](reference/format.md#the-windows-numbers) |
 | when a game moves | `time` (`method=`) with `rate` and `between` | [time](reference/format.md#time) |
 | how a frame is drawn | `screen` (`method=`) with `most` (`class=`) and `flicker` | [screen](reference/format.md#screen) |
-| physics | `physics` (`method=`, `rate`, `fraction`), `nearby` (`method=`, `cell`, `row`), `sums` (`angles`, `directions`, `distances`, `pulls`, `speeds`), `lockstep` (`method=`) | [physics](reference/format.md#physics), [sums](reference/format.md#sums), [lockstep](reference/collisions.md#lockstep) |
+| physics | `physics` (`method=`, `rate`, `fraction`), `nearby` (`method=`, `cell`, `row`), `bodies` (`method=`, `rate`), `sums` (`angles`, `directions`, `distances`, `pulls`, `speeds`), `lockstep` (`method=`) | [physics](reference/format.md#physics), [sums](reference/format.md#sums), [lockstep](reference/collisions.md#lockstep) |
 | random numbers | `random` (`name=`, `method=`, `from=`) with `bits`, `tap`, `multiply`, `add`, `modulo`, `number`, `min`, `max`, `seed`; `draw` (`random=`, `next`, `previous`, `times`); `bits` (`bit`) as a value | [random numbers](reference/format.md#random-numbers), [draw](reference/commands.md#numbers) |
 | pronouns | `self`, `other`, `others` in a value; `who=` (also `group`), and `as=` on a `become` | [pronouns](reference/format.md#pronouns) |
 | which things | `distance`, `touching`, `sees` and `seen` (`past`), `here`, `around`, `beside`, `nearest`; `count` and `distance` as values; `past` and `tile` in a `light` (`method=`) | [which things](reference/states.md#which-things), [counts and distances](reference/format.md#counts-and-distances), [light and dark](reference/pictures.md#light-and-dark) |

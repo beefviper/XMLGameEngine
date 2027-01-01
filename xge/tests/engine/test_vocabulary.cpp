@@ -73,6 +73,7 @@ namespace
 		{ "physics", "each shipped game plays the same by any of them, and is written out as swept" },
 		{ "nearby", "physics' own; it matters to a crowd larger than any game has" },
 		{ "fraction", "physics' own" },
+		{ "bodies", "physics' own; the three games with bodies are tuned to the usual way" },
 		{ "angles", "sums' own; how a much weaker machine would do them, which changes where a shot goes" },
 		{ "directions", "sums' own" },
 		{ "distances", "sums' own" },

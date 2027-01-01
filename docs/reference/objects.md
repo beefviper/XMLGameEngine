@@ -113,6 +113,10 @@ An object with no `<sprite>` only holds numbers or cards, and is never drawn. It
 - An object whose looks are all empty keeps only where something is up to (Hearts' `table`: playing, full, taking, done, dealing). Rules test it and `<become>` changes it. It needs no `<position>`, and `<hidden />` on it is an error.
 - Beside looks with pictures, an empty one hides the object while it shows (a message's `none`).
 
+### Bodies and ties
+
+With a `<body />` an object stacks, topples and hangs with every other that has one; an object with a `<tie>` in place of a `<sprite>` holds two of them together, by a pin, a rod, a spring or a rope. [Bodies](bodies.md).
+
 ## Groups
 
 A `<group>` is several objects written once. It gives what its members share, then lists them; **whatever a member leaves out it takes from its group**.

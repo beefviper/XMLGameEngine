@@ -1,6 +1,6 @@
 # The shipped games
 
-94 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
+97 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
 
 ## The key convention
 
@@ -120,6 +120,9 @@ All original games.
 | `speedway` | player one W A S D, player two the arrows | a top-down race; cars with a heading and [`<grip>`](pictures.md#poses-mirror-grip-and-blinking); grass, sand and oil as [`<surface>`](pictures.md#surfaces)s; computer cars on paths |
 | `touchdown` | A/D or Left/Right turn, W or Up fires the engine | a pod drawn from [lines](pictures.md#lines) set down on pads, `pixel` collisions, fuel burnt by `<thrust burn>`; a hard landing keeps the pod for half the points and some fuel |
 | `tinrow` | the mouse aims, the left button or Space shoots | a shooting gallery: shelves of tins sliding by [`<odd />` and `<even />` rows](objects.md#columns-and-rows), a painted [`<image>`](pictures.md#sprites) backdrop, tins cut from a [sheet](pictures.md#sheets), a shot paying [`<other>`](format.md#pronouns)'s worth and more the nearer the middle |
+| `hayhoist` | A/D or the arrows move the trolley, Space cuts the rope | an original game of [bodies and ties](bodies.md): bales swing on a rope from a barn's trolley and are cut down onto a wagon, and the pile must reach the mark |
+| `kettlealley` | A/D or the arrows wind the winch, W/S or the arrows raise and lower the hook, Space lets go | an original game of [bodies](bodies.md): an iron ball on a rod swings into towers of old pots, which break by how hard they were [struck](bodies.md#live-numbers) |
+| `planktwine` | A/D or the arrows move the hand, W or Up ties or unties, Space lets the raft go, then A/D walk the goat | an original game of [ties](bodies.md#ties) that may part: eight planks pinned end to end over a stream, a few twines to hang them by, and a goat to walk across |
 
 ## Board games
 

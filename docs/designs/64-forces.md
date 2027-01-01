@@ -103,4 +103,4 @@ Written out, `flow.x` and `flow.y` are two plain numbers of the thing's own, and
 
 - A wind that weakens with distance, gusts, and flows that turn in a circle (a whirlpool).
 - Waves on the water, and a splash.
-- [Block B](../plan.md#b-bodies)'s solver takes the same forces, so nothing here counts on how a thing is moved.
+- The [bodies'](77-bodies.md) solver takes the same forces, so nothing here counts on how a thing is moved.

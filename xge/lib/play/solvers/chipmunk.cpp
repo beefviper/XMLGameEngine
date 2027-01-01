@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <numbers>
 #include <optional>
 #include <unordered_map>
@@ -238,7 +239,7 @@ namespace xge
 				it.lightness = solid.lightness;
 				it.turnability = solid.turnability;
 				cpBodySetMass(it.body, 1.0 / solid.lightness);
-				cpBodySetMoment(it.body, solid.turnability > 0.0 ? 1.0 / solid.turnability : static_cast<double>(INFINITY));
+				cpBodySetMoment(it.body, solid.turnability > 0.0 ? 1.0 / solid.turnability : std::numeric_limits<double>::infinity());
 			}
 			if (isNew || it.velocity != solid.velocity) { cpBodySetVelocity(it.body, vectOf(solid.velocity)); }
 			if (isNew || it.spin != solid.spin) { cpBodySetAngularVelocity(it.body, solid.spin); }

@@ -356,6 +356,8 @@ How everything is moved and its touches found. Optional, after the window:
 
 `<cell>` is how wide and high a cell is, in pixels; left out, twice the size of what is there, on average. `<row>` is how high a row is, left out the same. A tile is as big as the commonest size there. The game plays the same by any of them: only [what a frame takes](engine.md#what-is-near) differs. `xgecli --nearby` plays any game by another.
 
+**What stacks and hangs.** How the [bodies](bodies.md#how-it-is-worked-out) of a game are made to agree, `steps`, `rounds` or `places`, is picked in the same place: `<physics><bodies method="rounds" /></physics>`.
+
 ## Sums
 
 How a few sums are done: two hard ones as an old machine would, how a pull is added up, and how far a speed goes. Optional, after the physics:

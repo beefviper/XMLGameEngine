@@ -260,15 +260,15 @@ namespace xge
 			ties = std::move(now);
 		}
 
-		void tell(std::vector<Strike>& struck) const
+		void tell(std::vector<Strike>& told) const
 		{
 			const auto idOf = [](b2ShapeId shape) { return static_cast<const Known*>(b2Shape_GetUserData(shape))->id; };
 			const auto note = [&](b2ShapeId first, b2ShapeId second, b2Vec2 point, b2Vec2 normal, double speed)
 			{
 				if (!b2Shape_IsValid(first) || !b2Shape_IsValid(second)) { return; }
 				const Strike strike{ idOf(first), idOf(second), spotOf(point), spotOf(normal) * -1.0, speed };
-				const auto as = std::find_if(struck.begin(), struck.end(), [&](const Strike& each) { return each.first == strike.first && each.second == strike.second; });
-				if (as == struck.end()) { struck.push_back(strike); }
+				const auto as = std::find_if(told.begin(), told.end(), [&](const Strike& each) { return each.first == strike.first && each.second == strike.second; });
+				if (as == told.end()) { told.push_back(strike); }
 				else if (as->speed < speed) { *as = strike; }
 			};
 			const b2ContactEvents events = b2World_GetContactEvents(id);

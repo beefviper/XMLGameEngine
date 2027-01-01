@@ -83,6 +83,14 @@ A group in [`<lockstep method="block" />`](collisions.md#lockstep) is one thing 
 
 Design: [two physics](../designs/65-two-physics.md#what-is-near).
 
+### Bodies by a library
+
+What has a [`<body />`](bodies.md) is played by a `Solver` (`play/solver.h`): solids, the bonds between them, and what struck what, as plain numbers. Ours is `play/solvers/own.cpp`, which goes [three ways](bodies.md#how-it-is-worked-out); `play/bodies.cpp` brings a game's objects to it and back.
+
+Two libraries stand beside it behind the same interface, off by default: [Box2D](https://github.com/erincatto/box2d) 3 (`-DXGE_WITH_BOX2D=ON`, `--bodies box2d`) and [Chipmunk2D](https://github.com/slembcke/Chipmunk2D) 7 (`-DXGE_WITH_CHIPMUNK=ON`, `--bodies chipmunk`). They show what ours ought to do and to cost. No game can name one, and no game is written out with one.
+
+`xgetest "[bodies-table]"` prints how each plays a pile, a plank on a pin, a rope and a spring, and what two hundred boxes cost a frame. What it said, and where they differ: [the design](../designs/77-bodies.md#beside-the-libraries).
+
 ### Four searches
 
 How a hunter with [`<search />`](commands.md#steering) finds the shortest way through its maze is one of four, picked by its [`method=`](commands.md#hunting), each hunter its own; a program can say otherwise for every hunter (`giveSearch`, [`--search`](programs.md), `Game::searchBy`). All go out from the target, and where ways are equal all take the same one:
@@ -107,6 +115,7 @@ Design: [finding a way](../designs/66-finding-a-way.md).
 | Read XML | `XmlDocument` / `XmlNode` (`xml/document.h`) | Xerces (default), TinyXML2, PugiXML, RapidXML |
 | Window, drawing, keys, mouse, pads | `Window` (`window/window.h`) | SFML 3 (default), raylib, SDL2, OpenGL and Vulkan (GLFW windows, keys and pads in `window/glfw.h`), Direct3D 9, 10, 11 and 12 (Windows only, one Win32 window in `window/win32.h`); `xgegui`'s Qt renderer |
 | Sound | `Audio` (`audio/audio.h`) | SFML 3 (default), raylib, SDL2, none |
+| Bodies | `Solver` (`play/solver.h`) | our own (always), Box2D, Chipmunk2D ([to measure ours by](#bodies-by-a-library)) |
 
 - `Game` and `Engine` see only the interfaces. One factory per kind (`XmlDocumentFactory`, `WindowFactory`, `AudioFactory`) knows every library.
 - **A build has some, not all**: SFML 3 and Xerces by default; `-DXGE_WITH_<NAME>=ON` adds one, `-DXGE_ALL_BACKENDS=ON` or `-DBUILD_TESTING=ON` all (Direct3D only on Windows). A library's code compiles only behind `XGE_WITH_<NAME>`. Each factory says what it has (`available()`, `availableBackends()`, `defaultBackend()`, `name()`); `create()` of one not built throws, naming those that are.
@@ -239,6 +248,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/chasing.cpp` | the [ways to chase](commands.md#ways-to-chase), and the map of ways round what is in the way (`OpenGround`) |
 | | `play/seeing.cpp` | the [ways to see](states.md#ways-to-see) past walls but the line: the window in tiles, the shadows cast over them, and the jumps (`SightGround`) |
 | | `play/fields.cpp` | a field claimed by drawing lines: its polygons and picture, its riders, closing a line |
+| | `play/bodies.*`, `play/solver.*`, `play/solvers/` | [what stacks, topples and hangs](bodies.md): objects as solids and ties as bonds, and [what plays them](#bodies-by-a-library) |
 | | `play/nearby.*` | [what is near](#what-is-near) enough to be looked at |
 | | `play/ripple.*` | a formation that goes [one at a time](collisions.md#lockstep) |
 | | `play/sums.*` | a game's [`<sums>`](format.md#sums): the table of directions, the rough distance, the ways to add up a pull, whole pixels |

@@ -108,6 +108,9 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 | Kettle Band | playing in time to music | [a wave of each kind of the game's own](73-more-waves.md); a tune is a [map](../reference/maps.md) whose letters are its notes |
 | Lantern Bay | a screen with more on a line than it can show | [the engine drawing a line at a time, eight lanterns to one](74-ways-to-draw.md), and gaps read from what flickers |
 | Brass Orrery | things that go round a sun | [a pull added up three ways and a game in ticks](76-moving-in-time.md), and flicks wound up and let go |
+| Hay Hoist | a load on a rope | [bodies that turn, pile up and come to rest, and a rope that is cut and tied again](77-bodies.md) |
+| Kettle Alley | towers to knock down | [a live number for how hard a thing was struck](77-bodies.md); one tie for the rod and one for the string |
+| Plank and Twine | a bridge to build | [pins that part, a walker on a floor that sags](77-bodies.md), and a tie taken from a piece |
 | Fenlight | a world made of random numbers | [a shift register's bytes as screens](67-random-numbers.md), and all a game says in 128 by 64 pixels of two colors |
 
 ## Games written by another AI

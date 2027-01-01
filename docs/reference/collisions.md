@@ -52,7 +52,7 @@ In order: `<off />` (no touches until a [`<touchable />`](commands.md#in-and-out
 - **Who is looked at.** The pairs some rule answers for. An object mid-jump is in no pair, and one where nothing happened is skipped. One of the two must have:
   - moved: it has a velocity, rides or was riding, or is not where the last frame left it (a hop, a `<set>` of `x`, a `<shift>`);
   - changed its picture: a look, an animation's frame, its size, mirrored. A hippo whose mouth opens under a still Ivy in Vine Run touches Ivy;
-  - come to [rest](objects.md#bodies), or been stirred from it;
+  - come to [rest](bodies.md#live-numbers), or been stirred from it;
   - come into play (so a shot made on a still target meets it), or had its collisions turned on.
 
   Being loaded or reset is not a move.
@@ -113,4 +113,5 @@ With `ripple` a turn at the side is taken by all of them in the next round, so t
 - **Settling.** Against something with no mass, a thing closing slower than four frames of its own pull would make it (a frame counted as at least a sixtieth of a second) does not bounce: a ball on a flipper lies there. A `<bounce>` up to 1 settles the same way; a bumper's never does.
 - **Friction and rest.** With `<friction>`, a thing that knocks or bounces off something with no mass loses speed along the surface. When it settles it **comes to rest** (still, not pulled) if what it lies on is still and either its pull cannot slide it and it has all but stopped, or it is wedged between two surfaces. It wakes when something moves it or its support moves.
 - **Through a thing with no mass.** A knock on something with no mass goes through to whatever with a mass rests on its far side, which then runs its own `through="class"` rules about the knocker. A keeper's head under a shelf tile in Cellar Pests is a `<knock>0</knock>` that reaches the beetle on top, whose `<collision class="keeper" through="floor">` flips it. One level only.
+- **What should turn, pile up or hang** is a [body](bodies.md) instead: a knock meets two at a time and turns neither.
 - A row of balls passes a knock on by itself, each pair meeting in turn within the frame.

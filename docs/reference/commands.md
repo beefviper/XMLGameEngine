@@ -167,6 +167,7 @@ What stands in a `<hunt>`, after its speed, says what the walker heads for inste
 | `<through />` | a refused [cell](maps.md#cells) step is made anyway; the two share the cell |
 | `<ride />`, `<ride>0.33</ride>` | lent the other's velocity this frame, and the [flow](pictures.md#surfaces) of its ground: a letter on a belt. With a share, only while that much of the smaller of the two is over the other: Lily Run's duckling needs a third of it on a log |
 | `<carry />` | picks up what it touched and takes it along until a `<drop />`, through a pause too; one at a time. A carrier with a `<heading>` takes it round its [pivot](pictures.md#turning-about-a-pivot) as it turns, as fast as that point goes, and a `<drop />` lets it fly off so, in the air until a `<land />` |
+| `<cut />`, `<cut object="rope" />` | parts a [tie](bodies.md#cutting-and-tying-again): a rope where it was touched, if a touch's rule did it, or else in the middle |
 | `<drop />` | puts down what it carries; on a [picker](boards.md#the-picker) (a [hand](cards.md#holders) too), puts back |
 | `<hole>4<rough>0.5</rough></hole>` | cuts a round hole in its own picture where it was struck; a reset mends it. Lines, polygons or a plain bitmap only |
 
@@ -175,7 +176,7 @@ What stands in a `<hunt>`, after its speed, says what the walker heads for inste
 | Command | Does |
 |---|---|
 | `<die />` | out of play (not drawn, moved or touched) until a `<reveal>` or reset |
-| `<reset />` | in an object's place: back where, as high and going as it started; its looks, variables and collisions stay. In a state's place: **a new game** (every object back, copies gone, scenes started again, the stack down to the first state), except what is [kept](states.md#keeps) |
+| `<reset />` | in an object's place: back where, as high and going as it started; its looks, variables and collisions stay, and a [tie](bodies.md#cutting-and-tying-again) is tied again. In a state's place: **a new game** (every object back, copies gone, scenes started again, the stack down to the first state), except what is [kept](states.md#keeps) |
 | `<reset object="name" />` | that object or group back as it started, **every variable included**, and its copies gone. So never reset the player from another's rule: keep score on an object of its own |
 | `<reset scene="room1" />`, `<reset way="out" />`, `<reset><current /></reset>` | a [scene](states.md#scenes) back as it started; also `<next />`, `<previous />` or a [`<number>`](states.md#one-after-another) |
 | `<enter scene="room2" />`, `<enter way="east" />`, `<enter><next /></enter>` | makes that scene current; the one left stays as it was. Also `<previous />` or a [`<number>`](states.md#one-after-another), and an `<otherwise>` for when there is no such scene |

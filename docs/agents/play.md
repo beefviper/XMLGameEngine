@@ -56,6 +56,13 @@ Tips for changing values, objects, frames, touches, spawning and loading. Back t
 
 **Resting.** Pixel contact depth is measured by pixels. `knockedApart`'s settle (four frames of pull) stops a resting ball hopping. `<friction>` (`rub`) may set `rest.resting`, which `applyAcceleration` wakes when the thing or a support moves.
 
+**Bodies** (`play/bodies.cpp`, `play/solvers/own.cpp`).
+- A solid is `placed` when something but the solver put it where it is: what it touched is told anew. `disturbed` is a new speed: it wakes, and keeps its touches. A walker is disturbed each frame it walks.
+- The solver runs before the move and gives each object the velocity that brings it there; `settle` then puts it exactly there, unless a rule changed it.
+- A picture that turns sits in a square, and `x` and `y` are that square's: compare middles, not corners.
+- The two written-out solvers (`windows-cpp/words/solver.xsl`, `web-js/bodies.xsl`) follow `own.cpp` step by step. Change all three, then play the three games' tests by each of the three ways in each: `--bodies rounds`, and with `--generate`.
+- `--bodies box2d` is the quickest way to tell a wrong number of ours from a hard game.
+
 ## Spawning
 
 - Copies wait in `Game::spawned` and join, and despawned ones go, in `settleSpawns()`, which calls `rosterChanged()` and drops every cache.

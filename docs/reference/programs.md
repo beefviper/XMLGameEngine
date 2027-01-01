@@ -51,6 +51,7 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--physics <name>` | in place of the game's [`<physics>`](format.md#physics), to compare: `swept`, `stepped` or `whole` ([two physics](engine.md#two-physics)) |
 | `--physics-rate <n>` | with `--physics stepped` or `whole`: at least n small steps a second (default 200) |
 | `--physics-fraction <n>` | with `--physics whole`: n bits of a place are its part of a pixel, 0 to 16 |
+| `--bodies <name>` | in place of the game's [`<bodies>`](bodies.md#how-it-is-worked-out), to compare: `steps`, `rounds` or `places`, or, where it is built in, `box2d` or `chipmunk` ([bodies by a library](engine.md#bodies-by-a-library)) |
 | `--directions <n>` | in place of the game's [`<sums>`](format.md#sums): n directions to face, 4 to 256, looked up in a table; 0: any way |
 | `--distances <name>` | in place of the game's [`<sums>`](format.md#sums): `exact` or `rough` |
 | `--pulls <name>` | in place of the game's [`<pulls>`](format.md#sums), to compare: `verlet`, `exact`, `euler` or `symplectic` |

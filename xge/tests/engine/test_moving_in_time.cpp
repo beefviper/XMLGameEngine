@@ -201,7 +201,7 @@ TEST_CASE("by pixels a step goes whole ones, and less than one is one now and th
 		const float at = play.get("ball").position.x;
 		CHECK(std::abs(at - std::round(at)) < 0.001f);
 	}
-	CHECK_THAT(play.get("ball").position.x, WithinAbs(300.0f + distance, 0.01));
+	CHECK_THAT(play.get("ball").position.x, WithinAbs(300.0 + static_cast<double>(distance), 0.01));
 }
 
 TEST_CASE("what makes no sense in <time>, <pulls> and <speeds> stops the load", "[moving_in_time][load]")
