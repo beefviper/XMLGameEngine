@@ -206,3 +206,103 @@ TEST_CASE("<body>: what cannot be one stops the load", "[bodies]")
 	CHECK_THAT(errorOf(box("a", "a", 0, 0, 10, 10, stop) + box("b", "b", 50, 0, 10, 10, "<body />")), ContainsSubstring("<stop /> would push two that each have a <body>"));
 	CHECK(errorOf(box("a", "a", 0, 0, 10, 10, stop) + box("b", "b", 50, 0, 10, 10, "<collisions />")).empty());
 }
+
+namespace
+{
+	std::string tie(const std::string& name, const std::string& from, const std::string& to, const std::string& how, const std::string& before = "", const std::string& after = "")
+	{
+		return "<object name=\"" + name + "\" class=\"" + name + "\">" + before + "<tie from=\"" + from + "\" to=\"" + to + "\">" + how + "</tie>" + after + "</object>";
+	}
+
+	const std::string peg = box("peg", "peg", 395, 95, 10, 10, "<body />");
+	const std::string load = box("load", "load", 390, 290, 20, 20, falls + "<mass>6</mass><body />");
+
+	Object::Tie& tieOf(Played& game, const std::string& name) { return *game.game.parts().ties.find(game.get(name).id); }
+}
+
+TEST_CASE("<tie>: a <rope> hangs what it holds, and its pull is the load's weight", "[bodies]")
+{
+	const int rate = GENERATE(15, 30, 60, 144);
+	CAPTURE(rate);
+	const played::Scratch file(peg + load + tie("rope", "peg", "load", "<rope><links>12</links></rope>"), "<cut object=\"rope\" />");
+	Played game(file.path);
+	play(game, 4.0, rate);
+	CHECK_THAT(middle(game, "load").y, WithinAbs(300.0, 1.0));
+	CHECK(tieOf(game, "rope").tied == 1.0f);
+	CHECK_THAT(tieOf(game, "rope").pulling, WithinAbs(3600.0, 120.0));
+
+	// Cut in the middle, both ends hang on; a reset ties it again.
+	game.tap(KeyCode::Space);
+	play(game, 0.5, rate);
+	CHECK(tieOf(game, "rope").tied == 0.0f);
+	CHECK(tieOf(game, "rope").gap == 5);
+	CHECK(tieOf(game, "rope").lies.size() == 13);
+	CHECK_THAT(middle(game, "load").y, WithinAbs(375.0, 15.0));
+	game.game.resetObject("load");
+	game.game.resetObject("rope");
+	play(game, 3.0, rate);
+	CHECK_THAT(middle(game, "load").y, WithinAbs(300.0, 1.0));
+	CHECK(tieOf(game, "rope").tied == 1.0f);
+}
+
+TEST_CASE("<tie>: a <pin> holds a place on one to the other, a <rod> keeps their distance", "[bodies]")
+{
+	const played::Scratch file(peg + box("arm", "arm", 400, 95, 100, 10, falls + "<heading>0</heading><mass>2</mass><body />") + tie("hinge", "peg", "arm", "<pin /><to><x>-50</x></to>")
+		+ box("nail", "peg", 595, 95, 10, 10, "<body />") + box("ball", "ball", 690, 90, 20, 20, falls + "<mass>1</mass><body />") + tie("rod", "nail", "ball", "<rod />"), "<pop />");
+	Played game(file.path);
+	float left = 1000.0f;
+	for (int i = 0; i < 180; ++i)
+	{
+		play(game, 1.0 / 60.0, 60);
+		CHECK_THAT(lengthOf(middle(game, "arm") - Vector2f{ 400.0f, 100.0f }), WithinAbs(50.0, 0.5));
+		CHECK_THAT(lengthOf(middle(game, "ball") - Vector2f{ 600.0f, 100.0f }), WithinAbs(100.0, 0.5));
+		left = std::min(left, middle(game, "arm").x);
+	}
+	CHECK_THAT(left, WithinAbs(350.0, 2.0));
+}
+
+TEST_CASE("<tie>: what <holds> too much parts of itself", "[bodies]")
+{
+	const auto stillTied = [](const std::string& holds)
+	{
+		const played::Scratch file(peg + load + tie("rope", "peg", "load", "<rope><links>1</links></rope><holds>" + holds + "</holds>"), "<pop />");
+		Played game(file.path);
+		play(game, 2.0, 60);
+		return tieOf(game, "rope").tied == 1.0f;
+	};
+	CHECK(stillTied("4200"));
+	CHECK(!stillTied("3000"));
+}
+
+TEST_CASE("<tie>: a rope that is touched runs its rules, and is cut there", "[bodies]")
+{
+	const played::Scratch file(peg + load + tie("rope", "peg", "load", "<rope><links>10</links><thickness>4</thickness></rope>", "", "<collisions><collision class=\"blade\"><cut /></collision></collisions>")
+		+ box("blade", "blade", 300, 136, 20, 8, "<velocity><x>200</x></velocity><body />"), "<pop />");
+	Played game(file.path);
+	play(game, 2.0, 60);
+	CHECK(tieOf(game, "rope").tied == 0.0f);
+	CHECK(tieOf(game, "rope").gap <= 2);
+}
+
+TEST_CASE("<carry />: a body swings from the body that carries it, until a <drop />", "[bodies]")
+{
+	const played::Scratch file(box("hook", "hook", 300, 100, 20, 20, "<velocity><x>60</x></velocity><body /><collisions><collision class=\"load\"><carry /></collision></collisions><actions><action name=\"let\"><drop /></action></actions>")
+		+ box("crate", "load", 330, 110, 60, 40, falls + "<mass>1</mass><body />") + box("shelf", "shelf", 330, 150, 60, 10, "<body />"), "<trigger object=\"hook\" action=\"let\" /><despawn object=\"shelf\" />");
+	Played game(file.path);
+	play(game, 0.6, 60);
+	CHECK(game.game.parts().carries.find(game.get("hook").id) != nullptr);
+	play(game, 2.0, 60);
+	const Vector2f apart = middle(game, "crate") - middle(game, "hook");
+	CHECK(lengthOf(apart) < 60.0f);
+	game.tap(KeyCode::Space);
+	play(game, 1.0, 60);
+	CHECK(middle(game, "crate").y > 350.0f);
+}
+
+TEST_CASE("<tie>: one that could tie nothing stops the load", "[bodies]")
+{
+	CHECK_THAT(errorOf(peg + box("load", "load", 0, 0, 10, 10, "") + tie("rope", "peg", "load", "<rope />")), ContainsSubstring("'playing.load' has no <body>"));
+	CHECK_THAT(errorOf(peg + box("load", "load", 0, 0, 10, 10, "<body />") + tie("rod", "peg", "load", "<rod />")), ContainsSubstring("neither of the two has a <mass>"));
+	CHECK_THAT(errorOf(peg + load + tie("rope", "peg", "lode", "<rope />")), ContainsSubstring("there is no object named"));
+	CHECK_THAT(errorOf(peg, "<cut object=\"peg\" />"), ContainsSubstring("has no <tie> to cut"));
+}

@@ -540,14 +540,25 @@ namespace xge
 						throw std::runtime_error("object '" + object.name + "' > <seek>: there is no object named '" + pull->seek + "'" + didYouMean(pull->seek, objectNames(objects)));
 					}
 					const Object::Tether* tether = parts.tethers.find(object.id);
+					const char* const tag = object.isTie ? "' > <tie>: " : "' > <tether>: ";
 					for (const Name* end : { tether ? &tether->from : nullptr, tether ? &tether->to : nullptr })
 					{
 						if (!end) { continue; }
 						if (!end->empty() && !findObject(objects, *end))
 						{
-							throw std::runtime_error("object '" + object.name + "' > <tether>: there is no object named '" + *end + "'" + didYouMean(*end, objectNames(objects)));
+							throw std::runtime_error("object '" + object.name + tag + "there is no object named '" + *end + "'" + didYouMean(*end, objectNames(objects)));
 						}
 					}
+					if (!object.isTie) { return; }
+					bool moves = false;
+					for (const Name& end : { tether->from, tether->to })
+					{
+						const Object& tied = *findObject(objects, end);
+						if (!tied.isBody) { throw std::runtime_error("object '" + object.name + tag + "'" + end + "' has no <body>, and a tie is between two that do"); }
+						moves = moves || tied.motion.mass > 0.0f;
+					}
+					const Object::Tie& tie = *parts.ties.find(object.id);
+					if (!moves && !(tie.kind == Object::Tie::Kind::Rope && tie.links > 1)) { throw std::runtime_error("object '" + object.name + tag + "neither of the two has a <mass>, so nothing would move either"); }
 				});
 			}
 		}
@@ -1006,7 +1017,7 @@ namespace xge
 
 		void checkBodyRules(const Object& object, const std::vector<Object>& objects, const std::string& where)
 		{
-			if (!object.isBody) { return; }
+			if (!object.isBody && !object.isTie) { return; }
 			for (const CollisionRule& rule : object.kind->collisionData.others)
 			{
 				const Command* pushing = findPushing(rule.commands);
@@ -1018,7 +1029,7 @@ namespace xge
 					return rule.filterClass.empty() || rule.filterClass == other.objClass;
 				};
 				const bool bodies = std::any_of(objects.begin(), objects.end(), touches)
-					&& std::all_of(objects.begin(), objects.end(), [&](const Object& other) { return !touches(other) || other.isBody; });
+					&& std::all_of(objects.begin(), objects.end(), [&](const Object& other) { return !touches(other) || other.isBody || other.isTie; });
 				if (!bodies) { continue; }
 				onLine(rule.line, [&]
 				{

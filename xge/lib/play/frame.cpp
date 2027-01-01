@@ -661,6 +661,7 @@ namespace xge
 					continue;
 				}
 
+				if (carrier.isBody && item->isBody && item->motion.mass > 0.0f) { continue; } // pinned (Bodies)
 				item->riding = motionOf(carrier, 1.0f) - item->velocity;
 			}
 		}
@@ -677,7 +678,8 @@ namespace xge
 				if (!carry) { continue; }
 				if (!carry->what.empty())
 				{
-					if (Object* item = named(objects, carry->what))
+					Object* item = named(objects, carry->what);
+					if (item && !(carrier.isBody && item->isBody && item->motion.mass > 0.0f))
 					{
 						if (carrier.turning.hasHeading)
 						{
@@ -892,6 +894,61 @@ namespace xge
 			}
 		}
 
+		// A <tie> is drawn where the solver left it, a line from link to link,
+		// less the piece that parted.
+		void drawTies(std::vector<Object>& objects, FrameRules& rules)
+		{
+			eachWithPart(objects, rules, rules.parts().ties, [&](Object& object, Object::Tie& tie)
+			{
+				Object::Tether* const drawnBy = rules.parts().tethers.find(object.id);
+				if (!drawnBy || tie.kind == Object::Tie::Kind::Pin) { return; }
+				Object::Tether& line = *drawnBy;
+				const float half = static_cast<float>(line.thickness) * 0.5f;
+				Vector2f corner = tie.lies.empty() ? object.position : tie.lies.front();
+				for (const Vector2f& at : tie.lies) { corner = { std::min(corner.x, at.x), std::min(corner.y, at.y) }; }
+				corner = { std::floor(corner.x - half), std::floor(corner.y - half) };
+				object.position = corner;
+
+				static thread_local std::vector<Vector2f> lies;
+				lies.clear();
+				for (const Vector2f& at : tie.lies) { lies.push_back({ std::round(at.x - corner.x - half), std::round(at.y - corner.y - half) }); }
+				if (line.drawn.get() && object.drawn.bitmap == line.drawn && lies == tie.drawnAs && tie.gap == tie.drawnGap) { return; }
+				tie.drawnAs = lies;
+				tie.drawnGap = tie.gap;
+
+				static thread_local std::vector<LineSegment> pieces;
+				pieces.clear();
+				for (std::size_t k = 0; k + 1 < lies.size(); ++k)
+				{
+					if (k == tie.gap) { continue; }
+					LineSegment piece;
+					piece.x1 = lies[k].x;
+					piece.y1 = lies[k].y;
+					piece.x2 = lies[k + 1].x;
+					piece.y2 = lies[k + 1].y;
+					piece.color = line.color;
+					piece.thickness = line.thickness;
+					pieces.push_back(piece);
+				}
+				rules.resources().redraw(line.drawn, [&](Bitmap& bitmap)
+				{
+					if (!pieces.empty())
+					{
+						rasterizeLines(bitmap, pieces);
+						return;
+					}
+					bitmap.width = 1;
+					bitmap.height = 1;
+					bitmap.rgba.assign(4, 0);
+				});
+				object.size = { static_cast<float>(line.drawn->width), static_cast<float>(line.drawn->height) };
+				object.drawn.picture.edit().kind = ShapeKind::Line;
+				object.drawn.picture.edit().size = object.size;
+				object.drawn.bitmap = line.drawn;
+				object.drawn.visualDirty = true;
+			});
+		}
+
 		// A <tether> is a line from one object's middle to another's, drawn
 		// again after the move wherever the two have got to; its own position
 		// and size follow it, so what it touches is where it is now. It is in
@@ -902,7 +959,7 @@ namespace xge
 			for (auto& tether : objects)
 			{
 				Object::Tether* ends = rules.parts().tethers.find(tether.id);
-				if (!ends || ends->from.empty()) { continue; }
+				if (!ends || ends->from.empty() || tether.isTie) { continue; }
 
 				const Object* from = named(objects, ends->from);
 				const Object* to = named(objects, ends->to);
@@ -1231,6 +1288,7 @@ namespace xge
 		{
 			const Timed timed(Stage::Pictures);
 			drawTethers(objects, rules);
+			drawTies(objects, rules);
 			castShadows(objects, rules);
 			lightAndDark(objects, rules);
 			takePoses(objects, rules);

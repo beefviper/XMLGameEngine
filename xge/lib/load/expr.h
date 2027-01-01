@@ -134,6 +134,7 @@ namespace xge
 		// seeking, light and dark, altitude, a tether and which way it faces.
 		void buildMotion(WrittenObject& writtenObject, Object& object, const std::string& where);
 		void buildBody(const WrittenObject& writtenObject, Object& object, const std::string& where);
+		void buildTie(const WrittenObject::WrittenTie& written, Object& object, const std::string& where);
 		// makeObject's timers, a named one's time left a number of its own.
 		void buildTimers(WrittenObject& writtenObject, Object& object, const std::string& where);
 		// makeObject's looks given it, the first one's animation, the look for

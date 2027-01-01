@@ -9,6 +9,7 @@
 #include "game/types.h"
 #include "play/solver.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -41,12 +42,41 @@ namespace xge
 			float spin{};
 		};
 
+		// A <tie> as the solver has it, or what a body carries, pinned to it.
+		struct Laid
+		{
+			ObjectId by;
+			std::uint64_t first{};
+			std::uint64_t second{};
+			Spot onFirst;      // from each one's centre, as it lies unturned
+			Spot onSecond;
+			float length{};
+			std::vector<Solid> links;
+			std::vector<Bond> bonds;
+			bool used{ false };
+		};
+
+		void tieThem(std::vector<Object>& objects, FrameRules& rules, double seconds);
+		void lay(Laid& laid, const Object::Tie& tie, const Object& object, const std::vector<Object>& objects, int thickness, std::size_t from, std::size_t to);
+		void pinCarried(const std::vector<Object>& objects, FrameRules& rules);
+		void part(Laid& laid, Object::Tie& tie);
+		void stir(const Laid& laid);
+		void readTies(FrameRules& rules, std::size_t bodies);
+		std::size_t solidOf(std::uint64_t id) const noexcept;
+		Spot placeOn(const Solid& solid, Spot way) const noexcept;
+
+		static constexpr std::size_t kNone = static_cast<std::size_t>(-1);
+
 		Solver solver;
 		std::vector<Solid> solids;
 		std::vector<Solid> earlier;
 		std::vector<Bond> bonds;
+		std::vector<Laid> ties;
+		std::vector<Laid> carried;
+		std::vector<ObjectId> tiesInPlay;  // in the order of their bonds
 		std::vector<Left> left;
-		std::vector<std::size_t> objectOf;   // by solid
+		std::vector<Spot> centres;         // by solid: from its picture's middle
+		std::vector<std::size_t> objectOf;   // by solid; a link's is its rope
 		bool playing{ false };
 	};
 }

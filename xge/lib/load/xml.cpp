@@ -399,6 +399,50 @@ namespace xge
 			}
 		}
 
+		// <tie>: which two, what kind it is, where on each it is tied and what
+		// it holds. Its sprite is a tether between the two, by which it is drawn.
+		void readTie(const XmlNode& tie, WrittenObject& writtenObject, const std::string& where)
+		{
+			const std::string here = where + " > <tie>";
+			WrittenObject::WrittenTie read;
+			WrittenSprite line;
+			line.kind = "tether";
+			line.tetherFrom = tie.getAttribute("from");
+			line.tetherTo = tie.getAttribute("to");
+			if (line.tetherFrom.empty() || line.tetherTo.empty()) { fail(here, "names the two bodies it ties, from=\"...\" and to=\"...\""); }
+			for (std::unique_ptr<XmlNode> child = tie.getFirstChild(); child != nullptr; child = child->getNextSibling())
+			{
+				const std::string tag = child->getName();
+				if (tag == "from" || tag == "to")
+				{
+					const PartialVector2 given = readPartialVector2(*child, here);
+					(tag == "from" ? read.from : read.to) = WrittenVector2{ given.x.value_or(zeroValue()), given.y.value_or(zeroValue()) };
+					continue;
+				}
+				if (tag == "holds")
+				{
+					read.holds = readValue(*child, here);
+					continue;
+				}
+				read.kind = tag;
+				const std::string inside = here + " > <" + tag + ">";
+				for (std::unique_ptr<XmlNode> part = child->getFirstChild(); part != nullptr; part = part->getNextSibling())
+				{
+					const std::string name = part->getName();
+					if (name == "length") { read.length = readValue(*part, inside); }
+					else if (name == "links") { read.links = readValue(*part, inside); }
+					else if (name == "bounces") { read.bounces = readValue(*part, inside); }
+					else if (name == "fade") { read.fade = readValue(*part, inside); }
+					else if (name == "thickness") { line.thickness = readValue(*part, inside); }
+					else if (name == "color") { line.color = readText(*part); }
+				}
+			}
+			writtenObject.tie = std::move(read);
+			writtenObject.sprite = std::move(line);
+			// Bodies touch a rope, unless its <collisions>, read next, are <off />.
+			writtenObject.writtenCollisionData.enabled = true;
+		}
+
 		// <body>: it may stay <upright />, and say how much it <bounce>s.
 		void readBody(const XmlNode& body, WrittenObject& writtenObject, const std::string& where)
 		{
@@ -2232,6 +2276,7 @@ namespace xge
 			{ "gravity", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readGravity(node, into, where); } },
 			{ "density", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.writtenDensity = readValue(node, where); } },
 			{ "body", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readBody(node, into, where); } },
+			{ "tie", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readTie(node, into, where); } },
 			{ "facing", [](const XmlNode& node, WrittenObject& into, const std::string&) { into.facing = readText(node); } },
 			{ "maze", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.maze = readMaze(node, where); } },
 			{ "field", readField },
@@ -2327,6 +2372,12 @@ namespace xge
 				writtenObject.shapeRows = readShapeRows(*children.find("shape"), where);
 				writtenObject.sprite = nothingSprite();
 				writtenObject.isDrawn = false;
+			}
+			else if (holder && children.find("tie"))
+			{
+				// Drawn by its two ends; readTie gives it its line.
+				if (children.find("position")) { fail(where, "has a <tie>, which is where the two it ties are, so it has no <position>"); }
+				writtenObject.isDrawn = !children.find("hidden") && !findChild(children.find("tie"), "pin");
 			}
 			else if (holder)
 			{

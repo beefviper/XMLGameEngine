@@ -626,6 +626,18 @@ namespace xge
 		}
 	}
 
+	namespace
+	{
+		bool hasTie(const Parts& parts, const Object& object) { return parts.ties.has(object.id); }
+		float& tieNumber(Parts& parts, Object& object, float Object::Tie::* number)
+		{
+			if (Object::Tie* tie = parts.ties.find(object.id)) { return tie->*number; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
+	}
+
 	const std::vector<LivePart>& liveParts()
 	{
 		static const std::vector<LivePart> parts{
@@ -650,6 +662,8 @@ namespace xge
 			{ "along", [](Parts& p, Object& o) -> float& { return alongNumber(p, o); }, true, hasMoves },
 			{ "arrived", [](Parts& p, Object& o) -> float& { return arrivedNumber(p, o); }, true, hasMoves },
 			{ "struck", [](Parts& p, Object& o) -> float& { return struckNumber(p, o); }, true, hasBody },
+			{ "pull", [](Parts& p, Object& o) -> float& { return tieNumber(p, o, &Object::Tie::pulling); }, true, hasTie },
+			{ "tied", [](Parts& p, Object& o) -> float& { return tieNumber(p, o, &Object::Tie::tied); }, true, hasTie },
 			{ "claimed", [](Parts& p, Object& o) -> float& { return claimedNumber(p, o); }, true, hasField },
 			{ "untyped", [](Parts& p, Object& o) -> float& { return untypedNumber(p, o); }, true, hasWord },
 			{ "drawing", [](Parts& p, Object& o) -> float& { return drawingNumber(p, o); }, false, isRider },

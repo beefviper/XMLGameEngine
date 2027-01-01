@@ -48,6 +48,7 @@ namespace xge
 		Store<Object::Aloft> alofts;
 		Store<Object::Rest> rests;
 		Store<Object::Body> bodies;
+		Store<Object::Tie> ties;
 		Store<Object::Carry> carries;
 		Store<Object::Picker> pickers;
 		Store<Object::Turns> turns;

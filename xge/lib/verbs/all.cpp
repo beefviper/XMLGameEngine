@@ -29,7 +29,7 @@ namespace xge
 	// Noticing.
 	extern const Verb noiseVerb, rememberVerb, forgetVerb;
 	// In and out of play.
-	extern const Verb dieVerb, resetVerb, spawnVerb, despawnVerb, untouchableVerb, touchableVerb, fireVerb, revealVerb, dropVerb;
+	extern const Verb dieVerb, resetVerb, spawnVerb, despawnVerb, cutVerb, untouchableVerb, touchableVerb, fireVerb, revealVerb, dropVerb;
 	// Numbers.
 	extern const Verb incVerb, decVerb, setVerb, copyVerb, countVerb, matchVerb, rankVerb, typeVerb, drawVerb;
 	// Look and sound.
@@ -49,7 +49,7 @@ namespace xge
 			&bounceVerb, &deflectVerb, &knockVerb, &stickVerb, &wrapVerb, &holeVerb, &rideVerb, &carryVerb, &landVerb, &throughVerb, &shoveVerb, &mergeVerb,
 			&throwVerb, &moveVerb, &hopVerb, &jumpVerb, &climbVerb, &goVerb, &turnVerb, &thrustVerb, &swingVerb, &stopVerb, &reverseVerb, &trackVerb, &followVerb, &shiftVerb,
 			&chaseVerb, &flockVerb, &aimVerb, &huntVerb, &wanderVerb, &noiseVerb, &rememberVerb, &forgetVerb,
-			&dieVerb, &resetVerb, &spawnVerb, &despawnVerb, &untouchableVerb, &touchableVerb, &fireVerb, &revealVerb, &dropVerb,
+			&dieVerb, &resetVerb, &spawnVerb, &despawnVerb, &cutVerb, &untouchableVerb, &touchableVerb, &fireVerb, &revealVerb, &dropVerb,
 			&incVerb, &decVerb, &setVerb, &copyVerb, &countVerb, &matchVerb, &rankVerb, &typeVerb, &drawVerb,
 			&becomeVerb, &playVerb, &silenceVerb,
 			&pushVerb, &popVerb, &enterVerb, &triggerVerb, &alternateVerb, &passVerb, &outVerb, &demoVerb, &fullscreenVerb, &peopleVerb, &undoVerb,

@@ -12,6 +12,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <limits>
+#include <stdexcept>
 
 namespace xge
 {
@@ -33,6 +35,14 @@ namespace xge
 			const double cosine = std::cos(angle);
 			const double sine = std::sin(angle);
 			return { cosine * way.x - sine * way.y, sine * way.x + cosine * way.y };
+		}
+
+		// The part of an object that is known to have one.
+		template <typename Part>
+		Part& partOf(Store<Part>& store, ObjectId id)
+		{
+			if (Part* part = store.find(id)) { return *part; }
+			throw std::logic_error("an object with a <body> or a <tie> has lost it");
 		}
 
 		// The shape as the solver has it, round its centre of mass, which is
@@ -88,7 +98,7 @@ namespace xge
 		for (std::size_t i = 0; i < objects.size(); ++i)
 		{
 			const Object& object = objects[i];
-			if (object.isBody && object.collisionsOn && !object.isAirborne() && rules.inPlay(object)) { objectOf.push_back(i); }
+			if (object.isBody && !object.isAirborne() && rules.inPlay(object)) { objectOf.push_back(i); }
 		}
 		// Paused: as they were when play goes on.
 		if (objectOf.empty()) { return; }
@@ -97,10 +107,11 @@ namespace xge
 		const double t = static_cast<double>(seconds);
 		std::swap(earlier, solids);
 		solids.resize(objectOf.size());
+		centres.resize(objectOf.size());
 		for (std::size_t s = 0; s < objectOf.size(); ++s)
 		{
 			Object& object = objects[objectOf[s]];
-			Object::Body& body = *parts.find(object.id);
+			Object::Body& body = partOf(parts, object.id);
 			const std::uint64_t id = idOf(object);
 			const auto was = std::find_if(earlier.begin(), earlier.end(), [&](const Solid& each) { return each.id == id; });
 			const auto as = std::find_if(left.begin(), left.end(), [&](const Left& each) { return each.id == id; });
@@ -111,6 +122,8 @@ namespace xge
 			solid.id = id;
 			const bool moved = object.motion.mass > 0.0f;
 			const Spot centre = shapeOf(body, static_cast<double>(object.motion.mass), !body.upright, solid);
+			centres[s] = centre;
+			solid.ghost = !object.collisionsOn;
 			solid.bounce = static_cast<double>(body.bounce);
 			solid.friction = body.rough ? std::optional<double>(static_cast<double>(object.motion.friction)) : std::nullopt;
 			solid.feet = body.upright;
@@ -179,14 +192,17 @@ namespace xge
 			}
 		}
 
+		const std::size_t bodies = solids.size();
+		tieThem(objects, rules, t);
 		solver.play(solids, bonds, t);
+		readTies(rules, bodies);
 
-		left.resize(solids.size());
-		for (std::size_t s = 0; s < solids.size(); ++s)
+		left.resize(bodies);
+		for (std::size_t s = 0; s < bodies; ++s)
 		{
 			const Solid& solid = solids[s];
 			Object& object = objects[objectOf[s]];
-			Object::Body& body = *parts.find(object.id);
+			Object::Body& body = partOf(parts, object.id);
 			Left& now = left[s];
 			now.id = solid.id;
 			body.pull = {};
@@ -194,9 +210,7 @@ namespace xge
 			body.turned.reset();
 			if (!solid.movable()) { continue; }
 
-			Solid shape;
-			const Spot centre = shapeOf(body, 1.0, true, shape);
-			const Spot middle = solid.at - turned(centre, solid.angle);
+			const Spot middle = solid.at - turned(centres[s], solid.angle);
 			const float heading = object.turning.hasHeading ? static_cast<float>(std::fmod(std::fmod(solid.angle / kDegree, 360.0) + 360.0, 360.0)) : object.heading;
 			now.position = vectorOf(middle) - sizeOf(object) * 0.5f;
 			now.velocity = vectorOf(solid.velocity);
@@ -222,10 +236,334 @@ namespace xge
 		}
 	}
 
+	std::size_t Bodies::solidOf(std::uint64_t id) const noexcept
+	{
+		const auto found = std::find_if(solids.begin(), solids.end(), [&](const Solid& solid) { return solid.id == id; });
+		return found == solids.end() ? kNone : static_cast<std::size_t>(found - solids.begin());
+	}
+
+	// A place on it, from its centre as it lies unturned, on the screen.
+	Spot Bodies::placeOn(const Solid& solid, Spot way) const noexcept { return solid.at + turned(way, solid.angle); }
+
+	// Every tie in play and everything carried, as the solver's bonds, with a
+	// rope's links after the bodies.
+	void Bodies::tieThem(std::vector<Object>& objects, FrameRules& rules, double seconds)
+	{
+		bonds.clear();
+		tiesInPlay.clear();
+		for (std::vector<Laid>* each : { &ties, &carried })
+		{
+			for (Laid& laid : *each) { laid.used = false; }
+		}
+		const std::size_t bodies = solids.size();
+		for (std::size_t i = 0; i < objects.size(); ++i)
+		{
+			const Object& object = objects[i];
+			if (!object.isTie) { continue; }
+			Object::Tie& tie = partOf(rules.parts().ties, object.id);
+			tie.touchedAt.reset();
+			auto laid = std::find_if(ties.begin(), ties.end(), [&](const Laid& each) { return each.by == object.id; });
+			if (!rules.inPlay(object))
+			{
+				if (laid != ties.end()) { laid->used = true; }
+				continue;
+			}
+
+			const auto tooFar = [&](const Laid& one)
+			{
+				// Put somewhere else, both ends are tied again there.
+				if (tie.parted || one.links.empty()) { return false; }
+				const std::size_t from = solidOf(one.first);
+				const std::size_t to = solidOf(one.second);
+				if (from == kNone || to == kNone) { return false; }
+				const double piece = static_cast<double>(one.length) / tie.links;
+				const Spot start = placeOn(solids[from], one.onFirst) - one.links.front().at;
+				const Spot end = placeOn(solids[to], one.onSecond) - one.links.back().at;
+				return std::max(std::hypot(start.x, start.y), std::hypot(end.x, end.y)) > 2.0 * piece + 20.0;
+			};
+			if (laid == ties.end() || tie.tied == 0.0f || tooFar(*laid))
+			{
+				if (tie.parted && laid == ties.end()) { continue; }
+				if (!tie.parted)
+				{
+					// The first of that name, and the nearest to it of the other.
+					const Object::Tether& names = partOf(rules.parts().tethers, object.id);
+					std::size_t from = kNone;
+					std::size_t to = kNone;
+					for (std::size_t s = 0; s < bodies && from == kNone; ++s)
+					{
+						if (objects[objectOf[s]].named(names.from)) { from = s; }
+					}
+					double nearest = 0.0;
+					for (std::size_t s = 0; s < bodies && from != kNone; ++s)
+					{
+						if (s == from || !objects[objectOf[s]].named(names.to)) { continue; }
+						const Spot way = solids[s].at - solids[from].at;
+						const double far = std::hypot(way.x, way.y);
+						if (to == kNone || far < nearest)
+						{
+							to = s;
+							nearest = far;
+						}
+					}
+					if (from == kNone || to == kNone)
+					{
+						tie.lies.clear();
+						continue;
+					}
+					if (laid == ties.end()) { laid = ties.insert(ties.end(), Laid{}); }
+					laid->by = object.id;
+					lay(*laid, tie, object, objects, names.thickness, from, to);
+					stir(*laid);
+					tie.tied = 1.0f;
+					tie.gap = kNone;
+				}
+			}
+			laid->used = true;
+			if (tie.cut && !tie.parted) { part(*laid, tie); }
+
+			const std::size_t from = solidOf(laid->first);
+			const std::size_t to = solidOf(laid->second);
+			if ((from == kNone || to == kNone) && !tie.parted)
+			{
+				tie.parted = true;
+				tie.tied = 0.0f;
+				tie.pulling = 0.0f;
+			}
+			for (Solid& link : laid->links)
+			{
+				link.ghost = !object.collisionsOn;
+				// Left alone, a rope comes to hang still.
+				constexpr double kStills = 1.0;
+				if (!link.asleep) { link.velocity = link.velocity * std::exp(-kStills * seconds); }
+				solids.push_back(link);
+				objectOf.push_back(i);
+			}
+			bonds.insert(bonds.end(), laid->bonds.begin(), laid->bonds.end());
+			tiesInPlay.push_back(laid->by);
+		}
+		pinCarried(objects, rules);
+		for (std::vector<Laid>* each : { &ties, &carried })
+		{
+			for (const Laid& laid : *each)
+			{
+				if (!laid.used) { stir(laid); }
+			}
+			std::erase_if(*each, [](const Laid& laid) { return !laid.used; });
+		}
+	}
+
+	// What a body carries, if that is a body too, swings from where they touched.
+	void Bodies::pinCarried(const std::vector<Object>& objects, FrameRules& rules)
+	{
+		if (rules.parts().carries.size() == 0) { return; }
+		const std::size_t bodies = centres.size();
+		for (std::size_t s = 0; s < bodies; ++s)
+		{
+			const Object& carrier = objects[objectOf[s]];
+			const Object::Carry* carry = rules.parts().carries.find(carrier.id);
+			if (!carry || carry->what.empty()) { continue; }
+			std::size_t item = 0;
+			while (item < bodies && objects[objectOf[item]].name != carry->what) { ++item; }
+			if (item == bodies || !solids[item].movable()) { continue; }
+
+			auto laid = std::find_if(carried.begin(), carried.end(), [&](const Laid& each) { return each.by == carrier.id && each.second == solids[item].id; });
+			if (laid == carried.end())
+			{
+				laid = carried.insert(carried.end(), Laid{});
+				laid->by = carrier.id;
+				laid->first = solids[s].id;
+				laid->second = solids[item].id;
+				Bond pin;
+				pin.kind = Bond::Kind::Pin;
+				pin.first = solids[s].id;
+				pin.second = solids[item].id;
+				const Spot at = spotOf(carry->touchedAt);
+				pin.onFirst = turned(at - solids[s].at, -solids[s].angle);
+				pin.onSecond = turned(at - solids[item].at, -solids[item].angle);
+				laid->bonds.push_back(pin);
+				stir(*laid);
+			}
+			laid->used = true;
+			bonds.insert(bonds.end(), laid->bonds.begin(), laid->bonds.end());
+		}
+	}
+
+	// The two are tied anew, or no longer: what slept so wakes.
+	void Bodies::stir(const Laid& laid)
+	{
+		for (const std::uint64_t id : { laid.first, laid.second })
+		{
+			if (const std::size_t solid = solidOf(id); solid != kNone && solids[solid].movable()) { solids[solid].disturbed = true; }
+		}
+	}
+
+	// Takes the piece nearest to the cut out of a rope, or the middle one; what
+	// else ties lets go whole.
+	void Bodies::part(Laid& laid, Object::Tie& tie)
+	{
+		stir(laid);
+		tie.parted = true;
+		tie.tied = 0.0f;
+		tie.pulling = 0.0f;
+		tie.gap = 0;
+		if (laid.links.empty())
+		{
+			laid.bonds.clear();
+			return;
+		}
+		tie.gap = laid.links.size() / 2;
+		if (tie.cutAt && tie.lies.size() == laid.links.size() + 2)
+		{
+			float nearest = std::numeric_limits<float>::infinity();
+			for (std::size_t k = 0; k + 1 < tie.lies.size(); ++k)
+			{
+				const float far = lengthOf((tie.lies[k] + tie.lies[k + 1]) * 0.5f - *tie.cutAt);
+				if (far >= nearest) { continue; }
+				nearest = far;
+				tie.gap = k;
+			}
+		}
+		// The first bond is the one from end to end.
+		laid.bonds.erase(laid.bonds.begin() + 1 + static_cast<std::ptrdiff_t>(tie.gap));
+		laid.bonds.erase(laid.bonds.begin());
+	}
+
+	// What the solver made of the ties: where they lie, and how hard they are
+	// pulled; one pulled harder than it holds parts in the next frame.
+	void Bodies::readTies(FrameRules& rules, std::size_t bodies)
+	{
+		std::size_t link = bodies;
+		std::size_t bond = 0;
+		for (const ObjectId id : tiesInPlay)
+		{
+			Laid& laid = *std::find_if(ties.begin(), ties.end(), [&](const Laid& each) { return each.by == id; });
+			Object::Tie& tie = partOf(rules.parts().ties, laid.by);
+			for (Solid& one : laid.links) { one = solids[link++]; }
+			for (Bond& one : laid.bonds) { one = bonds[bond++]; }
+			tie.lies.clear();
+			if (laid.bonds.empty()) { continue; }
+
+			const std::size_t from = solidOf(laid.first);
+			const std::size_t to = solidOf(laid.second);
+			const auto endAt = [&](std::size_t solid, Spot way, std::size_t nearest) { return vectorOf(solid != kNone ? placeOn(solids[solid], way) : laid.links[nearest].at); };
+			tie.lies.push_back(endAt(from, laid.onFirst, 0));
+			for (const Solid& one : laid.links) { tie.lies.push_back(vectorOf(one.at)); }
+			tie.lies.push_back(endAt(to, laid.onSecond, laid.links.size() - 1));
+
+			if (tie.parted) { continue; }
+			// The pull it passes on, its own weight left out.
+			double pulling = laid.bonds.front().pulling;
+			if (!laid.links.empty()) { pulling += std::min(laid.bonds[1].pulling, laid.bonds.back().pulling); }
+			tie.pulling = static_cast<float>(pulling);
+			if (tie.holds > 0.0f && tie.pulling > tie.holds) { tie.cut = true; }
+		}
+		for (; bond < bonds.size(); ++bond)
+		{
+			for (Laid& laid : carried)
+			{
+				if (laid.first == bonds[bond].first && laid.second == bonds[bond].second) { laid.bonds.front() = bonds[bond]; }
+			}
+		}
+	}
+
+	// Ties the two: a pin at one point of both, the rest as long as they are
+	// apart unless the length is written; a longer rope hangs in between.
+	void Bodies::lay(Laid& laid, const Object::Tie& tie, const Object& object, const std::vector<Object>& objects, int thickness, std::size_t from, std::size_t to)
+	{
+		const Solid& first = solids[from];
+		const Solid& second = solids[to];
+		laid.first = first.id;
+		laid.second = second.id;
+		laid.links.clear();
+		laid.bonds.clear();
+
+		Bond bond;
+		bond.first = first.id;
+		bond.second = second.id;
+		bond.onFirst = (tie.onFrom ? spotOf(*tie.onFrom) : Spot{}) - centres[from];
+		bond.onSecond = (tie.onTo ? spotOf(*tie.onTo) : Spot{}) - centres[to];
+		const Spot start = placeOn(first, bond.onFirst);
+		const Spot end = placeOn(second, bond.onSecond);
+		laid.onFirst = bond.onFirst;
+		laid.onSecond = bond.onSecond;
+		if (tie.kind == Object::Tie::Kind::Pin)
+		{
+			bond.kind = Bond::Kind::Pin;
+			// Where one is written the other is held there, and by the
+			// second's middle when neither is.
+			if (!tie.onFrom) { bond.onFirst = turned(end - first.at, -first.angle); }
+			else if (!tie.onTo) { bond.onSecond = turned(start - second.at, -second.angle); }
+			laid.bonds.push_back(bond);
+			return;
+		}
+
+		const Spot way = end - start;
+		const double far = std::hypot(way.x, way.y);
+		const double length = tie.length > 0.0f ? static_cast<double>(tie.length) : far;
+		laid.length = static_cast<float>(length);
+		bond.length = length;
+		if (tie.kind != Object::Tie::Kind::Rope || tie.links == 1)
+		{
+			bond.kind = tie.kind == Object::Tie::Kind::Rod ? Bond::Kind::Rod : tie.kind == Object::Tie::Kind::Spring ? Bond::Kind::Spring : Bond::Kind::Limit;
+			bond.bounces = static_cast<double>(tie.bounces);
+			bond.damping = static_cast<double>(tie.damping);
+			laid.bonds.push_back(bond);
+			return;
+		}
+
+		const Object& one = objects[objectOf[from]];
+		const Object& other = objects[objectOf[to]];
+		const double heavier = static_cast<double>(std::max(one.motion.mass, other.motion.mass));
+		// A rope weighs next to nothing beside what hangs on it, unless it says.
+		constexpr double kLighter = 50.0;
+		const double mass = object.motion.mass > 0.0f ? static_cast<double>(object.motion.mass) / tie.links : heavier > 0.0 ? heavier / kLighter : 1.0;
+		const Vector2f ownPull = object.acceleration != Vector2f{} ? object.acceleration : other.motion.mass >= one.motion.mass ? other.acceleration : one.acceleration;
+		const Spot pull = spotOf(ownPull);
+		const double strength = std::hypot(pull.x, pull.y);
+		// Longer than the two are apart, it starts bent the way it is pulled.
+		const Spot down = strength > 0.0 ? pull * (1.0 / strength) : Spot{ 0.0, 1.0 };
+		const Spot bend = (start + end) * 0.5 + down * std::sqrt(std::max(0.0, length * length - far * far) * 0.25);
+
+		const double piece = length / tie.links;
+		for (int k = 1; k < tie.links; ++k)
+		{
+			const double along = 2.0 * k / tie.links;
+			Solid link;
+			// Apart from every object's: those count up from nothing.
+			link.id = idOf(object) | (static_cast<std::uint64_t>(k) << 56);
+			link.at = along < 1.0 ? start + (bend - start) * along : bend + (end - bend) * (along - 1.0);
+			link.radius = thickness * 0.5;
+			link.reach = link.radius;
+			link.lightness = 1.0 / mass;
+			link.velocity = (first.velocity * (1.0 - along * 0.5)) + second.velocity * (along * 0.5);
+			link.pull = pull;
+			if (object.motion.friction > 0.0f) { link.friction = static_cast<double>(object.motion.friction); }
+			link.link = true;
+			link.ties[0] = first.id;
+			link.ties[1] = second.id;
+			link.disturbed = true;
+			laid.links.push_back(link);
+		}
+		for (int k = 0; k < tie.links; ++k)
+		{
+			Bond join;
+			join.kind = Bond::Kind::Limit;   // it draws, and does not push
+			join.length = piece;
+			join.first = k == 0 ? first.id : laid.links[static_cast<std::size_t>(k) - 1].id;
+			join.second = k + 1 == tie.links ? second.id : laid.links[static_cast<std::size_t>(k)].id;
+			if (k == 0) { join.onFirst = bond.onFirst; }
+			if (k + 1 == tie.links) { join.onSecond = bond.onSecond; }
+			laid.bonds.push_back(join);
+		}
+		// And the two no further apart than all of it, however heavy the one.
+		bond.kind = Bond::Kind::Limit;
+		laid.bonds.insert(laid.bonds.begin(), bond);
+	}
 	void Bodies::settle(std::vector<Object>& objects, FrameRules& rules)
 	{
 		if (!playing) { return; }
-		for (std::size_t s = 0; s < solids.size(); ++s)
+		for (std::size_t s = 0; s < left.size(); ++s)
 		{
 			if (!solids[s].movable()) { continue; }
 			Object& object = objects[objectOf[s]];
@@ -242,13 +580,13 @@ namespace xge
 		{
 			const auto objectNumbered = [&](std::uint64_t id)
 			{
-				const auto found = std::find_if(solids.begin(), solids.end(), [&](const Solid& solid) { return solid.id == id; });
-				return &objects[objectOf[static_cast<std::size_t>(found - solids.begin())]];
+				Object& object = objects[objectOf[solidOf(id)]];
+				if (Object::Body* body = rules.parts().bodies.find(object.id)) { body->struck = static_cast<float>(strike.speed); }
+				if (Object::Tie* tie = rules.parts().ties.find(object.id)) { tie->touchedAt = vectorOf(strike.point); }
+				return &object;
 			};
 			Object& first = *objectNumbered(strike.first);
 			Object& second = *objectNumbered(strike.second);
-			rules.parts().bodies.find(first.id)->struck = static_cast<float>(strike.speed);
-			rules.parts().bodies.find(second.id)->struck = static_cast<float>(strike.speed);
 			if (!rules.inPlay(first) || !rules.inPlay(second) || !rules.canCollide(first, second)) { continue; }
 
 			Contact contact;
@@ -260,7 +598,7 @@ namespace xge
 			{
 				const Vector2f size = sizeOf(object);
 				const bool flat = contact.edgeOfSecond == Edge::Top || contact.edgeOfSecond == Edge::Bottom;
-				const float share = flat ? (contact.point.x - object.position.x) / size.x : (contact.point.y - object.position.y) / size.y;
+				const float share = flat ? (contact.point.x - object.position.x) / std::max(size.x, 1.0f) : (contact.point.y - object.position.y) / std::max(size.y, 1.0f);
 				return std::clamp(share, 0.0f, 1.0f);
 			};
 			contact.alongFirst = along(first);

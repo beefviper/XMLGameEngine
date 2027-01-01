@@ -785,6 +785,20 @@ namespace xge
 		bool hasBody{ false };
 		bool upright{ false };
 		std::optional<WrittenValue> writtenBodyBounce;
+		// <tie from= to=>: what it is instead of a thing with a picture: a
+		// pin, rod, spring or rope between two bodies, drawn as a tether is.
+		struct WrittenTie
+		{
+			std::string kind;
+			std::optional<WrittenVector2> from;   // where on each, from its middle
+			std::optional<WrittenVector2> to;
+			std::optional<WrittenValue> length;
+			std::optional<WrittenValue> links;
+			std::optional<WrittenValue> bounces;
+			std::optional<WrittenValue> fade;
+			std::optional<WrittenValue> holds;
+		};
+		std::optional<WrittenTie> tie;
 		// <pull object="sun">strength</pull>s: what pulls it, and how hard.
 		std::vector<std::pair<std::string, WrittenValue>> writtenPulls;
 		// <seek object="ship">degrees</seek>: what it turns toward, and how
@@ -846,6 +860,15 @@ namespace xge
 				if (*each) { visit((*each)->x); visit((*each)->y); }
 			}
 			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenFluidDrag, &writtenDensity, &writtenBodyBounce, &writtenLight, &writtenAngle, &writtenReach, &writtenGrip })
+			{
+				if (*each) { visit(**each); }
+			}
+			if (!tie) { return; }
+			for (std::optional<WrittenVector2>* each : { &tie->from, &tie->to })
+			{
+				if (*each) { visit((*each)->x); visit((*each)->y); }
+			}
+			for (std::optional<WrittenValue>* each : { &tie->length, &tie->links, &tie->bounces, &tie->fade, &tie->holds })
 			{
 				if (*each) { visit(**each); }
 			}
@@ -2486,6 +2509,38 @@ namespace xge
 			bool stands{ false };
 		};
 
+		// <tie>: it keeps two bodies together (play/bodies.h). A part
+		// (Parts::ties); the two are named by its Tether, which draws it.
+		struct Tie
+		{
+			enum class Kind { Pin, Rod, Spring, Rope };
+			Kind kind{ Kind::Rope };
+			// Where on each, from its middle as drawn upright.
+			std::optional<Vector2f> onFrom;
+			std::optional<Vector2f> onTo;
+			float length{};         // 0: as far apart as the two are when tied
+			int links{ 1 };
+			float bounces{};
+			float damping{};
+			float holds{};          // 0: whatever pulls it
+
+			// As long as it is laid and whole (live numbers tied and pull).
+			float tied{};
+			float pulling{};
+			// To be parted, or has been, and where if it was touched there.
+			bool cut{ false };
+			bool parted{ false };
+			std::optional<Vector2f> cutAt;
+			std::optional<Vector2f> touchedAt;
+
+			// Where it lies, from one end to the other, and which piece of it
+			// is missing.
+			std::vector<Vector2f> lies;
+			std::size_t gap{ static_cast<std::size_t>(-1) };
+			std::vector<Vector2f> drawnAs;
+			std::size_t drawnGap{ static_cast<std::size_t>(-1) };
+		};
+
 		// What draws it toward other things each frame (see playOneFrame). A
 		// part (Parts::pulls), for an object with a <pull> or a <seek>.
 		struct Pull
@@ -2562,6 +2617,8 @@ namespace xge
 		Vector2f riding{};
 		// It has a <body>: others with one meet it through Parts::bodies.
 		bool isBody{ false };
+		// It has a <tie>, which only bodies touch.
+		bool isTie{ false };
 		// How far its middle is from the flowing ground it rides, so that of
 		// two belts under it the nearer carries it.
 		float fromFlow{ std::numeric_limits<float>::infinity() };
@@ -2583,6 +2640,9 @@ namespace xge
 			Vector2f offset{};
 			Vector2f fromPivot{};
 			float heading{};
+			// Where the two touched, where a body is pinned to the body that
+			// carries it.
+			Vector2f touchedAt{};
 			Name dropped;
 		};
 

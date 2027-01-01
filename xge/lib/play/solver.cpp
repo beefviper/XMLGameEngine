@@ -26,6 +26,8 @@ namespace xge
 		constexpr double kOverlap = 0.1;
 		// What overlaps more is pushed out no faster than this.
 		constexpr double kPushOut = 300.0;
+		// Nor is what was pulled from its tie drawn back faster than this.
+		constexpr double kPullIn = 3000.0;
 		// Slower than this for half a second, a heap goes to sleep.
 		constexpr double kStill = 4.0;
 		constexpr double kSoonAsleep = 0.5;
@@ -343,7 +345,9 @@ namespace xge
 				const Solid& first = solids[i];
 				const Solid& second = solids[j];
 				if (still(first) && still(second)) { continue; }
-				if (first.link && second.link) { continue; }
+				if (first.ghost || second.ghost || (first.link && second.link)) { continue; }
+				const auto ties = [](const Solid& link, const Solid& other) { return link.link && (link.ties[0] == other.id || link.ties[1] == other.id); };
+				if (ties(first, second) || ties(second, first)) { continue; }
 				Touching pair;
 				if (!touch(first, second, pair)) { continue; }
 				pair.firstId = first.id;
@@ -361,13 +365,13 @@ namespace xge
 		const auto before = [](const Touching& one, const Touching& other) { return one.firstId != other.firstId ? one.firstId < other.firstId : one.secondId < other.secondId; };
 		if (!bonds.empty())
 		{
-			// What is pinned together overlaps, and a rope's first link its end.
+			// What is pinned together overlaps.
 			std::erase_if(touches, [&](const Touching& pair)
 			{
 				return std::any_of(bonds.begin(), bonds.end(), [&](const Bond& bond)
 				{
 					const bool same = (bond.first == pair.firstId && bond.second == pair.secondId) || (bond.first == pair.secondId && bond.second == pair.firstId);
-					return same && (bond.kind == Bond::Kind::Pin || solids[pair.first].link || solids[pair.second].link);
+					return same && bond.kind == Bond::Kind::Pin;
 				});
 			});
 		}
@@ -469,7 +473,8 @@ namespace xge
 				const double whole = a * d - b * b;
 				if (!(whole > 0.0)) { return; }
 				const Softness soft = pushOut ? tied : Softness{};
-				const Spot wrong = speeds + apart * soft.speed;
+				const Spot back = apart * soft.speed;
+				const Spot wrong = speeds + back * std::min(1.0, kPullIn / std::max(lengthOf(back), 1e-9));
 				const Spot by{ -soft.mass * (d * wrong.x - b * wrong.y) / whole - soft.lag * bond.given.x, -soft.mass * (a * wrong.y - b * wrong.x) / whole - soft.lag * bond.given.y };
 				bond.given = bond.given + by;
 				push(first, firstArm, second, secondArm, by);
@@ -495,7 +500,7 @@ namespace xge
 			{
 				const bool slack = bond.kind == Bond::Kind::Limit && wrong < 0.0;
 				const Softness soft = pushOut && !slack ? tied : Softness{};
-				const double speed = slack ? wrong / step : soft.speed * wrong;
+				const double speed = slack ? wrong / step : std::clamp(soft.speed * wrong, -kPullIn, kPullIn);
 				now = had - soft.mass * (dot(speeds, way) + speed) / give - soft.lag * had;
 				if (bond.kind == Bond::Kind::Limit) { now = std::min(now, 0.0); }
 			}

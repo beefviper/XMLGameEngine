@@ -346,6 +346,37 @@ namespace xge
 		body.corners = { { -half.x, -half.y }, { half.x, -half.y }, { half.x, half.y }, { -half.x, half.y } };
 	}
 
+	// <tie>: its kind, its length and what it holds; the two are its tether's.
+	void Evaluator::buildTie(const WrittenObject::WrittenTie& written, Object& object, const std::string& where)
+	{
+		const std::string here = where + " > <tie> > <" + written.kind + ">";
+		Object::Tie& tie = parts->ties.add(object.id, parts->orderOf(object.id), {});
+		object.isTie = true;
+		tie.kind = written.kind == "pin" ? Object::Tie::Kind::Pin : written.kind == "rod" ? Object::Tie::Kind::Rod
+			: written.kind == "spring" ? Object::Tie::Kind::Spring : Object::Tie::Kind::Rope;
+		const auto above0 = [&](const std::optional<WrittenValue>& value, const char* tag)
+		{
+			if (!value) { return 0.0f; }
+			const float number = evaluate(*value, here + " > <" + tag + ">");
+			if (!(number > 0.0f)) { throw std::runtime_error(here + ": <" + tag + "> is " + formatDisplayNumber(number) + "; expected more than 0"); }
+			return number;
+		};
+		if (written.from) { tie.onFrom = Vector2f{ evaluate(written.from->x, here), evaluate(written.from->y, here) }; }
+		if (written.to) { tie.onTo = Vector2f{ evaluate(written.to->x, here), evaluate(written.to->y, here) }; }
+		tie.length = above0(written.length, "length");
+		tie.bounces = above0(written.bounces, "bounces");
+		// By then a twentieth is left of it.
+		constexpr float kGone = 3.0f;
+		constexpr float kRound = 6.28318531f;
+		if (written.fade) { tie.damping = kGone / (above0(written.fade, "fade") * kRound * tie.bounces); }
+		tie.holds = above0(written.holds, "holds");
+		if (tie.kind != Object::Tie::Kind::Rope) { return; }
+		constexpr int kUsualLinks = 10;
+		constexpr int kMostLinks = 100;
+		tie.links = written.links ? static_cast<int>(std::lround(above0(written.links, "links"))) : kUsualLinks;
+		if (tie.links < 1 || tie.links > kMostLinks) { throw std::runtime_error(here + ": <links> is " + std::to_string(tie.links) + "; expected 1 up to " + std::to_string(kMostLinks)); }
+	}
+
 	// makeObject's ways of moving: drag, surface, friction, mass, pulls,
 	// seeking, light and dark, altitude, a tether and which way it faces.
 	void Evaluator::buildMotion(WrittenObject& writtenObject, Object& object, const std::string& where)
@@ -389,7 +420,9 @@ namespace xge
 			parts->gravities.add(object.id, parts->orderOf(object.id), { { evaluate(writtenObject.writtenGravity->x, where + " > <gravity>"), evaluate(writtenObject.writtenGravity->y, where + " > <gravity>") } });
 		}
 
+		if (writtenObject.hasBody && writtenObject.tie) { throw std::runtime_error(where + ": has a <tie> and a <body>; a tie is between two other things that each have a <body>"); }
 		if (writtenObject.hasBody) { buildBody(writtenObject, object, where); }
+		if (writtenObject.tie) { buildTie(*writtenObject.tie, object, where); }
 
 		if (writtenObject.writtenDensity)
 		{

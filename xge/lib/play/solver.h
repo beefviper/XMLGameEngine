@@ -68,8 +68,11 @@ namespace xge
 		// to a wall it walks against.
 		bool feet{ false };
 
-		// A link of a rope: links do not touch each other.
+		// It touches nothing; or is a link of a rope, which touches neither
+		// other links nor the two the rope ties.
+		bool ghost{ false };
 		bool link{ false };
+		std::uint64_t ties[2]{};
 
 		// Something but the solver put it where it is or gave it its speed.
 		bool disturbed{ false };
