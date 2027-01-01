@@ -72,6 +72,12 @@
   <xsl:template match="objects//bitmap/width | objects//bitmap/height | sprite/animation/width | sprite/animation/height" mode="sized" />
   <xsl:template match="objects//bitmap[@from or @drawing or row or polygon]" mode="sized">
     <xsl:copy>
+      <!-- of a body that turns, as it is drawn upright in its square -->
+      <xsl:if test="ancestor::*[self::object or self::group]/body/@turns">
+        <xsl:variable name="size"><xsl:apply-templates select="." mode="size" /></xsl:variable>
+        <xsl:attribute name="drawn-width"><xsl:value-of select="exsl:node-set($size)/width" /></xsl:attribute>
+        <xsl:attribute name="drawn-height"><xsl:value-of select="exsl:node-set($size)/height" /></xsl:attribute>
+      </xsl:if>
       <xsl:apply-templates select="@* | node()" mode="sized" />
       <xsl:apply-templates select="." mode="room" />
     </xsl:copy>

@@ -56,6 +56,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="pictures" />
     <xsl:call-template name="outlines" />
     <xsl:call-template name="sheets" />
+    <xsl:call-template name="body-shapes" />
     <xsl:call-template name="objects" />
     <xsl:call-template name="paths" />
     <xsl:call-template name="sounds" />
@@ -101,6 +102,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="adding-up" />
     <xsl:call-template name="dragging" />
     <xsl:call-template name="settling" />
+    <xsl:call-template name="solver" />
     <xsl:call-template name="swinging" />
     <xsl:call-template name="demo" />
     <xsl:text>
@@ -380,6 +382,13 @@ function drawThing(thing) {
 </xsl:text>
             </xsl:if>
             <xsl:call-template name="drawing-images" />
+            <xsl:if test="$ties">
+              <xsl:text>  if (thing.tie) {
+    drawTie(thing);
+    return;
+  }
+</xsl:text>
+            </xsl:if>
             <xsl:if test="$tethers">
               <xsl:text>  if (ends) {
     drawLine(ends(), thickness, color);
@@ -412,6 +421,7 @@ function drawThing(thing) {
         </xsl:choose>
         <xsl:text>}&#10;</xsl:text>
         <xsl:call-template name="lines" />
+        <xsl:call-template name="draw-tie" />
         <xsl:call-template name="sight-drawing" />
         <xsl:call-template name="cell-drawing" />
         <xsl:call-template name="outline-drawing" />

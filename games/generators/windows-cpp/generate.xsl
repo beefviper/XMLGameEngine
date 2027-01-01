@@ -23,6 +23,7 @@
     xmlns:exsl="http://exslt.org/common"
     extension-element-prefixes="exsl">
 
+  <xsl:include href="../words/bodies.xsl" />
   <xsl:include href="../words/gaps.xsl" />
   <xsl:include href="names.xsl" />
   <xsl:include href="values.xsl" />

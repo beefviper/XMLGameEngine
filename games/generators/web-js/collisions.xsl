@@ -455,7 +455,7 @@ function touchesAny(thing, others) {
   </xsl:template>
 
   <!-- What a sum goes over when only some of the things take part. -->
-  <xsl:variable name="some-still" select="count($kinds[sprite or member/sprite]) != count($moving)" />
+  <xsl:variable name="some-still" select="count($kinds[sprite or tie or member/sprite]) != count($moving)" />
   <xsl:variable name="some-apart" select="$touches and $moving[not(collisions)]" />
 
   <!-- Whether any that can touch is round, and what a touch asks for the way apart. -->
@@ -1118,6 +1118,7 @@ function shallowest(thing, other) {
       <xsl:value-of select="concat($indent, $list, '.forEach((thing, index) =&gt; {&#10;',
           $indent, '  for (const other of ', $list, '.slice(index + 1)) {&#10;',
           substring(concat($indent, '    // two in the cells of a map meet by their steps', '&#10;', $indent, '    if (thing.map &amp;&amp; other.map) continue;&#10;'), 1, 200 * boolean($met-in-cells)),
+          substring(concat($indent, '    if (thing.body &amp;&amp; other.body) continue; // they meet in the solver', '&#10;'), 1, 200 * boolean($bodies)),
           $indent, '    if (', $can-meet, ') pairs.push({ thing, other });&#10;',
           $indent, '  }&#10;', $indent, '});&#10;')" />
     </xsl:if>
@@ -1288,6 +1289,7 @@ function moveAll(seconds) {
         <xsl:otherwise>thing.riding = undefined;&#10;</xsl:otherwise>
       </xsl:choose>
     </xsl:if>
+    <xsl:call-template name="bodies-go"><xsl:with-param name="list"><xsl:choose><xsl:when test="$gathered">movers</xsl:when><xsl:when test="$some-still">moving</xsl:when><xsl:otherwise>things</xsl:otherwise></xsl:choose></xsl:with-param></xsl:call-template>
     <xsl:if test="$carriers"><xsl:text>  takeAlong();&#10;</xsl:text></xsl:if>
     <xsl:if test="$whole-speeds">  setPaces(<xsl:choose><xsl:when test="$gathered">movers</xsl:when><xsl:when test="$some-still">moving</xsl:when><xsl:otherwise>things</xsl:otherwise></xsl:choose>, seconds);&#10;</xsl:if>
     <xsl:if test="$crowded"><xsl:text>  const near = pairs.filter(({ thing, other }) =&gt; !other || couldMeet(thing, other, seconds));
@@ -1324,7 +1326,7 @@ function moveAll(seconds) {
     <xsl:text>    }
     if (!next) </xsl:text>
     <xsl:choose>
-      <xsl:when test="$newcomers or $steppers"><xsl:text>break;
+      <xsl:when test="$newcomers or $steppers or $bodies"><xsl:text>break;
 </xsl:text></xsl:when>
       <xsl:otherwise><xsl:text>return;
 </xsl:text></xsl:otherwise>
@@ -1350,6 +1352,7 @@ function moveAll(seconds) {
       <xsl:if test="$held-at = 'all' or $held-at = 'vertical' or $held-at = 'bottom'"><xsl:text>    if (thing.y &gt; windowHeight - thing.height) stick(thing, 'bottom');&#10;</xsl:text></xsl:if>
       <xsl:text>  }&#10;</xsl:text>
     </xsl:if>
+    <xsl:call-template name="bodies-settle" />
     <xsl:if test="$newcomers"><xsl:text>  newcomers.clear();
 </xsl:text></xsl:if>
     <xsl:text>}

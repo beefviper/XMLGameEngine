@@ -184,7 +184,7 @@
 
   <!-- The objects and groups that move or can be met. The rest are only seen,
        where they are. -->
-  <xsl:variable name="moving" select="$met-in-cells | $movable[count(. | $felt) = count($felt) or velocity or acceleration or member/velocity or places/place/velocity or row/velocity or collisions or maze or rides or .//follow[@path] or ancestor-or-self::*/actions/action/move
+  <xsl:variable name="moving" select="$met-in-cells | $movable[count(. | $felt) = count($felt) or (. | ancestor::group)/body or velocity or acceleration or member/velocity or places/place/velocity or row/velocity or collisions or maze or rides or .//follow[@path] or ancestor-or-self::*/actions/action/move
       or (. | member)[count(. | $changed-things) = count($changed-things)][key('changed', @name)[contains(@variable, '.velocity') or //collision and (contains(concat(@variable, ' '), '.x ') or contains(concat(@variable, ' '), '.y '))]]]" />
 
   <!-- Those with a function that puts them where they start: every one with a
@@ -207,13 +207,13 @@
       | $placed[$starts-over or ancestor-or-self::*/@in][not((. | parent::group)/@name = /game/keeps/keep/@object)][(. | self::member/parent::group)/velocity or (. | self::member/parent::group)/maze or (. | ancestor::group)/actions/action[move or track]
         or (. | self::member/parent::group)/variables/variable[not(@update = 'live')] or sprite[2] or parent::group/sprite[2] or @name = $changed-things/@name
         or (. | self::member/parent::group)/timers or sprite/animation or parent::group/sprite/animation
-        or (. | self::member/parent::group)/mass or (. | self::member/parent::group)/pivot or (. | ancestor::group)/collisions//hole or count(. | $scene-placed) = count($scene-placed) or (. | self::member/parent::group)[count(. | $dying) = count($dying)]]" />
+        or (. | self::member/parent::group)/mass or tie or (. | self::member/parent::group)/pivot or (. | ancestor::group)/collisions//hole or count(. | $scene-placed) = count($scene-placed) or (. | self::member/parent::group)[count(. | $dying) = count($dying)]]" />
 
   <!-- In a room, on a tile of its map there. -->
   <xsl:variable name="room-tiled" select="$placed[$rooms][ancestor-or-self::*/@in = 'scenes'][(position | parent::group/position)//on-tile]" />
 
   <!-- Of those, the ones that never leave their place. -->
-  <xsl:variable name="still" select="$begun[count(. | $placed-by-size) != count($placed-by-size)][count((self::object | self::member/parent::group) | $moving) != count($moving)][count(. | $scene-placed) != count($scene-placed)][count(. | $room-tiled) != count($room-tiled)]
+  <xsl:variable name="still" select="$begun[not(tie)][count(. | $placed-by-size) != count($placed-by-size)][count((self::object | self::member/parent::group) | $moving) != count($moving)][count(. | $scene-placed) != count($scene-placed)][count(. | $room-tiled) != count($room-tiled)]
       [not((. | self::member/parent::group)/actions/action/track)]
       [not((position | parent::group/position)//*[not(*)][contains(., '.') and string(number(.)) = 'NaN'])][not(concat(@name, '.x') = //@variable or concat(@name, '.y') = //@variable)]" />
 
@@ -268,7 +268,7 @@
     <xsl:if test="not($staged)">
       <xsl:if test="$maps"><xsl:text>&#10;</xsl:text></xsl:if>
       <xsl:call-template name="lists">
-        <xsl:with-param name="there" select="$kinds[sprite or member/sprite]" />
+        <xsl:with-param name="there" select="$kinds[sprite or tie or member/sprite]" />
         <xsl:with-param name="before" select="'const '" /><xsl:with-param name="between" select="' = '" /><xsl:with-param name="after" select="';&#10;'" />
       </xsl:call-template>
     </xsl:if>
@@ -482,6 +482,7 @@
     <xsl:apply-templates select="variables/variable[not($card)][@update = 'live' or not(@name = current()/row/variables/variable/@name)] | parent::group/variables/variable[not(@name = current()/variables/variable/@name)]" mode="number-field"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="push-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="foot-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="$kind" mode="body-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="pull-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="swing-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="ground-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
@@ -623,6 +624,7 @@
     <xsl:variable name="from" select="position/*[name() = $axis]" />
     <xsl:if test="not($further and (not($from) or not($from/*) and number($from) = 0))">
       <xsl:call-template name="along"><xsl:with-param name="own" select="$from" /><xsl:with-param name="shared" select="parent::group/position/*[name() = $axis]" /></xsl:call-template>
+      <xsl:if test="$bodies"><xsl:call-template name="square-margin"><xsl:with-param name="axis" select="$axis" /><xsl:with-param name="half" select="$from | parent::group/position/*[name() = $axis]" /></xsl:call-template></xsl:if>
       <xsl:if test="$further"> + </xsl:if>
     </xsl:if>
     <xsl:if test="self::group and $axis = 'x' and columns &gt; 1"><xsl:text>column * </xsl:text><xsl:apply-templates select="." mode="step"><xsl:with-param name="across" select="true()" /></xsl:apply-templates></xsl:if>

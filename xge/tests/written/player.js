@@ -269,6 +269,8 @@ function numberOf({ its, thing }, variable) {
   if (has(thing) && variable in ofHolders) return ofHolders[variable](thing, its.shares ? page.at(its.shares).has : []);
   if (has(thing) && variable.startsWith('top.')) return Number(has(thing).at(-1)?.[camel(variable.slice(4))] ?? 0);
   if (variable === 'speed' && thing.speed === undefined) return Math.hypot(thing.velocityX ?? 0, thing.velocityY ?? 0);
+  if (variable === 'resting' || variable === 'struck') return thing.body?.[variable] ?? thing[variable];
+  if (variable === 'tied' || variable === 'pull') return thing.tie?.[variable] ?? thing[variable];
   if (variable === 'altitude') return thing.altitude ?? thing.lift ?? 0;
   if (variable === 'heading' && thing.heading !== undefined) return (Number(thing.heading) % 360 + 360) % 360;
   const number = thing[fields[variable] ?? camel(variable)];

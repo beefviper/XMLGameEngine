@@ -50,6 +50,7 @@
               <xsl:otherwise><xsl:value-of select="name(..)" />Y</xsl:otherwise>
             </xsl:choose>
             <xsl:text>: </xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$group" /></xsl:apply-templates>
+            <xsl:if test="$bodies and parent::position"><xsl:variable name="half" select="." /><xsl:for-each select="$group"><xsl:call-template name="square-margin"><xsl:with-param name="axis" select="name($half)" /><xsl:with-param name="half" select="$half" /></xsl:call-template></xsl:for-each></xsl:if>
           </xsl:for-each>
           <xsl:if test="acceleration"><xsl:text>,&#10;  </xsl:text></xsl:if><xsl:if test="not(acceleration)"><xsl:text> </xsl:text></xsl:if><xsl:text>}</xsl:text>
         </xsl:if>

@@ -47,6 +47,7 @@ function changeSpeeds(<xsl:value-of select="$gained-span" />) {</xsl:otherwise>
       <xsl:text>) {
 </xsl:text>
       <xsl:if test="$gains-when = 'each'"><xsl:text>    const seconds = whole * shareOfGain(thing, before);&#10;</xsl:text></xsl:if>
+      <xsl:if test="$bodies"><xsl:text>    if (thing.body) continue;&#10;</xsl:text></xsl:if>
       <xsl:variable name="all-drag" select="not($speeding[not(drag)])" />
       <xsl:choose>
         <xsl:when test="$felt">

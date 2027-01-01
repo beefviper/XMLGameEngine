@@ -21,6 +21,7 @@
     xmlns:exsl="http://exslt.org/common"
     extension-element-prefixes="exsl">
 
+  <xsl:include href="../words/bodies.xsl" />
   <xsl:include href="../words/colors.xsl" />
   <xsl:include href="../words/gaps.xsl" />
   <xsl:include href="../words/names.xsl" />
@@ -54,6 +55,7 @@
   <xsl:include href="found.xsl" />
   <xsl:include href="looking.xsl" />
   <xsl:include href="friction.xsl" />
+  <xsl:include href="bodies.xsl" />
   <xsl:include href="grip.xsl" />
   <xsl:include href="blinking.xsl" />
   <xsl:include href="marching.xsl" />
