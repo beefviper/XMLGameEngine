@@ -19,6 +19,11 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="states" /></xsl:copy>
   </xsl:template>
 
+  <!-- a picture for one view of a map is no look of the thing (views.xsl) -->
+  <xsl:template match="objects//sprite[@view]" mode="states">
+    <under view="{@view}"><sprite><xsl:apply-templates select="@*[name() != 'view'] | node()" mode="states" /></sprite></under>
+  </xsl:template>
+
   <xsl:template match="states/state[@from = ../state/@name]" mode="states">
     <xsl:variable name="made"><xsl:apply-templates select="../state[@name = current()/@from]" mode="states" /></xsl:variable>
     <xsl:variable name="from" select="exsl:node-set($made)/state" />

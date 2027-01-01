@@ -145,6 +145,7 @@ function change(next) {
         <xsl:for-each select="$maps[not(@in)]"><xsl:text>  </xsl:text><xsl:apply-templates select="." mode="begin" /></xsl:for-each>
         <xsl:call-template name="first-scene"><xsl:with-param name="indent" select="'  '" /></xsl:call-template>
         <xsl:if test="$holders"><xsl:text>  dealOut();&#10;</xsl:text></xsl:if>
+        <xsl:if test="$switches"><xsl:text>  Object.assign(view, { at: 0, from: undefined });&#10;</xsl:text></xsl:if>
         <xsl:if test="$marks/self::last"><xsl:text>  lastMove = [];&#10;</xsl:text></xsl:if>
         <xsl:if test="$moved"><xsl:call-template name="positions-again" /></xsl:if>
         <xsl:if test="$routed and $picker"><xsl:text>  letGo(</xsl:text><xsl:apply-templates select="$picker" mode="called" /><xsl:text>);&#10;</xsl:text></xsl:if>

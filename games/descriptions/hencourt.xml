@@ -1,0 +1,399 @@
+<!-- hencourt.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Hen Court, an original game of looking round corners: evening in a walled
+  court of tall hedges, and six hens still out. The gardener gathers them up
+  before the fox does. The hedges are taller than a hen, so from any one side
+  some of the lanes cannot be seen into: Q and E look at the court from its
+  other sides.
+
+  A hen gathered is 10 points, and 5 more for every hen the gardener has
+  gathered that evening. The fox comes in by the gap in the far corner after
+  a while, and takes any hen it meets; the gardener's touch sends it back to
+  its gap. Three hens taken and it is over. With no hen left out the next
+  evening comes, with a quicker fox.
+
+  W A S D or the arrows walk, along the hedges whichever side they are seen
+  from; Q and E turn to the view before and the view after, 1 starts, Space
+  plays again, Pause pauses.
+
+  How it is written:
+  * The court is one flat <map>, and all that happens in it happens there:
+    the gardener, the hens and the fox walk its lanes (<maze>) the same
+    under each view.
+  * Its <view>s are only how it is shown: from the front, from one corner
+    (isometric), and from the next corner by numbers of its own, where a
+    tile across goes up the screen. A <switch> glides from one to another.
+  * The hedges are <tall>: the picture is their top, and the engine draws
+    the sides that a view shows. The yard and its cobbles <lies /> flat.
+  * The hen house stands like the hens, and has a second picture for the
+    views from a corner (<sprite view>).
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Hen Court">
+    <width>720</width>
+    <height>500</height>
+    <background>darkblue</background>
+  </window>
+  <variables>
+    <variable name="stride">105</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>64</size><color>gold</color></style>
+    <style name="prompt"><size>28</size></style>
+    <style name="help"><size>19</size><color>lightgrey</color></style>
+    <style name="hud"><size>24</size></style>
+  </styles>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>HEN COURT</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-120</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>4</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
+          <row number="1"><sprite><text><content>gather the hens before the fox does: w a s d or the arrows</content></text></sprite></row>
+          <row number="2"><sprite><text><content>the hedges are taller than a hen</content></text></sprite></row>
+          <row number="3"><sprite><text><content>q and e look from another side</content></text></sprite></row>
+          <row number="4"><sprite><text><content>touch the fox and it runs home</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>120</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <!-- an evening: the hens out again, the fox back in its gap -->
+            <action name="dusk">
+              <inc variable="status.evening" />
+              <set variable="status.gathered">0</set>
+              <reset object="hens" />
+              <trigger object="fox" action="home" />
+              <play sound="evening" />
+            </action>
+            <action name="before">
+              <switch><previous /><seconds>0.5</seconds></switch>
+              <set variable="status.side"><remainder><value><add><value>status.side</value><value>2</value></add></value><value>3</value></remainder></set>
+              <play sound="turn" />
+            </action>
+            <action name="after">
+              <switch><next /><seconds>0.5</seconds></switch>
+              <set variable="status.side"><remainder><value><add><value>status.side</value><value>1</value></add></value><value>3</value></remainder></set>
+              <play sound="turn" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="evening">0</variable>
+            <variable name="gathered">0</variable>
+            <variable name="taken">0</variable>
+            <!-- which view it is seen in, 0 from the front -->
+            <variable name="side">0</variable>
+          </variables>
+        </object>
+        <!-- the ground of the court, under all that stands on it -->
+        <object name="yard">
+          <sprite><rectangle><width>448</width><height>320</height><color>peach</color></rectangle></sprite>
+          <position><x>136</x><y>108</y></position>
+          <lies />
+        </object>
+        <map name="court">
+          <tile><width>32</width><height>32</height></tile>
+          <position><x>104</x><y>76</y></position>
+          <view name="front" method="fronts" />
+          <view name="corner" method="isometric" />
+          <view name="far">
+            <across><x>24</x><y>-12</y></across>
+            <down><x>24</x><y>12</y></down>
+            <up><x>0</x><y>-1</y></up>
+          </view>
+          <row>################</row>
+          <row>#O....#,...h...#</row>
+          <row>#@.#.....##.##.#</row>
+          <row>#.#h.,##...#.#.#</row>
+          <row>#.#.#.#h..##...#</row>
+          <row>#....,...#...#.#</row>
+          <row>#.##.###.#.###.#</row>
+          <row>#h.#...#,.....h#</row>
+          <row>#.##.#.###.##..#</row>
+          <row>#,...#..h..#.#.#</row>
+          <row>#.##...##....,f#</row>
+          <row>################</row>
+          <group name="hedges" char="#" class="hedge">
+            <sprite><bitmap from="hedge" /></sprite>
+            <tall>30</tall>
+            <collisions />
+          </group>
+          <group name="cobbles" char=",">
+            <sprite><circle><radius>10</radius><color>brown</color></circle></sprite>
+            <lies />
+          </group>
+          <object name="house" char="O" class="hedge">
+            <sprite><bitmap from="house" /></sprite>
+            <sprite view="corner"><bitmap from="housecorner" /></sprite>
+            <sprite view="far"><bitmap from="housecorner" /></sprite>
+            <collisions />
+          </object>
+          <group name="hens" char="h" class="hen">
+            <sprite><bitmap from="hen" /></sprite>
+            <facing>left</facing>
+            <mirror>right</mirror>
+            <maze map="court"><wall class="hedge" /></maze>
+            <collisions>
+              <collision object="gardener">
+                <inc variable="status.score"><add><value>10</value><value><multiply><value>5</value><value>status.gathered</value></multiply></value></add></inc>
+                <inc variable="status.gathered" />
+                <play sound="hen" />
+                <die />
+              </collision>
+              <collision object="fox">
+                <inc variable="status.taken" />
+                <play sound="taken" />
+                <die />
+              </collision>
+            </collisions>
+            <timers>
+              <timer><after>0</after><wander>24</wander></timer>
+            </timers>
+          </group>
+          <object name="fox" char="f">
+            <sprite><bitmap from="fox" /></sprite>
+            <facing>left</facing>
+            <mirror>right</mirror>
+            <maze map="court"><wall class="hedge" /></maze>
+            <collisions>
+              <collision object="gardener"><play sound="shoo" /><trigger action="home" /></collision>
+            </collisions>
+            <actions>
+              <!-- out of sight in its gap until it has waited -->
+              <action name="home"><reset /></action>
+              <action name="out"><wander><add><value>45</value><value><multiply><value>10</value><value>status.evening</value></multiply></value></add></wander></action>
+            </actions>
+            <timers>
+              <timer><after>5</after><trigger action="out" /></timer>
+            </timers>
+          </object>
+          <object name="gardener" char="@">
+            <sprite><bitmap from="gardener" /></sprite>
+            <facing>right</facing>
+            <mirror>left</mirror>
+            <maze map="court"><wall class="hedge" /></maze>
+            <collisions />
+            <actions>
+              <action name="up"><go direction="up">stride</go></action>
+              <action name="down"><go direction="down">stride</go></action>
+              <action name="left"><go direction="left">stride</go></action>
+              <action name="right"><go direction="right">stride</go></action>
+            </actions>
+          </object>
+        </map>
+        <object name="scorelabel">
+          <sprite><text style="hud"><content>score </content><number>status.score</number></text></sprite>
+          <position><x>16</x><y>6</y></position>
+        </object>
+        <object name="outlabel">
+          <sprite><text style="hud"><content>gathered </content><number>status.gathered</number></text></sprite>
+          <position><x>200</x><y>6</y></position>
+        </object>
+        <object name="takenlabel">
+          <sprite><text style="hud"><content>taken </content><number>status.taken</number><content> of 3</content></text></sprite>
+          <position><x>390</x><y>6</y></position>
+        </object>
+        <object name="eveninglabel">
+          <sprite><text style="hud"><content>evening </content><number>status.evening</number></text></sprite>
+          <position><x>580</x><y>6</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="gardener" action="up" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="gardener" action="down" /></input>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="gardener" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="gardener" action="right" /></input>
+        <input><button>q</button><button>pad1.x</button><trigger object="status" action="before" /></input>
+        <input><button>e</button><button>pad1.b</button><trigger object="status" action="after" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="taken"><atleast>3</atleast><push state="over" /></condition>
+        <condition object="status" variable="evening"><equal>0</equal><trigger object="status" action="dusk" /></condition>
+        <condition class="hen"><remaining>0</remaining><trigger object="status" action="dusk" /></condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>THE FOX IS FED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="hen"><volume>0.3</volume><note pitch="A5" to="E5">0.05</note><rest>0.03</rest><note pitch="A5" to="C6">0.09</note></sound>
+    <sound name="taken"><volume>0.4</volume><note pitch="C6" to="G4">0.25</note></sound>
+    <sound name="shoo" wave="noise"><volume>0.3</volume><note pitch="C5" to="C6">0.15</note></sound>
+    <sound name="turn" wave="triangle"><volume>0.2</volume><note pitch="G4" to="D5">0.12</note></sound>
+    <sound name="evening" wave="triangle"><volume>0.4</volume><note pitch="G4">0.1</note><note pitch="E4">0.1</note><note pitch="C4">0.2</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="hedge">
+      <row>****************</row>
+      <row>********g****g**</row>
+      <row>*****g**********</row>
+      <row>***********g****</row>
+      <row>**g****g******g*</row>
+      <row>****g********g**</row>
+      <row>*********g******</row>
+      <row>**g**********g**</row>
+      <row>******g****g****</row>
+      <row>**g******g******</row>
+      <row>****g********g**</row>
+      <row>********g*******</row>
+      <row>**g********g****</row>
+      <row>*****g*******g**</row>
+      <row>**g******g******</row>
+      <row>****************</row>
+      <scale>2</scale>
+      <color>forestgreen</color>
+      <color char="g">green</color>
+    </bitmap>
+    <bitmap name="house">
+      <row>.......**.......</row>
+      <row>.....******.....</row>
+      <row>...**********...</row>
+      <row>.**************.</row>
+      <row>****************</row>
+      <row>.wwwwwwwwwwwwww.</row>
+      <row>.wwwwwkkkkwwwww.</row>
+      <row>.wwwwkkkkkkwwww.</row>
+      <row>.wwwwkkkkkkwwww.</row>
+      <row>.wwwwkkkkkkwwww.</row>
+      <row>.wwwwkkkkkkwwww.</row>
+      <scale>2</scale>
+      <color>red</color>
+      <color char="w">orange</color>
+      <color char="k">black</color>
+    </bitmap>
+    <bitmap name="housecorner">
+      <row>.......**.......</row>
+      <row>.....******.....</row>
+      <row>...**********...</row>
+      <row>.**************.</row>
+      <row>****************</row>
+      <row>.wwwwwwwbbbbbbb.</row>
+      <row>.wwkkwwwbbbbbbb.</row>
+      <row>.wkkkkwwbbbbbbb.</row>
+      <row>.wkkkkwwbbbbbbb.</row>
+      <row>...kkkwwbbbbb...</row>
+      <row>.....wwwbbb.....</row>
+      <scale>2</scale>
+      <color>red</color>
+      <color char="w">orange</color>
+      <color char="b">brown</color>
+      <color char="k">black</color>
+    </bitmap>
+    <bitmap name="hen">
+      <row>.rr.......</row>
+      <row>.**.....**</row>
+      <row>o***...***</row>
+      <row>.r********</row>
+      <row>..*******.</row>
+      <row>..******..</row>
+      <row>....o.o...</row>
+      <row>...oo.oo..</row>
+      <scale>2</scale>
+      <color>white</color>
+      <color char="r">red</color>
+      <color char="o">orange</color>
+    </bitmap>
+    <bitmap name="fox">
+      <row>.*..*........</row>
+      <row>.****........</row>
+      <row>.*k**.....ww.</row>
+      <row>kww*********w</row>
+      <row>..**********.</row>
+      <row>...********..</row>
+      <row>...k*...k*...</row>
+      <row>...k.....k...</row>
+      <scale>2</scale>
+      <color>orange</color>
+      <color char="w">white</color>
+      <color char="k">black</color>
+    </bitmap>
+    <bitmap name="gardener">
+      <row>..yyyyy.</row>
+      <row>.yyyyyyy</row>
+      <row>...ppk..</row>
+      <row>...pppp.</row>
+      <row>...ppp..</row>
+      <row>..*****.</row>
+      <row>.*******</row>
+      <row>.p*****p</row>
+      <row>...***..</row>
+      <row>..bbbbb.</row>
+      <row>..bb.bb.</row>
+      <row>..bb.bb.</row>
+      <row>..kk.kkk</row>
+      <scale>2</scale>
+      <color>red</color>
+      <color char="y">gold</color>
+      <color char="p">peach</color>
+      <color char="b">blue</color>
+      <color char="k">black</color>
+    </bitmap>
+  </pictures>
+  <demo>
+    <seed>1</seed>
+    <seconds>4</seconds>
+    <press button="num1">0.5</press>
+    <release button="num1">0.6</release>
+  </demo>
+</game>

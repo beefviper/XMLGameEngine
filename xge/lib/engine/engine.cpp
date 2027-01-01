@@ -892,8 +892,13 @@ namespace xge
 		axes.fill(-1.0f);
 		if (onField)
 		{
-			axes[static_cast<std::size_t>(Axis::MouseX)] = std::clamp(controls.pointerX / desc.width, 0.0f, 1.0f);
-			axes[static_cast<std::size_t>(Axis::MouseY)] = std::clamp(controls.pointerY / desc.height, 0.0f, 1.0f);
+			// Under a map's <view>, the place on the flat map that is seen there.
+			const Vector2f pointed{ controls.pointerX, controls.pointerY };
+			const std::optional<SeenGround> ground = game.views().seen(game);
+			const Vector2f place = ground ? ground->onGround(pointed) : pointed;
+			game.pointerOnScreen = { pointed.x / desc.width, pointed.y / desc.height };
+			axes[static_cast<std::size_t>(Axis::MouseX)] = std::clamp(place.x / desc.width, 0.0f, 1.0f);
+			axes[static_cast<std::size_t>(Axis::MouseY)] = std::clamp(place.y / desc.height, 0.0f, 1.0f);
 		}
 		for (std::size_t pad = 0; pad < padCount; ++pad)
 		{

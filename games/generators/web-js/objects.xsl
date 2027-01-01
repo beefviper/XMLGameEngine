@@ -452,6 +452,7 @@
       <xsl:text>, fall: </xsl:text><xsl:call-template name="aloft"><xsl:with-param name="part" select="fall" /></xsl:call-template>
       <xsl:text>, springs: </xsl:text><xsl:call-template name="aloft"><xsl:with-param name="part" select="bounce" /></xsl:call-template><xsl:text>,&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:apply-templates select="$kind" mode="view-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="mirror-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="pose-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="light-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>

@@ -929,6 +929,14 @@ namespace xge
 		void checkWalksAndHoles(const Object& object, const std::vector<Object>& objects, const Parts& parts, const std::string& where)
 		{
 			const Maze* maze = parts.mazes.find(object.id);
+			if (maze && std::any_of(objects.begin(), objects.end(), [&](const Object& other)
+				{
+					const Object::MapPlace& map = mapOf(parts, other);
+					return map.name == maze->map && map.views && std::any_of(map.views->begin(), map.views->end(), [](const MapView& view) { return view.keysByScreen; });
+				}))
+			{
+				throw std::runtime_error(where + " > <maze map=\"" + maze->map + "\">: a <view> of that map has <keys method=\"screen\" />, and up the screen is between two ways of a maze; leave it out, and keys go along the grid");
+			}
 			if (maze && std::none_of(objects.begin(), objects.end(), [&](const Object& other) { return mapOf(parts, other).name == maze->map; }))
 			{
 				std::vector<std::string> maps;
@@ -1038,6 +1046,36 @@ namespace xge
 			}
 		}
 
+		// How it is drawn under a <view>: a view some map has, and one of its looks.
+		void checkUnderViews(const Object& object, const std::vector<Object>& objects, const Parts& parts, const std::string& where)
+		{
+			if (object.underView.tall > 0.0f && (object.underView.lies || object.underView.flat))
+			{
+				throw std::runtime_error(where + ": <tall> stands up under a <view>, and " + (object.underView.lies ? "<lies />" : "<flat />") + " says it does not; one or the other");
+			}
+			if (object.underView.lies && object.underView.flat) { throw std::runtime_error(where + ": it <lies /> on the ground of a map, or is <flat /> on the window; one or the other"); }
+			for (const Object::LookSet::ByView& other : object.looks.set->byView)
+			{
+				const std::string here = where + " > <sprite view=\"" + other.view.str() + "\">";
+				std::vector<std::string> views;
+				for (const Object& piece : objects)
+				{
+					const auto& its = mapOf(parts, piece).views;
+					if (!its) { continue; }
+					for (const MapView& view : *its)
+					{
+						if (std::find(views.begin(), views.end(), view.name.str()) == views.end()) { views.push_back(view.name.str()); }
+					}
+				}
+				if (views.empty()) { throw std::runtime_error(here + ": no map of the game has a <view>"); }
+				if (std::find(views.begin(), views.end(), other.view.str()) == views.end()) { throw std::runtime_error(here + ": no map has a <view> of that name" + didYouMean(other.view.str(), views)); }
+				if (other.look.empty()) { continue; }
+				std::vector<std::string> looks;
+				for (const Object::Look& look : object.looks.set->all) { looks.push_back(look.name.str()); }
+				if (std::find(looks.begin(), looks.end(), other.look.str()) == looks.end()) { throw std::runtime_error(here + ": it has no look named '" + other.look.str() + "' to be drawn in place of" + didYouMean(other.look.str(), looks)); }
+			}
+		}
+
 		// Turning and thrust along the heading, jumps and climbs need what
 		// they move by.
 		void checkActionMoves(const Object& object, const std::vector<Object>& objects, const Parts& parts, const std::string& name, const std::vector<Command>& commands, const std::string& where)
@@ -1092,6 +1130,7 @@ namespace xge
 
 					checkWalksAndHoles(object, objects, checks.parts, where);
 					checkBodyRules(object, objects, where);
+					checkUnderViews(object, objects, checks.parts, where);
 
 					for (const auto& timer : object.kind->timers)
 					{

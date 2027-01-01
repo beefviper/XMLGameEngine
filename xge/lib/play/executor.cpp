@@ -62,6 +62,9 @@ namespace xge
 		Object& object = turn ? *turn : game.object(trigger->object);
 		// from=: only while it shows that look.
 		if (!trigger->from.empty() && object.lookName() != trigger->from) { return; }
+		// What a map's <view> leaves where it is goes by the window.
+		if (object.underView.flat && axis == Axis::MouseX) { fraction = std::clamp(game.pointerOnScreen.x, 0.0f, 1.0f); }
+		if (object.underView.flat && axis == Axis::MouseY) { fraction = std::clamp(game.pointerOnScreen.y, 0.0f, 1.0f); }
 		if (game.isHeard()) { game.tell({ Topic::Action, Did::Ran, object.name, trigger->action, object.line }); }
 		Doer doer;
 		doer.self = &object;

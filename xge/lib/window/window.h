@@ -24,6 +24,8 @@
 
 namespace xge
 {
+	class LaidPictures;
+
 	// A window, in the engine's terms only. The contract, in full in
 	// docs/reference/engine.md "What a window must do". A window must:
 	//   1. open at the game's size times its scale, or throw runtime_error;
@@ -153,6 +155,9 @@ namespace xge
 		// sharp at any size. Good until the next call.
 		const std::vector<Shown>& shownOf(Object& object);
 
+		// Its pictures laid on a map's ground under a <view>.
+		LaidPictures& laid();
+
 		// How many textures the window has made since it opened: one a
 		// picture, and again for a picture drawn anew.
 		std::size_t texturesMade() const noexcept { return madeTextures; }
@@ -259,6 +264,7 @@ namespace xge
 
 		float drawnScale{ 1.0f };
 		Resources ownPictures;
+		std::shared_ptr<LaidPictures> laidPictures;
 		Resources* gamePictures{ &ownPictures };
 		std::size_t madeTextures{};
 		// Each text's own picture, by its object, with what it was drawn

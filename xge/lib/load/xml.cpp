@@ -709,7 +709,7 @@ namespace xge
 
 			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child != nullptr; child = child->getNextSibling())
 			{
-				if (child->getName() != "sprite") { continue; }
+				if (child->getName() != "sprite" || !child->getAttribute("view").empty()) { continue; }
 
 				const std::string name = child->getAttribute("name");
 				if (!names.insert(name).second) { fail(where, name.empty() ? "has two <sprite>s with no name" : "has two <sprite>s called \"" + name + "\""); }
@@ -730,7 +730,7 @@ namespace xge
 
 			for (std::unique_ptr<XmlNode> node = parent.getFirstChild(); node != nullptr; node = node->getNextSibling())
 			{
-				if (node->getName() == "sprite") { sprites.push_back(readSprite(*node, where)); }
+				if (node->getName() == "sprite" && node->getAttribute("view").empty()) { sprites.push_back(readSprite(*node, where)); }
 			}
 
 			return sprites;
@@ -2256,6 +2256,19 @@ namespace xge
 			return !exists || readBool(*exists, where);
 		}
 
+		// <sprite view="turned">: how it is drawn under that view, in place of
+		// its own sprite, or with name= of its look of that name.
+		void readSpriteByView(const XmlNode& node, WrittenObject& into, const std::string& where)
+		{
+			const std::string view = node.getAttribute("view");
+			if (view.empty()) { return; }
+			WrittenSprite sprite = readSprite(node, where);
+			if (sprite.kind == "text" || sprite.kind == "outline") { fail(where + " > <sprite view=\"" + view + "\">", "a <" + sprite.kind + "> is drawn by its own look only; another picture goes here"); }
+			const auto same = [&](const WrittenObject::SpriteByView& each) { return each.view == view && each.sprite.name == sprite.name; };
+			into.spritesByView.erase(std::remove_if(into.spritesByView.begin(), into.spritesByView.end(), same), into.spritesByView.end());
+			into.spritesByView.push_back({ view, std::move(sprite) });
+		}
+
 		// The parts an object, or a group for its members, gives by one tag
 		// each and reads alike: the tag and how it is read into the object.
 		struct SimplePart
@@ -2308,6 +2321,10 @@ namespace xge
 			{ "sight", readSight },
 			{ "dark", [](const XmlNode& node, WrittenObject& into, const std::string&) { into.dark = readText(node); } },
 			{ "altitude", readAltitude },
+			{ "tall", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.writtenTall = readValue(node, where); } },
+			{ "lies", [](const XmlNode&, WrittenObject& into, const std::string&) { into.lies = true; } },
+			{ "flat", [](const XmlNode&, WrittenObject& into, const std::string&) { into.flat = true; } },
+			{ "sprite", readSpriteByView },
 			{ "shadow", [](const XmlNode& node, WrittenObject& into, const std::string&) { into.shadowOf = node.getAttribute("object"); } },
 			{ "holds", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readHolds(node, into.holder, where + " > <holds>"); } },
 			{ "owns", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readOwns(node, where + " > <owns>", into.handHolder, into.ownsClass); } },
@@ -2518,7 +2535,7 @@ namespace xge
 			{
 				const std::string tag = child->getName();
 
-				if (tag == "sprite") { part.sprites.insert(child->getAttribute("name")); }
+				if (tag == "sprite" && child->getAttribute("view").empty()) { part.sprites.insert(child->getAttribute("name")); }
 				else if (tag == "animation") { /* below, all at once */ }
 				else if (tag == "position") { part.position = readPartialVector2(*child, where); }
 				else if (tag == "velocity") { part.velocity = readPartialVector2(*child, where); }
@@ -3026,6 +3043,45 @@ namespace xge
 			return onLineOf(node, [&] { return readMapHere(node, out); });
 		}
 
+		// The <view>s of a map: each by a method=, or by where a tile across, a
+		// tile down and a pixel of height go on the screen.
+		std::shared_ptr<const std::vector<WrittenMapView>> readMapViews(const Children& children, const std::string& where)
+		{
+			std::vector<WrittenMapView> views;
+			for (const auto& [tag, child] : children)
+			{
+				if (tag != "view") { continue; }
+				WrittenMapView view;
+				view.name = child->getAttribute("name");
+				const std::string here = where + " > <view name=\"" + view.name + "\">";
+				if (view.name.empty()) { fail(here, "has no name=, which a <switch> goes to it by"); }
+				if (std::any_of(views.begin(), views.end(), [&](const WrittenMapView& each) { return each.name == view.name; })) { fail(here, "is there twice; each view has a name of its own"); }
+				const auto across = findChild(child.get(), "across");
+				const auto down = findChild(child.get(), "down");
+				const auto up = findChild(child.get(), "up");
+				if (!child->getAttribute("method").empty())
+				{
+					if (across || down || up) { fail(here, "has a method= and numbers of its own; one or the other says how it looks"); }
+					view.way = readNamed(*child, "method", kViewNames, ViewWay::Above, here);
+				}
+				else
+				{
+					if (!across || !down || !up) { fail(here, "has no method=, so it needs its <across>, <down> and <up>"); }
+					view.across = readVector2(*across, here);
+					view.down = readVector2(*down, here);
+					view.up = readVector2(*up, here);
+				}
+				if (const auto position = findChild(child.get(), "position")) { view.position = readVector2(*position, here); }
+				if (const auto keys = findChild(child.get(), "keys"))
+				{
+					constexpr std::pair<std::string_view, bool> ways[]{ { "grid", false }, { "screen", true } };
+					view.keysByScreen = readNamed(*keys, "method", ways, false, here + " > <keys>");
+				}
+				views.push_back(std::move(view));
+			}
+			return views.empty() ? nullptr : std::make_shared<const std::vector<WrittenMapView>>(std::move(views));
+		}
+
 		void readMapHere(const XmlNode& node, std::vector<WrittenObject>& out)
 		{
 			MapLayout map;
@@ -3088,6 +3144,12 @@ namespace xge
 			{
 				if (!map.cells) { fail(where, "has <checks>, which ask about a map with <cells />"); }
 				map.checks = readChecks(*checks, where);
+			}
+
+			map.views = readMapViews(children, where);
+			if (map.cells && map.views && std::any_of(map.views->begin(), map.views->end(), [](const WrittenMapView& view) { return view.keysByScreen; }))
+			{
+				fail(where + " > <view> > <keys>", "method=\"screen\" goes between two ways of the grid, and on a map with <cells /> a piece goes from cell to cell; leave it out");
 			}
 
 			for (const auto& [tag, child] : children)

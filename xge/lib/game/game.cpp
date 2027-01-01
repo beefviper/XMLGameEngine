@@ -323,6 +323,7 @@ namespace xge
 		// another scene) is seen, and so is anything this frame changes.
 		settle();
 		playOneFrame(getCurrentObjects(), windowDesc, *this, seconds);
+		mapViews.pass(seconds);
 		hearNoises();
 		settle();
 		cellMapping.showJoins();
@@ -1250,6 +1251,7 @@ namespace xge
 		into.itemWait = itemHolders.itemWait;
 		into.itemTurnBegun = itemHolders.itemTurnBegun;
 		into.noises = noises;
+		into.views = mapViews;
 		into.sounds = soundBoard.asked();
 		into.random = expr.drawn();
 		if (trying) { expr.resources.beginTrying(); }
@@ -1297,6 +1299,7 @@ namespace xge
 		itemHolders.itemWait = from.itemWait;
 		itemHolders.itemTurnBegun = from.itemTurnBegun;
 		noises = from.noises;
+		mapViews = from.views;
 		soundBoard.askAgain(from.sounds);
 		expr.setDrawn(from.random);
 	}
@@ -2351,6 +2354,7 @@ namespace xge
 		// Nor can a move of the last game be taken back.
 		undoKept.forget();
 		noises.clear();
+		mapViews.startAgain();
 		expr.startSeeded();
 		++resets;
 		if (isHeard()) { tell({ Topic::State, Did::Began, Name::of("a new game") }); }

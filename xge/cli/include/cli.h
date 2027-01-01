@@ -16,7 +16,7 @@
 #include "play/solver.h"
 #include "play/seeing.h"
 #include "window/painter.h"
-#include "window/view.h"
+#include "game/views.h"
 #include "window/window.h"
 #include "xml/document.h"
 

@@ -44,6 +44,7 @@ endif()
 	source/</xsl:text>
     <xsl:value-of select="concat($name, '.h&#10;&#9;source/', $name, '.cpp&#10;')" />
     <xsl:if test="$drawn-by">&#9;source/canvas.h&#10;&#9;source/canvas.cpp&#10;</xsl:if>
+    <xsl:if test="$viewed">&#9;source/views.h&#10;&#9;source/views.cpp&#10;</xsl:if>
     <xsl:if test="$sounds">&#9;source/sounds.h&#10;&#9;source/sounds.cpp&#10;</xsl:if>
     <xsl:if test="$pieces">&#9;source/board.h&#10;&#9;source/board.cpp&#10;</xsl:if>
     <xsl:if test="$bodies">&#9;source/bodies.h&#10;&#9;source/bodies.cpp&#10;</xsl:if>
@@ -109,6 +110,7 @@ endif()
 | `source/main.cpp` | the window: keys in, a frame of the time since the last one, the picture out |
 </xsl:text>
     <xsl:if test="$drawn-by">| `source/canvas.h`, `source/canvas.cpp` | how a frame is drawn |&#10;</xsl:if>
+    <xsl:if test="$viewed">| `source/views.h`, `source/views.cpp` | the ways the map is shown |&#10;</xsl:if>
     <xsl:if test="$sounds">| `source/sounds.h`, `source/sounds.cpp` | the sounds, made from their notes as it starts |&#10;</xsl:if>
     <xsl:if test="$pieces">| `source/board.h`, `source/board.cpp` | what each side can do on the board<xsl:if test="$looking-ahead">, and the computer looking ahead</xsl:if> |&#10;</xsl:if>
     <xsl:if test="$bodies">| `source/bodies.h`, `source/bodies.cpp` | how what stacks, topples and hangs pushes and turns |&#10;</xsl:if>

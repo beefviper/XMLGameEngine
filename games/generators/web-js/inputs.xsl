@@ -729,7 +729,7 @@ canvas.addEventListener('mousemove', event => {
   const x = (event.offsetX - canvas.clientWidth / 2) / scale + windowWidth / 2;
   const y = (event.offsetY - canvas.clientHeight / 2) / scale + windowHeight / 2;
   if (x &lt; 0 || y &lt; 0 || x &gt;= windowWidth || y &gt;= windowHeight) return;
-  for (const [axis, at] of Object.entries({ x, y })) {
+  for (const [axis, at] of Object.entries(</xsl:text><xsl:choose><xsl:when test="$viewed">onGround(groundSeen(), x, y)</xsl:when><xsl:otherwise>{ x, y }</xsl:otherwise></xsl:choose><xsl:text>)) {
     if (at !== mouse[axis]) current().point?.(axis, at);
     mouse[axis] = at;
   }

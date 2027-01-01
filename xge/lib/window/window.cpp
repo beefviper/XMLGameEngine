@@ -4,6 +4,7 @@
 // date: Sept 28, 2026
 
 #include "window/window.h"
+#include "window/view.h"
 #include "picture/color.h"
 #include "picture/font.h"
 #include "picture/shapes.h"
@@ -44,6 +45,12 @@ namespace xge
 		now.drawnAt = pictureScale();
 		object.drawn.visualDirty = false;
 		for (const Shown& shown : shownOf(object)) { ready(shown); }
+	}
+
+	LaidPictures& Window::laid()
+	{
+		if (!laidPictures) { laidPictures = std::make_shared<LaidPictures>(); }
+		return *laidPictures;
 	}
 
 	void Window::draw(Object& object)

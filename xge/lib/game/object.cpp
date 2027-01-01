@@ -236,6 +236,7 @@ namespace xge
 		object.cell.hex = map.hex;
 		object.cell.gaps = map.gaps;
 		object.cell.edges = map.edges;
+		object.cell.views = map.views;
 		// An outline fills the tile it is on.
 		const auto fillTile = [&](WrittenSprite& sprite)
 		{
@@ -388,6 +389,7 @@ namespace xge
 				for (WrittenSprite& frame : look.frames) { apply(apply, frame); }
 			}
 			for (WrittenSprite& frame : object.animation.frames) { apply(apply, frame); }
+			for (WrittenObject::SpriteByView& other : object.spritesByView) { apply(apply, other.sprite); }
 			apply(apply, object.cell.slot);
 		}
 	}
@@ -399,6 +401,7 @@ namespace xge
 			const std::string& solid = object.writtenCollisionData.solid;
 			if (solid.empty()) { continue; }
 			object.sprite.solid = solid;
+			for (WrittenObject::SpriteByView& other : object.spritesByView) { other.sprite.solid = solid; }
 			for (WrittenSprite& look : object.looks)
 			{
 				look.solid = solid;

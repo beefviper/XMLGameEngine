@@ -11,6 +11,7 @@
 #include "game/condition.h"
 #include "game/name.h"
 #include "game/types.h"
+#include "game/views.h"
 #include "game/variables.h"
 #include "play/seeing.h"
 
@@ -552,6 +553,18 @@ namespace xge
 		bool spare{ false };
 	};
 
+	// A map's <view>: by a method, or by its three pairs of numbers.
+	struct WrittenMapView
+	{
+		std::string name;
+		std::optional<ViewWay> way;
+		WrittenVector2 across;
+		WrittenVector2 down;
+		WrittenVector2 up;
+		std::optional<WrittenVector2> position;
+		bool keysByScreen{ false };
+	};
+
 	// Where a cell of a group laid out in <columns> and <rows> goes. Its slot
 	// is as big as its row's sprite, the slots of a row follow one another
 	// left to right with a gap before each, and the rows follow one another
@@ -600,6 +613,8 @@ namespace xge
 		std::shared_ptr<const std::vector<bool>> gaps;
 		// <cells><edge char>: the ways each tile joins cells (see WrittenMap).
 		std::shared_ptr<const std::vector<std::uint8_t>> edges;
+		// Its <view>s (see WrittenMapView).
+		std::shared_ptr<const std::vector<WrittenMapView>> views;
 
 		// The character of the map's rows that picked it ('\0' for none).
 		char character{};
@@ -780,6 +795,19 @@ namespace xge
 		std::optional<WrittenVector2> writtenGravity;
 		// <density>: how heavy it is for its size, water being 1.
 		std::optional<WrittenValue> writtenDensity;
+		// Under a map's <view>: <tall>, how high it stands up, its picture the
+		// top; <lies />, its picture is flat on the ground; <flat />, the view
+		// leaves it where it is.
+		std::optional<WrittenValue> writtenTall;
+		bool lies{ false };
+		bool flat{ false };
+		// <sprite view=>: its look of that name ("": its one) under that view.
+		struct SpriteByView
+		{
+			std::string view;
+			WrittenSprite sprite;
+		};
+		std::vector<SpriteByView> spritesByView;
 		// <body>: it stacks, topples and hangs with the others (play/solver.h);
 		// <upright />: it never turns; its <bounce> if written.
 		bool hasBody{ false };
@@ -859,7 +887,7 @@ namespace xge
 			{
 				if (*each) { visit((*each)->x); visit((*each)->y); }
 			}
-			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenFluidDrag, &writtenDensity, &writtenBodyBounce, &writtenLight, &writtenAngle, &writtenReach, &writtenGrip })
+			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenFluidDrag, &writtenDensity, &writtenTall, &writtenBodyBounce, &writtenLight, &writtenAngle, &writtenReach, &writtenGrip })
 			{
 				if (*each) { visit(**each); }
 			}
@@ -1192,6 +1220,24 @@ namespace xge
 		// Also what lets two axes combine into an 8-way diagonal from a
 		// 4-way D-pad.
 		std::array<float, 4> moveStep{};
+		// Where its keys go by the screen under a map's <view>: the ways on
+		// the flat map that are right and down on the screen.
+		struct ByScreen
+		{
+			Vector2f right;
+			Vector2f down;
+		};
+		std::optional<ByScreen> byScreen;
+		// The velocity the ways held ask for.
+		Vector2f wanted() const noexcept
+		{
+			const auto held = [&](Direction way) { return moveStep[static_cast<std::size_t>(way)]; };
+			const Vector2f ways{ held(Direction::Right) - held(Direction::Left), held(Direction::Down) - held(Direction::Up) };
+			if (!byScreen) { return ways; }
+			const Vector2f flat = byScreen->right * ways.x + byScreen->down * ways.y;
+			const float length = lengthOf(flat);
+			return length > 0.0f ? flat * (lengthOf(ways) / length) : Vector2f{};
+		}
 		// A <thrust direction> held each way, and the variable (if any)
 		// each one burns.
 		std::array<float, 4> thrust{};
@@ -1758,6 +1804,8 @@ namespace xge
 			std::shared_ptr<const std::vector<bool>> gaps;
 			// <cells><edge char>: the ways the edge drawn on each tile runs.
 			std::shared_ptr<const std::vector<std::uint8_t>> edges;
+			// Its <view>s; none when it says none.
+			std::shared_ptr<const std::vector<MapView>> views;
 			// Whether a cell (counting from 1) is on the map and no gap.
 			bool isCell(int cellColumn, int cellRow) const noexcept
 			{
@@ -2301,6 +2349,15 @@ namespace xge
 			bool hasPoses{ false };
 			std::array<std::size_t, 5> joins{};
 			bool hasJoins{ false };
+			// <sprite view=>: how a look is drawn under a view.
+			struct ByView
+			{
+				Name view;
+				Name look;
+				HeldPicture picture;
+				PictureId bitmap;
+			};
+			std::vector<ByView> byView;
 			// Changed while it played (Looks::change): no longer as loaded.
 			bool changed{ false };
 		};
@@ -2629,6 +2686,15 @@ namespace xge
 		// `hopPending` is a hop queued by a hop.*() action, made at the start
 		// of the next frame's move (playOneFrame).
 		Vector2f riding{};
+		// Under a map's <view>: how high it stands up (0: a picture stood
+		// upright), its picture flat on the ground, or left where it is.
+		struct UnderView
+		{
+			float tall{};
+			bool lies{ false };
+			bool flat{ false };
+		};
+		UnderView underView;
 		// It has a <body>: others with one meet it through Parts::bodies.
 		bool isBody{ false };
 		// A body the solver has put to sleep (live number resting).
@@ -2874,6 +2940,8 @@ namespace xge
 		// <cells><edge char>: for each tile, the ways an edge drawn there
 		// runs (EdgeWays bits); none when it has no edge.
 		std::shared_ptr<const std::vector<std::uint8_t>> edges;
+		// Its <view>s (see WrittenMapView).
+		std::shared_ptr<const std::vector<WrittenMapView>> views;
 
 		int across() const noexcept { return rows.empty() ? columns : static_cast<int>(rows.front().size()); }
 		int down() const noexcept { return rows.empty() ? rowCount : static_cast<int>(rows.size()); }

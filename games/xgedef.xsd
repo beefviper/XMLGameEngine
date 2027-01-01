@@ -1192,6 +1192,11 @@
       <xs:element name="outline" type="outlineType" />
     </xs:choice>
     <xs:attribute name="name" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="view" type="xs:NMTOKEN" use="optional">
+      <xs:annotation>
+        <xs:documentation><![CDATA[drawn in place of its look of that name (or of each) while its map is seen in that <view>]]></xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="spriteChangeType">
@@ -2047,6 +2052,23 @@
           <xs:documentation>kept under that object, on the ground</xs:documentation>
         </xs:annotation>
       </xs:element>
+      <xs:element name="tall" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[under a map's <view>: it stands up so many pixels, its picture the top and its sides in darker shades]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:choice minOccurs="0">
+        <xs:element name="lies" type="emptyType">
+          <xs:annotation>
+            <xs:documentation><![CDATA[under a map's <view>: its picture is flat on the ground, under all that stands there]]></xs:documentation>
+          </xs:annotation>
+        </xs:element>
+        <xs:element name="flat" type="emptyType">
+          <xs:annotation>
+            <xs:documentation><![CDATA[no <view> of a map moves it: it is drawn where it is, over the map]]></xs:documentation>
+          </xs:annotation>
+        </xs:element>
+      </xs:choice>
     </xs:sequence>
   </xs:group>
 
@@ -3028,6 +3050,21 @@
             into a group's, each member's own (<owns>) a card a round in turn
           ]]></xs:documentation>
         </xs:annotation>
+      </xs:element>
+      <xs:element name="switch">
+        <xs:annotation>
+          <xs:documentation><![CDATA[switch: each map with a <view> of that name is seen in it, or each in its next or its previous one; with <seconds>, gliding there]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:choice minOccurs="0">
+              <xs:element name="next" type="emptyType" />
+              <xs:element name="previous" type="emptyType" />
+            </xs:choice>
+            <xs:element name="seconds" type="valueType" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="view" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
       </xs:element>
       <xs:element name="cut">
         <xs:annotation>
@@ -4870,6 +4907,54 @@
     </xs:attribute>
   </xs:complexType>
 
+  <xs:simpleType name="viewMethodType">
+    <xs:annotation>
+      <xs:documentation>above: as it is, from straight above. fronts: the same, height going up the screen. leaning: height going up and to the right. isometric: the grid turned to a diamond, two pixels across for one down. slanted: turned less, its two ways at different slants.</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="above" />
+      <xs:enumeration value="fronts" />
+      <xs:enumeration value="leaning" />
+      <xs:enumeration value="isometric" />
+      <xs:enumeration value="slanted" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="mapViewType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[A way to show a map, by a method= or by three pairs of numbers: how far on the screen one tile across goes, one tile down, and one pixel of height.]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:sequence minOccurs="0">
+        <xs:element name="across" type="vector2Type" />
+        <xs:element name="down" type="vector2Type" />
+        <xs:element name="up" type="vector2Type" />
+      </xs:sequence>
+      <xs:element name="position" type="vector2Type" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>the top left of the box its ground fills on the screen; left out, its middle stays where it is</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="keys" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[what a <move> means: along the grid (grid, the usual one), or by the screen (screen)]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="method" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="grid" />
+                <xs:enumeration value="screen" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="method" type="viewMethodType" />
+  </xs:complexType>
+
   <xs:complexType name="mapType">
     <xs:annotation>
       <xs:documentation><![CDATA[
@@ -4892,6 +4977,11 @@
         </xs:complexType>
       </xs:element>
       <xs:element name="position" type="partialVector2Type" minOccurs="0" />
+      <xs:element name="view" type="mapViewType" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation><![CDATA[one way to show the map and all that is on it; it starts in the first, and a <switch> goes to another]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="columns" type="xs:positiveInteger" minOccurs="0">
         <xs:annotation>
           <xs:documentation><![CDATA[how many tiles across and down, for a map with no <row>s]]></xs:documentation>

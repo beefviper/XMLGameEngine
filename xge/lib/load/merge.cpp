@@ -109,6 +109,7 @@ namespace xge
 			}
 			if (parent == "position" || parent == "velocity" || parent == "acceleration" || parent == "pivot" || parent == "padding" || parent == "flow" || parent == "gravity" || parent == "tie") { return Match::Tag; }
 			if (tag == "hears") { return Match::Added; }
+			if (parent == "map" && tag == "view") { return Match::Named; }
 			if (tag == "sprite" || tag == "animation") { return Match::Whole; }
 			if (tag == "group" || tag == "object") { return Match::Deep; }
 			if (tag == "position" || tag == "velocity" || tag == "acceleration" || tag == "pivot" || tag == "padding"

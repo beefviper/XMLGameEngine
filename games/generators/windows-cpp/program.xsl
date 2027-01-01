@@ -121,6 +121,7 @@ struct Thing
     <xsl:if test="$shared-out">&#9;float untold = 0; // the seconds since its timers were last looked at&#10;</xsl:if>
     <xsl:call-template name="carry-fields" />
     <xsl:call-template name="altitude-fields" />
+    <xsl:call-template name="view-fields" />
     <xsl:call-template name="light-fields" />
     <xsl:call-template name="sight-fields" />
     <xsl:call-template name="limit-field" />
@@ -211,7 +212,7 @@ constexpr float slack = 0.0001f;
 #pragma once
 
 </xsl:text><xsl:if test="$pieces">#include "board.h"&#10;</xsl:if><xsl:if test="$bodies">#include "bodies.h"&#10;</xsl:if><xsl:text>#include "verbs.h"
-
+</xsl:text><xsl:if test="$viewed">#include "views.h"&#10;</xsl:if><xsl:text>
 #include &lt;SFML/Window/Keyboard.hpp&gt;
 </xsl:text><xsl:if test="$clicks">#include &lt;SFML/Window/Mouse.hpp&gt;&#10;</xsl:if><xsl:text>
 #include &lt;...&gt;
@@ -285,6 +286,7 @@ constexpr float slack = 0.0001f;
       <xsl:text>&#10;&#9;&#9;std::vector&lt;</xsl:text><xsl:call-template name="heard-type" /><xsl:text>&gt; heard; // since it was last emptied&#10;</xsl:text>
       <xsl:if test="$loops">&#9;&#9;std::set&lt;Sound&gt; goingRound() const;&#10;</xsl:if>
     </xsl:if>
+    <xsl:call-template name="view-member" />
     <xsl:call-template name="most-on-line-prototype" />
     <xsl:choose>
       <xsl:when test="$screens" />
@@ -484,6 +486,7 @@ constexpr float slack = 0.0001f;
       <xsl:if test="$rooms"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="$rooms" mode="scene-now" /><xsl:text> = 1;&#10;&#9;&#9;fillRooms();&#10;</xsl:text><xsl:for-each select="$tile-maps[@in]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /> = <xsl:apply-templates select="." mode="of-rooms" /><xsl:text>.front();&#10;</xsl:text></xsl:for-each></xsl:if>
       <xsl:for-each select="$scenes[not(@rooms)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="scene-enter" /><xsl:text>(</xsl:text><xsl:if test="scene[2]">1</xsl:if><xsl:text>);&#10;</xsl:text></xsl:for-each>
       <xsl:for-each select="$held-maps[not(@in)]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start" /></xsl:for-each>
+      <xsl:if test="$switches">&#9;&#9;seen.startAgain();&#10;</xsl:if>
       <xsl:call-template name="first-turn" />
       <xsl:call-template name="marks-again" />
       <xsl:call-template name="moves-again" />
@@ -597,6 +600,7 @@ constexpr float slack = 0.0001f;
         <xsl:if test="$looking-ahead">&#9;&#9;computerPlays(elapsed);&#10;</xsl:if>
         <xsl:if test="$keyed-comings">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
         <xsl:if test="$ongoing">&#9;&#9;holdKeys(<xsl:if test="$by-time">elapsed</xsl:if>);&#10;</xsl:if>
+        <xsl:if test="$switches/seconds">&#9;&#9;seen.pass(elapsed);&#10;</xsl:if>
         <xsl:call-template name="animate" />
         <!-- a recording that begins now begins with the next frame -->
         <xsl:variable name="shows-off" select="boolean($moving/timers/timer/demo)" />
@@ -820,6 +824,7 @@ void prepare(sf::RenderWindow&amp; window);
     <xsl:call-template name="drawing-prototype" />
     <xsl:call-template name="outline-prototypes" />
     <xsl:text>void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Thing&amp; thing);&#10;</xsl:text>
+    <xsl:call-template name="views-prototype" />
     <xsl:call-template name="pad-prototypes" />
     <xsl:choose>
       <xsl:when test="$beside">
@@ -850,7 +855,7 @@ int main(int, char* argv[])
 			if (event->is&lt;sf::Event::Closed>()) { window.close(); }
 			if (const auto* resized = event->getIf&lt;sf::Event::Resized>()) { window.setView(fitted(resized->size)); }
 </xsl:text>
-    <xsl:if test="$mouse">&#9;&#9;&#9;if (const auto* moved = event->getIf&lt;sf::Event::MouseMoved>()) { game.mouse(window.mapPixelToCoords(moved->position)); }&#10;</xsl:if>
+    <xsl:if test="$mouse">&#9;&#9;&#9;if (const auto* moved = event->getIf&lt;sf::Event::MouseMoved>()) { game.mouse(<xsl:if test="$viewed">game.seen.ground().onGround(</xsl:if>window.mapPixelToCoords(moved->position)<xsl:if test="$viewed">)</xsl:if>); }&#10;</xsl:if>
     <xsl:if test="$clicks">&#9;&#9;&#9;if (const auto* click = event->getIf&lt;sf::Event::MouseButtonPressed>()) { game.click(click->button, true); }&#10;&#9;&#9;&#9;if (const auto* click = event->getIf&lt;sf::Event::MouseButtonReleased>()) { game.click(click->button, false); }&#10;</xsl:if>
     <xsl:text>			if (const auto* key = event->getIf&lt;sf::Event::KeyReleased>()) { game.key(key->code, false); }
 			if (const auto* key = event->getIf&lt;sf::Event::KeyPressed>())
@@ -908,11 +913,14 @@ int main(int, char* argv[])
       <xsl:apply-templates select="." mode="color" />
     </xsl:for-each>
     <xsl:text>);
-</xsl:text><xsl:if test="$outlines">&#9;&#9;const Walls walls = wallsAmong(game.things<xsl:if test="$screens">()</xsl:if>);&#10;</xsl:if><xsl:text>		for (const Thing* thing : game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>)
+</xsl:text><xsl:if test="$outlines">&#9;&#9;const Walls walls = wallsAmong(game.things<xsl:if test="$screens">()</xsl:if>);&#10;</xsl:if><xsl:choose><xsl:when test="$viewed"><xsl:text>		std::vector&lt;Thing*&gt; shown = game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>;
+		std::erase_if(shown, [](const Thing* thing) { return !(thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>); });
+		drawSeen(window, shown, game.seen);
+</xsl:text></xsl:when><xsl:otherwise><xsl:text>		for (const Thing* thing : game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>)
 		{
 </xsl:text><xsl:if test="$drawn-by">&#9;&#9;&#9;canvas.next(*thing);&#10;</xsl:if><xsl:if test="$glowing">&#9;&#9;&#9;if (thing->visible<xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if> &amp;&amp; thing->glow) { drawSight(<xsl:value-of select="$canvas" />, *thing, game.things<xsl:if test="$screens">()</xsl:if>); }&#10;</xsl:if><xsl:text>			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>) { </xsl:text><xsl:if test="$outlines"><xsl:value-of select="concat('thing->outline ? drawWall(', $canvas, ', *thing, walls) : ')" /></xsl:if><xsl:value-of select="concat('draw(', $canvas, ', *thing);')" /><xsl:text> }
 		}
-</xsl:text><xsl:if test="$drawn-by">&#9;&#9;canvas.show(window<xsl:if test="$most-on-line">, game.mostOnLine()</xsl:if>);&#10;</xsl:if><xsl:if test="$part-way">&#9;&#9;for (const auto&amp; [thing, place] : places) { thing->position = place; }&#10;</xsl:if><xsl:text>		window.display();
+</xsl:text></xsl:otherwise></xsl:choose><xsl:if test="$drawn-by">&#9;&#9;canvas.show(window<xsl:if test="$most-on-line">, game.mostOnLine()</xsl:if>);&#10;</xsl:if><xsl:if test="$part-way">&#9;&#9;for (const auto&amp; [thing, place] : places) { thing->position = place; }&#10;</xsl:if><xsl:text>		window.display();
 	}
 </xsl:text>
     <xsl:if test="$keeping">&#10;&#9;std::ofstream kept(keptFile);&#10;&#9;game.keep(kept);&#10;</xsl:if>
@@ -1025,6 +1033,8 @@ void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Th
     <xsl:text>	</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(shape);
 }
 </xsl:text>
+    <xsl:call-template name="image-of" />
+    <xsl:call-template name="views-window" />
     <xsl:call-template name="pad-window" />
   </xsl:template>
 

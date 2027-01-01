@@ -96,6 +96,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="carrying" />
     <xsl:call-template name="pulling" />
     <xsl:call-template name="rising" />
+    <xsl:call-template name="views" />
     <xsl:call-template name="along-paths" />
     <xsl:call-template name="gripping" />
     <xsl:call-template name="feeling" />
@@ -146,6 +147,7 @@ function </xsl:text>
     <xsl:if test="$swaying"><xsl:text>  swayAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$pulled | $seeking"><xsl:text>  drawAllTo(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$aloft"><xsl:text>  riseAll(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$switches/seconds"><xsl:text>  view.passed += seconds;&#10;</xsl:text></xsl:if>
     <xsl:for-each select="$ripples"><xsl:text>  rippleOn(</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>, seconds);&#10;</xsl:text></xsl:for-each>
     <xsl:choose>
       <xsl:when test="$speeding">
@@ -278,6 +280,9 @@ function play(now) {
     <xsl:if test="not($colored)"><xsl:text>  pen.fillStyle = 'white';&#10;</xsl:text></xsl:if>
     <xsl:if test="$screen"><xsl:text>  });&#10;</xsl:text></xsl:if>
     <xsl:variable name="each"><xsl:choose><xsl:when test="$screen">thing => sketchOf(thing, drawThing)</xsl:when><xsl:otherwise>drawThing</xsl:otherwise></xsl:choose></xsl:variable>
+    <!-- all in their order, or on a map where its view puts them -->
+    <xsl:variable name="all-of"><xsl:if test="$viewed">drawSeen(</xsl:if></xsl:variable>
+    <xsl:variable name="to-each"><xsl:if test="not($viewed)"><xsl:value-of select="concat('.forEach(', $each)" /></xsl:if></xsl:variable>
     <xsl:choose>
       <xsl:when test="not($staged) and not($colored) and not($screen)">
         <xsl:text>  for (const thing of things) {
@@ -302,12 +307,11 @@ function play(now) {
           </xsl:when>
           <xsl:when test="$states/shows/show/@state">
             <xsl:text>  const state = current();
-  for (const name of state.behind ?? []) states[name].things</xsl:text><xsl:value-of select="concat($flat, '.forEach(', $each, ');')" /><xsl:text>
-  state.things</xsl:text><xsl:value-of select="concat($flat, '.forEach(', $each, ');')" /><xsl:text>
+  for (const name of state.behind ?? []) </xsl:text><xsl:value-of select="concat($all-of, 'states[name].things', $flat, $to-each, ');&#10;  ', $all-of, 'state.things', $flat, $to-each, ');')" /><xsl:text>
 </xsl:text>
           </xsl:when>
-          <xsl:when test="$staged"><xsl:value-of select="concat('  current().things', $flat, '.forEach(', $each, ');&#10;')" /></xsl:when>
-          <xsl:otherwise><xsl:value-of select="concat('  things', $flat, '.forEach(', $each, ');&#10;')" /></xsl:otherwise>
+          <xsl:when test="$staged"><xsl:value-of select="concat('  ', $all-of, 'current().things', $flat, $to-each, ');&#10;')" /></xsl:when>
+          <xsl:otherwise><xsl:value-of select="concat('  ', $all-of, 'things', $flat, $to-each, ');&#10;')" /></xsl:otherwise>
         </xsl:choose>
         <xsl:if test="$screen"><xsl:text>  showFrame();&#10;</xsl:text></xsl:if>
         <xsl:text>}
@@ -422,6 +426,7 @@ function drawThing(thing) {
         <xsl:text>}&#10;</xsl:text>
         <xsl:call-template name="lines" />
         <xsl:call-template name="draw-tie" />
+        <xsl:call-template name="drawing-views" />
         <xsl:call-template name="sight-drawing" />
         <xsl:call-template name="cell-drawing" />
         <xsl:call-template name="outline-drawing" />

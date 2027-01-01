@@ -381,6 +381,14 @@ namespace xge
 	// seeking, light and dark, altitude, a tether and which way it faces.
 	void Evaluator::buildMotion(WrittenObject& writtenObject, Object& object, const std::string& where)
 	{
+		object.underView.lies = writtenObject.lies;
+		object.underView.flat = writtenObject.flat;
+		if (writtenObject.writtenTall)
+		{
+			object.underView.tall = evaluate(*writtenObject.writtenTall, where + " > <tall>");
+			if (!(object.underView.tall > 0.0f)) { throw std::runtime_error(where + ": <tall> is " + formatDisplayNumber(object.underView.tall) + "; expected more than 0"); }
+		}
+
 		if (writtenObject.writtenDrag)
 		{
 			object.motion.drag = lossRate(evaluate(*writtenObject.writtenDrag, where), where + " > <drag>");
@@ -624,6 +632,12 @@ namespace xge
 	void Evaluator::buildLookParts(WrittenObject& writtenObject, Object& object, const std::vector<Object::Look>& looks, const std::string& where)
 	{
 		object.looks.set->all = looks;
+		for (const WrittenObject::SpriteByView& written : writtenObject.spritesByView)
+		{
+			Object::LookSet::ByView made{ Name::of(written.view), Name::of(written.sprite.name), {}, {} };
+			made.picture = buildPicture(written.sprite, where + " > <sprite view=\"" + written.view + "\">", &made.bitmap, nullptr);
+			object.looks.set->byView.push_back(std::move(made));
+		}
 
 		// Animations timed live (<seconds update="live">), followed after the
 		// object's other live numbers: the animation's own seconds, and each
@@ -859,6 +873,39 @@ namespace xge
 		if (writtenObject.takesTurns) { parts->turns.add(object.id, order, { true, writtenObject.turnsSprite, writtenObject.ownsClass, writtenObject.handSeat, writtenObject.handSeat <= 1 ? 1.0f : 0.0f }); }
 	}
 
+	// A map's <view>s worked out, once for all its pieces.
+	std::shared_ptr<const std::vector<MapView>> Evaluator::viewsOf(const WrittenCell& cell, Vector2f tile)
+	{
+		if (!cell.views) { return nullptr; }
+		std::shared_ptr<const std::vector<MapView>>& made = viewsMade[cell.views.get()];
+		if (made) { return made; }
+		std::vector<MapView> views;
+		for (const WrittenMapView& written : *cell.views)
+		{
+			const std::string where = "map '" + cell.map + "' > <view name=\"" + written.name + "\">";
+			const auto both = [&](const WrittenVector2& value, const char* tag)
+			{
+				const std::string here = where + " > <" + tag + ">";
+				return Vector2f{ evaluate(value.x, here), evaluate(value.y, here) };
+			};
+			MapView view;
+			if (written.way) { view = viewBy(*written.way, tile); }
+			else
+			{
+				view.across = both(written.across, "across");
+				view.down = both(written.down, "down");
+				view.up = both(written.up, "up");
+				if (std::abs(crossOf(view.across, view.down)) < 1.0f) { throw std::runtime_error(where + ": <across> and <down> go the same way, so the map would be seen edge on"); }
+			}
+			view.name = Name::of(written.name);
+			view.keysByScreen = written.keysByScreen;
+			if (written.position) { view.position = both(*written.position, "position"); }
+			views.push_back(view);
+		}
+		made = std::make_shared<const std::vector<MapView>>(std::move(views));
+		return made;
+	}
+
 	// makeObject's mirror, grip, timers' looks, its tile on a map, a
 	// maze's walls and its pivot.
 	void Evaluator::buildPlace(WrittenObject& writtenObject, Object& object, const std::vector<Object::Look>& looks, const std::string& where)
@@ -912,6 +959,7 @@ namespace xge
 			mapPlace.hex = writtenObject.cell.hex;
 			mapPlace.gaps = writtenObject.cell.gaps;
 			mapPlace.edges = writtenObject.cell.edges;
+			mapPlace.views = viewsOf(writtenObject.cell, mapPlace.tile);
 			mapPlace.origin = startFor(object).position - object.layout.cellOffset;
 
 			// On a cell map: the cell it is in, its map's checks, and a

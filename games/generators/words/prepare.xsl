@@ -24,6 +24,7 @@
      - What is drawn with lines is a picture (lines.xsl).
      - A picture written as text says how big it comes out. That of a thing with a
        heading is turned in a square, which is as big as it is at any heading.
+     - A picture for one view of a map stands apart from the looks (states.xsl).
      - A font is its file, the engine's own too.
      - What a state holds is named without the state (over.message is message).
 

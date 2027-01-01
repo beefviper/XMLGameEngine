@@ -5,160 +5,320 @@
 
 #include "window/view.h"
 
+#include "engine/resources.h"
 #include "game/game.h"
 #include "window/window.h"
 
 #include <algorithm>
-#include <cstddef>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <optional>
 
 namespace xge
 {
 	namespace
 	{
-		std::optional<ViewWay>& given() noexcept
-		{
-			static std::optional<ViewWay> way;
-			return way;
-		}
+		// Places are told apart this finely in a pixel of the screen.
+		constexpr float kParts = 8.0f;
+		// How long a picture is kept that is not shown, in frames.
+		constexpr std::size_t kKept = 4;
+		// How much of its color is left on a side to the viewer, and on one
+		// turned away to the left or right.
+		constexpr unsigned kFront = 144;
+		constexpr unsigned kAside = 104;   // of 256
 
-		Vector2f middleOf(const Object& object) { return object.position + object.pictureSize() * 0.5f; }
+		// How far the thinnest edge reaches: two tiles side by side leave no gap.
+		constexpr float kOver = 1.0f / 16.0f;
 
-		// A thing put where the view shows it, and back once it is drawn.
-		class Moved
+		// A picture standing `tall` on the ground: what is seen of it from a
+		// place on the screen, along the line that goes up through it.
+		class Stood
 		{
 		public:
-			Moved(Object& shown, const SeenGround& ground) :
-				object(shown), place(shown.position), altitude(shown.altitude)
+			Stood(const Bitmap& bitmap, Vector2f flatSize, Vector2f across, Vector2f down, Vector2f up, int pixelsTall) noexcept :
+				picture(bitmap), perPixel{ static_cast<float>(bitmap.width) / flatSize.x, static_cast<float>(bitmap.height) / flatSize.y },
+				top(static_cast<float>(pixelsTall))
 			{
-				object.position = ground.standing(place, object.pictureSize(), altitude);
-				object.altitude = 0.0f;
+				const float area = crossOf(across, down);
+				if (std::abs(area) < 0.001f) { return; }
+				isSeen = true;
+				right = Vector2f{ down.y * perPixel.x, -across.y * perPixel.y } * (1.0f / area);
+				ahead = Vector2f{ -down.x * perPixel.x, across.x * perPixel.y } * (1.0f / area);
+				rising = up == Vector2f{} ? Vector2f{} : (right * up.x + ahead * up.y) * -1.0f;
 			}
-			~Moved()
+
+			// The color there, none where the line goes by it.
+			std::array<std::uint8_t, 4> at(Vector2f screen) const noexcept
 			{
-				object.position = place;
-				object.altitude = altitude;
+				if (!isSeen) { return {}; }
+				const Vector2f ground = right * screen.x + ahead * screen.y;
+				float lowest = 0.0f;
+				float highest = top;
+				const auto keepWithin = [&](float place, float speed, int pixels, float over)
+				{
+					const float length = static_cast<float>(pixels);
+					if (std::abs(speed) < 0.0001f)
+					{
+						if (place < -over || place >= length + over) { highest = -1.0f; }
+						return;
+					}
+					const float one = (-over - place) / speed;
+					const float other = (length + over - place) / speed;
+					lowest = std::max(lowest, std::min(one, other));
+					highest = std::min(highest, std::max(one, other));
+				};
+				keepWithin(ground.x, rising.x, picture.width, kOver * perPixel.x);
+				keepWithin(ground.y, rising.y, picture.height, kOver * perPixel.y);
+				if (highest < lowest) { return {}; }
+
+				// From the top down to the first of it that is there.
+				const float step = 0.5f / std::max({ std::abs(rising.x), std::abs(rising.y), 0.5f });
+				for (float height = highest;; height = std::max(height - step, lowest))
+				{
+					const Vector2f place = ground + rising * height;
+					const Pixel pixel{ std::clamp(static_cast<int>(place.x), 0, picture.width - 1), std::clamp(static_cast<int>(place.y), 0, picture.height - 1) };
+					if (picture.solidAt(pixel.x, pixel.y)) { return shaded(pixel, height >= top ? 256u : isFront(pixel, place) ? kFront : kAside); }
+					if (height <= lowest) { return {}; }
+				}
 			}
-			Moved(const Moved&) = delete;
-			Moved& operator=(const Moved&) = delete;
 
 		private:
-			Object& object;
-			Vector2f place;
-			float altitude;
-		};
-
-		struct Standing
-		{
-			Object* object;
-			float nearness;
-		};
-
-		// What is written before the map is its backdrop, and a text is read,
-		// not stood up: both stay. All else stands on the map's ground.
-		void drawOn(const SeenGround& ground, Window& window, const Game& game, const std::vector<Object*>& order)
-		{
-			const auto isPiece = [&](const Object* object) { return !game.mapOf(*object).name.empty(); };
-			const auto firstPiece = std::find_if(order.begin(), order.end(), isPiece);
-			const auto stays = [](const Object* object) { return object->drawn.picture->kind == ShapeKind::Text; };
-
-			std::vector<Standing> standing;
-			for (auto at = firstPiece; at != order.end(); ++at)
+			struct Pixel
 			{
-				if (!stays(*at)) { standing.push_back({ *at, ground.nearness(middleOf(**at)) }); }
+				int x;
+				int y;
+			};
+
+			std::array<std::uint8_t, 4> shaded(Pixel pixel, unsigned light) const noexcept
+			{
+				const std::uint8_t* from = picture.rgba.data() + (static_cast<std::size_t>(pixel.y) * static_cast<std::size_t>(picture.width) + static_cast<std::size_t>(pixel.x)) * 4;
+				const auto lit = [&](int channel) { return static_cast<std::uint8_t>(from[channel] * light / 256u); };
+				return { lit(0), lit(1), lit(2), from[3] };
 			}
-			std::stable_sort(standing.begin(), standing.end(), [](const Standing& a, const Standing& b) { return a.nearness < b.nearness; });
 
-			for (auto at = order.begin(); at != firstPiece; ++at) { drawObject(window, **at); }
-			auto next = standing.begin();
-			for (auto at = firstPiece; at != order.end(); ++at)
+			// Whether the side of it there is turned to the viewer: the line
+			// leaves it by an edge before it, not by one beside it.
+			bool isFront(Pixel pixel, Vector2f place) const noexcept
 			{
-				if (stays(*at))
+				return heightToEdge(rising.y, place.y, pixel, pixel.y, 0, 1) <= heightToEdge(rising.x, place.x, pixel, pixel.x, 1, 0);
+			}
+
+			float heightToEdge(float speed, float place, Pixel pixel, int at, int acrossBy, int downBy) const noexcept
+			{
+				constexpr int kLook = 4;
+				constexpr float never = 1000.0f;
+				if (std::abs(speed) < 0.0001f) { return never; }
+				const int toward = speed > 0.0f ? 1 : -1;
+				const float toEdge = std::max(0.0f, speed > 0.0f ? static_cast<float>(at + 1) - place : place - static_cast<float>(at));
+				for (int away = 1; away <= kLook; ++away)
 				{
-					drawObject(window, **at);
-					continue;
+					if (!picture.solidAt(pixel.x + acrossBy * toward * away, pixel.y + downBy * toward * away)) { return (toEdge + static_cast<float>(away - 1)) / std::abs(speed); }
 				}
-				Object& object = *(next++)->object;
-				const Moved moved(object, ground);
-				drawObject(window, object);
+				return never;
+			}
+
+			const Bitmap& picture;
+			Vector2f perPixel;   // pixels of the picture to one of the flat map
+			float top;
+			bool isSeen{ false };
+			// How far on the picture a pixel across the screen goes, one down
+			// it, and one of height at the same place of the screen.
+			Vector2f right{};
+			Vector2f ahead{};
+			Vector2f rising{};
+		};
+
+		// What it shows under this view: its look's picture for it, if it has one.
+		const Object::LookSet::ByView* pictureFor(const Object& object, Name view)
+		{
+			const std::vector<Object::LookSet::ByView>& all = object.looks.set->byView;
+			if (all.empty() || view.empty()) { return nullptr; }
+			const Name look = object.lookName();
+			const auto found = std::find_if(all.begin(), all.end(), [&](const auto& each) { return each.view == view && (each.look.empty() || each.look == look); });
+			return found == all.end() ? nullptr : &*found;
+		}
+
+		bool staysFlat(const Object& object) { return object.underView.flat || object.drawn.picture->kind == ShapeKind::Text; }
+		// The drawing of an outline is a plan of the ground already.
+		bool liesDown(const Object& object) { return object.underView.lies || object.drawn.outline || object.underView.tall > 0.0f; }
+
+		// Things drawn on the ground of a map in its view.
+		class OnGround
+		{
+		public:
+			OnGround(Window& to, Game& of, const SeenGround& seen, LaidPictures& kept) :
+				window(to), game(of), ground(seen), laid(kept), view(of.views().nameNow(of))
+			{
+			}
+
+			// What is written before the map is its backdrop, and stays as it
+			// is, up to the first that <lies /> or is <tall>. What lies on the ground is under all that stands there, the
+			// nearer of which covers the further, and what is no part of the
+			// place (a text, what is <flat />) is over it all.
+			void draw(const std::vector<Object*>& order)
+			{
+				const auto firstPiece = std::find_if(order.begin(), order.end(), [&](const Object* object) { return !game.mapOf(*object).name.empty() || object->underView.lies || object->underView.tall > 0.0f; });
+				std::for_each(order.begin(), firstPiece, [&](Object* object) { drawObject(window, *object); });
+
+				struct Standing
+				{
+					Object* object;
+					float nearness;
+				};
+				std::vector<Standing> standing;
+				for (auto at = firstPiece; at != order.end(); ++at)
+				{
+					Object& object = **at;
+					if (staysFlat(object)) { continue; }
+					if (object.drawn.beneath && !object.dark.hidden) { lay(*object.drawn.beneath); }
+					if (liesDown(object) && !(object.underView.tall > 0.0f)) { drawIn(object); }
+					else { standing.push_back({ &object, ground.nearness(object.position + object.pictureSize() * 0.5f) }); }
+				}
+				std::stable_sort(standing.begin(), standing.end(), [](const Standing& a, const Standing& b) { return a.nearness < b.nearness; });
+				for (const Standing& each : standing) { drawIn(*each.object); }
+				for (auto at = firstPiece; at != order.end(); ++at)
+				{
+					if (staysFlat(**at)) { drawObject(window, **at); }
+				}
+			}
+
+		private:
+			void lay(const Object& object) { laid.show(window, game.resources(), object, window.pictureOf(object), object.position, object.pictureSize(), 0.0f, ground); }
+
+			void drawIn(Object& object)
+			{
+				if (object.dark.hidden || object.blinkedOut()) { return; }
+				const Vector2f size = object.pictureSize();
+				const Object::LookSet::ByView* other = pictureFor(object, view);
+				if (liesDown(object) && !other)
+				{
+					laid.show(window, game.resources(), object, window.pictureOf(object), object.position, size, object.altitude, ground);
+					return;
+				}
+				const Vector2f foot = ground.footOf(object.position, size, object.altitude);
+				if (!other)
+				{
+					const Vector2f place = object.position;
+					object.position = { foot.x - size.x * 0.5f, foot.y - size.y };
+					window.draw(object);
+					object.position = place;
+					return;
+				}
+				Object shown;
+				shown.name = Name::of(object.name.str() + "@" + view.str());
+				shown.id = object.id;
+				shown.drawn.picture = other->picture;
+				shown.drawn.bitmap = other->bitmap;
+				shown.mirror.flipped = object.mirror.flipped;
+				const Vector2f otherSize = shown.pictureSize();
+				shown.position = { foot.x - otherSize.x * 0.5f, foot.y - otherSize.y };
+				window.draw(shown);
+			}
+
+			Window& window;
+			Game& game;
+			const SeenGround& ground;
+			LaidPictures& laid;
+			Name view;
+		};
+	}
+
+	LaidPicture layPicture(const Bitmap& picture, Vector2f size, const SeenGround& ground, Vector2f part, int tall)
+	{
+		const Vector2f across = ground.stepOnScreen({ 1.0f, 0.0f });
+		const Vector2f down = ground.stepOnScreen({ 0.0f, 1.0f });
+		const Vector2f up = ground.upward();
+		Vector2f low = part;
+		Vector2f high = part;
+		for (const float x : { 0.0f, size.x })
+		{
+			for (const float y : { 0.0f, size.y })
+			{
+				for (const float height : { 0.0f, static_cast<float>(tall) })
+				{
+					const Vector2f corner = part + across * x + down * y + up * height;
+					low = { std::min(low.x, corner.x), std::min(low.y, corner.y) };
+					high = { std::max(high.x, corner.x), std::max(high.y, corner.y) };
+				}
 			}
 		}
-	}
+		LaidPicture made;
+		made.corner = { std::floor(low.x), std::floor(low.y) };
+		made.bitmap.width = std::max(1, static_cast<int>(std::ceil(high.x) - made.corner.x));
+		made.bitmap.height = std::max(1, static_cast<int>(std::ceil(high.y) - made.corner.y));
+		made.bitmap.rgba.assign(static_cast<std::size_t>(made.bitmap.width) * static_cast<std::size_t>(made.bitmap.height) * 4, 0);
 
-	std::optional<ViewWay> givenView() noexcept { return given(); }
-	void giveView(std::optional<ViewWay> way) noexcept { given() = way; }
-
-	MapView viewBy(ViewWay way, Vector2f tile) noexcept
-	{
-		const Vector2f asItIsAcross{ tile.x, 0.0f };
-		const Vector2f asItIsDown{ 0.0f, tile.y };
-		switch (way)
+		const Stood stood(picture, size, across, down, up, up == Vector2f{} ? 0 : tall);
+		std::uint8_t* to = made.bitmap.rgba.data();
+		for (int y = 0; y < made.bitmap.height; ++y)
 		{
-		case ViewWay::Above: return { asItIsAcross, asItIsDown, { 0.0f, 0.0f } };
-		case ViewWay::Fronts: return { asItIsAcross, asItIsDown, { 0.0f, -1.0f } };
-		case ViewWay::Leaning: return { asItIsAcross, asItIsDown, { 0.5f, -0.5f } };
-		case ViewWay::Isometric: return { { tile.x * 0.75f, tile.x * 0.375f }, { tile.y * -0.75f, tile.y * 0.375f }, { 0.0f, -1.0f } };
-		case ViewWay::Slanted: return { { tile.x * 0.95f, tile.x * 0.25f }, { tile.y * -0.5f, tile.y * 0.625f }, { 0.0f, -1.0f } };
+			for (int x = 0; x < made.bitmap.width; ++x, to += 4)
+			{
+				const std::array<std::uint8_t, 4> color = stood.at(made.corner + Vector2f{ static_cast<float>(x) + 0.5f, static_cast<float>(y) + 0.5f } - part);
+				std::copy(color.begin(), color.end(), to);
+			}
 		}
-		return { asItIsAcross, asItIsDown, { 0.0f, 0.0f } };
+		return made;
 	}
 
-	SeenGround::SeenGround(const MapView& view, Vector2f tile, Vector2f middleOfMap) noexcept :
-		across(view.across * (1.0f / tile.x)), down(view.down * (1.0f / tile.y)), up(view.up), middle(middleOfMap)
+	void LaidPictures::begin()
 	{
-	}
-
-	Vector2f SeenGround::onScreen(Vector2f place, float height) const noexcept
-	{
-		const Vector2f from = place - middle;
-		return middle + across * from.x + down * from.y + up * height;
-	}
-
-	Vector2f SeenGround::onGround(Vector2f screen) const noexcept
-	{
-		const Vector2f from = screen - middle;
-		const float whole = across.x * down.y - down.x * across.y;
-		return middle + Vector2f{ (from.x * down.y - from.y * down.x) / whole, (from.y * across.x - from.x * across.y) / whole };
-	}
-
-	Vector2f SeenGround::standing(Vector2f topLeft, Vector2f size, float height) const noexcept
-	{
-		const Vector2f at = onScreen(topLeft + size * 0.5f, height);
-		const float foot = at.y + size.y * 0.5f * down.y;
-		return { at.x - size.x * 0.5f, foot - size.y };
-	}
-
-	float SeenGround::nearness(Vector2f place) const noexcept
-	{
-		// Down the screen is nearer. Where height leans to a side, of two as
-		// far down the one it leans away from is.
-		constexpr float aside = 1.0f / 1024.0f;
-		const Vector2f at = onScreen(place);
-		return at.y - at.x * up.x * aside;
-	}
-
-	std::optional<SeenGround> seenGround(Game& game)
-	{
-		const std::optional<ViewWay> way = givenView();
-		if (!way || *way == ViewWay::Above) { return std::nullopt; }
-		const Object::MapPlace* largest = nullptr;
-		const auto tiles = [](const Object::MapPlace& map) { return map.columns * map.rows; };
-		for (const Object& object : game.getCurrentObjects())
+		++frame;
+		for (auto at = laid.begin(); at != laid.end();)
 		{
-			const Object::MapPlace* map = object.isDrawn && game.isShown(object) ? &game.mapOf(object) : nullptr;
-			if (map && !map->name.empty() && (!largest || tiles(*map) > tiles(*largest))) { largest = map; }
+			if (at->second.shown + kKept >= frame) { ++at; continue; }
+			spare.push_back(at->second.picture);
+			at = laid.erase(at);
 		}
-		if (!largest) { return std::nullopt; }
-		const Vector2f size{ largest->tile.x * static_cast<float>(largest->columns), largest->tile.y * static_cast<float>(largest->rows) };
-		return SeenGround(viewBy(*way, largest->tile), largest->tile, largest->origin + size * 0.5f);
+	}
+
+	void LaidPictures::show(Window& window, Resources& resources, const Object& object, PictureId picture, Vector2f topLeft, Vector2f size, float height, const SeenGround& ground)
+	{
+		if (!picture.get() || picture->width <= 0 || picture->height <= 0 || size.x <= 0.0f || size.y <= 0.0f) { return; }
+		const Vector2f place = ground.onScreen(topLeft, height);
+		const Vector2f whole{ std::floor(place.x), std::floor(place.y) };
+		const Vector2f part{ std::round((place.x - whole.x) * kParts) / kParts, std::round((place.y - whole.y) * kParts) / kParts };
+		const int tall = static_cast<int>(std::lround(object.underView.tall));
+		const Vector2f across = ground.stepOnScreen({ 1.0f, 0.0f });
+		const Vector2f down = ground.stepOnScreen({ 0.0f, 1.0f });
+		const auto fine = [](float value) { return static_cast<std::int64_t>(std::llround(static_cast<double>(value) * 65536.0)); };
+		const Key key{ static_cast<std::int64_t>(picture.index()) << 32 | static_cast<std::int64_t>(picture.version()), fine(size.x), fine(size.y), fine(part.x), fine(part.y), tall,
+			fine(across.x), fine(across.y), fine(down.x), fine(down.y), fine(ground.upward().x), fine(ground.upward().y) };
+		const auto [at, isNew] = laid.try_emplace(key);
+		Laid& now = at->second;
+		if (isNew)
+		{
+			LaidPicture made = layPicture(*picture, size, ground, part, tall);
+			if (!spare.empty())
+			{
+				now.picture = spare.back();
+				spare.pop_back();
+			}
+			now.corner = made.corner;
+			resources.redraw(now.picture, [&](Bitmap& bitmap) { bitmap = std::move(made.bitmap); });
+		}
+		now.shown = frame;
+
+		Name& name = names[object.name];
+		if (name.empty()) { name = Name::of(object.name.str() + "@ground"); }
+		stand.name = name;
+		stand.id = object.id;
+		stand.drawn.picture.edit().kind = ShapeKind::Line;
+		stand.drawn.bitmap = now.picture;
+		stand.drawn.visualDirty = true;
+		stand.position = whole + now.corner;
+		window.draw(stand);
 	}
 
 	void drawGame(Window& window, Game& game)
 	{
-		const std::optional<SeenGround> ground = seenGround(game);
+		const std::optional<SeenGround> ground = game.views().seen(game);
+		if (ground) { window.laid().begin(); }
 		const auto draw = [&](const auto& which)
 		{
-			if (ground) { drawOn(*ground, window, game, drawingOrder(game.getCurrentObjects(), which)); }
-			else { drawInOrder(window, game.getCurrentObjects(), which); }
+			if (!ground) { drawInOrder(window, game.getCurrentObjects(), which); }
+			else { OnGround(window, game, *ground, window.laid()).draw(drawingOrder(game.getCurrentObjects(), which)); }
 		};
 		window.clear(game.getWindowDesc().background);
 		draw([&](const Object& object) { return object.isDrawn && game.isStill(object); });

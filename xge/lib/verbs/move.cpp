@@ -8,6 +8,7 @@
 #include "play/verbs.h"
 #include "load/reading.h"
 
+#include <optional>
 #include <stdexcept>
 
 namespace xge
@@ -81,19 +82,11 @@ namespace xge
 		// With a <grip> that is not at once the velocity goes there over
 		// time (playOneFrame), on the ground; a pull still has the up and down.
 		const bool slides = !std::isinf(object.motion.grip);
-		if (direction == Direction::Left || direction == Direction::Right)
-		{
-			if (!object.footing.jumping && !slides)
-			{
-				object.velocity.x = drive.moveStep[static_cast<std::size_t>(Direction::Right)]
-					- drive.moveStep[static_cast<std::size_t>(Direction::Left)];
-			}
-		}
-		else if (!slides || object.acceleration.y != 0.0f)
-		{
-			object.velocity.y = drive.moveStep[static_cast<std::size_t>(Direction::Down)]
-				- drive.moveStep[static_cast<std::size_t>(Direction::Up)];
-		}
+		const Vector2f wanted = drive.wanted();
+		// By the screen, one key may be both across and down the flat map.
+		const bool isAcross = direction == Direction::Left || direction == Direction::Right;
+		if ((isAcross || drive.byScreen) && !object.footing.jumping && !slides) { object.velocity.x = wanted.x; }
+		if ((!isAcross || drive.byScreen) && (!slides || object.acceleration.y != 0.0f)) { object.velocity.y = wanted.y; }
 	}
 
 	// A <move> in an action, as its key goes down (pressed) or up: that
@@ -124,6 +117,20 @@ namespace xge
 		{
 			object.aim = Vector2f{ across, upDown } * (1.0f / std::sqrt(2.0f));
 		}
+		if (object.hasFacing && drive.byScreen && lengthOf(drive.wanted()) > 0.0f)
+		{
+			object.aim = drive.wanted() * (1.0f / lengthOf(drive.wanted()));
+		}
+	}
+
+	// Under a <view> whose keys go by the screen, which ways those are on the
+	// flat map.
+	static std::optional<Drive::ByScreen> byScreen(Game& game, const Object& object)
+	{
+		if (object.underView.flat) { return std::nullopt; }
+		const std::optional<SeenGround> ground = game.views().keysBy(game);
+		if (!ground) { return std::nullopt; }
+		return Drive::ByScreen{ ground->stepToward({ 1.0f, 0.0f }), ground->stepToward({ 0.0f, 1.0f }) };
 	}
 
 	static bool runMove(const CmdMove& move, const Doer& doer)
@@ -132,7 +139,12 @@ namespace xge
 		if (!doer.self) { return true; }
 		Game& game = doer.game();
 		if (doer.action && doer.self->onCells) { game.cellMaps().holdCellMove(*doer.self, move, doer.pressed); }
-		else if (doer.action) { holdMove(*doer.self, game.driveFor(*doer.self), move.direction, move.step, doer.pressed); }
+		else if (doer.action)
+		{
+			Drive& drive = game.driveFor(*doer.self);
+			drive.byScreen = byScreen(game, *doer.self);
+			holdMove(*doer.self, drive, move.direction, move.step, doer.pressed);
+		}
 		else { stepBy(game, *doer.self, move.direction, move.step); }
 		return true;
 	}

@@ -135,6 +135,8 @@ namespace xge
 		CellMaps& cellMaps() noexcept { return cellMapping; }
 		// <undo />: the presses kept to take back.
 		Undoing& undoing() noexcept { return undoKept; }
+		// The views its maps are seen in.
+		Views& views() noexcept { return mapViews; }
 		Holders& holders() noexcept { return itemHolders; }
 		Players& players() noexcept { return playerGroups; }
 		Sounds& sounds() noexcept { return soundBoard; }
@@ -529,6 +531,9 @@ namespace xge
 		// is no letter): what a <type> knocks off a word.
 		char typedLetter{ 0 };
 
+		// Where the mouse is, 0 to 1 across and down the window.
+		Vector2f pointerOnScreen{};
+
 		// <type class>: the typed letter off the front of the word of that
 		// class being typed, or of the lowest one starting with it; false
 		// when no word takes it.
@@ -827,6 +832,7 @@ namespace xge
 		std::uint64_t outlinesJoined{ 0 };
 		Holders itemHolders{ *this };
 		Undoing undoKept{ *this };
+		Views mapViews;
 		friend class Undoing;
 		Players playerGroups{ *this };
 		Sounds soundBoard{ *this };
@@ -1186,6 +1192,7 @@ namespace xge
 	struct Game::Snapshot
 	{
 		std::vector<Noise> noises;
+		Views views;
 		std::vector<Object> objects;
 		Parts parts;
 		std::deque<Object> spawned;

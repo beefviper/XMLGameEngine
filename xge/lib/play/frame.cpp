@@ -293,19 +293,19 @@ namespace xge
 				}
 
 				const float keeps = kept(object.ground.grip);
-				const auto ease = [&](float& velocity, float wanted)
+				const auto ease = [&](float& velocity, float toward)
 				{
-					velocity = wanted + (velocity - wanted) * keeps;
-					if (std::abs(wanted - velocity) < snap) { velocity = wanted; }
+					velocity = toward + (velocity - toward) * keeps;
+					if (std::abs(toward - velocity) < snap) { velocity = toward; }
 				};
-				const auto& step = driveOf(rules, object).moveStep;
+				const Vector2f wanted = driveOf(rules, object).wanted();
 				if (!object.footing.jumping)
 				{
-					ease(object.velocity.x, step[static_cast<std::size_t>(Direction::Right)] - step[static_cast<std::size_t>(Direction::Left)]);
+					ease(object.velocity.x, wanted.x);
 				}
 				if (object.acceleration.y == 0.0f)
 				{
-					ease(object.velocity.y, step[static_cast<std::size_t>(Direction::Down)] - step[static_cast<std::size_t>(Direction::Up)]);
+					ease(object.velocity.y, wanted.y);
 				}
 			}
 		}

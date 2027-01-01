@@ -36,7 +36,7 @@
     <header name="ostream" of="ostream" />
     <header name="queue" of="priority_queue" />
     <header name="random" of="mt19937 random_device uniform_int_distribution uniform_real_distribution" />
-    <header name="ranges" of="views" />
+    <header name="ranges" of="subrange views" />
     <header name="set" of="set" />
     <header name="span" of="span" />
     <header name="sstream" of="istringstream ostringstream" />
