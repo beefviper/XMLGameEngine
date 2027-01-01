@@ -1,0 +1,130 @@
+<!-- kettleband.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  What Kettle Band should do. A note is a quarter of a second behind the one in the
+  column before it. The first of Porridge, a rubber band's, is in its dish 3.25
+  seconds in, and a comb's and a washboard's follow, half a second apart.
+-->
+<tests game="kettleband" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts the first tune, with the cook fast asleep</says>
+    <tap button="num1" />
+    <expect state="playing" /> <expect scene="porridge" />
+    <expect object="band" variable="asleep"><equal>12</equal></expect>
+  </test>
+
+  <test name="alone">
+    <says>on the title each of the four plays alone, and again when its key is pressed</says>
+    <wait>0.95</wait>
+    <expect sound="kettle3"><within>0.2</within></expect>
+    <expect object="mousealone" sprite="plays" />
+    <expect sound="combe"><within>2</within></expect>
+    <expect sound="washboard"><within>2</within></expect>
+    <expect sound="bandsF"><within>2</within></expect>
+    <wait>0.6</wait>
+    <expect object="beetlealone" sprite="waits" />
+    <tap button="a" /> <expect sound="combe" />
+    <tap button="right" /> <expect sound="bandsF" />
+  </test>
+
+  <test name="struck" from="playing">
+    <says>a note struck in its dish sounds and scores, and each in a row is worth one more</says>
+    <wait>3.2</wait>
+    <press button="d" />
+    <expect sound="bandsC"><within>0.1</within></expect>
+    <release button="d" />
+    <expect object="beetle" sprite="plays" />
+    <expect object="band" variable="score"><equal>10</equal></expect>
+    <wait>0.48</wait>
+    <press button="left" />
+    <expect sound="combe"><within>0.1</within></expect>
+    <release button="left" />
+    <expect object="band" variable="score"><equal>21</equal></expect>
+    <expect object="band" variable="together"><equal>2</equal></expect>
+    <wait>0.48</wait>
+    <press button="s" />
+    <expect sound="washboard"><within>0.1</within></expect>
+    <release button="s" />
+    <expect object="band" variable="asleep"><equal>12</equal></expect>
+  </test>
+
+  <test name="empty">
+    <says>a dish struck with nothing in it clatters, which stirs the cook</says>
+    <tap button="num1" />
+    <wait>1</wait>
+    <tap button="w" />
+    <expect sound="clatter" />
+    <expect object="band" variable="asleep"><equal>11</equal></expect>
+    <expect object="band" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="othershelf" from="playing">
+    <says>a note is struck by its own shelf's key only</says>
+    <wait>3.2</wait>
+    <tap button="a" />
+    <expect sound="clatter" />
+    <expect sound="bandsC"><silent /></expect>
+  </test>
+
+  <test name="missed" from="struck">
+    <says>a note let by falls off once, stirs the cook and ends the row; four struck after it, and the cook settles</says>
+    <expect object="band" variable="asleep"><equal>11</equal><within>1</within></expect>
+    <expect object="band" variable="together"><equal>0</equal></expect>
+    <wait>0.3</wait>
+    <set variable="band.calm">3</set>
+    <press button="d" />
+    <expect object="band" variable="asleep"><equal>12</equal><within>0.1</within></expect>
+    <expect object="band" variable="score"><above>33</above></expect>
+    <release button="d" />
+  </test>
+
+  <test name="woken" from="playing">
+    <says>with no note struck the cook wakes, and Space plays again</says>
+    <set variable="band.asleep">2</set>
+    <wait>4.6</wait>
+    <expect state="over" />
+    <tap button="space" />
+    <expect state="playing" /> <expect scene="porridge" />
+    <expect object="band" variable="asleep"><equal>12</equal></expect>
+  </test>
+
+  <test name="allthree" from="playing">
+    <says>the end of a tune brings the next, and the end of the last is the end</says>
+    <set variable="last.x">155</set>
+    <wait>0.1</wait>
+    <expect scene="dishes" />
+    <set variable="dishes.last.x">155</set>
+    <wait>0.1</wait>
+    <expect scene="supper" />
+    <set variable="supper.last.x">155</set>
+    <wait>0.1</wait>
+    <expect state="won" />
+    <tap button="space" />
+    <expect state="playing" /> <expect scene="porridge" />
+    <expect object="band" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="clock" from="playing">
+    <says>the clock ticks as the tune is about to begin</says>
+    <expect object="clock" sprite="left" />
+    <wait>1.1</wait>
+    <expect sound="tick"><within>0.3</within></expect>
+    <expect object="clock" sprite="right" />
+  </test>
+
+  <test name="paused" from="playing">
+    <says>a pause holds the notes where they are</says>
+    <remember name="before" object="last" />
+    <tap button="pause" />
+    <expect state="paused" />
+    <wait>1</wait>
+    <expect object="last" variable="x"><equal>before.x</equal><within>7</within></expect>
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+
+</tests>

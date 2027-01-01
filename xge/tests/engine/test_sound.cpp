@@ -329,8 +329,8 @@ TEST_CASE("a sound the game cannot use is turned away when it loads, saying wher
 	fails(blip, "<silence sound=\"bleep\" />", "<silence sound=\"bleep\" /> names no sound of the game");
 	fails(blip, "<silence />", "input[1]/silence: missing required attribute 'sound'");
 	fails("<sounds><sound name=\"s\"><volume>0.5</volume><loop /><note pitch=\"A4\">0.1</note></sound></sounds>", "<pop />", "sound[1]: unexpected element <loop>");
-	fails("<sounds><sound name=\"s\" wave=\"organ\"><note pitch=\"A4\">0.1</note></sound></sounds>", "<pop />", "sound[1]: attribute 'wave' = \"organ\" is not a valid waveType");
-	fails("<sounds><sound name=\"s\"><note pitch=\"A4\" wave=\"pulse\">0.1</note></sound></sounds>", "<pop />", "sound[1]/note: attribute 'wave' = \"pulse\" is not a valid waveType");
+	fails("<sounds><sound name=\"s\" wave=\"organ\"><note pitch=\"A4\">0.1</note></sound></sounds>", "<pop />", "sound 's': wave=\"organ\"; expected square");
+	fails("<sounds><sound name=\"s\"><note pitch=\"A4\" wave=\"pulse\">0.1</note></sound></sounds>", "<pop />", "sound 's' > <note> 1: wave=\"pulse\"; expected square");
 	fails("<sounds><sound name=\"s\"><note pitch=\"H2\">0.1</note></sound></sounds>", "<pop />", "pitch=\"H2\" is not a pitch");
 	fails("<sounds><sound name=\"s\"><note pitch=\"A4\" to=\"up\">0.1</note></sound></sounds>", "<pop />", "to=\"up\" is not a pitch");
 	fails("<sounds><sound name=\"s\"><note pitch=\"A4\">0</note></sound></sounds>", "<pop />", "sound 's' > <note> 1: lasts 0");
@@ -750,7 +750,7 @@ TEST_CASE("parts the game cannot use are turned away when it loads, saying where
 	fails("<sounds><sound name=\"s\"><part><note pitch=\"A4\">0.1</note></part><note pitch=\"A4\">0.1</note></sound></sounds>", "sound[1]: unexpected element <note>");
 	fails("<sounds><sound name=\"s\"><part></part></sound></sounds>", "sound[1]/part[1]: expected one of <note>, <rest> but the element ends");
 	fails("<sounds><sound name=\"s\"><part><note pitch=\"A4\">0.1</note></part><part><loop /></part></sound></sounds>", "sound[1]/part[2]: unexpected element <loop>");
-	fails("<sounds><sound name=\"s\"><part wave=\"organ\"><note pitch=\"A4\">0.1</note></part></sound></sounds>", "sound[1]/part[1]: attribute 'wave' = \"organ\" is not a valid waveType");
+	fails("<sounds><sound name=\"s\"><part wave=\"organ\"><note pitch=\"A4\">0.1</note></part></sound></sounds>", "sound 's' > <note> 1: wave=\"organ\"; expected square");
 	fails("<sounds><sound name=\"s\"><part><note pitch=\"A4\">0.1</note></part><volume>1</volume></sound></sounds>", "sound[1]: unexpected element <volume>");
 }
 

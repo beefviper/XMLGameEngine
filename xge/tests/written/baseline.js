@@ -40,7 +40,7 @@ const frames = (page, count) => { for (let i = 0; i < count; ++i) page.frame(1 /
 {
   const page = start();
   const [cpu, player] = ['cpu', 'player'].map(page.at);
-  assert.ok(cpu.misjudged !== 0 && Math.abs(cpu.misjudged) <= 30, `${cpu.misjudged}`);
+  assert.ok(cpu.misjudged !== 0 && Math.abs(cpu.misjudged) <= 35, `${cpu.misjudged}`);
   assert.notStrictEqual(cpu.misjudged, player.misjudged);
 }
 

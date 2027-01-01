@@ -350,7 +350,7 @@ The stylesheets are given the game's `name`, `source` file, `function` (`volleyM
 | `animations.xsl`, `lines.xsl`, `drawings.xsl`, `images.xsl` | an animation is a look; what is drawn with lines, or is in a file, is a picture so wide and high |
 | `holders.xsl` | a pile no one sees is a plain list, with no place and no look |
 | `gaps.xsl` | the list of what a target cannot write |
-| `values.xsl`, `names.xsl`, `colors.xsl`, `pitches.xsl` | sums, names, colours, and a note in hertz |
+| `values.xsl`, `names.xsl`, `colors.xsl`, `pitches.xsl`, `waves.xsl` | sums, names, colours, a note in hertz, and the waves of the game's own |
 
 `windows-cpp` works out the standard headers of each file it writes from the names in it (`headers.xsl`), and stops at a `std::` name it has no header for: add the name there.
 

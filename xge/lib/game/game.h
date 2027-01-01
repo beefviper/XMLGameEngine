@@ -864,6 +864,7 @@ namespace xge
 		std::vector<State> states;
 		std::vector<WrittenObject> writtenObjects;
 		std::vector<Object> objects;
+		std::vector<WrittenWave> writtenWaves;
 		std::vector<WrittenSound> writtenSounds;
 		std::vector<SoundDesc> soundDescs;
 		std::vector<WrittenPath> writtenPaths;

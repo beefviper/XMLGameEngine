@@ -1,0 +1,1022 @@
+<!-- kettleband.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Kettle Band: while the cook naps, four kitchen creatures play what they have
+  found. The mouse taps a kettle, the hedgehog blows a comb, the frog scrubs a
+  washboard and the beetle plucks a box of rubber bands. Their notes come rolling
+  along four shelves: press a shelf's key as its note is in the dish at the end,
+  and it sounds; miss it, and it falls off and leaves a hole in the tune. Every
+  miss, and every dish struck empty, stirs the cook. Three tunes, each busier.
+
+  W A S D, top shelf to bottom (or Up, Left, Down, Right). Pause pauses.
+
+  How it is written:
+  * Each creature plays a <wave> of the game's own, one of every method: bent,
+    drawn, register and plucked. They are at the bottom, in front of the sounds.
+  * A tune is a <map>: a row for each shelf, a column for each quarter of a
+    second, a letter for each note, so the file reads as the music does. All of it
+    rolls left, and a note sounds when its key is pressed in the dish.
+  * The fifth row is the kitchen clock, whose notes play themselves.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Kettle Band">
+    <width>720</width>
+    <height>480</height>
+    <background>darkblue</background>
+  </window>
+  <variables>
+    <variable name="pace">200</variable>      <!-- a tile, 50 wide, each quarter of a second -->
+    <variable name="shelf">90</variable>
+    <variable name="top">50</variable>
+    <variable name="reach">25</variable>      <!-- how near the middle of a dish a note is struck -->
+  </variables>
+  <styles>
+    <style name="banner"><size>76</size><color>orange</color></style>
+    <style name="prompt"><size>36</size><color>white</color></style>
+    <style name="help"><size>22</size><color>lightgrey</color></style>
+    <style name="hud"><size>26</size><color>orange</color></style>
+  </styles>
+  <objects>
+    <map name="tune">
+      <tile><width>50</width><height>shelf</height></tile>
+      <position><x>125</x><y>top</y></position>
+      <!-- every note -->
+      <group name="notes">
+          <velocity><x><negate><value>pace</value></negate></x></velocity>
+          <collisions>
+            <collision object="brink">
+              <set who="self" variable="velocity.y">260</set>
+              <trigger object="band" action="miss" />
+              <untouchable />
+            </collision>
+          </collisions>
+          <actions>
+            <action name="struck">
+              <trigger object="band" action="hit" />
+              <die />
+            </action>
+          </actions>
+        <group name="kettle" class="kettle">
+          <sprite><bitmap from="bubble" /></sprite>
+          <group name="kettle1" char="1"><actions><action name="strike"><play sound="kettle1" /><trigger action="struck" /></action></actions></group>
+          <group name="kettle2" char="2"><actions><action name="strike"><play sound="kettle2" /><trigger action="struck" /></action></actions></group>
+          <group name="kettle3" char="3"><actions><action name="strike"><play sound="kettle3" /><trigger action="struck" /></action></actions></group>
+          <group name="kettle4" char="4"><actions><action name="strike"><play sound="kettle4" /><trigger action="struck" /></action></actions></group>
+          <group name="kettle5" char="5"><actions><action name="strike"><play sound="kettle5" /><trigger action="struck" /></action></actions></group>
+          <group name="kettle6" char="6"><actions><action name="strike"><play sound="kettle6" /><trigger action="struck" /></action></actions></group>
+        </group>
+        <group name="comb" class="comb">
+          <sprite><bitmap from="tooth" /></sprite>
+          <group name="combc" char="c"><actions><action name="strike"><play sound="combc" /><trigger action="struck" /></action></actions></group>
+          <group name="combd" char="d"><actions><action name="strike"><play sound="combd" /><trigger action="struck" /></action></actions></group>
+          <group name="combe" char="e"><actions><action name="strike"><play sound="combe" /><trigger action="struck" /></action></actions></group>
+          <group name="combf" char="f"><actions><action name="strike"><play sound="combf" /><trigger action="struck" /></action></actions></group>
+          <group name="combg" char="g"><actions><action name="strike"><play sound="combg" /><trigger action="struck" /></action></actions></group>
+          <group name="comba" char="a"><actions><action name="strike"><play sound="comba" /><trigger action="struck" /></action></actions></group>
+          <group name="combb" char="b"><actions><action name="strike"><play sound="combb" /><trigger action="struck" /></action></actions></group>
+        </group>
+        <group name="washboard" class="washboard">
+          <sprite><bitmap from="suds" /></sprite>
+          <group name="washboard" char="x"><actions><action name="strike"><play sound="washboard" /><trigger action="struck" /></action></actions></group>
+        </group>
+        <group name="bands" class="bands">
+          <sprite><bitmap from="band" /></sprite>
+          <group name="bandsC" char="C"><actions><action name="strike"><play sound="bandsC" /><trigger action="struck" /></action></actions></group>
+          <group name="bandsE" char="E"><actions><action name="strike"><play sound="bandsE" /><trigger action="struck" /></action></actions></group>
+          <group name="bandsF" char="F"><actions><action name="strike"><play sound="bandsF" /><trigger action="struck" /></action></actions></group>
+          <group name="bandsG" char="G"><actions><action name="strike"><play sound="bandsG" /><trigger action="struck" /></action></actions></group>
+          <group name="bandsA" char="A"><actions><action name="strike"><play sound="bandsA" /><trigger action="struck" /></action></actions></group>
+        </group>
+      </group>
+      <group name="ticks" char=":">
+        <sprite><rectangle><width>2</width><height>2</height><color>darkblue</color></rectangle></sprite>
+        <velocity><x><negate><value>pace</value></negate></x></velocity>
+        <collisions>
+          <collision object="beat"><play sound="tick" /><trigger object="clock" action="swing" /><die /></collision>
+        </collisions>
+      </group>
+      <object name="last" char="!">
+        <sprite><rectangle><width>2</width><height>2</height><color>darkblue</color></rectangle></sprite>
+        <velocity><x><negate><value>pace</value></negate></x></velocity>
+        <collisions>
+          <collision object="beat"><enter><next /><otherwise><set variable="band.done">1</set></otherwise></enter></collision>
+        </collisions>
+      </object>
+    </map>
+    <!-- where a shelf's notes are struck -->
+    <object name="dish">
+      <sprite><bitmap from="dish" /></sprite>
+      <collisions />
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>90</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>KETTLE BAND</content></text></sprite>
+          <position><x><centered /></x><y>40</y></position>
+        </object>
+        <group name="help">
+          <rows>2</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y>140</y></position>
+          <row number="1"><sprite><text><content>the cook is asleep: strike each note as it rolls into its dish</content></text></sprite></row>
+          <row number="2"><sprite><text><content>w a s d or the arrows, for the top shelf to the bottom one</content></text></sprite></row>
+        </group>
+        <object name="mousealone">
+          <sprite name="waits"><bitmap from="mouse" /></sprite>
+          <sprite name="plays"><bitmap from="mouseplays" /></sprite>
+          <position><x>36</x><y>226</y></position>
+          <actions>
+            <action name="play">
+              <play sound="kettle3" />
+              <become sprite="plays" />
+            </action>
+          </actions>
+          <timers>
+            <timer sprite="plays"><after>0.5</after><become sprite="waits" /></timer>
+            <timer><after>1</after><trigger action="play" /></timer>
+          </timers>
+        </object>
+        <object name="hedgehogalone">
+          <sprite name="waits"><bitmap from="hedgehog" /></sprite>
+          <sprite name="plays"><bitmap from="hedgehogplays" /></sprite>
+          <position><x>208</x><y>226</y></position>
+          <actions>
+            <action name="play">
+              <play sound="combe" />
+              <become sprite="plays" />
+            </action>
+          </actions>
+          <timers>
+            <timer sprite="plays"><after>0.5</after><become sprite="waits" /></timer>
+            <timer><after>2.6</after><trigger action="play" /></timer>
+          </timers>
+        </object>
+        <object name="frogalone">
+          <sprite name="waits"><bitmap from="frog" /></sprite>
+          <sprite name="plays"><bitmap from="frogplays" /></sprite>
+          <position><x>380</x><y>226</y></position>
+          <actions>
+            <action name="play">
+              <play sound="washboard" />
+              <become sprite="plays" />
+            </action>
+          </actions>
+          <timers>
+            <timer sprite="plays"><after>0.5</after><become sprite="waits" /></timer>
+            <timer><after>4.2</after><trigger action="play" /></timer>
+          </timers>
+        </object>
+        <object name="beetlealone">
+          <sprite name="waits"><bitmap from="beetle" /></sprite>
+          <sprite name="plays"><bitmap from="beetleplays" /></sprite>
+          <position><x>552</x><y>226</y></position>
+          <actions>
+            <action name="play">
+              <play sound="bandsF" />
+              <become sprite="plays" />
+            </action>
+          </actions>
+          <timers>
+            <timer sprite="plays"><after>0.5</after><become sprite="waits" /></timer>
+            <timer><after>5.8</after><trigger action="play" /></timer>
+          </timers>
+        </object>
+        <group name="names">
+          <sprite><text style="help" /></sprite>
+          <member name="name1"><sprite><text><content>w  kettle</content><color>cyan</color></text></sprite><position><x>36</x><y>304</y></position></member>
+          <member name="name2"><sprite><text><content>a  comb</content><color>yellow</color></text></sprite><position><x>208</x><y>304</y></position></member>
+          <member name="name3"><sprite><text><content>s  washboard</content><color>white</color></text></sprite><position><x>380</x><y>304</y></position></member>
+          <member name="name4"><sprite><text><content>d  rubber bands</content><color>orange</color></text></sprite><position><x>552</x><y>304</y></position></member>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y>380</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="mousealone" action="play" /></input>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="hedgehogalone" action="play" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="frogalone" action="play" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="beetlealone" action="play" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="band">
+          <actions>
+            <action name="hit">
+              <inc variable="band.score"><add><value>10</value><value>band.together</value></add></inc>
+              <set variable="band.struck">1</set>
+              <inc variable="band.together" />
+              <inc variable="band.calm" />
+              <condition variable="calm">
+                <atleast>4</atleast>
+                <first><set variable="band.calm">0</set></first>
+                <condition variable="asleep"><below>12</below><inc variable="band.asleep" /></condition>
+              </condition>
+            </action>
+            <action name="miss">
+              <set variable="band.together">0</set>
+              <set variable="band.calm">0</set>
+              <dec variable="band.asleep">1</dec>
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="together">0</variable>      <!-- notes struck since the last miss -->
+            <variable name="struck">0</variable>        <!-- whether the last key pressed met a note -->
+            <variable name="calm">0</variable>          <!-- those since the cook last turned over -->
+            <variable name="asleep">12</variable>       <!-- how soundly the cook sleeps -->
+            <variable name="done">0</variable>          <!-- 1 once the last tune is over -->
+          </variables>
+        </object>
+        <group name="shelves">
+          <rows>4</rows>
+          <padding><y>84</y></padding>
+          <sprite><rectangle><width>600</width><height>6</height><color>brown</color></rectangle></sprite>
+          <position><x>120</x><y>112</y></position>
+        </group>
+        <object name="brink">
+          <sprite><rectangle><width>1</width><height>350</height><color>darkblue</color></rectangle></sprite>
+          <position><x>116</x><y>55</y></position>
+          <collisions />
+        </object>
+        <object name="beat">
+          <sprite><rectangle><width>1</width><height>40</height><color>darkblue</color></rectangle></sprite>
+          <position><x>150</x><y>435</y></position>
+          <collisions />
+        </object>
+        <object name="kettledish" from="dish">
+          <position><x>135</x><y>80</y></position>
+          <actions>
+            <action name="press">
+              <trigger object="mouse" action="play" />
+              <set variable="band.struck">0</set>
+              <trigger class="kettle" action="strike"><distance><below>reach</below></distance></trigger>
+              <condition object="band" variable="struck"><equal>0</equal><play sound="clatter" /><trigger object="band" action="miss" /></condition>
+            </action>
+          </actions>
+        </object>
+        <object name="combdish" from="dish">
+          <position><x>135</x><y>170</y></position>
+          <actions>
+            <action name="press">
+              <trigger object="hedgehog" action="play" />
+              <set variable="band.struck">0</set>
+              <trigger class="comb" action="strike"><distance><below>reach</below></distance></trigger>
+              <condition object="band" variable="struck"><equal>0</equal><play sound="clatter" /><trigger object="band" action="miss" /></condition>
+            </action>
+          </actions>
+        </object>
+        <object name="washboarddish" from="dish">
+          <position><x>135</x><y>260</y></position>
+          <actions>
+            <action name="press">
+              <trigger object="frog" action="play" />
+              <set variable="band.struck">0</set>
+              <trigger class="washboard" action="strike"><distance><below>reach</below></distance></trigger>
+              <condition object="band" variable="struck"><equal>0</equal><play sound="clatter" /><trigger object="band" action="miss" /></condition>
+            </action>
+          </actions>
+        </object>
+        <object name="bandsdish" from="dish">
+          <position><x>135</x><y>350</y></position>
+          <actions>
+            <action name="press">
+              <trigger object="beetle" action="play" />
+              <set variable="band.struck">0</set>
+              <trigger class="bands" action="strike"><distance><below>reach</below></distance></trigger>
+              <condition object="band" variable="struck"><equal>0</equal><play sound="clatter" /><trigger object="band" action="miss" /></condition>
+            </action>
+          </actions>
+        </object>
+        <object name="mouse">
+          <sprite name="waits"><bitmap from="mouse" /></sprite>
+          <sprite name="plays"><bitmap from="mouseplays" /></sprite>
+          <position><x>20</x><y>56</y></position>
+          <actions>
+            <action name="play">
+              <become sprite="plays" />
+            </action>
+          </actions>
+          <timers>
+            <timer sprite="plays"><after>0.15</after><become sprite="waits" /></timer>
+          </timers>
+        </object>
+        <object name="hedgehog">
+          <sprite name="waits"><bitmap from="hedgehog" /></sprite>
+          <sprite name="plays"><bitmap from="hedgehogplays" /></sprite>
+          <position><x>20</x><y>146</y></position>
+          <actions>
+            <action name="play">
+              <become sprite="plays" />
+            </action>
+          </actions>
+          <timers>
+            <timer sprite="plays"><after>0.15</after><become sprite="waits" /></timer>
+          </timers>
+        </object>
+        <object name="frog">
+          <sprite name="waits"><bitmap from="frog" /></sprite>
+          <sprite name="plays"><bitmap from="frogplays" /></sprite>
+          <position><x>20</x><y>236</y></position>
+          <actions>
+            <action name="play">
+              <become sprite="plays" />
+            </action>
+          </actions>
+          <timers>
+            <timer sprite="plays"><after>0.15</after><become sprite="waits" /></timer>
+          </timers>
+        </object>
+        <object name="beetle">
+          <sprite name="waits"><bitmap from="beetle" /></sprite>
+          <sprite name="plays"><bitmap from="beetleplays" /></sprite>
+          <position><x>20</x><y>326</y></position>
+          <actions>
+            <action name="play">
+              <become sprite="plays" />
+            </action>
+          </actions>
+          <timers>
+            <timer sprite="plays"><after>0.15</after><become sprite="waits" /></timer>
+          </timers>
+        </object>
+        <object name="clock">
+          <sprite name="left"><bitmap from="clockleft" /></sprite>
+          <sprite name="right"><bitmap from="clockright" /></sprite>
+          <position><x>34</x><y>424</y></position>
+          <actions>
+            <action name="swing">
+              <condition>
+                <condition object="clock" sprite="left"><become sprite="right" /></condition>
+                <otherwise><become sprite="left" /></otherwise>
+              </condition>
+            </action>
+          </actions>
+        </object>
+        <object name="scorelabel">
+          <sprite><text style="hud"><content>score </content><number>band.score</number></text></sprite>
+          <position><x>20</x><y>10</y></position>
+        </object>
+        <object name="togetherlabel">
+          <sprite><text style="hud"><content>together </content><number>band.together</number></text></sprite>
+          <position><x>270</x><y>10</y></position>
+        </object>
+        <object name="asleeplabel">
+          <sprite><text style="hud"><content>the cook sleeps </content><number>band.asleep</number></text></sprite>
+          <position><x>480</x><y>10</y></position>
+        </object>
+      </objects>
+      <scenes>
+        <scene name="porridge">
+          <objects>
+            <map name="tune">
+              <row>.........................4...............6.........3.......5.......4...4.2.1.............5.....2...4.6...............</row>
+              <row>...............e...g.a.........d.f.g.e.........c...a...c...a...d...b...........e...g.a...c...b...d...c...............</row>
+              <row>.................x.....x...x.....x.....x.........x.......x.......x.........x.....x.....x...x.......x.....x...........</row>
+              <row>.............C.......F.......G.......C.......A.......F.......G.......G...G...C...E...F.......G.......C...C...........</row>
+              <row>.....:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.......!.</row>
+            </map>
+            <object name="tunename">
+              <sprite><text style="help"><content>Porridge</content></text></sprite>
+              <position><x>200</x><y>444</y></position>
+            </object>
+          </objects>
+        </scene>
+        <scene name="dishes">
+          <objects>
+            <map name="tune">
+              <row>...................4.......3.......5.....4.2...5...6...4...2...3...4...3.5........5.......4....1.3.4.6...............</row>
+              <row>.............e.gg.e..c.ee.c..f.aa.f..g.bb....a...f...b...g...g...e...a.......a.f...c.b.g...d.e...g...c...............</row>
+              <row>...............x...x...x...x...x...x...x...xx....x..x....x..x....x..x....x.xx..x...x...x...x...x...x.....x...........</row>
+              <row>.............C...C...A...A...F...F...G...G...F..F....G..G....E..E....A..A....F...F...G...G...C...C...C...............</row>
+              <row>.....:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.......!.</row>
+            </map>
+            <object name="tunename">
+              <sprite><text style="help"><content>The Dishes</content></text></sprite>
+              <position><x>200</x><y>444</y></position>
+            </object>
+          </objects>
+        </scene>
+        <scene name="supper">
+          <objects>
+            <map name="tune">
+              <row>.................3.5.....2.4.....1.5.....3...4.3.4...4.2.4...5.3.5...6.5.........3.5.....2.4.....1.5.....3...1...5...2...4...3.5.6...5...............</row>
+              <row>.............a.a..b.ag.g..a.gf.f..g.fe..e.b..e..e.g.ed..d.g.dc..c.e.ca.c.a.f.a.a..b.ag.g..a.gf.f..g.fe..e.b..a..f..a.b..g..b.c.e.a...a...............</row>
+              <row>...............x..xx...x..xx...x..xx...x.xxxxx.x.x.x.x.x.x.x.x.x.x.x.x.x.xxxx..x..xx...x..xx...x..xx...x.xxxx..x...x...x...x.xxxxxxxxx...............</row>
+              <row>.............A..A..A.G..G..G.F..F..F.E..E..E.C...C.C.G...G.G.A...A.A.F...F.F.A..A..A.G..G..G.F..F..F.E..E..E.F...F...G...G...A...A...A...............</row>
+              <row>.....:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.......!.</row>
+            </map>
+            <object name="tunename">
+              <sprite><text style="help"><content>Supper for Ten</content></text></sprite>
+              <position><x>200</x><y>444</y></position>
+            </object>
+          </objects>
+        </scene>
+      </scenes>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="kettledish" action="press" /></input>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="combdish" action="press" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="washboarddish" action="press" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="bandsdish" action="press" /></input>
+      </inputs>
+      <conditions>
+        <condition object="band" variable="asleep"><atmost>0</atmost><play sound="woken" /><push state="over" /></condition>
+        <condition object="band" variable="done"><equal>1</equal><push state="won" /></condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="pausedtext">
+          <sprite><text style="banner"><content>PAUSED</content></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows><show state="playing" /></shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="overtext">
+          <sprite><text style="banner"><content>THE COOK IS UP</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows><show object="again" /><show object="scorelabel" /></shows>
+      <inputs>
+        <input><button>space</button><button>pad1.a</button><reset /><push state="playing" /></input>
+      </inputs>
+    </state>
+    <state name="won">
+      <objects>
+        <object name="wontext">
+          <sprite><text style="banner"><content>BRAVO</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-80</offset></centered></y></position>
+        </object>
+        <object name="wonhelp">
+          <sprite><text style="help"><content>three tunes, and the cook slept through them all</content></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows><show object="again" /><show object="scorelabel" /></shows>
+      <inputs>
+        <input><button>space</button><button>pad1.a</button><reset /><push state="playing" /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <!-- a bell of copper, bright as it is struck -->
+    <wave name="kettle" method="bent">
+      <by>3.5</by>
+      <depth>3</depth>
+      <fade>0.5</fade>
+    </wave>
+    <!-- a reed, as paper on a comb buzzes -->
+    <wave name="comb" method="drawn">
+      <row>...**...........</row>
+      <row>..*..*...*......</row>
+      <row>.*....*.*.*.....</row>
+      <row>*......*...*....</row>
+      <row>............*..*</row>
+      <row>.............**.</row>
+    </wave>
+    <!-- a scrape: the hiss of an old console -->
+    <wave name="washboard" method="register">
+      <bits>15</bits>
+      <tap>1</tap>
+      <tap>2</tap>
+    </wave>
+    <wave name="band" method="plucked">
+      <ring>1.2</ring>
+    </wave>
+    <sound name="kettle1" wave="kettle"><volume>0.28</volume><decay>0.9</decay><curved /><note pitch="C5">0.9</note></sound>
+    <sound name="kettle2" wave="kettle"><volume>0.28</volume><decay>0.9</decay><curved /><note pitch="D5">0.9</note></sound>
+    <sound name="kettle3" wave="kettle"><volume>0.28</volume><decay>0.9</decay><curved /><note pitch="E5">0.9</note></sound>
+    <sound name="kettle4" wave="kettle"><volume>0.28</volume><decay>0.9</decay><curved /><note pitch="G5">0.9</note></sound>
+    <sound name="kettle5" wave="kettle"><volume>0.28</volume><decay>0.9</decay><curved /><note pitch="A5">0.9</note></sound>
+    <sound name="kettle6" wave="kettle"><volume>0.28</volume><decay>0.9</decay><curved /><note pitch="C6">0.9</note></sound>
+    <sound name="combc" wave="comb"><volume>0.22</volume><attack>0.02</attack><release>0.12</release><note pitch="C4">0.4</note></sound>
+    <sound name="combd" wave="comb"><volume>0.22</volume><attack>0.02</attack><release>0.12</release><note pitch="D4">0.4</note></sound>
+    <sound name="combe" wave="comb"><volume>0.22</volume><attack>0.02</attack><release>0.12</release><note pitch="E4">0.4</note></sound>
+    <sound name="combf" wave="comb"><volume>0.22</volume><attack>0.02</attack><release>0.12</release><note pitch="F4">0.4</note></sound>
+    <sound name="combg" wave="comb"><volume>0.22</volume><attack>0.02</attack><release>0.12</release><note pitch="G4">0.4</note></sound>
+    <sound name="comba" wave="comb"><volume>0.22</volume><attack>0.02</attack><release>0.12</release><note pitch="A4">0.4</note></sound>
+    <sound name="combb" wave="comb"><volume>0.22</volume><attack>0.02</attack><release>0.12</release><note pitch="B4">0.4</note></sound>
+    <sound name="washboard" wave="washboard"><volume>0.25</volume><decay>0.14</decay><curved /><note pitch="6000">0.14</note></sound>
+    <sound name="bandsC" wave="band"><volume>0.45</volume><release>0.1</release><note pitch="C3">0.9</note></sound>
+    <sound name="bandsE" wave="band"><volume>0.45</volume><release>0.1</release><note pitch="E3">0.9</note></sound>
+    <sound name="bandsF" wave="band"><volume>0.45</volume><release>0.1</release><note pitch="F3">0.9</note></sound>
+    <sound name="bandsG" wave="band"><volume>0.45</volume><release>0.1</release><note pitch="G2">0.9</note></sound>
+    <sound name="bandsA" wave="band"><volume>0.45</volume><release>0.1</release><note pitch="A2">0.9</note></sound>
+    <sound name="tick" wave="square"><volume>0.06</volume><note pitch="1600">0.015</note></sound>
+    <sound name="clatter" wave="noise"><volume>0.15</volume><decay>0.12</decay><note pitch="900">0.12</note></sound>
+    <sound name="woken"><volume>0.3</volume><note pitch="G3" to="C3">0.5</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="mouse">
+      <row>............................</row>
+      <row>............................</row>
+      <row>.....g.......g..............</row>
+      <row>...ggggg...ggggg............</row>
+      <row>...gpppg...gpppg............</row>
+      <row>..ggpppgggggpppgg...........</row>
+      <row>...gppgggggggppg............</row>
+      <row>...ggggggggggggg............</row>
+      <row>....ggggggggggg......b......</row>
+      <row>....gggkggggkgg....bbbbb....</row>
+      <row>...gggggggggggggl..bbbbb...o</row>
+      <row>....gggggggggggl..ooooooo.o.</row>
+      <row>....gggggppggggl.ooyooooooo.</row>
+      <row>.....gggggggggl.ooyyyoooooo.</row>
+      <row>.....gggggggg.l.oooyooooooo.</row>
+      <row>....gggglgggg...ooooooooooo.</row>
+      <row>...ggglllllggg..ooooooooooo.</row>
+      <row>...ggglllllggg..ooooooooooo.</row>
+      <row>..ggglllllllggg..ooooooooo..</row>
+      <row>...ggglllllggg...bbbbbbbbb..</row>
+      <row>...ggglllllggg...bbbbbbbbb..</row>
+      <row>....gggglgggg...............</row>
+      <scale>3</scale>
+      <color char="b">brown</color>
+      <color char="g">grey</color>
+      <color char="k">black</color>
+      <color char="l">lightgrey</color>
+      <color char="o">orange</color>
+      <color char="p">peach</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="mouseplays">
+      <row>............................</row>
+      <row>............................</row>
+      <row>.....g.......g..........w...</row>
+      <row>...ggggg...ggggg..........w.</row>
+      <row>...gpppg...gpppg............</row>
+      <row>..ggpppgggggpppgg........w..</row>
+      <row>...gppgggggggppg...........w</row>
+      <row>...ggggggggggggg..........w.</row>
+      <row>....ggggggggggg......b......</row>
+      <row>....gggkggggkgg....bbbbb....</row>
+      <row>...ggggggggggggg...bbbbb...o</row>
+      <row>....ggggggggggg...ooooooo.o.</row>
+      <row>....gggggppgggg..ooyooooooo.</row>
+      <row>.....ggggggggg..ooyyyoooooo.</row>
+      <row>.....gggggggg...looyooooooo.</row>
+      <row>....gggglgggg...loooooooooo.</row>
+      <row>...ggglllllgggllooooooooooo.</row>
+      <row>...ggglllllggg..ooooooooooo.</row>
+      <row>..ggglllllllggg..ooooooooo..</row>
+      <row>...ggglllllggg...bbbbbbbbb..</row>
+      <row>...ggglllllggg...bbbbbbbbb..</row>
+      <row>....gggglgggg...............</row>
+      <scale>3</scale>
+      <color char="b">brown</color>
+      <color char="g">grey</color>
+      <color char="k">black</color>
+      <color char="l">lightgrey</color>
+      <color char="o">orange</color>
+      <color char="p">peach</color>
+      <color char="w">white</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="hedgehog">
+      <row>............................</row>
+      <row>............................</row>
+      <row>.........d..................</row>
+      <row>......d....b................</row>
+      <row>.......bbbbbdbbb............</row>
+      <row>....dbbbbbbbbbbbbb..........</row>
+      <row>....bbbbbdbbbbbbbbb.........</row>
+      <row>..dbbbbbbbbbbbbbbbbb........</row>
+      <row>...bbdbbbbbbdbbbpbbb........</row>
+      <row>..bbbbbbbbbbbpppppppb.......</row>
+      <row>.dbdbbbbbbbbppppppppp.......</row>
+      <row>..bbbbbbdbbbppppkpppp.......</row>
+      <row>.bbbbbbbbbbbpppppppppb......</row>
+      <row>.dbbdbbbbbbppppppppppk......</row>
+      <row>..bbbbbbbbbbppppppppp.......</row>
+      <row>..bbbbbbbbbbppppppppyyyyyyyy</row>
+      <row>.d.bbbbdbbbbppppppppyyyyyyyy</row>
+      <row>...bbbbbbbbbbpppppppy.y.y.y.</row>
+      <row>...dbbbbbbbbbbbbpbb.y.y.y.y.</row>
+      <row>.....bbbbpbbbbbpbb..........</row>
+      <row>.....d.pppppbppppp..........</row>
+      <row>........dp.b...p............</row>
+      <scale>3</scale>
+      <color char="b">brown</color>
+      <color char="d">darkgrey</color>
+      <color char="k">black</color>
+      <color char="p">peach</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="hedgehogplays">
+      <row>............................</row>
+      <row>............................</row>
+      <row>.........d..................</row>
+      <row>......d....b................</row>
+      <row>.......bbbbbdbbb............</row>
+      <row>....dbbbbbbbbbbbbb..........</row>
+      <row>....bbbbbdbbbbbbbbb.........</row>
+      <row>..dbbbbbbbbbbbbbbbbb......w.</row>
+      <row>...bbdbbbbbbdbbbpbbb........</row>
+      <row>..bbbbbbbbbbbpppppppb...w...</row>
+      <row>.dbdbbbbbbbbppppppppp......w</row>
+      <row>..bbbbbbdbbbppppkpppp.......</row>
+      <row>.bbbbbbbbbbbpppppppppb......</row>
+      <row>.dbbdbbbbbbppppppppppk......</row>
+      <row>..bbbbbbbbbbppppppppyyyyyyyy</row>
+      <row>..bbbbbbbbbbpppppprryyyyyyyy</row>
+      <row>.d.bbbbdbbbbppppppppy.y.y.y.</row>
+      <row>...bbbbbbbbbbpppppppy.y.y.y.</row>
+      <row>...dbbbbbbbbbbbbpbb.........</row>
+      <row>.....bbbbpbbbbbpbb..........</row>
+      <row>.....d.pppppbppppp..........</row>
+      <row>........dp.b...p............</row>
+      <scale>3</scale>
+      <color char="b">brown</color>
+      <color char="d">darkgrey</color>
+      <color char="k">black</color>
+      <color char="p">peach</color>
+      <color char="r">red</color>
+      <color char="w">white</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="frog">
+      <row>............................</row>
+      <row>............................</row>
+      <row>.....n.......n..............</row>
+      <row>...nnnnn...nnnnn............</row>
+      <row>...nnwwn...nnwwn...bbbbbbbbb</row>
+      <row>..nnnwknnnnnnwknn..bbbbbbbbb</row>
+      <row>...nnnnnnnnnnnnn...blllllllb</row>
+      <row>...nnnnnnnnnnnnn...bgggggggb</row>
+      <row>...nnnnnnnnnnnnn...blllllllb</row>
+      <row>..nnnnnnnnnnnnnnn..bgggggggb</row>
+      <row>..nnnnnnnnnnnnnnn..blllllllb</row>
+      <row>.nnnnnnnnnnnnnnnnn.bgggggggb</row>
+      <row>..nnnnnnnnnnnnnnn..blllllllb</row>
+      <row>..nnfffffffffffnn..bgggggggb</row>
+      <row>...nnnnnnfnnnnnn...bnnnllllb</row>
+      <row>....nfffffffffnnnnnnnnnggggb</row>
+      <row>...ffffffffffffnnnnnnnnllllb</row>
+      <row>...fffffffffffff...bnnnggggb</row>
+      <row>..fffffffffffffff..blllllllb</row>
+      <row>...fffffffffffff...bbbbbbbbb</row>
+      <row>...fffffffffffff...bbbbbbbbb</row>
+      <row>.....fffffffff.....bbbbbbbbb</row>
+      <scale>3</scale>
+      <color char="b">brown</color>
+      <color char="f">forestgreen</color>
+      <color char="g">grey</color>
+      <color char="k">black</color>
+      <color char="l">lightgrey</color>
+      <color char="n">green</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="frogplays">
+      <row>............................</row>
+      <row>............................</row>
+      <row>.....n.......n..............</row>
+      <row>...nnnnn...nnnnn............</row>
+      <row>...nnwwn...nnwwn...bbbbbbbbb</row>
+      <row>..nnnwknnnnnnwknn..bbbbbbbbb</row>
+      <row>...nnnnnnnnnnnnn...blllllllb</row>
+      <row>...nnnnnnnnnnnnn...bgggggggb</row>
+      <row>...nnnnnnnnnnnnn...blllllllb</row>
+      <row>..nnnnnnnnnnnnnnn..bnnnggggb</row>
+      <row>..nnnnnnnnnnnnnnnnnnnnnllllb</row>
+      <row>.nnnnnnnnnnnnnnnnnnnnnnggggb</row>
+      <row>..nnnnnnnnnnnnnnn..bnnnllllb</row>
+      <row>..nnffrrrrrrrffnn..bgggggggb</row>
+      <row>...nnnrrrrrrrnnn...blllllllb</row>
+      <row>....nfffffffffn....bgggggggb</row>
+      <row>...fffffffffffff...blllllllb</row>
+      <row>...fffffffffffff...bgggggggb</row>
+      <row>..fffffffffffffff..blllllllb</row>
+      <row>...fffffffffffff...bbbbbbbbb</row>
+      <row>...fffffffffffff...bbbbbbbbb</row>
+      <row>.....fffffffff.....bbbbbbbbb</row>
+      <scale>3</scale>
+      <color char="b">brown</color>
+      <color char="f">forestgreen</color>
+      <color char="g">grey</color>
+      <color char="k">black</color>
+      <color char="l">lightgrey</color>
+      <color char="n">green</color>
+      <color char="r">red</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="beetle">
+      <row>............................</row>
+      <row>.....k.......k..............</row>
+      <row>......k.....k...............</row>
+      <row>.......kkkkk................</row>
+      <row>......kkkkkkk...............</row>
+      <row>......kkwkkwk...............</row>
+      <row>.....kkkkkkkkk..............</row>
+      <row>......kkkkkkk...............</row>
+      <row>.....rkkkkkkkr..............</row>
+      <row>....rrrkkkkkrrr.............</row>
+      <row>...rrrrrrkrrrrrr............</row>
+      <row>..rrrkrrrkrrrkrrr.oopoyopoyo</row>
+      <row>..rrkkkrrkrrkkkrr.oopoyopoyo</row>
+      <row>..rrrkrrrkrrrkrrkkbbpbybpbyb</row>
+      <row>.rrrrrrrrkrrrrrrrrkkpbybpbyb</row>
+      <row>..rrkrrrrkrrrrkrr.bbpbybpbyb</row>
+      <row>..rkkkrrrkrrrkkkr.bbpbybpbyb</row>
+      <row>..rrkrrrrkrrrrkrr.bbpbybpbyb</row>
+      <row>...rrrrrrkrrrrrr..bbpbybpbyb</row>
+      <row>....rrrrrkrrrrr...bbpbybpbyb</row>
+      <row>.....rrrrkrrrr....bbpbybpbyb</row>
+      <row>.........r........bbbbbbbbbb</row>
+      <scale>3</scale>
+      <color char="b">brown</color>
+      <color char="k">black</color>
+      <color char="o">orange</color>
+      <color char="p">peach</color>
+      <color char="r">red</color>
+      <color char="w">white</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="beetleplays">
+      <row>............................</row>
+      <row>.....k.......k..............</row>
+      <row>......k.....k...............</row>
+      <row>.......kkkkk................</row>
+      <row>......kkkkkkk...............</row>
+      <row>......kkwkkwk...............</row>
+      <row>.....kkkkkkkkk..............</row>
+      <row>......kkkkkkk..........y....</row>
+      <row>.....rkkkkkkkr.......y...y..</row>
+      <row>....rrrkkkkkrrr......y.y.y..</row>
+      <row>...rrrrrrkrrrrrr............</row>
+      <row>..rrrkrrrkrrrkrrr.okpoyopoyo</row>
+      <row>..rrkkkrrkrrkkkrr.kopoyopoyo</row>
+      <row>..rrrkrrrkrrrkrrkkbbpbybpbyb</row>
+      <row>.rrrrrrrrkrrrrrrrrbbpbybpbyb</row>
+      <row>..rrkrrrrkrrrrkrr.bbpbybpbyb</row>
+      <row>..rkkkrrrkrrrkkkr.bbpbybpbyb</row>
+      <row>..rrkrrrrkrrrrkrr.bbpbybpbyb</row>
+      <row>...rrrrrrkrrrrrr..bbpbybpbyb</row>
+      <row>....rrrrrkrrrrr...bbpbybpbyb</row>
+      <row>.....rrrrkrrrr....bbpbybpbyb</row>
+      <row>.........r........bbbbbbbbbb</row>
+      <scale>3</scale>
+      <color char="b">brown</color>
+      <color char="k">black</color>
+      <color char="o">orange</color>
+      <color char="p">peach</color>
+      <color char="r">red</color>
+      <color char="w">white</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="bubble">
+      <row>.cccc.</row>
+      <row>cwwccc</row>
+      <row>cwcccc</row>
+      <row>cccccc</row>
+      <row>cccccc</row>
+      <row>.cccc.</row>
+      <scale>3</scale>
+      <color char="c">cyan</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="tooth">
+      <row>yyyyyy</row>
+      <row>yyyyyy</row>
+      <row>yyyyyy</row>
+      <row>y.y.y.</row>
+      <row>y.y.y.</row>
+      <row>y.y.y.</row>
+      <scale>3</scale>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="suds">
+      <row>......</row>
+      <row>wwwwww</row>
+      <row>wcwwcw</row>
+      <row>wwwwww</row>
+      <row>llllll</row>
+      <row>......</row>
+      <scale>3</scale>
+      <color char="c">cyan</color>
+      <color char="l">lightgrey</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="band">
+      <row>.oooo.</row>
+      <row>oooooo</row>
+      <row>oo..oo</row>
+      <row>oo..oo</row>
+      <row>oooooo</row>
+      <row>.oooo.</row>
+      <scale>3</scale>
+      <color char="o">orange</color>
+    </bitmap>
+    <bitmap name="dish">
+      <row>...llll...</row>
+      <row>.ll....ll.</row>
+      <row>.l......l.</row>
+      <row>l........l</row>
+      <row>l........l</row>
+      <row>l........l</row>
+      <row>l........l</row>
+      <row>.l......l.</row>
+      <row>.ll....ll.</row>
+      <row>...llll...</row>
+      <scale>3</scale>
+      <color char="l">lightgrey</color>
+    </bitmap>
+    <bitmap name="clockleft">
+      <row>.....bbbb.....</row>
+      <row>....bbwwbb....</row>
+      <row>...bwwkwwwb...</row>
+      <row>..bbwwkwwwbb..</row>
+      <row>..bwwwkkkwwb..</row>
+      <row>..bwwwwwwwwb..</row>
+      <row>..bbwwwwwwbb..</row>
+      <row>...bwwwwwwb...</row>
+      <row>....bbwwbb....</row>
+      <row>.....bybb.....</row>
+      <row>......y.......</row>
+      <row>.....y........</row>
+      <row>....y.........</row>
+      <row>....y.........</row>
+      <row>..yyy.........</row>
+      <row>..yyy.........</row>
+      <scale>3</scale>
+      <color char="b">brown</color>
+      <color char="k">black</color>
+      <color char="w">white</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="clockright">
+      <row>.....bbbb.....</row>
+      <row>....bbwwbb....</row>
+      <row>...bwwkwwwb...</row>
+      <row>..bbwwkwwwbb..</row>
+      <row>..bwwwkkkwwb..</row>
+      <row>..bwwwwwwwwb..</row>
+      <row>..bbwwwwwwbb..</row>
+      <row>...bwwwwwwb...</row>
+      <row>....bbwwbb....</row>
+      <row>.....bybb.....</row>
+      <row>......y.......</row>
+      <row>.......y......</row>
+      <row>........y.....</row>
+      <row>........y.....</row>
+      <row>........yyy...</row>
+      <row>........yyy...</row>
+      <scale>3</scale>
+      <color char="b">brown</color>
+      <color char="k">black</color>
+      <color char="w">white</color>
+      <color char="y">yellow</color>
+    </bitmap>
+  </pictures>
+  <demo>
+    <seed>1</seed>
+    <seconds>30</seconds>
+    <press button="num1">0.5</press>
+    <release button="num1">0.58</release>
+    <press button="d">3.85</press>
+    <release button="d">3.95</release>
+    <press button="a">4.35</press>
+    <release button="a">4.45</release>
+    <press button="s">4.85</press>
+    <release button="s">4.95</release>
+    <press button="a">5.85</press>
+    <press button="d">5.85</press>
+    <release button="a">5.95</release>
+    <release button="d">5.95</release>
+    <press button="s">6.35</press>
+    <release button="s">6.45</release>
+    <press button="w">6.85</press>
+    <release button="w">6.95</release>
+    <press button="s">7.35</press>
+    <release button="s">7.45</release>
+    <press button="d">7.85</press>
+    <release button="d">7.95</release>
+    <press button="a">8.35</press>
+    <release button="a">8.45</release>
+    <press button="a">8.85</press>
+    <release button="a">8.95</release>
+    <press button="a">9.35</press>
+    <release button="a">9.45</release>
+    <press button="a">9.85</press>
+    <press button="d">9.85</press>
+    <release button="a">9.95</release>
+    <release button="d">9.95</release>
+    <press button="s">10.35</press>
+    <release button="s">10.45</release>
+    <press button="w">10.85</press>
+    <release button="w">10.95</release>
+    <press button="d">11.85</press>
+    <release button="d">11.95</release>
+    <press button="a">12.35</press>
+    <release button="a">12.45</release>
+    <press button="s">12.85</press>
+    <release button="s">12.95</release>
+    <press button="a">13.35</press>
+    <press button="w">13.35</press>
+    <release button="a">13.45</release>
+    <release button="w">13.45</release>
+    <press button="d">13.85</press>
+    <release button="d">13.95</release>
+    <press button="a">14.35</press>
+    <release button="a">14.45</release>
+    <press button="s">14.85</press>
+    <release button="s">14.95</release>
+    <press button="a">15.35</press>
+    <press button="w">15.35</press>
+    <release button="a">15.45</release>
+    <release button="w">15.45</release>
+    <press button="d">15.85</press>
+    <release button="d">15.95</release>
+    <press button="a">16.35</press>
+    <release button="a">16.45</release>
+    <press button="s">16.85</press>
+    <release button="s">16.95</release>
+    <press button="a">17.35</press>
+    <release button="a">17.45</release>
+    <press button="d">17.85</press>
+    <release button="d">17.95</release>
+    <press button="w">18.35</press>
+    <release button="w">18.45</release>
+    <press button="d">18.85</press>
+    <press button="w">18.85</press>
+    <release button="d">18.95</release>
+    <release button="w">18.95</release>
+    <press button="s">19.35</press>
+    <press button="w">19.35</press>
+    <release button="s">19.45</release>
+    <release button="w">19.45</release>
+    <press button="d">19.85</press>
+    <release button="d">19.95</release>
+    <press button="a">20.35</press>
+    <release button="a">20.45</release>
+    <press button="d">20.85</press>
+    <press button="s">20.85</press>
+    <release button="d">20.95</release>
+    <release button="s">20.95</release>
+    <press button="a">21.35</press>
+    <release button="a">21.45</release>
+    <press button="a">21.85</press>
+    <press button="d">21.85</press>
+    <release button="a">21.95</release>
+    <release button="d">21.95</release>
+    <press button="s">22.35</press>
+    <release button="s">22.45</release>
+    <press button="a">22.85</press>
+    <press button="w">22.85</press>
+    <release button="a">22.95</release>
+    <release button="w">22.95</release>
+    <press button="s">23.35</press>
+    <release button="s">23.45</release>
+    <press button="a">23.85</press>
+    <press button="d">23.85</press>
+    <release button="a">23.95</release>
+    <release button="d">23.95</release>
+    <press button="w">24.35</press>
+    <release button="w">24.45</release>
+    <press button="a">24.85</press>
+    <release button="a">24.95</release>
+    <press button="s">25.35</press>
+    <press button="w">25.35</press>
+    <release button="s">25.45</release>
+    <release button="w">25.45</release>
+    <press button="a">25.85</press>
+    <press button="d">25.85</press>
+    <press button="w">25.85</press>
+    <release button="a">25.95</release>
+    <release button="d">25.95</release>
+    <release button="w">25.95</release>
+    <press button="d">26.85</press>
+    <press button="s">26.85</press>
+    <release button="d">26.95</release>
+    <release button="s">26.95</release>
+  </demo>
+</game>

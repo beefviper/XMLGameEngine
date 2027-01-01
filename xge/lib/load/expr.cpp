@@ -171,7 +171,7 @@ namespace xge
 		const std::vector<std::pair<std::string, WrittenValue>>& writtenVariables, std::map<std::string, float>& variables,
 		std::vector<WrittenState>& writtenStates, std::vector<State>& states,
 		std::vector<WrittenObject>& writtenObjects, std::vector<Object>& objects,
-		const std::vector<WrittenSound>& writtenSounds, std::vector<SoundDesc>& sounds,
+		const std::vector<WrittenWave>& writtenWaves, const std::vector<WrittenSound>& writtenSounds, std::vector<SoundDesc>& sounds,
 		const std::vector<WrittenPath>& writtenPaths, std::map<std::string, Path>& paths)
 	{
 		startRandom(newRandomSeed());
@@ -187,7 +187,7 @@ namespace xge
 		makeRuleTests(writtenObjects, objects);
 		clock.done("make its objects and draw their pictures");
 		makeStates(writtenStates, states, objects);
-		makeSounds(writtenSounds, sounds);
+		makeSounds(writtenWaves, writtenSounds, sounds);
 		makePaths(writtenPaths, paths, states, objects);
 		makePalettes(writtenObjects, objects, checkReferences(*parts, states, objects, sounds, paths, styles, randomWays()));
 		for (Object& object : objects)
@@ -644,10 +644,20 @@ namespace xge
 	}
 
 	// init's sounds, after everything else so that a length can use any variable.
-	void Evaluator::makeSounds(const std::vector<WrittenSound>& writtenSounds, std::vector<SoundDesc>& sounds)
+	void Evaluator::makeSounds(const std::vector<WrittenWave>& writtenWaves, const std::vector<WrittenSound>& writtenSounds, std::vector<SoundDesc>& sounds)
 	{
 		// The sounds, worked out after everything else so that a length can use
 		// any variable.
+		Waves waves;
+		for (const WrittenWave& writtenWave : writtenWaves)
+		{
+			const std::string& name = writtenWave.made.name;
+			if (waveformFromName(name)) { throw std::runtime_error("wave '" + name + "': the engine has a wave of that name already; call it something else"); }
+			if (!waves.emplace(name, std::make_shared<const MadeWave>(processWave(writtenWave))).second)
+			{
+				throw std::runtime_error("wave '" + name + "': there is already a wave of that name");
+			}
+		}
 		for (const WrittenSound& writtenSound : writtenSounds)
 		{
 			const bool taken = std::any_of(sounds.begin(), sounds.end(), [&](const SoundDesc& sound) { return sound.name == writtenSound.name; });
@@ -655,7 +665,7 @@ namespace xge
 			{
 				throw std::runtime_error("sound '" + writtenSound.name + "': there is already a sound of that name");
 			}
-			sounds.push_back(processSound(writtenSound));
+			sounds.push_back(processSound(writtenSound, waves));
 		}
 	}
 
@@ -821,7 +831,27 @@ namespace xge
 		return made;
 	}
 
-	SoundDesc Evaluator::processSound(const WrittenSound& written)
+	MadeWave Evaluator::processWave(const WrittenWave& written)
+	{
+		MadeWave wave = written.made;
+		const std::string where = "wave '" + wave.name + "'";
+		const auto read = [&](const WrittenValue& value, const char* tag, float most, float& number)
+		{
+			if (value.kind == WrittenValue::Kind::Expression && value.text.empty()) { return; }
+			number = evaluate(value, where + " > <" + tag + ">");
+			if (!(number > 0.0f && number <= most))
+			{
+				throw std::runtime_error(where + ": <" + tag + "> is " + formatDisplayNumber(number) + "; expected more than 0 and at most " + formatDisplayNumber(most));
+			}
+		};
+		read(written.by, "by", 32.0f, wave.by);
+		read(written.depth, "depth", 32.0f, wave.depth);
+		read(written.fade, "fade", kMaxNoteSeconds, wave.fade);
+		read(written.ring, "ring", kMaxNoteSeconds, wave.ring);
+		return wave;
+	}
+
+	SoundDesc Evaluator::processSound(const WrittenSound& written, const Waves& waves)
 	{
 		const std::string where = "sound '" + written.name + "'";
 
@@ -848,15 +878,21 @@ namespace xge
 			if (!(sound.pan >= -1.0f && sound.pan <= 1.0f)) { throw std::runtime_error(where + ": <pan> is " + formatDisplayNumber(sound.pan) + "; expected -1 (left) to 1 (right)"); }
 		}
 
-		const auto waveOf = [&](const std::string& name, const std::string& here)
+		// One of the game's own waves, or the engine's into the note.
+		const auto takeWave = [&](const std::string& name, const std::string& here, SoundNote& note)
 		{
-			if (name.empty()) { return Waveform::Square; }
+			if (name.empty()) { return; }
+			if (const auto made = waves.find(name); made != waves.end())
+			{
+				note.made = made->second;
+				return;
+			}
 			const std::optional<Waveform> wave = waveformFromName(name);
 			if (!wave)
 			{
-				throw std::runtime_error(here + ": wave=\"" + name + "\"; expected square, triangle, sawtooth, sine or noise");
+				throw std::runtime_error(here + ": wave=\"" + name + "\"; expected square, triangle, sawtooth, sine, noise or the name of a <wave> in <sounds>");
 			}
-			return *wave;
+			note.wave = *wave;
 		};
 
 		const auto pitchOf = [&](const std::string& name, const char* attribute, const std::string& here)
@@ -886,7 +922,8 @@ namespace xge
 			return sound;
 		}
 
-		const Waveform soundWave = waveOf(written.wave, where);
+		SoundNote usual;
+		takeWave(written.wave, where, usual);
 
 		for (std::size_t i = 0; i < written.notes.size(); ++i)
 		{
@@ -905,9 +942,14 @@ namespace xge
 
 			if (!writtenNote.rest)
 			{
-				note.wave = writtenNote.wave.empty() ? soundWave : waveOf(writtenNote.wave, here);
+				takeWave(writtenNote.wave.empty() ? written.wave : writtenNote.wave, here, note);
 				note.startHz = pitchOf(writtenNote.pitch, "pitch", here);
 				note.endHz = writtenNote.to.empty() ? note.startHz : pitchOf(writtenNote.to, "to", here);
+				if (note.made && note.made->method == MadeWave::Method::Plucked)
+				{
+					if (!writtenNote.to.empty()) { throw std::runtime_error(here + ": a plucked wave keeps the pitch it began with, so it has no to="); }
+					if (note.startHz > MadeWave::kMostPluckedHz) { throw std::runtime_error(here + ": a plucked wave is at most " + formatDisplayNumber(MadeWave::kMostPluckedHz) + " hertz"); }
+				}
 				const WrittenVoice& voice = writtenNote.voice;
 				const auto given = [](const WrittenValue& value) { return value.kind != WrittenValue::Kind::Expression || !value.text.empty(); };
 				const auto seconds = [&](const WrittenValue& value, const char* tag)

@@ -59,6 +59,7 @@ namespace xge
 		writtenVariables = std::move(data.variables);
 		writtenStates = std::move(data.states);
 		writtenObjects = std::move(data.objects);
+		writtenWaves = std::move(data.waves);
 		writtenSounds = std::move(data.sounds);
 		writtenPaths = std::move(data.paths);
 		for (const WrittenPatterns& written : data.patterns)
@@ -82,7 +83,7 @@ namespace xge
 		expr.sheets = data.sheets;
 		expr.nameRandom(data.randoms);
 		clock.done("lay out its states and scenes");
-		expr.init(clock, windowDesc, writtenVariables, variables, writtenStates, states, writtenObjects, objects, writtenSounds, soundDescs, writtenPaths, paths);
+		expr.init(clock, windowDesc, writtenVariables, variables, writtenStates, states, writtenObjects, objects, writtenWaves, writtenSounds, soundDescs, writtenPaths, paths);
 		expr.finishLoading();
 		for (std::size_t i = 0; i < objects.size(); ++i) { objectParts.placeAt(objects[i].id, i); }
 		expr.whenLiveRead = [this] { refreshLive(); };

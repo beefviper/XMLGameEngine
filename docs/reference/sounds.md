@@ -37,7 +37,7 @@ Sounds are written as notes, the bleeps and tunes of an 8-bit sound chip, or are
 
 | Part | Meaning |
 |---|---|
-| `wave=` | `square` (default), `triangle`, `sawtooth`, `sine` or `noise` (a high pitch hisses, a low one rumbles). On a sound, part or note; the nearest wins |
+| `wave=` | `square` (default), `triangle`, `sawtooth`, `sine` or `noise` (a high pitch hisses, a low one rumbles), or the name of [a wave of the game's own](#waves-of-your-own). On a sound, part or note; the nearest wins |
 | `<loop />` | first: plays over and over ([playing](#playing)) |
 | `<volume>` | a value from 0 to 1; default 0.3 |
 | `<attack>` | after `<volume>`: seconds each note takes to rise from nothing to full. Above 0, at most 10 |
@@ -55,6 +55,49 @@ The envelope (`<attack>` to `<curved />`) and `<pan>` go in that order; a `<part
 | `<rest>seconds</rest>` | silence |
 | `<part wave>` | a voice of its own: a sound's parts play at once. Parts add up, so keep the volume down. Parts or loose notes, not both |
 | `<path>` | a [recording](#recordings), in place of notes or parts |
+
+## Waves of your own
+
+A `<wave>`, in front of the sounds, is made once with numbers of its own and a name. `wave=` then takes that name wherever it takes `square`. All are optional. Kettle Band (`kettleband.xml`) plays one of each:
+
+```xml
+<sounds>
+  <wave name="kettle" method="bent">
+    <by>3.5</by> <depth>3</depth> <fade>0.5</fade>
+  </wave>
+  <wave name="comb" method="drawn">
+    <row>...**...........</row>
+    <row>..*..*...*......</row>
+    <row>.*....*.*.*.....</row>
+    <row>*......*...*....</row>
+    <row>............*..*</row>
+    <row>.............**.</row>
+  </wave>
+  <wave name="washboard" method="register">
+    <bits>15</bits> <tap>1</tap> <tap>2</tap>
+  </wave>
+  <wave name="band" method="plucked">
+    <ring>1.2</ring>
+  </wave>
+  <sound name="ting" wave="kettle"><note pitch="C5">0.9</note></sound>
+  ...
+</sounds>
+```
+
+| `method=` | The wave | Its numbers |
+|---|---|---|
+| `bent` | a sine pushed back and forth by another (FM): bells, brass, electric pianos | `<by>`, how many times as fast the other goes: whole numbers sound like a pipe or a horn, others like metal. `<depth>`, how far it pushes: more is brighter. `<fade>`, left out or last: seconds until it no longer pushes and a plain sine is left. `<by>` and `<depth>` are above 0, at most 32 |
+| `drawn` | one turn of it as a picture, read round and round (a wavetable) | `<row>`s, 2 to 32, each of 2 to 64 characters: one `*` in each column and `.` elsewhere, the top row full up, the bottom one full down |
+| `register` | the bits that fall out of a shift register, each high or low, two in a turn of the note's pitch | `<bits>`, 2 to 24, and `<tap>`s counted from 1: an odd number of them at 1 puts a 1 in at the top as bit 1, the one heard, falls out. Bit 1 is always a tap |
+| `plucked` | a string: a burst of noise in a loop one turn long, smoothed each time round (Karplus-Strong) | `<ring>`, seconds until it has died away: above 0, at most 10. A high note is duller sooner |
+
+- **The taps make the sound.** 15 bits tapped at 1 and 2 hiss, and come round after 32,767 steps. Tapped at 1 and 7 they come round after 93: a rattle with a pitch. Four bits tapped at 1 and 2 come round after 15: a motor.
+- **A pulse** that is up an eighth of the time, as many chips had, is two rows of eight: `*.......` over `.*******`.
+- **The envelope, `<pan>` and `to=`** work on them as on any wave, but for `plucked`: it keeps the pitch it began with, so it takes no `to=`, and it is at most 10,000 hertz.
+- **The same each time:** nothing in them is left to chance.
+- These stop the load: a `<wave>` with the name of one of the engine's five, two of one name, a number of another method's, a column with no `*` or two, rows of different lengths.
+
+Why, and what each costs: [more waves](../designs/73-more-waves.md).
 
 ## Recordings
 

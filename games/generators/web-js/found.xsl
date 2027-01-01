@@ -29,7 +29,12 @@
   </xsl:template>
   <xsl:template match="found/trigger/@who" mode="knows" />
   <xsl:template match="found/trigger[@who = 'other']" mode="do" priority="3">
-    <xsl:apply-templates select="($kinds[ancestor-or-self::*[@class][1]/@class = current()/ancestor::found/@class or ancestor-or-self::*/@name = current()/ancestor::found/@object]/ancestor-or-self::*[actions/action[@name = current()/@action]])[1]" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates>
+    <xsl:variable name="doers" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/ancestor::found/@class or ancestor-or-self::*/@name = current()/ancestor::found/@object]/ancestor-or-self::*[actions/action[@name = current()/@action]]" />
+    <xsl:choose>
+      <!-- each has its own: below, which goes over them, puts its name in -->
+      <xsl:when test="$doers[2]"><xsl:value-of select="concat('&#xE000;', @action, '&#xE001;')" /></xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="$doers" mode="function-name"><xsl:with-param name="does" select="@action" /></xsl:apply-templates></xsl:otherwise>
+    </xsl:choose>
     <xsl:text>(other);</xsl:text>
   </xsl:template>
 
@@ -68,8 +73,38 @@
   <xsl:template match="found" mode="lines">
     <xsl:param name="it" />
     <xsl:param name="indent" />
-    <xsl:value-of select="concat($indent, 'for (const other of ')" />
+    <xsl:variable name="found" select="." />
     <xsl:variable name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/@class or ancestor-or-self::*/@name = current()/@object]" />
+    <xsl:choose>
+      <!-- an action each group has its own of is done by each on its own -->
+      <xsl:when test="($matched/ancestor-or-self::*[actions/action/@name = $found/trigger[@who = 'other']/@action])[2]">
+        <xsl:for-each select="$matched">
+          <xsl:variable name="one" select="." />
+          <xsl:variable name="lines"><xsl:for-each select="$found"><xsl:call-template name="found-in"><xsl:with-param name="matched" select="$one" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:for-each></xsl:variable>
+          <xsl:call-template name="with-its-own"><xsl:with-param name="lines" select="string($lines)" /></xsl:call-template>
+        </xsl:for-each>
+      </xsl:when>
+      <xsl:otherwise><xsl:call-template name="found-in"><xsl:with-param name="matched" select="$matched" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <!-- an action each has its own of, by this one's name -->
+  <xsl:template name="with-its-own">
+    <xsl:param name="lines" />
+    <xsl:choose>
+      <xsl:when test="contains($lines, '&#xE000;')">
+        <xsl:variable name="does" select="substring-before(substring-after($lines, '&#xE000;'), '&#xE001;')" />
+        <xsl:value-of select="substring-before($lines, '&#xE000;')" />
+        <xsl:apply-templates select="ancestor-or-self::*[actions/action/@name = $does][1]" mode="function-name"><xsl:with-param name="does" select="$does" /></xsl:apply-templates>
+        <xsl:call-template name="with-its-own"><xsl:with-param name="lines" select="substring-after($lines, '&#xE001;')" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="$lines" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="found-in">
+    <xsl:param name="matched" />
+    <xsl:param name="it" />
+    <xsl:param name="indent" />
+    <xsl:value-of select="concat($indent, 'for (const other of ')" />
     <xsl:variable name="list"><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$matched" /></xsl:call-template></xsl:variable>
     <!-- what is done to one may take it out of the list -->
     <xsl:choose>

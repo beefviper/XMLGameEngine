@@ -3981,6 +3981,94 @@ namespace xge
 			return number;
 		}
 
+		// A shift register's <tap>s, each one of its `bits`, from 1.
+		std::vector<int> readTaps(const XmlNode& node, int bits, const std::string& here)
+		{
+			std::vector<int> taps;
+			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
+			{
+				if (child->getName() != "tap") { continue; }
+				const std::string text = readText(*child);
+				const bool digits = !text.empty() && text.size() < 3 && std::all_of(text.begin(), text.end(), [](char c) { return c >= '0' && c <= '9'; });
+				const int tap = digits ? std::stoi(text) : 0;
+				if (tap < 1 || tap > bits) { fail(here + " > <tap>", "is one of its " + std::to_string(bits) + " bits, from 1, the lowest"); }
+				if (std::find(taps.begin(), taps.end(), tap) != taps.end()) { fail(here, "has <tap>" + text + "</tap> twice"); }
+				taps.push_back(tap);
+			}
+			return taps;
+		}
+
+		// A drawn wave's <row>s, top to bottom, one * in each column: how far
+		// out it is there, 1 at the top row to -1 at the bottom.
+		std::vector<float> readDrawnWave(const XmlNode& node, const std::string& here)
+		{
+			std::vector<std::string> rows;
+			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
+			{
+				if (child->getName() == "row") { rows.push_back(readText(*child)); }
+			}
+			if (rows.size() < 2 || rows.size() > MadeWave::kMostRows) { fail(here, "is drawn in 2 to " + std::to_string(MadeWave::kMostRows) + " <row>s"); }
+			const std::size_t columns = rows[0].size();
+			if (columns < 2 || columns > MadeWave::kMostColumns) { fail(here, "is drawn in <row>s of 2 to " + std::to_string(MadeWave::kMostColumns) + " characters"); }
+			std::vector<float> levels;
+			for (std::size_t column = 0; column < columns; ++column)
+			{
+				int marked = 0;
+				for (std::size_t row = 0; row < rows.size(); ++row)
+				{
+					if (rows[row].size() != columns) { fail(here, "has <row>s of different lengths"); }
+					const char mark = rows[row][column];
+					if (mark != '*' && mark != '.') { fail(here, "is drawn with * where it is and . where it is not"); }
+					if (mark != '*') { continue; }
+					++marked;
+					levels.push_back(1.0f - 2.0f * static_cast<float>(row) / static_cast<float>(rows.size() - 1));
+				}
+				if (marked != 1) { fail(here, "has " + std::to_string(marked) + " * in column " + std::to_string(column + 1) + "; each column has one"); }
+			}
+			return levels;
+		}
+
+		// A <wave name= method=> of the game's <sounds>, as written.
+		WrittenWave readWave(const XmlNode& node)
+		{
+			using Method = MadeWave::Method;
+			WrittenWave written;
+			MadeWave& wave = written.made;
+			wave.name = node.getAttribute("name");
+			const std::string here = "wave '" + wave.name + "'";
+			refuseNumber(wave.name, "a wave", "<wave name=\"" + wave.name + "\">");
+			if (node.getAttribute("method").empty()) { fail(here, "has no method=; it is bent, drawn, register or plucked"); }
+			wave.method = readNamed(node, "method", kMadeWaveNames, Method::Bent, here);
+
+			const std::initializer_list<std::pair<const char*, Method>> own{ { "by", Method::Bent }, { "depth", Method::Bent }, { "fade", Method::Bent },
+				{ "row", Method::Drawn }, { "bits", Method::Register }, { "tap", Method::Register }, { "ring", Method::Plucked } };
+			for (const auto& [tag, method] : own)
+			{
+				if (method != wave.method && findChild(&node, tag)) { fail(here, "has a <" + std::string(tag) + ">, which method=\"" + node.getAttribute("method") + "\" does not use"); }
+			}
+
+			switch (wave.method)
+			{
+			case Method::Bent:
+				written.by = readValue(*requireChild(node, "by", here), here + " > <by>");
+				written.depth = readValue(*requireChild(node, "depth", here), here + " > <depth>");
+				if (const std::unique_ptr<XmlNode> fade = findChild(&node, "fade")) { written.fade = readValue(*fade, here + " > <fade>"); }
+				break;
+			case Method::Drawn:
+				wave.levels = readDrawnWave(node, here);
+				break;
+			case Method::Register:
+				wave.bits = static_cast<int>(readWhole(node, "bits", 2, MadeWave::kMostBits, here));
+				wave.taps = readTaps(node, wave.bits, here);
+				if (std::find(wave.taps.begin(), wave.taps.end(), 1) == wave.taps.end()) { fail(here, "needs a <tap>1</tap>, the bit that is heard: without it the register can run down to nothing"); }
+				break;
+			case Method::Plucked:
+				written.ring = readValue(*requireChild(node, "ring", here), here + " > <ring>");
+				break;
+			}
+			return written;
+		}
+
 		RandomWay readRandomWay(const XmlNode& node)
 		{
 			using Method = RandomWay::Method;
@@ -4005,15 +4093,7 @@ namespace xge
 			if (way.method == Method::Register)
 			{
 				way.bits = static_cast<int>(readWhole(node, "bits", 2, RandomWay::kMostBits, here));
-				for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child; child = child->getNextSibling())
-				{
-					if (child->getName() != "tap") { continue; }
-					const std::string text = readText(*child);
-					const int tap = text.size() < 3 ? std::stoi(text) : 0;
-					if (tap < 1 || tap > way.bits) { fail(here + " > <tap>", "is one of its " + std::to_string(way.bits) + " bits, from 1, the lowest"); }
-					if (std::find(way.taps.begin(), way.taps.end(), tap) != way.taps.end()) { fail(here, "has <tap>" + text + "</tap> twice"); }
-					way.taps.push_back(tap);
-				}
+				way.taps = readTaps(node, way.bits, here);
 				if (std::find(way.taps.begin(), way.taps.end(), way.bits) == way.taps.end())
 				{
 					fail(here, "needs a <tap> at its last bit, " + std::to_string(way.bits) + ": without it two numbers lead to one, and it cannot go back");
@@ -4366,7 +4446,8 @@ namespace xge
 		{
 			for (std::unique_ptr<XmlNode> sound = soundsNode->getFirstChild(); sound != nullptr; sound = sound->getNextSibling())
 			{
-				writtenSounds.push_back(readSound(*sound));
+				if (sound->getName() == "wave") { data.waves.push_back(onLineOf(*sound, [&] { return readWave(*sound); })); }
+				else { writtenSounds.push_back(readSound(*sound)); }
 			}
 		}
 

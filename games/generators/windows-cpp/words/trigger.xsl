@@ -155,6 +155,8 @@
         <xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template>
         <xsl:text>(</xsl:text><xsl:if test="self::group"><xsl:value-of select="$met" /></xsl:if><xsl:text>);</xsl:text>
       </xsl:for-each>
+      <!-- each group in the one found has its own: found.xsl, which goes over them, puts its name in -->
+      <xsl:if test="$rule[self::found] and not(($kinds | $outer-groups)[@class = $rule/@class or @name = $rule/@object][1]/ancestor-or-self::*[actions/action/@name = $does-of])"><xsl:value-of select="concat('&#xE000;', $does, '&#xE001;(', $met, ');')" /></xsl:if>
     </xsl:if>
     <!-- by a rule of its own -->
     <xsl:for-each select="ancestor::*[self::object or self::group][actions/action/@name = $does-of][1][not(current()/@object or current()/@who = 'other')]">

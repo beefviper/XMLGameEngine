@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iterator>
+#include <optional>
 
 namespace xge
 {
@@ -208,6 +209,8 @@ namespace xge
 
 			NoiseSource noise(0x2545f491u * noteNumber);
 			double held = noise.next();
+			std::optional<MadeVoice> made;
+			if (note.made) { made.emplace(*note.made, startHz, sampleRate); }
 
 			// The phase is added up a sample at a time rather than worked out
 			// from the time, so a slide stays smooth as the pitch changes.
@@ -218,7 +221,11 @@ namespace xge
 				const double hz = (ratio == 1.0) ? startHz : startHz * std::pow(ratio, through);
 
 				double value = 0.0;
-				if (note.wave == Waveform::Noise)
+				if (made)
+				{
+					value = made->next(hz);
+				}
+				else if (note.wave == Waveform::Noise)
 				{
 					// A new random level every half cycle, held in between: the
 					// pitch sets how coarse the hiss is, as on a sound chip's noise
@@ -308,7 +315,7 @@ namespace xge
 		if (!sound.path.empty()) { return key + "|file|" + exactly(sound.pan) + "|" + sound.path; }
 		for (const SoundNote& note : sound.notes)
 		{
-			key += note.rest ? "|rest " : "|" + waveformName(note.wave) + " " + exactly(note.startHz) + " " + exactly(note.endHz) + " " + exactly(note.attack) + " " + exactly(note.decay) + " " + exactly(note.sustain) + " " + exactly(note.release) + (note.curved ? " curved " : " ") + exactly(note.pan) + " ";
+			key += note.rest ? "|rest " : "|" + (note.made ? madeWaveKey(*note.made) : waveformName(note.wave)) + " " + exactly(note.startHz) + " " + exactly(note.endHz) + " " + exactly(note.attack) + " " + exactly(note.decay) + " " + exactly(note.sustain) + " " + exactly(note.release) + (note.curved ? " curved " : " ") + exactly(note.pan) + " ";
 			key += exactly(note.seconds) + " part " + std::to_string(note.part);
 		}
 		return key;

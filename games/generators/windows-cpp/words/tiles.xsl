@@ -38,7 +38,9 @@
   <!-- what is laid again as a scene is entered: none of a room's, which is as it was left -->
   <xsl:variable name="laid-again" select="$grids[@map = $tile-maps[@in]/@name][ancestor-or-self::*/@in and not(ancestor-or-self::*/@only)][not($rooms)]" />
   <xsl:template name="lay-again">
-    <xsl:for-each select="$tile-maps[@name = $laid-again/@map]">
+    <!-- and where the one thing on a tile of its own starts -->
+    <xsl:variable name="placed-again" select="$objects[position//on-tile/@map = $tile-maps[@in]/@name][@in and not(@only)][not($rooms)]" />
+    <xsl:for-each select="$tile-maps[@name = $laid-again/@map or @name = $placed-again/position//on-tile/@map]">
       <xsl:text>&#9;&#9;const Map&amp; its</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text> = </xsl:text><xsl:apply-templates select="." mode="of-rooms" />
       <xsl:text>.at(static_cast&lt;std::size_t&gt;(number - 1));&#10;</xsl:text>
       <xsl:apply-templates select="$laid-again[@map = current()/@name]" mode="lay" />

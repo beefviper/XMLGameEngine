@@ -13,7 +13,9 @@
   <xsl:template match="found | found/@object | found/@class" mode="knows">
     <xsl:if test="self::found">
       <xsl:choose>
-        <xsl:when test="count(($grids | $copied | $outer-groups)[not(parent::map)][@name = current()/@object or @class = current()/@class][not(ancestor::group[@class = current()/@class])]) != 1 or $kinds[not(columns or rows or @copies)][@name = current()/@object or @class = current()/@class][not(ancestor::group[@class = current()/@class])]">of things that are not all rows or copies of one kind</xsl:when>
+        <xsl:when test="not(($grids | $copied | $outer-groups)[not(parent::map)][@name = current()/@object or @class = current()/@class])
+            or count(($grids | $copied | $outer-groups)[not(parent::map)][@name = current()/@object or @class = current()/@class][not(ancestor::group[@class = current()/@class])][not(self::group[group] and ancestor::*/@only)]) &gt; 1
+            or $kinds[not(columns or rows or @copies)][@name = current()/@object or @class = current()/@class][not(ancestor::group[@class = current()/@class])]">of things that are not all rows or copies of one kind</xsl:when>
         <xsl:when test="*[not(self::distance or self::sees or self::seen)][self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::any or self::condition or self::otherwise]">of what else is so of them</xsl:when>
       </xsl:choose>
     </xsl:if>
@@ -22,7 +24,8 @@
     <xsl:if test="not($kinds[@name = current()/ancestor::found/@object or @class = current()/ancestor::found/@class]/variables/variable/@name = @variable)">of a number they have not</xsl:if>
   </xsl:template>
   <xsl:template match="found//trigger[@who = 'other']" mode="knows" priority="3">
-    <xsl:if test="not(($kinds | $outer-groups)[@name = current()/ancestor::found/@object or @class = current()/ancestor::found/@class]/actions/action/@name = @action)">of an action they have not</xsl:if>
+    <xsl:if test="not(($kinds | $outer-groups)[@name = current()/ancestor::found/@object or @class = current()/ancestor::found/@class]/actions/action/@name = @action) and (not($kinds[ancestor::group[@class = current()/ancestor::found/@class]])
+        or $kinds[ancestor::group[@class = current()/ancestor::found/@class]][not(actions/action/@name = current()/@action)])">of an action they have not</xsl:if>
   </xsl:template>
 
   <!-- where they are: from the one that asks, or from another by its name -->
@@ -65,7 +68,35 @@
   <xsl:template match="found" mode="lines">
     <xsl:param name="thing" />
     <xsl:param name="indent" />
-    <xsl:variable name="group" select="($grids | $copied | $outer-groups)[@name = current()/@object or @class = current()/@class][not(ancestor::group[@class = current()/@class])]" />
+    <xsl:variable name="found" select="." />
+    <!-- one of each scene's, when they are of its map -->
+    <xsl:for-each select="($grids | $copied | $outer-groups)[@name = current()/@object or @class = current()/@class][not(ancestor::group[@class = current()/@class])]">
+      <xsl:variable name="outer" select="." />
+      <!-- an action each of its groups has its own of is done by each on its own -->
+      <xsl:for-each select="$outer[not(self::group[group]) or not($found//trigger[@who = 'other']) or actions/action/@name = $found//trigger[@who = 'other']/@action] | $outer[self::group[group]][not(actions/action/@name = $found//trigger[@who = 'other']/@action)]//group[not(group)][$found//trigger[@who = 'other']]">
+      <xsl:variable name="group" select="." />
+      <xsl:variable name="lines"><xsl:for-each select="$found"><xsl:call-template name="found-in"><xsl:with-param name="group" select="$group" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:for-each></xsl:variable>
+      <xsl:call-template name="with-its-own"><xsl:with-param name="lines" select="string($lines)" /></xsl:call-template>
+      </xsl:for-each>
+    </xsl:for-each>
+  </xsl:template>
+  <!-- an action each group has its own of, by this one's name (trigger.xsl leaves a mark
+       on each side of what it does) -->
+  <xsl:template name="with-its-own">
+    <xsl:param name="lines" />
+    <xsl:choose>
+      <xsl:when test="contains($lines, '&#xE000;')">
+        <xsl:value-of select="substring-before($lines, '&#xE000;')" />
+        <xsl:call-template name="rule-name"><xsl:with-param name="what" select="substring-before(substring-after($lines, '&#xE000;'), '&#xE001;')" /></xsl:call-template>
+        <xsl:call-template name="with-its-own"><xsl:with-param name="lines" select="substring-after($lines, '&#xE001;')" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="$lines" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template name="found-in">
+    <xsl:param name="group" />
+    <xsl:param name="thing" />
+    <xsl:param name="indent" />
     <xsl:variable name="listed-one" select="$group[self::group/group]" />
     <xsl:apply-templates select="$group" mode="loop"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="called" select="concat(substring('other', 1, 5 * not($listed-one)), substring('each', 1, 4 * boolean($listed-one)))" /></xsl:apply-templates>
     <xsl:value-of select="concat($indent, '{&#10;')" />

@@ -205,7 +205,8 @@
               <xsl:if test="$actions-alike = 'true'"><xsl:copy-of select="actions" /></xsl:if>
               <xsl:for-each select="$all">
                 <group name="{ancestor::scene/@name}-{@name}" only="{ancestor::scene/@name}">
-                  <xsl:copy-of select="@*[name() != 'name' and not(name() = 'class' and $class)] | *[not(self::collisions or self::member or self::actions and $actions-alike = 'true')]" />
+                  <xsl:copy-of select="@*[name() != 'name' and not(name() = 'class' and $class)]" />
+                  <xsl:apply-templates select="*[not(self::collisions or self::member or self::actions and $actions-alike = 'true')]" mode="of-one-scene" />
                   <xsl:variable name="scene" select="ancestor::scene/@name" />
                   <xsl:for-each select="member">
                     <xsl:copy>
@@ -469,4 +470,14 @@
   </xsl:template>
   <xsl:template match="text()" mode="said"><xsl:value-of select="normalize-space(.)" /></xsl:template>
   <xsl:template match="map/row" mode="said" />
+
+  <!-- groups in one scene's group that are in another scene's too: named for the scene -->
+  <xsl:template match="@* | node()" mode="of-one-scene"><xsl:copy><xsl:apply-templates select="@* | node()" mode="of-one-scene" /></xsl:copy></xsl:template>
+  <xsl:template match="group/@name" mode="of-one-scene">
+    <xsl:variable name="scene" select="ancestor::scene" />
+    <xsl:attribute name="name">
+      <xsl:if test="$scene/../scene[count(. | $scene) = 2]/objects//group[parent::group]/@name = . and not(//@object = .)"><xsl:value-of select="concat($scene/@name, '-')" /></xsl:if>
+      <xsl:value-of select="." />
+    </xsl:attribute>
+  </xsl:template>
 </xsl:stylesheet>

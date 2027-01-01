@@ -55,6 +55,7 @@ namespace xge
 		std::vector<std::pair<std::string, WrittenValue>> variables;
 		std::vector<WrittenState> states;
 		std::vector<WrittenObject> objects;
+		std::vector<WrittenWave> waves; // the sounds' own
 		std::vector<WrittenSound> sounds;
 		std::vector<WrittenPath> paths;
 

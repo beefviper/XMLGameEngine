@@ -6,7 +6,7 @@ All of it is in **blocks**, each one goal, and a block is in **steps**, each one
 
 ## Where things stand
 
-- **91 games,** every one an original: arcade, grid puzzles, tables and tracks, boards, cards and dice ([the shipped games](reference/games.md)).
+- **92 games,** every one an original: arcade, grid puzzles, tables and tracks, boards, cards and dice ([the shipped games](reference/games.md)).
 - **Every game has tests in XML,** over 2,200 in all, played by the engine and by both written-out programs ([a game's tests](reference/tests.md)).
 - **Both generators write every game** as plain code, `windows-cpp` and `web-js`, and each written game passes its own tests ([generating](reference/programs.md#generating-a-program)).
 - **Computer players** are named in the game file: a search for boards, rules of thumb for cards and dice, and a computer that plays any game by looking ahead. Every arcade game ships a demo it made.
@@ -137,7 +137,7 @@ Each step: the ways, each picked by name; what each costs in time and in memory;
 - [x] **2. Board players:** plain minimax and random play-outs beside negamax with alpha-beta, played against each other at ten games ([board players](designs/70-board-players.md)); Reversi's title picks them.
 - [x] **3. Chasing and crowds:** running to meet it, and the two ways of old machines, beside straight at it; a field of ways a whole crowd reads; flocks; rounds from a table ([chasing and crowds](designs/71-chasing-and-crowds.md)); Cabbage Row shows them.
 - [x] **4. Sight:** a line walked over tiles, shadows cast tile by tile and a ray in jumps, beside a straight line to each thing, for a sight and a light ([four ways to see](designs/72-four-ways-to-see.md)); Owl Loft shows them. Soft edges wait for [Light](#e-light).
-- [ ] **5. Sound (M),** words to agree first ([the draft](designs/73-more-waves.md)). Today: plain waves. Beside it: one wave bending another (FM), a wave drawn by hand (wavetable), noise from a shift register, and a plucked string (Karplus-Strong).
+- [x] **5. Sound:** one wave bending another (FM), a wave drawn by hand (wavetable), noise from a shift register and a plucked string (Karplus-Strong), beside the plain ones ([more waves](designs/73-more-waves.md)); Kettle Band plays them.
 - [ ] **6. Drawing (M),** with [block H](#h-drawn-by-the-graphics-card)'s software way. Today: everything, every frame. Beside it: only what changed, a line of the screen at a time, and so many sprites to a line, the rest left out in turn, which is what made them flicker.
 - [ ] **7. Moving in time (M).** Today: the time that passed. Beside it: fixed ticks, whole pixels a frame, and other ways of adding up a pull (Euler, Verlet).
 
@@ -358,7 +358,7 @@ Two pieces that each add a word to the language. Both words would be optional, s
 
 #### A front page for the games
 
-**Why.** 91 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
+**Why.** 92 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
 
 - [ ] **1. The author: the words.** Suggested: an optional `<about>` at the top of a game with `<kind>`, `<players>` and one sentence, the kinds a fixed list.
 - [ ] **2. The word (S).** Schema, reader, reference, and every shipped game. **Check:** a test holds that every shipped game has one, and that the table in the reference agrees.

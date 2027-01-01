@@ -289,6 +289,7 @@ function hiss(pitch, to, seconds) {
 }
 </xsl:text>
       </xsl:if>
+      <xsl:if test="$made"><xsl:call-template name="made-waves" /></xsl:if>
       <xsl:if test="$sounds/pan/follow">
         <xsl:text>
 // A sound that follows is heard where the thing that played it is now.
@@ -304,19 +305,142 @@ function panSounds() {
     </xsl:if>
   </xsl:template>
 
+  <!-- the waves of the game's own, and how each of their ways makes a sample -->
+  <xsl:template name="made-waves">
+    <xsl:text>
+// The waves of the game's own: each begins a note, and then says at every sample
+// how far out it is at the pitch it has now.
+const waves = {
+</xsl:text>
+    <xsl:for-each select="$made">
+      <xsl:value-of select="concat(&quot;  '&quot;, @name, &quot;': &quot;)" />
+      <xsl:choose>
+        <xsl:when test="@method = 'bent'">
+          <xsl:text>() =&gt; bent(</xsl:text><xsl:apply-templates select="by" mode="value" /><xsl:text>, </xsl:text><xsl:apply-templates select="depth" mode="value" />
+          <xsl:if test="fade"><xsl:text>, </xsl:text><xsl:apply-templates select="fade" mode="value" /></xsl:if>
+        </xsl:when>
+        <xsl:when test="@method = 'drawn'">() =&gt; drawn([<xsl:apply-templates select="." mode="heights" />]</xsl:when>
+        <xsl:when test="@method = 'register'">() =&gt; rattled(<xsl:value-of select="number(bits)" />, [<xsl:apply-templates select="." mode="taps" />]</xsl:when>
+        <xsl:otherwise>pitch =&gt; plucked(<xsl:apply-templates select="ring" mode="value" />, pitch</xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>),&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:text>};
+
+// A note of one of them, made before it is played.
+function recorded(next, pitch, to, seconds) {
+  const rate = speakers.sampleRate;
+  const buffer = speakers.createBuffer(1, Math.ceil(seconds * rate), rate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i &lt; samples.length; ++i) samples[i] = next(pitch * (to / pitch) ** (i / samples.length));
+  const note = speakers.createBufferSource();
+  note.buffer = buffer;
+  return note;
+}
+</xsl:text>
+    <xsl:if test="$made/@method = 'bent'">
+      <xsl:text>
+// A sine that another, `by` times as fast, pushes back and forth, less and less
+// until `fade` seconds have gone.
+function bent(by, depth, fade = Infinity) {
+  let turn = 0;
+  let otherTurn = 0;
+  let seconds = 0;
+  return pitch =&gt; {
+    const push = depth * Math.max(0, 1 - seconds / fade) ** 2;
+    const height = Math.sin(2 * Math.PI * turn + push * Math.sin(2 * Math.PI * otherTurn));
+    turn = (turn + pitch / speakers.sampleRate) % 1;
+    otherTurn = (otherTurn + pitch * by / speakers.sampleRate) % 1;
+    seconds += 1 / speakers.sampleRate;
+    return height;
+  };
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$made/@method = 'drawn'">
+      <xsl:text>
+// One turn of the wave as its heights, round and round.
+function drawn(heights) {
+  let turn = 0;
+  return pitch =&gt; {
+    const height = heights[Math.floor(turn * heights.length)];
+    turn = (turn + pitch / speakers.sampleRate) % 1;
+    return height;
+  };
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$made/@method = 'register' or $made/@method = 'plucked'">
+      <xsl:text>
+// A shift register moved on by one: its taps, counted from 1, make the bit that
+// goes in at the top as the lowest falls out.
+function movedOn(register, bits, taps) {
+  const odd = taps.filter(tap =&gt; register &gt;&gt; (tap - 1) &amp; 1).length % 2;
+  return register &gt;&gt; 1 | odd &lt;&lt; (bits - 1);
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$made/@method = 'register'">
+      <xsl:text>
+// Up or down as the lowest bit of a register is 1 or 0, which moves on twice a turn.
+function rattled(bits, taps) {
+  let register = 1;
+  let turn = 0;
+  return pitch =&gt; {
+    const height = register &amp; 1 ? 1 : -1;
+    for (turn += 2 * pitch / speakers.sampleRate; turn &gt;= 1; --turn) register = movedOn(register, bits, taps);
+    return height;
+  };
+}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$made/@method = 'plucked'">
+      <xsl:text>
+// A string: a burst of noise in a loop one turn long, each sample averaged with the
+// one before as it comes round, so that it softens, and dies away in `ring` seconds.
+// The averaging takes half a sample, and the loop ends between two.
+function plucked(ring, pitch) {
+  const length = speakers.sampleRate / pitch - 0.5;
+  const between = length % 1;
+  const kept = 0.001 ** (1 / (pitch * ring));
+  const string = [];
+  for (let noise = 0x4d2b; string.length &lt;= Math.floor(length); noise = movedOn(noise, 15, [1, 2])) string.push(noise &amp; 1 ? 1 : -1);
+  const middle = string.reduce((sum, height) =&gt; sum + height) / string.length;
+  string.forEach((height, at) =&gt; { string[at] = height - middle; });
+  let at = 0;
+  let before = 0;
+  return () =&gt; {
+    const oldest = at;
+    at = (at + 1) % string.length;
+    const height = string[oldest] * between + string[at] * (1 - between);
+    string[oldest] = (height + before) / 2 * kept;
+    before = height;
+    return height;
+  };
+}
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+
   <xsl:template name="play-notes">
     <xsl:param name="notes" />
     <xsl:param name="shape" />
     <xsl:param name="indent" />
     <xsl:value-of select="concat($indent, &quot;for (const { pitch, to = pitch, seconds, wave = 'square' } of &quot;, $notes, ') {&#10;')" />
     <xsl:value-of select="$indent" /><xsl:text>  if (pitch) {&#10;</xsl:text>
-    <xsl:value-of select="$indent" /><xsl:text>    const tone = </xsl:text><xsl:if test="$hisses">wave === 'noise' ? hiss(pitch, to, seconds) : </xsl:if><xsl:text>speakers.createOscillator();&#10;</xsl:text>
-    <xsl:variable name="further"><xsl:if test="$hisses"><xsl:text>  </xsl:text></xsl:if></xsl:variable>
-    <xsl:if test="$hisses"><xsl:value-of select="concat($indent, &quot;    if (wave !== 'noise') {&#10;&quot;)" /></xsl:if>
+    <xsl:value-of select="$indent" /><xsl:text>    const tone = </xsl:text><xsl:if test="$made">waves[wave] ? recorded(waves[wave](pitch), pitch, to, seconds) : </xsl:if><xsl:if test="$hisses">wave === 'noise' ? hiss(pitch, to, seconds) : </xsl:if><xsl:text>speakers.createOscillator();&#10;</xsl:text>
+    <xsl:variable name="further"><xsl:if test="$hisses or $made"><xsl:text>  </xsl:text></xsl:if></xsl:variable>
+    <xsl:if test="$hisses or $made">
+      <xsl:value-of select="concat($indent, '    if (')" />
+      <xsl:if test="$made">!waves[wave]</xsl:if>
+      <xsl:if test="$made and $hisses"> &amp;&amp; </xsl:if>
+      <xsl:if test="$hisses">wave !== 'noise'</xsl:if>
+      <xsl:text>) {&#10;</xsl:text>
+    </xsl:if>
     <xsl:value-of select="concat($indent, $further, '    tone.type = wave;&#10;')" />
     <xsl:value-of select="concat($indent, $further, '    tone.frequency.setValueAtTime(pitch, at);&#10;')" />
     <xsl:value-of select="concat($indent, $further, '    tone.frequency.exponentialRampToValueAtTime(to, at + seconds);&#10;')" />
-    <xsl:if test="$hisses"><xsl:value-of select="concat($indent, '    }&#10;')" /></xsl:if>
+    <xsl:if test="$hisses or $made"><xsl:value-of select="concat($indent, '    }&#10;')" /></xsl:if>
     <xsl:value-of select="$indent" /><xsl:text>    const loudness = speakers.createGain();&#10;</xsl:text>
     <xsl:choose>
       <xsl:when test="$shaped"><xsl:value-of select="concat($indent, '    loudness.gain.setValueCurveAtTime(loudnessAlong(seconds, sound.volume ?? 0.3, ', $shape, '), at, seconds);&#10;')" /></xsl:when>

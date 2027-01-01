@@ -26,6 +26,7 @@
   <xsl:include href="../words/names.xsl" />
   <xsl:include href="../words/pitches.xsl" />
   <xsl:include href="../words/values.xsl" />
+  <xsl:include href="../words/waves.xsl" />
   <xsl:include href="names.xsl" />
   <xsl:include href="values.xsl" />
   <xsl:include href="page.xsl" />

@@ -10,6 +10,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:include href="../../words/pitches.xsl" />
+  <xsl:include href="../../words/waves.xsl" />
 
   <xsl:variable name="sounds" select="/game/sounds/sound" />
   <!-- the waves notes are made of beside the square one, a node each -->
@@ -205,9 +206,11 @@ private:
 #include &lt;algorithm&gt;
 #include &lt;cmath&gt;
 #include &lt;cstdint&gt;
-#include &lt;iostream&gt;
-</xsl:text><xsl:if test="$waves = 'sine'">#include &lt;numbers&gt;&#10;</xsl:if><xsl:if test="$waves = 'noise'">#include &lt;random&gt;&#10;</xsl:if><xsl:text>
-using </xsl:text><xsl:call-template name="namespace" /><xsl:text>::Sound;
+</xsl:text><xsl:if test="$made">#include &lt;functional&gt;&#10;</xsl:if><xsl:text>#include &lt;iostream&gt;
+</xsl:text><xsl:if test="$made/@method = 'bent'">#include &lt;limits&gt;&#10;</xsl:if><xsl:if test="$waves = 'sine' or $made/@method = 'bent'">#include &lt;numbers&gt;&#10;</xsl:if><xsl:if test="$made/@method = 'plucked'">#include &lt;numeric&gt;&#10;</xsl:if><xsl:if test="$waves = 'noise'">#include &lt;random&gt;&#10;</xsl:if><xsl:if test="$made">#include &lt;vector&gt;&#10;</xsl:if><xsl:text>
+using </xsl:text><xsl:call-template name="namespace" /><xsl:text>::Sound;</xsl:text>
+    <xsl:for-each select="$made/*[self::by or self::depth or self::fade or self::ring][string(number(.)) = 'NaN'][1]"><xsl:if test="position() = 1">&#10;using namespace <xsl:call-template name="namespace" />;</xsl:if></xsl:for-each>
+    <xsl:text>
 
 namespace
 {
@@ -234,7 +237,7 @@ namespace
 		{
 		case Wave::Square: return phase &lt; 0.5 ? 1 : -1;
 </xsl:text>
-        <xsl:for-each select="$waves">
+        <xsl:for-each select="$waves[not(. = $made/@name)]">
           <xsl:text>&#9;&#9;case Wave::</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="." /></xsl:call-template><xsl:text>: return </xsl:text>
           <xsl:choose>
             <xsl:when test=". = 'sine'">std::sin(2 * std::numbers::pi * phase)</xsl:when>
@@ -244,10 +247,12 @@ namespace
           </xsl:choose>
           <xsl:if test=". != 'noise'">;</xsl:if><xsl:text>&#10;</xsl:text>
         </xsl:for-each>
+        <xsl:if test="$made">&#9;&#9;default: break; // one of the game's own, which nextOf makes&#10;</xsl:if>
         <xsl:text>		}
 		return 0;
 	}
 </xsl:text>
+        <xsl:if test="$made"><xsl:call-template name="made-waves" /></xsl:if>
       </xsl:when>
       <xsl:otherwise>
         <xsl:text>	// A square wave that slides evenly from one pitch to the other.
@@ -318,8 +323,8 @@ namespace
 </xsl:text></xsl:otherwise>
     </xsl:choose>
     <xsl:text>	{
-		constexpr unsigned rate = 44100;
 </xsl:text>
+    <xsl:if test="not($made)">&#9;&#9;constexpr unsigned rate = 44100;&#10;</xsl:if>
     <xsl:if test="$waves = 'noise'">
       <xsl:text>		std::mt19937 random; // the same noise each time
 		std::uniform_real_distribution anyLevel(-1.0, 1.0);
@@ -360,15 +365,20 @@ namespace
     </xsl:if>
     <xsl:value-of select="concat($deep, '&#9;&#9;&#9;const double fade = std::min(static_cast&lt;double&gt;(count) / 4, rate / 500.0);&#10;', $deep, '&#9;&#9;&#9;double phase = 0;&#10;')" />
     <xsl:if test="$waves = 'noise'"><xsl:value-of select="concat($deep, '&#9;&#9;&#9;double level = anyLevel(random);&#10;')" /></xsl:if>
-    <xsl:variable name="out"><xsl:choose><xsl:when test="$waves = 'noise'">loud * (note.wave == Wave::Noise ? level : swing(note.wave, phase))</xsl:when><xsl:when test="$waves">loud * swing(note.wave, phase)</xsl:when><xsl:otherwise>(phase &lt; 0.5 ? loud : -loud)</xsl:otherwise></xsl:choose></xsl:variable>
-    <xsl:value-of select="concat($deep, '&#9;&#9;&#9;for (std::size_t i = 0; i &lt; count; ++i)&#10;', $deep, '&#9;&#9;&#9;{&#10;', $deep, '&#9;&#9;&#9;&#9;const auto at = static_cast&lt;double&gt;(i);&#10;', $deep, '&#9;&#9;&#9;&#9;const auto left = static_cast&lt;double&gt;(count - 1 - i);&#10;', $deep, '&#9;&#9;&#9;&#9;const double loud = volume * ')" />
+    <xsl:if test="$made"><xsl:value-of select="concat($deep, '&#9;&#9;&#9;const NextSample made = nextOf(note);&#10;')" /></xsl:if>
+    <xsl:variable name="out"><xsl:choose><xsl:when test="$made and $waves = 'noise'">loud * (made ? made(hertz) : note.wave == Wave::Noise ? level : swing(note.wave, phase))</xsl:when><xsl:when test="$made">loud * (made ? made(hertz) : swing(note.wave, phase))</xsl:when><xsl:when test="$waves = 'noise'">loud * (note.wave == Wave::Noise ? level : swing(note.wave, phase))</xsl:when><xsl:when test="$waves">loud * swing(note.wave, phase)</xsl:when><xsl:otherwise>(phase &lt; 0.5 ? loud : -loud)</xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:variable name="hertz">note.hertz * std::pow(note.toHertz / note.hertz, at / static_cast&lt;double&gt;(count))</xsl:variable>
+    <xsl:variable name="pitched"><xsl:if test="$made"><xsl:value-of select="concat($deep, '&#9;&#9;&#9;&#9;const double hertz = ', $hertz, ';&#10;')" /></xsl:if></xsl:variable>
+    <xsl:value-of select="concat($deep, '&#9;&#9;&#9;for (std::size_t i = 0; i &lt; count; ++i)&#10;', $deep, '&#9;&#9;&#9;{&#10;', $deep, '&#9;&#9;&#9;&#9;const auto at = static_cast&lt;double&gt;(i);&#10;', $deep, '&#9;&#9;&#9;&#9;const auto left = static_cast&lt;double&gt;(count - 1 - i);&#10;', $pitched, $deep, '&#9;&#9;&#9;&#9;const double loud = volume * ')" />
     <xsl:if test="$envelopes">levelAt(part.envelope, note.seconds, at / rate) * </xsl:if>
     <xsl:value-of select="concat('std::min({ 1.0, at / fade, left / fade });&#10;', $deep, '&#9;&#9;&#9;&#9;')" />
     <xsl:choose>
       <xsl:when test="$laid"><xsl:value-of select="concat('mix[start + i] += ', $out, ';&#10;')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat('samples.push_back(static_cast&lt;std::int16_t&gt;(std::lround(', $out, ' * 32767)));&#10;')" /></xsl:otherwise>
     </xsl:choose>
-    <xsl:value-of select="concat($deep, '&#9;&#9;&#9;&#9;phase += note.hertz * std::pow(note.toHertz / note.hertz, at / static_cast&lt;double&gt;(count)) / rate;&#10;')" />
+    <xsl:value-of select="concat($deep, '&#9;&#9;&#9;&#9;phase += ')" />
+    <xsl:choose><xsl:when test="$made">hertz</xsl:when><xsl:otherwise><xsl:value-of select="$hertz" /></xsl:otherwise></xsl:choose>
+    <xsl:text> / rate;&#10;</xsl:text>
     <xsl:if test="$waves = 'noise'">
       <xsl:value-of select="concat($deep, '&#9;&#9;&#9;&#9;if (note.wave == Wave::Noise &amp;&amp; phase >= 0.5) // another level each half cycle&#10;', $deep, '&#9;&#9;&#9;&#9;{&#10;', $deep, '&#9;&#9;&#9;&#9;&#9;level = anyLevel(random);&#10;', $deep, '&#9;&#9;&#9;&#9;&#9;phase -= 0.5;&#10;', $deep, '&#9;&#9;&#9;&#9;}&#10;')" />
     </xsl:if>
@@ -484,6 +494,136 @@ void Speaker::goRound(const std::set&lt;Sound&gt;&amp; sounds)
 }
 </xsl:text>
     </xsl:if>
+  </xsl:template>
+
+  <!-- the waves of the game's own, and how each of their ways makes a sample -->
+  <xsl:template name="made-waves">
+    <xsl:text>
+	constexpr unsigned rate = 44100;
+
+	// What one of the game's own waves says at every sample: how far out it is
+	// at the pitch it has now.
+	using NextSample = std::function&lt;double(double hertz)&gt;;
+</xsl:text>
+    <xsl:if test="$made/@method = 'bent'">
+      <xsl:text>
+	// A sine that another, `by` times as fast, pushes back and forth, less and
+	// less until `fade` seconds have gone.
+	NextSample bent(double by, double depth, double fade = std::numeric_limits&lt;double&gt;::infinity())
+	{
+		return [=, turn = 0.0, otherTurn = 0.0, seconds = 0.0](double hertz) mutable
+		{
+			const double left = std::max(0.0, 1 - seconds / fade);
+			const double height = std::sin(2 * std::numbers::pi * turn + depth * left * left * std::sin(2 * std::numbers::pi * otherTurn));
+			turn += hertz / rate;
+			turn -= std::floor(turn);
+			otherTurn += hertz * by / rate;
+			otherTurn -= std::floor(otherTurn);
+			seconds += 1.0 / rate;
+			return height;
+		};
+	}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$made/@method = 'drawn'">
+      <xsl:text>
+	// One turn of the wave as its heights, round and round.
+	NextSample drawn(const std::vector&lt;double&gt;&amp; heights)
+	{
+		return [heights, turn = 0.0](double hertz) mutable
+		{
+			const double height = heights[static_cast&lt;std::size_t&gt;(turn * static_cast&lt;double&gt;(heights.size()))];
+			turn += hertz / rate;
+			turn -= std::floor(turn);
+			return height;
+		};
+	}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$made/@method = 'register' or $made/@method = 'plucked'">
+      <xsl:text>
+	// A shift register moved on by one: its taps, counted from 1, make the bit
+	// that goes in at the top as the lowest falls out.
+	std::uint32_t movedOn(std::uint32_t shifted, int bits, const std::vector&lt;int&gt;&amp; taps)
+	{
+		std::uint32_t in = 0;
+		for (const int tap : taps) { in ^= shifted &gt;&gt; (tap - 1) &amp; 1; }
+		return shifted &gt;&gt; 1 | in &lt;&lt; (bits - 1);
+	}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$made/@method = 'register'">
+      <xsl:text>
+	// Up or down as the lowest bit of a shift register is 1 or 0, which moves on
+	// twice a turn.
+	NextSample rattled(int bits, const std::vector&lt;int&gt;&amp; taps)
+	{
+		return [=, shifted = std::uint32_t{ 1 }, turn = 0.0](double hertz) mutable
+		{
+			const double height = (shifted &amp; 1) != 0 ? 1 : -1;
+			for (turn += 2 * hertz / rate; turn &gt;= 1; turn -= 1) { shifted = movedOn(shifted, bits, taps); }
+			return height;
+		};
+	}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="$made/@method = 'plucked'">
+      <xsl:text>
+	// A string: a burst of noise in a loop one turn long, each sample averaged
+	// with the one before as it comes round, so that it softens, and dies away in
+	// `ring` seconds. The averaging takes half a sample, and the loop ends
+	// between two.
+	NextSample plucked(double ring, double hertz)
+	{
+		const double length = rate / hertz - 0.5;
+		const double between = length - std::floor(length);
+		const double kept = std::pow(0.001, 1 / (hertz * ring));
+		std::vector&lt;double&gt; string(static_cast&lt;std::size_t&gt;(length) + 1);
+		std::uint32_t noise = 0x4d2b;
+		for (double&amp; height : string)
+		{
+			height = (noise &amp; 1) != 0 ? 1 : -1;
+			noise = movedOn(noise, 15, { 1, 2 });
+		}
+		const double middle = std::accumulate(string.begin(), string.end(), 0.0) / static_cast&lt;double&gt;(string.size());
+		for (double&amp; height : string) { height -= middle; }
+
+		return [=, at = std::size_t{ 0 }, before = 0.0](double) mutable
+		{
+			double&amp; oldest = string[at];
+			at = (at + 1) % string.size();
+			const double height = oldest * between + string[at] * (1 - between);
+			oldest = (height + before) / 2 * kept;
+			before = height;
+			return height;
+		};
+	}
+</xsl:text>
+    </xsl:if>
+    <xsl:text>
+	// A note of one of the game's own waves as it begins; of any other, nothing.
+	NextSample nextOf(const Note&amp; note)
+	{
+		switch (note.wave)
+		{
+</xsl:text>
+    <xsl:for-each select="$made">
+      <xsl:text>&#9;&#9;case Wave::</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>: return </xsl:text>
+      <xsl:choose>
+        <xsl:when test="@method = 'bent'">
+          <xsl:text>bent(</xsl:text><xsl:apply-templates select="by" mode="value" /><xsl:text>, </xsl:text><xsl:apply-templates select="depth" mode="value" />
+          <xsl:if test="fade"><xsl:text>, </xsl:text><xsl:apply-templates select="fade" mode="value" /></xsl:if>
+        </xsl:when>
+        <xsl:when test="@method = 'drawn'">drawn({ <xsl:apply-templates select="." mode="heights" /> }</xsl:when>
+        <xsl:when test="@method = 'register'">rattled(<xsl:value-of select="number(bits)" />, { <xsl:apply-templates select="." mode="taps" /> }</xsl:when>
+        <xsl:otherwise>plucked(<xsl:apply-templates select="ring" mode="value" />, note.hertz</xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>);&#10;</xsl:text>
+    </xsl:for-each>
+    <xsl:text>		default: return {};
+		}
+	}
+</xsl:text>
   </xsl:template>
 
   <!-- { 440, 440, 0.1, Wave::Triangle } -->

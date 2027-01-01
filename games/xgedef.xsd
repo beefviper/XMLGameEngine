@@ -586,16 +586,53 @@
 
   <xs:simpleType name="waveType">
     <xs:annotation>
-      <xs:documentation>Sounds: the voices of an old 8-bit sound chip, and a soft sine.</xs:documentation>
+      <xs:documentation><![CDATA[
+        The wave of a sound, part or note: one of the engine's (square, triangle,
+        sawtooth, sine or noise: the voices of an old 8-bit sound chip, and a soft
+        sine), or a <wave> of the game's own by its name.
+      ]]></xs:documentation>
     </xs:annotation>
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="square" />
-      <xs:enumeration value="triangle" />
-      <xs:enumeration value="sawtooth" />
-      <xs:enumeration value="sine" />
-      <xs:enumeration value="noise" />
-    </xs:restriction>
+    <xs:restriction base="xs:NMTOKEN" />
   </xs:simpleType>
+
+  <xs:complexType name="madeWaveType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[
+        A wave of the game's own, which wave= then takes by its name. method says
+        how it is made: bent, a sine pushed back and forth by another that goes
+        <by> times as fast, as far as <depth>, until <fade> seconds have gone;
+        drawn, one turn of it as a picture of <row>s with one * in each column,
+        the top row full up and the bottom full down; register, the bits that
+        fall out of a shift register of so many <bits>, its <tap>s (counted from
+        1, the one heard) making the bit that goes in; plucked, a string that has
+        died away after <ring> seconds.
+      ]]></xs:documentation>
+    </xs:annotation>
+    <xs:choice>
+      <xs:sequence>
+        <xs:element name="by" type="valueType" />
+        <xs:element name="depth" type="valueType" />
+        <xs:element name="fade" type="valueType" minOccurs="0" />
+      </xs:sequence>
+      <xs:element name="row" type="xs:string" minOccurs="2" maxOccurs="32" />
+      <xs:sequence>
+        <xs:element name="bits" type="xs:positiveInteger" />
+        <xs:element name="tap" type="xs:positiveInteger" maxOccurs="unbounded" />
+      </xs:sequence>
+      <xs:element name="ring" type="valueType" />
+    </xs:choice>
+    <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="method" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="bent" />
+          <xs:enumeration value="drawn" />
+          <xs:enumeration value="register" />
+          <xs:enumeration value="plucked" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
 
   <xs:complexType name="noteType" mixed="true">
     <xs:annotation>
@@ -5428,11 +5465,13 @@
             <xs:documentation><![CDATA[
               The sounds: effects, and tunes of <part>s a state plays as its
               <music>. At the bottom of the file with the pictures, since they
-              are long and say little about how the game plays.
+              are long and say little about how the game plays. The <wave>s of
+              the game's own come first.
             ]]></xs:documentation>
           </xs:annotation>
           <xs:complexType>
             <xs:sequence>
+              <xs:element name="wave" type="madeWaveType" minOccurs="0" maxOccurs="unbounded" />
               <xs:element name="sound" type="soundType" maxOccurs="unbounded" />
             </xs:sequence>
           </xs:complexType>

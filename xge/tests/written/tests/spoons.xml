@@ -1,0 +1,26 @@
+<!-- spoons.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!-- What Spoons should do. -->
+<tests game="spoons" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="each">
+    <says>each of the four rings when its key is pressed</says>
+    <tap button="q" /> <expect sound="silver" />
+    <tap button="w" /> <expect sound="wooden" />
+    <tap button="e" /> <expect sound="tin" />
+    <tap button="r" /> <expect sound="wire" />
+    <expect object="spoon" variable="rung"><equal>4</equal></expect>
+  </test>
+
+  <test name="together">
+    <says>they ring together and one after another, and then are still</says>
+    <tap button="t" /> <expect sound="all" />
+    <tap button="y" /> <expect sound="each" />
+    <wait>1.2</wait>
+    <expect sound="all"><silent /></expect> <expect sound="each"><silent /></expect>
+  </test>
+
+</tests>

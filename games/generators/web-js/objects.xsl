@@ -284,7 +284,7 @@
     <xsl:param name="as-lists" select="false()" />
     <xsl:variable name="names">
       <xsl:for-each select="$things">
-        <xsl:variable name="whole" select="ancestor::group[group or object][not(group/@copies or ancestor::map)][not(.//*[self::group or self::object][not(group or object)][count(. | $things) != count($things)])]" />
+        <xsl:variable name="whole" select="ancestor::group[group or object][not(.//group/@copies or ancestor::map)][not(.//*[self::group or self::object][not(group or object)][count(. | $things) != count($things)])]" />
         <xsl:if test="not($whole) or generate-id(.) = generate-id(($whole[1]//*[self::group or self::object][not(group or object)])[1])">
           <xsl:text>, </xsl:text>
           <xsl:if test="(self::group or $whole) and not($as-lists)">...</xsl:if>

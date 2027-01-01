@@ -5,7 +5,10 @@
 
 #pragma once
 
+#include "audio/voice.h"
+
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -61,6 +64,9 @@ namespace xge
 		float release{ 0.0f };
 		bool curved{ false };
 		float pan{ 0.0f };
+
+		// A wave of the game's own, in place of `wave`.
+		std::shared_ptr<const MadeWave> made{};
 	};
 
 	// A <sound> worked out: whether it loops, how loud (0 to 1), and its notes

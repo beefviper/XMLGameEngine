@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "audio/voice.h"
 #include "engine/keys.h"
 #include "game/name.h"
 #include "game/types.h"
@@ -1239,6 +1240,17 @@ namespace xge
 		WrittenValue length;
 		unsigned part{ 0 }; // which <part> it is in, from 0 (0 for a sound of one part)
 		WrittenVoice voice; // its sound's envelope and pan, as its part changes them
+	};
+
+	// A <wave> as written: its picture or its register read, its other
+	// numbers to work out (empty text when not given).
+	struct WrittenWave
+	{
+		MadeWave made;
+		WrittenValue by;
+		WrittenValue depth;
+		WrittenValue fade;
+		WrittenValue ring;
 	};
 
 	// One <sound name="..." wave="square"> as written; volume is empty text

@@ -181,6 +181,7 @@ A number, a name, or `<add>`, `<subtract>`, `<multiply>` or `<divide>` of `<valu
 A tests file names only what the game file names and what a player presses and sees. Nothing in it is about this engine, so it can hold for the game [written out](programs.md#generating-a-program) as well.
 
 - Time is in seconds, never frames. Give an `<expect>` a `<within>` rather than counting to the moment.
+- A `<tap>` takes a picture or two of the game, more time on long steps. Where several keys must come in time, `<press>`, `<wait>` and `<release>` keep to the seconds written.
 - Do not count on chance: set the numbers that matter, or play many `<tries>`. `xgecli volley --test --seed 7` plays from other random numbers, and `--step 0.02` on steps of another length; a good test holds on both.
 
 ## When a test does not hold

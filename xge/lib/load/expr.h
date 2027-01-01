@@ -165,7 +165,7 @@ namespace xge
 		// init's states: each one's inputs, conditions, timers and scenes.
 		void makeStates(std::vector<WrittenState>& writtenStates, std::vector<State>& states, const std::vector<Object>& objects);
 		// init's sounds, after everything else so that a length can use any variable.
-		void makeSounds(const std::vector<WrittenSound>& writtenSounds, std::vector<SoundDesc>& sounds);
+		void makeSounds(const std::vector<WrittenWave>& writtenWaves, const std::vector<WrittenSound>& writtenSounds, std::vector<SoundDesc>& sounds);
 		// init's paths, worked out last too, and each step's commands about
 		// its follower made for each object that can fly it.
 		void makePaths(const std::vector<WrittenPath>& writtenPaths, std::map<std::string, Path>& paths, const std::vector<State>& states, const std::vector<Object>& objects);
@@ -197,7 +197,7 @@ namespace xge
 			const std::vector<std::pair<std::string, WrittenValue>>& writtenVariables, std::map<std::string, float>& variables,
 			std::vector<WrittenState>& writtenStates, std::vector<State>& states,
 			std::vector<WrittenObject>& writtenObjects, std::vector<Object>& objects,
-			const std::vector<WrittenSound>& writtenSounds, std::vector<SoundDesc>& sounds,
+			const std::vector<WrittenWave>& writtenWaves, const std::vector<WrittenSound>& writtenSounds, std::vector<SoundDesc>& sounds,
 			const std::vector<WrittenPath>& writtenPaths, std::map<std::string, Path>& paths);
 
 		// Every object's size, read as name.width and name.height unless the
@@ -408,7 +408,9 @@ namespace xge
 		Hitbox makeHitbox(const WrittenHitbox& written, const Object& object, const std::string& where);
 
 		// A <sound> worked out: its words checked and its lengths evaluated.
-		SoundDesc processSound(const WrittenSound& written);
+		using Waves = std::map<std::string, std::shared_ptr<const MadeWave>>;
+		MadeWave processWave(const WrittenWave& written);
+		SoundDesc processSound(const WrittenSound& written, const Waves& waves);
 
 		// Every object's <variable>s as owner.name, so any value can read
 		// another object's (a score's text showing paddle1.score). A std::map,

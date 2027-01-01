@@ -1,0 +1,67 @@
+<!-- spoons.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Spoons: the four waves of Kettle Band put together another way. Q, W, E and R
+  ring a spoon each, one of every method; T plays them together over a hiss, and
+  Y a sound whose notes each have a wave of their own.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Spoons">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="bend">2.5</variable>
+  </variables>
+  <states>
+    <state name="drawer">
+      <objects>
+        <object name="spoon">
+          <sprite><rectangle><width>20</width><height>80</height><color>lightgrey</color></rectangle></sprite>
+          <position><x>190</x><y>110</y></position>
+          <variables><variable name="rung">0</variable></variables>
+        </object>
+      </objects>
+      <inputs>
+        <input button="q"><inc variable="spoon.rung">1</inc><play sound="silver" /></input>
+        <input button="w"><inc variable="spoon.rung">1</inc><play sound="wooden" /></input>
+        <input button="e"><inc variable="spoon.rung">1</inc><play sound="tin" /></input>
+        <input button="r"><inc variable="spoon.rung">1</inc><play sound="wire" /></input>
+        <input button="t"><play sound="all" /></input>
+        <input button="y"><play sound="each" /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <wave name="silver" method="bent"><by>bend</by><depth>2</depth></wave>
+    <wave name="brass" method="bent"><by>1</by><depth>4</depth><fade>0.4</fade></wave>
+    <wave name="wooden" method="drawn">
+      <row>.**.....</row>
+      <row>*..*...*</row>
+      <row>....***.</row>
+    </wave>
+    <wave name="tin" method="register"><bits>15</bits><tap>1</tap><tap>7</tap></wave>
+    <wave name="wire" method="plucked"><ring>1.5</ring></wave>
+    <sound name="silver" wave="silver"><decay>0.5</decay><note pitch="C5" to="D5">0.5</note></sound>
+    <sound name="wooden" wave="wooden"><note pitch="C4">0.3</note></sound>
+    <sound name="tin" wave="tin"><note pitch="3000">0.3</note></sound>
+    <sound name="wire" wave="wire"><note pitch="A3">0.6</note></sound>
+    <sound name="all">
+      <volume>0.15</volume>
+      <part wave="silver"><note pitch="C5">0.4</note></part>
+      <part wave="wire"><rest>0.1</rest><note pitch="C3">0.4</note></part>
+      <part wave="noise"><note pitch="4000">0.1</note></part>
+      <part><note pitch="C4">0.2</note></part>
+    </sound>
+    <sound name="each" wave="brass">
+      <note pitch="E4">0.2</note>
+      <note pitch="E4" wave="wooden">0.2</note>
+      <note pitch="E4" wave="sine">0.2</note>
+      <note pitch="2000" to="4000" wave="tin">0.2</note>
+    </sound>
+  </sounds>
+</game>

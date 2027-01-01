@@ -65,6 +65,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_old_ways.cpp"
 	"xge/tests/engine/test_random_numbers.cpp"
 	"xge/tests/engine/test_sound.cpp"
+	"xge/tests/engine/test_voice.cpp"
 	"xge/tests/engine/test_command_parsing.cpp"
 	"xge/tests/engine/test_object_variables.cpp"
 	"xge/tests/engine/test_conditions.cpp"

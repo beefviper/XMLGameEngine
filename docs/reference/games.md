@@ -1,6 +1,6 @@
 # The shipped games
 
-91 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
+92 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
 
 ## The key convention
 
@@ -63,6 +63,7 @@ The tables list only keys beyond that.
 | `baseline` | W A S D walk; title 1 plays the computer, 2 two players on the arrows | an [altitude](pictures.md#height-and-shadows) and a shadow, a computer in seat 2 at the far end (and seat 1, to watch) that misses now and then, points said in words |
 | `sparring` | A/D step, W jabs, S guards; Left/Right, Up, Down | two boxing robots; a jab's middle [frame holds the fist](collisions.md#hitboxes), scored by the one hit's `by="fist"` rules, a guard by its look |
 | `cueball` | W A S D move the cue tip | pool: balls that [`<knock>`](collisions.md#knocks), slowed by `<drag>` |
+| `kettleband` | W A S D or arrows, a key a shelf, top to bottom; on the title each plays its wave | an original game played in time to music: notes roll along four shelves into a dish, and one struck there sounds. Four creatures play four [waves of the game's own](sounds.md#waves-of-your-own), and each of three tunes is a [map](maps.md) whose letters are its notes |
 
 ## Platforms and rooms
 
