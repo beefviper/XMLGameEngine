@@ -190,7 +190,7 @@ std::vector&lt;Thing*> allOf(Groups&amp;... groups)
     <xsl:param name="list" />
     <xsl:param name="its" />
     <xsl:if test="$its[count(. | $bodies) = count($bodies)]">
-      <xsl:value-of select="concat('&#9;&#9;bodies.take(', $list, ', elapsed);&#10;')" />
+      <xsl:value-of select="concat('&#9;&#9;bodies.take(', $list, substring(', elapsed', 1, 9 * boolean($dragged)), ');&#10;')" />
       <xsl:for-each select="$its[tie]">
         <xsl:text>&#9;&#9;bodies.tie(</xsl:text><xsl:apply-templates select="." mode="field" />
         <xsl:for-each select="tie/@from | tie/@to"><xsl:sort select="name()" /><xsl:text>, allOf(</xsl:text><xsl:call-template name="the-named" /><xsl:text>)</xsl:text></xsl:for-each>

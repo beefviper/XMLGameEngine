@@ -128,10 +128,11 @@
     </xsl:choose>
   </xsl:template>
   <!-- A body that can be pushed and may turn has a heading of its own, and is marked; a
-       box of it that is drawn by its size turns by its four corners. -->
+       box of it that is drawn by its size turns by its four corners. A circle looks the
+       same however it is turned. -->
   <xsl:key name="with-mass" match="*[mass or member/mass]" use="@name | @from" />
   <xsl:template match="body[not(upright)][(.. | ../ancestor::group)/mass or key('with-mass', ../@name)]" mode="places">
-    <xsl:if test="not(../heading)"><heading>0</heading></xsl:if>
+    <xsl:if test="not(../heading or ../sprite/circle)"><heading>0</heading></xsl:if>
     <body turns="yes"><xsl:apply-templates select="@* | node()" mode="places" /></body>
   </xsl:template>
   <xsl:template match="sprite/rectangle[(../.. | ../../ancestor::group)/body[not(upright)]][(../.. | ../../ancestor::group)/mass]" mode="places">

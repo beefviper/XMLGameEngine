@@ -26,7 +26,7 @@ class Bodies
 {
 public:
 	// Takes the bodies among these as they are now, before they are gone on with.
-	void take(const std::vector&lt;Thing*>&amp; things, float seconds);
+	void take(const std::vector&lt;Thing*>&amp; things<xsl:if test="$dragged">, float seconds</xsl:if>);
 <xsl:if test="$ties">
 	// Ties the first of the one and the nearest to it of the other, unless it is tied or has
 	// parted.
@@ -317,7 +317,7 @@ void Bodies::put(Solid&amp; solid) const
 	solid.at = Spot(middleOf(*solid.thing)) + turned(solid.centre, solid.angle);
 }
 
-void Bodies::take(const std::vector&lt;Thing*>&amp; things, float seconds)
+void Bodies::take(const std::vector&lt;Thing*>&amp; things<xsl:if test="$dragged">, float seconds</xsl:if>)
 {
 	strikes.clear();
 	for (Solid&amp; solid : solids) { solid.there = <xsl:choose><xsl:when test="$ties">solid.link</xsl:when><xsl:otherwise>false</xsl:otherwise></xsl:choose>; }
