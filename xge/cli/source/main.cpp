@@ -195,6 +195,7 @@ int main(int argc, char* argv[])
 		request.answers = options.answers;
 		request.physics = options.physics;
 		request.nearWay = options.nearWay;
+		request.bodies = options.bodies;
 		request.sums = options.sums;
 		request.time = options.time;
 		request.search = options.search;

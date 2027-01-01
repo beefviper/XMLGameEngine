@@ -575,15 +575,18 @@ namespace xge
 		}
 	}
 
-	// A spring by its pull alone, once a step: places know no softness.
+	// Every tie begins anew, and a spring pulls, once a step: places know no
+	// softness.
 	void OwnSolver::springs(std::vector<Solid>& solids, std::vector<Bond>& bonds, double step)
 	{
 		for (Bond& bond : bonds)
 		{
-			bond.given = {};
 			const std::size_t i = indexOf(bond.first);
 			const std::size_t j = indexOf(bond.second);
-			if (bond.kind != Bond::Kind::Spring || i == kNone || j == kNone) { continue; }
+			// Between two at rest it pulls as it did.
+			if (i == kNone || j == kNone || !(lightnessOf(solids[i]) + lightnessOf(solids[j]) > 0.0)) { continue; }
+			bond.given = {};
+			if (bond.kind != Bond::Kind::Spring) { continue; }
 			Solid& first = solids[i];
 			Solid& second = solids[j];
 			const Spot firstArm = Turn(facing[i])(bond.onFirst);

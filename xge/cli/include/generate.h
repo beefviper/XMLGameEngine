@@ -10,6 +10,7 @@
 #include "play/chasing.h"
 #include "play/search.h"
 #include "play/seeing.h"
+#include "play/solver.h"
 #include "window/painter.h"
 #include "play/sums.h"
 #include "play/ticks.h"
@@ -45,6 +46,7 @@ namespace xge
 		// searches.
 		std::optional<Physics> physics{};
 		std::optional<NearWay> nearWay{};
+		std::optional<BodyMethod> bodies{};
 		GivenSums sums{};
 		GivenTime time{};
 		std::optional<WaySearch> search{};

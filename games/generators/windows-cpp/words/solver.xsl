@@ -62,7 +62,9 @@ private:
 
 		Spot at;
 		double angle = 0;
-		Spot velocity;
+<xsl:if test="$by-places">		Spot stepAt; // where it was as the step began
+		double stepAngle = 0;
+</xsl:if>		Spot velocity;
 		double spin = 0;
 		Spot pull; // what its speed gains a second
 		Spot flow; // what its surface carries along
@@ -166,14 +168,18 @@ private:
 	void wake(const Solid&amp; solid);
 	void findTouches();
 	void startAgain();
-	void hold(Touch&amp; touch, double step, bool pushOut) const;
-<xsl:if test="$ties">	void hold(Bond&amp; bond, double step, bool pushOut) const;
+<xsl:choose><xsl:when test="$by-places"><xsl:if test="$springs">	void pullSprings(double step);
+</xsl:if>	static void shift(Solid&amp; first, Spot firstArm, Solid&amp; second, Spot secondArm, Spot by);
+	void hold(Touch&amp; touch, double step) const;
+	void keepTogether();
+</xsl:when><xsl:otherwise>	void hold(Touch&amp; touch, double step, bool pushOut) const;
+</xsl:otherwise></xsl:choose><xsl:if test="$ties">	void hold(Bond&amp; bond, double step<xsl:if test="not($by-places)">, bool pushOut</xsl:if>) const;
 	void lay(Laid&amp; laid);
 	static bool putApart(const Laid&amp; laid);
 	void stir(const Laid&amp; laid);
 	void part(Laid&amp; laid);
 	void readTies();
-</xsl:if>	void holdAll(double step, bool pushOut);
+</xsl:if>	void holdAll(double step<xsl:if test="not($by-places)">, bool pushOut</xsl:if>);
 	void bounceOff();
 	void sleep(double seconds);
 
@@ -201,7 +207,17 @@ constexpr double closeBy = 4;
 constexpr double flush = 0.5;
 // Two may overlap by this much, so that what lies on another keeps touching it.
 constexpr double overlapping = 0.1;
-// What overlaps more is pushed out no faster than this.
+<xsl:if test="$by-rounds">// What is firm needs more room to lie in.
+constexpr double firmlyOverlapping = 0.5;
+// How much of what it is out by comes back in a step.
+constexpr double shareBack = 0.2;
+constexpr int rounds = 20;
+</xsl:if><xsl:if test="$by-places">// How often everything is gone over in a step.
+constexpr int sweeps = 5;
+<xsl:if test="$ties">// How much of what it is out by a tie takes back in one. All at once it would pull as
+// hard as one that holds ever may, for a tenth of a pixel.
+constexpr double tieShare = 0.1;
+</xsl:if></xsl:if>// What overlaps more is pushed out no faster than this.
 constexpr double pushOutSpeed = 300;
 <xsl:if test="$ties">// Nor is what was pulled from its tie drawn back faster than this.
 constexpr double pullInSpeed = 3000;
@@ -210,7 +226,7 @@ constexpr double still = 4;
 constexpr double soonAtRest = 0.5;
 // Of two that say nothing of it.
 constexpr double usualFriction = 0.5;
-constexpr double stepsASecond = 480;
+constexpr double stepsASecond = <xsl:value-of select="$body-steps" />;
 constexpr double degree = std::numbers::pi / 180;
 
 static sf::Vector2f middleOf(const Thing&amp; thing) { return thing.position + thing.size / 2.0f; }
@@ -745,9 +761,16 @@ void Bodies::findTouches()
 // right at once.
 void Bodies::startAgain()
 {
-<xsl:if test="$ties">	for (Laid&amp; laid : ties)
+<xsl:if test="$ties and not($by-places)">	for (Laid&amp; laid : ties)
 	{
-		for (Bond&amp; bond : laid.bonds) { push(*bond.first, turned(bond.onFirst, bond.first->angle), *bond.second, turned(bond.onSecond, bond.second->angle), bond.given); }
+		for (Bond&amp; bond : laid.bonds)
+		{
+			const Spot apart = place(*bond.second, bond.onSecond) - place(*bond.first, bond.onFirst);
+			const double far = std::hypot(apart.x, apart.y);
+			// along the way the two lie now, not as they lay
+			if (<xsl:if test="$pins">bond.kind != Bond::Kind::Pin &amp;&amp; </xsl:if>far > 1e-9) { bond.given = apart * (bond.given.dot(apart) / (far * far)); }
+			push(*bond.first, turned(bond.onFirst, bond.first->angle), *bond.second, turned(bond.onSecond, bond.second->angle), bond.given);
+		}
 	}
 </xsl:if>	for (Touch&amp; touch : touches)
 	{
@@ -758,7 +781,7 @@ void Bodies::startAgain()
 			point.closing = -(speedAt(*touch.second, secondArm) - speedAt(*touch.first, firstArm)).dot(touch.out);
 		}
 	}
-	for (Touch&amp; touch : touches)
+<xsl:if test="not($by-places)">	for (Touch&amp; touch : touches)
 	{
 		const Spot along{ -touch.out.y, touch.out.x };
 		for (const Point&amp; point : touch.points)
@@ -766,9 +789,115 @@ void Bodies::startAgain()
 			push(*touch.first, turned(point.onFirst, touch.first->angle), *touch.second, turned(point.onSecond, touch.second->angle), touch.out * point.push + along * point.rub);
 		}
 	}
+</xsl:if>}
+
+<xsl:choose><xsl:when test="$by-places"><xsl:if test="$springs">// A spring by its pull alone, once a step: places know no softness.
+void Bodies::pullSprings(double step)
+{
+	for (Laid&amp; laid : ties)
+	{
+		for (Bond&amp; bond : laid.bonds)
+		{
+			Solid&amp; first = *bond.first;
+			Solid&amp; second = *bond.second;
+			if (bond.kind != Bond::Kind::Spring) { continue; }
+			const Spot firstArm = turned(bond.onFirst, first.angle);
+			const Spot secondArm = turned(bond.onSecond, second.angle);
+			const Spot apart = second.at + secondArm - first.at - firstArm;
+			const double far = std::hypot(apart.x, apart.y);
+			if (far &lt; 1e-9) { continue; }
+			const Spot way = apart / far;
+			const double gives = give(first, firstArm, second, secondArm, way);
+			if (gives &lt;= 0) { continue; }
+			const Softness soft = softness(static_cast&lt;double>(laid.tie->tie->bounces), static_cast&lt;double>(laid.tie->tie->damping), step);
+			const double speed = (speedAt(second, secondArm) - speedAt(first, firstArm)).dot(way);
+			bond.given = way * (-soft.mass * (speed + soft.speed * (far - bond.length)) / gives);
+			push(first, firstArm, second, secondArm, bond.given);
+		}
+	}
 }
 
-// Out of each other, and slowed along each other by friction. With pushOut what overlaps
+</xsl:if>// Moves the second, and the first as much back.
+void Bodies::shift(Solid&amp; first, Spot firstArm, Solid&amp; second, Spot secondArm, Spot by)
+{
+	if (!first.asleep)
+	{
+		first.at -= by * first.lightness;
+		first.angle -= first.turnability * firstArm.cross(by);
+	}
+	if (!second.asleep)
+	{
+		second.at += by * second.lightness;
+		second.angle += second.turnability * secondArm.cross(by);
+	}
+}
+
+// Moved out of each other, and back along each other by as much as friction holds. What
+// it gave is kept as the push that would have done it.
+void Bodies::hold(Touch&amp; touch, double step) const
+{
+	Solid&amp; first = *touch.first;
+	Solid&amp; second = *touch.second;
+	const Spot along{ -touch.out.y, touch.out.x };
+	for (std::size_t i = 0; i &lt; touch.points.size(); ++i)
+	{
+		Point&amp; point = touch.points[backward ? touch.points.size() - 1 - i : i];
+		const Spot firstArm = turned(point.onFirst, first.angle);
+		const Spot secondArm = turned(point.onSecond, second.angle);
+		const double gives = give(first, firstArm, second, secondArm, touch.out);
+		const double apart = (second.at + secondArm - first.at - firstArm).dot(touch.out);
+		if (gives &lt;= 0 || apart >= 0) { continue; }
+		const double by = std::min(-apart, pushOutSpeed * step) / gives;
+		shift(first, firstArm, second, secondArm, touch.out * by);
+		point.push += by / step;
+
+		const auto went = [step](const Solid&amp; solid, Spot on) { return place(solid, on) - solid.stepAt - turned(on, solid.stepAngle) + solid.flow * step; };
+		const double slid = (went(second, point.onSecond) - went(first, point.onFirst)).dot(along);
+		const double most = touch.friction * point.push;
+		const double rubbed = point.rub;
+		point.rub = std::clamp(rubbed - slid / give(first, firstArm, second, secondArm, along) / step, -most, most);
+		shift(first, firstArm, second, secondArm, along * ((point.rub - rubbed) * step));
+	}
+}
+
+// Two that were moved apart do not fly apart for it.
+void Bodies::keepTogether()
+{
+	for (const Touch&amp; touch : touches)
+	{
+		for (const Point&amp; point : touch.points)
+		{
+			if (point.push &lt;= 0) { continue; }
+			const Spot firstArm = turned(point.onFirst, touch.first->angle);
+			const Spot secondArm = turned(point.onSecond, touch.second->angle);
+			const double gives = give(*touch.first, firstArm, *touch.second, secondArm, touch.out);
+			const double parts = (speedAt(*touch.second, secondArm) - speedAt(*touch.first, firstArm)).dot(touch.out);
+			if (gives > 0 &amp;&amp; parts > 0) { push(*touch.first, firstArm, *touch.second, secondArm, touch.out * (-parts / gives)); }
+		}
+	}
+}
+<xsl:if test="$ties">
+// The two as its tie has them.
+void Bodies::hold(Bond&amp; bond, double step) const
+{
+<xsl:if test="$springs">	if (bond.kind == Bond::Kind::Spring) { return; }
+</xsl:if>	Solid&amp; first = *bond.first;
+	Solid&amp; second = *bond.second;
+	const Spot firstArm = turned(bond.onFirst, first.angle);
+	const Spot secondArm = turned(bond.onSecond, second.angle);
+	const Spot apart = second.at + secondArm - first.at - firstArm;
+	const double far = std::hypot(apart.x, apart.y);
+	const double wrong = far - bond.length; // a pin has none
+	if (far &lt; 1e-9 || (bond.kind == Bond::Kind::Limit &amp;&amp; wrong &lt; 0)) { return; }
+	const Spot way = apart / far;
+	const double gives = give(first, firstArm, second, secondArm, way);
+	if (gives &lt;= 0) { return; }
+	const Spot by = way * (-tieShare * std::clamp(wrong, -pullInSpeed * step, pullInSpeed * step) / gives);
+	bond.given += by / step;
+	shift(first, firstArm, second, secondArm, by);
+}
+</xsl:if><xsl:text>
+</xsl:text></xsl:when><xsl:otherwise>// Out of each other, and slowed along each other by friction. With pushOut what overlaps
 // is brought apart softly; without, the speed that gave it is taken off again.
 void Bodies::hold(Touch&amp; touch, double step, bool pushOut) const
 {
@@ -787,8 +916,8 @@ void Bodies::hold(Touch&amp; touch, double step, bool pushOut) const
 		if (apart > 0) { speed = apart / step; }
 		else if (pushOut)
 		{
-			soft = softness(std::min(60.0, 0.25 / step), 10, step);
-			speed = std::max(soft.speed * std::min(0.0, apart + overlapping), -pushOutSpeed);
+			soft = <xsl:choose><xsl:when test="$by-rounds">Softness{ shareBack / step }</xsl:when><xsl:otherwise>softness(std::min(60.0, 0.25 / step), 10, step)</xsl:otherwise></xsl:choose>;
+			speed = std::max(soft.speed * std::min(0.0, apart + <xsl:choose><xsl:when test="$by-rounds">firmlyOverlapping</xsl:when><xsl:otherwise>overlapping</xsl:otherwise></xsl:choose>), -pushOutSpeed);
 		}
 		const double closing = (speedAt(second, secondArm) - speedAt(first, firstArm)).dot(touch.out);
 		const double had = point.push;
@@ -812,7 +941,7 @@ void Bodies::hold(Bond&amp; bond, double step, bool pushOut) const
 	const Spot secondArm = turned(bond.onSecond, second.angle);
 	const Spot apart = second.at + secondArm - first.at - firstArm;
 	const Spot speeds = speedAt(second, secondArm) - speedAt(first, firstArm);
-	const Softness tied = softness(std::min(60.0, 0.25 / step), 2, step);
+	const Softness tied = <xsl:choose><xsl:when test="$by-rounds">Softness{ shareBack / step }</xsl:when><xsl:otherwise>softness(std::min(60.0, 0.25 / step), 2, step)</xsl:otherwise></xsl:choose>;
 <xsl:if test="$pins">	if (bond.kind == Bond::Kind::Pin)
 	{
 		// across and down at once: each gives some of the other, by the turning
@@ -853,15 +982,15 @@ void Bodies::hold(Bond&amp; bond, double step, bool pushOut) const
 	bond.given = way * now;
 	push(first, firstArm, second, secondArm, way * (now - had));
 }
-</xsl:if>
-// All of them once, the other way round each time so that a pile does not lean the way it
+</xsl:if><xsl:text>
+</xsl:text></xsl:otherwise></xsl:choose>// All of them once, the other way round each time so that a pile does not lean the way it
 // is gone over.
-void Bodies::holdAll(double step, bool pushOut)
+void Bodies::holdAll(double step<xsl:if test="not($by-places)">, bool pushOut</xsl:if>)
 {
 	const auto holdEach = [&amp;](auto&amp; list)
 	{
-		if (backward) { std::for_each(list.rbegin(), list.rend(), [&amp;](auto&amp; each) { hold(each, step, pushOut); }); }
-		else { std::for_each(list.begin(), list.end(), [&amp;](auto&amp; each) { hold(each, step, pushOut); }); }
+		if (backward) { std::for_each(list.rbegin(), list.rend(), [&amp;](auto&amp; each) { hold(each, step<xsl:if test="not($by-places)">, pushOut</xsl:if>); }); }
+		else { std::for_each(list.begin(), list.end(), [&amp;](auto&amp; each) { hold(each, step<xsl:if test="not($by-places)">, pushOut</xsl:if>); }); }
 	};
 <xsl:if test="$ties">	for (Laid&amp; laid : ties) { holdEach(laid.bonds); }
 </xsl:if>	holdEach(touches);
@@ -984,24 +1113,63 @@ void Bodies::play(float seconds)
 		{
 			if (!solid.asleep) { solid.velocity += solid.pull * step; }
 		}
-		startAgain();
-		holdAll(step, true);
-		backward = !backward;
-		for (Solid&amp; solid : solids)
+<xsl:if test="$by-places">		const auto atRest = [](const Solid&amp; solid) { return solid.asleep || solid.lightness == 0; };
+<xsl:if test="$ties">		for (Laid&amp; laid : ties)
 		{
-			if (solid.asleep) { continue; }
+			for (Bond&amp; bond : laid.bonds)
+			{
+				// between two at rest it pulls as it did
+				if (!atRest(*bond.first) || !atRest(*bond.second)) { bond.given = {}; }
+			}
+		}
+</xsl:if><xsl:if test="$springs">		pullSprings(step);
+</xsl:if>		for (Touch&amp; touch : touches)
+		{
+			if (atRest(*touch.first) &amp;&amp; atRest(*touch.second)) { continue; }
+			for (Point&amp; point : touch.points) { point.push = point.rub = 0; }
+		}
+</xsl:if>		startAgain();
+<xsl:if test="$by-rounds">		for (int round = 0; round &lt; rounds; ++round)
+		{
+			holdAll(step, true);
+			backward = !backward;
+		}
+</xsl:if><xsl:if test="not($by-rounds or $by-places)">		holdAll(step, true);
+		backward = !backward;
+</xsl:if>		for (Solid&amp; solid : solids)
+		{
+<xsl:if test="$by-places">			solid.stepAt = solid.at;
+			solid.stepAngle = solid.angle;
+</xsl:if>			if (solid.asleep) { continue; }
 			solid.at += solid.velocity * step;
 			solid.angle += solid.spin * step;
 		}
-		holdAll(step, false);
+<xsl:if test="$by-places">		for (int sweep = 0; sweep &lt; sweeps; ++sweep)
+		{
+			holdAll(step);
+			backward = !backward;
+		}
+		for (Solid&amp; solid : solids)
+		{
+			if (solid.asleep || solid.lightness == 0) { continue; }
+			solid.velocity = (solid.at - solid.stepAt) / step;
+			solid.spin = (solid.angle - solid.stepAngle) / step;
+		}
+		keepTogether();
+</xsl:if><xsl:if test="not($by-rounds or $by-places)">		holdAll(step, false);
 		if (i % 2 == 1) { backward = !backward; }
-		bounceOff();
+</xsl:if>		bounceOff();
 <xsl:if test="$ties">		for (Laid&amp; laid : ties)
 		{
 			for (Bond&amp; bond : laid.bonds) { bond.pulling += std::hypot(bond.given.x, bond.given.y) / step / steps; }
 		}
 </xsl:if>	}
-	sleep(static_cast&lt;double>(seconds));
+<xsl:if test="$by-places">	// two that lie on each other need not be apart by the last step: they touch all the same
+	for (Touch&amp; touch : touches)
+	{
+		if (touch.touched &amp;&amp; touch.points.front().push == 0) { touch.points.front().push = 1e-9; }
+	}
+</xsl:if>	sleep(static_cast&lt;double>(seconds));
 <xsl:if test="$ties">	readTies();
 </xsl:if>
 	for (Solid&amp; solid : solids)

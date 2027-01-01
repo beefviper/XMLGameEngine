@@ -21,6 +21,19 @@
   <xsl:variable name="touched-ties" select="$ties[collisions/collision] | $bodies/collisions//cut" />
   <xsl:variable name="turned-bodies" select="$bodies[(. | ancestor::group)/body/@turns]" />
 
+  <!-- <physics><bodies>: how they are made to agree -->
+  <xsl:variable name="body-way" select="/game/physics/bodies" />
+  <xsl:variable name="by-rounds" select="$body-way/@method = 'rounds'" />
+  <xsl:variable name="by-places" select="$body-way/@method = 'places'" />
+  <xsl:variable name="body-steps">
+    <xsl:choose>
+      <xsl:when test="$body-way/rate"><xsl:value-of select="normalize-space($body-way/rate)" /></xsl:when>
+      <xsl:when test="$by-rounds">60</xsl:when>
+      <xsl:otherwise>480</xsl:otherwise>
+    </xsl:choose>
+  </xsl:variable>
+  <xsl:template match="physics/bodies | physics/bodies/@method | physics/bodies/rate" mode="knows" />
+
   <xsl:template match="object/body | group/body | body/@turns | body/upright | body/bounce | bitmap/@drawn-width | bitmap/@drawn-height" mode="knows" />
   <xsl:template match="*[(. | ancestor::group)/body]/friction" mode="knows" priority="2" />
   <xsl:template match="body" mode="knows" priority="1">

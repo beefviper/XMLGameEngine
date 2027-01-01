@@ -182,7 +182,17 @@ const bodies = (() => {
   const soonAtRest = 0.5;
   // Of two that say nothing of it.
   const usualFriction = 0.5;
-  const stepsASecond = 480;
+<xsl:if test="$by-rounds">  // What is firm needs more room to lie in.
+  const firmlyOverlaps = 0.5;
+  // How much of what it is out by comes back in a step.
+  const shareBack = 0.2;
+  const rounds = 20;
+</xsl:if><xsl:if test="$by-places">  // How often everything is gone over in a step.
+  const sweeps = 5;
+<xsl:if test="$ties">  // How much of what it is out by a tie takes back in one. All at once it would pull as
+  // hard as one that holds ever may, for a tenth of a pixel.
+  const tieShare = 0.1;
+</xsl:if></xsl:if>  const stepsASecond = <xsl:value-of select="$body-steps" />;
   const degree = Math.PI / 180;
 
   let solids = [];
@@ -669,8 +679,15 @@ const bodies = (() => {
   // Each begins with the push it ended the last step with: a pile that stood is nearly
   // right at once.
   function startAgain() {
-<xsl:if test="$ties">    for (const { bonds } of laidTies) {
-      for (const { first, second, onFirst, onSecond, given } of bonds) pushApart(first, turned(onFirst, first.angle), second, turned(onSecond, second.angle), given);
+<xsl:if test="$ties and not($by-places)">    for (const { bonds } of laidTies) {
+      for (const bond of bonds) {
+        const { first, second, onFirst, onSecond } = bond;
+        const apart = less(place(second, onSecond), place(first, onFirst));
+        const far = lengthOf(apart);
+        // along the way the two lie now, not as they lay
+        if (<xsl:if test="$pins">bond.kind !== 'pin' &amp;&amp; </xsl:if>far > 1e-9) bond.given = times(apart, dot(bond.given, apart) / (far * far));
+        pushApart(first, turned(onFirst, first.angle), second, turned(onSecond, second.angle), bond.given);
+      }
     }
 </xsl:if>    for (const { first, second, out, points } of touches) {
       for (const point of points) {
@@ -679,14 +696,107 @@ const bodies = (() => {
         point.closing = -dot(parting(first, point.firstArm, second, point.secondArm), out);
       }
     }
-    for (const { first, second, out, points } of touches) {
+<xsl:if test="not($by-places)">    for (const { first, second, out, points } of touches) {
       for (const { firstArm, secondArm, push, rub } of points) {
         pushApart(first, firstArm, second, secondArm, { x: out.x * push - out.y * rub, y: out.y * push + out.x * rub });
       }
     }
+</xsl:if>  }
+
+<xsl:choose><xsl:when test="$by-places"><xsl:if test="$springs">  // A spring by its pull alone, once a step: places know no softness.
+  function pullSprings(step) {
+    for (const { tie, bonds } of laidTies) {
+      for (const bond of bonds) {
+        const { first, second } = bond;
+        if (bond.kind !== 'spring') continue;
+        const firstArm = turned(bond.onFirst, first.angle);
+        const secondArm = turned(bond.onSecond, second.angle);
+        const apart = { x: second.x + secondArm.x - first.x - firstArm.x, y: second.y + secondArm.y - first.y - firstArm.y };
+        const far = lengthOf(apart);
+        const way = times(apart, 1 / Math.max(far, 1e-9));
+        const gives = give(first, firstArm, second, secondArm, way);
+        if (gives &lt;= 0) continue;
+        const soft = softness(tie.bounces, tie.damping, step);
+        bond.given = times(way, -soft.mass * (dot(parting(first, firstArm, second, secondArm), way) + soft.speed * (far - bond.length)) / gives);
+        pushApart(first, firstArm, second, secondArm, bond.given);
+      }
+    }
   }
 
-  // Out of each other, and slowed along each other by friction. With pushOut what
+</xsl:if>  // Moves the second, and the first as much back.
+  function shift(first, firstArm, second, secondArm, by) {
+    if (!first.asleep) {
+      first.x -= by.x * first.lightness;
+      first.y -= by.y * first.lightness;
+      first.angle -= first.turnability * cross(firstArm, by);
+    }
+    if (!second.asleep) {
+      second.x += by.x * second.lightness;
+      second.y += by.y * second.lightness;
+      second.angle += second.turnability * cross(secondArm, by);
+    }
+  }
+
+  // Moved out of each other, and back along each other by as much as friction holds. What
+  // it gave is kept as the push that would have done it.
+  function holdTouch({ first, second, out, friction, points }, step) {
+    const along = { x: -out.y, y: out.x };
+    const went = (solid, on) => {
+      const now = place(solid, on);
+      const was = turned(on, solid.stepAngle);
+      return { x: now.x - solid.stepX - was.x<xsl:if test="$flowing or $upright-bodies"> + solid.flow.x * step</xsl:if>, y: now.y - solid.stepY - was.y<xsl:if test="$flowing or $upright-bodies"> + solid.flow.y * step</xsl:if> };
+    };
+    for (const point of backward ? points.toReversed() : points) {
+      const firstArm = turned(point.onFirst, first.angle);
+      const secondArm = turned(point.onSecond, second.angle);
+      const gives = give(first, firstArm, second, secondArm, out);
+      const apart = (second.x + secondArm.x - first.x - firstArm.x) * out.x + (second.y + secondArm.y - first.y - firstArm.y) * out.y;
+      if (gives &lt;= 0 || apart >= 0) continue;
+      const by = Math.min(-apart, pushOutSpeed * step) / gives;
+      shift(first, firstArm, second, secondArm, times(out, by));
+      point.push += by / step;
+
+      const slid = dot(less(went(second, point.onSecond), went(first, point.onFirst)), along);
+      const most = friction * point.push;
+      const rubbed = point.rub;
+      point.rub = clamp(rubbed - slid / give(first, firstArm, second, secondArm, along) / step, -most, most);
+      shift(first, firstArm, second, secondArm, times(along, (point.rub - rubbed) * step));
+    }
+  }
+
+  // Two that were moved apart do not fly apart for it.
+  function keepTogether() {
+    for (const { first, second, out, points } of touches) {
+      for (const { onFirst, onSecond, push } of points) {
+        if (push &lt;= 0) continue;
+        const firstArm = turned(onFirst, first.angle);
+        const secondArm = turned(onSecond, second.angle);
+        const gives = give(first, firstArm, second, secondArm, out);
+        const parts = dot(parting(first, firstArm, second, secondArm), out);
+        if (gives > 0 &amp;&amp; parts > 0) pushApart(first, firstArm, second, secondArm, times(out, -parts / gives));
+      }
+    }
+  }
+<xsl:if test="$ties">
+  // The two as their tie has them.
+  function holdBond(bond, step) {
+    const { kind, first, second } = bond;
+<xsl:if test="$springs">    if (kind === 'spring') return;
+</xsl:if>    const firstArm = turned(bond.onFirst, first.angle);
+    const secondArm = turned(bond.onSecond, second.angle);
+    const apart = { x: second.x + secondArm.x - first.x - firstArm.x, y: second.y + secondArm.y - first.y - firstArm.y };
+    const far = lengthOf(apart);
+    const wrong = <xsl:if test="$pins">kind === 'pin' ? far : </xsl:if>far - bond.length;
+    if (far &lt; 1e-9 || kind === 'rope' &amp;&amp; wrong &lt; 0) return;
+    const way = times(apart, 1 / far);
+    const gives = give(first, firstArm, second, secondArm, way);
+    if (gives &lt;= 0) return;
+    const by = times(way, -tieShare * clamp(wrong, -pullInSpeed * step, pullInSpeed * step) / gives);
+    bond.given = { x: bond.given.x + by.x / step, y: bond.given.y + by.y / step };
+    shift(first, firstArm, second, secondArm, by);
+  }
+</xsl:if><xsl:text>
+</xsl:text></xsl:when><xsl:otherwise>  // Out of each other, and slowed along each other by friction. With pushOut what
   // overlaps is brought apart softly; without, the speed that gave it is taken off again.
   function holdTouch({ first, second, out, friction, points }, step, pushOut) {
     const along = { x: -out.y, y: out.x };
@@ -701,8 +811,8 @@ const bodies = (() => {
       if (apart > 0) {
         speed = apart / step;
       } else if (pushOut) {
-        soft = softness(Math.min(60, 0.25 / step), 10, step);
-        speed = Math.max(soft.speed * Math.min(0, apart + mayOverlap), -pushOutSpeed);
+        soft = <xsl:choose><xsl:when test="$by-rounds">{ ...hard, speed: shareBack / step }</xsl:when><xsl:otherwise>softness(Math.min(60, 0.25 / step), 10, step)</xsl:otherwise></xsl:choose>;
+        speed = Math.max(soft.speed * Math.min(0, apart + <xsl:choose><xsl:when test="$by-rounds">firmlyOverlaps</xsl:when><xsl:otherwise>mayOverlap</xsl:otherwise></xsl:choose>), -pushOutSpeed);
       }
       const closing = dot(parting(first, firstArm, second, secondArm), out);
       const had = point.push;
@@ -724,7 +834,7 @@ const bodies = (() => {
     const secondArm = turned(bond.onSecond, second.angle);
     const apart = { x: second.x + secondArm.x - first.x - firstArm.x, y: second.y + secondArm.y - first.y - firstArm.y };
     const speeds = parting(first, firstArm, second, secondArm);
-    const tied = softness(Math.min(60, 0.25 / step), 2, step);
+    const tied = <xsl:choose><xsl:when test="$by-rounds">{ ...hard, speed: shareBack / step }</xsl:when><xsl:otherwise>softness(Math.min(60, 0.25 / step), 2, step)</xsl:otherwise></xsl:choose>;
 <xsl:if test="$pins">    if (kind === 'pin') {
       // across and down at once: each gives some of the other, by the turning
       const a = give(first, firstArm, second, secondArm, { x: 1, y: 0 });
@@ -767,13 +877,13 @@ const bodies = (() => {
     bond.given = times(way, now);
     pushApart(first, firstArm, second, secondArm, times(way, now - had));
   }
-</xsl:if>
-  // All of them once, the other way round each time so that a pile does not lean the way
+</xsl:if><xsl:text>
+</xsl:text></xsl:otherwise></xsl:choose>  // All of them once, the other way round each time so that a pile does not lean the way
   // it is gone over.
-  function holdAll(step, pushOut) {
+  function holdAll(step<xsl:if test="not($by-places)">, pushOut</xsl:if>) {
     const inTurn = list => backward ? list.toReversed() : list;
-<xsl:if test="$ties">    for (const { bonds } of laidTies) for (const bond of inTurn(bonds)) holdBond(bond, step, pushOut);
-</xsl:if>    for (const touch of inTurn(touches)) holdTouch(touch, step, pushOut);
+<xsl:if test="$ties">    for (const { bonds } of laidTies) for (const bond of inTurn(bonds)) holdBond(bond, step<xsl:if test="not($by-places)">, pushOut</xsl:if>);
+</xsl:if>    for (const touch of inTurn(touches)) holdTouch(touch, step<xsl:if test="not($by-places)">, pushOut</xsl:if>);
   }
 
   // What struck in this step is kept to be told, and sent back by its bounce.
@@ -881,21 +991,51 @@ const bodies = (() => {
         solid.speedX += solid.pull.x * step;
         solid.speedY += solid.pull.y * step;
       }
-      startAgain();
-      holdAll(step, true);
+<xsl:if test="$by-places">      const atRest = ({ asleep, lightness }) => asleep || lightness === 0;
+<xsl:if test="$ties">      for (const { bonds } of laidTies) {
+        for (const bond of bonds) {
+          // between two at rest it pulls as it did
+          if (!atRest(bond.first) || !atRest(bond.second)) bond.given = { x: 0, y: 0 };
+        }
+      }
+</xsl:if><xsl:if test="$springs">      pullSprings(step);
+</xsl:if>      for (const { first, second, points } of touches) {
+        if (atRest(first) &amp;&amp; atRest(second)) continue;
+        for (const point of points) point.push = point.rub = 0;
+      }
+</xsl:if>      startAgain();
+<xsl:if test="$by-rounds">      for (let round = 0; round &lt; rounds; ++round) {
+        holdAll(step, true);
+        backward = !backward;
+      }
+</xsl:if><xsl:if test="not($by-rounds or $by-places)">      holdAll(step, true);
       backward = !backward;
-      for (const solid of solids) {
-        if (solid.asleep) continue;
+</xsl:if>      for (const solid of solids) {
+<xsl:if test="$by-places">        Object.assign(solid, { stepX: solid.x, stepY: solid.y, stepAngle: solid.angle });
+</xsl:if>        if (solid.asleep) continue;
         solid.x += solid.speedX * step;
         solid.y += solid.speedY * step;
         solid.angle += solid.spin * step;
       }
-      holdAll(step, false);
+<xsl:if test="$by-places">      for (let sweep = 0; sweep &lt; sweeps; ++sweep) {
+        holdAll(step);
+        backward = !backward;
+      }
+      for (const solid of solids) {
+        if (solid.asleep || solid.lightness === 0) continue;
+        solid.speedX = (solid.x - solid.stepX) / step;
+        solid.speedY = (solid.y - solid.stepY) / step;
+        solid.spin = (solid.angle - solid.stepAngle) / step;
+      }
+      keepTogether();
+</xsl:if><xsl:if test="not($by-rounds or $by-places)">      holdAll(step, false);
       if (number % 2 === 1) backward = !backward;
-      bounceOff();
+</xsl:if>      bounceOff();
 <xsl:if test="$ties">      for (const { bonds } of laidTies) for (const bond of bonds) bond.pulling += lengthOf(bond.given) / step / steps;
 </xsl:if>    }
-    sleep(seconds);
+<xsl:if test="$by-places">    // two that lie on each other need not be apart by the last step: they touch all the same
+    for (const { touched, points } of touches) if (touched &amp;&amp; points[0].push === 0) points[0].push = 1e-9;
+</xsl:if>    sleep(seconds);
 <xsl:if test="$ties">    readTies();
 </xsl:if>
     for (const solid of solids) {

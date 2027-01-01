@@ -35,6 +35,7 @@
 #include <algorithm>
 #include <cstdarg>
 #include <cstdio>
+#include <iterator>
 #include <memory>
 #include <set>
 #include <string_view>
@@ -511,7 +512,7 @@ namespace xge
 			if (request.sums.directions || request.sums.distances || request.sums.pulls || request.sums.wholeSpeeds) { saySums(request.sums, game); }
 			const bool needsTicks = request.sums.wholeSpeeds.value_or(false) && !movesInTicks(game);
 			if (request.time.method || request.time.rate || needsTicks) { sayTime(game, request.time); }
-			if (!request.physics && !request.nearWay) { return; }
+			if (!request.physics && !request.nearWay && !request.bodies) { return; }
 
 			xmlNode* physics = childNamed(game, "physics");
 			if (!physics) { physics = xmlAddNextSibling(childNamed(game, "window"), xmlNewNode(nullptr, xml("physics"))); }
@@ -530,6 +531,13 @@ namespace xge
 			{
 				dropChild(physics, "nearby");
 				sayMethod(newChild(physics, "nearby"), nameIn(kNearNames, request.nearWay->method));
+			}
+			if (request.bodies)
+			{
+				const auto named = std::find_if(std::begin(kBodyNames), std::end(kBodyNames), [&](const auto& each) { return each.second == *request.bodies; });
+				if (named == std::end(kBodyNames)) { throw GenerateError("a written-out game plays its bodies by our own ways: steps, rounds or places"); }
+				dropChild(physics, "bodies");
+				sayMethod(newChild(physics, "bodies"), std::string(named->first));
 			}
 		}
 
