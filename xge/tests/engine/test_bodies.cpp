@@ -196,6 +196,20 @@ TEST_CASE("<body>: one that stays <upright /> walks, jumps and pushes a crate", 
 	CHECK(std::abs(game.get("walker").velocity.x) < 1.0f);
 }
 
+TEST_CASE("<body>: one that walks meets what it walks on once", "[bodies]")
+{
+	const played::Scratch file(ground + box("walker", "walker", 100, 440, 20, 40, falls + "<mass>10</mass><body><upright /></body>"
+		"<collisions><collision class=\"ground\"><inc variable=\"walker.steps\">1</inc></collision></collisions>"
+		"<actions><action name=\"right\"><move direction=\"right\">120</move></action></actions><variables><variable name=\"steps\">0</variable></variables>"),
+		"<trigger object=\"walker\" action=\"right\" />");
+	Played game(file.path);
+	play(game, 1.0, 60);
+	game.engine.handleKeyPressed(KeyCode::Space);
+	play(game, 2.0, 60);
+	CHECK(middle(game, "walker").x > 300.0f);
+	CHECK(game.get("walker").variable.findText("steps")->second == 1.0f);
+}
+
 TEST_CASE("<body>: what cannot be one stops the load", "[bodies]")
 {
 	const std::string mass = "<mass>1</mass><body />";
@@ -282,6 +296,20 @@ TEST_CASE("<tie>: a rope that is touched runs its rules, and is cut there", "[bo
 	play(game, 2.0, 60);
 	CHECK(tieOf(game, "rope").tied == 0.0f);
 	CHECK(tieOf(game, "rope").gap <= 2);
+}
+
+TEST_CASE("<tie>: a <reset /> of its own ties it again", "[bodies]")
+{
+	const played::Scratch file(peg + load + tie("rope", "peg", "load", "<rod />", "", "<actions><action name=\"part\"><cut /></action><action name=\"again\"><reset /></action></actions>"),
+		"<trigger object=\"rope\" action=\"part\" /></input><input button=\"r\"><trigger object=\"rope\" action=\"again\" />");
+	Played game(file.path);
+	play(game, 0.5, 60);
+	game.tap(KeyCode::Space);
+	play(game, 0.1, 60);
+	CHECK(tieOf(game, "rope").tied == 0.0f);
+	game.tap(KeyCode::R);
+	play(game, 0.1, 60);
+	CHECK(tieOf(game, "rope").tied == 1.0f);
 }
 
 TEST_CASE("<carry />: a body swings from the body that carries it, until a <drop />", "[bodies]")

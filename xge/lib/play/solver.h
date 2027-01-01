@@ -7,7 +7,10 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace xge
@@ -16,10 +19,9 @@ namespace xge
 	// shapes, their touches, and ties between them. Nothing here knows about
 	// Object or a game file (play/bodies.cpp brings the two together).
 	//
-	// All touches and ties of a moment are worked out together: each in turn
-	// pushes its two until neither goes into the other, and they are gone over
-	// many short steps a frame. What overlaps a little is pushed out softly, so
-	// a pile does not shake.
+	// Any Solver plays them. Our own (solvers/own.h) is the usual one and the
+	// only one a game is written out with; beside it stand libraries, to see
+	// what ours ought to do and to cost (xgecli --bodies).
 
 	// A place or a way, in pixels, held finer than a Vector2f: a pile that
 	// stands for a minute is pushed by less than a float would hold.
@@ -127,86 +129,48 @@ namespace xge
 	class Solver
 	{
 	public:
-		// How many small steps a second at least, of one length in a frame.
-		static constexpr double kRate = 480.0;
+		virtual ~Solver() = default;
 
 		// Plays `seconds` of the solids and the bonds between them. Solids are
 		// known again by their ids; one that is gone wakes what lay on it.
-		void play(std::vector<Solid>& solids, std::vector<Bond>& bonds, double seconds);
+		virtual void play(std::vector<Solid>& solids, std::vector<Bond>& bonds, double seconds) = 0;
 
 		// Of the last frame played.
-		const std::vector<Strike>& strikes() const noexcept { return struck; }
+		virtual const std::vector<Strike>& strikes() const noexcept = 0;
 		// Whether something holds it from below, against its pull.
-		bool stands(std::uint64_t id) const noexcept;
+		virtual bool stands(std::uint64_t id) const noexcept = 0;
 
-		void forget() noexcept;
-
-	private:
-		struct Point
-		{
-			int corner{ -1 };      // which corners met, to know it again
-			Spot onFirst;          // from each one's centre, unturned
-			Spot onSecond;
-			double push{};         // given across the touch, and along it
-			double rub{};
-			double closing{};      // how fast the two closed as the step began
-			bool fresh{ false };
-		};
-		struct Touching
-		{
-			std::uint64_t firstId{};
-			std::uint64_t secondId{};
-			std::size_t first{};
-			std::size_t second{};
-			Spot normal;           // out of the first toward the second
-			double friction{};
-			double bounce{};
-			double settles{};      // closing slower than this it does not bounce
-			int points{};
-			Point point[2];
-			bool touched{ false };
-			bool before{ false };  // they touched in the last frame too
-		};
-		struct Cover
-		{
-			double left{}, top{}, right{}, bottom{};
-		};
-
-		void wakeDisturbed(std::vector<Solid>& solids, const std::vector<Bond>& bonds);
-		void wake(std::vector<Solid>& solids, std::uint64_t heap);
-		void findTouches(std::vector<Solid>& solids, const std::vector<Bond>& bonds);
-		void startAgain(std::vector<Solid>& solids, std::vector<Bond>& bonds);
-		void hold(std::vector<Solid>& solids, std::vector<Bond>& bonds, double step, bool pushOut);
-		void bounceOff(std::vector<Solid>& solids);
-		void sleep(std::vector<Solid>& solids, const std::vector<Bond>& bonds, double seconds);
-		std::size_t indexOf(std::uint64_t id) const noexcept;
-
-		static bool touch(const Solid& first, const Solid& second, Touching& into);
-
-		static constexpr std::size_t kNone = static_cast<std::size_t>(-1);
-
-		struct Known
-		{
-			std::uint64_t id{};
-			std::size_t index{};
-		};
-		struct Stood
-		{
-			std::uint64_t id{};
-			Spot at;
-			double angle{};
-		};
-		std::vector<Known> known;            // by id
-		std::vector<Stood> stood;            // what nothing moves, as the last frame left it
-		std::vector<Touching> touches;       // by the two ids
-		std::vector<Touching> earlier;
-		std::vector<std::size_t> across;     // the solids by their left sides
-		std::vector<Cover> covers;
-		std::vector<std::size_t> heapOf;
-		std::vector<Strike> struck;
-		std::vector<std::uint64_t> standing;
-		std::uint64_t heaps{ 0 };
-		double lastStep{};
-		bool backward{ false };
+		virtual void forget() noexcept = 0;
 	};
+
+	// Which solver plays a game's bodies.
+	enum class BodyMethod
+	{
+		Steps,     // speeds made right softly, once or twice in each of many small steps
+		Rounds,    // speeds made right firmly, round after round in one big step
+		ByPlace,   // places made right, and each speed what its place then went by
+		Box2D,
+		Chipmunk
+	};
+
+	// A game's <physics><bodies>.
+	struct BodyWay
+	{
+		BodyMethod method{ BodyMethod::Steps };
+		// At least so many steps a second; 0: as its method is usually played.
+		double rate{ 0.0 };
+	};
+
+	// Those a game can name: the libraries are no part of the language.
+	inline constexpr std::pair<std::string_view, BodyMethod> kBodyNames[]{
+		{ "steps", BodyMethod::Steps }, { "rounds", BodyMethod::Rounds }, { "places", BodyMethod::ByPlace } };
+
+	// Those and the libraries built into this program, by their names.
+	std::vector<std::pair<std::string_view, BodyMethod>> bodyMethods();
+	std::unique_ptr<Solver> makeSolver(const BodyWay& way);
+
+	// What every game made from now on is played by, whatever its file says
+	// (xgecli --bodies).
+	std::optional<BodyMethod> givenBodies() noexcept;
+	void giveBodies(std::optional<BodyMethod> method) noexcept;
 }

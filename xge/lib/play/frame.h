@@ -15,6 +15,7 @@
 #include "play/physics.h"
 #include "play/ripple.h"
 #include "play/search.h"
+#include "play/solver.h"
 
 #include <array>
 #include <cstddef>
@@ -188,6 +189,7 @@ namespace xge
 		void join(const Object& object);
 		// How the pairs near enough to touch are found.
 		virtual NearWay nearWay() const noexcept { return {}; }
+		virtual BodyWay bodyWay() const noexcept { return {}; }
 
 		// How every hunter looks for a way through a maze, in place of what
 		// its own <search> says; none: as that says.

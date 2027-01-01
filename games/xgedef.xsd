@@ -175,6 +175,13 @@
       <xs:enumeration value="rows" />
     </xs:restriction>
   </xs:simpleType>
+  <xs:simpleType name="bodyMethodType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="steps" />
+      <xs:enumeration value="rounds" />
+      <xs:enumeration value="places" />
+    </xs:restriction>
+  </xs:simpleType>
 
   <xs:simpleType name="searchMethodType">
     <xs:annotation>
@@ -5216,6 +5223,25 @@
                     </xs:element>
                   </xs:sequence>
                   <xs:attribute name="method" type="nearMethodType" use="required" />
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="bodies" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>how what has a body stacks, topples and hangs; left out: steps</xs:documentation>
+                </xs:annotation>
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="rate" type="xs:positiveInteger" minOccurs="0">
+                      <xs:annotation>
+                        <xs:documentation>at least so many steps a second; left out: 480, or 60 by rounds</xs:documentation>
+                      </xs:annotation>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="method" type="bodyMethodType" use="required">
+                    <xs:annotation>
+                      <xs:documentation>steps: speeds made right softly, in many small steps; rounds: firmly, over and over in one big step; places: the places made right, and the speeds follow</xs:documentation>
+                    </xs:annotation>
+                  </xs:attribute>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>

@@ -23,6 +23,7 @@
 #include "game/sounds.h"
 #include "game/goals.h"
 #include "play/seeing.h"
+#include "play/solver.h"
 #include "play/sums.h"
 #include "play/ticks.h"
 
@@ -76,6 +77,7 @@ namespace xge
 		// How its near pairs are found from now on, in place of what its file says.
 		void findBy(const std::optional<NearWay>& how) noexcept { foundBy = how; }
 		NearWay nearWay() const noexcept override { return foundBy.value_or(ownNearWay); }
+		BodyWay bodyWay() const noexcept override;
 		// When it moves, and its ticks a second (a <rate> may change as it goes).
 		const TimeWay& timeBy() const noexcept { return ownTime; }
 		int ticksASecond();
@@ -965,6 +967,7 @@ namespace xge
 		Physics ownPhysics; // its file's <physics>
 		std::optional<Physics> movedBy{ givenPhysics() };
 		NearWay ownNearWay; // and its <nearby>
+		BodyWay ownBodyWay; // and its <bodies>
 		SumTable sums;      // how its hard sums are done
 		std::optional<NearWay> foundBy{ givenNearWay() };
 		std::optional<WaySearch> searchedBy{ givenSearch() };

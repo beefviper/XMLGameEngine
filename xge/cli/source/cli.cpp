@@ -217,6 +217,7 @@ namespace xge
 			if (arg == "--sight") return 'K';
 			if (arg == "--screen") return 'U';
 			if (arg == "--nearby") return 'N';
+			if (arg == "--bodies") return 'Q';
 			if (arg == "--directions") return 'D';
 			if (arg == "--distances") return 'I';
 			if (arg == "--pulls") return 'u';
@@ -265,6 +266,7 @@ namespace xge
 			case 'D': return "number of directions";
 			case 'I': return "distances";
 			case 'u': return "pulls";
+			case 'Q': return "bodies";
 			case 'z': return "speeds";
 			case 'y': return "time";
 			case 'j': return "ticks a second";
@@ -509,6 +511,13 @@ namespace xge
 					throw CliError("--nearby was given more than once");
 				}
 				options.nearWay = NearWay{ methodNamed(kNearNames, "nearby", value) };
+				break;
+			case 'Q':
+				if (options.bodies)
+				{
+					throw CliError("--bodies was given more than once");
+				}
+				options.bodies = methodNamed(xge::bodyMethods(), "bodies", value);
 				break;
 			case 'H':
 				if (haveSearch)
@@ -1002,6 +1011,9 @@ namespace xge
 			"                       sorted (a list from left to right, the usual one), tiles\n"
 			"                       (what stands under each that moves) or rows (strips\n"
 			"                       across the screen)\n"
+			"  --bodies <name>      what plays the bodies that stack, topple and hang: steps\n"
+			"                       (our own, the usual one), or, where it is built in, box2d\n"
+			"                       or chipmunk, to measure ours by\n"
 			"  --directions <n>     things face only n ways, their sines looked up in a table, in\n"
 			"                       place of the game's <angles>\n"
 			"  --distances <name>   how far apart things are, in place of the game's <distances>:\n"

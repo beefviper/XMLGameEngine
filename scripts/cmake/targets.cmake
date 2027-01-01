@@ -131,6 +131,16 @@ target_link_libraries(xgelib PRIVATE xge_dr_libs xge_stb)
 # xml/pugixml.h/xml/rapidxml.h. Every game parses with one (chosen by whichever
 # XmlBackend Game is constructed with - see xml/document.h), out of the ones
 # built.
+if (XGE_WITH_BOX2D)
+	xge_backend(BOX2D)
+	target_link_libraries(xgelib PRIVATE box2d::box2d)
+endif()
+
+if (XGE_WITH_CHIPMUNK)
+	xge_backend(CHIPMUNK)
+	target_link_libraries(xgelib PRIVATE chipmunk)
+endif()
+
 if (XGE_WITH_TINYXML2)
 	xge_backend(TINYXML2)
 	target_link_libraries(xgelib PUBLIC tinyxml2::tinyxml2)

@@ -109,6 +109,7 @@ set(ENGINE_SOURCES
 	"xge/lib/play/ripple.cpp"
 	"xge/lib/play/search.cpp"
 	"xge/lib/play/solver.cpp"
+	"xge/lib/play/solvers/own.cpp"
 	"xge/lib/play/bodies.cpp"
 	"xge/lib/play/chasing.cpp"
 	"xge/lib/play/seeing.cpp"
@@ -204,6 +205,7 @@ set(ENGINE_HEADERS
 	"xge/lib/play/nearby.h"
 	"xge/lib/play/search.h"
 	"xge/lib/play/solver.h"
+	"xge/lib/play/solvers/own.h"
 	"xge/lib/play/bodies.h"
 	"xge/lib/play/steps.h"
 	"xge/lib/play/physics.h"
@@ -232,6 +234,14 @@ foreach(backend IN ITEMS xerces tinyxml2 pugixml rapidxml)
 	if (XGE_WITH_${upper})
 		list(APPEND ENGINE_SOURCES "xge/lib/xml/${backend}.cpp")
 		list(APPEND ENGINE_HEADERS "xge/lib/xml/${backend}.h")
+	endif()
+endforeach()
+
+foreach(library IN ITEMS box2d chipmunk)
+	string(TOUPPER ${library} upper)
+	if (XGE_WITH_${upper})
+		list(APPEND ENGINE_SOURCES "xge/lib/play/solvers/${library}.cpp")
+		list(APPEND ENGINE_HEADERS "xge/lib/play/solvers/${library}.h")
 	endif()
 endforeach()
 

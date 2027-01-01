@@ -10,6 +10,7 @@
 #include "load/places.h"
 #include "load/reading.h"
 #include "load/spelling.h"
+#include "play/solver.h"
 #include "play/sums.h"
 #include "play/ticks.h"
 #include "verbs/verb.h"
@@ -4010,8 +4011,9 @@ namespace xge
 			if (screen.flicker && screen.mosts.empty()) { fail("<screen>", "has a <flicker /> and no <most>: nothing is left out to take turns"); }
 		}
 
-		// <physics method="stepped"> (optional), its <rate> and its <nearby>.
-		void readPhysics(const Children& top, Physics& physics, NearWay& nearWay)
+		// <physics method="stepped"> (optional), its <rate>, its <nearby> and its
+		// <bodies>.
+		void readPhysics(const Children& top, Physics& physics, NearWay& nearWay, BodyWay& bodyWay)
 		{
 			const XmlNode* node = top.find("physics");
 			if (!node) { return; }
@@ -4039,6 +4041,11 @@ namespace xge
 					if (nearWay.method != NearWay::Method::Rows) { fail("<nearby>", "only rows have a <row>"); }
 					nearWay.cell = std::stof(readText(*row));
 				}
+			}
+			if (const auto way = findChild(node, "bodies"))
+			{
+				bodyWay.method = readNamed(*way, "method", kBodyNames, BodyMethod::Steps, "<bodies>");
+				if (const auto rate = findChild(way.get(), "rate")) { bodyWay.rate = std::stod(readText(*rate)); }
 			}
 		}
 
@@ -4560,7 +4567,7 @@ namespace xge
 		readWindow(*window, windowDesc);
 		readTime(top, data.time);
 		readScreen(top, data.screen);
-		readPhysics(top, data.physics, data.nearWay);
+		readPhysics(top, data.physics, data.nearWay, data.bodyWay);
 		readSums(top, data.time, data.sums);
 		readRandoms(*root, data.randoms);
 

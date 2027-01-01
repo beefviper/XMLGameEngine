@@ -50,6 +50,7 @@ int main(int argc, char* argv[])
 
 		xge::givePhysics(options.physics);
 		xge::giveNearWay(options.nearWay);
+		xge::giveBodies(options.bodies);
 		xge::giveSums(options.sums);
 		xge::giveTime(options.time);
 		xge::giveSearch(options.search);

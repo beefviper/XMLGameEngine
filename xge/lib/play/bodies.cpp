@@ -194,7 +194,8 @@ namespace xge
 
 		const std::size_t bodies = solids.size();
 		tieThem(objects, rules, t);
-		solver.play(solids, bonds, t);
+		if (!solver) { solver = makeSolver(rules.bodyWay()); }
+		solver->play(solids, bonds, t);
 		readTies(rules, bodies);
 
 		left.resize(bodies);
@@ -232,7 +233,7 @@ namespace xge
 
 			object.atRest = solid.asleep;
 			body.resting = solid.asleep ? 1.0f : 0.0f;
-			body.stands = solver.stands(solid.id);
+			body.stands = solver->stands(solid.id);
 			object.footing.grounded = body.stands;
 			if (body.stands) { object.footing.jumping = false; }
 		}
@@ -578,7 +579,7 @@ namespace xge
 			object.turning.spin = 0.0f;
 		}
 
-		for (const Strike& strike : solver.strikes())
+		for (const Strike& strike : solver->strikes())
 		{
 			const auto objectNumbered = [&](std::uint64_t id)
 			{

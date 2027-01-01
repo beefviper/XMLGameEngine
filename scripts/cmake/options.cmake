@@ -21,6 +21,7 @@ force_local_option(RAPIDXML "RapidXML")
 force_local_option(VULKANHEADERS "Vulkan-Headers")
 force_local_option(VOLK "volk")
 force_local_option(LUNASVG "lunasvg")
+force_local_option(BOX2D "Box2D")
 force_local_option(MINIZ "miniz")
 force_local_option(DR_LIBS "dr_libs")
 force_local_option(STB "stb")
@@ -100,6 +101,8 @@ backend_option(XERCES "Xerces (XML, with full schema validation)" ON)
 backend_option(TINYXML2 "TinyXML2 (XML)" OFF)
 backend_option(PUGIXML "PugiXML (XML)" OFF)
 backend_option(RAPIDXML "RapidXML (XML)" OFF)
+backend_option(BOX2D "Box2D (bodies, to measure our own solver by)" OFF)
+backend_option(CHIPMUNK "Chipmunk2D (bodies, to measure our own solver by)" OFF)
 
 # Direct3D comes with Windows (its SDK with Visual Studio's C++ tools), and is
 # on nowhere else: every backend on Linux is the other four.
@@ -121,7 +124,7 @@ if (NOT (XGE_WITH_XERCES OR XGE_WITH_TINYXML2 OR XGE_WITH_PUGIXML OR XGE_WITH_RA
 endif()
 
 set(XGE_BACKENDS_BUILT "")
-foreach(backend IN ITEMS SFML3 RAYLIB SDL2 OPENGL VULKAN DIRECT3D9 DIRECT3D10 DIRECT3D11 DIRECT3D12 XERCES TINYXML2 PUGIXML RAPIDXML)
+foreach(backend IN ITEMS SFML3 RAYLIB SDL2 OPENGL VULKAN DIRECT3D9 DIRECT3D10 DIRECT3D11 DIRECT3D12 XERCES TINYXML2 PUGIXML RAPIDXML BOX2D CHIPMUNK)
 	if (XGE_WITH_${backend})
 		list(APPEND XGE_BACKENDS_BUILT ${backend})
 	endif()

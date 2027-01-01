@@ -56,6 +56,7 @@ namespace xge
 		for (const WrittenScreen::Most& most : ownScreen.mosts) { screenClasses.push_back(NameStore::program().of(most.ofClass)); }
 		ownPhysics = data.physics;
 		ownNearWay = data.nearWay;
+		ownBodyWay = data.bodyWay;
 		ownTime = timeFor(data.time);
 		const Sums summed = sumsFor(data.sums);
 		// Whole pixels a step are for steps of one length.
@@ -242,6 +243,12 @@ namespace xge
 		resolveSizeDependentPositions();
 		joinOutlines();
 		clock.done("put everything in its place");
+	}
+
+	BodyWay Game::bodyWay() const noexcept
+	{
+		const std::optional<BodyMethod> given = givenBodies();
+		return given && *given != ownBodyWay.method ? BodyWay{ *given, 0.0 } : ownBodyWay;
 	}
 
 	void Game::resolveSizeDependentPositions(void)

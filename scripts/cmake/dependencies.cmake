@@ -23,6 +23,7 @@ include(FetchContent)
 #       [SETTINGS <VARIABLE=VALUE>...]  ON/OFF cache settings for the fetched copy
 #       [BROUGHT_BY <library>]          the fetched copy of that library builds this
 #                                       one too, so it is not fetched on its own
+#       [SOURCES_ONLY]                  do not run the fetched copy's CMakeLists.txt
 #       [REQUIRED] [MISSING <text>])
 #
 # With no REPO it is a system library (OpenGL, Qt): found or not, never fetched.
@@ -38,7 +39,7 @@ include(FetchContent)
 # project to check; one found with HEADER leaves <NAME>_INCLUDE_DIRS and
 # <NAME>_PACKAGE_FOUND. A macro, not a function, so that those stay set.
 macro(xge_dependency name)
-	cmake_parse_arguments(XD "REQUIRED" "WHEN;HEADER;REPO;TAG;BROUGHT_BY;MISSING" "PACKAGE;SETTINGS" ${ARGN})
+	cmake_parse_arguments(XD "REQUIRED;SOURCES_ONLY" "WHEN;HEADER;REPO;TAG;BROUGHT_BY;MISSING" "PACKAGE;SETTINGS" ${ARGN})
 	string(TOUPPER "${name}" XD_UPPER)
 	unset(XD_PACKAGE_NAME) # a macro's variables outlive the call: not the last library's
 
@@ -119,9 +120,15 @@ macro(xge_dependency name)
 			# SYSTEM: what the library's targets say about their include
 			# directories are system include directories to everything that links
 			# them, so no warning is ever reported from its headers.
+			# A folder that is not there has no CMakeLists.txt to run.
+			set(XD_SUBDIRECTORY)
+			if (XD_SOURCES_ONLY)
+				set(XD_SUBDIRECTORY SOURCE_SUBDIR sources-only)
+			endif()
 			FetchContent_Declare(${name}
 				GIT_REPOSITORY ${XD_REPO}
 				GIT_TAG ${XD_TAG}
+				${XD_SUBDIRECTORY}
 				EXCLUDE_FROM_ALL
 				SYSTEM)
 
@@ -207,6 +214,21 @@ xge_dependency(PugiXML WHEN XGE_WITH_PUGIXML
 xge_dependency(RapidXML WHEN XGE_WITH_RAPIDXML
 	HEADER rapidxml.hpp
 	REPO https://github.com/discord/rapidxml.git TAG 2ae4b2888165a393dfb6382168825fddf00c27b9)
+
+# Box2D and Chipmunk2D play a game's bodies in place of our own solver
+# (play/solvers/), to see what ours ought to do and to cost. Box2D 3 is another
+# library than 2, so the version is asked for. Chipmunk2D has no CMake package of
+# its own, so it is always fetched, and only its sources are wanted: its own
+# CMakeLists.txt builds a file that no longer compiles on Linux, so the target is
+# made below.
+xge_dependency(box2d WHEN XGE_WITH_BOX2D
+	PACKAGE box2d 3.1
+	REPO https://github.com/erincatto/box2d.git TAG v3.1.1)
+
+xge_dependency(Chipmunk WHEN XGE_WITH_CHIPMUNK
+	PACKAGE Chipmunk
+	REPO https://github.com/slembcke/Chipmunk2D.git TAG Chipmunk-7.0.3
+	SOURCES_ONLY)
 
 # lunasvg draws the SVG files an <svg> sprite names (xge/lib/picture/svg.cpp). It is
 # the engine's own tool, not a Window backend: only picture/svg.cpp includes it, and
@@ -323,8 +345,9 @@ if (FETCHED_LIBRARIES)
 	foreach(library IN LISTS FETCHED_LIBRARIES)
 		FetchContent_GetProperties(${library} SOURCE_DIR library_source_dir)
 
-		# RapidXML has no CMakeLists.txt and so no directory of its own to look at.
-		if (EXISTS "${library_source_dir}/CMakeLists.txt")
+		# RapidXML has no CMakeLists.txt and so no directory of its own to look at,
+		# and Chipmunk's is not used.
+		if (EXISTS "${library_source_dir}/CMakeLists.txt" AND NOT library STREQUAL "Chipmunk")
 			xge_silence_directory("${library_source_dir}")
 		endif()
 	endforeach()
@@ -336,6 +359,17 @@ endif()
 # (add_library(rapidxml INTERFACE ...) + an ALIAS), pointed at whichever
 # include dir was found above - a system install (RAPIDXML_PACKAGE_FOUND)
 # or the FetchContent source dir (rapidxml_SOURCE_DIR).
+# Without its solver of many threads, which needs headers Linux has dropped.
+if (XGE_WITH_CHIPMUNK)
+	file(GLOB chipmunk_sources "${chipmunk_SOURCE_DIR}/src/*.c")
+	list(FILTER chipmunk_sources EXCLUDE REGEX "cpHastySpace")
+	add_library(chipmunk STATIC EXCLUDE_FROM_ALL ${chipmunk_sources})
+	target_include_directories(chipmunk SYSTEM PUBLIC "${chipmunk_SOURCE_DIR}/include")
+	set_target_properties(chipmunk PROPERTIES POSITION_INDEPENDENT_CODE ON FOLDER "CMakeFetchedLibraries")
+	target_compile_definitions(chipmunk PRIVATE $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
+	target_compile_options(chipmunk PRIVATE $<IF:$<C_COMPILER_ID:MSVC>,/W0,-w>)
+endif()
+
 if (XGE_WITH_RAPIDXML AND NOT TARGET rapidxml::rapidxml)
 	add_library(rapidxml INTERFACE)
 	add_library(rapidxml::rapidxml ALIAS rapidxml)

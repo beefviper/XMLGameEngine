@@ -13,6 +13,7 @@
 #include "play/ticks.h"
 #include "play/chasing.h"
 #include "play/search.h"
+#include "play/solver.h"
 #include "play/seeing.h"
 #include "window/painter.h"
 #include "window/window.h"
@@ -105,6 +106,7 @@ namespace xge
 		// How the near pairs of every game are found, in place of what its
 		// file says (--nearby).
 		std::optional<NearWay> nearWay;
+		std::optional<BodyMethod> bodies;
 		// How the hard sums are done, whatever the game's <sums> says.
 		GivenSums sums;
 		// --time NAME, --time-rate N: when the game moves.

@@ -11,6 +11,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 namespace xge
@@ -67,7 +68,7 @@ namespace xge
 
 		static constexpr std::size_t kNone = static_cast<std::size_t>(-1);
 
-		Solver solver;
+		std::unique_ptr<Solver> solver;      // made for the first body
 		std::vector<Solid> solids;
 		std::vector<Solid> earlier;
 		std::vector<Bond> bonds;

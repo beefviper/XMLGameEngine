@@ -14,6 +14,7 @@
 #include "play/physics.h"
 #include "window/painter.h"
 #include "game/random.h"
+#include "play/solver.h"
 #include "play/sums.h"
 #include "play/ticks.h"
 
@@ -54,6 +55,7 @@ namespace xge
 		WrittenScreen screen;
 		Physics physics;
 		NearWay nearWay;
+		BodyWay bodyWay;
 		Sums sums;
 		std::vector<RandomWay> randoms;
 		std::vector<std::pair<std::string, WrittenValue>> variables;
