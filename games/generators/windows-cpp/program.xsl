@@ -35,6 +35,7 @@
 
 </xsl:text>
     <xsl:if test="$colored">#include &lt;SFML/Graphics/Color.hpp&gt;&#10;</xsl:if>
+    <xsl:if test="//chase/avoid">#include &lt;SFML/Graphics/Rect.hpp&gt;&#10;</xsl:if>
     <xsl:text>#include &lt;SFML/System/Vector2.hpp&gt;
 
 #include &lt;...&gt;
@@ -156,7 +157,9 @@ void add(List&amp; list, Groups&amp;... groups)
     <xsl:call-template name="swing-helpers" />
     <xsl:if test="$touches or $steppers"><xsl:call-template name="touching" /></xsl:if>
     <xsl:if test="($shaped or $onto-hops or ($hands | $owners)//hop) and not($touches or $steppers)"><xsl:call-template name="side-type" /></xsl:if>
+    <xsl:if test="$walkers and not($touches or $steppers)"><xsl:call-template name="opposite-side" /></xsl:if>
     <xsl:call-template name="friction-verbs" />
+    <xsl:call-template name="it-itself" />
     <xsl:call-template name="nearness" />
     <xsl:call-template name="speed-of" />
     <xsl:call-template name="map-verbs" />

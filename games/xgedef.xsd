@@ -2571,6 +2571,63 @@
       </xs:choice>
       <xs:group ref="plainValueTag" minOccurs="0" />
       <xs:element name="near" type="valueType" minOccurs="0" />
+      <xs:element name="avoid" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Goes round those of class= or object= when they are between it and its quarry; field: by one map of ways from the quarry outward, shared by all who chase it. tile: how finely the ground is looked at, in pixels; its own size when left out</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="tile" type="valueType" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="method" type="avoidMethodType" />
+          <xs:attributeGroup ref="whichOne" />
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attributeGroup ref="whichOne" />
+    <xs:attribute name="method" type="chaseMethodType" />
+  </xs:complexType>
+
+  <xs:simpleType name="chaseMethodType">
+    <xs:annotation>
+      <xs:documentation>straight: at where it is (when left out); meet: at where the two will meet if it goes on as it goes; eight: across and down at once, each at full speed until level with it; four: along the longer of the two only</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:NMTOKEN">
+      <xs:enumeration value="straight" />
+      <xs:enumeration value="meet" />
+      <xs:enumeration value="eight" />
+      <xs:enumeration value="four" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="avoidMethodType">
+    <xs:restriction base="xs:NMTOKEN">
+      <xs:enumeration value="field" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="pullType" mixed="true">
+    <xs:annotation>
+      <xs:documentation>how much it counts, as its value, and the things it is to or from</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:group ref="valueTag" minOccurs="0" />
+    </xs:sequence>
+    <xs:attributeGroup ref="whichOne" />
+  </xs:complexType>
+
+  <xs:complexType name="flockType" mixed="true">
+    <xs:annotation>
+      <xs:documentation>flock: goes on at its value as its speed, the way these add up to, its own way now counting 1: of those of class= or object= within near, apart (away from each, more the closer), alike (as they go) and together (to the middle of them); toward the nearest of some things, however far; from the nearest of some, when within near</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:group ref="plainValueTag" minOccurs="0" />
+      <xs:element name="near" type="valueType" />
+      <xs:element name="apart" type="valueType" minOccurs="0" />
+      <xs:element name="alike" type="valueType" minOccurs="0" />
+      <xs:element name="together" type="valueType" minOccurs="0" />
+      <xs:element name="toward" type="pullType" minOccurs="0" maxOccurs="unbounded" />
+      <xs:element name="from" type="pullType" minOccurs="0" maxOccurs="unbounded" />
     </xs:sequence>
     <xs:attributeGroup ref="whichOne" />
   </xs:complexType>
@@ -3134,6 +3191,11 @@
           <xs:attributeGroup ref="whichOne" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="flock" type="flockType">
+        <xs:annotation>
+          <xs:documentation><![CDATA[flock: go along with others of a kind]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="chase" type="chaseType">
         <xs:annotation>
           <xs:documentation><![CDATA[chase: head for an object]]></xs:documentation>
@@ -3413,15 +3475,24 @@
         by x and y from where the step began, and runs its commands as it sets
         off; a bend (degrees, clockwise more, under a whole circle) flies it
         there round an arc that turns through so much; home takes it back to
-        where it started the game.
+        where it started the game. In place of x and y, a step goes one way (direction=)
+        for so many tiles of the map its follower walks, or for so many seconds;
+        with no direction it stands. again, last, starts the path over from there.
       </xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:element name="x" type="valueType" />
-      <xs:element name="y" type="valueType" />
-      <xs:element name="bend" type="valueType" minOccurs="0" />
+      <xs:choice>
+        <xs:sequence>
+          <xs:element name="x" type="valueType" />
+          <xs:element name="y" type="valueType" />
+          <xs:element name="bend" type="valueType" minOccurs="0" />
+        </xs:sequence>
+        <xs:element name="tiles" type="valueType" />
+        <xs:element name="seconds" type="valueType" />
+      </xs:choice>
       <xs:group ref="objectTimeCommands" minOccurs="0" maxOccurs="unbounded" />
     </xs:sequence>
+    <xs:attribute name="direction" type="directionType" use="optional" />
   </xs:complexType>
 
   <xs:complexType name="pathType">
@@ -3432,6 +3503,7 @@
         <xs:element name="step" type="pathStepType" />
         <xs:element name="home" type="emptyType" />
       </xs:choice>
+      <xs:element name="again" type="emptyType" minOccurs="0" />
     </xs:sequence>
     <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
   </xs:complexType>

@@ -62,6 +62,7 @@ function moveAgain() {
     <xsl:value-of select="concat('&#10;// A ', $who, ' stands still.&#10;function stop(', $who, ') {&#10;')" />
     <xsl:if test="$walking"><xsl:text>  walker.walk = undefined;&#10;</xsl:text></xsl:if>
     <xsl:value-of select="concat('  ', $who, '.velocityX = 0;&#10;  ', $who, '.velocityY = 0;&#10;')" />
+    <xsl:if test="$followers//stop or $followers/ancestor::group/*[self::timers or self::actions or self::collisions]//stop"><xsl:value-of select="concat('  ', $who, '.onPath = undefined;&#10;')" /></xsl:if>
     <xsl:if test="$accelerating and not($walking)"><xsl:text>  thing.accelerationX = 0;
   thing.accelerationY = 0;
 </xsl:text></xsl:if>

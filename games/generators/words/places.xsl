@@ -56,6 +56,48 @@
     <found class="{@class}"><xsl:copy-of select="distance | sees | seen" /><trigger who="other" action="{@action}" /></found>
   </xsl:template>
 
+  <!-- A step of a path that goes one way for so many tiles, of the map that those
+       on it walk, or so many seconds is so far across and down; one that stands is
+       nowhere on, and <stand> so long. -->
+  <xsl:template match="path/step[seconds or tiles]" mode="places">
+    <xsl:variable name="followers" select="//follow[@path = current()/../@name]" />
+    <xsl:variable name="maps" select="($followers[not(@object)]/ancestor::*[self::object or self::group] | //*[self::object or self::group or self::member][@name = $followers/@object]/ancestor-or-self::*)/maze/@map" />
+    <xsl:variable name="tile" select="//map[@name = $maps]/tile" />
+    <xsl:variable name="way" select="@direction" />
+    <xsl:variable name="far">
+      <xsl:call-template name="times">
+        <xsl:with-param name="one" select="tiles | seconds" />
+        <xsl:with-param name="other" select="$tile[1]/width[current()/tiles][$way = 'left' or $way = 'right'] | $tile[1]/height[current()/tiles][$way = 'up' or $way = 'down'] | ../speed[current()/seconds]" />
+        <xsl:with-param name="back" select="$way = 'left' or $way = 'up'" />
+      </xsl:call-template>
+    </xsl:variable>
+    <step>
+      <xsl:choose>
+        <xsl:when test="not($way)"><x>0</x><y>0</y><stand><xsl:copy-of select="seconds/node()" /></stand></xsl:when>
+        <xsl:when test="tiles and (not($tile) or $tile[normalize-space(width) != normalize-space($tile[1]/width) or normalize-space(height) != normalize-space($tile[1]/height)])"><xsl:copy-of select="@direction | tiles" /></xsl:when>
+        <xsl:when test="$way = 'left' or $way = 'right'"><x><xsl:copy-of select="$far" /></x><y>0</y></xsl:when>
+        <xsl:otherwise><x>0</x><y><xsl:copy-of select="$far" /></y></xsl:otherwise>
+      </xsl:choose>
+      <xsl:apply-templates select="node()[not(self::tiles or self::seconds)]" mode="places" />
+    </step>
+  </xsl:template>
+  <!-- one value by another, worked out when both are only numbers -->
+  <xsl:template name="times">
+    <xsl:param name="one" />
+    <xsl:param name="other" />
+    <xsl:param name="back" />
+    <xsl:choose>
+      <xsl:when test="not($one/* or $other/*) and string(number($one)) != 'NaN' and string(number($other)) != 'NaN'"><xsl:value-of select="format-number($one * $other * (1 - 2 * $back), '0.####')" /></xsl:when>
+      <xsl:otherwise>
+        <multiply>
+          <value><xsl:copy-of select="$one/node()" /></value>
+          <value><xsl:copy-of select="$other/node()" /></value>
+          <xsl:if test="$back"><value>-1</value></xsl:if>
+        </multiply>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <!-- How fast air, water or ground flows is two numbers of the thing it is of:
        <variable name="flow-x">, and belt.flow.x is belt.flow-x. -->
   <xsl:template match="object[*/flow] | group[*/flow] | member[*/flow]" mode="places">
@@ -78,7 +120,7 @@
   <xsl:template match="text()[contains(., 'flow.x') or contains(., 'flow.y')][not(parent::content)]" mode="places"><xsl:value-of select="concat(substring-before(., 'flow.'), 'flow-', substring-after(., 'flow.'))" /></xsl:template>
 
   <xsl:key name="named-of-class" match="objects//*[self::object or self::group or self::member][@name]" use="@class" />
-  <xsl:template match="chase/@class | aim/@class | hunt/@class" mode="places">
+  <xsl:template match="chase/@class | aim/@class | hunt/@class | avoid/@class | flock/@class | flock/toward/@class | flock/from/@class" mode="places">
     <xsl:variable name="named" select="key('named-of-class', .)" />
     <xsl:choose>
       <xsl:when test="$named and not($named/@name != $named[1]/@name)"><xsl:attribute name="object"><xsl:value-of select="$named[1]/@name" /></xsl:attribute></xsl:when>

@@ -2071,6 +2071,42 @@ namespace xge
 		}
 	}
 
+	Vector2f Game::tilesAlong(const Object& object, Direction way, float tiles)
+	{
+		const Maze* maze = mazeOf(object);
+		if (!maze) { return {}; }
+		const Vector2f tile = mazeGrid(objects, maze->map).tile;
+		const Vector2f step = stepToward(way, tiles);
+		return { step.x * tile.x, step.y * tile.y };
+	}
+
+	std::optional<Vector2f> Game::wayRound(const Object& walker, Vector2f to, const CmdChase& chase)
+	{
+		const Vector2f size = sizeOf(walker);
+		const Vector2f whole{ std::ceil(size.x), std::ceil(size.y) };
+		const float tile = chase.avoidTile > 0.0f ? chase.avoidTile : std::max({ whole.x, whole.y, 1.0f });
+		const auto here = std::find_if(grounds.begin(), grounds.end(), [&](const Around& each)
+			{
+				return each.objClass == chase.avoidClass && each.object == chase.avoidObject && each.walker == whole && each.tile == tile;
+			});
+		Around& around = here != grounds.end() ? *here : grounds.emplace_back(Around{ chase.avoidClass, chase.avoidObject, whole, tile, 0,
+			OpenGround{ { getWindowDesc().width, getWindowDesc().height }, whole, tile } });
+
+		// What is in the way is looked at once until something in play changes.
+		if (around.stage != stage)
+		{
+			around.stage = stage;
+			std::vector<Box> boxes;
+			for (const Object& object : objects)
+			{
+				if (!(chase.avoidObject.empty() ? object.objClass == chase.avoidClass : object.named(chase.avoidObject))) { continue; }
+				if ((object.collisionsOn || !object.kind->collisionData.written) && isShown(object)) { boxes.push_back({ object.position, sizeOf(object) }); }
+			}
+			around.ground.blockedBy(std::move(boxes));
+		}
+		return around.ground.toward(middleOf(walker), to);
+	}
+
 	void Game::applyPaths(float seconds)
 	{
 		CommandExecutor executor(*this);
@@ -2096,13 +2132,15 @@ namespace xge
 			// (the object put on it) and the rest goes on along the next leg.
 			const float t = seconds;
 			float budget = path.speed * t;
+			bool begunAgain = false;
 			while (onPath && onPath->leg < path.steps.size())
 			{
 				PathStep& leg = path.steps[onPath->leg];
 				if (!onPath->legStarted)
 				{
 					onPath->legStarted = true;
-					onPath->left = leg.by;
+					onPath->left = leg.tilesToward ? tilesAlong(object, *leg.tilesToward, leg.tiles) : leg.by;
+					onPath->standing = leg.seconds;
 					onPath->bendLeft = leg.bend;
 					if (leg.liveX) { onPath->left.x = stepHalf(*leg.liveX, object); }
 					if (leg.liveY) { onPath->left.y = stepHalf(*leg.liveY, object); }
@@ -2128,6 +2166,35 @@ namespace xge
 					// The commands may have ended the path, or moved the parts.
 					onPath = objectParts.onPaths.find(object.id);
 					if (!onPath) { break; }
+				}
+
+				if (leg.again)
+				{
+					// Once a step at most: a path of no length would never end.
+					onPath->leg = 0;
+					onPath->legStarted = false;
+					if (begunAgain)
+					{
+						object.velocity = {};
+						moving = true;
+						break;
+					}
+					begunAgain = true;
+					continue;
+				}
+
+				if (onPath->standing > 0.0f)
+				{
+					const float stood = std::min(onPath->standing, budget / path.speed);
+					onPath->standing -= stood;
+					budget -= stood * path.speed;
+					if (onPath->standing > kTimeSlack)
+					{
+						object.velocity = {};
+						moving = true;
+						break;
+					}
+					onPath->standing = 0.0f;
 				}
 
 				// What is left of this leg: the rest of a step, or the way home

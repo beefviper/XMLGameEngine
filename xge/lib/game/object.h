@@ -2184,6 +2184,7 @@ namespace xge
 			float bendLeft{};
 			bool legStarted{ false };
 			float wait{};
+			float standing{};
 		};
 
 		// The looks <become> switches between: each named sprite as the window

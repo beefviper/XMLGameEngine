@@ -379,6 +379,16 @@ namespace xge
 			}
 		}
 
+		void sayChases(xmlNode* from, const std::string& method)
+		{
+			for (xmlNode* node = from->children; node; node = node->next)
+			{
+				if (node->type != XML_ELEMENT_NODE) { continue; }
+				if (xmlStrEqual(node->name, xml("chase"))) { sayMethod(node, method); }
+				sayChases(node, method);
+			}
+		}
+
 		// Each named computer's, whose numbers for another way go.
 		void sayLookaheads(xmlNode* game, Lookahead how)
 		{
@@ -429,6 +439,7 @@ namespace xge
 		void sayMethods(const GenerateRequest& request, xmlNode* game)
 		{
 			if (request.search) { saySearches(game, nameIn(kSearchNames, *request.search)); }
+			if (request.chase) { sayChases(game, nameIn(kChaseNames, *request.chase)); }
 			if (request.lookahead) { sayLookaheads(game, *request.lookahead); }
 			if (request.sums.directions || request.sums.distances) { saySums(request.sums, game); }
 			if (!request.physics && !request.nearWay) { return; }

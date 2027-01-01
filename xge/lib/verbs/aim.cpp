@@ -7,11 +7,11 @@
 #include "game/game.h"
 #include "load/check.h"
 #include "load/reading.h"
+#include "play/chasing.h"
 #include "play/geometry.h"
 #include "play/verbs.h"
 
 #include <algorithm>
-#include <cmath>
 #include <stdexcept>
 #include <string>
 
@@ -52,31 +52,6 @@ namespace xge
 		if (!found) { checkObject(checking, aim.lead, "<aim> > <lead>"); }
 	}
 
-	// Where a shot at `speed` from `from` meets a target at `at` moving at
-	// `velocity`: the nearest time t with |at + velocity t - from| = speed t.
-	// None when the target outruns it, and then the shot goes at where it is.
-	static Vector2f ledTo(Vector2f from, Vector2f at, Vector2f velocity, float speed)
-	{
-		const Vector2f gap = at - from;
-		const float a = velocity.x * velocity.x + velocity.y * velocity.y - speed * speed;
-		const float b = 2.0f * (gap.x * velocity.x + gap.y * velocity.y);
-		const float c = gap.x * gap.x + gap.y * gap.y;
-		float t = -1.0f;
-		if (std::abs(a) < 0.0001f) { t = b < 0.0f ? -c / b : -1.0f; }
-		else
-		{
-			const float under = b * b - 4.0f * a * c;
-			if (under >= 0.0f)
-			{
-				const float root = std::sqrt(under);
-				const float first = (-b - root) / (2.0f * a);
-				const float second = (-b + root) / (2.0f * a);
-				t = first > 0.0f && (first < second || second <= 0.0f) ? first : second;
-			}
-		}
-		return t > 0.0f ? at + velocity * t : at;
-	}
-
 	// Turns to the nearest of `target` in play: the next shots go straight at
 	// where its middle is now, and the object faces that way (to the nearest
 	// of the four, or exactly, if it has a heading). Lined, only along one of
@@ -89,7 +64,7 @@ namespace xge
 		Vector2f at = middleOf(*other);
 		if (!command.lead.empty())
 		{
-			if (const Object* shot = game.find(command.lead)) { at = ledTo(middleOf(object), at, other->velocity, lengthOf(game.startOf(*shot).velocity)); }
+			if (const Object* shot = game.find(command.lead)) { at = meetingPoint(middleOf(object), at, other->velocity, lengthOf(game.startOf(*shot).velocity)); }
 		}
 		auto way = wayTo(middleOf(object), at);
 		if (!way) { return !command.lined; }

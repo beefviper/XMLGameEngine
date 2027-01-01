@@ -7,6 +7,7 @@
 
 #include "game/computer.h"
 #include "play/physics.h"
+#include "play/chasing.h"
 #include "play/search.h"
 #include "play/sums.h"
 
@@ -44,6 +45,7 @@ namespace xge
 		GivenSums sums{};
 		std::optional<WaySearch> search{};
 		std::optional<Lookahead> lookahead{};
+		std::optional<ChaseWay> chase{};
 		bool answers{ false };             // not the program: what the game's tests ask of it (tests/answers.cpp)
 	};
 

@@ -236,6 +236,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/verbs.cpp`, `play/executor.cpp` | what several verbs and the frame do to an object; running a list of commands by their verbs |
 | | `play/maze.cpp` | walking a map's tiles |
 | | `play/search.cpp` | the shortest way through them, by any of [four searches](#four-searches) |
+| | `play/chasing.cpp` | the [ways to chase](commands.md#ways-to-chase), and the map of ways round what is in the way (`OpenGround`) |
 | | `play/fields.cpp` | a field claimed by drawing lines: its polygons and picture, its riders, closing a line |
 | | `play/nearby.*` | [what is near](#what-is-near) enough to be looked at |
 | | `play/ripple.*` | a formation that goes [one at a time](collisions.md#lockstep) |

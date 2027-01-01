@@ -14,22 +14,25 @@
   <xsl:key name="sent" match="follow[@object]" use="@object" />
   <xsl:variable name="followers" select="$kinds[(. | ancestor::group)/*[self::timers or self::actions or self::collisions]//follow[not(@object)] or key('sent', @name) or key('sent', ancestor::group/@name)]" />
   <!-- the ways that begin somewhere, wait, bend, lead home or have things to do -->
-  <xsl:variable name="routes" select="/game/paths/path[@name = //follow/@path][start or @way or step/bend or home] | /game/paths[//follow/*]/path[@name = //follow/@path]" />
+  <xsl:variable name="routes" select="/game/paths/path[@name = //follow/@path][start or @way or step/bend or step/stand or home or again] | /game/paths[//follow/*]/path[@name = //follow/@path]" />
   <xsl:variable name="bent" select="$routes/step/bend" />
   <xsl:variable name="homeward" select="$routes/home" />
+  <xsl:variable name="stands" select="$routes/step/stand" />
+  <xsl:variable name="over-again" select="$routes/again" />
   <!-- what goes about by itself too is not where it starts when it is sent -->
-  <xsl:variable name="strays" select="$walkers[$homeward]" />
+  <xsl:variable name="strays" select="($walkers | $kinds[.//chase or .//flock])[$homeward]" />
   <xsl:variable name="staggered" select="//follow/stagger" />
 
-  <xsl:template match="game/paths | paths/path | path/@name | path/speed | path/start | start[parent::path]/* | path/step | step/x | step/y | step/bend | path/home[not(* or @*)] | path/@way | step/@live | follow | follow/@path | follow/@object | follow/stagger | follow/nearest" mode="knows" />
+  <xsl:template match="game/paths | paths/path | path/@name | path/speed | path/start | start[parent::path]/* | path/step | step/x | step/y | step/bend | step/stand | path/again | path/home[not(* or @*)] | path/@way | step/@live | follow | follow/@path | follow/@object | follow/stagger | follow/nearest" mode="knows" />
   <xsl:template match="path/step" mode="knows" priority="1">
     <xsl:choose>
-      <xsl:when test="*[not(self::x or self::y or self::bend)]">with something to do on the way, that none who goes it sets off on alone</xsl:when>
+      <xsl:when test="tiles">of tiles of no one size</xsl:when>
+      <xsl:when test="*[not(self::x or self::y or self::bend or self::stand)]">with something to do on the way, that none who goes it sets off on alone</xsl:when>
       <xsl:when test="not(@live) and .//*[not(*)][self::self or contains(., '.') and string(number(.)) = 'NaN']">as far as something is</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="path/home" mode="knows" priority="1">
-    <xsl:if test="$followers[velocity or ancestor::group/velocity or .//move or parent::map]">to where one was that also goes by itself</xsl:if>
+    <xsl:if test="$followers[(velocity or ancestor::group/velocity) and not(.//chase or .//flock) or .//move or parent::map]">to where one was that also goes by itself</xsl:if>
   </xsl:template>
   <xsl:template match="follow[@object]" mode="knows" priority="1">
     <xsl:choose>
@@ -55,6 +58,7 @@
       <xsl:if test="$routes/start">where from, </xsl:if>
       <xsl:text>and each step across and down</xsl:text>
       <xsl:if test="$bent">, and by how&#10;&#9;// many degrees it bends</xsl:if>
+      <xsl:if test="$stands">; a stand is so many seconds</xsl:if>
       <xsl:text>.&#10;</xsl:text>
     </xsl:if>
     <xsl:for-each select="paths/path[@name = //follow/@path]">
@@ -74,13 +78,13 @@
           <xsl:otherwise>
             <xsl:text>{ </xsl:text><xsl:if test="$routes">{ </xsl:if><xsl:apply-templates select="x" mode="value" /><xsl:if test="not(x)">0</xsl:if>
             <xsl:text>, </xsl:text><xsl:apply-templates select="y" mode="value" /><xsl:if test="not(y)">0</xsl:if><xsl:text> }</xsl:text>
-            <xsl:if test="$routes"><xsl:for-each select="bend">, <xsl:apply-templates select="." mode="value" /></xsl:for-each> }</xsl:if>
+            <xsl:if test="$routes"><xsl:for-each select="bend">, <xsl:apply-templates select="." mode="value" /></xsl:for-each><xsl:for-each select="stand">, <xsl:if test="$bent">0, </xsl:if><xsl:apply-templates select="." mode="value" /></xsl:for-each> }</xsl:if>
           </xsl:otherwise>
         </xsl:choose>
         <xsl:if test="$routes">,<xsl:if test="@live"> // across: worked out as one sets off</xsl:if></xsl:if>
       </xsl:for-each>
       <xsl:choose><xsl:when test="$routes"><xsl:text>&#10;&#9;</xsl:text></xsl:when><xsl:otherwise><xsl:text> </xsl:text></xsl:otherwise></xsl:choose>
-      <xsl:text>} };&#10;</xsl:text>
+      <xsl:text>}</xsl:text><xsl:if test="again">, true</xsl:if><xsl:text> };&#10;</xsl:text>
     </xsl:for-each>
   </xsl:template>
 
@@ -95,11 +99,12 @@ struct Path
 </xsl:if>
     <xsl:if test="$routes">
 // A step of a way: so far across and down<xsl:if test="$bent">, along an arc that turns so many
-// degrees clockwise</xsl:if><xsl:if test="$homeward">, or home to where the one on it <xsl:choose><xsl:when test="$strays">starts</xsl:when><xsl:otherwise>set off</xsl:otherwise></xsl:choose></xsl:if>.
+// degrees clockwise</xsl:if><xsl:if test="$homeward">, or home to where the one on it <xsl:choose><xsl:when test="$strays">starts</xsl:when><xsl:otherwise>set off</xsl:otherwise></xsl:choose></xsl:if><xsl:if test="$stands">, or a stand of so many seconds</xsl:if>.
 struct Step
 {
 	sf::Vector2f by;
 <xsl:if test="$bent">	float bend = 0;
+</xsl:if><xsl:if test="$stands">	float stand = 0;
 </xsl:if><xsl:if test="$homeward">	bool home = false;
 </xsl:if>};
 <xsl:if test="$homeward">inline const Step toHome{ .by = {}, .home = true };
@@ -110,7 +115,8 @@ struct Path
 	float speed;
 <xsl:if test="$routes/start">	std::optional&lt;sf::Vector2f&gt; start; // where one is put as it is sent
 </xsl:if>	std::vector&lt;Step&gt; steps;
-};
+<xsl:if test="$over-again">	bool again = false; // from its first step, after its last
+</xsl:if>};
 </xsl:if>
   </xsl:template>
   <xsl:template name="path-fields">
@@ -118,6 +124,7 @@ struct Path
       <xsl:when test="$routes">
         <xsl:text>&#9;const Path* path = nullptr; // the one it is on&#10;&#9;int step = -1; // which of its steps, and what is left of that&#10;&#9;sf::Vector2f left;&#10;</xsl:text>
         <xsl:if test="$bent">&#9;float bend = 0;&#10;</xsl:if>
+        <xsl:if test="$stands">&#9;float stand = 0; // how long it still stands&#10;</xsl:if>
         <xsl:if test="$staggered">&#9;float delay = 0; // before it sets off&#10;</xsl:if>
         <xsl:if test="$homeward">&#9;sf::Vector2f home; // where it <xsl:choose><xsl:when test="$strays">starts</xsl:when><xsl:otherwise>was when it was sent</xsl:otherwise></xsl:choose><xsl:text>&#10;</xsl:text></xsl:if>
       </xsl:when>
@@ -259,6 +266,7 @@ inline void follow(Thing&amp; thing, const Path&amp; path<xsl:if test="$staggere
 	thing.step = -1;
 	thing.left = {};
 <xsl:if test="$bent">	thing.bend = 0;
+</xsl:if><xsl:if test="$stands">	thing.stand = 0;
 </xsl:if><xsl:if test="$staggered">	thing.delay = delay;
 </xsl:if>	thing.velocity = {};
 <xsl:if test="$homeward and not($strays)">	thing.home = thing.position;
@@ -330,13 +338,22 @@ inline sf::Vector2f alongArc(sf::Vector2f by, float bend, float share)
 		return;
 	}
 </xsl:if>	float further = thing.path->speed * seconds;
-	while (thing.path)
+<xsl:if test="$over-again">	bool begunAgain = false;
+</xsl:if>	while (thing.path)
 	{
 		const int steps = static_cast&lt;int&gt;(thing.path->steps.size());
-<xsl:if test="$homeward">		const bool homeward = thing.step >= 0 &amp;&amp; thing.path->steps[static_cast&lt;std::size_t&gt;(thing.step)].home;
+<xsl:if test="$stands">		if (thing.stand > 0)
+		{
+			const float stood = std::min(thing.stand, further / thing.path->speed);
+			thing.stand -= stood;
+			further -= stood * thing.path->speed;
+			if (thing.stand > slack) { return; }
+			thing.stand = 0;
+		}
+</xsl:if><xsl:if test="$homeward">		const bool homeward = thing.step >= 0 &amp;&amp; thing.path->steps[static_cast&lt;std::size_t&gt;(thing.step)].home;
 		if (homeward) { thing.left = thing.home - thing.position; }
 </xsl:if>		const float distance = <xsl:choose><xsl:when test="$bent">arcLength(thing.left, thing.bend)</xsl:when><xsl:otherwise>thing.left.length()</xsl:otherwise></xsl:choose>;
-		const bool stopsHere = thing.step + 1 == steps<xsl:if test="$homeward"> &amp;&amp; !homeward</xsl:if>;
+		const bool stopsHere = thing.step + 1 == steps<xsl:if test="$homeward"> &amp;&amp; !homeward</xsl:if><xsl:if test="$over-again"> &amp;&amp; !thing.path->again</xsl:if>;
 		if (distance >= 0.001f &amp;&amp; (distance > further || stopsHere))
 		{
 			const float share = std::min(further / distance, 1.0f);
@@ -349,14 +366,23 @@ inline sf::Vector2f alongArc(sf::Vector2f by, float bend, float share)
 		}
 		thing.position += thing.left;
 		further -= distance;
-		if (++thing.step == steps) // at its end
+<xsl:if test="$over-again">		if (++thing.step == steps &amp;&amp; thing.path->again)
 		{
+			thing.step = begunAgain ? -1 : 0;
+			thing.left = {};
+			if (begunAgain) { return; } // once a frame: it may go nowhere
+			begunAgain = true;
+		}
+		if (thing.step == steps) // at its end
+</xsl:if><xsl:if test="not($over-again)">		if (++thing.step == steps) // at its end
+</xsl:if>		{
 			thing.path = nullptr;
 			return;
 		}
 		const Step&amp; step = thing.path->steps[static_cast&lt;std::size_t&gt;(thing.step)];
 		thing.left = step.by;
 <xsl:if test="$bent">		thing.bend = step.bend;
+</xsl:if><xsl:if test="$stands">		thing.stand = step.stand;
 </xsl:if><xsl:if test="$routes/@way">		atStep();
 </xsl:if>	}
 }

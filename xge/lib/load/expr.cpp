@@ -687,7 +687,25 @@ namespace xge
 			{
 				PathStep step;
 				step.home = writtenStep.home;
-				if (!writtenStep.home)
+				step.again = writtenStep.again;
+				const auto above0 = [&](const WrittenValue& value, const char* tag)
+				{
+					const float number = evaluate(value, where + " > <step> > <" + tag + ">");
+					if (!(number > 0.0f)) { throw std::runtime_error(where + " > <step> > <" + tag + ">: " + formatDisplayNumber(number) + " is not above 0"); }
+					return number;
+				};
+				if (writtenStep.tiles)
+				{
+					step.tilesToward = writtenStep.toward;
+					step.tiles = above0(*writtenStep.tiles, "tiles");
+				}
+				if (writtenStep.seconds)
+				{
+					const float seconds = above0(*writtenStep.seconds, "seconds");
+					if (writtenStep.toward) { step.by = stepToward(*writtenStep.toward, path.speed * seconds); }
+					else { step.seconds = seconds; }
+				}
+				if (!writtenStep.home && !writtenStep.again)
 				{
 					// A half that names something that changes, or the
 					// follower (self), is worked out as the step sets off.
@@ -707,8 +725,11 @@ namespace xge
 						}
 						into = evaluate(value, where + " > <step>");
 					};
-					half(writtenStep.x, step.by.x, step.liveX);
-					half(writtenStep.y, step.by.y, step.liveY);
+					if (!writtenStep.tiles && !writtenStep.seconds)
+					{
+						half(writtenStep.x, step.by.x, step.liveX);
+						half(writtenStep.y, step.by.y, step.liveY);
+					}
 					if (writtenStep.bend)
 					{
 						step.bend = evaluate(*writtenStep.bend, where + " > <step> > <bend>");

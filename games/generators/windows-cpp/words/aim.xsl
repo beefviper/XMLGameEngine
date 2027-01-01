@@ -56,28 +56,8 @@
   <xsl:template match="aim" mode="verb">
     <xsl:variable name="turns" select="$aimers/heading" />
     <xsl:if test="//aim/lead">
+      <xsl:call-template name="meeting-place" />
       <xsl:text>
-// Where a shot that fast, from the middle of the one, meets the middle of the other
-// as it goes now: where it is, if it outruns the shot.
-inline sf::Vector2f meetingPlace(const Thing&amp; from, const Thing&amp; other, float speed)
-{
-	const sf::Vector2f way = towards(from, other);
-	const sf::Vector2f its = other.velocity;
-	const float a = its.x * its.x + its.y * its.y - speed * speed;
-	const float b = 2 * (way.x * its.x + way.y * its.y);
-	const float c = way.x * way.x + way.y * way.y;
-	const float under = b * b - 4 * a * c;
-	float time = 0;
-	if (std::abs(a) &lt; 0.0001f) { time = b &lt; 0 ? -c / b : 0; }
-	else if (under &gt;= 0)
-	{
-		const float first = (-b - std::sqrt(under)) / (2 * a);
-		const float second = (-b + std::sqrt(under)) / (2 * a);
-		time = first &gt; 0 &amp;&amp; (first &lt; second || second &lt;= 0) ? first : second;
-	}
-	return other.position + other.size / 2.0f + its * std::max(0.0f, time);
-}
-
 // At where the other will be when a shot that fast gets there.
 inline void aim(Thing&amp; thing, const Thing* other, float shotSpeed)
 {
@@ -116,5 +96,30 @@ inline bool aimLined(Thing&amp; thing, const Thing* other, float within)
 }
 </xsl:text>
     </xsl:if>
+  </xsl:template>
+
+  <xsl:template name="meeting-place">
+    <xsl:text>
+// Where something that fast, from the middle of the one, meets the middle of the other
+// as it goes now: where it is, if it gets away.
+inline sf::Vector2f meetingPlace(const Thing&amp; from, const Thing&amp; other, float speed)
+{
+	const sf::Vector2f way = towards(from, other);
+	const sf::Vector2f its = other.velocity;
+	const float a = its.x * its.x + its.y * its.y - speed * speed;
+	const float b = 2 * (way.x * its.x + way.y * its.y);
+	const float c = way.x * way.x + way.y * way.y;
+	const float under = b * b - 4 * a * c;
+	float time = 0;
+	if (std::abs(a) &lt; 0.0001f) { time = b &lt; 0 ? -c / b : 0; }
+	else if (under &gt;= 0)
+	{
+		const float first = (-b - std::sqrt(under)) / (2 * a);
+		const float second = (-b + std::sqrt(under)) / (2 * a);
+		time = first &gt; 0 &amp;&amp; (first &lt; second || second &lt;= 0) ? first : second;
+	}
+	return other.position + other.size / 2.0f + its * std::max(0.0f, time);
+}
+</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

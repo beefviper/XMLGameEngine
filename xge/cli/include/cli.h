@@ -10,6 +10,7 @@
 #include "game/computer.h"
 #include "play/physics.h"
 #include "play/sums.h"
+#include "play/chasing.h"
 #include "play/search.h"
 #include "window/window.h"
 #include "xml/document.h"
@@ -105,6 +106,8 @@ namespace xge
 		GivenSums sums;
 		// --search NAME: how a hunter finds its way through a maze.
 		std::optional<WaySearch> search;
+		// --chase NAME: how a chaser heads for its quarry.
+		std::optional<ChaseWay> chase;
 		// --lookahead NAME: how a computer looks ahead at a board.
 		std::optional<Lookahead> lookahead;
 

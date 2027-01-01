@@ -138,6 +138,17 @@ inline bool overlapping(const Thing&amp; one, const Thing&amp; other)
 	return one.position.x &lt; other.position.x + other.size.x &amp;&amp; other.position.x &lt; one.position.x + one.size.x
 		&amp;&amp; one.position.y &lt; other.position.y + other.size.y &amp;&amp; other.position.y &lt; one.position.y + one.size.y;
 }
+</xsl:if><xsl:if test="$asks-what-is-on-it">
+// Whether any of those in the game is on it now.
+template &lt;typename Things&gt;
+bool isOnAny(const Thing&amp; thing, const Things&amp; things)
+{
+	return std::any_of(things.begin(), things.end(), [&amp;thing](const auto&amp; each)
+		{
+			const Thing&amp; other = itself(each);
+			return other.visible<xsl:if test="$rooms"> &amp;&amp; other.here</xsl:if> &amp;&amp; &amp;other != &amp;thing &amp;&amp; overlapping(thing, other);
+		});
+}
 </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

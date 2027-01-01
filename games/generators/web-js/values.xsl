@@ -76,8 +76,8 @@
   </xsl:template>
 
   <!-- The value of a verb that says how besides: 90 in <hunt>90<search /></hunt>. -->
-  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //hunt/with | //hunt/retreat | //throw/fade | //chase/near | //chase/*[self::distance or self::sees or self::seen or self::remembered] | //noise/past | //hop/seconds | //light/past | //hole/rough | //move/wait" />
-  <xsl:template match="hunt | wander | chase | hop | light | hole | noise | throw | move[wait]" mode="lead-value">
+  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //hunt/with | //hunt/retreat | //throw/fade | //chase/near | //chase/avoid | //flock/*[self::near or self::apart or self::alike or self::together or self::toward or self::from] | //chase/*[self::distance or self::sees or self::seen or self::remembered] | //noise/past | //hop/seconds | //light/past | //hole/rough | //move/wait" />
+  <xsl:template match="hunt | wander | chase | flock | hop | light | hole | noise | throw | move[wait]" mode="lead-value">
     <xsl:variable name="value" select="*[count(. | $hows) != count($hows)][1]" />
     <xsl:variable name="text" select="normalize-space(text()[normalize-space(.) != ''][1])" />
     <xsl:choose>
@@ -224,8 +224,8 @@ function between(low, high) {
     </xsl:if>
     <xsl:if test="$twisted and not($chances)"><xsl:call-template name="seeded" /></xsl:if>
     <xsl:call-template name="random-functions" />
-    <xsl:if test="//aim | //chase | //seek | //pull | //throw | //sight | //noise | //distance | //condition[@distance]"><xsl:call-template name="rough-distance" /></xsl:if>
-    <xsl:if test="//sine | //cosine | //tangent | //deflect | $kinds[heading]//fire | $drawn/heading or $hinged or //thrust or $lined[ancestor::*/heading] or $tabled and (//aim | //chase | //seek | //pull | //throw | //sight | //heading)">
+    <xsl:if test="//aim | //chase | //flock | //seek | //pull | //throw | //sight | //noise | //distance | //condition[@distance]"><xsl:call-template name="rough-distance" /></xsl:if>
+    <xsl:if test="//sine | //cosine | //tangent | //deflect | $kinds[heading]//fire | $drawn/heading or $hinged or //thrust or $lined[ancestor::*/heading] or $tabled and (//aim | //chase | //flock | //seek | //pull | //throw | //sight | //heading)">
       <xsl:choose>
         <xsl:when test="$tabled"><xsl:call-template name="table-of-sines" /></xsl:when>
         <xsl:otherwise><xsl:text>

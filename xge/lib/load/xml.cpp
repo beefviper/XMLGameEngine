@@ -1335,20 +1335,40 @@ namespace xge
 					step.home = true;
 					path.steps.push_back(std::move(step));
 				}
+				else if (name == "again")
+				{
+					if (child->getNextSibling()) { fail(where + " > <again>", "starts the path over, so nothing after it is ever flown"); }
+					WrittenPathStep step;
+					step.again = true;
+					path.steps.push_back(std::move(step));
+				}
 				else
 				{
 					const std::string here = where + " > <step>";
 					WrittenPathStep step;
-					step.x = readValueOf(*child, "x", here);
-					step.y = readValueOf(*child, "y", here);
+					const std::string direction = child->getAttribute("direction");
+					if (!direction.empty()) { step.toward = directionFromName(direction, "step"); }
 
-					// The commands come after the <x>, the <y> and any <bend>.
+					// The commands come after how far it goes.
 					std::unique_ptr<XmlNode> first = child->getFirstChild();
-					while (first && (first->getName() == "x" || first->getName() == "y" || first->getName() == "bend"))
+					bool across = false;
+					bool down = false;
+					for (; first; first = first->getNextSibling())
 					{
-						if (first->getName() == "bend") { step.bend = readValue(*first, here + " > <bend>"); }
-						first = first->getNextSibling();
+						const std::string tag = first->getName();
+						const std::string inside = here + " > <" + tag + ">";
+						if (tag == "x") { step.x = readValue(*first, inside); across = true; }
+						else if (tag == "y") { step.y = readValue(*first, inside); down = true; }
+						else if (tag == "bend") { step.bend = readValue(*first, inside); }
+						else if (tag == "tiles") { step.tiles = readValue(*first, inside); }
+						else if (tag == "seconds") { step.seconds = readValue(*first, inside); }
+						else { break; }
 					}
+					const bool counted = step.tiles || step.seconds;
+					if (counted && (across || down)) { fail(here, "goes <x> and <y>, or so many <tiles> or <seconds> one way; not both"); }
+					if (!counted && !(across && down)) { fail(here, "needs its <x> and <y>, or its <tiles> or <seconds>"); }
+					if (!counted && step.toward) { fail(here, "has direction= and an <x> and <y>, which say the way themselves"); }
+					if (step.tiles && !step.toward) { fail(here, "needs direction= with its <tiles>"); }
 					step.commands = readCommands(std::move(first), here);
 					path.steps.push_back(std::move(step));
 				}

@@ -355,6 +355,11 @@ namespace xge
 						hunt->partner = names_.object(hunt->partner, context);
 						hunt->retreat = names_.object(hunt->retreat, context);
 					}
+					if (WrittenChase* chase = std::get_if<WrittenChase>(&command.own)) { chase->avoidObject = names_.object(chase->avoidObject, context); }
+					if (WrittenFlock* flock = std::get_if<WrittenFlock>(&command.own))
+					{
+						for (WrittenFlock::Pull& pull : flock->pulls) { pull.object = names_.object(pull.object, context); }
+					}
 					command.scene = names_.scene(command.scene, context);
 					if (!command.way.empty() && !context.scene.empty())
 					{
@@ -765,7 +770,10 @@ namespace xge
 				{
 					resolve.value(step.x, game);
 					resolve.value(step.y, game);
-					if (step.bend) { resolve.value(*step.bend, game); }
+					for (auto* each : { &step.bend, &step.tiles, &step.seconds })
+					{
+						if (*each) { resolve.value(**each, game); }
+					}
 					resolve.commands(step.commands, game);
 				}
 			}

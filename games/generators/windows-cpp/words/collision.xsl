@@ -365,18 +365,7 @@
 // or what it stood on may have gone</xsl:if>.
 inline bool moving(const Thing&amp; thing) { return <xsl:call-template name="motion"><xsl:with-param name="thing" select="'thing'" /></xsl:call-template> != sf::Vector2f{} || thing.position != thing.was<xsl:if test="//ride"> || thing.rode</xsl:if><xsl:if test="$reshaped"> || thing.picture != thing.showed</xsl:if>; }
 </xsl:if>
-<xsl:if test="not($walkers or $mirrors)"><xsl:call-template name="side-type" /></xsl:if><xsl:if test="$walkers or $touch-rules[not(@class) or @class = ../../preceding::*/@class]/../parent::*[preceding::*[self::object or self::group]] or $met-back or $round">
-inline Side opposite(Side side)
-{
-	switch (side)
-	{
-	case Side::Left: return Side::Right;
-	case Side::Right: return Side::Left;
-	case Side::Top: return Side::Bottom;
-	default: return Side::Top;
-	}
-}
-</xsl:if>
+<xsl:if test="not($walkers or $mirrors)"><xsl:call-template name="side-type" /></xsl:if><xsl:if test="$walkers or $touch-rules[not(@class) or @class = ../../preceding::*/@class]/../parent::*[preceding::*[self::object or self::group]] or $met-back or $round"><xsl:call-template name="opposite-side" /></xsl:if>
 <xsl:if test="$small-steps and $touches"><xsl:call-template name="stepped-verbs" /></xsl:if><xsl:if test="$touch-rules"><xsl:if test="not($whole)">
 // When two things meet, and on which side of the first.
 struct Meeting
@@ -939,6 +928,18 @@ inline Way drawnWay(const Thing&amp; thing, const Thing&amp; other, Side side)
 	}
 	out /= std::hypot(out.x, out.y);
 	return { out, <xsl:choose><xsl:when test="//knock">howDeep(thing, other, out)</xsl:when><xsl:otherwise>0</xsl:otherwise></xsl:choose><xsl:if test="$swinging">, point.value_or(other.position + other.size / 2.0f)</xsl:if> };
+}
+</xsl:template>
+  <xsl:template name="opposite-side">
+inline Side opposite(Side side)
+{
+	switch (side)
+	{
+	case Side::Left: return Side::Right;
+	case Side::Right: return Side::Left;
+	case Side::Top: return Side::Bottom;
+	default: return Side::Top;
+	}
 }
 </xsl:template>
 </xsl:stylesheet>

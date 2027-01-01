@@ -1,0 +1,139 @@
+<!-- cabbagerow.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  What Cabbage Row should do.
+
+  "quiet" is an evening with the geese, each of them
+  put far off below the window, where it has a long way to come, and so is the flock.
+-->
+<tests game="cabbagerow" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts the first evening: two dozen cabbages</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect class="cabbage" total="count"><equal>24</equal></expect>
+    <expect object="status" variable="evening"><equal>1</equal></expect>
+  </test>
+
+  <test name="choosing">
+    <says>C on the title goes through the four ways the dog runs, and round again</says>
+    <wait>0.1</wait>
+    <expect object="dogruns" sprite="meet" />
+    <tap button="c" /> <expect object="dogruns" sprite="eight"><within>0.1</within></expect>
+    <tap button="c" /> <expect object="dogruns" sprite="four"><within>0.1</within></expect>
+    <tap button="c" /> <expect object="dogruns" sprite="straight"><within>0.1</within></expect>
+    <tap button="c" /> <expect object="dogruns" sprite="meet"><within>0.1</within></expect>
+  </test>
+
+  <test name="quiet" from="playing">
+    <says>nobody near yet</says>
+    <set variable="goose1.y">9000</set> <set variable="goose2.y">9000</set> <set variable="goose3.y">9000</set>
+    <set variable="starlings.y">-9000</set>
+    <set variable="gardener.x">600</set> <set variable="gardener.y">470</set>
+    <wait>0.2</wait>
+    <expect class="cabbage" total="count"><equal>24</equal></expect>
+  </test>
+
+  <test name="round" from="quiet">
+    <says>the dog walks right, stands, and walks down, left and up, back where it began</says>
+    <set variable="hare.x">-3000</set>
+    <expect object="dog" variable="velocity.x"><equal>85</equal></expect>
+    <expect object="dog" variable="x"><above>630</above><within>6.9</within></expect>
+    <expect object="dog" variable="velocity.x"><equal>0</equal><within>0.1</within></expect>
+    <expect object="dog" variable="x"><below>632</below></expect>
+    <wait>0.5</wait>
+    <expect object="dog" variable="velocity.y"><equal>0</equal></expect>
+    <expect object="dog" variable="velocity.y"><equal>85</equal><within>0.5</within></expect>
+    <expect object="dog" variable="velocity.x"><equal>-85</equal><within>5.7</within></expect>
+    <expect object="dog" variable="velocity.y"><equal>-85</equal><within>7.7</within></expect>
+    <expect object="dog" variable="y"><below>69</below><within>4.7</within></expect>
+    <expect object="dog" variable="x"><below>71</below></expect>
+    <expect object="dog" variable="velocity.x"><equal>85</equal><within>1</within></expect>
+  </test>
+
+  <test name="round-the-hedge" from="quiet">
+    <says>a goose above the hedge goes round its end to the cabbages under it</says>
+    <set variable="goose1.x">150</set> <set variable="goose1.y">80</set>
+    <expect object="goose1" variable="x"><below>122</below><within>3</within></expect>
+    <expect object="goose1" variable="y"><below>140</below></expect>
+    <expect object="goose1" variable="y"><above>140</above><within>3</within></expect>
+    <expect object="goose1" variable="x"><below>150</below></expect>
+    <expect class="cabbage" total="count"><equal>23</equal><within>8</within></expect>
+  </test>
+  <test name="goose-sent-off" from="quiet">
+    <says>a goose that meets the gardener goes back, for 5 points</says>
+    <set variable="goose1.x">590</set> <set variable="goose1.y">480</set>
+    <expect sound="honk"><within>0.2</within></expect>
+    <expect object="status" variable="score"><equal>5</equal></expect>
+    <expect object="goose1" variable="x"><below>-50</below></expect>
+  </test>
+
+  <test name="eaten" from="quiet">
+    <says>a cabbage with a goose on it goes from look to look, and is gone</says>
+    <set variable="goose1.x">160</set> <set variable="goose1.y">160</set>
+    <expect object="cabbages.1.1" sprite="pecked"><within>1.5</within></expect>
+    <expect object="cabbages.1.1" sprite="ragged"><within>1.5</within></expect>
+    <expect class="cabbage" total="count"><equal>23</equal><within>1.5</within></expect>
+    <expect sound="gone"><within>0.1</within></expect>
+  </test>
+
+  <test name="flock" from="quiet">
+    <says>the starlings come to the cabbages, and keep together and apart</says>
+    <set variable="starlings.y">-60</set>
+    <expect object="starlings.1.1" variable="y"><above>120</above><within>6</within></expect>
+    <wait>2</wait>
+    <expect object="starlings" variable="y" total="lowest"><above>40</above></expect>
+    <expect object="starlings" variable="y" total="highest"><below>440</below></expect>
+  </test>
+  <test name="scatter" from="quiet">
+    <says>one near the gardener flies away</says>
+    <set variable="gardener.x">300</set> <set variable="gardener.y">60</set>
+    <set variable="starlings.2.1.x">340</set> <set variable="starlings.2.1.y">70</set>
+    <wait>0.3</wait>
+    <expect object="starlings.2.1" variable="velocity.x"><above>30</above></expect>
+    <expect object="starlings.2.1" variable="x"><above>355</above><within>0.4</within></expect>
+  </test>
+
+  <test name="hare" from="quiet">
+    <says>the hare comes, takes a cabbage and is away with it through the gap</says>
+    <set variable="dog.x">2000</set>
+    <expect object="hare" sprite="coming"><within>6.1</within></expect>
+    <expect object="hare" sprite="off"><within>6</within></expect>
+    <expect class="cabbage" total="count"><equal>23</equal></expect>
+    <set variable="gardener.y">10</set>
+    <expect object="hare" sprite="resting"><within>6</within></expect>
+    <expect object="hare" variable="x"><below>-300</below></expect>
+  </test>
+  <test name="caught" from="quiet">
+    <says>the dog runs to meet the hare and catches it, for 20 points, and goes back to its round</says>
+    <expect object="hare" sprite="off"><within>12</within></expect>
+    <set variable="dog.x">640</set> <set variable="dog.y">250</set>
+    <expect object="dog" sprite="running"><within>4</within></expect>
+    <expect sound="bark"><within>0.1</within></expect>
+    <expect object="status" variable="score"><equal>20</equal><within>8</within></expect>
+    <expect object="hare" sprite="resting" />
+    <expect object="dog" sprite="round"><within>0.2</within></expect>
+    <expect object="dog" variable="y"><below>70</below><within>12</within></expect>
+  </test>
+
+  <test name="dark" from="quiet">
+    <says>when it is dark each cabbage left is 10 points, and the next evening comes</says>
+    <wait>41.8</wait>
+    <expect object="status" variable="evening"><equal>2</equal><within>4</within></expect>
+    <expect sound="dark"><within>0.1</within></expect>
+    <expect object="status" variable="hurry"><equal>8</equal></expect>
+    <expect object="goose1" variable="x"><below>-40</below></expect>
+  </test>
+
+  <test name="all-eaten" from="playing">
+    <says>with no cabbage left it is over, and Space plays again</says>
+    <set variable="gardener.x">2000</set> <set variable="dog.x">2000</set>
+    <expect state="over"><within>85</within></expect>
+    <tap button="space" />
+    <expect state="title"><within>0.1</within></expect>
+  </test>
+</tests>

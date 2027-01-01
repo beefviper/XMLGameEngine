@@ -213,6 +213,7 @@ namespace xge
 			if (arg == "--physics-fraction") return 'Z';
 			if (arg == "--search") return 'H';
 			if (arg == "--lookahead") return 'B';
+			if (arg == "--chase") return 'J';
 			if (arg == "--nearby") return 'N';
 			if (arg == "--directions") return 'D';
 			if (arg == "--distances") return 'I';
@@ -259,6 +260,7 @@ namespace xge
 			case 'I': return "distances";
 			case 'H': return "search";
 			case 'B': return "lookahead";
+			case 'J': return "chase";
 			case 'k': return "file";
 			case 'd': return "file";
 			case 'e': return "number of frames";
@@ -478,6 +480,13 @@ namespace xge
 					throw CliError("--lookahead was given more than once");
 				}
 				options.lookahead = methodNamed(kLookaheadNames, "lookahead", value);
+				break;
+			case 'J':
+				if (options.chase)
+				{
+					throw CliError("--chase was given more than once");
+				}
+				options.chase = methodNamed(kChaseNames, "chase", value);
 				break;
 			case 'k':
 				if (!options.keys.empty())
@@ -948,6 +957,10 @@ namespace xge
 			"                       its <lookahead> says: alphabeta (what cannot matter left\n"
 			"                       out, the usual one), minimax (every move there is) or\n"
 			"                       playouts (each move played out by chance)\n"
+			"  --chase <name>       how every chaser heads for its quarry, in place of what its\n"
+			"                       <chase> says: straight (at it, the usual one), meet (where\n"
+			"                       they will meet), eight (across and down at once) or four\n"
+			"                       (along the longer of the two)\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"
 			"                       game's <framerate>; each plays the time that passed\n"
 			"  --seed <n>           the random numbers start from n, so a game plays the\n"

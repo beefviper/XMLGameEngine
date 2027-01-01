@@ -788,6 +788,29 @@ namespace xge
 			}
 		};
 
+		// A step of so many <tiles> is flown by what walks a map, whose tiles
+		// those are.
+		void checkTileSteps(const Parts& parts, const std::vector<State>& states, const std::vector<Object>& objects, const std::map<std::string, Path>& paths)
+		{
+			const bool any = std::any_of(paths.begin(), paths.end(), [](const auto& path)
+				{
+					return std::any_of(path.second.steps.begin(), path.second.steps.end(), [](const PathStep& step) { return step.tilesToward.has_value(); });
+				});
+			if (!any) { return; }
+			for (const auto& [name, followers] : followersOf(states, objects, paths))
+			{
+				const auto path = paths.find(name);
+				if (path == paths.end() || std::none_of(path->second.steps.begin(), path->second.steps.end(), [](const PathStep& step) { return step.tilesToward.has_value(); })) { continue; }
+				for (const Object& object : objects)
+				{
+					if (followers.count(object.name) && !parts.mazes.has(object.id))
+					{
+						throw std::runtime_error("path '" + name + "' > <step>: goes so many <tiles>, and '" + object.name + "', which follows it, walks no map (<maze>)");
+					}
+				}
+			}
+		}
+
 		// A path's commands are run by whichever object is flying it, as on
 		// one of its own timers.
 		void checkPathCommands(const CommandChecks& checks)
@@ -1078,6 +1101,7 @@ namespace xge
 		checkStateNames(states, objects, sounds);
 		const CommandChecks checks{ states, objects, sounds, paths, styles, wanted, parts, randoms };
 		checkPathCommands(checks);
+		checkTileSteps(parts, states, objects, paths);
 		checkStateCommands(checks);
 		checkObjectCommands(checks);
 		return wanted;

@@ -70,7 +70,8 @@ An object out of play does nothing when its action is pressed or triggered; lett
 
 | Command | Does |
 |---|---|
-| `<chase object="hero">90<near>100</near></chase>`, `<chase class="lamp">40</chase>` | heads straight for the nearest of that name or class, or of [those some places leave](states.md#which-things), at that speed, stopping within `<near>`, inside the step it is run in if it gets there. It acts once, so a timer repeats it |
+| `<chase object="hero">90<near>100</near></chase>`, `<chase class="lamp">40</chase>` | heads straight for the nearest of that name or class, or of [those some places leave](states.md#which-things), at that speed, stopping within `<near>`, inside the step it is run in if it gets there. It acts once, so a timer repeats it. It can [run to meet it, or go round what is in the way](#ways-to-chase) |
+| `<flock class="starling">110 …</flock>` | goes along [with the others of its kind](#a-flock), to some things and away from others |
 | `<aim object="man" />`, `<aim class="raider" />` | its next `<fire>`s go straight at where that one was. `<lined>8</lined>`: only along one of eight ways, within 8 pixels, else refused. `<lead object="shot" />`: at where it will be when a shot of that piece's speed meets it, if it keeps going as it goes (Void Drift's small hunter) |
 | `<follow path="dive" />` | flies a [path](timers.md#paths); `object="aliens"` sends every one, `<stagger>0.15</stagger>` apart; `<nearest>2</nearest>` only the two nearest |
 | `<shift object="aliens"><x>sway.way</x></shift>` | moves those objects, and the places they fly home to; a reset puts them back |
@@ -81,6 +82,59 @@ An object out of play does nothing when its action is pressed or triggered; lett
 | `<chase><remembered />90</chase>`, `<hunt><remembered />90</hunt>` | goes to the place it [has in mind](states.md#keeping-a-place-in-mind) |
 | `<remember object="fox" />`, `<forget />` | keeps in mind where it is now; keeps nothing |
 | `<wander>75</wander>` | a maze walker takes a random open way at every tile, never back |
+
+### Ways to chase
+
+```xml
+<chase object="hare" method="meet">90
+  <near>20</near>
+  <avoid class="hedge" method="field"><tile>18</tile></avoid>
+</chase>
+```
+
+| `method=` | It heads |
+|---|---|
+| `straight`, the same as none | at where the quarry is |
+| `meet` | at where the two will meet, if the quarry keeps going as it goes; straight at one that gets away |
+| `eight` | across and down at once, at full speed each way until it is level with it: faster on a slant |
+| `four` | along the longer of the two ways only |
+
+`xgecli --chase <name>` picks one for every `<chase>`, to compare.
+
+**`<avoid>`** is for a chaser that walks freely, not along a `<maze>`: where a thing of that class (or `object=`) is between it and its quarry, it goes round, by the shortest way over the window cut into tiles. `<tile>` is how finely, in pixels; left out, the chaser's own size. A gap narrower than the chaser and a tile may be missed. With no way there it goes straight at it, as it does once nothing is between them.
+
+`method="field"`, the same as none, makes one map of ways from the quarry's tile, and every chaser of that size reads it: fifty cost little more than one. It is made again when the quarry reaches another tile or what is in the way changes.
+
+### A flock
+
+```xml
+<group name="starlings" class="starling">
+  <timers>
+    <timer><every>0.1</every>
+      <flock class="starling">110
+        <near>60</near>
+        <apart>2</apart>
+        <alike>1</alike>
+        <together>1</together>
+        <toward class="cabbage">0.5</toward>
+        <from object="gardener">4</from>
+      </flock>
+    </timer>
+  </timers>
+</group>
+```
+
+It turns once toward the sum of what pulls it, at that speed, so a timer says how quickly it turns. It looks at the others of the class (or `object=`) within `<near>` pixels. Each pull's number is how much it counts, and one left out counts nothing:
+
+| Pull | Steers |
+|---|---|
+| `<apart>` | away from those near it, more the closer they are |
+| `<alike>` | the way they are going |
+| `<together>` | to the middle of them |
+| `<toward>` | to the nearest of a class or an object, however far |
+| `<from>` | away from the nearest of a class or an object within `<near>`, more the closer it is |
+
+The way it goes already counts 1. `<toward>` and `<from>` may each be there several times, after the others. Design, and what each way costs: [chasing and crowds](../designs/71-chasing-and-crowds.md).
 
 ### Hunting
 

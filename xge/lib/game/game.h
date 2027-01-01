@@ -573,6 +573,11 @@ namespace xge
 		void beginStep(float seconds) noexcept { stepSeconds = seconds; }
 		float stepTime() const noexcept { return stepSeconds; }
 
+		// Where one that chases and goes round some things (<avoid>) is to
+		// head next to get to a place; none: nothing is in between, or no way
+		// leads round.
+		std::optional<Vector2f> wayRound(const Object& walker, Vector2f to, const CmdChase& chase);
+
 		// All a frame of play changes, so a computer can try a move on the
 		// game and put it back as it was (engine/ahead.cpp). While it is
 		// taken, pictures cut or made are noted, and backTo puts them back too.
@@ -971,6 +976,20 @@ namespace xge
 		// comes to rest. Before the edge checks and the move, so a follower
 		// moves, wraps and collides like anything else.
 		void applyPaths(float seconds);
+		Vector2f tilesAlong(const Object& object, Direction way, float tiles);
+
+		// The ground as each kind of chaser sees it round what it avoids, and
+		// the `stage` that was last looked over in.
+		struct Around
+		{
+			Name objClass;
+			Name object;
+			Vector2f walker;
+			float tile{};
+			unsigned long stage{};
+			OpenGround ground;
+		};
+		std::vector<Around> grounds;
 
 		// Whether `object` is right now touching any other object in play of
 		// this class - what a collision rule's unless= asks - and so much of

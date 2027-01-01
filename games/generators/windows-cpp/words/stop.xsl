@@ -23,6 +23,7 @@
       <xsl:when test="ancestor::object[count(. | $stopped-steering) = count($stopped-steering)]"><xsl:for-each select="ancestor::object"><xsl:call-template name="stand-still" /></xsl:for-each><xsl:text>;</xsl:text></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($thing, '.velocity = {};')" /><xsl:if test="(ancestor::object | ancestor::group)[descendant-or-self::*[count(. | $walkers) = count($walkers)]]"><xsl:value-of select="concat(' ', $thing, '.walk.told = Walk::Told::Nothing;')" /></xsl:if></xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="(ancestor::object | ancestor::group)[descendant-or-self::*[count(. | $followers) = count($followers)]]"><xsl:value-of select="concat(' ', $thing, '.path = nullptr;')" /></xsl:if>
     <xsl:for-each select="(ancestor::object | ancestor::group)/actions/action[count(. | $driving) = count($driving)]"><xsl:value-of select="concat(' ', $thing, '.')" /><xsl:call-template name="member-name" /><xsl:text> = false;</xsl:text></xsl:for-each>
     <xsl:if test="(ancestor::object | ancestor::group)/acceleration"><xsl:value-of select="concat(' ', $thing, '.acceleration = {};')" /></xsl:if>
   </xsl:template>

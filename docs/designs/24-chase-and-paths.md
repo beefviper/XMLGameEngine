@@ -10,7 +10,7 @@
 - `<aim object />` stores the way; the next `<fire>`s go along it. `<lined>` refuses unless the target is on one of eight lines.
 - **Seeing:** a condition test `<sees object><past class /></sees>`, true when the straight line between middles crosses nothing of those classes (`lineCrosses`: shapes by sweeping a point, pixel walls half a pixel at a time). Robot Halls' robots fire only at a scout they see. A test rather than a verb, so it gates anything.
 - **Leading** is `<lead object="shot" />` in the aim: the piece's own speed and the target's velocity now give the meeting point (a quadratic; a target faster than the shot is aimed at where it is). Naming the piece, not a speed, keeps the number in one place.
-- Open: chasing round walls.
+- **Four ways to chase, and round what is in the way,** came later, beside this one: [chasing and crowds](71-chasing-and-crowds.md), with flocks and rounds from a table.
 
 ## Walking a maze
 

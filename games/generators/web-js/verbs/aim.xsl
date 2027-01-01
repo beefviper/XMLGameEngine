@@ -28,7 +28,7 @@
 
   <xsl:variable name="aimers" select="$kinds[.//aim]" />
   <!-- Those whose heading something changes. -->
-  <xsl:variable name="turned" select="$kinds[heading][ancestor-or-self::*[seek] or .//aim or .//chase or .//follow[@path] or maze or ancestor-or-self::*[self::object or self::group]/actions/action/turn] | $kinds[heading][ancestor-or-self::*[self::object or self::group]//set[@who = 'self']/@variable = 'heading' or concat(descendant-or-self::*/@name, '.heading') = //set/@variable]" />
+  <xsl:variable name="turned" select="$kinds[heading][ancestor-or-self::*[seek] or .//aim or .//chase or .//flock or .//follow[@path] or maze or ancestor-or-self::*[self::object or self::group]/actions/action/turn] | $kinds[heading][ancestor-or-self::*[self::object or self::group]//set[@who = 'self']/@variable = 'heading' or concat(descendant-or-self::*/@name, '.heading') = //set/@variable]" />
 
   <xsl:template match="aim" mode="do">
     <xsl:param name="it" />
@@ -51,7 +51,7 @@
   </xsl:template>
 
   <!-- sight, or nearest(meteor, hamlets) -->
-  <xsl:template match="aim | chase | hunt | pull | seek | sees | remember" mode="target">
+  <xsl:template match="aim | chase | toward | from | hunt | pull | seek | sees | remember" mode="target">
     <xsl:param name="it" />
     <xsl:variable name="named" select="$kinds[ancestor-or-self::*[self::object or self::group]/@name = current()/@object] | $objects[self::member][@name = current()/@object]" />
     <xsl:choose>
@@ -95,9 +95,14 @@ function aimLined(thing, other, off) {
   return true;
 }
 </xsl:text></xsl:if>
-    <xsl:if test="//aim/lead"><xsl:text>
-// Where another thing will be when a shot of that speed from a thing meets it, if it
-// goes on as it goes; where it is, if it is too fast for the shot.
+    <xsl:if test="//aim/lead"><xsl:call-template name="where-met" /></xsl:if>
+    <xsl:call-template name="aiming" />
+  </xsl:template>
+
+  <xsl:template name="where-met">
+    <xsl:text>
+// Where another thing will be when something of that speed from a thing meets it, if
+// it goes on as it goes; where it is, if it gets away.
 function whereMet(thing, other, speed) {
   if (!other) return undefined;
   const { velocityX, velocityY, width, height } = other;
@@ -113,10 +118,10 @@ function whereMet(thing, other, speed) {
   const time = ahead.length ? Math.min(...ahead) : 0;
   return { x: other.x + velocityX * time, y: other.y + velocityY * time, width, height };
 }
-</xsl:text></xsl:if>
-    <xsl:call-template name="aiming" />
+</xsl:text>
   </xsl:template>
 
+  <xsl:variable name="apart-too" select="substring(', across, down', 1, 99 * boolean(//chase[@method = 'eight' or @method = 'four']))" />
   <xsl:template name="aiming">
     <xsl:text>
 // The way from the middle of a thing to that of another, one long, and how far it is.
@@ -126,11 +131,11 @@ function wayTo(thing, other) {
   const distance = </xsl:text><xsl:value-of select="$how-far" /><xsl:text>(across, down);
 </xsl:text>
     <xsl:choose>
-      <xsl:when test="$tabled"><xsl:text>  if (distance === 0) return { x: 0, y: 0, distance };
+      <xsl:when test="$tabled"><xsl:text>  if (distance === 0) return { x: 0, y: 0, distance</xsl:text><xsl:value-of select="$apart-too" /><xsl:text> };
   const direction = directionOver(across, down);
-  return { x: sineOf(direction), y: -cosineOf(direction), distance };
+  return { x: sineOf(direction), y: -cosineOf(direction), distance</xsl:text><xsl:value-of select="$apart-too" /><xsl:text> };
 </xsl:text></xsl:when>
-      <xsl:otherwise><xsl:text>  return { x: distance &amp;&amp; across / distance, y: distance &amp;&amp; down / distance, distance };
+      <xsl:otherwise><xsl:text>  return { x: distance &amp;&amp; across / distance, y: distance &amp;&amp; down / distance, distance</xsl:text><xsl:value-of select="$apart-too" /><xsl:text> };
 </xsl:text></xsl:otherwise>
     </xsl:choose>
     <xsl:text>}

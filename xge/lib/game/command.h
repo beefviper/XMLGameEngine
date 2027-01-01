@@ -9,6 +9,7 @@
 #include "game/name.h"
 #include "game/types.h"
 #include "picture/bitmap.h"
+#include "play/chasing.h"
 #include "play/search.h"
 
 #include <functional>
@@ -412,12 +413,43 @@ namespace xge
 	// object heads straight for the middle of the nearest one in play of that
 	// name or <group>, at `speed` pixels a second; within `near` pixels of it
 	// (0 when left out: never) it stops instead. Once: a timer that repeats
-	// it keeps it on the trail. See CommandExecutor::chase.
+	// it keeps it on the trail. `way` is how it heads for it (method=); with an
+	// <avoid>, round those of a class or name, on tiles of that size (0: its
+	// own).
 	struct CmdChase
 	{
 		Name target;
 		float speed{};
 		float stopWithin{}; // not "near": windows.h defines near (and far) as nothing
+		ChaseWay way{ ChaseWay::Straight };
+		Name avoidClass;
+		Name avoidObject;
+		float avoidTile{};
+		bool avoids() const noexcept { return !avoidClass.empty() || !avoidObject.empty(); }
+	};
+
+	// <flock class="starling">110<near>60</near><apart>2</apart>...</flock> -
+	// the object goes on at `speed` the way all that pulls it adds up to, its
+	// own way now counting 1: of those within `reach` pixels, away from the
+	// close, as the others go, to their middle; and to or from the nearest of
+	// some others. Once, as <chase>.
+	struct CmdFlock
+	{
+		struct Pull
+		{
+			bool away{ false };
+			Name objClass;
+			Name object;
+			float weight{};
+		};
+		Name objClass;
+		Name object;
+		float speed{};
+		float reach{};
+		float apart{};
+		float alike{};
+		float together{};
+		std::vector<Pull> pulls;
 	};
 
 	// <go direction="left">2</go> - only ever in an object's own <action>,
@@ -1021,7 +1053,7 @@ namespace xge
 
 	using Command = std::variant<
 		CmdBounce, CmdStick, CmdReset, CmdDie, CmdWrap, CmdRide, CmdCarry, CmdDrop, CmdTrack, CmdDeflect, CmdKnock, CmdHole, CmdReverse,
-		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdDraw, CmdPushState, CmdPopState,
+		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdFlock, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdDraw, CmdPushState, CmdPopState,
 		CmdFire, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType, CmdNoise, CmdRemember, CmdForget, CmdThrow>;
 
 	struct LoadedCommand
@@ -1328,7 +1360,28 @@ namespace xge
 	struct WrittenSwing { WrittenValue degrees, seconds; static auto values(auto& own) { return std::tie(own.degrees, own.seconds); } };
 
 	// <chase object="...">speed<near>N</near></chase>.
-	struct WrittenChase { WrittenValue speed; std::optional<WrittenValue> near; static auto values(auto& own) { return std::tie(own.speed, own.near); } };
+	struct WrittenChase
+	{
+		WrittenValue speed;
+		std::optional<WrittenValue> near;
+		ChaseWay way{ ChaseWay::Straight };
+		std::string avoidClass;
+		std::string avoidObject;
+		std::optional<WrittenValue> avoidTile;
+		static auto values(auto& own) { return std::tie(own.speed, own.near, own.avoidTile); }
+	};
+
+	// <flock class="...">speed<near>N</near> and its pulls: a number each, and
+	// for the last two to or from whom.
+	struct WrittenFlock
+	{
+		WrittenValue speed, reach;
+		std::optional<WrittenValue> apart, alike, together;
+		struct Pull { bool away{ false }; std::string objClass, object; };
+		std::vector<Pull> pulls;
+		std::vector<WrittenValue> weights;   // of each pull
+		static auto values(auto& own) { return std::tie(own.speed, own.reach, own.apart, own.alike, own.together, own.weights); }
+	};
 
 	// <aim object="..."><lined>N</lined></aim>: only when lined up within N.
 	struct WrittenAim { std::optional<WrittenValue> lined; std::string lead; static auto values(auto& own) { return std::tie(own.lined); } };
@@ -1420,7 +1473,7 @@ namespace xge
 
 	using WrittenOwn = std::variant<std::monostate, WrittenBounce, WrittenHop, WrittenSpawn,
 		WrittenInc, WrittenDec, WrittenSet, WrittenJump, WrittenKnock, WrittenPass, WrittenReveal, WrittenGo, WrittenWander, WrittenClimb,
-		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenAim, WrittenShift,
+		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenFlock, WrittenAim, WrittenShift,
 		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace, WrittenDraw, WrittenNoise, WrittenThrow, WrittenRide>;
 
 	// Each number among a verb's own parts that was written: a WrittenValue, or
@@ -1435,6 +1488,7 @@ namespace xge
 				using Part = std::remove_const_t<std::remove_reference_t<decltype(part)>>;
 				if constexpr (std::is_same_v<Part, WrittenValue>) { visit(part); }
 				else if constexpr (std::is_same_v<Part, std::optional<WrittenValue>>) { if (part) { visit(*part); } }
+				else if constexpr (std::is_same_v<Part, std::vector<WrittenValue>>) { for (auto& each : part) { visit(each); } }
 				else
 				{
 					static_assert(std::is_same_v<Part, std::optional<WrittenVector2>>, "a verb's number is a WrittenValue, an optional one or an optional pair");
@@ -1565,9 +1619,15 @@ namespace xge
 	struct WrittenPathStep
 	{
 		bool home{ false };
+		bool again{ false };
 		WrittenValue x;
 		WrittenValue y;
 		std::optional<WrittenValue> bend;
+		// In place of x and y: a way (none: it stands) for so many tiles of
+		// the map its follower walks, or seconds.
+		std::optional<Direction> toward;
+		std::optional<WrittenValue> tiles;
+		std::optional<WrittenValue> seconds;
 		std::vector<WrittenCommand> commands;
 	};
 
@@ -1583,7 +1643,13 @@ namespace xge
 	struct PathStep
 	{
 		bool home{ false };
+		bool again{ false };   // the path from its first leg, from where it is
 		Vector2f by;
+		// Instead of `by`: so many tiles that way, as large as those of the
+		// map its follower walks.
+		std::optional<Direction> tilesToward;
+		float tiles{};
+		float seconds{};       // it stands so long
 		// Degrees it turns through on the way, clockwise more: an arc of a
 		// circle from its start to `by` (0, straight).
 		float bend{};

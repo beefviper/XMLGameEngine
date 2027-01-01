@@ -1,0 +1,611 @@
+<!-- cabbagerow.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Cabbage Row, an original game of keeping a patch: two dozen cabbages stand in
+  three rows between hedges, evening comes, and everything that eats cabbage
+  comes with it. A flock of starlings flies in and scatters from the gardener;
+  geese walk round the hedges and turn back when the gardener meets them; and a
+  hare runs in, takes a whole cabbage and makes for the gap in the fence on the
+  right. The dog walks its round, and runs after the hare when it comes near.
+
+  When it is dark all go home, and each cabbage still there is worth 10 points.
+  The cabbages do not grow again; the next evening they come faster. A goose
+  sent off is 5 points, a hare the dog catches 20, and with no cabbage left it
+  is over.
+
+  W A S D or the arrows walk. 1 starts, Space plays again, Pause pauses. On the
+  title C picks how the dog runs after the hare: straight at it, at where the
+  two will meet, across and down at once, or along the longer of the two.
+
+  How it is written:
+  * The starlings are a <flock>: apart from each other, going as the others go,
+    together, toward the nearest cabbage and away from the gardener.
+  * A goose is a <chase> with an <avoid>: round the hedges, by one map of ways
+    to each cabbage that all the geese share.
+  * The dog's round is a <path> in the manner of old tables of moves: one way
+    for so many seconds, a stand at each corner, and <again />. The <home /> it
+    begins with brings the dog back from wherever it ran to.
+  * The four chases are one <chase> each, with its method=, and the number the
+    title sets says which of them is done.
+  * Cabbages are eaten by their own timers: one with something <touching /> it
+    that eats goes from look to look until it is gone.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Cabbage Row">
+    <width>720</width>
+    <height>540</height>
+    <background>darkgreen</background>
+  </window>
+  <variables>
+    <variable name="walk">150</variable>
+    <variable name="pace">175</variable>
+    <!-- how near the hare must come for the dog to run, and how far off it is let go -->
+    <variable name="scent">170</variable>
+    <variable name="lost">330</variable>
+  </variables>
+  <paths>
+    <!-- round the patch, clockwise, a stand at each corner -->
+    <path name="round">
+      <speed>85</speed>
+      <home />
+      <step direction="right"><seconds>6.6</seconds></step>
+      <step><seconds>0.8</seconds></step>
+      <step direction="down"><seconds>4.6</seconds></step>
+      <step><seconds>0.8</seconds></step>
+      <step direction="left"><seconds>6.6</seconds></step>
+      <step><seconds>0.8</seconds></step>
+      <step direction="up"><seconds>4.6</seconds></step>
+      <step><seconds>0.8</seconds></step>
+      <again />
+    </path>
+  </paths>
+  <styles>
+    <style name="banner"><size>64</size><color>green</color></style>
+    <style name="prompt"><size>28</size></style>
+    <style name="help"><size>19</size><color>lightgrey</color></style>
+    <style name="hud"><size>24</size></style>
+  </styles>
+  <states>
+    <objects>
+      <object name="options">
+        <variables>
+          <variable name="chase">2</variable>
+        </variables>
+      </object>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>CABBAGE ROW</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-150</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>3</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+          <row number="1"><sprite><text><content>keep your cabbages until dark: w a s d or the arrows walk</content></text></sprite></row>
+          <row number="2"><sprite><text><content>starlings scatter from you, geese turn back when you meet them</content></text></sprite></row>
+          <row number="3"><sprite><text><content>the dog runs after the hare</content></text></sprite></row>
+        </group>
+        <object name="dogruns">
+          <sprite name="straight"><text style="help"><content>c   the dog runs straight at it</content><color>yellow</color></text></sprite>
+          <sprite name="meet"><text style="help"><content>c   the dog runs to meet it</content><color>yellow</color></text></sprite>
+          <sprite name="eight"><text style="help"><content>c   the dog runs across and down at once</content><color>yellow</color></text></sprite>
+          <sprite name="four"><text style="help"><content>c   the dog runs along the longer way</content><color>yellow</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+          <actions>
+            <action name="next">
+              <set variable="options.chase"><add><value><remainder><value>options.chase</value><value>4</value></remainder></value><value>1</value></add></set>
+              <trigger action="say" />
+            </action>
+            <action name="say">
+              <condition object="options" variable="chase"><equal>1</equal><become sprite="straight" /></condition>
+              <condition object="options" variable="chase"><equal>2</equal><become sprite="meet" /></condition>
+              <condition object="options" variable="chase"><equal>3</equal><become sprite="eight" /></condition>
+              <condition object="options" variable="chase"><equal>4</equal><become sprite="four" /></condition>
+            </action>
+          </actions>
+          <timers>
+            <timer><after>0</after><trigger action="say" /></timer>
+          </timers>
+        </object>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>130</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+        <input><button>c</button><button>pad1.y</button><trigger object="dogruns" action="next" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <!-- dark: what is left counts, all go home, and the next evening they are quicker -->
+            <action name="dark">
+              <inc variable="status.score"><multiply><value>10</value><value><count class="cabbage" /></value></multiply></inc>
+              <inc variable="status.evening" />
+              <inc variable="status.hurry">8</inc>
+              <play sound="dark" />
+              <reset object="starlings" />
+              <reset object="geese" />
+              <trigger object="hare" action="rest" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="evening">1</variable>
+            <variable name="hurry">0</variable>
+          </variables>
+          <timers>
+            <timer name="dusk"><every>45</every><trigger action="dark" /></timer>
+          </timers>
+        </object>
+        <group name="hedges" class="hedge">
+          <collisions />
+          <member name="hedge1">
+            <sprite><rectangle><width>200</width><height>16</height><color>forestgreen</color></rectangle></sprite>
+            <position><x>130</x><y>112</y></position>
+          </member>
+          <member name="hedge2">
+            <sprite><rectangle><width>190</width><height>16</height><color>forestgreen</color></rectangle></sprite>
+            <position><x>410</x><y>112</y></position>
+          </member>
+          <member name="hedge3">
+            <sprite><rectangle><width>290</width><height>16</height><color>forestgreen</color></rectangle></sprite>
+            <position><x>220</x><y>216</y></position>
+          </member>
+          <member name="hedge4">
+            <sprite><rectangle><width>290</width><height>16</height><color>forestgreen</color></rectangle></sprite>
+            <position><x>220</x><y>320</y></position>
+          </member>
+          <member name="hedge5">
+            <sprite><rectangle><width>390</width><height>16</height><color>forestgreen</color></rectangle></sprite>
+            <position><x>170</x><y>424</y></position>
+          </member>
+          <member name="hedge6">
+            <sprite><rectangle><width>16</width><height>220</height><color>forestgreen</color></rectangle></sprite>
+            <position><x>114</x><y>170</y></position>
+          </member>
+          <member name="hedge7">
+            <sprite><rectangle><width>16</width><height>220</height><color>forestgreen</color></rectangle></sprite>
+            <position><x>600</x><y>170</y></position>
+          </member>
+        </group>
+        <object name="fence">
+          <sprite><rectangle><width>8</width><height>540</height><color>brown</color></rectangle></sprite>
+          <position><x>712</x><y>0</y></position>
+        </object>
+        <object name="gap">
+          <sprite><rectangle><width>8</width><height>60</height><color>black</color></rectangle></sprite>
+          <position><x>712</x><y>440</y></position>
+          <collisions />
+        </object>
+        <group name="cabbages" class="cabbage">
+          <columns>8</columns>
+          <rows>3</rows>
+          <padding><x>28</x><y>80</y></padding>
+          <sprite name="whole"><bitmap from="cabbage" /></sprite>
+          <sprite name="pecked"><bitmap from="pecked" /></sprite>
+          <sprite name="ragged"><bitmap from="ragged" /></sprite>
+          <position><x>160</x><y>160</y></position>
+          <collisions>
+            <collision object="hare">
+              <condition object="hare" sprite="coming" />
+              <become object="hare" sprite="off" />
+              <play sound="taken" />
+              <die />
+            </collision>
+          </collisions>
+          <timers>
+            <timer sprite="whole"><every>1.4</every><condition><touching class="eater" /><become sprite="pecked" /><play sound="peck" /></condition></timer>
+            <timer sprite="pecked"><every>1.4</every><condition><touching class="eater" /><become sprite="ragged" /><play sound="peck" /></condition></timer>
+            <timer sprite="ragged"><every>1.4</every><condition><touching class="eater" /><play sound="gone" /><die /></condition></timer>
+          </timers>
+        </group>
+        <group name="geese" class="eater">
+          <sprite><bitmap from="goose" /></sprite>
+          <velocity><x>0</x><y>0</y></velocity>
+          <facing>right</facing>
+          <mirror>left</mirror>
+          <collisions>
+            <collision object="gardener"><inc variable="status.score">5</inc><play sound="honk" /><reset /></collision>
+          </collisions>
+          <timers>
+            <timer>
+              <every>0.1</every>
+              <chase object="cabbages"><add><value>38</value><value>status.hurry</value></add><avoid class="hedge" method="field"><tile>18</tile></avoid></chase>
+            </timer>
+          </timers>
+          <member name="goose1"><position><x>-60</x><y>40</y></position></member>
+          <member name="goose2"><position><x>340</x><y>560</y></position></member>
+          <member name="goose3"><position><x>780</x><y>200</y></position></member>
+        </group>
+        <!-- far off a while, it comes for a cabbage and is away with it -->
+        <object name="hare">
+          <sprite name="resting"><bitmap from="hare" /></sprite>
+          <sprite name="coming"><bitmap from="hare" /></sprite>
+          <sprite name="off"><bitmap from="hareoff" /></sprite>
+          <position><x>-400</x><y>260</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <facing>right</facing>
+          <mirror>left</mirror>
+          <collisions>
+            <collision object="gap" sprite="off"><play sound="gone" /><trigger action="rest" /></collision>
+            <collision object="dog"><inc variable="status.score">20</inc><play sound="caught" /><trigger action="rest" /></collision>
+          </collisions>
+          <actions>
+            <action name="rest"><become sprite="resting" /><reset /></action>
+          </actions>
+          <timers>
+            <timer sprite="resting"><every><random><min>2</min><max>6</max></random></every><become sprite="coming" /></timer>
+            <timer sprite="coming"><every>0.05</every><chase object="cabbages"><add><value>120</value><value>status.hurry</value></add></chase></timer>
+            <timer sprite="off"><every>0.05</every><chase object="gap"><add><value>135</value><value>status.hurry</value></add></chase></timer>
+          </timers>
+        </object>
+        <object name="dog">
+          <sprite name="round"><bitmap from="dog" /></sprite>
+          <sprite name="running"><bitmap from="dogruns" /></sprite>
+          <position><x>70</x><y>68</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <facing>right</facing>
+          <mirror>left</mirror>
+          <collisions />
+          <timers>
+            <timer sprite="round">
+              <every>0.1</every>
+              <follow path="round" />
+              <condition><distance object="hare"><below>scent</below></distance><stop /><become sprite="running" /><play sound="bark" /></condition>
+            </timer>
+            <timer sprite="running">
+              <every>0.05</every>
+              <condition object="options" variable="chase"><equal>1</equal><chase object="hare" method="straight">pace</chase></condition>
+              <condition object="options" variable="chase"><equal>2</equal><chase object="hare" method="meet">pace</chase></condition>
+              <condition object="options" variable="chase"><equal>3</equal><chase object="hare" method="eight">pace</chase></condition>
+              <condition object="options" variable="chase"><equal>4</equal><chase object="hare" method="four">pace</chase></condition>
+              <condition><distance object="hare"><above>lost</above></distance><stop /><become sprite="round" /></condition>
+            </timer>
+          </timers>
+        </object>
+        <object name="gardener">
+          <sprite><bitmap from="gardener" /></sprite>
+          <position><x>345</x><y>260</y></position>
+          <collisions>
+            <collision edge="all"><stick /></collision>
+            <collision class="hedge"><stick /></collision>
+          </collisions>
+          <actions>
+            <action name="up"><move direction="up">walk</move></action>
+            <action name="down"><move direction="down">walk</move></action>
+            <action name="left"><move direction="left">walk</move></action>
+            <action name="right"><move direction="right">walk</move></action>
+          </actions>
+        </object>
+        <group name="starlings" class="eater">
+          <columns>6</columns>
+          <rows>3</rows>
+          <padding><x>14</x><y>14</y></padding>
+          <sprite><bitmap from="starling" /></sprite>
+          <position><x>300</x><y>-140</y></position>
+          <velocity><x>0</x><y>40</y></velocity>
+          <facing>right</facing>
+          <mirror>left</mirror>
+          <timers>
+            <timer>
+              <every>0.1</every>
+              <flock object="starlings">
+                <add><value>70</value><value>status.hurry</value></add>
+                <near>70</near>
+                <apart>1.1</apart>
+                <alike>0.6</alike>
+                <together>0.8</together>
+                <toward class="cabbage">0.35</toward>
+                <from object="gardener">5</from>
+              </flock>
+            </timer>
+          </timers>
+        </group>
+        <object name="scorelabel">
+          <sprite><text style="hud"><content>score </content><number>status.score</number></text></sprite>
+          <position><x>16</x><y>6</y></position>
+        </object>
+        <object name="eveninglabel">
+          <sprite><text style="hud"><content>evening </content><number>status.evening</number></text></sprite>
+          <position><x>290</x><y>6</y></position>
+        </object>
+        <object name="darklabel">
+          <sprite><text style="hud"><content>dark in </content><number>status.dusk</number></text></sprite>
+          <position><x>570</x><y>6</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="gardener" action="up" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="gardener" action="down" /></input>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="gardener" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="gardener" action="right" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition class="cabbage"><remaining>0</remaining><push state="over" /></condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>ALL EATEN</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="peck" wave="noise"><volume>0.15</volume><note pitch="C6">0.03</note></sound>
+    <sound name="gone" wave="triangle"><volume>0.35</volume><note pitch="E4">0.07</note><note pitch="C4">0.12</note></sound>
+    <sound name="honk"><volume>0.25</volume><note pitch="A3" to="E3">0.12</note><note pitch="A3" to="E3">0.1</note></sound>
+    <sound name="taken" wave="noise"><volume>0.3</volume><note pitch="C5" to="C4">0.12</note></sound>
+    <sound name="bark"><volume>0.3</volume><note pitch="G3" to="D3">0.08</note><rest>0.05</rest><note pitch="G3" to="D3">0.08</note></sound>
+    <sound name="caught" wave="triangle"><volume>0.4</volume><note pitch="C5">0.07</note><note pitch="E5">0.07</note><note pitch="G5">0.14</note></sound>
+    <sound name="dark"><volume>0.3</volume><note pitch="G4">0.12</note><note pitch="E4">0.12</note><note pitch="C4">0.25</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="cabbage">
+      <row>...*****...</row>
+      <row>..**lll**..</row>
+      <row>.**ll*ll**.</row>
+      <row>**ll***ll**</row>
+      <row>*ll**l**ll*</row>
+      <row>*l**lll**l*</row>
+      <row>**ll***ll**</row>
+      <row>.**lllll**.</row>
+      <row>..*******..</row>
+      <scale>2</scale>
+      <color>forestgreen</color>
+      <color char="l">green</color>
+    </bitmap>
+    <bitmap name="pecked">
+      <row>...*.***...</row>
+      <row>..*.lll.*..</row>
+      <row>.**l.*ll**.</row>
+      <row>*.ll***l.**</row>
+      <row>*l.*.l**ll.</row>
+      <row>*l**l.l*.l*</row>
+      <row>.*ll***ll**</row>
+      <row>.*.lll.l**.</row>
+      <row>..***.***..</row>
+      <scale>2</scale>
+      <color>forestgreen</color>
+      <color char="l">green</color>
+    </bitmap>
+    <bitmap name="ragged">
+      <row>.....*.....</row>
+      <row>....l.l....</row>
+      <row>..*..*.l...</row>
+      <row>*..l.*....*</row>
+      <row>.l..*l*..l.</row>
+      <row>*.l..l..*..</row>
+      <row>.*..***.l.*</row>
+      <row>..*.ll.l*..</row>
+      <row>..*******..</row>
+      <scale>2</scale>
+      <color>forestgreen</color>
+      <color char="l">green</color>
+    </bitmap>
+    <bitmap name="gardener">
+      <row>...hhhh...</row>
+      <row>.hhhhhhhh.</row>
+      <row>...ffff...</row>
+      <row>...ffff...</row>
+      <row>..******..</row>
+      <row>.********.</row>
+      <row>.f.****.f.</row>
+      <row>...bbbb...</row>
+      <row>...b..b...</row>
+      <row>..bb..bb..</row>
+      <scale>3</scale>
+      <color>red</color>
+      <color char="h">yellow</color>
+      <color char="f">peach</color>
+      <color char="b">blue</color>
+    </bitmap>
+    <bitmap name="starling">
+      <row>*...*</row>
+      <row>.***o</row>
+      <row>.**..</row>
+      <row>.*...</row>
+      <scale>2</scale>
+      <color>black</color>
+      <color char="o">yellow</color>
+    </bitmap>
+    <bitmap name="goose">
+      <row>........**.</row>
+      <row>........**o</row>
+      <row>........*..</row>
+      <row>*.......*..</row>
+      <row>**********.</row>
+      <row>.*********.</row>
+      <row>..*******..</row>
+      <row>....o..o...</row>
+      <scale>2</scale>
+      <color>white</color>
+      <color char="o">orange</color>
+    </bitmap>
+    <bitmap name="hare">
+      <row>......*.*..</row>
+      <row>......*.*..</row>
+      <row>......****.</row>
+      <row>w.*****.*k*</row>
+      <row>.*********.</row>
+      <row>.*******...</row>
+      <row>**....**...</row>
+      <scale>2</scale>
+      <color>brown</color>
+      <color char="w">white</color>
+      <color char="k">black</color>
+    </bitmap>
+    <bitmap name="hareoff">
+      <row>......*.*..</row>
+      <row>......*.*..</row>
+      <row>......***ll</row>
+      <row>w.*****.*ll</row>
+      <row>.*********l</row>
+      <row>.*******...</row>
+      <row>**....**...</row>
+      <scale>2</scale>
+      <color>brown</color>
+      <color char="w">white</color>
+      <color char="l">green</color>
+    </bitmap>
+    <bitmap name="dog">
+      <row>*.........bb.</row>
+      <row>.*.......b***</row>
+      <row>..*********.k</row>
+      <row>..********...</row>
+      <row>..**b**bb*...</row>
+      <row>..*.*...*.*..</row>
+      <row>..*.*...*.*..</row>
+      <scale>2</scale>
+      <color>white</color>
+      <color char="b">brown</color>
+      <color char="k">black</color>
+    </bitmap>
+    <bitmap name="dogruns">
+      <row>..........bb.</row>
+      <row>**.......b***</row>
+      <row>..*********.k</row>
+      <row>..********...</row>
+      <row>..**b**bb*...</row>
+      <row>.**.....****.</row>
+      <row>*...........*</row>
+      <scale>2</scale>
+      <color>white</color>
+      <color char="b">brown</color>
+      <color char="k">black</color>
+    </bitmap>
+  </pictures>
+  <demo>
+    <seed>17</seed>
+    <seconds>30</seconds>
+    <press button="num1">0.5</press>
+    <release button="num1">0.6</release>
+    <press button="a">0.8</press>
+    <release button="a">1.22</release>
+    <press button="w">1.22</press>
+    <release button="w">1.75</release>
+    <press button="a">1.75</press>
+    <release button="a">2.75</release>
+    <press button="s">2.75</press>
+    <release button="s">3.82</release>
+    <press button="w">3.82</press>
+    <release button="w">4.24</release>
+    <press button="s">4.24</press>
+    <release button="s">4.59</release>
+    <press button="a">4.59</press>
+    <release button="a">4.96</release>
+    <press button="w">4.96</press>
+    <release button="w">6.05</release>
+    <press button="a">6.05</press>
+    <release button="a">7.11</release>
+    <press button="w">7.11</press>
+    <release button="w">7.45</release>
+    <press button="d">7.45</press>
+    <release button="d">8.22</release>
+    <press button="a">8.22</press>
+    <release button="a">8.72</release>
+    <press button="w">8.72</press>
+    <release button="w">9.69</release>
+    <press button="s">9.69</press>
+    <release button="s">10.62</release>
+    <press button="d">10.62</press>
+    <release button="d">10.98</release>
+    <press button="w">10.98</press>
+    <release button="w">11.33</release>
+    <press button="a">11.33</press>
+    <release button="a">12.01</release>
+    <press button="w">12.01</press>
+    <release button="w">12.51</release>
+    <press button="a">12.51</press>
+    <release button="a">13.11</release>
+    <press button="s">13.11</press>
+    <release button="s">13.95</release>
+    <press button="a">13.95</press>
+    <release button="a">14.63</release>
+    <press button="s">14.63</press>
+    <release button="s">15.59</release>
+    <press button="d">15.59</press>
+    <release button="d">16.13</release>
+    <press button="w">16.13</press>
+    <release button="w">16.39</release>
+    <press button="d">16.39</press>
+    <release button="d">17.47</release>
+    <press button="s">17.47</press>
+    <release button="s">18.16</release>
+    <press button="a">18.16</press>
+    <release button="a">18.52</release>
+    <press button="w">18.52</press>
+    <release button="w">18.98</release>
+    <press button="a">18.98</press>
+    <release button="a">19.79</release>
+    <press button="w">19.79</press>
+    <release button="w">20.86</release>
+    <press button="a">20.86</press>
+    <release button="a">21.95</release>
+    <press button="w">21.95</press>
+    <release button="w">22.71</release>
+    <press button="a">22.71</press>
+    <release button="a">23.12</release>
+    <press button="s">23.12</press>
+    <release button="s">24.12</release>
+    <press button="a">24.12</press>
+    <release button="a">24.95</release>
+    <press button="w">24.95</press>
+    <release button="w">25.43</release>
+    <press button="d">25.43</press>
+    <release button="d">26.18</release>
+    <press button="w">26.18</press>
+    <release button="w">27.15</release>
+    <press button="a">27.15</press>
+    <release button="a">27.95</release>
+    <press button="w">27.95</press>
+    <release button="w">28.71</release>
+    <press button="a">28.71</press>
+    <release button="a">29.6</release>
+  </demo>
+</game>

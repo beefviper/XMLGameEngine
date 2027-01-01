@@ -9,7 +9,8 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="game/paths | paths/path | path/@name | path/speed | path/start | path/start/x | path/start/y | path/step | step/x | step/y | step/bend | path/home[not(node())]" mode="knows" />
+  <xsl:template match="game/paths | paths/path | path/@name | path/speed | path/start | path/start/x | path/start/y | path/step | step/x | step/y | step/bend | step/stand | path/again | path/home[not(node())]" mode="knows" />
+  <xsl:template match="step/tiles" mode="knows">of no one size</xsl:template>
   <xsl:template match="path/step//self" mode="knows">
     <xsl:variable name="its" select="$kinds[ancestor-or-self::*/@name = //follow[@path = current()/ancestor::path/@name]/@object or (. | ancestor::group)//follow[not(@object)]/@path = current()/ancestor::path/@name]" />
     <xsl:if test="not(contains(' x y width height ', concat(' ', normalize-space(.), ' '))) and $its[not(ancestor-or-self::*/variables/variable/@name = normalize-space(current()))]">of a number not all that fly there have</xsl:if>
@@ -27,7 +28,8 @@
   <xsl:variable name="going-home" select="$followers[(. | ancestor::group)/*[self::timers or self::actions or self::collisions]//follow[not(@object)]/@path = $flown[home]/@name or ancestor-or-self::*/@name = //follow[@path = $flown[home]/@name]/@object]" />
   <!-- steps as far as something is by then, or with something to do as they start -->
   <xsl:variable name="live-steps" select="$flown/step[(x | y)//self or (x | y)//*[not(*)][contains(., '.') and string(number(.)) = 'NaN']]" />
-  <xsl:variable name="busy-steps" select="$flown/step[*[not(self::x or self::y or self::bend)]]" />
+  <xsl:variable name="busy-steps" select="$flown/step[*[not(self::x or self::y or self::bend or self::stand)]]" />
+  <xsl:variable name="over-again" select="$flown/again" />
 
   <xsl:template match="path//self" mode="operation" priority="2">
     <xsl:text>one.</xsl:text><xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template>
@@ -39,7 +41,8 @@
 // The ways to go: how fast, and each step across and down</xsl:text>
       <xsl:if test="$flown/step/bend">, round a bend of so many
 // degrees</xsl:if>
-      <xsl:if test="$flown/home">, or home from wherever it is</xsl:if><xsl:text>.
+      <xsl:if test="$flown/home">, or home from wherever it is</xsl:if><xsl:if test="$flown/step/stand">, or a stand of so many
+// seconds</xsl:if><xsl:if test="$over-again">; again, one goes round for ever</xsl:if><xsl:text>.
 const paths = {
 </xsl:text>
       <xsl:for-each select="$flown">
@@ -51,6 +54,7 @@ const paths = {
           <xsl:text>      </xsl:text>
           <xsl:choose>
             <xsl:when test="self::home">{ home: true }</xsl:when>
+            <xsl:when test="stand and count(. | $busy-steps) != count($busy-steps)"><xsl:text>{ x: 0, y: 0, stand: </xsl:text><xsl:apply-templates select="stand" mode="value" /><xsl:text> }</xsl:text></xsl:when>
             <xsl:when test="count(. | $live-steps | $busy-steps) != count($live-steps | $busy-steps)"><xsl:call-template name="across-and-down" /></xsl:when>
             <xsl:otherwise>
               <xsl:text>{</xsl:text>
@@ -58,9 +62,10 @@ const paths = {
                 <xsl:when test="count(. | $live-steps) = count($live-steps)"><xsl:text>&#10;        by: one =&gt; (</xsl:text><xsl:call-template name="across-and-down" /><xsl:text>),&#10;</xsl:text></xsl:when>
                 <xsl:otherwise><xsl:text>&#10;        by: () =&gt; (</xsl:text><xsl:call-template name="across-and-down" /><xsl:text>),&#10;</xsl:text></xsl:otherwise>
               </xsl:choose>
+              <xsl:for-each select="stand"><xsl:text>        stand: </xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>,&#10;</xsl:text></xsl:for-each>
               <xsl:if test="count(. | $busy-steps) = count($busy-steps)">
                 <xsl:text>        does(one) {&#10;</xsl:text>
-                <xsl:call-template name="commands"><xsl:with-param name="things" select="*[not(self::x or self::y or self::bend)]" /><xsl:with-param name="it" select="'one'" /><xsl:with-param name="indent" select="'          '" /></xsl:call-template>
+                <xsl:call-template name="commands"><xsl:with-param name="things" select="*[not(self::x or self::y or self::bend or self::stand)]" /><xsl:with-param name="it" select="'one'" /><xsl:with-param name="indent" select="'          '" /></xsl:call-template>
                 <xsl:text>        },&#10;</xsl:text>
               </xsl:if>
               <xsl:text>      }</xsl:text>
@@ -68,7 +73,7 @@ const paths = {
           </xsl:choose>
           <xsl:text>,&#10;</xsl:text>
         </xsl:for-each>
-        <xsl:text>    ],&#10;  },&#10;</xsl:text>
+        <xsl:text>    ],&#10;</xsl:text><xsl:if test="again"><xsl:text>    again: true,&#10;</xsl:text></xsl:if><xsl:text>  },&#10;</xsl:text>
       </xsl:for-each>
       <xsl:text>};&#10;</xsl:text>
     </xsl:if>
@@ -156,10 +161,21 @@ function goAlongPaths(seconds) {
       continue;
     }
 </xsl:text></xsl:if>
-      <xsl:text>    const { steps, speed } = onPath.path;
+      <xsl:text>    const { steps, speed</xsl:text><xsl:if test="$over-again">, again</xsl:if><xsl:text> } = onPath.path;
     let further = speed * seconds;
-    for (; onPath.step &lt; steps.length; onPath.step += 1, onPath.left = undefined) {
-      const step = steps[onPath.step];
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$over-again"><xsl:text>    for (let begunAgain = false; ; onPath.step += 1, onPath.left = undefined) {
+      if (onPath.step === steps.length) {
+        if (!again || begunAgain) break; // once a frame: it may go nowhere
+        begunAgain = true;
+        onPath.step = 0;
+      }
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>    for (; onPath.step &lt; steps.length; onPath.step += 1, onPath.left = undefined) {
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>      const step = steps[onPath.step];
 </xsl:text>
       <xsl:choose>
         <xsl:when test="$live-steps | $busy-steps">
@@ -175,12 +191,21 @@ function goAlongPaths(seconds) {
         <xsl:otherwise><xsl:text>      onPath.left ??= { ...step };
 </xsl:text></xsl:otherwise>
       </xsl:choose>
+      <xsl:if test="$flown/step/stand"><xsl:text>      if (step.stand) {
+        onPath.stand ??= step.stand;
+        const stood = Math.min(onPath.stand, further / speed);
+        onPath.stand -= stood;
+        further -= stood * speed;
+        if (onPath.stand &gt; 0.00001) break;
+        onPath.stand = undefined;
+      }
+</xsl:text></xsl:if>
       <xsl:if test="$going-home"><xsl:text>      if (step.home) onPath.left = { x: thing.home.x - thing.x, y: thing.home.y - thing.y };
 </xsl:text></xsl:if>
       <xsl:value-of select="concat('      const { x, y', substring(', bend = 0', 1, 10 * boolean($bends)), ' } = onPath.left;&#10;')" />
       <xsl:value-of select="concat('      const distance = ', substring('Math.hypot(x, y)', 1, 16 * not($bends)), substring('lengthOf(x, y, bend)', 1, 20 * boolean($bends)), ';&#10;')" />
       <xsl:text>      if (distance &lt; 0.001) continue;
-      if (distance &lt;= further &amp;&amp; (</xsl:text><xsl:if test="$going-home">step.home || </xsl:if><xsl:text>onPath.step &lt; steps.length - 1)) {
+      if (distance &lt;= further &amp;&amp; (</xsl:text><xsl:if test="$going-home">step.home || </xsl:if><xsl:text>onPath.step &lt; steps.length - 1</xsl:text><xsl:if test="$over-again"> || again</xsl:if><xsl:text>)) {
         thing.x += x;
         thing.y += y;
         further -= distance;
@@ -202,7 +227,7 @@ function goAlongPaths(seconds) {
       <xsl:if test="$followers/heading"><xsl:value-of select="concat('      ', substring(&quot;if ('heading' in thing) &quot;, 1, 99 * boolean($followers[not(heading)])), 'thing.heading = headingOf(thing.velocityX, thing.velocityY);&#10;')" /></xsl:if>
       <xsl:text>      break;
     }
-    if (onPath.step === steps.length) thing.onPath = undefined; // at its end
+    if (onPath.step === steps.length</xsl:text><xsl:if test="$over-again"> &amp;&amp; !again</xsl:if><xsl:text>) thing.onPath = undefined; // at its end
   }
 }
 </xsl:text>
@@ -224,7 +249,7 @@ function alongBend(x, y, bend, part) {
   ];
 }
 </xsl:text></xsl:if>
-      <xsl:if test="$followers/heading and not(//aim or //chase or $seeking)"><xsl:call-template name="heading-of" /></xsl:if>
+      <xsl:if test="$followers/heading and not(//aim or //chase or //flock or $seeking)"><xsl:call-template name="heading-of" /></xsl:if>
     </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

@@ -87,6 +87,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_group.cpp"
 	"xge/tests/games/test_tumblers.cpp"
 	"xge/tests/engine/test_cells.cpp"
+	"xge/tests/engine/test_chasing.cpp"
 	"xge/tests/engine/test_puzzles.cpp"
 	"xge/tests/engine/test_touching.cpp"
 	"xge/tests/engine/test_which_things.cpp"
@@ -365,7 +366,8 @@ set(games_by_method
 	"scaffold|--physics stepped" "sparring|--physics stepped" "cueball|--physics stepped" "pinball|--physics stepped"
 	"scaffold|--physics whole" "sparring|--physics whole" "cueball|--physics whole" "dockside|--physics whole"
 	"shortorder|--nearby grid" "shortorder|--nearby sorted" "shortorder|--nearby tiles" "shortorder|--nearby rows" "cellarpests|--nearby grid"
-	"dotsandboxes|--lookahead minimax" "millward|--lookahead minimax")
+	"dotsandboxes|--lookahead minimax" "millward|--lookahead minimax"
+	"homefold|--chase meet" "homefold|--chase eight")
 
 function(xge_generated_folder)
 	set(folder "${CMAKE_BINARY_DIR}/generated")

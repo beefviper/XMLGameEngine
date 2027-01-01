@@ -85,7 +85,7 @@ function seek(thing, other, most) {
         <xsl:text>}
 </xsl:text>
       </xsl:if>
-      <xsl:if test="not(//aim or //chase)"><xsl:call-template name="aiming" /></xsl:if>
+      <xsl:if test="not(//aim or //chase or //flock)"><xsl:call-template name="aiming" /></xsl:if>
       <xsl:text>
 function drawAllTo(seconds) {
   for (const thing of </xsl:text>

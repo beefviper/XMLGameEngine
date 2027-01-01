@@ -435,13 +435,14 @@
 	void Game::steer()
 	{
 </xsl:text>
+    <xsl:variable name="calls"><xsl:call-template name="steer-calls" /><xsl:call-template name="heard-again" /></xsl:variable>
     <xsl:if test="$screens">
       <xsl:for-each select="$states[.//seat/input/trigger or inputs/input/trigger]">
-        <xsl:text>&#9;&#9;const bool on</xsl:text><xsl:apply-templates select="." mode="screen-title" /><xsl:text> = screen() == </xsl:text><xsl:apply-templates select="." mode="screen" /><xsl:text>;&#10;</xsl:text>
+        <xsl:variable name="on"><xsl:text>on</xsl:text><xsl:apply-templates select="." mode="screen-title" /></xsl:variable>
+        <xsl:if test="contains(translate($calls, '()!,;', '     '), concat(' ', $on, ' '))"><xsl:value-of select="concat('&#9;&#9;const bool ', $on, ' = screen() == ')" /><xsl:apply-templates select="." mode="screen" /><xsl:text>;&#10;</xsl:text></xsl:if>
       </xsl:for-each>
     </xsl:if>
-    <xsl:call-template name="steer-calls" />
-    <xsl:call-template name="heard-again" />
+    <xsl:value-of select="$calls" />
     <xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
   </xsl:template>

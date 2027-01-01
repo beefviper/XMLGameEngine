@@ -17,7 +17,7 @@
   <!-- and those of them that stay there, whatever else they do -->
   <xsl:key name="shifted" match="shift" use="@object" />
   <xsl:variable name="grids-staying" select="$grids-placed[not((. | ancestor::group)/velocity or key('sent', (. | ancestor::group)/@name) or key('shifted', (. | ancestor::group)/@name) or position//random or position//*[not(*)][key('scene-number', normalize-space(.))]
-      or (. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::hop or self::go or self::hunt or self::wander or self::follow or self::knock or self::thrust or self::drag or self::track or self::ride or self::swing or self::step or self::carry or self::reset[not(@*)]]
+      or (. | ancestor::group)/*[self::actions or self::timers or self::collisions]//*[self::move or self::chase or self::flock or self::hop or self::go or self::hunt or self::wander or self::follow or self::knock or self::thrust or self::drag or self::track or self::ride or self::swing or self::step or self::carry or self::reset[not(@*)]]
       or (. | ancestor::group)//*[self::inc or self::dec or self::set][@variable = 'x' or @variable = 'y' or starts-with(@variable, 'velocity')] or key('changed-by-name', @name)[contains(@variable, '.x') or contains(@variable, '.y')])]" />
 
   <!-- with a place each, and nothing that takes them from it or changes them -->

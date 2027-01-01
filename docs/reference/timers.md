@@ -60,7 +60,23 @@ It holds a `<speed>` (pixels a second), an optional `<start>` (where it is put w
 |---|---|
 | `<step>` | goes `<x>` across and `<y>` down from where the step began, in a straight line, running its commands as it sets off. In them `self` is whichever object flies it |
 | `<bend>` in a step | goes round an arc to the same end, turning through that many degrees on the way (clockwise more, under a whole circle): `<step><x>-140</x><y>0</y><bend>180</bend></step>` is a half circle, Swarm Dive's queens' loop. Speed is along the arc |
+| `<step direction="right">` | goes that way for so many `<tiles>` of the map its follower walks (`<maze>`), or for so many `<seconds>` |
+| `<step><seconds>1</seconds></step>` | stands there |
 | `<home />` | goes back to its `<position>` (moved by any `<shift>` since): a formation is just the objects' places |
+| `<again />`, last | starts the path over from where it is, for good |
+
+A guard's round is then a table of ways and how long, as old games kept it:
+
+```xml
+<path name="round">
+  <speed>60</speed>
+  <step direction="right"><tiles>6</tiles></step>
+  <step direction="down"><tiles>2</tiles></step>
+  <step><seconds>1</seconds></step>
+  <step direction="left"><seconds>1.5</seconds></step>
+  <again />
+</path>
+```
 
 - **It still moves as anything does.** A path sets the velocity each frame, so the follower wraps and collides. A `<wrap />` on the way leaves the rest of the step alone: Swarm Dive's dive adds up to the window's height plus the hornet's, so a diver that misses comes back from the top to its place.
 - **A live step.** An `<x>` or `<y>` naming something live, or `self`, is worked out as the step starts: `<x><subtract><value>ship.x</value><value><self>x</self></value></subtract></x>` dives toward the ship. Every other number on a path is fixed at load.

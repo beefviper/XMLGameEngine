@@ -390,6 +390,11 @@ TEST_CASE("physics picks how things move, and measure asks for what it took", "[
 	CHECK_THROWS_AS(parseCommandLine({ "reversi", "--lookahead", "luck" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "reversi", "--lookahead", "minimax", "--lookahead", "minimax" }), CliError);
 
+	CHECK_FALSE(parseCommandLine({ "volley" }).chase);
+	CHECK(parseCommandLine({ "skyshield", "--chase", "meet" }).chase == ChaseWay::Meet);
+	CHECK_THROWS_AS(parseCommandLine({ "skyshield", "--chase", "luck" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "skyshield", "--chase", "four", "--chase", "four" }), CliError);
+
 	CHECK_FALSE(parseCommandLine({ "volley" }).measure);
 	CHECK(parseCommandLine({ "volley", "--measure" }).measure);
 	CHECK(parseCommandLine({ "volley", "--measure-to", "work.csv" }).measure);

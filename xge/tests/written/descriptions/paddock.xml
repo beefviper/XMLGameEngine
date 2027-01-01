@@ -1,0 +1,140 @@
+<!-- paddock.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Paddock: the words of Cabbage Row put together another way. A pony that the keys
+  move is chased in all four ways, one of them by a hound that turns to it; a mole
+  goes round a shed it knows by name, and stops short; two guards walk a map by a
+  table, so many tiles each way and a stand, over and over, until B has them stop
+  and the way there is again; and a few moths go with each other, to the lamp and
+  away from the bats.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Paddock">
+    <width>400</width>
+    <height>300</height>
+  </window>
+  <variables>
+    <variable name="trot">60</variable>
+    <variable name="length">3</variable>
+  </variables>
+  <paths>
+    <path name="beat">
+      <speed>90</speed>
+      <step direction="right"><tiles>length</tiles><inc variable="tally.turns" /></step>
+      <step direction="down"><tiles>1</tiles></step>
+      <step><seconds>0.5</seconds></step>
+      <step direction="left"><seconds>1</seconds></step>
+      <step><x>0</x><y>-30</y></step>
+      <again />
+    </path>
+  </paths>
+  <states>
+    <state name="field">
+      <objects>
+        <object name="tally"><variables><variable name="turns">0</variable></variables></object>
+        <map name="yard">
+          <tile><width>30</width><height>30</height></tile>
+          <position><x>0</x><y>180</y></position>
+          <row>###########</row>
+          <row>#1...2,...#</row>
+          <row>#....,....#</row>
+          <row>###########</row>
+          <group name="stones" char="#" class="stone">
+            <sprite><rectangle><width>30</width><height>30</height><color>grey</color></rectangle></sprite>
+          </group>
+          <object name="guard1" char="1">
+            <sprite><rectangle><width>14</width><height>14</height><color>blue</color></rectangle></sprite>
+            <velocity><x>0</x><y>0</y></velocity>
+            <maze map="yard"><wall class="stone" /></maze>
+            <actions><action name="halt"><stop /></action><action name="walk"><follow path="beat" /></action></actions>
+          </object>
+          <object name="guard2" char="2">
+            <sprite><rectangle><width>14</width><height>14</height><color>red</color></rectangle></sprite>
+            <velocity><x>0</x><y>0</y></velocity>
+            <maze map="yard"><wall class="stone" /></maze>
+            <actions><action name="halt"><stop /></action><action name="walk"><follow path="beat" /></action></actions>
+          </object>
+        </map>
+        <object name="shed">
+          <sprite><rectangle><width>20</width><height>80</height><color>brown</color></rectangle></sprite>
+          <position><x>120</x><y>40</y></position>
+          <collisions />
+        </object>
+        <object name="pony">
+          <sprite><rectangle><width>20</width><height>10</height><color>orange</color></rectangle></sprite>
+          <position><x>200</x><y>75</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <actions>
+            <action name="up"><move direction="up">40</move></action>
+            <action name="down"><move direction="down">40</move></action>
+          </actions>
+        </object>
+        <object name="straight">
+          <sprite><rectangle><width>6</width><height>6</height><color>white</color></rectangle></sprite>
+          <position><x>307</x><y>147</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <timers><timer><every>0.05</every><chase object="pony" method="straight">trot</chase></timer></timers>
+        </object>
+        <object name="meet">
+          <sprite><bitmap from="hound" /></sprite>
+          <position><x>304</x><y>77</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <heading>0</heading>
+          <timers><timer><every>0.05</every><chase object="pony" method="meet">trot</chase></timer></timers>
+        </object>
+        <object name="eight">
+          <sprite><rectangle><width>6</width><height>6</height><color>yellow</color></rectangle></sprite>
+          <position><x>307</x><y>107</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <timers><timer><every>0.05</every><chase object="pony" method="eight">trot<near>20</near></chase></timer></timers>
+        </object>
+        <object name="four">
+          <sprite><rectangle><width>6</width><height>6</height><color>cyan</color></rectangle></sprite>
+          <position><x>307</x><y>127</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <timers><timer><every>0.05</every><chase object="pony" method="four">trot</chase></timer></timers>
+        </object>
+        <object name="mole">
+          <sprite><rectangle><width>10</width><height>10</height><color>purple</color></rectangle></sprite>
+          <position><x>60</x><y>75</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <timers><timer><every>0.05</every><chase object="pony">80<near>30</near><avoid object="shed" method="field" /></chase></timer></timers>
+        </object>
+        <object name="lamp">
+          <sprite><rectangle><width>8</width><height>8</height><color>gold</color></rectangle></sprite>
+          <position><x>300</x><y>20</y></position>
+        </object>
+        <object name="bat" class="bat">
+          <sprite><rectangle><width>8</width><height>8</height><color>black</color></rectangle></sprite>
+          <position><x>380</x><y>280</y></position>
+        </object>
+        <group name="moths" class="moth">
+          <sprite><rectangle><width>4</width><height>4</height><color>white</color></rectangle></sprite>
+          <velocity><x>20</x><y>0</y></velocity>
+          <timers>
+            <timer>
+              <every>0.05</every>
+              <flock class="moth"><multiply><value>2</value><value>20</value></multiply><near>50</near><apart>1</apart><alike>0.5</alike><together>0.5</together><toward object="lamp">1</toward><from class="bat">6</from></flock>
+            </timer>
+          </timers>
+          <member name="moth1"><position><x>340</x><y>90</y></position></member>
+          <member name="moth2"><position><x>350</x><y>90</y></position></member>
+          <member name="moth3"><position><x>360</x><y>110</y></position></member>
+        </group>
+      </objects>
+      <inputs>
+        <input><button>w</button><trigger object="pony" action="up" /></input>
+        <input><button>s</button><trigger object="pony" action="down" /></input>
+        <input><button>v</button><trigger object="guard1" action="walk" /><trigger object="guard2" action="walk" /></input>
+        <input><button>b</button><trigger object="guard1" action="halt" /></input>
+      </inputs>
+    </state>
+  </states>
+  <pictures>
+    <bitmap name="hound"><row>.*.</row><row>***</row><row>*.*</row><scale>2</scale><color>brown</color></bitmap>
+  </pictures>
+</game>

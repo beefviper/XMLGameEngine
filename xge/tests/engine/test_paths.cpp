@@ -275,6 +275,30 @@ TEST_CASE("a step's commands can name the one flying it as self, whoever sent it
 		ContainsSubstring("flown by 'a'"));
 }
 
+TEST_CASE("a path goes so many seconds one way, stands, and starts over from where it is", "[paths]")
+{
+	const std::string round = "<paths><path name=\"round\"><speed>20</speed><step direction=\"right\"><seconds>1</seconds></step>"
+		"<step><seconds>0.5</seconds></step><step direction=\"down\"><seconds>0.5</seconds></step><again /></path></paths>";
+	Loaded loaded(round, box("a", 50, 50) + box("b", 0, 0));
+	Object& a = loaded.game.object("a");
+	loaded.game.follow(a, "round");
+
+	loaded.frames(12);
+	CHECK(a.position.x == Approx(70.0f));
+	CHECK(a.position.y == Approx(50.0f));
+	CHECK(a.velocity.x == 0.0f);
+
+	loaded.frames(8);
+	CHECK(a.position.y == Approx(60.0f).margin(0.01));
+
+	// and round again, never done
+	loaded.frames(10);
+	CHECK(a.position.x == Approx(90.0f).margin(0.1));
+	loaded.frames(50);
+	CHECK(loaded.game.isFollowing(a));
+	CHECK(a.position.y == Approx(90.0f).margin(0.1));
+}
+
 TEST_CASE("mistakes with paths are turned away when the game loads, saying where", "[paths][errors]")
 {
 	const auto fails = [](const std::string& paths, const std::string& objects, const std::string& stateExtra, const std::string& expected)
@@ -292,6 +316,14 @@ TEST_CASE("mistakes with paths are turned away when the game loads, saying where
 	fails("<paths><path name=\"p\"><speed>10</speed></path></paths>", both, "", "path[1]: expected one of <step>, <home> but the element ends");
 	fails("<paths><path name=\"p\"><speed>10</speed><home /></path><path name=\"p\"><speed>10</speed><home /></path></paths>", both, "",
 		"already a path of that name");
+	const auto steps = [](const std::string& written) { return "<paths><path name=\"p\"><speed>10</speed>" + written + "</path></paths>"; };
+	fails(steps("<step direction=\"up\"><x>1</x><y>1</y></step>"), both, "", "say the way themselves");
+	fails(steps("<step><x>1</x></step>"), both, "", "expected <y>");
+	fails(steps("<step><tiles>2</tiles></step>"), both, "", "needs direction= with its <tiles>");
+	fails(steps("<step><seconds>1</seconds></step><again /><home />"), both, "", "unexpected element <home>");
+	fails(steps("<step direction=\"up\"><tiles>2</tiles></step>"), box("a", 0, 0, "<actions><action name=\"go\"><follow path=\"p\" /></action></actions>") + box("b", 0, 0), "",
+		"walks no map");
+	fails(steps("<again />"), both, "", "again");
 	fails("<paths><path name=\"p\"><speed>10</speed><wait /></path></paths>", both, "", "path[1]: unexpected element <wait>, expected one of <step>, <home>");
 	fails(kSquare, both, "<timers><timer><after>1</after><shift object=\"a\" /></timer></timers>", "<shift>");
 	fails(kSquare, both, "<timers><timer><after>1</after><shift object=\"c\"><x>1</x></shift></timer></timers>", "'c'");

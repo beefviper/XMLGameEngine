@@ -108,6 +108,7 @@ set(ENGINE_SOURCES
 	"xge/lib/play/stepped.cpp"
 	"xge/lib/play/ripple.cpp"
 	"xge/lib/play/search.cpp"
+	"xge/lib/play/chasing.cpp"
 	"xge/lib/play/steps.cpp"
 	"xge/lib/play/whole.cpp"
 	"xge/lib/play/physics.cpp"

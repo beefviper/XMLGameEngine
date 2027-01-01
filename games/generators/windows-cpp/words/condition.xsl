@@ -43,6 +43,15 @@
   <!-- one that only holds others: what of them has none of its own to do is asked at once -->
   <xsl:template match="condition[not(@*)][condition][not(*[not(self::condition or self::first or self::otherwise)])]" mode="knows" priority="2" />
   <xsl:template match="condition" mode="knows" priority="1"><xsl:apply-templates select="." mode="knows-picking" /></xsl:template>
+  <!-- of the one that asks, in one of its timers or actions: whether any of a class is on it -->
+  <xsl:variable name="asks-what-is-on-it" select="//condition[@touching][not(@object or @class or @who)]" />
+  <xsl:template match="condition[@touching][not(@object or @class or @who)]" mode="knows" priority="3">
+    <xsl:choose>
+      <xsl:when test="not(ancestor::action or ancestor::timer[parent::timers[parent::object or parent::group]])">of nothing</xsl:when>
+      <xsl:when test="@sprite or @variable or not(equal = 0 or above = 0 or atleast = 1)">of how many it is on, or more</xsl:when>
+      <xsl:when test="not($kinds[not(ancestor::map)][not(.//sprite/circle)]/@class = @touching)">on what is not there, or no box</xsl:when>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template match="condition" mode="knows-picking">
     <xsl:variable name="tests" select="atleast | atmost | above | below | equal | unequal" />
     <xsl:choose>
@@ -185,6 +194,18 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
           </xsl:when>
           <xsl:otherwise><xsl:value-of select="concat('distanceToN', substring($nearest, 2), $against)" /></xsl:otherwise>
         </xsl:choose>
+      </xsl:when>
+      <!-- isOnAny(cabbage, starlings) -->
+      <xsl:when test="@touching and not(@object or @class or @who)">
+        <xsl:variable name="its" select="$kinds[@class = current()/@touching]" />
+        <xsl:variable name="none" select="boolean(equal)" />
+        <xsl:if test="$its[2]"><xsl:value-of select="concat(substring('!', 1, 1 * $none), '(')" /></xsl:if>
+        <xsl:for-each select="$its">
+          <xsl:if test="position() &gt; 1"> || </xsl:if>
+          <xsl:if test="$none and not($its[2])">!</xsl:if>
+          <xsl:value-of select="concat('isOnAny(', $thing, ', ')" /><xsl:call-template name="all-of-kind" /><xsl:text>)</xsl:text>
+        </xsl:for-each>
+        <xsl:if test="$its[2]">)</xsl:if>
       </xsl:when>
       <!-- !overlapping(hero, reeds): none of that class; of a look too: drain.look == Drain::Look::Open && ... -->
       <xsl:when test="@touching">

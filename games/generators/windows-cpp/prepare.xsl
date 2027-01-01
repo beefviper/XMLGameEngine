@@ -277,7 +277,7 @@
   <!-- What a path has one do on the way is an action of who sets off on it: dive-way,
        told by the number of the step. How far a step goes that hangs on where
        something is, too. -->
-  <xsl:key name="path-named" match="paths/path[step[*[not(self::x or self::y or self::bend)] or .//self or .//*[not(*)][contains(., '.')][string(number(.)) = 'NaN']]]" use="@name" />
+  <xsl:key name="path-named" match="paths/path[step[*[not(self::x or self::y or self::bend or self::stand)] or .//self or .//*[not(*)][contains(., '.')][string(number(.)) = 'NaN']]]" use="@name" />
   <xsl:key name="sets-off" match="objects/*//follow[not(@object)][ancestor::actions]" use="@path" />
   <xsl:template match="objects//actions[key('path-named', action//follow[not(@object)]/@path)]" mode="apart">
     <xsl:variable name="its" select="." />
@@ -287,10 +287,10 @@
         <action name="{@name}-way">
           <xsl:for-each select="step">
             <xsl:variable name="live" select="(x | y)[descendant-or-self::*[not(*)][self::self or contains(., '.') and string(number(.)) = 'NaN']]" />
-            <xsl:if test="$live or *[not(self::x or self::y or self::bend)]">
+            <xsl:if test="$live or *[not(self::x or self::y or self::bend or self::stand)]">
               <condition who="self" variable="step"><equal><xsl:value-of select="count(preceding-sibling::step | preceding-sibling::home)" /></equal>
                 <xsl:if test="$live"><leg><xsl:apply-templates select="$live" mode="apart" /></leg></xsl:if>
-                <xsl:apply-templates select="*[not(self::x or self::y or self::bend)]" mode="apart" />
+                <xsl:apply-templates select="*[not(self::x or self::y or self::bend or self::stand)]" mode="apart" />
               </condition>
             </xsl:if>
           </xsl:for-each>
@@ -305,7 +305,7 @@
     <xsl:variable name="live" select="(x | y)[descendant-or-self::*[not(*)][self::self or contains(., '.') and string(number(.)) = 'NaN']]" />
     <step>
       <xsl:if test="$live"><xsl:attribute name="live"><xsl:value-of select="name($live[1])" /></xsl:attribute></xsl:if>
-      <xsl:apply-templates select="(x | y)[count(. | $live) != count($live)] | bend" mode="apart" />
+      <xsl:apply-templates select="(x | y)[count(. | $live) != count($live)] | bend | stand" mode="apart" />
     </step>
   </xsl:template>
   <!-- a step from cell to cell is not a speed -->
