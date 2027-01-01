@@ -31,6 +31,9 @@ function(xge_check NAME)
 		add_custom_command(TARGET ${NAME} POST_BUILD
 			COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_RUNTIME_DLLS:${NAME}>" "$<TARGET_FILE_DIR:${NAME}>"
 			COMMAND_EXPAND_LISTS)
+	elseif (NOT APPLE)
+		# the graphics library is to find SFML's others where this finds it
+		target_link_options(${NAME} PRIVATE -Wl,--disable-new-dtags)
 	endif()
 	# one place in every configuration, where build_generated.cmake looks for them
 	set_target_properties(${NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/checks$<0:>")

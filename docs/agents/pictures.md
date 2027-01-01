@@ -24,3 +24,4 @@ Tips for changing how things are drawn. Back to [the notes](readme.md).
 - `<stop />` takes the pull away until a reset, so it is no landing for something that can be knocked up again.
 - Any `<grip>` above 0 brakes an object with no keys held: never give it to a thing that moves by velocity alone.
 - A hop's `<arc>` is drawn through `altitude`; tests compare positions, not drawn spots.
+- Under a [view](../reference/maps.md#ways-to-show-a-map) what lies or is tall is a picture of its own, kept per window (`LaidPictures`): a glide makes each anew every frame, so what `layPicture` does for a pixel is what a glide costs.

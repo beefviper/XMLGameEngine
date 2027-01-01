@@ -8,7 +8,7 @@ Commands are sorted by what they need. Each place takes only the groups that mea
 
 | Group | Commands | Needs |
 |---|---|---|
-| changes | `inc`, `dec`, `set`, `copy`, `draw`, `rank`, `play`, `silence`, `become`, `reveal`, `follow`, `shift`, `enter`, `reset`, `spawn`, `despawn object=`, `untouchable object=`, `touchable object=`, `trigger`, `count`, `match`, and in a key's commands or an action [`type`](#typing); for [holders](cards.md#holders) `send`, `distribute`, `order` | nothing: they name what they change |
+| changes | `inc`, `dec`, `set`, `copy`, `draw`, `rank`, `play`, `silence`, `become`, `reveal`, `follow`, `shift`, `enter`, `reset`, `spawn`, `despawn object=`, `untouchable object=`, `touchable object=`, `switch`, `trigger`, `count`, `match`, and in a key's commands or an action [`type`](#typing); for [holders](cards.md#holders) `send`, `distribute`, `order` | nothing: they name what they change |
 | flow | `push`, `pop`, `alternate`, `pass`, `out`, `people`, `demo`, `fullscreen`, `undo` | the game's running order |
 | self | `die`, `drop`, `hop`, `move`, `reverse`, `stop`, `fire`, `despawn`, `untouchable`, `touchable`; on cells `settle`, `slide`, `cycle`, `grow`, `split`, [`fill`](maps.md#trails-and-claiming-area), `pick`, `place`, [`put`](boards.md#pieces-put-not-moved), [`take`](maps.md#checks); a hand's [`call`](cards.md#holders), [`select`](cards.md#choosing-cards-to-give) | an object running it |
 | steering | `aim`, `chase`, `hunt`, `wander` | an object to steer |
@@ -225,6 +225,7 @@ An object with **`<words>`** holds one of them, drawn at random as it comes into
 | Command | Does |
 |---|---|
 | `<become sprite="blue" />` | shows that [look](pictures.md#looks). `object=` changes that name or group (out of play too); `from="normal"` only those showing it; `style="angry"` a [palette swap](format.md#palette-swap) |
+| `<switch view="corner" />` | shows the map in that [view](maps.md#changing-the-view); `<next />` or `<previous />` in place of the name, `<seconds>` to glide there |
 | `<play sound="zap" />` | a [sound](sounds.md), played once the frame's work is done; on a key a loop plays while held |
 | `<silence sound="thrust" />` | stops that sound |
 

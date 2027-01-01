@@ -32,6 +32,7 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="object/tall | group/tall | member/tall" mode="knows" priority="2"><xsl:call-template name="can-lie" /></xsl:template>
+  <xsl:template match="flat[ancestor::*[self::object or self::group][1]//track]" mode="knows" priority="2">on what the mouse moves</xsl:template>
   <xsl:template match="object/lies | group/lies | member/lies" mode="knows" priority="2"><xsl:call-template name="can-lie" /></xsl:template>
   <xsl:template name="can-lie">
     <xsl:choose>

@@ -41,7 +41,7 @@
   <xsl:template match="map/object/@char | map/group/@char" mode="knows" />
   <xsl:template match="map[cells or not(row)]/object[not(@char)] | map[cells or not(row)]/group[not(@char or kind)][not(@name = //spawn/@object or shape or @marks or @name = ../group/letter/@group or @name = ../*/trail/@object)]" mode="knows" priority="2">that stands in no cell</xsl:template>
   <xsl:template match="map[cells or not(row)]/object[not(sprite)] | map[cells or not(row)]/group[not(sprite or shape)] | map/group[sprite[2]][sprite/animation][not(kinds)]" mode="knows" priority="2">in a map's cells with no look, or with several that move</xsl:template>
-  <xsl:template match="map/*/position | map/*/velocity | map/group/member | map/group/columns | map/group/rows | map/group/padding | map/object/sprite/text | map//move | map//bounce | map//stick | map//deflect | map//reset" mode="knows" priority="4">in a map's cells</xsl:template>
+  <xsl:template match="map/*[not(self::view)]/position | map/*/velocity | map/group/member | map/group/columns | map/group/rows | map/group/padding | map/object/sprite/text | map//move | map//bounce | map//stick | map//deflect | map//reset" mode="knows" priority="4">in a map's cells</xsl:template>
   <xsl:template match="map/object/facing" mode="knows" /><!-- nothing written yet asks which way it looks -->
   <xsl:template match="map/object[actions/action//go]/chain[@object = ../../group/@name] | map/group[actions/action//go]/chain[@object = ../@name] | chain/@object" mode="knows" />
 

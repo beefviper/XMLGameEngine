@@ -1,0 +1,54 @@
+<!-- lean.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!-- The words of Hen Court arranged another way: a map shown leaning, then slanted at a
+     place of its own by a <switch> that names it, a post put where the mouse points at the
+     ground, and a cross that is <flat />. -->
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Lean">
+    <width>320</width>
+    <height>240</height>
+    <background>black</background>
+  </window>
+  <variables>
+    <variable name="hedge">12</variable>
+  </variables>
+  <states>
+    <state name="playing">
+      <objects>
+        <map name="yard">
+          <tile><width>20</width><height>20</height></tile>
+          <position><x>60</x><y>40</y></position>
+          <view name="first" method="leaning" />
+          <view name="second" method="slanted"><position><x>10</x><y>30</y></position></view>
+          <row>#..#</row>
+          <row>.,..</row>
+          <row>@..x</row>
+          <group name="walls" char="#">
+            <sprite><rectangle><width>20</width><height>20</height><color>grey</color></rectangle></sprite>
+            <tall>hedge</tall>
+          </group>
+          <object name="rug" char=",">
+            <sprite><rectangle><width>16</width><height>16</height><color>red</color></rectangle></sprite>
+            <lies />
+          </object>
+          <object name="post" char="@">
+            <sprite><rectangle><width>10</width><height>18</height><color>white</color></rectangle></sprite>
+            <actions><action name="steer"><track /></action></actions>
+          </object>
+          <object name="cross" char="x">
+            <sprite><rectangle><width>4</width><height>4</height><color>yellow</color></rectangle></sprite>
+            <flat />
+          </object>
+        </map>
+      </objects>
+      <inputs>
+        <input axis="mouse.x"><trigger object="post" action="steer" /></input>
+        <input axis="mouse.y"><trigger object="post" action="steer" /></input>
+        <input><button>space</button><switch view="second" /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

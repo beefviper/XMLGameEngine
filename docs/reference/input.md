@@ -98,6 +98,7 @@ So remapping a key is one edit in one state, a key can do different things in di
 - It runs only when the control moves, so keys can move the same object while the mouse rests.
 - An axis input runs only `<trigger>`s, in a state's own `<inputs>`. A trigger's `from=` look is kept.
 - An object on a [map of cells](boards.md#the-picker) tracks to the cell under the pointer.
+- On a map with a [`<view>`](maps.md#keys-and-the-mouse-under-a-view) the mouse points at the ground that is seen there.
 - Every window library reads the mouse and pads; Qt (`xgegui`'s own window) reads the mouse only.
 
 ## Held keys and state changes

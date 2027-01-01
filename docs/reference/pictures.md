@@ -20,6 +20,8 @@ A `<sprite>` holds one shape. A `name` is needed only when an object has several
 | `<svg>` | `<path>`, a part, `<scale>`, `<hide>`s, `<flip>` | part of an [SVG file](#svg-pictures) |
 | `<tether from="a" to="b">` | `<thickness>`, `<color>` | a line between two objects' middles, redrawn every frame; in play while both are (a fishing line, a missile's trail) |
 
+A `<sprite view="corner">` is what it looks like [in one view of its map](maps.md#what-stands-what-lies).
+
 A `<radius>`, `<width>` or `<height>` below 0, or a text `<size>` of 0 or less, stops the load; a rectangle 0 by 0 is fine, and so is an empty `<sprite name="x" />`, a look that draws nothing (see [numbers only](objects.md#numbers-only)).
 
 **The engine draws every picture itself,** so every window library shows the same pixels, and an object's size is known when the game loads, with no window.
@@ -489,4 +491,5 @@ An object with an `<altitude>` is in the air over its position: it touches at th
 
 - `<start>`, `<rise>` (speed up, pixels a second), `<fall>` (how much the rise drops each second) and `<bounce>` (0 to 1) are each optional, 0 by default. It comes to rest once a bounce would be less than a frame's fall.
 - `altitude` and `rise` are live numbers.
+- On a map with a [`<view>`](maps.md#ways-to-show-a-map) it is raised the way that view shows height.
 - `<shadow object="ball" />` keeps an object under another, middle to middle, in play while it is.

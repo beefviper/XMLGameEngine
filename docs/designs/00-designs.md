@@ -67,7 +67,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [packages](55-packages.md) | A game in one `.xge` file: what is in it, how it is made and read | Built |
 | [missing kinds](56-missing-kinds.md) | A survey of single-screen games, and which kinds the language cannot say | Ideas |
 | [random-worlds](58-random-worlds.md) | Mazes, caves, islands and noise: the methods, sorted | Research |
-| [views](60-views.md) | Ways to show a map: straight down, slanted, going away; which are one feature | Decided |
+| [views](60-views.md) | Ways to show a map: straight down, slanted, going away; which are one feature, and what was chosen for them | Built; those that go away wait for the camera |
 | [which things](61-which-things.md) | One way to ask what is near, in sight or in an area | Built |
 | [maps that draw themselves](62-maps-that-draw-themselves.md) | A wall drawn from its edge inward; a picture for any one shape | Built |
 | [noticing](63-noticing.md) | A cone of sight, noises, and where something was last seen | Built |

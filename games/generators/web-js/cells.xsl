@@ -18,7 +18,7 @@
   <xsl:template match="map/row[string-length() != string-length(../row[1])]" mode="knows" priority="2">of another length than the first</xsl:template>
   <xsl:template match="map/object | map/group | map/group/group | map/*/@char | map/group/group/@char | map/group/@number" mode="knows" />
   <xsl:template match="map/object[not(@char)]" mode="knows" priority="2">that stands in no cell</xsl:template>
-  <xsl:template match="map/*/position | map/*/velocity | map/group/member | map/group/columns | map/group/rows | map/group/padding | map/object/sprite/text" mode="knows" priority="4">in a map's cells</xsl:template>
+  <xsl:template match="map/*[not(self::view)]/position | map/*/velocity | map/group/member | map/group/columns | map/group/rows | map/group/padding | map/object/sprite/text" mode="knows" priority="4">in a map's cells</xsl:template>
   <!-- each is told of its map, its cell and how it goes -->
   <xsl:template match="map/*/variables/variable[contains(' map column row links growing direction wait every passes ', concat(' ', @name, ' '))]" mode="knows" priority="3">named as a field of its own</xsl:template>
   <!-- which way it looks at first: nothing written yet asks -->

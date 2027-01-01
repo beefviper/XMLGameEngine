@@ -855,7 +855,7 @@ int main(int, char* argv[])
 			if (event->is&lt;sf::Event::Closed>()) { window.close(); }
 			if (const auto* resized = event->getIf&lt;sf::Event::Resized>()) { window.setView(fitted(resized->size)); }
 </xsl:text>
-    <xsl:if test="$mouse">&#9;&#9;&#9;if (const auto* moved = event->getIf&lt;sf::Event::MouseMoved>()) { game.mouse(<xsl:if test="$viewed">game.seen.ground().onGround(</xsl:if>window.mapPixelToCoords(moved->position)<xsl:if test="$viewed">)</xsl:if>); }&#10;</xsl:if>
+    <xsl:if test="$mouse">&#9;&#9;&#9;if (const auto* moved = event->getIf&lt;sf::Event::MouseMoved>()) { game.mouse(window.mapPixelToCoords(moved->position)); }&#10;</xsl:if>
     <xsl:if test="$clicks">&#9;&#9;&#9;if (const auto* click = event->getIf&lt;sf::Event::MouseButtonPressed>()) { game.click(click->button, true); }&#10;&#9;&#9;&#9;if (const auto* click = event->getIf&lt;sf::Event::MouseButtonReleased>()) { game.click(click->button, false); }&#10;</xsl:if>
     <xsl:text>			if (const auto* key = event->getIf&lt;sf::Event::KeyReleased>()) { game.key(key->code, false); }
 			if (const auto* key = event->getIf&lt;sf::Event::KeyPressed>())

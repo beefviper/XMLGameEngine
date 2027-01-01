@@ -87,7 +87,7 @@ inline void trackY(Thing&amp; thing, float y)
 	// The mouse is there, in the window's own pixels. Only a way it went counts.
 	void Game::mouse(sf::Vector2f at)
 	{
-</xsl:text>
+</xsl:text><xsl:if test="$viewed">&#9;&#9;at = seen.ground().onGround(at); // what it points at there&#10;</xsl:if>
       <xsl:for-each select="$mouse">
         <xsl:variable name="axis" select="substring-after(@axis, '.')" />
         <!-- to the nearest of some cells: both ways at once -->

@@ -64,7 +64,7 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--chase <name>` | in place of what each [`<chase>`](commands.md#ways-to-chase) says, to compare: `straight`, `meet`, `eight` or `four` |
 | `--sight <name>` | in place of what each [`<sight>` and `<light>`](states.md#ways-to-see) says, to compare: `line`, `tiles`, `shadows` or `steps` |
 | `--screen <name>` | in place of the game's [`<screen>`](format.md#screen), to compare: `hardware`, `whole`, `changed` or `lines` |
-| `--view <name>` | how every map is shown, to try: `above` (as it is), `fronts`, `leaning`, `isometric` or `slanted` ([views](../designs/60-views.md)). Only the drawing changes, so the game plays the same; the mouse still points at the flat map |
+| `--view <name>` | how every map is shown, to try: `above` (as it is), `fronts`, `leaning`, `isometric` or `slanted` ([ways to show a map](maps.md#ways-to-show-a-map)), in place of the views it has. Only the drawing changes, so the game plays the same |
 | `--measure` | [what each frame takes and does](#what-a-frame-takes), as a table once the play is over. In a window, with `--frames` or with `--playtest` |
 | `--measure-to <file>` | the same, and each frame a line in the file, with commas between, for a spreadsheet (`.csv`). Not with `--playtest` |
 
@@ -301,7 +301,7 @@ xgecli sapper --generate web-js --search astar          # with that search, what
 
 | Target | Writes |
 |---|---|
-| `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses), `main.cpp` (the window) and, when the game has them, `sounds.cpp`, `demo.h` and, for a [`<screen>`](format.md#screen), `canvas.cpp` |
+| `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses), `main.cpp` (the window) and, when the game has them, `sounds.cpp`, `demo.h` and, for a [`<screen>`](format.md#screen), `canvas.cpp`, and for a [`<view>`](maps.md#ways-to-show-a-map), `views.cpp` |
 | `web-js` | one web page, `<game>.html`, in plain JavaScript on a canvas: a double click plays it. The numbers, a record per object, the verbs the game uses, its rules, its states and one `frame()`. A page with words holds the font too, at its end, and that font's licence, if it has one, is beside it |
 
 **A written game does what the engine does,** not to the last decimal, and uses none of its code.

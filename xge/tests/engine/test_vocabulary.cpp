@@ -81,6 +81,8 @@ namespace
 		{ "modulo", "how a congruential draws; no shipped game is made of one" },
 		{ "shifts", "for a machine that cannot look at a whole crowd in a frame" },
 		{ "tiles", "for one that cannot search a whole maze in a frame" },
+		{ "flat", "what stands on a map that is seen turned, and is a button or a cursor" },
+		{ "keys", "a view's own; every shipped game on a turned map walks by its grid" },
 	};
 }
 

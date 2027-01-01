@@ -1,0 +1,142 @@
+<!-- hencourt.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  What Hen Court should do.
+
+  A tile is 32 pixels, the first at 104, 76. Whichever view the court is seen
+  in, everything is where it is on that flat map.
+-->
+<tests game="hencourt" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: six hens out, the gardener by the hen house and the fox in its gap</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="hens" total="count"><equal>6</equal></expect>
+    <expect object="status" variable="evening"><equal>1</equal></expect>
+    <expect object="status" variable="side"><equal>0</equal></expect>
+  </test>
+
+  <test name="walks" from="playing">
+    <says>walks down the lane, and the hen house keeps it out</says>
+    <die object="hens" /> <!-- the next evening -->
+    <wait>0.1</wait>
+    <tap button="w" />
+    <wait>0.3</wait>
+    <expect object="gardener" variable="y"><above>140</above></expect>
+    <tap button="s" />
+    <expect object="gardener" variable="y"><above>200</above><within>1.5</within></expect>
+  </test>
+
+  <!-- the views -->
+
+  <test name="turns" from="playing">
+    <says>E looks from the next side, and round to the first again</says>
+    <tap button="e" /> <expect object="status" variable="side"><equal>1</equal></expect>
+    <wait>0.2</wait>
+    <tap button="e" /> <expect object="status" variable="side"><equal>2</equal></expect>
+    <wait>0.7</wait>
+    <tap button="e" /> <expect object="status" variable="side"><equal>0</equal></expect>
+  </test>
+
+  <test name="turnsback" from="playing">
+    <says>Q looks from the side before, from the first the last</says>
+    <tap button="q" /> <expect object="status" variable="side"><equal>2</equal></expect>
+    <wait>0.7</wait>
+    <tap button="q" /> <expect object="status" variable="side"><equal>1</equal></expect>
+  </test>
+
+  <test name="samelanes" from="playing">
+    <says>seen from a corner the gardener walks the same lanes by the same keys</says>
+    <tap button="e" />
+    <wait>0.6</wait>
+    <tap button="s" />
+    <expect object="gardener" variable="y"><above>200</above><within>1.5</within></expect>
+    <expect object="gardener" variable="x"><above>136</above></expect>
+    <expect object="gardener" variable="x"><below>168</below></expect>
+  </test>
+
+  <!-- the hens and the fox -->
+
+  <test name="gathered">
+    <says>a hen gathered is 10 points, and the next 15</says>
+    <map name="court">
+      <row>################</row>
+      <row>#O############h#</row>
+      <row>#@h#############</row>
+      <row>###h############</row>
+      <row>####h###########</row>
+      <row>#####h##########</row>
+      <row>######h#########</row>
+      <row>################</row>
+      <row>################</row>
+      <row>################</row>
+      <row>#############,f#</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" />
+    <tap button="d" />
+    <expect object="status" variable="score"><equal>10</equal><within>1</within></expect>
+    <expect object="status" variable="gathered"><equal>1</equal></expect>
+    <expect object="hens" total="count"><equal>5</equal></expect>
+  </test>
+
+  <test name="nextevening" from="playing">
+    <says>with no hen left out the next evening comes, and six are out again</says>
+    <die object="hens" />
+    <expect object="status" variable="evening"><equal>2</equal><within>0.5</within></expect>
+    <expect object="hens" total="count"><equal>6</equal></expect>
+    <expect object="status" variable="gathered"><equal>0</equal></expect>
+  </test>
+
+  <test name="foxwaits" from="playing">
+    <says>the fox stays in its gap for five seconds, then goes out</says>
+    <wait>4</wait>
+    <expect object="fox" variable="x"><equal>fox.x</equal></expect>
+    <expect object="fox" variable="y"><equal>fox.y</equal></expect>
+  </test>
+
+  <test name="taken">
+    <says>the fox takes a hen that it meets, for no points</says>
+    <map name="court">
+      <row>################</row>
+      <row>#O##############</row>
+      <row>#@#############h</row>
+      <row>################</row>
+      <row>################</row>
+      <row>################</row>
+      <row>################</row>
+      <row>################</row>
+      <row>################</row>
+      <row>################</row>
+      <row>###########h,.f#</row>
+      <row>################</row>
+    </map>
+    <tap button="num1" />
+    <expect object="status" variable="taken"><equal>1</equal><within>12</within></expect>
+    <expect object="hens" total="count"><equal>1</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="over" from="playing">
+    <says>three hens taken and it is over; Space plays again from the front</says>
+    <tap button="e" />
+    <set variable="status.taken">3</set>
+    <expect state="over"><within>0.5</within></expect>
+    <tap button="space" />
+    <expect state="title"><within>0.5</within></expect>
+    <tap button="num1" />
+    <expect object="status" variable="side"><equal>0</equal></expect>
+    <expect object="status" variable="taken"><equal>0</equal></expect>
+  </test>
+
+  <test name="pauses" from="playing">
+    <says>Pause pauses, and plays on</says>
+    <tap button="pause" /> <expect state="paused" />
+    <tap button="pause" /> <expect state="playing" />
+  </test>
+</tests>

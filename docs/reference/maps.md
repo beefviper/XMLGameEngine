@@ -29,6 +29,72 @@ A `<map>` is level data drawn as text: each `<row>` is a row of tiles, one chara
 - The map's name means everything on it (`<reset object="maze" />`).
 - **A map piece.** Maps that share their tile, place and pieces (Robot Halls' rooms) take one map piece and give only what differs, usually the rows: `<map name="maze"><row>+-+x+-+</row> ... </map>`.
 
+## Ways to show a map
+
+A `<view>` in a map says how it is shown: with the fronts of its walls, leaning, turned to a diamond. Only the drawing changes. Walls, walkers, touches, positions and tests stay on the flat map, and so the game plays the same in every view.
+
+```xml
+<map name="court">
+  <tile><width>32</width><height>32</height></tile>
+  <position><x>104</x><y>76</y></position>
+  <view name="front" method="fronts" />      <!-- the first is how it starts -->
+  <view name="corner" method="isometric" />
+  <view name="far">                          <!-- or by its own numbers -->
+    <across><x>24</x><y>-12</y></across>
+    <down><x>24</x><y>12</y></down>
+    <up><x>0</x><y>-1</y></up>
+  </view>
+  <row>################</row>
+  ...
+  <group name="hedges" char="#"> ... <tall>30</tall> </group>
+  <group name="cobbles" char=","> ... <lies /> </group>
+</map>
+```
+
+- **Three steps** make a view: where on the screen one tile across goes (`<across>`), one tile down (`<down>`) and one pixel of height (`<up>`). For a tile of 32 by 32:
+
+  | `method=` | `<across>` | `<down>` | `<up>` |
+  |---|---|---|---|
+  | `above` | 32, 0 | 0, 32 | 0, 0: no side is seen |
+  | `fronts` | 32, 0 | 0, 32 | 0, -1 |
+  | `leaning` | 32, 0 | 0, 32 | 0.5, -0.5 |
+  | `isometric` | 24, 12 | -24, 12 | 0, -1 |
+  | `slanted` | 30, 8 | -16, 20 | 0, -1 |
+
+  A tile of another size goes as far in proportion, to a whole pixel. Take a row as a start for numbers of your own.
+- **Its place.** The map's middle stays where it is on the flat map, unless the view has a `<position>`: the top left of all its ground.
+- **One map** of those in play is shown so, the first with a view. A game without one is drawn as it always was.
+- To see any game on a map in a view it does not have: [`xgecli crumbs --view isometric`](programs.md#xgecli).
+
+### What stands, what lies
+
+| On an object or a group | Under a view |
+|---|---|
+| nothing | its picture stands upright, its foot where the view puts its place |
+| `<tall>30</tall>` | it stands up that many pixels: its picture is the top, and the engine draws the sides a view shows, darker. Read at load |
+| `<lies />` | it is flat on the ground, its picture turned and slanted as the ground is: a yard, a rug. An [`<outline>`](pictures.md#outlines) lies without saying so, unless it is `<tall>` |
+| `<flat />` | the view leaves it alone: a button or a cursor, drawn where its position says |
+| `<sprite view="corner">` | that picture in place of its own in that view, after its own sprite. It changes no size and no touch |
+
+- **Who covers whom.** What lies is drawn first, then all that stands, the nearer over the further. Between two at one place the order in the file counts, and texts come last.
+- **A backdrop.** What is written before the map, up to the first thing that lies or is tall, is drawn where it is, behind it all. So a yard under the whole court comes before the map, with a `<lies />`.
+- `<altitude>` raises a thing by its height, the way `<up>` goes: a ball thrown over a `<tall>` wall, or a walker on a step. Its own touches know nothing of it.
+
+### Changing the view
+
+```xml
+<switch view="corner"><seconds>0.5</seconds></switch>   <!-- glides there in half a second -->
+<switch><next /></switch>                               <!-- at once; after the last, the first -->
+<switch><previous /></switch>
+```
+
+A `<switch>` goes wherever a [command that changes something](commands.md#where-a-command-can-go) does. The game goes on while it glides. A new game starts in the first view again.
+
+### Keys and the mouse under a view
+
+- **Keys go along the grid:** up is the way that is up on the flat map, whichever way that runs on the screen. `<keys method="screen" />` in a view makes it straight up the screen instead. That is between two of the grid's ways when the grid is turned, so a map of cells or one that something walks by a `<maze>` cannot have it.
+- **The mouse** points at the ground: a [`<track />`](input.md#pointing-controls) goes to the place on the map that is seen there, and a `<flat />` thing to the place on the screen.
+
 ## Walking a map
 
 An object with `<maze map="maze">` walks that map's tiles: it keeps to the middle of its lane, chooses its way only in the middle of a tile (at every middle a long step passes), and never steps onto a tile that is a wall to it.

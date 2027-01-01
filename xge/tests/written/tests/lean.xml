@@ -1,0 +1,25 @@
+<!-- lean.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!-- What Lean should do. -->
+<tests game="lean" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="leaning">
+    <says>leaning, the ground is where the flat map is, and so is what the mouse points at</says>
+    <point><x>100</x><y>70</y></point>
+    <expect object="post" variable="x"><atleast>94.9</atleast></expect> <expect object="post" variable="x"><atmost>95.1</atmost></expect>
+    <expect object="post" variable="y"><atleast>60.9</atleast></expect> <expect object="post" variable="y"><atmost>61.1</atmost></expect>
+  </test>
+
+  <!-- A tile across goes 19 to the right and 5 down, a tile down 10 to the left and 13
+       down. The map is 4 by 3, so its top left is 3 tiles down in from its left: 40, 30. -->
+  <test name="slanted">
+    <says>after the switch the mouse finds the tile the other view shows there: two across and one down</says>
+    <tap button="space" />
+    <point><x>68</x><y>53</y></point>
+    <expect object="post" variable="x"><atleast>94.5</atleast></expect> <expect object="post" variable="x"><atmost>95.5</atmost></expect>
+    <expect object="post" variable="y"><atleast>50.5</atleast></expect> <expect object="post" variable="y"><atmost>51.5</atmost></expect>
+  </test>
+</tests>

@@ -21,6 +21,8 @@ const pen = {
   fill() {},
   drawImage() {},
   getImageData: (x, y, width, height) => ({ data: new Uint8ClampedArray(4 * width * height).fill(255) }),
+  createImageData: (width, height) => ({ data: new Uint8ClampedArray(4 * width * height) }),
+  putImageData() {},
   save() {},
   scale() {},
   translate() {},

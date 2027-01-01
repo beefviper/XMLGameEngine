@@ -73,8 +73,8 @@ TEST_CASE("a view: the middle of the map stays, and a tile goes where the view s
 	{
 		INFO(name);
 		const Vector2f middle = groundBy(way).onScreen(kMiddle);
-		CHECK_THAT(middle.x, WithinAbs(kMiddle.x, 0.001));
-		CHECK_THAT(middle.y, WithinAbs(kMiddle.y, 0.001));
+		CHECK_THAT(middle.x, WithinAbs(static_cast<double>(kMiddle.x), 0.001));
+		CHECK_THAT(middle.y, WithinAbs(static_cast<double>(kMiddle.y), 0.001));
 	}
 	const Vector2f across = groundBy(ViewWay::Isometric).onScreen(kMiddle + Vector2f{ 24.0f, 0.0f }) - kMiddle;
 	const Vector2f down = groundBy(ViewWay::Isometric).onScreen(kMiddle + Vector2f{ 0.0f, 24.0f }) - kMiddle;
@@ -93,8 +93,8 @@ TEST_CASE("a view: a place on the screen is found again on the ground", "[views]
 		for (const Vector2f place : { Vector2f{ 12.0f, 400.0f }, Vector2f{ 320.0f, 7.0f }, Vector2f{ 601.0f, 333.0f } })
 		{
 			const Vector2f found = ground.onGround(ground.onScreen(place));
-			CHECK_THAT(found.x, WithinAbs(place.x, 0.01));
-			CHECK_THAT(found.y, WithinAbs(place.y, 0.01));
+			CHECK_THAT(found.x, WithinAbs(static_cast<double>(place.x), 0.01));
+			CHECK_THAT(found.y, WithinAbs(static_cast<double>(place.y), 0.01));
 		}
 	}
 }
@@ -106,8 +106,8 @@ TEST_CASE("a view: what keeps the grid straight keeps every picture in its place
 	for (const ViewWay way : { ViewWay::Above, ViewWay::Fronts, ViewWay::Leaning })
 	{
 		const Vector2f shown = topLeftBy(way, place, size, 0.0f);
-		CHECK_THAT(shown.x, WithinAbs(place.x, 0.001));
-		CHECK_THAT(shown.y, WithinAbs(place.y, 0.001));
+		CHECK_THAT(shown.x, WithinAbs(static_cast<double>(place.x), 0.001));
+		CHECK_THAT(shown.y, WithinAbs(static_cast<double>(place.y), 0.001));
 	}
 	CHECK_THAT(topLeftBy(ViewWay::Fronts, place, size, 10.0f).y, WithinAbs(40.0, 0.001));
 	const Vector2f leant = topLeftBy(ViewWay::Leaning, place, size, 10.0f);
@@ -320,9 +320,36 @@ TEST_CASE("keys go along the grid, or by the screen where the view says so", "[v
 	CHECK_THAT(byGrid.x, WithinAbs(0.0, 0.001));
 	CHECK(byGrid.y < -20.0f);
 	const Vector2f byScreen = wayUp("<keys method=\"screen\" />");
-	CHECK_THAT(byScreen.x, WithinAbs(byScreen.y, 0.001));
-	CHECK_THAT(lengthOf(byScreen), WithinAbs(lengthOf(byGrid), 0.01));
+	CHECK_THAT(byScreen.x, WithinAbs(static_cast<double>(byScreen.y), 0.001));
+	CHECK_THAT(lengthOf(byScreen), WithinAbs(static_cast<double>(lengthOf(byGrid)), 0.01));
 	CHECK(byScreen.x < -10.0f);
+}
+
+TEST_CASE("the mouse points at the ground a <view> shows, and at the screen for what is <flat />", "[views][mouse]")
+{
+	const auto pointedAt = [](const std::string& hero)
+	{
+		std::string objects = yard("<view name=\"turned\" method=\"isometric\" />", hero);
+		objects.insert(objects.find("<actions>") + 9, "<action name=\"steer\"><track /></action>");
+		const auto steer = [](const std::string& axis) { return "</input><input axis=\"" + axis + "\"><trigger object=\"hero\" action=\"steer\" />"; };
+		const played::Scratch file(objects, "<pop />" + steer("mouse.x") + steer("mouse.y"));
+		Played play(file.path);
+		play.frames(1);
+		const Vector2f tile = play.game.views().seen(play.game)->onScreen({ 324.0f, 224.0f });
+		xge::Controls controls;
+		controls.pointerInside = true;
+		controls.pointerX = tile.x;
+		controls.pointerY = tile.y;
+		play.engine.handleControls(controls);
+		const Vector2f middle = play.get("hero").position + Vector2f{ 12.0f, 12.0f };
+		return std::array{ middle, tile };
+	};
+	const auto [standing, unused] = pointedAt("");
+	CHECK_THAT(standing.x, WithinAbs(324.0, 0.01));
+	CHECK_THAT(standing.y, WithinAbs(224.0, 0.01));
+	const auto [flat, pointer] = pointedAt("<flat />");
+	CHECK_THAT(flat.x, WithinAbs(static_cast<double>(pointer.x), 0.01));
+	CHECK_THAT(flat.y, WithinAbs(static_cast<double>(pointer.y), 0.01));
 }
 
 TEST_CASE("what a <view> cannot mean is refused", "[views]")

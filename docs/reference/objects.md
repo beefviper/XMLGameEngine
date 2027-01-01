@@ -37,6 +37,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<seek object="ship">degrees</seek>` | a homing missile: its way turns toward the nearest of that name, at most that many degrees a second, keeping its speed |
 | `<light>`, `<dark>` | how far it lights; drawn only when lit ([light and dark](pictures.md#light-and-dark)) |
 | `<altitude>`, `<shadow object>` | height off the ground; kept under another ([height and shadows](pictures.md#height-and-shadows)) |
+| `<tall>`, `<lies />`, `<flat />` | how it stands on a map that is shown by a `<view>` ([what stands, what lies](maps.md#what-stands-what-lies)) |
 | `<facing>` | `up`, `down`, `left`, `right`, without turning the picture: follows its last move; a `<fire>` leaves that way |
 | `<sight>` | how wide and how far it sees, past what, and in what color that is drawn ([noticing](states.md#noticing)) |
 | `<poses>`, `<mirror>`, `<grip>` | looks picked by how it moves, flipped pictures, how its speed follows the keys ([poses](pictures.md#poses-mirror-grip-and-blinking)) |
