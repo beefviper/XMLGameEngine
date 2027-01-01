@@ -120,6 +120,7 @@ struct Thing
     <xsl:call-template name="altitude-fields" />
     <xsl:call-template name="light-fields" />
     <xsl:call-template name="sight-fields" />
+    <xsl:call-template name="limit-field" />
     <xsl:call-template name="foot-fields" />
     <xsl:if test="//drag[not(parent::air or parent::water)]">&#9;float drag = 0; // the seconds it takes to lose half its speed&#10;</xsl:if>
     <xsl:call-template name="ground-fields" />
@@ -276,6 +277,7 @@ constexpr float slack = 0.0001f;
       <xsl:text>&#10;&#9;&#9;std::vector&lt;</xsl:text><xsl:call-template name="heard-type" /><xsl:text>&gt; heard; // since it was last emptied&#10;</xsl:text>
       <xsl:if test="$loops">&#9;&#9;std::set&lt;Sound&gt; goingRound() const;&#10;</xsl:if>
     </xsl:if>
+    <xsl:call-template name="most-on-line-prototype" />
     <xsl:choose>
       <xsl:when test="$screens" />
       <xsl:when test="$grids or $maps or $copied">&#10;&#9;&#9;// All of them, in the order they are drawn.&#10;&#9;&#9;std::vector&lt;Thing*&gt; things;&#10;</xsl:when>
@@ -457,6 +459,7 @@ constexpr float slack = 0.0001f;
 </xsl:text>
     </xsl:if>
     <xsl:call-template name="random-functions" />
+    <xsl:call-template name="most-on-line" />
     <xsl:if test="$new-game">
       <xsl:text>&#10;&#9;// All that play changes, as it starts</xsl:text>
       <xsl:if test="$keeping">; what is kept stays as it is</xsl:if>
@@ -769,7 +772,7 @@ constexpr float slack = 0.0001f;
   </xsl:template>
 
   <!-- shown that many times as big -->
-  <xsl:variable name="larger"><xsl:if test="/game/window/scale != 1"><xsl:value-of select="concat(' * ', /game/window/scale)" /></xsl:if></xsl:variable>
+  <xsl:variable name="larger"><xsl:if test="/game/window/scale != 1 and not($drawn-by)"><xsl:value-of select="concat(' * ', /game/window/scale)" /></xsl:if></xsl:variable>
   <xsl:template name="main-file">
     <xsl:variable name="fullscreen" select="$buttons[../fullscreen]" />
     <xsl:variable name="game"><xsl:call-template name="namespace" /></xsl:variable>
@@ -780,6 +783,7 @@ constexpr float slack = 0.0001f;
 
 #include "</xsl:text><xsl:value-of select="$name" /><xsl:text>.h"
 </xsl:text>
+    <xsl:if test="$drawn-by">#include "canvas.h"&#10;</xsl:if>
     <xsl:if test="$sounds">#include "sounds.h"&#10;</xsl:if>
     <xsl:text>
 #include &lt;SFML/Graphics.hpp&gt;
@@ -787,9 +791,10 @@ constexpr float slack = 0.0001f;
 #include &lt;...&gt;
 </xsl:text>
     <xsl:if test="$pads"><xsl:value-of select="concat('&#10;using ', $game, '::Pad;&#10;')" /></xsl:if>
+    <xsl:variable name="window-larger"><xsl:if test="window/scale != 1"><xsl:value-of select="concat(' * ', window/scale)" /></xsl:if></xsl:variable>
     <xsl:text>
 const char* const title = </xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="$title" /></xsl:call-template><xsl:text>;
-const sf::VideoMode ownSize({ static_cast&lt;unsigned&gt;(windowWidth)</xsl:text><xsl:value-of select="$larger" /><xsl:text>, static_cast&lt;unsigned&gt;(windowHeight)</xsl:text><xsl:value-of select="$larger" /><xsl:text> });
+const sf::VideoMode ownSize({ static_cast&lt;unsigned&gt;(windowWidth)</xsl:text><xsl:value-of select="$window-larger" /><xsl:text>, static_cast&lt;unsigned&gt;(windowHeight)</xsl:text><xsl:value-of select="$window-larger" /><xsl:text> });
 </xsl:text>
     <xsl:if test="$keeping"><xsl:value-of select="concat('const char* const keptFile = &quot;', $name, '-kept.txt&quot;;&#10;')" /></xsl:if>
     <xsl:text>
@@ -800,7 +805,7 @@ void prepare(sf::RenderWindow&amp; window);
     <xsl:call-template name="sheet-prototype" />
     <xsl:call-template name="drawing-prototype" />
     <xsl:call-template name="outline-prototypes" />
-    <xsl:text>void draw(sf::RenderWindow&amp; window, const Thing&amp; thing);&#10;</xsl:text>
+    <xsl:text>void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Thing&amp; thing);&#10;</xsl:text>
     <xsl:call-template name="pad-prototypes" />
     <xsl:choose>
       <xsl:when test="$beside">
@@ -821,6 +826,7 @@ int main(int, char* argv[])
     <xsl:value-of select="concat('&#10;&#9;', $game, '::Game game;&#10;')" />
     <xsl:if test="$keeping">&#9;if (std::ifstream kept(keptFile); kept) { game.recall(kept); }&#10;</xsl:if>
     <xsl:if test="$sounds">&#9;Speaker speaker;&#10;</xsl:if>
+    <xsl:if test="$drawn-by">&#9;Canvas canvas;&#10;</xsl:if>
     <xsl:if test="$pads">&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; pads;&#10;</xsl:if>
     <xsl:text>	sf::Clock clock;
 	while (window.isOpen())
@@ -881,7 +887,7 @@ int main(int, char* argv[])
 </xsl:text>
     <xsl:if test="$sounds">&#9;&#9;speaker.play(game.heard);&#10;&#9;&#9;game.heard.clear();&#10;</xsl:if>
     <xsl:if test="$loops">&#9;&#9;speaker.goRound(game.goingRound());&#10;</xsl:if>
-    <xsl:text>&#10;&#9;&#9;window.clear(</xsl:text>
+    <xsl:value-of select="concat('&#10;&#9;&#9;', $canvas, substring('.begin(', 1, 7 * boolean($drawn-by)), substring('.clear(', 1, 7 * not($drawn-by)))" />
     <xsl:for-each select="window/background">
       <xsl:if test="normalize-space(.) != 'white' and normalize-space(.) != 'black'"><xsl:value-of select="concat($game, '::')" /></xsl:if>
       <xsl:apply-templates select="." mode="color" />
@@ -889,9 +895,9 @@ int main(int, char* argv[])
     <xsl:text>);
 </xsl:text><xsl:if test="$outlines">&#9;&#9;const Walls walls = wallsAmong(game.things<xsl:if test="$screens">()</xsl:if>);&#10;</xsl:if><xsl:text>		for (const Thing* thing : game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>)
 		{
-</xsl:text><xsl:if test="$glowing">&#9;&#9;&#9;if (thing->visible<xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if> &amp;&amp; thing->glow) { drawSight(window, *thing, game.things<xsl:if test="$screens">()</xsl:if>); }&#10;</xsl:if><xsl:text>			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>) { </xsl:text><xsl:if test="$outlines">thing->outline ? drawWall(window, *thing, walls) : </xsl:if><xsl:text>draw(window, *thing); }
+</xsl:text><xsl:if test="$drawn-by">&#9;&#9;&#9;canvas.next(*thing);&#10;</xsl:if><xsl:if test="$glowing">&#9;&#9;&#9;if (thing->visible<xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if> &amp;&amp; thing->glow) { drawSight(<xsl:value-of select="$canvas" />, *thing, game.things<xsl:if test="$screens">()</xsl:if>); }&#10;</xsl:if><xsl:text>			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>) { </xsl:text><xsl:if test="$outlines"><xsl:value-of select="concat('thing->outline ? drawWall(', $canvas, ', *thing, walls) : ')" /></xsl:if><xsl:value-of select="concat('draw(', $canvas, ', *thing);')" /><xsl:text> }
 		}
-		window.display();
+</xsl:text><xsl:if test="$drawn-by">&#9;&#9;canvas.show(window<xsl:if test="$most-on-line">, game.mostOnLine()</xsl:if>);&#10;</xsl:if><xsl:text>		window.display();
 	}
 </xsl:text>
     <xsl:if test="$keeping">&#10;&#9;std::ofstream kept(keptFile);&#10;&#9;game.keep(kept);&#10;</xsl:if>
@@ -921,7 +927,7 @@ void prepare(sf::RenderWindow&amp; window)
     <xsl:call-template name="drawing-window" />
     <xsl:call-template name="outline-window" />
     <xsl:text>
-void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
+void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Thing&amp; thing)
 {
 </xsl:text>
     <xsl:if test="$blinking">&#9;if (blinkedOut(thing)) { return; }&#10;</xsl:if>
@@ -934,7 +940,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 </xsl:text>
       <xsl:if test="$larger != ''"><xsl:value-of select="concat('&#9;&#9;words.setScale({ 1.0f /', substring-after($larger, '*'), ', 1.0f /', substring-after($larger, '*'), ' }); // as sharp as the window is&#10;')" /></xsl:if>
       <xsl:text>		words.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text> - words.getLocalBounds().position</xsl:text><xsl:if test="$larger != ''"><xsl:value-of select="concat(' /', substring-after($larger, '*'), '.0f')" /></xsl:if><xsl:text>);
-		window.draw(words);
+		</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(words);
 		return;
 	}
 </xsl:text>
@@ -964,7 +970,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
       </xsl:choose>
       <xsl:if test="$in-rows"><xsl:text>		sprite.setScale({ </xsl:text><xsl:if test="$mirrors">turned ? -thing.picture->scale : </xsl:if><xsl:text>thing.picture->scale, thing.picture->scale });
 </xsl:text></xsl:if>
-      <xsl:text>		window.draw(sprite);
+      <xsl:text>		</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(sprite);
 		return;
 	}
 </xsl:text>
@@ -977,7 +983,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 		circle.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text>);
 </xsl:text>
       <xsl:if test="$colored">&#9;&#9;circle.setFillColor(thing.color);&#10;</xsl:if>
-      <xsl:text>		window.draw(circle);
+      <xsl:text>		</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(circle);
 		return;
 	}
 </xsl:text>
@@ -991,7 +997,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 		line.setRotation(sf::radians(std::atan2(thing.size.y, thing.size.x)));
 </xsl:text>
       <xsl:if test="$colored">&#9;&#9;line.setFillColor(thing.color);&#10;</xsl:if>
-      <xsl:text>		window.draw(line);
+      <xsl:text>		</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(line);
 		return;
 	}
 </xsl:text>
@@ -1000,7 +1006,7 @@ void draw(sf::RenderWindow&amp; window, const Thing&amp; thing)
 	shape.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text>);
 </xsl:text>
     <xsl:if test="$colored">&#9;shape.setFillColor(thing.color);&#10;</xsl:if>
-    <xsl:text>	window.draw(shape);
+    <xsl:text>	</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(shape);
 }
 </xsl:text>
     <xsl:call-template name="pad-window" />

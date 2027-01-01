@@ -29,6 +29,9 @@ const pen = {
   stroke() {},
   rotate() {},
   restore() {},
+  getTransform: () => ({ transformPoint: point => point }),
+  rect() {},
+  clip() {},
   measureText: words => ({
     actualBoundingBoxLeft: 0,
     actualBoundingBoxRight: words.length * parseInt(pen.font, 10) / 2,

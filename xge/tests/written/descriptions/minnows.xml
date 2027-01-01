@@ -1,0 +1,67 @@
+<!-- minnows.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Minnows: how a frame is drawn, put together another way than in Lantern Bay.
+  Two shoals swim past each other under a float, so many of each to a line of
+  the screen, and those left out take turns. Up and Down change how many
+  minnows a line may hold.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Minnows">
+    <width>320</width>
+    <height>200</height>
+    <background>darkblue</background>
+  </window>
+  <screen method="changed">
+    <most>3</most>
+    <most class="minnow">pond.most</most>
+    <flicker />
+  </screen>
+  <variables>
+    <variable name="pace">40</variable>
+  </variables>
+  <styles>
+    <style name="small"><size>14</size><color>white</color></style>
+  </styles>
+  <states>
+    <state name="pond">
+      <objects>
+        <object name="pond">
+          <sprite><text style="small"><number>pond.most</number></text></sprite>
+          <position><x>8</x><y>6</y></position>
+          <actions>
+            <action name="more"><inc variable="pond.most">1</inc></action>
+            <action name="fewer"><dec variable="pond.most">1</dec></action>
+          </actions>
+          <variables><variable name="most">4</variable></variables>
+        </object>
+        <group name="minnows" class="minnow">
+          <columns>6</columns><rows>1</rows><padding><x>28</x><y>0</y></padding>
+          <sprite><rectangle><width>18</width><height>7</height><color>lightgrey</color></rectangle></sprite>
+          <position><x>10</x><y>80</y></position>
+          <velocity><x>pace</x><y>0</y></velocity>
+          <collisions><collision edge="all"><wrap /></collision></collisions>
+        </group>
+        <group name="carp" class="carp">
+          <columns>4</columns><rows>1</rows><padding><x>54</x><y>0</y></padding>
+          <sprite><circle><radius>8</radius><color>orange</color></circle></sprite>
+          <position><x>30</x><y>74</y></position>
+          <velocity><x>-25</x><y>0</y></velocity>
+          <collisions><collision edge="all"><wrap /></collision></collisions>
+        </group>
+        <object name="float">
+          <sprite><rectangle><width>10</width><height>24</height><color>red</color></rectangle></sprite>
+          <position><x>155</x><y>60</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input button="up"><trigger object="pond" action="more" /></input>
+        <input button="down"><trigger object="pond" action="fewer" /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

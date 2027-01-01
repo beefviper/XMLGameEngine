@@ -117,6 +117,7 @@
   <xsl:include href="words/screens.xsl" />
   <xsl:include href="words/seat.xsl" />
   <xsl:include href="words/sees.xsl" />
+  <xsl:include href="words/screen.xsl" />
   <xsl:include href="words/seek.xsl" />
   <xsl:include href="words/shape.xsl" />
   <xsl:include href="words/sheet.xsl" />
@@ -185,6 +186,12 @@
       <exsl:document href="source/{$name}.h" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($header-text)" /></xsl:call-template></exsl:document>
       <exsl:document href="source/{$name}.cpp" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($game-text)" /><xsl:with-param name="known" select="concat($verbs-text, $header-text)" /></xsl:call-template></exsl:document>
       <exsl:document href="source/main.cpp" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($main-text)" /></xsl:call-template></exsl:document>
+      <xsl:if test="$drawn-by">
+        <xsl:variable name="canvas-header-text"><xsl:call-template name="canvas-header" /></xsl:variable>
+        <xsl:variable name="canvas-text"><xsl:call-template name="canvas-file" /></xsl:variable>
+        <exsl:document href="source/canvas.h" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($canvas-header-text)" /></xsl:call-template></exsl:document>
+        <exsl:document href="source/canvas.cpp" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($canvas-text)" /><xsl:with-param name="known" select="concat($verbs-text, $canvas-header-text)" /></xsl:call-template></exsl:document>
+      </xsl:if>
       <xsl:if test="$sounds">
         <exsl:document href="source/sounds.h" method="text" encoding="UTF-8"><xsl:call-template name="sounds-header" /></exsl:document>
         <exsl:document href="source/sounds.cpp" method="text" encoding="UTF-8"><xsl:call-template name="sounds-file" /></exsl:document>
@@ -211,6 +218,10 @@ output/
       <file path="source/{$name}.h" />
       <file path="source/{$name}.cpp" />
       <file path="source/main.cpp" />
+      <xsl:if test="$drawn-by">
+        <file path="source/canvas.h" />
+        <file path="source/canvas.cpp" />
+      </xsl:if>
       <xsl:if test="$sounds">
         <file path="source/sounds.h" />
         <file path="source/sounds.cpp" />

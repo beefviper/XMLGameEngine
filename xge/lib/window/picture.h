@@ -5,8 +5,11 @@
 
 #pragma once
 
+#include "window/painter.h"
 #include "window/window.h"
 
+#include <cstddef>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -19,11 +22,16 @@ namespace xge
 	// can be looked at with no window at all.
 	//
 	// It is the game's size times its <scale>, as a window would open. Like
-	// NullWindow it is never closed by anyone and has no keys.
+	// NullWindow it is never closed by anyone and has no keys. A game whose
+	// <screen> the engine draws is drawn in one too, which its window shows.
 	class PictureWindow : public Window
 	{
 	public:
-		explicit PictureWindow(const WindowDesc& windowDesc);
+		explicit PictureWindow(const WindowDesc& windowDesc, DrawWay way = DrawWay::Whole);
+
+		// Which of the painter's limits counts each object, or none.
+		void countBy(std::function<std::size_t(const Object&)> limitOf) { countedBy = std::move(limitOf); }
+		Painter& painter() noexcept { return painting; }
 
 		bool isOpen() const override { return open; }
 		void close() override { open = false; }
@@ -32,19 +40,23 @@ namespace xge
 		void clear(const std::string& colorName) override;
 		void prepare(Object& object) override { object.drawn.visualDirty = false; }
 		void draw(Object& object) override;
-		void display() override {}
+		void display() override { painting.paint(); }
 		float fit() const override { return scale; }
 
-		// The last frame drawn, whole: it stays until the next clear().
-		Bitmap capture() override { return frame; }
+		// The last frame displayed, whole.
+		Bitmap capture() override { return painting.picture(); }
 
 	private:
 		bool open{ true };
 		float scale{ 1.0f };
-		Bitmap frame;
+		Painter painting;
+		std::function<std::size_t(const Object&)> countedBy;
 	};
 
 	class Game;
+	// Gives the picture's painter the game's <most>s as they are now.
+	void limit(PictureWindow& picture, Game& game);
+
 	// The game as it looks now, in one image, whatever window it plays in,
 	// which is left as it was.
 	Bitmap pictureNow(Game& game);

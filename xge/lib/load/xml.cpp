@@ -3920,6 +3920,29 @@ namespace xge
 			windowDesc.framerate = framerate ? std::stoi(readText(*framerate)) : 60;
 		}
 
+		// <screen method="lines"> (optional), its <most>s and its <flicker />.
+		void readScreen(const Children& top, WrittenScreen& screen)
+		{
+			const XmlNode* node = top.find("screen");
+			if (!node) { return; }
+			screen.way = readNamed(*node, "method", kDrawNames, DrawWay::Hardware, "<screen>");
+			for (std::unique_ptr<XmlNode> child = node->getFirstChild(); child != nullptr; child = child->getNextSibling())
+			{
+				if (child->getName() == "most")
+				{
+					const std::string ofClass = child->getAttribute("class");
+					if (std::any_of(screen.mosts.begin(), screen.mosts.end(), [&](const WrittenScreen::Most& most) { return most.ofClass == ofClass; }))
+					{
+						fail("<screen>", ofClass.empty() ? "has two <most>s with no class=" : "has two <most class=\"" + ofClass + "\">s");
+					}
+					screen.mosts.push_back({ ofClass, readText(*child) });
+				}
+				else if (child->getName() == "flicker") { screen.flicker = true; }
+			}
+			if (screen.way == DrawWay::Hardware && !screen.mosts.empty()) { fail("<screen>", "hardware draws all there is, so a <most> needs method=\"whole\", \"changed\" or \"lines\""); }
+			if (screen.flicker && screen.mosts.empty()) { fail("<screen>", "has a <flicker /> and no <most>: nothing is left out to take turns"); }
+		}
+
 		// <physics method="stepped"> (optional), its <rate> and its <nearby>.
 		void readPhysics(const Children& top, Physics& physics, NearWay& nearWay)
 		{
@@ -4434,6 +4457,7 @@ namespace xge
 		std::unique_ptr<XmlNode> objectsNode = findChild(states, "objects"); // none: every object is a state's own
 
 		readWindow(*window, windowDesc);
+		readScreen(top, data.screen);
 		readPhysics(top, data.physics, data.nearWay);
 		readSums(top, data.sums);
 		readRandoms(*root, data.randoms);

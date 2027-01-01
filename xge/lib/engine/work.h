@@ -16,9 +16,9 @@ namespace xge
 	// them, and what is left between them.
 	enum class Stage
 	{
-		Keys, Computer, Animations, Timers, Paths, Mazes, Ground, Pulls, Moves, Touches, Carried, Pictures, Conditions, Rest
+		Keys, Computer, Animations, Timers, Paths, Mazes, Ground, Pulls, Moves, Touches, Carried, Pictures, Conditions, Drawing, Rest
 	};
-	inline constexpr std::size_t kStages = 14;
+	inline constexpr std::size_t kStages = 15;
 
 	// What a frame does that is counted.
 	enum class Deed
@@ -33,9 +33,10 @@ namespace xge
 		Tiles,       // tiles of a maze looked at to find a way
 		Boards,      // boards looked at by a computer looking ahead at a board game
 		Commands,    // verbs run
-		Conditions   // conditions looked at
+		Conditions,  // conditions looked at
+		Drawn        // pixels drawn by the engine itself (<screen>)
 	};
-	inline constexpr std::size_t kDeeds = 11;
+	inline constexpr std::size_t kDeeds = 12;
 
 	// As a person reads them.
 	const char* nameOf(Stage stage) noexcept;

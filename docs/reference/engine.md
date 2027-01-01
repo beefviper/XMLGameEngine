@@ -26,7 +26,7 @@ How a game is loaded and played, the libraries behind it, how to build it, and w
 
 - **`input()`**: what came from outside, the window's keys, mouse and pads, or a demo's or replay's keys. Each press and release runs the current state's bindings for it.
 - **`update(seconds)`**: the computer's presses, the `on="hold"` bindings of held keys, then the game's own step (`Game::updateObjects`: spawns and scene changes settled, `playOneFrame`, settled again, joined pieces shown, positions that read a text's size placed again), then the sounds asked for and what the game keeps.
-- **`render()`**: what a `<show state>` shows still, then what is in play, except `<hidden />` objects.
+- **`render()`**: what a `<show state>` shows still, then what is in play, except `<hidden />` objects. A game with a [`<screen>`](format.md#screen) is drawn by the engine's `Painter`, and the window is given the one picture.
 
 `playOneFrame` (`play/frame.cpp`):
 
@@ -253,7 +253,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `engine/work.cpp` | [what a frame takes](programs.md#what-a-frame-takes): a stage is timed while a `Timed` lives, a deed counted by `countWork`, for the thread an engine measures (`Engine::measure`) |
 | loop and libraries | `engine/engine.cpp`, `backends.cpp`, `libraries.cpp`, `keys.cpp`, `folder.cpp` | the loop (`run()`: `input()`, `update()`, `render()`), choosing libraries, the libraries built in with their versions, key names, the games folder, `findSchema` and files replaced whole (`replaceFile`) |
 | | `load/steps.h`, `engine/memory.cpp` | how long each step of a load took (`StepClock`, `Game::loadSteps()`); the memory the program holds (`memoryInUse`) |
-| | `window/*`, `audio/*`, `xml/*` | each kind's interface and factory, a file per library; `window/picture.cpp` draws a frame into one image (`--picture`); `audio/sound.cpp` is the synthesizer, `audio/voice.cpp` the waves of a game's own, `audio/file.cpp` reads a recording (.wav, .mp3, .ogg) |
+| | `window/*`, `audio/*`, `xml/*` | each kind's interface and factory, a file per library; `window/painter.cpp` draws frames [by the engine's own ways](format.md#screen), `window/picture.cpp` one frame into an image (`--picture`); `audio/sound.cpp` is the synthesizer, `audio/voice.cpp` the waves of a game's own, `audio/file.cpp` reads a recording (.wav, .mp3, .ogg) |
 | programs | `xge/cli/source/` | `cli.cpp` (options, finding the game), `report.cpp` (what it prints of a game), `allocations.cpp` (counting what is asked for), `demos.cpp` (`--make-demo`), `generate.cpp` (`--generate`), `main.cpp` |
 | | `xge/gui/source/` | `main_window`, `game_session`, `game_stage`, `game_view`, `qt_window`, `key_queue`, `options_dialog`, `session_options`, `app_settings` (`xgegui.ini`), `inspector`, `cost_view`, `theme`, `help_menu` (Help and About) |
 | generators | `games/generators/` | a folder per target, each with a `generate.xsl` and a file per word, and `words/`, what the targets share ([how a target is made](programs.md#how-a-target-is-made)) |

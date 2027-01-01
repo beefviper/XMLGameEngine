@@ -400,6 +400,11 @@ TEST_CASE("physics picks how things move, and measure asks for what it took", "[
 	CHECK_THROWS_AS(parseCommandLine({ "slyfoot", "--sight", "mirrors" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "slyfoot", "--sight", "line", "--sight", "line" }), CliError);
 
+	CHECK_FALSE(parseCommandLine({ "volley" }).screen);
+	CHECK(parseCommandLine({ "swarmdive", "--screen", "lines" }).screen == DrawWay::Lines);
+	CHECK_THROWS_AS(parseCommandLine({ "swarmdive", "--screen", "paper" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "swarmdive", "--screen", "whole", "--screen", "whole" }), CliError);
+
 	CHECK_FALSE(parseCommandLine({ "volley" }).measure);
 	CHECK(parseCommandLine({ "volley", "--measure" }).measure);
 	CHECK(parseCommandLine({ "volley", "--measure-to", "work.csv" }).measure);

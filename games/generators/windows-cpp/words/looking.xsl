@@ -233,7 +233,7 @@ inline bool isClearByJumps(const Thing&amp; one, sf::Vector2f way, const Thing&a
 				for (const sf::Vertex&amp; each : { corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 0), corner(1, 1), corner(0, 1) }) { tiles.append(each); }
 			}
 		}
-		window.draw(tiles);
+		<xsl:value-of select="$canvas" />.draw(tiles);
 		return;
 	}
 </xsl:if>

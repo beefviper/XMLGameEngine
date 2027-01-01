@@ -25,6 +25,14 @@
 
   <!-- The words an attribute may hold. -->
 
+  <xs:simpleType name="screenMethodType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="hardware" />
+      <xs:enumeration value="whole" />
+      <xs:enumeration value="changed" />
+      <xs:enumeration value="lines" />
+    </xs:restriction>
+  </xs:simpleType>
   <xs:simpleType name="physicsMethodType">
     <xs:annotation>
       <xs:documentation>swept: each touch found at its moment; stepped: many small steps; whole: those in whole numbers</xs:documentation>
@@ -4995,6 +5003,37 @@
               <xs:element name="framerate" type="xs:positiveInteger" minOccurs="0" />
             </xs:sequence>
             <xs:attribute name="name" type="xs:string" use="required" />
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="screen" minOccurs="0">
+          <xs:annotation>
+            <xs:documentation>how each frame is drawn; left out: hardware</xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="most" minOccurs="0" maxOccurs="unbounded">
+                <xs:annotation>
+                  <xs:documentation>so many things on any line of the screen, the rest left out there: a number, or the name of one; with no class=, all but texts and what stands on a map</xs:documentation>
+                </xs:annotation>
+                <xs:complexType>
+                  <xs:simpleContent>
+                    <xs:extension base="xs:string">
+                      <xs:attribute name="class" type="xs:NMTOKEN" />
+                    </xs:extension>
+                  </xs:simpleContent>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="flicker" type="emptyType" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>those left out of one frame come first in the next</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="method" type="screenMethodType">
+              <xs:annotation>
+                <xs:documentation>hardware: the window's library draws; whole: the engine draws everything; changed: only what changed; lines: a line of the screen at a time</xs:documentation>
+              </xs:annotation>
+            </xs:attribute>
           </xs:complexType>
         </xs:element>
         <xs:element name="physics" minOccurs="0">

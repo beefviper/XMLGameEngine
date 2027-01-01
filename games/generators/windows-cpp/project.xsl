@@ -43,6 +43,7 @@ endif()
 	source/verbs.h
 	source/</xsl:text>
     <xsl:value-of select="concat($name, '.h&#10;&#9;source/', $name, '.cpp&#10;')" />
+    <xsl:if test="$drawn-by">&#9;source/canvas.h&#10;&#9;source/canvas.cpp&#10;</xsl:if>
     <xsl:if test="$sounds">&#9;source/sounds.h&#10;&#9;source/sounds.cpp&#10;</xsl:if>
     <xsl:if test="$pieces">&#9;source/board.h&#10;&#9;source/board.cpp&#10;</xsl:if>
     <xsl:if test="$demo">&#9;source/demo.h&#10;</xsl:if>
@@ -106,6 +107,7 @@ endif()
     <xsl:text>| `source/verbs.h` | what a thing on the screen is, and what things do |
 | `source/main.cpp` | the window: keys in, a frame of the time since the last one, the picture out |
 </xsl:text>
+    <xsl:if test="$drawn-by">| `source/canvas.h`, `source/canvas.cpp` | how a frame is drawn |&#10;</xsl:if>
     <xsl:if test="$sounds">| `source/sounds.h`, `source/sounds.cpp` | the sounds, made from their notes as it starts |&#10;</xsl:if>
     <xsl:if test="$pieces">| `source/board.h`, `source/board.cpp` | what each side can do on the board<xsl:if test="$looking-ahead">, and the computer looking ahead</xsl:if> |&#10;</xsl:if>
     <xsl:if test="$demo">| `source/demo.h` | the recorded game the title plays when it is left alone |&#10;</xsl:if>

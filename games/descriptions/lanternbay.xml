@@ -1,0 +1,639 @@
+<!-- lanternbay.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  Lantern Bay, an original game of a crowded screen: on the night of the lanterns
+  a small ferry goes back and forth over a dark bay, between strings of paper
+  lanterns drifting on the tide. Each string is longer than the one before it.
+
+  A landing is 10 points, and quickens the tide. A lantern touched sends the
+  ferry back to the quay it left; the third time it is over.
+
+  W A S D or the arrows steer. 1 starts, Space plays again, Pause pauses. On the
+  title L picks how many lanterns a line of the screen may hold: eight, four or
+  all of them.
+
+  How it is written:
+  * <screen> has the engine draw a line of the screen at a time, as old consoles
+    did, and <most> is how many lanterns it finds room for on one. The last two
+    strings have more, so they <flicker />: those left out take turns.
+  * What is not drawn is still there. The gaps are to be read from lanterns that
+    are seen only part of the time, unless L says all of them.
+  * The strings are one group: what every lantern does is said once, and each
+    string says how many, how far apart, which colors and how fast.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Lantern Bay">
+    <width>320</width>
+    <height>240</height>
+    <scale>3</scale>
+    <background>darkblue</background>
+  </window>
+  <screen method="lines">
+    <most class="lantern">options.most</most>
+    <flicker />
+  </screen>
+  <variables>
+    <variable name="steam">70</variable>
+    <!-- where the ferry lies at each quay -->
+    <variable name="berth">153</variable>
+    <variable name="north">30</variable>
+    <variable name="south">204</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>24</size><color>orange</color><font><pixel /></font></style>
+    <style name="prompt"><size>8</size><font><pixel /></font></style>
+    <style name="help"><size>8</size><color>lightgrey</color><font><pixel /></font></style>
+  </styles>
+  <states>
+    <objects>
+      <object name="options">
+        <variables>
+          <variable name="pick">1</variable>
+          <variable name="most">8</variable>
+        </variables>
+      </object>
+      <object name="again">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>24</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>LANTERN BAY</content></text></sprite>
+          <position><x><centered /></x><y>36</y></position>
+        </object>
+        <!-- ten, to show what L picks -->
+        <group name="garland" class="lantern">
+          <columns>10</columns>
+          <padding><x>20</x></padding>
+          <sprite><bitmap from="lantern" /></sprite>
+          <position><x>16</x><y>76</y></position>
+        </group>
+        <group name="help">
+          <rows>3</rows>
+          <padding><y>14</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y>108</y></position>
+          <row number="1"><sprite><text><content>take the ferry over the bay</content></text></sprite></row>
+          <row number="2"><sprite><text><content>and back, clear of the lanterns</content></text></sprite></row>
+          <row number="3"><sprite><text><content>w a s d or the arrows steer</content></text></sprite></row>
+        </group>
+        <object name="room">
+          <sprite name="eight"><text style="help"><content>l  eight lanterns to a line</content><color>yellow</color></text></sprite>
+          <sprite name="four"><text style="help"><content>l  four lanterns to a line</content><color>yellow</color></text></sprite>
+          <sprite name="all"><text style="help"><content>l  all the lanterns, no flicker</content><color>yellow</color></text></sprite>
+          <position><x><centered /></x><y>164</y></position>
+          <actions>
+            <action name="next">
+              <set variable="options.pick"><add><value><remainder><value>options.pick</value><value>3</value></remainder></value><value>1</value></add></set>
+              <trigger action="say" />
+            </action>
+            <action name="say">
+              <condition object="options" variable="pick"><equal>1</equal><become sprite="eight" /><set variable="options.most">8</set></condition>
+              <condition object="options" variable="pick"><equal>2</equal><become sprite="four" /><set variable="options.most">4</set></condition>
+              <condition object="options" variable="pick"><equal>3</equal><become sprite="all" /><set variable="options.most">99</set></condition>
+            </action>
+          </actions>
+          <timers>
+            <timer><after>0</after><trigger action="say" /></timer>
+          </timers>
+        </object>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y>196</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+        <input><button>l</button><button>pad1.y</button><trigger object="room" action="next" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <action name="north">
+              <set variable="status.left">1</set>
+              <set variable="lamp.y">216</set>
+              <trigger action="landed" />
+            </action>
+            <action name="south">
+              <set variable="status.left">0</set>
+              <set variable="lamp.y">17</set>
+              <trigger action="landed" />
+            </action>
+            <action name="landed">
+              <inc variable="status.score">10</inc>
+              <play sound="landed" />
+              <trigger object="strings" action="quicken" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="ferries">3</variable>
+            <!-- the quay it left last: 0 the south one, 1 the north one -->
+            <variable name="left">0</variable>
+          </variables>
+        </object>
+        <group name="ripples">
+          <columns>8</columns>
+          <rows>6</rows>
+          <padding><x>34</x><y>22</y></padding>
+          <sprite><rectangle><width>6</width><height>1</height><color>blue</color></rectangle></sprite>
+          <position><x>12</x><y>64</y></position>
+        </group>
+        <object name="northquay">
+          <sprite><bitmap from="quay" /></sprite>
+          <position><x>0</x><y>16</y></position>
+          <collisions />
+        </object>
+        <object name="southquay">
+          <sprite><bitmap from="quay" /></sprite>
+          <position><x>0</x><y>214</y></position>
+          <collisions />
+        </object>
+        <!-- a lamp on the quay to make for -->
+        <object name="lamp">
+          <sprite><bitmap from="lamp" /></sprite>
+          <position><x>158</x><y>17</y></position>
+        </object>
+        <group name="strings" class="lantern">
+          <collisions>
+            <collision edge="horizontal"><wrap /></collision>
+          </collisions>
+          <actions>
+            <action name="quicken"><set who="self" variable="velocity.x"><multiply><value><self>velocity.x</self></value><value>1.05</value></multiply></set></action>
+          </actions>
+          <group name="first">
+            <columns>4</columns>
+            <padding><x>73</x></padding>
+            <sprite><bitmap from="lantern"><color>red</color><color char="l">yellow</color></bitmap></sprite>
+            <position><x>0</x><y>184</y></position>
+            <velocity><x>24</x></velocity>
+          </group>
+          <group name="second">
+            <columns>5</columns>
+            <padding><x>56.4</x></padding>
+            <sprite><bitmap from="lantern"><color>orange</color><color char="l">yellow</color></bitmap></sprite>
+            <position><x>12</x><y>161</y></position>
+            <velocity><x>-30</x></velocity>
+          </group>
+          <group name="third">
+            <columns>6</columns>
+            <padding><x>45.33</x></padding>
+            <sprite><bitmap from="lantern"><color>gold</color><color char="l">white</color></bitmap></sprite>
+            <position><x>30</x><y>138</y></position>
+            <velocity><x>34</x></velocity>
+          </group>
+          <group name="fourth">
+            <columns>7</columns>
+            <padding><x>20</x></padding>
+            <sprite><bitmap from="lantern"><color>magenta</color><color char="l">peach</color></bitmap></sprite>
+            <position><x>5</x><y>115</y></position>
+            <velocity><x>-28</x></velocity>
+          </group>
+          <group name="fifth">
+            <columns>8</columns>
+            <padding><x>18</x></padding>
+            <sprite><bitmap from="lantern"><color>green</color><color char="l">yellow</color></bitmap></sprite>
+            <position><x>18</x><y>92</y></position>
+            <velocity><x>38</x></velocity>
+          </group>
+          <group name="sixth">
+            <columns>10</columns>
+            <padding><x>16</x></padding>
+            <sprite><bitmap from="lantern"><color>cyan</color><color char="l">white</color></bitmap></sprite>
+            <position><x>8</x><y>69</y></position>
+            <velocity><x>-34</x></velocity>
+          </group>
+          <group name="seventh">
+            <columns>12</columns>
+            <padding><x>14</x></padding>
+            <sprite><bitmap from="lantern"><color>red</color><color char="l">gold</color></bitmap></sprite>
+            <position><x>20</x><y>46</y></position>
+            <velocity><x>26</x></velocity>
+          </group>
+        </group>
+        <object name="ferry">
+          <sprite><bitmap from="ferry" /></sprite>
+          <position><x>berth</x><y>south</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <collisions>
+            <collision edge="all"><stick /></collision>
+            <collision object="northquay"><stick /></collision>
+            <collision object="northquay">
+              <condition object="status" variable="left"><equal>0</equal></condition>
+              <trigger object="status" action="north" />
+            </collision>
+            <collision object="southquay"><stick /></collision>
+            <collision object="southquay">
+              <condition object="status" variable="left"><equal>1</equal></condition>
+              <trigger object="status" action="south" />
+            </collision>
+            <!-- back to the quay it left -->
+            <collision class="lantern">
+              <dec variable="status.ferries" />
+              <play sound="hit" />
+              <set variable="ferry.x">berth</set>
+              <set variable="ferry.y"><add><value>south</value><value><multiply><value>status.left</value><value><subtract><value>north</value><value>south</value></subtract></value></multiply></value></add></set>
+            </collision>
+          </collisions>
+          <actions>
+            <action name="up"><move direction="up">steam</move></action>
+            <action name="down"><move direction="down">steam</move></action>
+            <action name="left"><move direction="left">steam</move></action>
+            <action name="right"><move direction="right">steam</move></action>
+          </actions>
+        </object>
+        <object name="scorelabel">
+          <sprite><text style="prompt"><content>score </content><number>status.score</number></text></sprite>
+          <position><x>4</x><y>4</y></position>
+        </object>
+        <object name="ferrieslabel">
+          <sprite><text style="prompt"><content>ferries </content><number>status.ferries</number></text></sprite>
+          <position><x>236</x><y>4</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="ferry" action="up" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="ferry" action="down" /></input>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="ferry" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="ferry" action="right" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="ferries"><atmost>0</atmost><push state="over" /></condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>LIGHTS OUT</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-12</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="landed" wave="triangle"><volume>0.4</volume><note pitch="G4">0.08</note><note pitch="C5">0.08</note><note pitch="E5">0.16</note></sound>
+    <sound name="hit" wave="noise"><volume>0.35</volume><note pitch="900" to="120">0.35</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="lantern">
+      <row>....kk....</row>
+      <row>..kkkkkk..</row>
+      <row>.********.</row>
+      <row>***llll***</row>
+      <row>**llllll**</row>
+      <row>**llwwll**</row>
+      <row>**llwwll**</row>
+      <row>**llllll**</row>
+      <row>***llll***</row>
+      <row>.********.</row>
+      <row>..kkkkkk..</row>
+      <row>....**....</row>
+      <row>....**....</row>
+      <color>red</color>
+      <color char="l">yellow</color>
+      <color char="w">white</color>
+      <color char="k">brown</color>
+    </bitmap>
+    <!-- from above, the same at both ends -->
+    <bitmap name="ferry">
+      <row>...********...</row>
+      <row>.************.</row>
+      <row>**bbbbbbbbbb**</row>
+      <row>**bwwbwwbwwb**</row>
+      <row>**bbbbrrbbbb**</row>
+      <row>**bbbbrrbbbb**</row>
+      <row>**bwwbwwbwwb**</row>
+      <row>**bbbbbbbbbb**</row>
+      <row>.************.</row>
+      <row>...********...</row>
+      <color>white</color>
+      <color char="b">brown</color>
+      <color char="w">yellow</color>
+      <color char="r">red</color>
+    </bitmap>
+    <bitmap name="quay">
+      <row>***dd******************************dd******************************dd******************************dd******************************dd***************************</row>
+      <row>d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******</row>
+      <row>d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******</row>
+      <row>d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******</row>
+      <row>d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******</row>
+      <row>d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******d*******</row>
+      <row>***dd******************************dd******************************dd******************************dd******************************dd***************************</row>
+      <scale>2</scale>
+      <color>brown</color>
+      <color char="d">darkgrey</color>
+    </bitmap>
+    <bitmap name="lamp">
+      <row>.yy.</row>
+      <row>ywwy</row>
+      <row>ywwy</row>
+      <row>.yy.</row>
+      <color char="y">yellow</color>
+      <color char="w">white</color>
+    </bitmap>
+  </pictures>
+  <demo>
+    <seed>1</seed>
+    <seconds>31</seconds>
+    <press button="num1">0.5</press>
+    <press button="a">0.5</press>
+    <release button="num1">0.6</release>
+    <release button="a">0.6</release>
+    <press button="w">0.6</press>
+    <release button="w">1.6</release>
+    <press button="s">1.6</press>
+    <release button="s">1.7</release>
+    <press button="w">1.7</press>
+    <release button="w">1.8</release>
+    <press button="d">1.8</press>
+    <release button="d">1.9</release>
+    <press button="s">1.9</press>
+    <release button="s">2</release>
+    <press button="d">2</press>
+    <release button="d">2.1</release>
+    <press button="w">2.1</press>
+    <release button="w">2.2</release>
+    <press button="d">2.2</press>
+    <release button="d">2.3</release>
+    <press button="w">2.3</press>
+    <release button="w">2.6</release>
+    <press button="s">2.6</press>
+    <release button="s">2.7</release>
+    <press button="w">2.7</press>
+    <release button="w">2.8</release>
+    <press button="s">2.8</press>
+    <release button="s">2.9</release>
+    <press button="w">2.9</press>
+    <release button="w">3</release>
+    <press button="s">3</press>
+    <release button="s">3.1</release>
+    <press button="w">3.1</press>
+    <release button="w">3.2</release>
+    <press button="s">3.2</press>
+    <release button="s">3.3</release>
+    <press button="w">3.3</press>
+    <release button="w">3.4</release>
+    <press button="a">3.4</press>
+    <release button="a">4</release>
+    <press button="w">4</press>
+    <release button="w">4.7</release>
+    <press button="a">4.7</press>
+    <release button="a">4.9</release>
+    <press button="w">4.9</press>
+    <release button="w">5.4</release>
+    <press button="s">5.5</press>
+    <release button="s">5.6</release>
+    <press button="w">5.6</press>
+    <release button="w">5.7</release>
+    <press button="s">5.7</press>
+    <release button="s">5.9</release>
+    <press button="d">5.9</press>
+    <release button="d">6</release>
+    <press button="s">6</press>
+    <release button="s">6.3</release>
+    <press button="a">6.3</press>
+    <release button="a">6.4</release>
+    <press button="s">6.4</press>
+    <release button="s">6.5</release>
+    <press button="a">6.5</press>
+    <release button="a">6.6</release>
+    <press button="w">6.6</press>
+    <release button="w">6.7</release>
+    <press button="a">6.7</press>
+    <release button="a">6.8</release>
+    <press button="s">6.8</press>
+    <release button="s">6.9</release>
+    <press button="a">6.9</press>
+    <release button="a">7</release>
+    <press button="w">7</press>
+    <release button="w">7.1</release>
+    <press button="a">7.1</press>
+    <release button="a">7.2</release>
+    <press button="s">7.2</press>
+    <release button="s">7.3</release>
+    <press button="a">7.3</press>
+    <release button="a">7.4</release>
+    <press button="w">7.4</press>
+    <release button="w">7.5</release>
+    <press button="a">7.5</press>
+    <release button="a">7.6</release>
+    <press button="s">7.6</press>
+    <release button="s">7.7</release>
+    <press button="a">7.7</press>
+    <release button="a">7.8</release>
+    <press button="w">7.8</press>
+    <release button="w">7.9</release>
+    <press button="a">7.9</press>
+    <release button="a">8</release>
+    <press button="s">8</press>
+    <release button="s">8.1</release>
+    <press button="a">8.1</press>
+    <release button="a">8.2</release>
+    <press button="w">8.2</press>
+    <release button="w">8.3</release>
+    <press button="a">8.3</press>
+    <release button="a">8.4</release>
+    <press button="s">8.4</press>
+    <release button="s">8.5</release>
+    <press button="a">8.5</press>
+    <release button="a">8.7</release>
+    <press button="w">8.7</press>
+    <release button="w">8.8</release>
+    <press button="a">8.8</press>
+    <release button="a">8.9</release>
+    <press button="s">8.9</press>
+    <release button="s">9</release>
+    <press button="a">9</press>
+    <release button="a">9.1</release>
+    <press button="s">9.1</press>
+    <release button="s">9.2</release>
+    <press button="a">9.2</press>
+    <release button="a">9.3</release>
+    <press button="s">9.3</press>
+    <release button="s">10.3</release>
+    <press button="d">10.3</press>
+    <release button="d">10.7</release>
+    <press button="d">10.8</press>
+    <release button="d">10.9</release>
+    <press button="s">10.9</press>
+    <release button="s">11.5</release>
+    <press button="d">11.5</press>
+    <release button="d">11.6</release>
+    <press button="s">11.6</press>
+    <release button="s">11.8</release>
+    <press button="a">11.9</press>
+    <release button="a">12.2</release>
+    <press button="d">12.2</press>
+    <release button="d">13</release>
+    <press button="w">13</press>
+    <release button="w">13.1</release>
+    <press button="d">13.1</press>
+    <release button="d">13.2</release>
+    <press button="w">13.2</press>
+    <release button="w">13.4</release>
+    <press button="d">13.4</press>
+    <release button="d">13.5</release>
+    <press button="w">13.5</press>
+    <release button="w">14.2</release>
+    <press button="d">14.2</press>
+    <release button="d">14.6</release>
+    <press button="w">14.6</press>
+    <release button="w">14.9</release>
+    <press button="d">14.9</press>
+    <release button="d">15.7</release>
+    <press button="w">15.7</press>
+    <release button="w">15.8</release>
+    <press button="d">15.8</press>
+    <release button="d">15.9</release>
+    <press button="w">15.9</press>
+    <release button="w">16</release>
+    <press button="d">16</press>
+    <release button="d">16.2</release>
+    <press button="w">16.2</press>
+    <release button="w">16.3</release>
+    <press button="d">16.3</press>
+    <release button="d">16.4</release>
+    <press button="w">16.4</press>
+    <release button="w">16.5</release>
+    <press button="d">16.5</press>
+    <release button="d">16.7</release>
+    <press button="s">16.7</press>
+    <release button="s">16.8</release>
+    <press button="d">16.8</press>
+    <release button="d">16.9</release>
+    <press button="w">16.9</press>
+    <release button="w">17</release>
+    <press button="d">17</press>
+    <release button="d">17.2</release>
+    <press button="s">17.2</press>
+    <release button="s">17.3</release>
+    <press button="d">17.3</press>
+    <release button="d">17.4</release>
+    <press button="w">17.4</press>
+    <release button="w">17.5</release>
+    <press button="d">17.5</press>
+    <release button="d">17.7</release>
+    <press button="s">17.7</press>
+    <release button="s">17.8</release>
+    <press button="d">17.8</press>
+    <release button="d">17.9</release>
+    <press button="w">17.9</press>
+    <release button="w">18</release>
+    <press button="d">18</press>
+    <release button="d">18.2</release>
+    <press button="w">18.2</press>
+    <release button="w">18.5</release>
+    <press button="s">18.5</press>
+    <release button="s">18.6</release>
+    <press button="w">18.6</press>
+    <release button="w">18.7</release>
+    <press button="s">18.7</press>
+    <release button="s">18.8</release>
+    <press button="w">18.8</press>
+    <release button="w">18.9</release>
+    <press button="s">18.9</press>
+    <release button="s">19</release>
+    <press button="w">19</press>
+    <release button="w">19.1</release>
+    <press button="a">19.1</press>
+    <release button="a">20.2</release>
+    <press button="w">20.2</press>
+    <release button="w">20.7</release>
+    <press button="s">20.8</press>
+    <release button="s">21.1</release>
+    <press button="d">21.1</press>
+    <release button="d">21.2</release>
+    <press button="s">21.2</press>
+    <release button="s">21.5</release>
+    <press button="a">21.5</press>
+    <release button="a">21.6</release>
+    <press button="s">21.6</press>
+    <release button="s">21.7</release>
+    <press button="a">21.7</press>
+    <release button="a">21.8</release>
+    <press button="s">21.8</press>
+    <release button="s">22.1</release>
+    <press button="d">22.1</press>
+    <release button="d">22.2</release>
+    <press button="s">22.2</press>
+    <release button="s">22.5</release>
+    <press button="d">22.5</press>
+    <release button="d">22.6</release>
+    <press button="s">22.7</press>
+    <release button="s">23.1</release>
+    <press button="d">23.1</press>
+    <release button="d">23.2</release>
+    <press button="s">23.2</press>
+    <release button="s">24</release>
+    <press button="w">24.1</press>
+    <release button="w">24.2</release>
+    <press button="s">24.2</press>
+    <release button="s">24.3</release>
+    <press button="a">24.3</press>
+    <release button="a">25.5</release>
+    <press button="w">25.5</press>
+    <release button="w">26.8</release>
+    <press button="s">26.8</press>
+    <release button="s">26.9</release>
+    <press button="w">26.9</press>
+    <release button="w">27</release>
+    <press button="s">27</press>
+    <release button="s">27.1</release>
+    <press button="w">27.1</press>
+    <release button="w">27.2</release>
+    <press button="s">27.2</press>
+    <release button="s">27.3</release>
+    <press button="w">27.3</press>
+    <release button="w">27.4</release>
+    <press button="s">27.4</press>
+    <release button="s">27.5</release>
+    <press button="w">27.5</press>
+    <release button="w">27.6</release>
+    <press button="w">27.7</press>
+    <release button="w">28.1</release>
+    <press button="d">28.1</press>
+    <release button="d">28.8</release>
+    <press button="w">28.8</press>
+    <release button="w">29.1</release>
+    <press button="a">29.1</press>
+    <release button="a">29.4</release>
+    <press button="w">29.4</press>
+    <release button="w">29.9</release>
+  </demo>
+</game>

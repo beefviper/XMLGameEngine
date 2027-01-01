@@ -110,6 +110,7 @@ namespace xge
 
 		window->usePictures(game.resources());
 		window->init(game.getCurrentObjects());
+		finished.drawn.visualDirty = true;
 		settledFit = SettledFit(window->pictureScale());
 	}
 
@@ -525,9 +526,51 @@ namespace xge
 		const double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 		if (const std::optional<float> scale = settledFit.update(window->fit(), now)) { window->setPictureScale(*scale); }
 
+		if (game.drawnBy() != DrawWay::Hardware)
+		{
+			renderOwn();
+			return;
+		}
+		if (drawing)
+		{
+			drawing.reset();
+			for (Object& object : game.getCurrentObjects()) { object.drawn.visualDirty = true; }
+		}
 		drawFrame(*window, game.getCurrentObjects(), game.getWindowDesc().background,
 			[&](const Object& object) { return object.isDrawn && game.isStill(object); },
 			[&](const Object& object) { return object.isDrawn && game.isShown(object); });
+	}
+
+	// The frame drawn into a picture of the game's own size, which the window
+	// shows, stretched over all of it.
+	void Engine::renderOwn()
+	{
+		{
+			const Measuring measuring(measured, Stage::Drawing);
+			if (!drawing)
+			{
+				WindowDesc desc = game.getWindowDesc();
+				desc.scale = 1;
+				drawing = std::make_unique<PictureWindow>(desc);
+				drawing->usePictures(game.resources());
+				finished.name = Name::of("the screen");
+				finished.drawn.picture.edit().kind = ShapeKind::Line;
+			}
+			drawing->painter().drawBy(game.drawnBy());
+			limit(*drawing, game);
+			drawFrame(*drawing, game.getCurrentObjects(), game.getWindowDesc().background,
+				[&](const Object& object) { return object.isDrawn && game.isStill(object); },
+				[&](const Object& object) { return object.isDrawn && game.isShown(object); });
+			countWork(Deed::Drawn, drawing->painter().pixelsDrawn());
+		}
+		if (!finished.drawn.bitmap || drawing->painter().pixelsDrawn() > 0)
+		{
+			game.resources().redraw(finished.drawn.bitmap, [&](Bitmap& bitmap) { bitmap = drawing->painter().picture(); });
+			finished.drawn.visualDirty = true;
+		}
+		window->clear("black");
+		window->draw(finished);
+		window->display();
 	}
 
 	void Engine::playComputer(float seconds)

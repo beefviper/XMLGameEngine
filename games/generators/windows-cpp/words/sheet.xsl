@@ -143,7 +143,7 @@ const sf::Texture&amp; loaded(const char* file)
 		sf::Sprite sprite(loaded(sheet.file), { corner, sheet.cell });
 		sprite.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text>);
 		sprite.setScale(thing.size.componentWiseDiv(sf::Vector2f(sheet.cell)));
-		window.draw(sprite);
+		</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(sprite);
 		return;
 	}
 </xsl:text>

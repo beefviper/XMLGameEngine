@@ -58,6 +58,7 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--lookahead <name>` | in place of what each [`<lookahead>`](states.md#named-computers) at a board says, to compare: `alphabeta`, `minimax` or `playouts` |
 | `--chase <name>` | in place of what each [`<chase>`](commands.md#ways-to-chase) says, to compare: `straight`, `meet`, `eight` or `four` |
 | `--sight <name>` | in place of what each [`<sight>` and `<light>`](states.md#ways-to-see) says, to compare: `line`, `tiles`, `shadows` or `steps` |
+| `--screen <name>` | in place of the game's [`<screen>`](format.md#screen), to compare: `hardware`, `whole`, `changed` or `lines` |
 | `--measure` | [what each frame takes and does](#what-a-frame-takes), as a table once the play is over. In a window, with `--frames` or with `--playtest` |
 | `--measure-to <file>` | the same, and each frame a line in the file, with commas between, for a spreadsheet (`.csv`). Not with `--playtest` |
 
@@ -71,7 +72,7 @@ A recording in which the game's own attract mode started, and a key stopped it, 
 | `--step <seconds>` | with `--frames`, `--test` or `--playtest`: the length of each step, above 0 and at most a quarter second (default a sixtieth) |
 | `--dump <file>` | with `--frames`: write the game as it is at the end as XML ([below](#the-dump)) |
 | `--dump-every <n>` | with `--dump`: also every n frames on the way |
-| `--picture <file>` | with `--frames`: draw the last frame into a PNG, the game's size times its `<scale>` |
+| `--picture <file>` | with `--frames`: draw the last frame into a PNG, the game's size times its `<scale>`. Each picture is drawn on its own, so a [`<flicker />`](format.md#screen) in it is always at its first turn |
 
 **Instead of playing.** Each takes several games, except `--generate`.
 
@@ -184,10 +185,11 @@ xgecli scaffold --playtest 2 --measure           # over all the plays, the title
 | `moving` | the move, and finding who touches whom |
 | `rules of touches` | the rules those touches run |
 | `carried and followed`, `pictures drawn again`, `conditions` | steps 7 and 8 |
+| `drawing` | the engine's own drawing, for a game with a [`<screen>`](format.md#screen) |
 | `the rest` | what lies between: copies joining, sounds asked for |
 
-- **For each part:** its milliseconds a frame, the longest in one, and how often it asked for memory. A part begun inside another counts as its own, so together they are the whole frame. Drawing is not in it; a window's own line says that.
-- **What is counted,** a frame and the most in one: pairs that could touch (with `<nearby>` as `pairs`; else those near enough to), looks for what is near, tests for a touch, pixels compared, small steps, touches, looks past walls (a wall tried against a line, or a tile on the way), tiles searched for a way (of a maze, or round what a chaser avoids), verbs run, conditions looked at, and the boards a computer [thinking](states.md#thinking) looked at. Nothing else that a computer player tries is counted.
+- **For each part:** its milliseconds a frame, the longest in one, and how often it asked for memory. A part begun inside another counts as its own, so together they are the whole frame. What a window's library draws is not in it; a window's own line says that.
+- **What is counted,** a frame and the most in one: pairs that could touch (with `<nearby>` as `pairs`; else those near enough to), looks for what is near, tests for a touch, pixels compared, small steps, touches, looks past walls (a wall tried against a line, or a tile on the way), tiles searched for a way (of a maze, or round what a chaser avoids), verbs run, conditions looked at, pixels the engine drew itself, and the boards a computer [thinking](states.md#thinking) looked at. Nothing else that a computer player tries is counted.
 - **The longest frame's number** is given: it is the step number in the [log](#the-log) of the same play, which says what happened then.
 - **The first frame is left out** of the table, since it makes what the others use again. The file has it.
 
@@ -293,14 +295,14 @@ xgecli sapper --generate web-js --search astar          # with that search, what
 
 | Target | Writes |
 |---|---|
-| `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses), `main.cpp` (the window) and, when the game has them, `sounds.cpp` and `demo.h` |
+| `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses), `main.cpp` (the window) and, when the game has them, `sounds.cpp`, `demo.h` and, for a [`<screen>`](format.md#screen), `canvas.cpp` |
 | `web-js` | one web page, `<game>.html`, in plain JavaScript on a canvas: a double click plays it. The numbers, a record per object, the verbs the game uses, its rules, its states and one `frame()`. A page with words holds the font too, at its end, and that font's licence, if it has one, is beside it |
 
 **A written game does what the engine does,** not to the last decimal, and uses none of its code.
 
 **Every shipped game is written by both,** and since every word of the language is in one of them, both know every word. `ctest --test-dir build/generated` writes each out, builds it and plays [the game's own tests](tests.md) in it.
 
-**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics`, `--physics-fraction`, `--nearby`, `--directions`, `--distances`, `--lookahead`, `--chase` and `--sight` say otherwise for one program, as they do for a game played.
+**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics`, `--physics-fraction`, `--nearby`, `--directions`, `--distances`, `--lookahead`, `--chase`, `--sight` and `--screen` say otherwise for one program, as they do for a game played.
 
 | | Written |
 |---|---|

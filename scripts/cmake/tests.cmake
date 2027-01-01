@@ -60,6 +60,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_playtest.cpp"
 	"xge/tests/engine/test_search.cpp"
 	"xge/tests/engine/test_seeing.cpp"
+	"xge/tests/engine/test_painter.cpp"
 	"xge/tests/engine/test_stepped.cpp"
 	"xge/tests/engine/test_nearby.cpp"
 	"xge/tests/engine/test_old_ways.cpp"
@@ -370,7 +371,8 @@ set(games_by_method
 	"shortorder|--nearby grid" "shortorder|--nearby sorted" "shortorder|--nearby tiles" "shortorder|--nearby rows" "cellarpests|--nearby grid"
 	"dotsandboxes|--lookahead minimax" "millward|--lookahead minimax"
 	"homefold|--chase meet" "homefold|--chase eight"
-	"slyfoot|--sight steps" "darkmanor|--sight shadows")
+	"slyfoot|--sight steps" "darkmanor|--sight shadows"
+	"swarmdive|--screen changed" "owlloft|--screen whole")
 
 function(xge_generated_folder)
 	set(folder "${CMAKE_BINARY_DIR}/generated")

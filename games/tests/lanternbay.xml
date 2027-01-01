@@ -1,0 +1,137 @@
+<!-- lanternbay.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!--
+  What Lantern Bay should do.
+
+  How many lanterns a line of the screen shows is the engine's to draw, and changes
+  nothing here: a lantern is there whether it is drawn or not.
+-->
+<tests game="lanternbay" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts: seven strings, each longer than the one before it, and three ferries</says>
+    <tap button="num1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="first" total="count"><equal>4</equal></expect>
+    <expect object="second" total="count"><equal>5</equal></expect>
+    <expect object="third" total="count"><equal>6</equal></expect>
+    <expect object="fourth" total="count"><equal>7</equal></expect>
+    <expect object="fifth" total="count"><equal>8</equal></expect>
+    <expect object="sixth" total="count"><equal>10</equal></expect>
+    <expect object="seventh" total="count"><equal>12</equal></expect>
+    <expect object="status" variable="ferries"><equal>3</equal></expect>
+  </test>
+
+  <test name="choosing">
+    <says>L on the title goes through eight a line, four and all, and round again</says>
+    <wait>0.1</wait>
+    <expect object="room" sprite="eight" /> <expect object="options" variable="most"><equal>8</equal></expect>
+    <tap button="l" /> <expect object="room" sprite="four"><within>0.1</within></expect>
+    <expect object="options" variable="most"><equal>4</equal></expect>
+    <tap button="l" /> <expect object="room" sprite="all"><within>0.1</within></expect>
+    <expect object="options" variable="most"><atleast>12</atleast></expect>
+    <tap button="l" /> <expect object="room" sprite="eight"><within>0.1</within></expect>
+    <expect object="options" variable="most"><equal>8</equal></expect>
+  </test>
+
+  <test name="drifting" from="playing">
+    <says>the strings drift by turns to the right and to the left</says>
+    <expect object="first.1" variable="velocity.x"><above>0</above></expect>
+    <expect object="second.1" variable="velocity.x"><below>0</below></expect>
+    <expect object="seventh.1" variable="velocity.x"><above>0</above></expect>
+  </test>
+
+  <test name="round" from="playing">
+    <says>a lantern out at one side comes in at the other</says>
+    <set variable="first.4.x">318</set>
+    <expect object="first.4" variable="x"><below>0</below><within>0.5</within></expect>
+  </test>
+
+  <test name="steering" from="playing">
+    <says>the keys steer the ferry, and it stays in the bay</says>
+    <press button="a" /> <expect object="ferry" variable="x"><below>140</below><within>0.5</within></expect> <release button="a" />
+    <press button="d" /> <expect object="ferry" variable="x"><above>150</above><within>0.5</within></expect>
+    <wait>3</wait> <release button="d" />
+    <expect object="ferry" variable="x"><atmost>306</atmost></expect>
+  </test>
+
+  <test name="landed" from="playing">
+    <says>over at the north quay it is 10 points, the tide is quicker and the lamp is on the south one</says>
+    <set variable="ferry.y">33</set>
+    <press button="w" /> <expect sound="landed"><within>0.2</within></expect> <release button="w" />
+    <expect object="status" variable="score"><equal>10</equal></expect>
+    <expect object="first.1" variable="velocity.x"><above>25</above></expect>
+    <expect object="second.1" variable="velocity.x"><below>-31</below></expect>
+    <expect object="lamp" variable="y"><above>200</above></expect>
+  </test>
+
+  <test name="once" from="landed">
+    <says>the same quay again is nothing more</says>
+    <press button="s" /> <wait>0.05</wait> <release button="s" />
+    <press button="w" /> <wait>0.2</wait> <release button="w" />
+    <expect object="status" variable="score"><equal>10</equal></expect>
+  </test>
+
+  <test name="back" from="landed">
+    <says>and back over the bay is 10 more</says>
+    <set variable="ferry.y">201</set>
+    <press button="s" /> <expect object="status" variable="score"><equal>20</equal><within>0.2</within></expect> <release button="s" />
+    <expect object="lamp" variable="y"><below>40</below></expect>
+  </test>
+
+  <test name="touched" from="playing">
+    <says>a lantern touched is a ferry less, back at the quay it left</says>
+    <set variable="seventh.3.x">153</set> <set variable="ferry.y">46</set>
+    <expect sound="hit"><within>0.1</within></expect>
+    <expect object="status" variable="ferries"><equal>2</equal></expect>
+    <expect object="ferry" variable="y"><equal>204</equal></expect>
+  </test>
+
+  <test name="touched-north" from="landed">
+    <says>and from the north quay it is the north one</says>
+    <set variable="first.2.x">153</set> <set variable="ferry.y">184</set>
+    <expect object="status" variable="ferries"><equal>2</equal><within>0.1</within></expect>
+    <expect object="ferry" variable="y"><equal>30</equal></expect>
+  </test>
+
+  <test name="unseen">
+    <says>with four to a line each of twelve lanterns is there to touch all the same</says>
+    <wait>0.1</wait>
+    <tap button="l" /> <wait>0.1</wait>
+    <tap button="num1" /> <wait>0.1</wait>
+    <expect object="options" variable="most"><equal>4</equal></expect>
+    <set variable="seventh.11.x">60</set> <set variable="ferry.x">60</set> <set variable="ferry.y">46</set>
+    <expect object="status" variable="ferries"><equal>2</equal><within>0.1</within></expect>
+  </test>
+
+  <test name="over" from="touched">
+    <says>the third time it is over, and Space plays again</says>
+    <set variable="first.1.x">153</set> <set variable="ferry.y">184</set>
+    <expect object="status" variable="ferries"><equal>1</equal><within>0.1</within></expect>
+    <set variable="first.1.x">153</set> <set variable="ferry.y">184</set>
+    <expect state="over"><within>0.1</within></expect>
+    <tap button="space" /> <wait>0.1</wait>
+    <expect state="title" />
+  </test>
+
+  <test name="again" from="landed">
+    <says>a new game has the slow tide of the first</says>
+    <set variable="status.ferries">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <tap button="space" /> <wait>0.1</wait> <tap button="num1" /> <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="first.1" variable="velocity.x"><equal>24</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="paused" from="playing">
+    <says>Pause pauses and plays on</says>
+    <tap button="pause" /> <wait>0.1</wait> <expect state="paused" />
+    <tap button="pause" /> <wait>0.1</wait> <expect state="playing" />
+  </test>
+
+</tests>

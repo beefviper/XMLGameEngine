@@ -263,6 +263,36 @@ Names are dotted, and every dot means "inside":
 | `<fullscreen />` | a window | starts on the whole screen; the [`<fullscreen />` command](commands.md#flow) goes to it and back |
 | `<framerate>` | 60 | the most frames a second, 1 or more. Each frame plays the time that passed, so the game's speed does not change with it; a slow game keeps 60 and steps on a timer |
 
+## Screen
+
+How a frame is drawn. Optional, after the window; a game without it is drawn by the window's library, as most are:
+
+```xml
+<screen method="lines">
+  <most class="lantern">8</most>   <!-- of these, on any one line of the screen -->
+  <flicker />                      <!-- those left out take turns -->
+</screen>
+```
+
+| `method=` | How |
+|---|---|
+| `hardware`, the same as no `<screen>` | the window's library shows each thing's picture, on the graphics card |
+| `whole` | the engine draws the background and then everything, into a picture it keeps |
+| `changed` | the same picture, kept from the frame before: where something came, went, moved or looks different, that patch is drawn again |
+| `lines` | the engine draws a line of the screen at a time, from the top |
+
+With the last three the window's library is given one finished picture, in the game's own pixels. So with a `<scale>`, or in a larger window, texts and circles are as coarse as bitmaps. All three show the same, pixel for pixel.
+
+**So many to a line.** `<most>`, for any of those three, is how many things are drawn on one line of pixels:
+
+- One past that is left off the line, and is back on the next with room, so a thing can lose a slice. Those written first in the game are kept.
+- `class=` says which things count; several `<most>`s count apart. Without `class=` it is everything no other `<most>` names, but for texts and what stands on a map.
+- The number may be a variable (`options.most`), and change in play.
+- With `<flicker />` they take turns: the one longest without all its lines is first to have them.
+- **Only the drawing changes.** What is left out still moves and touches.
+
+Some players cannot bear a flicker, or are harmed by it, so a game that has one should let them turn it off. Lantern Bay (`lanternbay.xml`) does, with a key on its title. `xgecli --screen <name>` draws any game another way; `hardware` leaves out the limits with it. Why, and what each costs: [ways to draw a frame](../designs/74-ways-to-draw.md).
+
 ## Physics
 
 How everything is moved and its touches found. Optional, after the window:

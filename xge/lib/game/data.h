@@ -12,6 +12,7 @@
 #include "load/steps.h"
 #include "picture/image.h"
 #include "play/physics.h"
+#include "window/painter.h"
 #include "game/random.h"
 #include "play/sums.h"
 
@@ -48,6 +49,7 @@ namespace xge
 	{
 		std::string file; // it was read from; empty when from none
 		WindowDesc window;
+		WrittenScreen screen;
 		Physics physics;
 		NearWay nearWay;
 		Sums sums;

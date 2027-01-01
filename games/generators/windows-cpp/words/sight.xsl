@@ -140,7 +140,7 @@ inline bool seesByJumps(const Thing&amp; one, const Thing&amp; other, const std:
   </xsl:template>
 
   <!-- in main.cpp -->
-  <xsl:template match="sight" mode="window-prototype"><xsl:if test="$glowing">void drawSight(sf::RenderWindow&amp; window, const Thing&amp; thing, const std::vector&lt;Thing*&gt;&amp; things);&#10;</xsl:if></xsl:template>
+  <xsl:template match="sight" mode="window-prototype"><xsl:if test="$glowing"><xsl:value-of select="concat('void drawSight(', $canvas-given, ', const Thing&amp; thing, const std::vector&lt;Thing*&gt;&amp; things);&#10;')" /></xsl:if></xsl:template>
   <xsl:template match="sight" mode="window">
     <xsl:if test="$glowing">
       <xsl:if test="$hiding">
@@ -168,7 +168,7 @@ float freeUntil(sf::Vector2f from, sf::Vector2f way, const Thing&amp; thing)
       <xsl:text>
 // What a thing sees, beneath it: lines side by side from its middle</xsl:text><xsl:if test="$hiding">, each as long as
 // what is in the way leaves it</xsl:if><xsl:text>.
-void drawSight(sf::RenderWindow&amp; window, const Thing&amp; thing, const std::vector&lt;Thing*&gt;&amp;</xsl:text><xsl:if test="$hiding"> things</xsl:if><xsl:text>)
+void drawSight(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Thing&amp; thing, const std::vector&lt;Thing*&gt;&amp;</xsl:text><xsl:if test="$hiding"> things</xsl:if><xsl:text>)
 {
 	sf::Color color = *thing.glow;
 	color.a = 72;
@@ -187,7 +187,7 @@ void drawSight(sf::RenderWindow&amp; window, const Thing&amp; thing, const std::
 		}
 		cone.append({ from + way * free, color });
 </xsl:text></xsl:when><xsl:otherwise>&#9;&#9;cone.append({ from + way, color });&#10;</xsl:otherwise></xsl:choose><xsl:text>	}
-	window.draw(cone);
+	</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(cone);
 }
 </xsl:text>
     </xsl:if>

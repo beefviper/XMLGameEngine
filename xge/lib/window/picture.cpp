@@ -6,7 +6,6 @@
 #include "window/picture.h"
 
 #include "game/game.h"
-#include "picture/color.h"
 
 #include <plutovg.h>
 
@@ -17,12 +16,10 @@
 
 namespace xge
 {
-	PictureWindow::PictureWindow(const WindowDesc& windowDesc) :
-		scale(static_cast<float>(std::max(1, windowDesc.scale)))
+	PictureWindow::PictureWindow(const WindowDesc& windowDesc, DrawWay way) :
+		scale(static_cast<float>(std::max(1, windowDesc.scale))),
+		painting(static_cast<int>(std::lround(windowDesc.width * scale)), static_cast<int>(std::lround(windowDesc.height * scale)), way)
 	{
-		frame.width = std::max(1, static_cast<int>(std::lround(windowDesc.width * scale)));
-		frame.height = std::max(1, static_cast<int>(std::lround(windowDesc.height * scale)));
-		frame.rgba.assign(static_cast<std::size_t>(frame.width) * static_cast<std::size_t>(frame.height) * 4, 0);
 		setPictureScale(scale);
 	}
 
@@ -33,51 +30,43 @@ namespace xge
 
 	void PictureWindow::clear(const std::string& colorName)
 	{
-		const Color c = colorFromName(colorName);
-		for (std::size_t at = 0; at < frame.rgba.size(); at += 4)
-		{
-			frame.rgba[at] = c.r;
-			frame.rgba[at + 1] = c.g;
-			frame.rgba[at + 2] = c.b;
-			frame.rgba[at + 3] = 255;
-		}
+		painting.begin(colorName);
 	}
 
 	void PictureWindow::draw(Object& object)
 	{
 		prepare(object);
-		const Bitmap& picture = *pictureOf(object);   // never none: an empty picture at least
-		if (picture.rgba.empty() || picture.width <= 0 || picture.height <= 0) { return; }
-
 		// Where it goes, in the frame's pixels: from a whole game pixel,
-		// stretched over its size, as a window draws it. Each pixel there
-		// takes the picture's pixel under its centre, laid over what is
-		// already drawn by its alpha.
+		// stretched over its size, as a window draws it.
 		const Vector2f size = object.pictureSize();
-		const float left = std::floor(object.position.x) * scale;
-		const float top = std::floor(object.position.y) * scale;
-		const float wide = size.x * scale;
-		const float high = size.y * scale;
-		if (wide <= 0.0f || high <= 0.0f) { return; }
-		const int fromX = std::max(0, static_cast<int>(std::lround(left)));
-		const int fromY = std::max(0, static_cast<int>(std::lround(top)));
-		const int toX = std::min(frame.width, static_cast<int>(std::lround(left + wide)));
-		const int toY = std::min(frame.height, static_cast<int>(std::lround(top + high)));
+		painting.show({ pictureOf(object), std::floor(object.position.x) * scale, std::floor(object.position.y) * scale, size.x * scale, size.y * scale,
+			static_cast<std::uint64_t>(object.id.index) << 32 | object.id.generation, countedBy ? countedBy(object) : Painter::Shown::kUncounted });
+	}
 
-		for (int y = fromY; y < toY; ++y)
+	void limit(PictureWindow& picture, Game& game)
+	{
+		picture.painter().limitTo(game.mostOnLine(), game.screen().flicker);
+		picture.countBy([&game](const Object& object) { return game.limitOf(object); });
+	}
+
+	namespace
+	{
+		// Each pixel as a square of them.
+		Bitmap enlarged(const Bitmap& picture, int scale)
 		{
-			const int pictureY = std::clamp(static_cast<int>((static_cast<float>(y) + 0.5f - top) / high * static_cast<float>(picture.height)), 0, picture.height - 1);
-			for (int x = fromX; x < toX; ++x)
+			Bitmap large;
+			large.width = picture.width * scale;
+			large.height = picture.height * scale;
+			large.rgba.reserve(picture.rgba.size() * static_cast<std::size_t>(scale) * static_cast<std::size_t>(scale));
+			for (int y = 0; y < large.height; ++y)
 			{
-				const int pictureX = std::clamp(static_cast<int>((static_cast<float>(x) + 0.5f - left) / wide * static_cast<float>(picture.width)), 0, picture.width - 1);
-				const std::uint8_t* from = picture.rgba.data() + (static_cast<std::size_t>(pictureY) * static_cast<std::size_t>(picture.width) + static_cast<std::size_t>(pictureX)) * 4;
-				std::uint8_t* to = frame.rgba.data() + (static_cast<std::size_t>(y) * static_cast<std::size_t>(frame.width) + static_cast<std::size_t>(x)) * 4;
-				const unsigned alpha = from[3];
-				for (int channel = 0; channel < 3; ++channel)
+				for (int x = 0; x < large.width; ++x)
 				{
-					to[channel] = static_cast<std::uint8_t>((from[channel] * alpha + to[channel] * (255u - alpha) + 127u) / 255u);
+					const auto from = picture.rgba.begin() + (static_cast<std::ptrdiff_t>(y / scale) * picture.width + x / scale) * 4;
+					large.rgba.insert(large.rgba.end(), from, from + 4);
 				}
 			}
+			return large;
 		}
 	}
 
@@ -90,13 +79,19 @@ namespace xge
 		dirty.reserve(objects.size());
 		for (const Object& object : objects) { dirty.push_back(object.drawn.visualDirty); }
 
-		PictureWindow picture(game.getWindowDesc());
+		// As the engine draws it, at the game's own size, when it does.
+		const bool drawnHere = game.drawnBy() != DrawWay::Hardware;
+		WindowDesc desc = game.getWindowDesc();
+		const int scale = std::max(1, desc.scale);
+		if (drawnHere) { desc.scale = 1; }
+		PictureWindow picture(desc);
+		if (drawnHere) { limit(picture, game); }
 		drawFrame(picture, objects, game.getWindowDesc().background,
 			[&](const Object& object) { return object.isDrawn && game.isStill(object); },
 			[&](const Object& object) { return object.isDrawn && game.isShown(object); });
 
 		for (std::size_t at = 0; at < objects.size(); ++at) { objects[at].drawn.visualDirty = dirty[at]; }
-		return picture.capture();
+		return drawnHere ? enlarged(picture.capture(), scale) : picture.capture();
 	}
 
 	bool writePng(const Bitmap& picture, const std::string& file)

@@ -12,6 +12,7 @@
 #include "game/game.h"
 #include "engine/keys.h"
 #include "game/object.h"
+#include "window/picture.h"
 #include "window/window.h"
 #include "engine/workers.h"
 
@@ -196,6 +197,12 @@ namespace xge
 		EngineWatcher* watcher{ nullptr }; // told as it was made, and will be as it ends
 		std::unique_ptr<Window> window;
 		std::unique_ptr<Audio> audio;
+
+		// The engine's own drawing (<screen>): the picture it draws, and the
+		// one thing its window then shows.
+		void renderOwn();
+		std::unique_ptr<PictureWindow> drawing;
+		Object finished;
 
 		// When the window's pictures are drawn again at its size (render).
 		SettledFit settledFit;

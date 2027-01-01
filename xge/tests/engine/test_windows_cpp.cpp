@@ -205,6 +205,7 @@ TEST_CASE("windows-cpp writes a game that names its methods", "[generate]")
 	CHECK(written("volley_min", "</window>", "</window><physics><nearby method=\"grid\"><cell>40</cell></nearby></physics>").empty());
 	CHECK(written("volley_min", "</window>", "</window><physics method=\"stepped\"><rate>300</rate></physics>").empty());
 	CHECK(written("volley_min", "</window>", "</window><physics method=\"whole\" />").empty());
+	CHECK(written("volley_min", "</window>", "</window><screen method=\"lines\" />").empty());
 	CHECK(written("darkmanor", "54<search />", "54<search method=\"astar\" />").empty());
 	CHECK(written("darkmanor", "54<search />", "54<search method=\"dijkstra\" />").empty());
 }

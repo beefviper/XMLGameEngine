@@ -1,6 +1,6 @@
 # The shipped games
 
-92 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
+93 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
 
 ## The key convention
 
@@ -64,6 +64,7 @@ The tables list only keys beyond that.
 | `sparring` | A/D step, W jabs, S guards; Left/Right, Up, Down | two boxing robots; a jab's middle [frame holds the fist](collisions.md#hitboxes), scored by the one hit's `by="fist"` rules, a guard by its look |
 | `cueball` | W A S D move the cue tip | pool: balls that [`<knock>`](collisions.md#knocks), slowed by `<drag>` |
 | `kettleband` | W A S D or arrows, a key a shelf, top to bottom; on the title each plays its wave | an original game played in time to music: notes roll along four shelves into a dish, and one struck there sounds. Four creatures play four [waves of the game's own](sounds.md#waves-of-your-own), and each of three tunes is a [map](maps.md) whose letters are its notes |
+| `lanternbay` | W A S D or arrows; on the title L picks how many lanterns a line of the screen may hold | an original game of a crowded screen: a ferry goes back and forth over a bay between strings of paper lanterns on the tide. It is [drawn a line at a time](format.md#screen), and a string of more than eight flickers |
 
 ## Platforms and rooms
 

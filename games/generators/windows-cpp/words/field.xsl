@@ -198,7 +198,7 @@ struct Patch
 			sf::RectangleShape shape(patch.size);
 			shape.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text> + patch.position);
 			shape.setFillColor(patch.color);
-			window.draw(shape);
+			</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(shape);
 		}
 		return;
 	}

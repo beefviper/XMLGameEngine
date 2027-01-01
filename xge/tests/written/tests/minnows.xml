@@ -1,0 +1,25 @@
+<!-- minnows.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 1, 2027 -->
+
+<!-- What Minnows should do. -->
+<tests game="minnows" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="limit">
+    <says>the keys change how many minnows a line may hold</says>
+    <expect object="pond" variable="most"><equal>4</equal></expect>
+    <tap button="up" /> <expect object="pond" variable="most"><equal>5</equal></expect>
+    <tap button="down" /> <tap button="down" /> <expect object="pond" variable="most"><equal>3</equal></expect>
+  </test>
+
+  <test name="swimming">
+    <says>those left off a line swim on all the same</says>
+    <tap button="down" /> <tap button="down" /> <tap button="down" /> <tap button="down" />
+    <expect object="pond" variable="most"><equal>0</equal></expect>
+    <wait>0.5</wait>
+    <expect object="minnows.1.1" variable="x"><above>28</above></expect>
+    <expect object="carp.1.1" variable="x"><below>20</below></expect>
+  </test>
+
+</tests>

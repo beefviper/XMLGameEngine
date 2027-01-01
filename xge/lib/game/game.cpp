@@ -52,6 +52,8 @@ namespace xge
 		nameFound(data.states, data.objects);
 		centerOnOwnSize(data.objects);
 		windowDesc = std::move(data.window);
+		ownScreen = std::move(data.screen);
+		for (const WrittenScreen::Most& most : ownScreen.mosts) { screenClasses.push_back(NameStore::program().of(most.ofClass)); }
 		ownPhysics = data.physics;
 		ownNearWay = data.nearWay;
 		sums = SumTable(sumsFor(data.sums));
@@ -98,6 +100,7 @@ namespace xge
 			object.size = object.pictureSize();
 		}
 		checkDemo();
+		checkScreen();
 
 		for (const auto& state : states)
 		{
@@ -1319,6 +1322,43 @@ namespace xge
 		if (part.empty()) { return std::nullopt; }
 		const Object* owner = find(Name::of(name.substr(0, name.size() - part.size() - 1)));
 		return owner ? numberOf(objectParts, *owner, part) : std::nullopt;
+	}
+
+	std::vector<int> Game::mostOnLine()
+	{
+		std::vector<int> most;
+		for (const WrittenScreen::Most& each : ownScreen.mosts)
+		{
+			const std::optional<float> named = numberNow(each.number);
+			most.push_back(static_cast<int>(named ? *named : std::stof(each.number)));
+		}
+		return most;
+	}
+
+	std::size_t Game::limitOf(const Object& object) const noexcept
+	{
+		std::size_t any = Painter::Shown::kUncounted;
+		for (std::size_t index = 0; index < screenClasses.size(); ++index)
+		{
+			if (screenClasses[index].empty()) { any = index; }
+			else if (screenClasses[index] == object.objClass) { return index; }
+		}
+		const bool background = object.drawn.picture->kind == ShapeKind::Text || !mapOf(object).name.empty();
+		return background ? Painter::Shown::kUncounted : any;
+	}
+
+	void Game::checkScreen()
+	{
+		for (const WrittenScreen::Most& most : ownScreen.mosts)
+		{
+			const std::string where = "<screen> > <most" + (most.ofClass.empty() ? std::string() : " class=\"" + most.ofClass + "\"") + ">";
+			if (!most.ofClass.empty() && std::none_of(objects.begin(), objects.end(), [&](const Object& object) { return object.objClass == most.ofClass; }))
+			{
+				throw std::runtime_error(where + ": no object has the class '" + most.ofClass + "'");
+			}
+			const bool digits = most.number.find_first_not_of("0123456789") == std::string::npos;
+			if (!digits && !numberNow(most.number)) { throw std::runtime_error(where + ": '" + most.number + "' is no whole number, and names none"); }
+		}
 	}
 
 	void Game::beginTurn(void)

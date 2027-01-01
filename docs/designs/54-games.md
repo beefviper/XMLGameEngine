@@ -106,6 +106,7 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 | Cabbage Row | crowds | [a flock, chasers that come round hedges, four ways to run after a hare and a round from a table](71-chasing-and-crowds.md) |
 | Owl Loft | hiding | [the floor a watcher sees, by four ways to see](72-four-ways-to-see.md) |
 | Kettle Band | playing in time to music | [a wave of each kind of the game's own](73-more-waves.md); a tune is a [map](../reference/maps.md) whose letters are its notes |
+| Lantern Bay | a screen with more on a line than it can show | [the engine drawing a line at a time, eight lanterns to one](74-ways-to-draw.md), and gaps read from what flickers |
 | Fenlight | a world made of random numbers | [a shift register's bytes as screens](67-random-numbers.md), and all a game says in 128 by 64 pixels of two colors |
 
 ## Games written by another AI

@@ -23,10 +23,10 @@ namespace xge
 
 		constexpr std::array<const char*, kStages> stageNames{
 			"keys", "computer player", "animations", "timers", "paths and cells", "mazes and fields", "ground and around", "speeds and pulls",
-			"moving", "rules of touches", "carried and followed", "pictures drawn again", "conditions", "the rest"
+			"moving", "rules of touches", "carried and followed", "pictures drawn again", "conditions", "drawing", "the rest"
 		};
 		constexpr std::array<const char*, kDeeds> deedNames{
-			"pairs that could touch", "looks for what is near", "tests for a touch", "pixels compared", "small steps", "touches", "looks past walls", "maze tiles searched", "boards looked at", "verbs run", "conditions looked at"
+			"pairs that could touch", "looks for what is near", "tests for a touch", "pixels compared", "small steps", "touches", "looks past walls", "maze tiles searched", "boards looked at", "verbs run", "conditions looked at", "pixels drawn"
 		};
 
 		// What this thread is measured by, and the stage it is in, since when.

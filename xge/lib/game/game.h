@@ -75,6 +75,14 @@ namespace xge
 		// How its near pairs are found from now on, in place of what its file says.
 		void findBy(const std::optional<NearWay>& how) noexcept { foundBy = how; }
 		NearWay nearWay() const noexcept override { return foundBy.value_or(ownNearWay); }
+		// Its <screen>, and how it is drawn from now on, in place of what that says.
+		const WrittenScreen& screen() const noexcept { return ownScreen; }
+		void drawBy(std::optional<DrawWay> how) noexcept { shownBy = how; }
+		DrawWay drawnBy() const noexcept { return shownBy.value_or(ownScreen.way); }
+		// How many things each of its <most>s lets on a line now, and which of
+		// them counts the object (Painter::Shown::kUncounted: none).
+		std::vector<int> mostOnLine();
+		std::size_t limitOf(const Object& object) const noexcept;
 		const SumTable& sumsBy() const noexcept { return sums; }
 		// How its hunters search a maze from now on, in place of what each says.
 		void searchBy(std::optional<WaySearch> how) noexcept { searchedBy = how; }
@@ -946,6 +954,9 @@ namespace xge
 		std::uint64_t ticksPlayed = 0;   // sixtieths of a second, for those that take turns
 		float tickOwed = 0.0f;
 
+		WrittenScreen ownScreen; // its file's <screen>
+		std::vector<Name> screenClasses; // those its <most>s name, in order
+		std::optional<DrawWay> shownBy{ givenDrawWay() };
 		Physics ownPhysics; // its file's <physics>
 		std::optional<Physics> movedBy{ givenPhysics() };
 		NearWay ownNearWay; // and its <nearby>
@@ -1037,6 +1048,8 @@ namespace xge
 
 		// A <demo /> in a game with no <demo> stops the load.
 		void checkDemo(void) const;
+		// Each <most> names a class that something has, and a number.
+		void checkScreen();
 
 		// One player's own game while another plays (see startTurns): every
 		// object (those the game keeps are left alone), every state's and

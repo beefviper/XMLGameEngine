@@ -6,7 +6,7 @@ All of it is in **blocks**, each one goal, and a block is in **steps**, each one
 
 ## Where things stand
 
-- **92 games,** every one an original: arcade, grid puzzles, tables and tracks, boards, cards and dice ([the shipped games](reference/games.md)).
+- **93 games,** every one an original: arcade, grid puzzles, tables and tracks, boards, cards and dice ([the shipped games](reference/games.md)).
 - **Every game has tests in XML,** over 2,200 in all, played by the engine and by both written-out programs ([a game's tests](reference/tests.md)).
 - **Both generators write every game** as plain code, `windows-cpp` and `web-js`, and each written game passes its own tests ([generating](reference/programs.md#generating-a-program)).
 - **Computer players** are named in the game file: a search for boards, rules of thumb for cards and dice, and a computer that plays any game by looking ahead. Every arcade game ships a demo it made.
@@ -138,7 +138,7 @@ Each step: the ways, each picked by name; what each costs in time and in memory;
 - [x] **3. Chasing and crowds:** running to meet it, and the two ways of old machines, beside straight at it; a field of ways a whole crowd reads; flocks; rounds from a table ([chasing and crowds](designs/71-chasing-and-crowds.md)); Cabbage Row shows them.
 - [x] **4. Sight:** a line walked over tiles, shadows cast tile by tile and a ray in jumps, beside a straight line to each thing, for a sight and a light ([four ways to see](designs/72-four-ways-to-see.md)); Owl Loft shows them. Soft edges wait for [Light](#e-light).
 - [x] **5. Sound:** one wave bending another (FM), a wave drawn by hand (wavetable), noise from a shift register and a plucked string (Karplus-Strong), beside the plain ones ([more waves](designs/73-more-waves.md)); Kettle Band plays them.
-- [ ] **6. Drawing (M),** words to agree first ([the draft](designs/74-ways-to-draw.md)), with [block H](#h-drawn-by-the-graphics-card)'s software way. Today: everything, every frame. Beside it: only what changed, a line of the screen at a time, and so many sprites to a line, the rest left out in turn, which is what made them flicker.
+- [x] **6. Drawing:** the engine draws the frame itself, all of it, only what changed or a line of the screen at a time, beside the window library's way, with so many things to a line and the rest in turn, which is what made old sprites flicker ([ways to draw a frame](designs/74-ways-to-draw.md)); Lantern Bay shows them. What the graphics card is asked for is [block H](#h-drawn-by-the-graphics-card).
 - [ ] **7. Moving in time (M).** Today: the time that passed. Beside it: fixed ticks, whole pixels a frame, and other ways of adding up a pull (Euler, Verlet).
 
 Two more have blocks of their own: [mazes and maps made by chance](#z-random-worlds), and finding what is near, [block X](#x-two-ways-to-do-one-thing)'s step 6.
@@ -164,17 +164,16 @@ It is the largest piece here, and both generators write it out as well, so it st
 
 So two ways, as in [block X](#x-two-ways-to-do-one-thing), and compared like them:
 
-- **Software:** the engine does all of it, today's way. Kept for tests and frames with no window, and for hardware that cannot turn a sprite.
-- **Hardware:** the engine still loads or draws each picture once; the window is told how to show it.
+- **Software:** the engine does all of it, and the window shows one finished picture. Built: [`<screen>`](reference/format.md#screen)'s `whole`, `changed` and `lines`.
+- **Hardware,** the default: the engine loads or draws each picture once and keeps it, so sizes are known from the start; the window is told how to show it. Today it is still handed every turned and stretched copy ready made.
 
 What to watch: nine of the shipped games turn things that touch by their **pixels**. A touch needs the turned shape whoever draws it, so it has to look the point up in the picture as it was, turned back, with no copy made.
 
-- [ ] **1. How a picture is shown (M).** A picture, a place, a size, a turn about a point, mirrored, a tint and an opacity, handed to the window as one thing. The software way carries it out. **Check:** every game's frames are the same as before, pixel for pixel.
+- [ ] **1. How a picture is shown (M).** A picture, a place, a size, a turn about a point, mirrored, a tint and an opacity, handed to the window as one thing. The [painter](designs/74-ways-to-draw.md) carries it out for the software ways. **Check:** every game's frames are the same as before, pixel for pixel.
 - [ ] **2. Touching with no copies (M).** The turned touch asks the unturned picture. **Check:** the nine games' tests pass; turned bitmaps are no longer kept for touching (Ravine's grow to about 33 MB in half a minute).
 - [ ] **3. One library first (S):** SFML, with a switch to choose the way. **Check:** a turning game makes one texture a drawing, and its frame is near the software one. The window lets go of a texture when the game lets go of its picture.
 - [ ] **4. The other libraries (L),** each saying what it can do; the engine does the rest for it. **Check:** the window test turns, mirrors, tints and fades in each.
 - [ ] **5. Compared (S),** in block X's page: textures made, memory, time a frame, for every game that turns something.
-- [ ] **6. A whole frame in software, shown as one picture (S):** the least a window library can be asked for.
 
 ### Q. Ways to show a map
 
@@ -358,7 +357,7 @@ Two pieces that each add a word to the language. Both words would be optional, s
 
 #### A front page for the games
 
-**Why.** 92 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
+**Why.** 93 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
 
 - [ ] **1. The author: the words.** Suggested: an optional `<about>` at the top of a game with `<kind>`, `<players>` and one sentence, the kinds a fixed list.
 - [ ] **2. The word (S).** Schema, reader, reference, and every shipped game. **Check:** a test holds that every shipped game has one, and that the table in the reference agrees.
@@ -513,6 +512,7 @@ What only eyes and ears can judge; everything a test can ask is asked. Whoever l
 **Do they look and feel right?**
 
 - **Walls that draw themselves:** Crumbs' new maze (its size, its speeds, its lanes), Crates' planks, Snake's pipe and Wicket's hedges.
+- **Lantern Bay's flicker:** hard to read but fair with eight to a line, and comfortable to look at; the same with L on all of them.
 - **Games new since mid December:** Belfry, Burrow, Corner Hop, Crosswise, Crownfall, Fenceline, Foxfold, Hailword, Homefold, Millward, Mowline, Ravine, Sapper, Short Order, Starleap, Sunwell, Tin Row, Tumblers and Wicket; and since then Bramble, Geode, Lampkeeper, Picnic, Puddle Pop (does a blast throw the ducks far enough to be fun?), Slyfoot (is the dog fair, and its light easy to read?), Tidepool and Updraft (are the belt and the power easy to follow?). Also Three Keys' magpie and marsh, Quadfall's hold and landing mark, Bead Drop's chains and Swarm Dive's looping queens.
 - **Riding a log** in Lily Run, and a floe in Snow House: a third of you must be on it now.
 - **Boards, cards and dice:** Backgammon's stacks, cursor and bar; Five Dice's card and gold kept dice; Klondike's draw of one or three, undo and automatic finish; a knock in Gin.

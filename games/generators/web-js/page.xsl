@@ -194,9 +194,8 @@ function frame(seconds) {
 const canvas = document.querySelector('canvas');
 canvas.width = windowWidth;
 canvas.height = windowHeight;
-const pen = canvas.getContext('2d');
 </xsl:text>
-    <xsl:if test="$squared"><xsl:text>pen.imageSmoothingEnabled = false;&#10;</xsl:text></xsl:if>
+    <xsl:call-template name="pen" />
     <xsl:call-template name="painting" />
     <xsl:call-template name="writing" />
     <xsl:call-template name="drawing" />
@@ -262,6 +261,7 @@ function play(now) {
 
   <xsl:template name="drawing">
     <xsl:text>&#10;function draw() {&#10;</xsl:text>
+    <xsl:if test="$screen"><xsl:text>  sketchOf('background', () => {&#10;</xsl:text></xsl:if>
     <xsl:choose>
       <xsl:when test="window/background">
         <xsl:text>  pen.fillStyle = </xsl:text><xsl:apply-templates select="window/background" mode="color" /><xsl:text>;
@@ -271,8 +271,10 @@ function play(now) {
       <xsl:otherwise><xsl:text>  pen.clearRect(0, 0, windowWidth, windowHeight);&#10;</xsl:text></xsl:otherwise>
     </xsl:choose>
     <xsl:if test="not($colored)"><xsl:text>  pen.fillStyle = 'white';&#10;</xsl:text></xsl:if>
+    <xsl:if test="$screen"><xsl:text>  });&#10;</xsl:text></xsl:if>
+    <xsl:variable name="each"><xsl:choose><xsl:when test="$screen">thing => sketchOf(thing, drawThing)</xsl:when><xsl:otherwise>drawThing</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:choose>
-      <xsl:when test="not($staged) and not($colored)">
+      <xsl:when test="not($staged) and not($colored) and not($screen)">
         <xsl:text>  for (const thing of things) {
     </xsl:text><xsl:if test="$hides">if (thing.visible) </xsl:if><xsl:text>pen.fillRect(thing.x, thing.y, thing.width, thing.height);
   }
@@ -290,18 +292,19 @@ function play(now) {
             </xsl:choose>
             <xsl:value-of select="$flat" /><xsl:text>;
   joinWalls(shown);
-  shown.forEach(drawThing);
+  shown.forEach(</xsl:text><xsl:value-of select="$each" /><xsl:text>);
 </xsl:text>
           </xsl:when>
           <xsl:when test="$states/shows/show/@state">
             <xsl:text>  const state = current();
-  for (const name of state.behind ?? []) states[name].things</xsl:text><xsl:value-of select="$flat" /><xsl:text>.forEach(drawThing);
-  state.things</xsl:text><xsl:value-of select="$flat" /><xsl:text>.forEach(drawThing);
+  for (const name of state.behind ?? []) states[name].things</xsl:text><xsl:value-of select="concat($flat, '.forEach(', $each, ');')" /><xsl:text>
+  state.things</xsl:text><xsl:value-of select="concat($flat, '.forEach(', $each, ');')" /><xsl:text>
 </xsl:text>
           </xsl:when>
-          <xsl:when test="$staged"><xsl:text>  current().things</xsl:text><xsl:value-of select="$flat" /><xsl:text>.forEach(drawThing);&#10;</xsl:text></xsl:when>
-          <xsl:otherwise><xsl:text>  things</xsl:text><xsl:value-of select="$flat" /><xsl:text>.forEach(drawThing);&#10;</xsl:text></xsl:otherwise>
+          <xsl:when test="$staged"><xsl:value-of select="concat('  current().things', $flat, '.forEach(', $each, ');&#10;')" /></xsl:when>
+          <xsl:otherwise><xsl:value-of select="concat('  things', $flat, '.forEach(', $each, ');&#10;')" /></xsl:otherwise>
         </xsl:choose>
+        <xsl:if test="$screen"><xsl:text>  showFrame();&#10;</xsl:text></xsl:if>
         <xsl:text>}
 
 function drawThing(thing) {

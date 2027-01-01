@@ -10,6 +10,7 @@
 #include "play/chasing.h"
 #include "play/search.h"
 #include "play/seeing.h"
+#include "window/painter.h"
 #include "play/sums.h"
 
 #include <filesystem>
@@ -48,6 +49,7 @@ namespace xge
 		std::optional<Lookahead> lookahead{};
 		std::optional<ChaseWay> chase{};
 		std::optional<SightWay> sight{};
+		std::optional<DrawWay> screen{};
 		bool answers{ false };             // not the program: what the game's tests ask of it (tests/answers.cpp)
 	};
 

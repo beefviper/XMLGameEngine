@@ -58,6 +58,7 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 | in and out of play | `die`, `reveal`, `fire`, `drop`, `spawn` (`member`), `despawn`, `untouchable`, `touchable`, `reset`; `waiting` (`ready`), `hidden` on an object | [in and out of play](reference/commands.md#in-and-out-of-play), [spawn](reference/objects.md#spawn-and-despawn) |
 | places | `centered` (`offset`), `left`, `right`, `top`, `bottom` (`offset` in from the side) in a position | [places](reference/objects.md#places) |
 | the window | `window` (`width`, `height`, `right`, `bottom`, `x` or `y` with `center`) in a value | [the window's numbers](reference/format.md#the-windows-numbers) |
+| how a frame is drawn | `screen` (`method=`) with `most` (`class=`) and `flicker` | [screen](reference/format.md#screen) |
 | physics | `physics` (`method=`, `rate`, `fraction`), `nearby` (`method=`, `cell`, `row`), `sums` (`angles`, `directions`, `distances`), `lockstep` (`method=`) | [physics](reference/format.md#physics), [sums](reference/format.md#sums), [lockstep](reference/collisions.md#lockstep) |
 | random numbers | `random` (`name=`, `method=`, `from=`) with `bits`, `tap`, `multiply`, `add`, `modulo`, `number`, `min`, `max`, `seed`; `draw` (`random=`, `next`, `previous`, `times`); `bits` (`bit`) as a value | [random numbers](reference/format.md#random-numbers), [draw](reference/commands.md#numbers) |
 | pronouns | `self`, `other`, `others` in a value; `who=` (also `group`), and `as=` on a `become` | [pronouns](reference/format.md#pronouns) |

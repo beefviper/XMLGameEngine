@@ -57,6 +57,7 @@
   <xsl:include href="marching.xsl" />
   <xsl:include href="mirror.xsl" />
   <xsl:include href="poses.xsl" />
+  <xsl:include href="screen.xsl" />
   <xsl:include href="senses.xsl" />
   <xsl:include href="paths.xsl" />
   <xsl:include href="swinging.xsl" />

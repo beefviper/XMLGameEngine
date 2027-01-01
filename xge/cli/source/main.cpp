@@ -55,6 +55,7 @@ int main(int argc, char* argv[])
 		xge::giveLookahead(options.lookahead);
 		xge::giveChase(options.chase);
 		xge::giveSight(options.sight);
+		xge::giveDrawWay(options.screen);
 
 		// The games folder (descriptions/ and assets/) is looked for in the
 		// working directory, next to the program, and one folder above it (see
@@ -197,6 +198,7 @@ int main(int argc, char* argv[])
 		request.lookahead = options.lookahead;
 		request.chase = options.chase;
 		request.sight = options.sight;
+		request.screen = options.screen;
 		request.generators = base / "generators";
 		request.dataFolder = base;
 		request.engineFolder = XGE_ENGINE_FOLDER;

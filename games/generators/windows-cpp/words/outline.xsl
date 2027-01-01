@@ -126,7 +126,7 @@ struct Outline
 // Where the walls are that draw themselves: whose each is, and its place.
 using Walls = std::set&lt;std::tuple&lt;const Outline*, long, long&gt;&gt;;
 Walls wallsAmong(const std::vector&lt;Thing*&gt;&amp; things);
-void drawWall(sf::RenderWindow&amp; window, const Thing&amp; thing, const Walls&amp; walls);
+void drawWall(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Thing&amp; thing, const Walls&amp; walls);
 </xsl:text>
     </xsl:if>
   </xsl:template>
@@ -314,7 +314,7 @@ std::pair&lt;const Picture*, int&gt; pictureFor(const Outline&amp; outline, cons
 }
 </xsl:text></xsl:if>
       <xsl:text>
-void drawWall(sf::RenderWindow&amp; window, const Thing&amp; thing, const Walls&amp; walls)
+void drawWall(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Thing&amp; thing, const Walls&amp; walls)
 {
 	const GoesOn goesOn = goesOnFrom(thing, walls);
 </xsl:text>
@@ -325,13 +325,13 @@ void drawWall(sf::RenderWindow&amp; window, const Thing&amp; thing, const Walls&
 		shape.setPosition(thing.position + thing.size / 2.0f);
 		shape.setRotation(sf::degrees(90.0f * static_cast&lt;float&gt;(quarters)));
 		shape.setScale({ picture->scale, picture->scale });
-		window.draw(shape);
+		</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(shape);
 		return;
 	}
 </xsl:text></xsl:if>
       <xsl:text>	sf::Sprite sprite(painted(*thing.outline, goesOn, thing.size));
 	sprite.setPosition(thing.position);
-	window.draw(sprite);
+	</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(sprite);
 }
 </xsl:text>
     </xsl:if>

@@ -451,12 +451,24 @@ namespace xge
 			}
 		}
 
+		// Hardware leaves nothing out of a line.
+		void sayScreen(xmlNode* game, DrawWay way)
+		{
+			xmlNode* screen = childNamed(game, "screen");
+			if (!screen) { screen = xmlAddNextSibling(childNamed(game, "window"), xmlNewNode(nullptr, xml("screen"))); }
+			sayMethod(screen, nameIn(kDrawNames, way));
+			if (way != DrawWay::Hardware) { return; }
+			while (childNamed(screen, "most")) { dropChild(screen, "most"); }
+			dropChild(screen, "flicker");
+		}
+
 		// The methods asked for, written into the game in place of its own.
 		void sayMethods(const GenerateRequest& request, xmlNode* game)
 		{
 			if (request.search) { saySearches(game, nameIn(kSearchNames, *request.search)); }
 			if (request.chase) { sayChases(game, nameIn(kChaseNames, *request.chase)); }
 			if (request.sight) { saySights(game, *request.sight); }
+			if (request.screen) { sayScreen(game, *request.screen); }
 			if (request.lookahead) { sayLookaheads(game, *request.lookahead); }
 			if (request.sums.directions || request.sums.distances) { saySums(request.sums, game); }
 			if (!request.physics && !request.nearWay) { return; }
