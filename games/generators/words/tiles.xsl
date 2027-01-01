@@ -66,13 +66,13 @@
       </position>
     </xsl:copy>
   </xsl:template>
-  <xsl:template match="map[row and not(cells)]//group[group[2]][not(group[not(@char) or * or @*[not(name() = 'name' or name() = 'char')]])]" mode="laid">
+  <xsl:template match="map[row and not(cells)]//group[group[2] and not(group[not(@char) or * or @*[not(name() = 'name' or name() = 'char')]])]" mode="laid">
     <group letters="yes"><xsl:apply-templates select="@* | node()" mode="laid" /></group>
   </xsl:template>
 
   <!-- A map of <cells /> where all of a group are made as the one group in it says,
        <group name="fresh">: that group is the outer one, with its own numbers. -->
-  <xsl:template match="map[cells]/group[group[@name][not(@* [name() != 'name'] or *[not(self::variables)])]][not(group[2] or @char)]" mode="laid">
+  <xsl:template match="map[cells]/group[group[@name][not(@* [name() != 'name'] or *[not(self::variables)])] and not(group[2] or @char)]" mode="laid">
     <group>
       <xsl:copy-of select="@*" />
       <xsl:apply-templates select="group" mode="taken"><xsl:with-param name="outer" select="." /></xsl:apply-templates>
@@ -90,7 +90,7 @@
   <xsl:variable name="told-by-cell" select="true()" />
   <!-- whether the target writes a group on one tile only as the one thing it is -->
   <xsl:variable name="one-on-a-map" select="true()" />
-  <xsl:template match="map[cells][not(row)]/group[group[2]][not(group[not(@name and sprite) or sprite[2] or sprite/@name or *[not(self::sprite)] or @*[not(name() = 'name' or name() = 'char')]])]" mode="laid">
+  <xsl:template match="map[cells and not(row)]/group[group[2] and not(group[not(@name and sprite) or sprite[2] or sprite/@name or *[not(self::sprite)] or @*[not(name() = 'name' or name() = 'char')]])]" mode="laid">
     <xsl:variable name="outer" select="." />
     <group>
       <xsl:choose>
@@ -109,7 +109,7 @@
 
   <!-- Shapes that differ by their rows only are one group, with each of its shapes:
        <shape name="rod"><row>o</row></shape>. -->
-  <xsl:template match="map[cells]/group[group/shape][not(sprite or group[not(@name and shape) or *[not(self::shape)] or @*[name() != 'name']])][not(group/@name = //@object)]" mode="laid">
+  <xsl:template match="map[cells]/group[group/shape and not(sprite or group[not(@name and shape) or *[not(self::shape)] or @*[name() != 'name']]) and not(group/@name = //@object)]" mode="laid">
     <group>
       <xsl:copy-of select="@* | *[not(self::group)]" />
       <xsl:for-each select="group"><shape name="{@name}"><xsl:copy-of select="shape/row" /></shape></xsl:for-each>
@@ -117,12 +117,12 @@
   </xsl:template>
 
   <!-- What marks where a shape would land, or a move may go, comes and goes: a group. -->
-  <xsl:template match="map[cells]/object[not(@char) or not(contains(../row, @char))][@name = //marks/*/@object]" mode="laid" priority="2">
+  <xsl:template match="map[cells]/object[(not(@char) or not(contains(../row, @char))) and @name = //marks/*/@object]" mode="laid" priority="2">
     <group><xsl:apply-templates select="@*[name() != 'char'] | node()" mode="laid" /></group>
   </xsl:template>
 
   <!-- One of a map that no row has, only ever made while the game runs, is a group. -->
-  <xsl:template match="map[cells]/object[not(@char)][@name = //spawn/@object]" mode="laid">
+  <xsl:template match="map[cells]/object[not(@char) and @name = //spawn/@object]" mode="laid">
     <group><xsl:apply-templates select="@* | node()" mode="laid" /></group>
   </xsl:template>
 

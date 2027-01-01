@@ -23,6 +23,7 @@ Tips for changing the libraries behind the engine, the build, the generators and
 - **To find a difference,** hold the written game against the engine frame by frame: no `<random>`, the same keys, and `xgecli --frames 1200 --keys k.xml --dump-every 60 --dump d.xml` beside the program's own positions. A frame's order there is timers, moves with their touches, conditions, then held keys. Small rounding grows over a long rally: that is no fault.
 - **A tests' helper knows a written C++ game's things by address** (`xge/tests/written/answers.h`). `addresses.h` keeps all that is deleted until the names are looked over, so no new piece is taken for an old one.
 - XSLT comments cannot hold `--`; libxml2 refuses the stylesheet.
+- **One predicate to a step in a pattern** of `words/` or a `prepare.xsl`: `match="x[a and b]"`, never `x[a][b]`. libxslt answers two in a row by searching the whole document again for each node, and there the document is a temporary tree, for which it keeps no answer.
 
 ## xgegui
 

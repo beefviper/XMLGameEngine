@@ -10,12 +10,13 @@
 #include "generate.h"
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/generators/catch_generators.hpp>
 
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 using namespace xge;
 
@@ -57,9 +58,17 @@ namespace
 	}
 }
 
-TEST_CASE("web-js writes one page that names nothing of the engine", "[generate][web-js]")
+namespace
 {
-	const auto [game, title, line] = GENERATE(table<std::string, std::string, std::string>({
+	struct Page
+	{
+		std::string game;
+		std::string title;
+		std::string line;
+	};
+
+	const std::vector<Page> kPages
+	{
 		{ "volley_min", "Volley", "deflect(ball, other, side, 45);" },
 		{ "volley", "Volley", "deflect(ball, other, side, 45);" },
 		{ "snake", "Snake", "go(head, 'up', status.speed);" },
@@ -139,44 +148,61 @@ TEST_CASE("web-js writes one page that names nothing of the engine", "[generate]
 		{ "tumblers", "Tumblers", "status.right = matches(dials, setting, 'hue');" },
 		{ "vinerun", "Vine Run", "function climb(thing, speed, seconds)" },
 		{ "voiddrift", "Void Drift", "return [makeMediumA, makeMediumB, makeMediumC][mediumshardsMade++ % 3]();" },
-		{ "wicket", "Wicket", "hunt(vixen, rabbit, status.pace, { ahead: 1 });" } }));
-	INFO(game);
-	const PageFolder folder("xge_test_web_js_page");
-	const GeneratedProgram program = writePage(game, folder.path);
-	// a font under a licence of its own brings that along
-	const bool pressStart = game == "burrow" || game == "cellarpests" || game == "crumbs" || game == "cubehop" || game == "hailword" || game == "ravine" || game == "sapper" || game == "scaffold" || game == "shortorder" || game == "wicket";
-	REQUIRE(program.files.size() == (pressStart ? 3 : 2));
-	CHECK(program.files[0] == fs::path(game + ".html"));
-	CHECK(program.files[1] == fs::path("LICENSE"));
-	CHECK(fs::exists(folder.path / "pressstart2p-ofl.txt") == pressStart);
+		{ "wicket", "Wicket", "hunt(vixen, rabbit, status.pace, { ahead: 1 });" }
+	};
 
-	std::ifstream in(folder.path / (game + ".html"), std::ios::binary);
-	std::stringstream text;
-	text << in.rdbuf();
-	std::string page = text.str();
-	// the font is in the page as text, where any letters may stand together
-	const std::size_t font = page.find("base64,");
-	CHECK((font != std::string::npos) == (game != "volley_min"));
-	if (font != std::string::npos)
+	void checkPage(const Page& expected)
 	{
-		const std::size_t end = page.find(')', font);
-		CHECK(end - font > 100000);
-		page.erase(font, end - font);
+		const auto& [game, title, line] = expected;
+		INFO(game);
+		const PageFolder folder("xge_test_web_js_page");
+		const GeneratedProgram program = writePage(game, folder.path);
+		// a font under a licence of its own brings that along
+		const bool pressStart = game == "burrow" || game == "cellarpests" || game == "crumbs" || game == "cubehop" || game == "hailword" || game == "ravine" || game == "sapper" || game == "scaffold" || game == "shortorder" || game == "wicket";
+		REQUIRE(program.files.size() == (pressStart ? 3 : 2));
+		CHECK(program.files[0] == fs::path(game + ".html"));
+		CHECK(program.files[1] == fs::path("LICENSE"));
+		CHECK(fs::exists(folder.path / "pressstart2p-ofl.txt") == pressStart);
+
+		std::ifstream in(folder.path / (game + ".html"), std::ios::binary);
+		std::stringstream text;
+		text << in.rdbuf();
+		std::string page = text.str();
+		// the font is in the page as text, where any letters may stand together
+		const std::size_t font = page.find("base64,");
+		CHECK((font != std::string::npos) == (game != "volley_min"));
+		if (font != std::string::npos)
+		{
+			const std::size_t end = page.find(')', font);
+			CHECK(end - font > 100000);
+			page.erase(font, end - font);
+		}
+		// so are its recordings and its pictures
+		for (std::size_t file = 0; (file = page.find("base64,", file)) != std::string::npos; ++file) { page.erase(file, page.find('"', file) - file); }
+		CHECK(page.find("<title>" + title + "</title>") != std::string::npos);
+		CHECK(page.find(line) != std::string::npos);
+		for (const std::string word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
+		{
+			// a tank and a ship have a sound of that name, and the help of two games tells of one
+			if ((game == "tankduel" || game == "sunwell" || game == "touchdown" || game == "voiddrift") && word == "engine") { continue; }
+			// an SVG drawing says that it is one
+			if (game == "prismfall2" && word == "xml") { continue; }
+			INFO(word);
+			CHECK(page.find(word) == std::string::npos);
+		}
 	}
-	// so are its recordings and its pictures
-	for (std::size_t file = 0; (file = page.find("base64,", file)) != std::string::npos; ++file) { page.erase(file, page.find('"', file) - file); }
-	CHECK(page.find("<title>" + title + "</title>") != std::string::npos);
-	CHECK(page.find(line) != std::string::npos);
-	for (const std::string word : { "xge", "XGE", "XML", "xml", "engine", "Engine", "NaN" })
+
+	void checkPages(std::size_t part)
 	{
-		// a tank and a ship have a sound of that name, and the help of two games tells of one
-		if ((game == "tankduel" || game == "sunwell" || game == "touchdown" || game == "voiddrift") && word == "engine") { continue; }
-		// an SVG drawing says that it is one
-		if (game == "prismfall2" && word == "xml") { continue; }
-		INFO(word);
-		CHECK(page.find(word) == std::string::npos);
+		for (std::size_t i = part - 1; i < kPages.size(); i += 4) { checkPage(kPages[i]); }
 	}
 }
+
+// In four, so ctest runs them side by side.
+TEST_CASE("web-js writes one page that names nothing of the engine: part 1", "[generate][web-js]") { checkPages(1); }
+TEST_CASE("web-js writes one page that names nothing of the engine: part 2", "[generate][web-js]") { checkPages(2); }
+TEST_CASE("web-js writes one page that names nothing of the engine: part 3", "[generate][web-js]") { checkPages(3); }
+TEST_CASE("web-js writes one page that names nothing of the engine: part 4", "[generate][web-js]") { checkPages(4); }
 
 TEST_CASE("web-js lists every word it cannot write yet and writes nothing", "[generate][web-js]")
 {

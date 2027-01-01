@@ -62,13 +62,13 @@
   </xsl:template>
   <!-- next, or scene-next where the game has a way so called -->
   <xsl:template match="next | previous | current" mode="way-name"><xsl:if test="//way/@name = name()">scene-</xsl:if><xsl:value-of select="name()" /></xsl:template>
-  <xsl:template match="*[self::enter or self::reset][next or previous or current]" mode="ordered">
+  <xsl:template match="*[(self::enter or self::reset) and (next or previous or current)]" mode="ordered">
     <xsl:copy>
       <xsl:attribute name="way"><xsl:apply-templates select="next | previous | current" mode="way-name" /></xsl:attribute>
       <xsl:apply-templates select="otherwise" mode="ordered" />
     </xsl:copy>
   </xsl:template>
-  <xsl:template match="*[self::enter or self::reset][number]" mode="ordered">
+  <xsl:template match="*[(self::enter or self::reset) and number]" mode="ordered">
     <xsl:variable name="named" select="//scenes/scene[count(preceding-sibling::scene) + 1 = number(current()/number)]/@name" />
     <xsl:copy>
       <xsl:choose>
@@ -106,7 +106,7 @@
     <xsl:variable name="text" select="normalize-space(.)" />
     <xsl:variable name="owner" select="substring($text, 1, string-length($text) - string-length($scene) - 1)" />
     <xsl:variable name="its" select="../@object[name(current()) = 'variable']" />
-    <xsl:variable name="numbers" select="//objects//*[@name = $owner and $text = concat($owner, '.', $scene) or @name = $its and $text = $scene]/variables" />
+    <xsl:variable name="numbers" select="(/)[$text = $scene or $text = concat($owner, '.', $scene)]//objects//*[@name = $owner and $text = concat($owner, '.', $scene) or @name = $its and $text = $scene]/variables" />
     <xsl:variable name="said">
       <xsl:choose>
         <xsl:when test="not($numbers) or ancestor::scenes/scene[not(@name = $numbers/variable/@name)]"><xsl:value-of select="." /></xsl:when>
@@ -421,7 +421,7 @@
 
   <!-- Things as they are when nothing in them waits. -->
   <xsl:template match="@* | node()" mode="ready"><xsl:copy><xsl:apply-templates select="@* | node()" mode="ready" /></xsl:copy></xsl:template>
-  <xsl:template match="*[self::object or self::group][@name]/waiting | *[self::object or self::group][@name]/ready" mode="ready" />
+  <xsl:template match="*[(self::object or self::group) and @name]/waiting | *[(self::object or self::group) and @name]/ready" mode="ready" />
 
   <!-- How many rules all of some things begin with. -->
   <xsl:template name="rules-alike">

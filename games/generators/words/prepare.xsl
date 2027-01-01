@@ -143,7 +143,7 @@
   <!-- a number, or what a sum of the game's own numbers comes to -->
   <xsl:template match="*" mode="worked-out"><xsl:value-of select="normalize-space(.)" /></xsl:template>
   <xsl:template match="*[*]" mode="worked-out"><xsl:apply-templates select="*[1]" mode="worked-out" /></xsl:template>
-  <xsl:template match="*[not(*)][string(number(.)) = 'NaN']" mode="worked-out" priority="2"><xsl:apply-templates select="/game/variables/variable[@name = normalize-space(current())]" mode="worked-out" /></xsl:template>
+  <xsl:template match="*[not(*) and string(number(.)) = 'NaN']" mode="worked-out" priority="2"><xsl:apply-templates select="/game/variables/variable[@name = normalize-space(current())]" mode="worked-out" /></xsl:template>
   <xsl:template match="add | subtract | multiply | divide" mode="worked-out" priority="1">
     <xsl:variable name="first"><xsl:apply-templates select="value[1]" mode="worked-out" /></xsl:variable>
     <xsl:variable name="second"><xsl:apply-templates select="value[2]" mode="worked-out" /></xsl:variable>
@@ -175,7 +175,7 @@
   <xsl:template match="objects/group | map/group[group]"><xsl:apply-templates select="." mode="whole" /></xsl:template>
 
   <!-- A rule for a look with some of an edge in it: each of those on its own, for that look. -->
-  <xsl:template match="collisions/collision[@sprite][not(@edge or @class or @object)][collision[@edge]]">
+  <xsl:template match="collisions/collision[@sprite and not(@edge or @class or @object) and collision[@edge]]">
     <xsl:variable name="outer" select="." />
     <xsl:for-each select="collision[@edge]">
       <collision><xsl:copy-of select="$outer/@*" /><xsl:apply-templates select="@* | ../condition | ../any | node()" /></collision>

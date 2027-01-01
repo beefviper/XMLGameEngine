@@ -58,7 +58,7 @@
   <!-- columns or rows side by side that are of one piece are the groups of a group of
        its name, so they are of one kind -->
   <xsl:key name="piece-in-rows" match="/game/objects/group[columns or rows][actions]" use="@name" />
-  <xsl:template match="state/objects/group[key('piece-in-rows', @from)][@from = (preceding-sibling::*[1] | following-sibling::*[1])/@from]" mode="told-by-number">
+  <xsl:template match="state/objects/group[key('piece-in-rows', @from) and @from = (preceding-sibling::*[1] | following-sibling::*[1])/@from]" mode="told-by-number">
     <group piece="{@from}"><xsl:apply-templates select="@* | node()" mode="told-by-number" /></group>
   </xsl:template>
   <xsl:template match="objects/group[@piece]" mode="alike" priority="9">
@@ -91,7 +91,7 @@
       <xsl:otherwise><xsl:attribute name="{name()}"><xsl:value-of select="$now" /></xsl:attribute></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="objects//group[columns][not(rows)][key('held-class', @class)][key('numbered-of', @name)]" mode="told-by-number">
+  <xsl:template match="objects//group[columns and not(rows) and key('held-class', @class) and key('numbered-of', @name)]" mode="told-by-number">
     <group>
       <xsl:apply-templates select="@* | *[not(self::columns or self::position)]" mode="told-by-number" />
       <xsl:call-template name="numbered-members"><xsl:with-param name="many" select="number(columns)" /></xsl:call-template>
@@ -115,7 +115,7 @@
   <!-- the message of the state over, when another has one too, is over-message -->
   <!-- one of every state that does things is of the state whose keys have it do them -->
   <xsl:key name="told-by-keys" match="states/state[inputs//trigger/@object]" use="inputs//trigger/@object" />
-  <xsl:template match="states/objects/*[velocity or actions or collisions or .//random][key('told-by-keys', @name)]" mode="apart" />
+  <xsl:template match="states/objects/*[(velocity or actions or collisions or .//random) and key('told-by-keys', @name)]" mode="apart" />
   <xsl:template match="state[inputs//trigger/@object = ../objects/*[velocity or actions or collisions or .//random]/@name]/objects" mode="apart">
     <xsl:variable name="state" select=".." />
     <objects>
@@ -127,13 +127,13 @@
   <xsl:template match="@* | node()" mode="apart">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="apart" /></xsl:copy>
   </xsl:template>
-  <xsl:template match="state/objects/*[self::object or self::group][key('state-things', @name)[2]]/@name" mode="apart">
+  <xsl:template match="state/objects/*[(self::object or self::group) and key('state-things', @name)[2]]/@name" mode="apart">
     <xsl:attribute name="name"><xsl:value-of select="concat(ancestor::state/@name, '-', .)" /></xsl:attribute>
     <xsl:if test="not(../@from) and /game/objects/*/@name = ."><xsl:attribute name="from"><xsl:value-of select="." /></xsl:attribute></xsl:if>
   </xsl:template>
   <!-- groups of a map's group that differ by their letter and the look they start with
        are one, each letter a kind of it -->
-  <xsl:template match="objects/map/group[group[@char]][not(group[not(@char) or @*[not(name() = 'name' or name() = 'char')] or *[not(self::sprite[@name])] or count(sprite) != count(../group[1]/sprite) or sprite[not(@name = ../../group[1]/sprite/@name)]])]" mode="apart" priority="1">
+  <xsl:template match="objects/map/group[group[@char] and not(group[not(@char) or @*[not(name() = 'name' or name() = 'char')] or *[not(self::sprite[@name])] or count(sprite) != count(../group[1]/sprite) or sprite[not(@name = ../../group[1]/sprite/@name)]])]" mode="apart" priority="1">
     <group>
       <xsl:copy-of select="@*" />
       <xsl:for-each select="group"><kind name="{@name}" char="{@char}" sprite="{sprite[1]/@name}" /></xsl:for-each>
@@ -143,7 +143,7 @@
   <!-- What goes over a map as one, <shape>: the groups of one, each a shape, are the
        shapes of that one group, and each letter in them says what of the map it is.
        A step a key holds and a quarter turn are other things there than elsewhere. -->
-  <xsl:template match="objects/map/group[shape or group/shape][not(group[*[not(self::shape)] or @*[name() != 'name']])]" mode="apart" priority="2">
+  <xsl:template match="objects/map/group[(shape or group/shape) and not(group[*[not(self::shape)] or @*[name() != 'name']])]" mode="apart" priority="2">
     <xsl:variable name="group" select="." />
     <group>
       <xsl:copy-of select="@*" />
@@ -206,7 +206,7 @@
   <xsl:key name="piece" match="/game/objects/object[@class][actions]" use="@name" />
   <xsl:key name="whichever" match="collision[@class][.//*[@who = 'other'] or ancestor::collision[.//*[@who = 'other']]] | collision[not(@class)]/collision[@class][.//*[@who = 'other']]" use="@class" />
   <xsl:key name="of-its-own-ways" match="state/objects/object[@from][collisions or actions or sprite or animation]" use="@from" />
-  <xsl:template match="state/objects/object[key('piece', @from)[key('whichever', @class)]][not(key('of-its-own-ways', @from))][@from = (preceding-sibling::*[1] | following-sibling::*[1])/@from]" mode="apart" priority="4">
+  <xsl:template match="state/objects/object[key('piece', @from)[key('whichever', @class)] and not(key('of-its-own-ways', @from)) and @from = (preceding-sibling::*[1] | following-sibling::*[1])/@from]" mode="apart" priority="4">
     <xsl:if test="not(@from = preceding-sibling::*[1]/@from)">
       <xsl:variable name="piece" select="@from" />
       <group name="{@from}" from="{@from}">
@@ -227,7 +227,7 @@
     <reveal object="{substring-before(@object, '.')}" number="{substring-after(@object, '.')}" />
   </xsl:template>
   <xsl:key name="scene-group" match="scene/objects/group[member][not(columns or rows)]" use="@name" />
-  <xsl:template match="scene/objects/group[key('brought-in', @name)][member][not(@from or @class or *[not(self::member)])]" mode="apart">
+  <xsl:template match="scene/objects/group[key('brought-in', @name) and member and not(@from or @class or *[not(self::member)])]" mode="apart">
     <xsl:variable name="most"><xsl:for-each select="key('scene-group', @name)"><xsl:sort select="count(member)" data-type="number" order="descending" /><xsl:if test="position() = 1"><xsl:value-of select="generate-id()" /></xsl:if></xsl:for-each></xsl:variable>
     <group>
       <xsl:apply-templates select="@* | *" mode="apart" />
@@ -236,10 +236,10 @@
   </xsl:template>
   <!-- how many play, where nothing asks -->
   <!-- players who share one set of keys: those of whoever has the turn -->
-  <xsl:template match="seat[@number = '1'][not(@from)][../seat[@from = '1'][not(*)]][//group[turns]]" mode="apart">
+  <xsl:template match="seat[@number = '1' and not(@from) and ../seat[@from = '1'][not(*)] and //group[turns]]" mode="apart">
     <seat turns="yes"><xsl:apply-templates select="node()" mode="apart" /></seat>
   </xsl:template>
-  <xsl:template match="seat[@from = '1'][not(*)][//group[turns]]" mode="apart" />
+  <xsl:template match="seat[@from = '1' and not(*) and //group[turns]]" mode="apart" />
   <!-- a computer that is another but for what it says itself -->
   <xsl:template match="computers/computer[@from]" mode="apart">
     <xsl:variable name="own" select="." />
@@ -249,16 +249,16 @@
       <xsl:apply-templates select="../computer[@name = $own/@from]/*[not(name() = name($own/*[1]) or name() = name($own/*[2]) or name() = name($own/*[3]))]" mode="apart" />
     </computer>
   </xsl:template>
-  <xsl:template match="state/inputs/input[trigger][not(*[not(self::button or self::trigger[@object = //objects/group[turns][member/think]/@name])])]" mode="apart">
+  <xsl:template match="state/inputs/input[trigger and not(*[not(self::button or self::trigger[@object = //objects/group[turns][member/think]/@name])])]" mode="apart">
     <seat turns="yes"><xsl:copy><xsl:apply-templates select="@* | node()" mode="apart" /></xsl:copy></seat>
   </xsl:template>
   <!-- and what else such a key does is apart from that -->
-  <xsl:template match="state/inputs/input[trigger[@object = //objects/group[turns][member/think]/@name]][trigger[not(@object = //objects/group[turns][member/think]/@name)]]" mode="apart">
+  <xsl:template match="state/inputs/input[trigger[@object = //objects/group[turns][member/think]/@name] and trigger[not(@object = //objects/group[turns][member/think]/@name)]]" mode="apart">
     <seat turns="yes"><xsl:copy><xsl:apply-templates select="@* | button | trigger[@object = //objects/group[turns]/@name]" mode="apart" /></xsl:copy></seat>
     <xsl:copy><xsl:apply-templates select="@* | node()[not(self::trigger[@object = //objects/group[turns]/@name])]" mode="apart" /></xsl:copy>
   </xsl:template>
   <!-- a holder with looks only to say when it is <selecting> -->
-  <xsl:template match="objects/object[holds/selecting/@from][not(sprite/*)]/sprite" mode="apart" />
+  <xsl:template match="objects/object[holds/selecting/@from and not(sprite/*)]/sprite" mode="apart" />
   <xsl:template match="objects/object[not(sprite/*)]/holds/selecting[@from]" mode="apart">
     <selecting><xsl:copy-of select="@*" /><xsl:attribute name="now"><xsl:value-of select="substring('yes', 1, 3 * (@from = ../../sprite[1]/@name))" /></xsl:attribute><xsl:apply-templates select="node()" mode="apart" /></selecting>
   </xsl:template>
@@ -266,12 +266,12 @@
     <selects><xsl:copy-of select="@object" /><xsl:value-of select="@sprite = //objects/object[@name = current()/@object]/holds/selecting/@from" /></selects>
   </xsl:template>
   <!-- the highest is at least so much when any is -->
-  <xsl:template match="condition[@class = //objects/group[turns]/@class][@total = 'highest' and (atleast or above) or @total = 'lowest' and (atmost or below)]/@total" mode="apart" />
+  <xsl:template match="condition[@class = //objects/group[turns]/@class and (@total = 'highest' and (atleast or above) or @total = 'lowest' and (atmost or below))]/@total" mode="apart" />
   <!-- in any order, and not a number drawn at random -->
   <xsl:template match="picked/empty/order/random" mode="apart"><shuffled /></xsl:template>
   <xsl:template match="input/people[not(//seat or //member/think or //people[not(parent::input)])]" mode="apart" />
   <!-- a number of its own, told by the name of the group it is in -->
-  <xsl:template match="objects//group//text/*[self::number or self::letter][not(*)][starts-with(normalize-space(.), concat(ancestor::group[1]/@name, '.'))][not(contains(substring-after(normalize-space(.), '.'), '.'))]" mode="apart">
+  <xsl:template match="objects//group//text/*[(self::number or self::letter) and not(*) and starts-with(normalize-space(.), concat(ancestor::group[1]/@name, '.')) and not(contains(substring-after(normalize-space(.), '.'), '.'))]" mode="apart">
     <xsl:copy><self><xsl:value-of select="substring-after(normalize-space(.), '.')" /></self></xsl:copy>
   </xsl:template>
   <!-- What a path has one do on the way is an action of who sets off on it: dive-way,
@@ -298,10 +298,10 @@
       </xsl:for-each>
     </actions>
   </xsl:template>
-  <xsl:template match="paths/path[key('sets-off', @name)][key('path-named', @name)]" mode="apart">
+  <xsl:template match="paths/path[key('sets-off', @name) and key('path-named', @name)]" mode="apart">
     <path way="{@name}-way"><xsl:apply-templates select="@* | node()" mode="apart" /></path>
   </xsl:template>
-  <xsl:template match="paths/path[key('sets-off', @name)][key('path-named', @name)]/step" mode="apart">
+  <xsl:template match="paths/path[key('sets-off', @name) and key('path-named', @name)]/step" mode="apart">
     <xsl:variable name="live" select="(x | y)[descendant-or-self::*[not(*)][self::self or contains(., '.') and string(number(.)) = 'NaN']]" />
     <step>
       <xsl:if test="$live"><xsl:attribute name="live"><xsl:value-of select="name($live[1])" /></xsl:attribute></xsl:if>
@@ -311,12 +311,12 @@
   <!-- a step from cell to cell is not a speed -->
   <xsl:template match="objects/map[cells]/object/actions/action/move | objects/map[cells]/group[not(.//shape)]/actions/action/move" mode="apart"><hold-step><xsl:apply-templates select="@* | node()" mode="apart" /></hold-step></xsl:template>
   <!-- what a line is drawn with -->
-  <xsl:template match="objects/map/object[not(@char)][@name = ../*/trail/@object]" mode="apart" priority="2">
+  <xsl:template match="objects/map/object[not(@char) and @name = ../*/trail/@object]" mode="apart" priority="2">
     <group><xsl:apply-templates select="@* | node()" mode="apart" /></group>
   </xsl:template>
   <!-- groups of a map's group with rules and timers of their own are one too: a kind's
        are for those that look so -->
-  <xsl:template match="objects/map/group[group[@char]][group[collisions or timers]][not(group[not(@char) or @*[not(name() = 'name' or name() = 'char')] or *[not(self::sprite[not(@name)] or self::collisions or self::timers)] or count(sprite) != 1])]" mode="apart" priority="2">
+  <xsl:template match="objects/map/group[group[@char] and group[collisions or timers] and not(group[not(@char) or @*[not(name() = 'name' or name() = 'char')] or *[not(self::sprite[not(@name)] or self::collisions or self::timers)] or count(sprite) != 1])]" mode="apart" priority="2">
     <group>
       <xsl:copy-of select="@*" />
       <xsl:for-each select="group"><kind name="{@name}" char="{@char}" sprite="{@name}" /></xsl:for-each>
@@ -337,9 +337,9 @@
     </group>
   </xsl:template>
   <!-- a letter only a shape has is none of the map's -->
-  <xsl:template match="objects/map[not(row)][group/shape or group/group/shape]//*[self::group or self::object]/@char" mode="apart" priority="3" />
+  <xsl:template match="objects/map[not(row) and (group/shape or group/group/shape)]//*[self::group or self::object]/@char" mode="apart" priority="3" />
   <!-- the marks <marks> puts down are a group of the map they are in -->
-  <xsl:template match="objects/map/object[not(@char and ../row)][@name = //marks/*/@object]" mode="apart" priority="3">
+  <xsl:template match="objects/map/object[not(@char and ../row) and @name = //marks/*/@object]" mode="apart" priority="3">
     <group marks="yes"><xsl:apply-templates select="@*[name() != 'char'] | node()" mode="apart" /></group>
   </xsl:template>
   <!-- a lone piece of a board is a group of one, as the others are -->
@@ -347,14 +347,14 @@
     <group><xsl:apply-templates select="@* | node()" mode="apart" /></group>
   </xsl:template>
   <!-- a number only some of a group have: 0 for the others -->
-  <xsl:template match="objects/group[member/variables][not(variables or group)]" mode="apart" priority="2">
+  <xsl:template match="objects/group[member/variables and not(variables or group)]" mode="apart" priority="2">
     <group>
       <xsl:apply-templates select="@*" mode="apart" />
       <variables><xsl:for-each select="member/variables/variable[not(@name = ../../preceding-sibling::member/variables/variable/@name)][not(@name = //objects/*[@name = current()/@from]/variables/variable/@name)]"><variable name="{@name}">0</variable></xsl:for-each></variables>
       <xsl:apply-templates select="node()" mode="apart" />
     </group>
   </xsl:template>
-  <xsl:template match="objects/group[variables][member/variables/variable[not(@name = ../../../variables/variable/@name)]]" mode="apart" priority="1.5">
+  <xsl:template match="objects/group[variables and member/variables/variable[not(@name = ../../../variables/variable/@name)]]" mode="apart" priority="1.5">
     <group>
       <xsl:apply-templates select="@*" mode="apart" />
       <variables>
@@ -365,7 +365,7 @@
     </group>
   </xsl:template>
   <!-- the pieces a player has still to put are a number of its own -->
-  <xsl:template match="objects/group[turns][member/owns/@class = //map/group[moves/supply]/@class]" mode="apart" priority="2">
+  <xsl:template match="objects/group[turns and member/owns/@class = //map/group[moves/supply]/@class]" mode="apart" priority="2">
     <xsl:variable name="supply" select="//map/group[@class = current()/member/owns/@class]/moves/supply" />
     <group>
       <xsl:apply-templates select="@*" mode="apart" />
@@ -375,7 +375,7 @@
   </xsl:template>
   <!-- what makes another in its own cell says so -->
   <xsl:key name="in-map" match="map/group" use="@name" />
-  <xsl:template match="map//spawn[key('in-map', @object)][not(@into or free or column or row or key('in-map', @object)[shape or group/shape])]" mode="apart">
+  <xsl:template match="map//spawn[key('in-map', @object) and not(@into or free or column or row or key('in-map', @object)[shape or group/shape])]" mode="apart">
     <spawn><xsl:apply-templates select="@* | node()" mode="apart" /><column><self>column</self></column><row><self>row</self></row></spawn>
   </xsl:template>
   <!-- and a map called as an object is, answers-map -->
@@ -383,12 +383,12 @@
   <xsl:key name="map" match="objects/map" use="@name" />
   <xsl:key name="told" match="*[not(*)]" use="normalize-space(.)" />
   <xsl:key name="told" match="@variable" use="." />
-  <xsl:template match="objects/map/@name[key('thing', .)] | spawn/@into[key('map', .)][key('thing', .)]" mode="apart" priority="2">
+  <xsl:template match="objects/map/@name[key('thing', .)] | spawn/@into[key('map', .) and key('thing', .)]" mode="apart" priority="2">
     <xsl:attribute name="{name()}"><xsl:value-of select="concat(., '-map')" /></xsl:attribute>
   </xsl:template>
   <!-- <columns name="place">: a number of each, its column, as if it had said so -->
   <!-- and what its rows say of their own, <row number="2"><variables>: each has one -->
-  <xsl:template match="objects//group[not(columns/@name or rows/@name)][row/variables]" mode="apart">
+  <xsl:template match="objects//group[not(columns/@name or rows/@name) and row/variables]" mode="apart">
     <group>
       <xsl:apply-templates select="@* | *[not(self::variables)]" mode="apart" />
       <variables>
@@ -398,7 +398,7 @@
       </variables>
     </group>
   </xsl:template>
-  <xsl:template match="objects//group[columns/@name or rows/@name][not(columns/* or rows/*)]" mode="apart">
+  <xsl:template match="objects//group[(columns/@name or rows/@name) and not(columns/* or rows/*)]" mode="apart">
     <group>
       <xsl:apply-templates select="@* | *[not(self::variables)]" mode="apart" />
       <variables>
@@ -415,7 +415,7 @@
   <xsl:template match="@object | @variable | @into | @distance" mode="apart">
     <xsl:attribute name="{name()}"><xsl:call-template name="told-apart" /></xsl:attribute>
   </xsl:template>
-  <xsl:template match="states//*[not(*)][contains(., '.')]/text()" mode="apart"><xsl:call-template name="told-apart" /></xsl:template>
+  <xsl:template match="states//*[not(*) and contains(., '.')]/text()" mode="apart"><xsl:call-template name="told-apart" /></xsl:template>
   <!-- over.message.x is over-message.x, as message.x is in that state -->
   <xsl:key name="state" match="states/state" use="@name" />
   <xsl:template name="told-apart">
@@ -435,7 +435,7 @@
        own are the kinds of one group too: number="yes", each kind's looks one after
        the other, sides="5" of them, and what it has of its own in <kinds>. Those it
        is <joins>ed with say which looks there are; else each has the one it starts with. -->
-  <xsl:template match="map[cells][not(row)]/group[group[2]][not(@char)][group/sprite][not(group[not(@name) or *[not(self::sprite or self::variables)] or @*[not(name() = 'name' or name() = 'char')]])][joins or group/variables]" mode="laid" priority="3">
+  <xsl:template match="map[cells and not(row)]/group[group[2] and not(@char) and group/sprite and not(group[not(@name) or *[not(self::sprite or self::variables)] or @*[not(name() = 'name' or name() = 'char')]]) and (joins or group/variables)]" mode="laid" priority="3">
     <xsl:variable name="outer" select="." />
     <group number="yes">
       <xsl:if test="joins"><xsl:attribute name="sides">5</xsl:attribute></xsl:if>
@@ -459,24 +459,24 @@
   </xsl:template>
 
   <!-- playing.table.pot, read by a number of the game's, is table.pot -->
-  <xsl:template match="game/variables/variable[@update = 'live']//*[not(*)][substring-before(normalize-space(.), '.') = /game/states/state/@name]/text()" mode="alike" priority="2"><xsl:value-of select="substring-after(normalize-space(.), '.')" /></xsl:template>
+  <xsl:template match="game/variables/variable[@update = 'live']//*[not(*) and substring-before(normalize-space(.), '.') = /game/states/state/@name]/text()" mode="alike" priority="2"><xsl:value-of select="substring-after(normalize-space(.), '.')" /></xsl:template>
 
   <!-- What holds nothing and scores with another's only asks whether they make a pattern:
        three.pattern is <made patterns="three" of="cup" />, and it is not there itself. -->
   <xsl:key name="judge" match="objects/object[holds/score[with[@object][full = ../best] and count(*) = 2]][not(@name = //send/@into or @name = //send/@from)]" use="@name" />
   <xsl:template match="objects/object[key('judge', @name)]" mode="alike" priority="3" />
-  <xsl:template match="states//*[not(*)][substring-after(normalize-space(.), '.') = 'pattern'][key('judge', substring-before(normalize-space(.), '.'))]/text()" mode="alike" priority="2">
+  <xsl:template match="states//*[not(*) and substring-after(normalize-space(.), '.') = 'pattern' and key('judge', substring-before(normalize-space(.), '.'))]/text()" mode="alike" priority="2">
     <xsl:for-each select="key('judge', substring-before(normalize-space(.), '.'))/holds/score"><made patterns="{@patterns}" of="{with/@object}" /></xsl:for-each>
   </xsl:template>
 
   <!-- second.person: whether there are 2 people -->
   <xsl:key name="player" match="objects/group[turns]/member" use="@name" />
-  <xsl:template match="objects//variables//*[not(*)][substring-after(normalize-space(.), '.') = 'person'][key('player', substring-before(normalize-space(.), '.'))]/text()" mode="alike" priority="2">
+  <xsl:template match="objects//variables//*[not(*) and substring-after(normalize-space(.), '.') = 'person' and key('player', substring-before(normalize-space(.), '.'))]/text()" mode="alike" priority="2">
     <compare><value><people /></value><atleast><xsl:value-of select="count(key('player', substring-before(normalize-space(.), '.'))/preceding-sibling::member) + 1" /></atleast></compare>
   </xsl:template>
 
   <!-- a live number of a thing in rows that goes by its row alone is always the same -->
-  <xsl:template match="group[columns or rows]/variables/variable[@update = 'live'][.//self][not(.//*[not(*)][string(number(.)) = 'NaN'][not(self::self[normalize-space(.) = ../ancestor::group[1]/variables/variable[@counts]/@name])])]" mode="alike">
+  <xsl:template match="group[columns or rows]/variables/variable[@update = 'live' and .//self and not(.//*[not(*)][string(number(.)) = 'NaN'][not(self::self[normalize-space(.) = ../ancestor::group[1]/variables/variable[@counts]/@name])])]" mode="alike">
     <variable name="{@name}" own="yes"><xsl:apply-templates select="node()" mode="alike" /></variable>
   </xsl:template>
 
@@ -496,10 +496,10 @@
 
   <!-- a picture says itself how large its squares are when all who show it say the same -->
   <xsl:key name="shows-picture" match="states//bitmap" use="@from" />
-  <xsl:template match="pictures/bitmap[not(scale)][key('shows-picture', @name)/scale][not(key('shows-picture', @name)[normalize-space(scale) != normalize-space(key('shows-picture', @from)[1]/scale)])]" mode="alike">
+  <xsl:template match="pictures/bitmap[not(scale) and key('shows-picture', @name)/scale and not(key('shows-picture', @name)[normalize-space(scale) != normalize-space(key('shows-picture', @from)[1]/scale)])]" mode="alike">
     <bitmap><xsl:apply-templates select="@* | node()" mode="alike" /><scale><xsl:apply-templates select="key('shows-picture', @name)[1]/scale" mode="worked-out" /></scale></bitmap>
   </xsl:template>
-  <xsl:template match="states//bitmap/scale[key('picture-said', ../@from)[not(scale)]][not(key('shows-picture', ../@from)[normalize-space(scale) != normalize-space(key('shows-picture', @from)[1]/scale)])]" mode="alike" priority="2" />
+  <xsl:template match="states//bitmap/scale[key('picture-said', ../@from)[not(scale)] and not(key('shows-picture', ../@from)[normalize-space(scale) != normalize-space(key('shows-picture', @from)[1]/scale)])]" mode="alike" priority="2" />
   <xsl:key name="picture-said" match="pictures/bitmap" use="@name" />
   <!-- how large a square is, as a number -->
   <xsl:template match="bitmap/scale[*] | bitmap/scale[string(number(.)) = 'NaN']" mode="alike"><scale><xsl:apply-templates select="." mode="worked-out" /></scale></xsl:template>
@@ -520,7 +520,7 @@
     <xsl:choose><xsl:when test="$others = ''"><xsl:value-of select="$whole/@name" /></xsl:when><xsl:otherwise><xsl:value-of select="@name" /></xsl:otherwise></xsl:choose>
   </xsl:template>
   <xsl:template match="*" mode="looks-said"><xsl:for-each select="sprite//*"><xsl:value-of select="concat(name(), ' ', @from, ' ', @style, ' ', @char, ' ')" /><xsl:if test="not(*)"><xsl:value-of select="." /></xsl:if></xsl:for-each></xsl:template>
-  <xsl:template match="*[@looks][sprite][not(sprite[not(bitmap)])]/sprite" mode="alike">
+  <xsl:template match="*[@looks and sprite and not(sprite[not(bitmap)])]/sprite" mode="alike">
     <xsl:if test="not(preceding-sibling::sprite)">
       <xsl:variable name="name"><xsl:apply-templates select=".." mode="scene-look" /></xsl:variable>
       <sprite><bitmap scene="{$name}"><xsl:copy-of select="bitmap/*[self::width or self::height]" /></bitmap></sprite>
@@ -528,11 +528,11 @@
   </xsl:template>
   <!-- <copy variable="a.b" into="c.d" /> sets the one to the other -->
   <!-- a place, and nothing to see there -->
-  <xsl:template match="objects/object[position][not(sprite or animation or holds)]" mode="alike">
+  <xsl:template match="objects/object[position and not(sprite or animation or holds)]" mode="alike">
     <object><xsl:copy-of select="@*" /><sprite><rectangle><width>0</width><height>0</height></rectangle></sprite><xsl:if test="not(hidden)"><hidden /></xsl:if><xsl:apply-templates select="node()" mode="alike" /></object>
   </xsl:template>
   <xsl:template match="copy[@into]" mode="alike"><set variable="{@into}"><xsl:value-of select="@variable" /></set></xsl:template>
-  <xsl:template match="copy[@into][@who = 'self']" mode="alike" priority="1"><set who="self" variable="{@into}"><self><xsl:value-of select="@variable" /></self></set></xsl:template>
+  <xsl:template match="copy[@into and @who = 'self']" mode="alike" priority="1"><set who="self" variable="{@into}"><self><xsl:value-of select="@variable" /></self></set></xsl:template>
   <!-- where a room's ways lead is a number of its own: <variable name="way-east">3 -->
   <xsl:template match="scenes[@rooms]/scene" mode="ways-counted">
     <xsl:for-each select="ways/way"><variable name="way-{@name}"><xsl:value-of select="count(../../../scene[@name = current()/@scene]/preceding-sibling::scene) + 1" /></variable></xsl:for-each>
@@ -568,7 +568,7 @@
     </xsl:copy>
   </xsl:template>
 
-  <xsl:template match="objects//group[member[2]][not(member/* or columns or rows)][not(key('named', member/@name))]" mode="alike">
+  <xsl:template match="objects//group[member[2] and not(member/* or columns or rows) and not(key('named', member/@name))]" mode="alike">
     <xsl:copy>
       <xsl:copy-of select="@*" />
       <xsl:attribute name="many"><xsl:value-of select="count(member)" /></xsl:attribute>
@@ -579,7 +579,7 @@
   <xsl:key name="one-again" match="reveal" use="@object" />
   <!-- brought in by its number: one of many that each know where and how fast they start -->
   <xsl:key name="numbered" match="reveal[@number]" use="@object" />
-  <xsl:template match="objects//group[member[2]][key('numbered', @name)][not(member[@name or *[not(self::position or self::velocity)]] or columns or rows or ancestor::map)]" mode="alike" priority="2">
+  <xsl:template match="objects//group[member[2] and key('numbered', @name) and not(member[@name or *[not(self::position or self::velocity)]] or columns or rows or ancestor::map)]" mode="alike" priority="2">
     <xsl:copy>
       <xsl:copy-of select="@*" />
       <xsl:attribute name="many"><xsl:value-of select="count(member)" /></xsl:attribute>
@@ -589,8 +589,8 @@
       <xsl:for-each select="member"><start><xsl:copy-of select="*" /></start></xsl:for-each>
     </xsl:copy>
   </xsl:template>
-  <xsl:template match="objects//group[member[2]][not(member[@name and (translate(@name, '0123456789', '') != translate(../member[1]/@name, '0123456789', '') or key('named', @name) or not(../member[3]) or ..//position//random) or *[not(self::position or self::velocity)] or .//*[self::centered or self::right or self::bottom or self::self]] or columns or rows or ancestor::map)]
-      [not((. | ancestor::group)/*[self::collisions or self::actions]//reset[not(@object)] or key('one-again', @name) or key('one-again', ../@name))]" mode="alike" priority="1">
+  <xsl:template match="objects//group[member[2] and not(member[@name and (translate(@name, '0123456789', '') != translate(../member[1]/@name, '0123456789', '') or key('named', @name) or not(../member[3]) or ..//position//random) or *[not(self::position or self::velocity)] or .//*[self::centered or self::right or self::bottom or self::self]] or columns or rows or ancestor::map)
+      and not((. | ancestor::group)/*[self::collisions or self::actions]//reset[not(@object)] or key('one-again', @name) or key('one-again', ../@name))]" mode="alike" priority="1">
     <xsl:copy>
       <xsl:copy-of select="@*" />
       <xsl:attribute name="many"><xsl:value-of select="count(member)" /></xsl:attribute>
@@ -601,11 +601,11 @@
   </xsl:template>
   <!-- blocks: rectangles of a color, that nothing moves, changes or names -->
   <xsl:key name="done-to" match="*[not(self::collision or self::has)][@object]" use="@object" />
-  <xsl:template match="objects//group[member[3]][not(member[count(sprite) != 1 or *[not(self::sprite or self::position)] or position//*[self::centered or self::self or self::random]] or columns or rows or hidden or waiting or variables or ancestor::map)]
-      [not(member/sprite/*[not(self::rectangle)] or member/sprite/rectangle/color[string(.) != string(../../../../member[1]/sprite/rectangle/color)])]
-      [not((. | ancestor::group)/*[self::velocity or self::acceleration or self::actions or self::timers or self::heading])]
-      [not(key('named', member/@name) or key('done-to', @name) or key('done-to', ancestor::group/@name))]
-      [not((. | ancestor::group)/collisions//collision//*[not(self::play or self::enter or self::collision or @variable[contains(., '.')])])]" mode="alike" priority="3">
+  <xsl:template match="objects//group[member[3] and not(member[count(sprite) != 1 or *[not(self::sprite or self::position)] or position//*[self::centered or self::self or self::random]] or columns or rows or hidden or waiting or variables or ancestor::map)
+      and not(member/sprite/*[not(self::rectangle)] or member/sprite/rectangle/color[string(.) != string(../../../../member[1]/sprite/rectangle/color)])
+      and not((. | ancestor::group)/*[self::velocity or self::acceleration or self::actions or self::timers or self::heading])
+      and not(key('named', member/@name) or key('done-to', @name) or key('done-to', ancestor::group/@name))
+      and not((. | ancestor::group)/collisions//collision//*[not(self::play or self::enter or self::collision or @variable[contains(., '.')])])]" mode="alike" priority="3">
     <xsl:copy>
       <xsl:copy-of select="@*" />
       <xsl:attribute name="many"><xsl:value-of select="count(member)" /></xsl:attribute>
@@ -618,10 +618,10 @@
 
   <xsl:key name="named-things" match="become[@object] | reveal" use="@object" />
   <xsl:key name="changed-things" match="inc | dec | set" use="substring-before(@variable, '.')" />
-  <xsl:template match="objects//group[(columns or rows) and not(group or member or @many or @copies or row[not(../rows) or *[not(self::number or self::odd or self::even or self::padding or self::variables and ../../sprite[2] or self::sprite[text] and not(../../sprite[2]))]] or ancestor::map)]
-      [string(number((columns | rows)[1])) != 'NaN' and string(number((columns | rows)[last()])) != 'NaN']
-      [sprite[2] or row[sprite/text or padding] or timers or (. | ancestor::group)/actions or (. | ancestor::group)/collisions//*[self::reset[not(@*)] or self::become[not(@object)]] or key('changed-things', @name) or key('named-things', @name)[self::become] or .//random
-        or variables/variable[@name = (current() | ancestor::group)/collisions//*[self::inc or self::dec or self::set]/@variable]]" name="in-rows" mode="alike" priority="1">
+  <xsl:template match="objects//group[(columns or rows) and not(group or member or @many or @copies or row[not(../rows) or *[not(self::number or self::odd or self::even or self::padding or self::variables and ../../sprite[2] or self::sprite[text] and not(../../sprite[2]))]] or ancestor::map)
+      and string(number((columns | rows)[1])) != 'NaN' and string(number((columns | rows)[last()])) != 'NaN'
+      and (sprite[2] or row[sprite/text or padding] or timers or (. | ancestor::group)/actions or (. | ancestor::group)/collisions//*[self::reset[not(@*)] or self::become[not(@object)]] or key('changed-things', @name) or key('named-things', @name)[self::become] or .//random
+        or variables/variable[@name = (current() | ancestor::group)/collisions//*[self::inc or self::dec or self::set]/@variable])]" name="in-rows" mode="alike" priority="1">
     <xsl:copy>
       <xsl:copy-of select="@*[name() != 'piece']" />
       <xsl:attribute name="many"><xsl:value-of select="(1 - boolean(columns) + sum(columns)) * (1 - boolean(rows) + sum(rows))" /></xsl:attribute>
@@ -631,7 +631,7 @@
   </xsl:template>
   <xsl:template match="group" mode="in-rows"><xsl:call-template name="in-rows" /></xsl:template>
   <!-- groups that differ by their letter only are one, each thing knowing its letter -->
-  <xsl:template match="objects//group[@letters][not(key('named', group/@name))]" mode="alike" priority="2">
+  <xsl:template match="objects//group[@letters and not(key('named', group/@name))]" mode="alike" priority="2">
     <xsl:copy>
       <xsl:copy-of select="@*[not(name() = 'letters')]" />
       <xsl:attribute name="many"><xsl:value-of select="sum(group/@many)" /></xsl:attribute>
@@ -645,19 +645,19 @@
   <!-- <despawn /> of what was there from the start: gone, as <die /> says it -->
   <xsl:key name="made" match="spawn | fire | release" use="@object" />
   <xsl:key name="made-into" match="objects//*[self::object or self::group][@copies]" use="@name" />
-  <xsl:template match="states/state/objects//despawn[not(@* or node())][not(ancestor::map or ancestor::*[@copies] or ancestor::group/group[@copies])]" mode="alike"><die /></xsl:template>
-  <xsl:template match="despawn[@object][key('thing', @object)[self::object or parent::group]][not(key('thing', @object)[@copies or ancestor::map])]
-      | despawn[@object][@object = //group/member/@name]" mode="alike"><die object="{@object}" /></xsl:template>
+  <xsl:template match="states/state/objects//despawn[not(@* or node()) and not(ancestor::map or ancestor::*[@copies] or ancestor::group/group[@copies])]" mode="alike"><die /></xsl:template>
+  <xsl:template match="despawn[@object and key('thing', @object)[self::object or parent::group] and not(key('thing', @object)[@copies or ancestor::map])]
+      | despawn[@object and @object = //group/member/@name]" mode="alike"><die object="{@object}" /></xsl:template>
   <!-- a knock against what has no mass goes through it, to what feels it there -->
   <xsl:key name="felt-through" match="collision[@through]" use="@through" />
   <xsl:key name="massive" match="objects//*[mass]" use="ancestor-or-self::*/@class" />
-  <xsl:template match="collision/knock[key('felt-through', ../@class)][not(key('massive', ../@class))]" mode="alike"><knock-through><xsl:apply-templates select="@* | node()" mode="alike" /></knock-through></xsl:template>
-  <xsl:template match="collisions/collision[@through][not(@side or @object or @edge)]" mode="alike" priority="1"><felt><xsl:apply-templates select="@* | node()" mode="alike" /></felt></xsl:template>
+  <xsl:template match="collision/knock[key('felt-through', ../@class) and not(key('massive', ../@class))]" mode="alike"><knock-through><xsl:apply-templates select="@* | node()" mode="alike" /></knock-through></xsl:template>
+  <xsl:template match="collisions/collision[@through and not(@side or @object or @edge)]" mode="alike" priority="1"><felt><xsl:apply-templates select="@* | node()" mode="alike" /></felt></xsl:template>
   <!-- what a rule does first is done before those in it are asked -->
   <xsl:template match="collision/first" mode="alike"><xsl:apply-templates select="node()" mode="alike" /></xsl:template>
   <!-- a rule about one thing between two about its class: of that class, when it is among those -->
   <xsl:key name="of-class" match="objects//group[@name]" use="concat(@name, ' ', ancestor-or-self::group[@class][1]/@class)" />
-  <xsl:template match="collisions/collision[@object][preceding-sibling::collision/descendant-or-self::collision[key('of-class', concat(current()/@object, ' ', @class))]]" mode="alike">
+  <xsl:template match="collisions/collision[@object and preceding-sibling::collision/descendant-or-self::collision[key('of-class', concat(current()/@object, ' ', @class))]]" mode="alike">
     <xsl:variable name="object" select="@object" />
     <xsl:variable name="class" select="preceding-sibling::collision/descendant-or-self::collision[key('of-class', concat($object, ' ', @class))][1]/@class" />
     <collision>
@@ -669,7 +669,7 @@
     </collision>
   </xsl:template>
   <!-- rules in one that says only when: each says so itself -->
-  <xsl:template match="collisions/collision[collision][not(@class or @object or @edge)][not(*[not(self::collision[@class or @object or @edge])])]" mode="alike">
+  <xsl:template match="collisions/collision[collision and not(@class or @object or @edge) and not(*[not(self::collision[@class or @object or @edge])])]" mode="alike">
     <xsl:variable name="when" select="@*" />
     <xsl:for-each select="collision">
       <xsl:copy>
@@ -681,7 +681,7 @@
   <!-- each on a tile of its letter: rows of things too, of a map's own making -->
   <!-- a pack that no one sees, each with numbers of its own: a table of them -->
   <xsl:key name="held" match="objects/object[not(position)]/holds" use="@class" />
-  <xsl:template match="objects/group[key('held', @class)][columns][column/variables][not(rows[number(.) != 1])][not(sprite/*)]" mode="alike" priority="9">
+  <xsl:template match="objects/group[key('held', @class) and columns and column/variables and not(rows[number(.) != 1]) and not(sprite/*)]" mode="alike" priority="9">
     <list name="{@name}" class="{@class}">
       <xsl:for-each select="column"><xsl:sort select="number" data-type="number" /><item><xsl:apply-templates select="variables" mode="alike" /></item></xsl:for-each>
     </list>
@@ -701,7 +701,7 @@
     </actions>
   </xsl:template>
   <!-- groups of a group that have one tile each: one thing each, of its own name -->
-  <xsl:template match="group/group[@many = '1'][@map][@only or not(ancestor::*/@in)][not(columns or @placed)][not(../group[not(@many = '1' and @map)])]" mode="alike" priority="9">
+  <xsl:template match="group/group[@many = '1' and @map and (@only or not(ancestor::*/@in)) and not(columns or @placed) and not(../group[not(@many = '1' and @map)])]" mode="alike" priority="9">
     <group>
       <xsl:copy-of select="@*[not(name() = 'many' or name() = 'map' or name() = 'char' or name() = 'between' or name() = 'placed')]" />
       <member><position>
@@ -711,7 +711,7 @@
       <xsl:apply-templates select="*[not(self::columns or self::position)]" mode="alike" />
     </group>
   </xsl:template>
-  <xsl:template match="objects//group[@many][@map][not(columns or @placed)]" mode="alike" priority="2">
+  <xsl:template match="objects//group[@many and @map and not(columns or @placed)]" mode="alike" priority="2">
     <xsl:copy>
       <xsl:copy-of select="@*" />
       <xsl:attribute name="placed">tiles</xsl:attribute>
@@ -719,7 +719,7 @@
       <xsl:apply-templates select="node()" mode="alike" />
     </xsl:copy>
   </xsl:template>
-  <xsl:template match="objects//group[@many][not(columns or @placed)]" mode="alike">
+  <xsl:template match="objects//group[@many and not(columns or @placed)]" mode="alike">
     <xsl:copy>
       <xsl:copy-of select="@*" />
       <columns><xsl:value-of select="@many" /></columns>
