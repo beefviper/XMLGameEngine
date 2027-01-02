@@ -66,6 +66,7 @@ struct Cell
     <xsl:call-template name="force-types" />
     <xsl:call-template name="light-types" />
     <xsl:call-template name="stream-types" />
+    <xsl:call-template name="page-types" />
     <xsl:call-template name="looking-types" />
     <xsl:call-template name="friction-types" />
     <xsl:call-template name="body-types" />
@@ -125,6 +126,7 @@ struct Thing
     <xsl:call-template name="view-fields" />
     <xsl:call-template name="light-fields" />
     <xsl:call-template name="stream-fields" />
+    <xsl:call-template name="page-fields" />
     <xsl:call-template name="sight-fields" />
     <xsl:call-template name="limit-field" />
     <xsl:call-template name="foot-fields" />
@@ -213,7 +215,7 @@ constexpr float slack = 0.0001f;
 
 #pragma once
 
-</xsl:text><xsl:if test="$pieces">#include "board.h"&#10;</xsl:if><xsl:if test="$bodies">#include "bodies.h"&#10;</xsl:if><xsl:text></xsl:text><xsl:if test="$particles">#include "particles.h"&#10;</xsl:if><xsl:text>#include "verbs.h"
+</xsl:text><xsl:if test="$pieces">#include "board.h"&#10;</xsl:if><xsl:if test="$bodies">#include "bodies.h"&#10;</xsl:if><xsl:text></xsl:text><xsl:if test="$paged">#include "pages.h"&#10;</xsl:if><xsl:if test="$particles">#include "particles.h"&#10;</xsl:if><xsl:text>#include "verbs.h"
 </xsl:text><xsl:if test="$viewed">#include "views.h"&#10;</xsl:if><xsl:text>
 #include &lt;SFML/Window/Keyboard.hpp&gt;
 </xsl:text><xsl:if test="$clicks">#include &lt;SFML/Window/Mouse.hpp&gt;&#10;</xsl:if><xsl:text>
@@ -332,6 +334,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="follow-names" />
     <xsl:call-template name="live-number-names" />
     <xsl:call-template name="particles-names" />
+    <xsl:call-template name="page-names" />
     <xsl:call-template name="ending-names" />
     <xsl:call-template name="came-up-names" />
     <xsl:if test="$written or $written-cells or $written-rows">&#9;&#9;void writeNumbers();&#10;</xsl:if>
@@ -453,6 +456,7 @@ constexpr float slack = 0.0001f;
     <xsl:if test="not($new-game)"><xsl:call-template name="randoms-again" /></xsl:if>
     <xsl:apply-templates select="$kinds[sprite or tie or (holds and position)][self::object or columns or rows] | $kinds[not(columns or rows)]/member" mode="create" />
     <xsl:apply-templates select="$grids[not(sprite)]" mode="counted" />
+    <xsl:if test="not($new-game)"><xsl:for-each select="$objects[waiting or parent::group/waiting]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.visible = false;&#10;</xsl:text></xsl:for-each></xsl:if>
     <xsl:if test="not($new-game)"><xsl:apply-templates select="$groups-restarted[descendant-or-self::group[count(. | $grids-started) = count($grids-started)]]" mode="new-game" /></xsl:if>
     <xsl:call-template name="fill-piles" />
     <xsl:if test="($screens or $grids) and not($maps or $copied or $rooms or $seen-holders)"><xsl:text>&#10;</xsl:text><xsl:call-template name="fill-wholes" /><xsl:call-template name="fill-lists" /></xsl:if>
@@ -464,7 +468,7 @@ constexpr float slack = 0.0001f;
     </xsl:if>
     <xsl:choose>
       <xsl:when test="$new-game">&#10;&#9;&#9;newGame();&#10;</xsl:when>
-      <xsl:otherwise><xsl:call-template name="shown-again" /></xsl:otherwise>
+      <xsl:otherwise><xsl:call-template name="shown-again" /><xsl:call-template name="pages-turned"><xsl:with-param name="elapsed" select="'0'" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
     <!-- what starts where it touches something has not come to it -->
     <xsl:if test="$placing"><xsl:for-each select="$states[objects//collision]"><xsl:call-template name="rest"><xsl:with-param name="list"><xsl:apply-templates select="." mode="list" /></xsl:with-param></xsl:call-template></xsl:for-each></xsl:if>
@@ -507,6 +511,7 @@ constexpr float slack = 0.0001f;
       <xsl:variable name="elsewhere"><xsl:call-template name="pressed-elsewhere" /></xsl:variable>
       <xsl:if test="$elsewhere != ''"><xsl:value-of select="concat('&#9;&#9;', normalize-space($elsewhere), '&#10;')" /></xsl:if>
       <xsl:call-template name="shown-again" />
+      <xsl:call-template name="pages-turned"><xsl:with-param name="elapsed" select="'0'" /></xsl:call-template>
       <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if><xsl:text>&#9;}&#10;</xsl:text>
     </xsl:if>
     <xsl:call-template name="deal-function" />
@@ -542,6 +547,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="follow-functions" />
     <xsl:call-template name="live-number-functions" />
     <xsl:call-template name="particles-functions" />
+    <xsl:call-template name="page-functions" />
     <xsl:call-template name="ending-functions" />
     <xsl:call-template name="came-up-functions" />
     <xsl:call-template name="write-numbers" />
@@ -629,6 +635,7 @@ constexpr float slack = 0.0001f;
         <xsl:if test="$noisy">&#9;&#9;hearNoises();&#10;</xsl:if>
         <xsl:if test="$comings">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
         <xsl:call-template name="streams-go" />
+        <xsl:call-template name="pages-turned" />
         <xsl:if test="$holds and $states/*[self::conditions or self::timers]//*[self::push or self::pop]">&#9;&#9;steer(); // the screen may be another&#10;</xsl:if>
         <xsl:if test="$asking and $screens">&#9;&#9;if (screen() != before) { askAgain(); }&#10;</xsl:if>
         <xsl:call-template name="shown-again" />
@@ -796,7 +803,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="show-joins" />
     <xsl:if test="$noisy and not($screens)">&#9;&#9;hearNoises();&#10;</xsl:if>
     <xsl:if test="$comings and not($screens)">&#9;&#9;if (changed) { listThings(); }&#10;</xsl:if>
-    <xsl:if test="not($screens)"><xsl:call-template name="streams-go" /></xsl:if>
+    <xsl:if test="not($screens)"><xsl:call-template name="streams-go" /><xsl:call-template name="pages-turned" /></xsl:if>
     <xsl:if test="not($screens)"><xsl:call-template name="shown-again" /></xsl:if>
     <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
@@ -971,6 +978,7 @@ void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Th
 </xsl:text>
     <xsl:if test="$blinking">&#9;if (blinkedOut(thing)) { return; }&#10;</xsl:if>
     <xsl:if test="$flying or $arcs">&#9;const sf::Vector2f position = thing.position - sf::Vector2f{ 0, thing.altitude };&#10;</xsl:if>
+    <xsl:call-template name="draw-page" />
     <xsl:if test="//text">
       <xsl:text>	if (!thing.text.empty())
 	{
@@ -1052,6 +1060,7 @@ void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Th
 </xsl:text>
     <xsl:call-template name="darkness-window" />
     <xsl:call-template name="particles-window" />
+    <xsl:call-template name="pages-window" />
     <xsl:call-template name="image-of" />
     <xsl:call-template name="views-window" />
     <xsl:call-template name="pad-window" />

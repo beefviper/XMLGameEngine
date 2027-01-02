@@ -428,6 +428,14 @@ namespace xge
 				{
 					value(piece.value, context);
 				}
+				for (WrittenSprite::Ink& ink : sprite.inks) { value(ink.size, context); }
+				if (sprite.page)
+				{
+					for (std::optional<WrittenValue>* part : { &sprite.page->width, &sprite.page->height, &sprite.page->gap, &sprite.page->apart, &sprite.page->rate })
+					{
+						if (*part) { value(**part, context); }
+					}
+				}
 				if (!sprite.tetherFrom.empty()) { sprite.tetherFrom = names_.object(sprite.tetherFrom, context); }
 				if (!sprite.tetherTo.empty()) { sprite.tetherTo = names_.object(sprite.tetherTo, context); }
 			}

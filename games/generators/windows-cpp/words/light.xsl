@@ -58,6 +58,7 @@ enum class Dark { No, Unlit, Unseen };
     <xsl:param name="thing" />
     <xsl:param name="indent" />
     <xsl:call-template name="opacity-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+    <xsl:call-template name="page-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
     <xsl:if test="$darks or $darknesses">
       <xsl:for-each select="(. | ancestor::group)/light">
         <xsl:value-of select="concat($indent, $thing, '.light = ')" /><xsl:call-template name="lead-value"><xsl:with-param name="self" select="$thing" /></xsl:call-template><xsl:text>;&#10;</xsl:text>

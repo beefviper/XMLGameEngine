@@ -25,6 +25,7 @@
       substring(' chaseToMeet whereMet chaseBothWays chaseLongerWay upTo turnAhead goRound waysRound isClear isInside overTiles isOpen farFrom nearestOpen cornersOf bentRound goingRound takeNearest byCorners throughMesh cutUpright flock pullTo pullFrom ', 1, 999 * boolean(//chase/@method or //chase/avoid or //flock)),
       substring(' screenPen reaches sketch note sketches sketchOf overlap redraw within repeat limits shownWhole showings leaveOut rowsShown showFrame sketchesBefore changesSince isSame looksSame ', 1, 999 * boolean(/game/screen)),
       substring(' particles flying within cloudOf howMany wayOf facedBy given throwSome burst breakUp colorIn ageParticles runStreams along wentTo dotsOf drawWithParticles drawCloud ', 1, 999 * boolean(/game/particles)),
+      substring(' writePage turnPages turnPage alike setPages wordsOf across firstLines bestLines fontOf wide lineOf tallness readOn ', 1, 999 * boolean(//text[page or paragraph or content/@style])),
       substring(' nightCell night nightPen drawInItsDark fallDark shine beamOf isInBeam burning flickerNow coarsen dotOrder drawFaintly ', 1, 999 * boolean(//darkness or //opacity or //light/angle)),
       substring(' waves recorded bent drawn rattled plucked movedOn ', 1, 999 * boolean($made)),
       substring(' outlines standing goesOnFrom joinWalls waysRound drawWall pictureFor paintTile inwardIn colorAt ', 1, 999 * boolean($outlines)),

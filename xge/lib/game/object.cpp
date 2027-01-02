@@ -24,6 +24,7 @@
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 
 namespace xge
@@ -67,6 +68,24 @@ namespace xge
 			const bool word = i > 0 && !(pieces[i].kind == WrittenTextPiece::Kind::Letter && pieces[i - 1].kind == WrittenTextPiece::Kind::Letter);
 			if (word) { text += ' '; }
 			text += pieces[i].shown;
+		}
+		return text;
+	}
+
+	std::string joinPage(const std::vector<TextPiece>& pieces)
+	{
+		std::string text;
+		std::size_t ink = 0;
+		for (std::size_t i = 0; i < pieces.size(); ++i)
+		{
+			const TextPiece& piece = pieces[i];
+			const bool letters = i > 0 && piece.kind == WrittenTextPiece::Kind::Letter && pieces[i - 1].kind == WrittenTextPiece::Kind::Letter;
+			const bool closes = !piece.shown.empty() && std::string_view(".,;:!?)").find(piece.shown.front()) != std::string_view::npos;
+			if (i > 0 && piece.opens) { text += kParagraphMark; }
+			else if (i > 0 && !letters && !closes) { text += ' '; }
+			if (piece.ink != ink) { text += inkMark(piece.ink); }
+			ink = piece.ink;
+			for (const char each : piece.shown) { text += std::isspace(static_cast<unsigned char>(each)) ? ' ' : each; }
 		}
 		return text;
 	}
@@ -377,6 +396,16 @@ namespace xge
 					if (sprite.color.empty()) { sprite.color = style->color; }
 					if (sprite.font.empty()) { sprite.font = style->font; }
 				}
+				for (const WrittenTextPiece& piece : sprite.text)
+				{
+					if (piece.style.empty() || std::any_of(sprite.inks.begin(), sprite.inks.end(), [&](const WrittenSprite::Ink& each) { return each.style == piece.style; })) { continue; }
+					const auto style = std::find_if(styles.begin(), styles.end(), [&](const WrittenStyle& each) { return each.name == piece.style; });
+					if (style == styles.end())
+					{
+						throw std::runtime_error("object '" + object.name + "': <content style=\"" + piece.style + "\"> names no <style> of the game's <styles>");
+					}
+					sprite.inks.push_back({ piece.style, style->size, style->color, style->font });
+				}
 				if (sprite.size.kind == WrittenValue::Kind::Expression && sprite.size.text.empty())
 				{
 					throw std::runtime_error("object '" + object.name + "': a <text> needs a <size>, or a style= whose <style> has one");
@@ -616,6 +645,18 @@ namespace xge
 
 	namespace
 	{
+		bool isPage(const Parts& parts, const Object& object) { return parts.readings.has(object.id); }
+		float& readingNumber(Parts& parts, Object& object, float Object::Reading::* number)
+		{
+			if (Object::Reading* reading = parts.readings.find(object.id)) { return reading->*number; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
+	}
+
+	namespace
+	{
 		bool hasFlow(const Parts& parts, const Object& object) { return parts.flows.has(object.id); }
 		float& flowNumber(Parts& parts, Object& object, float Vector2f::* half)
 		{
@@ -663,6 +704,9 @@ namespace xge
 			{ "light", [](Parts&, Object& o) -> float& { return o.light; }, true, nullptr },
 			{ "opacity", [](Parts&, Object& o) -> float& { return o.opacity; }, true, nullptr },
 			{ "stream", [](Parts& p, Object& o) -> float& { return streamNumber(p, o); }, true, hasStream },
+			{ "page", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::page); }, true, isPage },
+			{ "pages", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::pages); }, true, isPage },
+			{ "unread", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::unread); }, true, isPage },
 			{ "angle", [](Parts& p, Object& o) -> float& { return sightNumber(p, o, &Object::Sight::angle); }, true, hasSight },
 			{ "reach", [](Parts& p, Object& o) -> float& { return sightNumber(p, o, &Object::Sight::reach); }, true, hasSight },
 			{ "flow.x", [](Parts& p, Object& o) -> float& { return flowNumber(p, o, &Vector2f::x); }, false, hasFlow },
@@ -1633,6 +1677,11 @@ namespace xge
 			return picture.size;
 		case ShapeKind::Text:
 		{
+			if (picture.page)
+			{
+				const auto laid = layOutPage(picture.text, *picture.page);
+				return { laid->width, laid->height };
+			}
 			// Measured by drawing it, so kept: a window asks every frame. One
 			// cache a thread (a computer thinks on its own), emptied when full.
 			thread_local std::unordered_map<std::string, Vector2f> measured;
@@ -1649,6 +1698,18 @@ namespace xge
 		default:
 			return {};
 		}
+	}
+
+	std::string wordsShown(const Picture& picture)
+	{
+		return picture.page ? wordsOnPage(*layOutPage(picture.text, *picture.page), picture.pageShown, picture.lettersShown) : picture.text;
+	}
+
+	Bitmap drawWords(const Picture& picture, float scale)
+	{
+		if (picture.page) { return drawPage(*layOutPage(picture.text, *picture.page), *picture.page, picture.pageShown, picture.lettersShown, scale); }
+		const int size = scale == 1.0f ? picture.textSize : std::max(1, static_cast<int>(std::lround(static_cast<float>(picture.textSize) * scale)));
+		return drawText(picture.text, size, colorFromName(picture.color), textFont(picture.font));
 	}
 
 	std::string formatDisplayNumber(float value)

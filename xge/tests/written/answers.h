@@ -526,9 +526,28 @@ private:
 		else { return one; }
 	}
 
+	// What a page shows of its words, in the order they are read.
+	template <typename Reading>
+	static std::string readOf(const Reading& reading)
+	{
+		auto left = static_cast<std::size_t>(reading.shown);
+		std::string words;
+		for (const auto& part : reading.words)
+		{
+			if (part.page != reading.at || left == 0) { continue; }
+			words += (words.empty() || part.goesOn ? "" : " ") + part.text.substr(0, left);
+			left -= std::min(left, part.text.size());
+		}
+		return words;
+	}
+
 	template <typename One>
 	static std::string textOf(const One& one)
 	{
+		if constexpr (requires { one.reading; })
+		{
+			if (one.reading) { return readOf(*one.reading); }
+		}
 		if constexpr (requires { one.text; one.textSize; }) { return one.textSize == 0 ? "?" : one.text; }
 		else { return "?"; }
 	}
@@ -719,6 +738,13 @@ private:
 	{
 		std::string all;
 		const auto add = [&](sf::Color color) { all += (all.empty() ? "" : "\t") + std::to_string(color.r) + " " + std::to_string(color.g) + " " + std::to_string(color.b); };
+		if constexpr (requires { one.reading; })
+		{
+			if (one.reading)
+			{
+				for (const auto& part : one.reading->words) { add(part.color); }
+			}
+		}
 		if constexpr (requires { one.wears; })
 		{
 			if (one.wears && one.picture)

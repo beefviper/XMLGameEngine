@@ -94,6 +94,111 @@
     <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
     <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
   </xs:complexType>
+  <xs:simpleType name="pageAlignType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="left" />
+      <xs:enumeration value="right" />
+      <xs:enumeration value="center" />
+      <xs:enumeration value="both" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="pageMethodType">
+    <xs:annotation>
+      <xs:documentation>first: each line takes the words it has room for; best: the breaks that leave a whole paragraph most even</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="first" />
+      <xs:enumeration value="best" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="pageType">
+    <xs:annotation>
+      <xs:documentation>a text in lines, between words, no wider than it, and in pages no taller</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="width" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>left out: as wide as its longest paragraph</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="height" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>what is too long for it goes to a next page; left out: as tall as its lines</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="gap" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>more room between two lines; left out: none</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="apart" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>more room between two paragraphs; left out: half the size of its letters</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="rate" type="pageRateType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>letters shown a second, with a sound= at each; left out: all at once</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="align" type="pageAlignType" />
+    <xs:attribute name="method" type="pageMethodType" />
+  </xs:complexType>
+  <xs:complexType name="pageRateType" mixed="true">
+    <xs:complexContent>
+      <xs:extension base="valueType">
+        <xs:attribute name="sound" type="xs:NMTOKEN" />
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="paragraphType">
+    <xs:annotation>
+      <xs:documentation>its pieces; none: a line with nothing on it</xs:documentation>
+    </xs:annotation>
+    <xs:group ref="textPieces" minOccurs="0" maxOccurs="unbounded" />
+  </xs:complexType>
+  <xs:complexType name="contentType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="style" type="xs:NMTOKEN">
+          <xs:annotation>
+            <xs:documentation><![CDATA[a <style> for these words alone]]></xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <!-- what a text is made of -->
+  <xs:group name="textPieces">
+    <xs:choice>
+    <xs:element name="content" type="contentType">
+      <xs:annotation>
+        <xs:documentation>a fixed label</xs:documentation>
+      </xs:annotation>
+    </xs:element>
+    <xs:element name="number" type="valueType">
+      <xs:annotation>
+        <xs:documentation>a live number: an owner.variable stays up to date as it changes</xs:documentation>
+      </xs:annotation>
+    </xs:element>
+    <xs:element name="letter" type="valueType">
+      <xs:annotation>
+        <xs:documentation>a number shown as a letter, 0 is A and 25 is Z, live the same way</xs:documentation>
+      </xs:annotation>
+    </xs:element>
+    <xs:element name="choose" type="chooseWordType">
+      <xs:annotation>
+        <xs:documentation>one of its words, picked by a number (0 the first), live the same way</xs:documentation>
+      </xs:annotation>
+    </xs:element>
+    <xs:element name="word" type="emptyType">
+      <xs:annotation>
+        <xs:documentation><![CDATA[the object's word (its <words>), only the letters still to type]]></xs:documentation>
+      </xs:annotation>
+    </xs:element>
+    </xs:choice>
+  </xs:group>
   <xs:simpleType name="screenMethodType">
     <xs:restriction base="xs:string">
       <xs:enumeration value="hardware" />
@@ -958,33 +1063,11 @@
       <xs:element name="text">
         <xs:complexType>
           <xs:sequence>
+            <xs:element name="page" type="pageType" minOccurs="0" />
             <!-- its pieces, in order, a space between them (letters side by side make one word); none only in a group whose members, rows or cells give them -->
-            <xs:choice minOccurs="0" maxOccurs="unbounded">
-              <xs:element name="content" type="xs:string">
-                <xs:annotation>
-                  <xs:documentation>a fixed label</xs:documentation>
-                </xs:annotation>
-              </xs:element>
-              <xs:element name="number" type="valueType">
-                <xs:annotation>
-                  <xs:documentation>a live number: an owner.variable stays up to date as it changes</xs:documentation>
-                </xs:annotation>
-              </xs:element>
-              <xs:element name="letter" type="valueType">
-                <xs:annotation>
-                  <xs:documentation>a number shown as a letter, 0 is A and 25 is Z, live the same way</xs:documentation>
-                </xs:annotation>
-              </xs:element>
-              <xs:element name="choose" type="chooseWordType">
-                <xs:annotation>
-                  <xs:documentation>one of its words, picked by a number (0 the first), live the same way</xs:documentation>
-                </xs:annotation>
-              </xs:element>
-              <xs:element name="word" type="emptyType">
-                <xs:annotation>
-                  <xs:documentation><![CDATA[the object's word (its <words>), only the letters still to type]]></xs:documentation>
-                </xs:annotation>
-              </xs:element>
+            <xs:choice minOccurs="0">
+              <xs:group ref="textPieces" maxOccurs="unbounded" />
+              <xs:element name="paragraph" type="paragraphType" maxOccurs="unbounded" />
             </xs:choice>
             <xs:element name="size" type="valueType" minOccurs="0">
               <xs:annotation>
@@ -1300,12 +1383,10 @@
       <xs:element name="text">
         <xs:complexType>
           <xs:sequence>
-            <xs:choice minOccurs="0" maxOccurs="unbounded">
-              <xs:element name="content" type="xs:string" />
-              <xs:element name="number" type="valueType" />
-              <xs:element name="letter" type="valueType" />
-              <xs:element name="choose" type="chooseWordType" />
-              <xs:element name="word" type="emptyType" />
+            <xs:element name="page" type="pageType" minOccurs="0" />
+            <xs:choice minOccurs="0">
+              <xs:group ref="textPieces" maxOccurs="unbounded" />
+              <xs:element name="paragraph" type="paragraphType" maxOccurs="unbounded" />
             </xs:choice>
             <xs:element name="size" type="valueType" minOccurs="0" />
             <xs:element name="color" type="xs:string" minOccurs="0" />
@@ -3218,6 +3299,17 @@
             <xs:element name="seconds" type="valueType" minOccurs="0" />
           </xs:sequence>
           <xs:attribute name="view" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="read">
+        <xs:annotation>
+          <xs:documentation><![CDATA[read: the rest of the letters of a text's <page>, or its next page, of the object running it or of object=; on the last page its <otherwise> runs]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="otherwise" type="stateCommandsType" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
       </xs:element>
       <xs:element name="burst">

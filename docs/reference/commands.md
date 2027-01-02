@@ -8,7 +8,7 @@ Commands are sorted by what they need. Each place takes only the groups that mea
 
 | Group | Commands | Needs |
 |---|---|---|
-| changes | `inc`, `dec`, `set`, `copy`, `draw`, `rank`, `play`, `silence`, `become`, `reveal`, `follow`, `shift`, `enter`, `reset`, `spawn`, `despawn object=`, `untouchable object=`, `touchable object=`, `switch`, `trigger`, `count`, `match`, and in a key's commands or an action [`type`](#typing); for [holders](cards.md#holders) `send`, `distribute`, `order` | nothing: they name what they change |
+| changes | `inc`, `dec`, `set`, `copy`, `draw`, `rank`, `read object=`, `play`, `silence`, `become`, `reveal`, `follow`, `shift`, `enter`, `reset`, `spawn`, `despawn object=`, `untouchable object=`, `touchable object=`, `switch`, `trigger`, `count`, `match`, and in a key's commands or an action [`type`](#typing); for [holders](cards.md#holders) `send`, `distribute`, `order` | nothing: they name what they change |
 | flow | `push`, `pop`, `alternate`, `pass`, `out`, `people`, `demo`, `fullscreen`, `undo` | the game's running order |
 | self | `die`, `drop`, `hop`, `move`, `reverse`, `stop`, `fire`, `despawn`, `untouchable`, `touchable`; on cells `settle`, `slide`, `cycle`, `grow`, `split`, [`fill`](maps.md#trails-and-claiming-area), `pick`, `place`, [`put`](boards.md#pieces-put-not-moved), [`take`](maps.md#checks); a hand's [`call`](cards.md#holders), [`select`](cards.md#choosing-cards-to-give) | an object running it |
 | steering | `aim`, `chase`, `hunt`, `wander` | an object to steer |
@@ -202,6 +202,7 @@ What stands in a `<hunt>`, after its speed, says what the walker heads for inste
 | `<reset scene="room1" />`, `<reset way="out" />`, `<reset><current /></reset>` | a [scene](states.md#scenes) back as it started; also `<next />`, `<previous />` or a [`<number>`](states.md#one-after-another) |
 | `<enter scene="room2" />`, `<enter way="east" />`, `<enter><next /></enter>` | makes that scene current; the one left stays as it was. Also `<previous />` or a [`<number>`](states.md#one-after-another), and an `<otherwise>` for when there is no such scene |
 | `<reveal object="blocks">count</reveal>` | brings back the first `count` (default 1) out of play, where they started |
+| `<read object="story" />`, `<read object="story"><otherwise>...</otherwise></read>` | the rest of a [page](pictures.md#pages)'s letters, else its next page; at the end of the last it is refused, which the `<otherwise>` is for. Bare, in an object's own rules, it is about that object |
 | `<fire object="shot" />` | launches a copy of a piece (a top-level `<objects>` entry; anything else stops the load): along an aim; else from its facing side; else from its nose along a heading; else from its top with the shot's own velocity |
 | `<spawn object="ball">`, `<spawn object="debris"><count>4</count></spawn>` | a new copy (or `<count>` of them), placed and moving as its `<position>`, `<velocity>`, `<acceleration>` say, read as it runs: `<x><centered><add><value><self>x</self></value><value>5</value></add></centered></x>`. A half of the position left out is the middle of the object running it (with none, where the piece says); its velocity left out is the piece's own. Refused only when not one may be made |
 | `<burst particle="spark" />`, `<burst particle="spark" object="wall" />` | that [particle](pictures.md#particles)'s `<count>` of them, from the middle of what runs it, or of every one of that name or group. `<across />` starts them anywhere on it, `<under />` puts them beneath |
@@ -215,7 +216,7 @@ What stands in a `<hunt>`, after its speed, says what the walker heads for inste
 |---|---|
 | `<inc variable="ship.score" />`, `<inc variable="ship.score"><self>worth</self></inc>` | adds 1, or the amount |
 | `<dec variable="duckling.lives" />` | takes 1, or the amount, off; may go below 0 |
-| `<set variable="target">value</set>`, `<set group="dice" variable="kept">0</set>` | an object's variable or a live number (`x`, `y`, `velocity.x`, `velocity.y`, `heading`, `altitude`, `rise`, `light`, `blink`). With `group=`, every member's: `variable=` is then the members' own name for it |
+| `<set variable="target">value</set>`, `<set group="dice" variable="kept">0</set>` | an object's variable or a live number (`x`, `y`, `velocity.x`, `velocity.y`, `heading`, `altitude`, `rise`, `light`, `blink`, a [page](pictures.md#pages)'s `page`). With `group=`, every member's: `variable=` is then the members' own name for it |
 | `<copy variable="ship.score" into="best.score" />` | the second takes the first's number now |
 | `<draw random="fen"><next /></draw>`, `<draw random="fen"><previous /><times>3</times></draw>` | the game's [random numbers](format.md#random-numbers) of that name go on to the next (the same with nothing in it), or back to the one before: a `register` and a `table` only. With `<times>`, so many times, up to 10,000 |
 | `<count class="black" into="score.black" />` | how many of that class are in play; with [places](states.md#which-things) in it, how many of those they leave (in cells, of anything with no `class=`) |

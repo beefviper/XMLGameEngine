@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <iomanip>
 #include <limits>
+#include <numeric>
 #include <optional>
 #include <regex>
 #include <sstream>
@@ -335,6 +336,7 @@ namespace xge
 		joinOutlines();
 		drawSights();
 		runStreams(seconds);
+		turnPages(seconds);
 		showDrawn();
 		placeByResizedTexts();
 	}
@@ -1955,6 +1957,10 @@ namespace xge
 				stream->rate = stream->start;
 				stream->goingOn = false;
 			}
+			if (Object::Reading* reading = parts.readings.find(object.id))
+			{
+				*reading = {};
+			}
 			parts.memories.remove(object.id);
 			if (Object::Picker* picker = parts.pickers.find(object.id))
 			{
@@ -2558,7 +2564,7 @@ namespace xge
 			}
 		}
 
-		const std::string text = joinText(bound->pieces);
+		const std::string text = object.drawn.picture->page ? joinPage(bound->pieces) : joinText(bound->pieces);
 		if (object.drawn.picture->text != text)
 		{
 			object.drawn.picture.edit().text = text;
@@ -2569,6 +2575,72 @@ namespace xge
 			object.size = object.pictureSize();
 			textsResized = textsResized || object.size != before;
 		}
+	}
+
+	void Game::turnPages(float seconds)
+	{
+		objectParts.readings.each([&](ObjectId id, Object::Reading& reading)
+		{
+			Object* const object = find(id);
+			if (!object || !object->drawn.picture->page) { return; }
+			const Picture& picture = object->drawn.picture;
+			const PageLook& look = *picture.page;
+			const auto laid = layOutPage(picture.text, look);
+			const auto lettersBefore = [&](std::size_t page) { return std::accumulate(laid->letters.begin(), laid->letters.begin() + static_cast<std::ptrdiff_t>(page), std::size_t{ 0 }); };
+
+			// Another look starts from its first page; new words, from where
+			// they part from the old ones.
+			if (reading.look != picture.page)
+			{
+				reading = {};
+				reading.look = picture.page;
+			}
+			reading.pages = static_cast<float>(laid->letters.size());
+			reading.page = std::clamp(std::round(reading.page), 1.0f, reading.pages);
+			const auto at = static_cast<std::size_t>(reading.page) - 1;
+			if (at != reading.at)
+			{
+				reading.at = at;
+				reading.shown = 0.0f;
+			}
+			else if (reading.text != picture.text)
+			{
+				const std::size_t alike = lettersAlike(reading.text, picture.text);
+				const std::size_t before = lettersBefore(at);
+				reading.shown = std::min(reading.shown, static_cast<float>(alike > before ? alike - before : 0));
+			}
+			if (reading.text != picture.text) { reading.text = picture.text; }
+
+			const auto all = static_cast<float>(laid->letters[at]);
+			const float before = std::floor(reading.shown);
+			if (!(look.rate > 0.0f)) { reading.shown = all; }
+			else if (reading.shown < all && isShown(*object))
+			{
+				reading.shown = std::min(reading.shown + look.rate * seconds, all);
+				if (!look.sound.empty() && std::floor(reading.shown) > before) { sounds().request(Name::of(look.sound), object->name); }
+			}
+			reading.shown = std::min(reading.shown, all);
+			reading.unread = all - std::floor(reading.shown);
+
+			const std::size_t letters = reading.unread > 0.0f ? static_cast<std::size_t>(reading.shown) : Picture::kAllLetters;
+			if (picture.pageShown == at && picture.lettersShown == letters) { return; }
+			Picture& shows = object->drawn.picture.edit();
+			shows.pageShown = at;
+			shows.lettersShown = letters;
+			object->drawn.visualDirty = true;
+		});
+	}
+
+	bool Game::readOn(Object& object)
+	{
+		Object::Reading* const reading = objectParts.readings.find(object.id);
+		if (!reading) { return false; }
+		// Just begun or reset: how long its pages are is not known yet.
+		if (!reading->look) { turnPages(0.0f); }
+		if (reading->unread > 0.0f) { reading->shown += reading->unread; reading->unread = 0.0f; return true; }
+		if (!(reading->page < reading->pages)) { return false; }
+		reading->page += 1.0f;
+		return true;
 	}
 
 	Name Game::wayLeadsTo(Name way) const

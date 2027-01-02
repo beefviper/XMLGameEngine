@@ -147,7 +147,7 @@ There are as many rows as in the game, as wide, and each piece is the character 
 | `<expect object="fox" distance="rabbit"><below>32</below></expect>` | its middle is so far from that of the nearest `rabbit` on the screen |
 | `<expect object="computer" sprite="smart" />` | it shows that look |
 | `<expect object="cards.9.2" holder="waste" />` | that card lies in that [holder](cards.md), or is held by that hand |
-| `<expect object="offer"><reads>25</reads></expect>` | a text on the screen says just that |
+| `<expect object="offer"><reads>25</reads></expect>` | a text on the screen says just that; of a [page](pictures.md#pages), as much as is shown of the one it is at |
 | `<expect object="meteor"><color>orange</color></expect>` | some of its picture is that [color](pictures.md) |
 | `<expect object="pip"><mirrored /></expect>` | its `<mirror>` has turned its picture round; `<mirrored>false</mirrored>`, it has not |
 | `<expect object="mower"><infront class="mown" /></expect>` | it is drawn over all of those |

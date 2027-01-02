@@ -229,6 +229,9 @@ namespace xge
 	// A command tag as written, read by its verb; an unknown tag stops the
 	// load.
 	WrittenCommand readCommand(const XmlNode& node, const std::string& where);
+	// With an <otherwise> in its tag, the command becomes a condition that
+	// tries it, and runs those when it is refused (WrittenCondition::tries).
+	void tryWithOtherwise(const XmlNode& node, const std::string& where, WrittenCommand& command);
 
 	// --- What several verbs' read() share (more in load/reading.h).
 

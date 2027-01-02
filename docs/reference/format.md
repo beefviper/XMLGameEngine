@@ -104,6 +104,7 @@ A `<random>` is drawn at load and again whenever its object comes back into play
 | `object.width`, `object.height` | its size (its sprite's footprint); meant for `<position>` |
 | `object.timer` | a named object timer's [time left](timers.md#time-left) |
 | `object.x`, `.y`, `.velocity.x`, `.velocity.y`, `.heading`, `.altitude`, `.rise`, `.light`, `.opacity`, `.blink`, `.speed` | **live numbers**: its top left, how it goes (`speed` how fast, read only; in a touch rule, as the touch happened), its [height](pictures.md#height-and-shadows), [light](pictures.md#light-and-dark), [opacity](pictures.md#opacity), [blinking](pictures.md#poses-mirror-grip-and-blinking) |
+| `story.page`, `story.pages`, `story.unread` | the [page](pictures.md#pages) of a text that is shown, how many there are (read only) and the letters of it still to come (read only) |
 | `belt.flow.x`, `belt.flow.y` | how fast its [ground](pictures.md#surfaces), [air or water](objects.md#air-water-and-gravity) goes |
 
 An object's own `<variable>` named like a size or live number (`width`, `x`) wins over it.

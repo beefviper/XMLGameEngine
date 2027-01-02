@@ -65,6 +65,7 @@ namespace xge
 		Store<Object::Memory> memories;
 		Store<Object::MapPlace> mapPlaces;
 		Store<Object::BoundText> boundTexts;
+		Store<Object::Reading> readings;
 		Store<Object::Follows> follows;
 		Store<Object::Unholed> unholed;
 		Store<Object::Surface> surfaces;

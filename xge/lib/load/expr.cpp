@@ -29,6 +29,11 @@
 
 namespace xge
 {
+	bool isPage(const WrittenSprite& sprite)
+	{
+		return sprite.page || std::any_of(sprite.text.begin(), sprite.text.end(), [](const WrittenTextPiece& piece) { return piece.opens || !piece.style.empty(); });
+	}
+
 	bool showsNumbers(const WrittenSprite& sprite)
 	{
 		return std::any_of(sprite.text.begin(), sprite.text.end(),

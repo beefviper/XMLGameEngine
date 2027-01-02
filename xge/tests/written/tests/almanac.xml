@@ -1,0 +1,84 @@
+<!-- almanac.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!-- What Almanac should do. -->
+<tests game="almanac" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+  <test name="letters">
+    <says>the letters come one by one, with a sound</says>
+    <wait>0.1</wait>
+    <expect object="story" variable="page"><equal>1</equal></expect>
+    <expect object="story" variable="pages"><above>1</above></expect>
+    <expect object="story" variable="unread"><above>30</above></expect>
+    <expect sound="tick" />
+    <wait>0.4</wait>
+    <expect object="story" variable="unread"><below>60</below></expect>
+    <wait>3</wait>
+    <expect object="story" variable="unread"><equal>0</equal></expect>
+    <expect object="story"><reads>On day 3, the keeper climbs the stair with a lamp in one hand and the log in the other.</reads></expect>
+  </test>
+
+  <test name="read">
+    <says>a key shows the rest, then the next page, then says it is the last</says>
+    <wait>0.2</wait>
+    <tap button="space" />
+    <wait>0.3</wait>
+    <expect object="story" variable="unread"><equal>0</equal></expect>
+    <expect object="story" variable="page"><equal>1</equal></expect>
+    <tap button="space" />
+    <wait>0.3</wait>
+    <expect object="story" variable="page"><equal>2</equal></expect>
+    <expect object="story" variable="unread"><above>20</above></expect>
+    <tap button="space" />
+    <wait>0.3</wait>
+    <expect object="story"><reads>Tonight the log is gone, the lamp is cold, and somebody has been sitting in the chair.</reads></expect>
+    <expect object="end"><hidden /></expect>
+    <tap button="space" />
+    <wait>0.3</wait>
+    <expect object="story" variable="page"><equal>2</equal></expect>
+    <expect object="end"><shown /></expect>
+  </test>
+
+  <test name="set">
+    <says>a page is a number that can be set, and a reset goes back to the first</says>
+    <tap button="space" /><wait>0.3</wait>
+    <tap button="space" /><wait>0.3</wait>
+    <expect object="story" variable="page"><equal>2</equal></expect>
+    <tap button="a" /><wait>0.3</wait>
+    <expect object="story" variable="page"><equal>1</equal></expect>
+    <tap button="space" /><wait>0.3</wait>
+    <tap button="space" /><wait>0.3</wait>
+    <tap button="r" /><wait>0.3</wait>
+    <expect object="story" variable="page"><equal>1</equal></expect>
+    <expect object="story" variable="unread"><above>30</above></expect>
+  </test>
+
+  <test name="number">
+    <says>a number in it changes as it does in any text</says>
+    <tap button="space" /><wait>0.3</wait>
+    <tap button="d" /><wait>0.3</wait>
+    <tap button="space" /><wait>0.3</wait>
+    <expect object="story" variable="page"><equal>1</equal></expect>
+    <expect object="story"><reads>On day 4, the keeper climbs the stair with a lamp in one hand and the log in the other.</reads></expect>
+  </test>
+
+  <test name="breaks">
+    <says>the first way fills each line, the best leaves the least room over in all</says>
+    <wait>0.1</wait>
+    <expect object="first"><reads>Sea is</reads></expect>
+    <expect object="best"><reads>Sea</reads></expect>
+    <tap button="f" /><wait>0.3</wait>
+    <expect object="first"><reads>up</reads></expect>
+    <expect object="best"><reads>is up</reads></expect>
+  </test>
+
+  <test name="styles">
+    <says>a text of more than one style needs no page</says>
+    <wait>0.1</wait>
+    <expect object="sign"><reads>Mind the step!</reads></expect>
+    <expect object="sign"><color>orange</color></expect>
+    <expect object="sign"><color>white</color></expect>
+    <expect object="poem"><reads>A BELL IN THE FOG</reads></expect>
+  </test>
+</tests>

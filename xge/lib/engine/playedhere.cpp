@@ -124,7 +124,7 @@ namespace xge
 			std::optional<std::string> words(const Object& object) override
 			{
 				if (object.drawn.picture->kind != ShapeKind::Text) { return std::nullopt; }
-				return object.drawn.picture->text;
+				return wordsShown(object.drawn.picture);
 			}
 
 			std::string holder(const Object& object) override { return game().holders().whereIs(object).str(); }
@@ -133,6 +133,7 @@ namespace xge
 			bool hasColor(const Object& object, const std::string& name) override
 			{
 				const Color color = colorFromName(name);
+				if (const auto& page = object.drawn.picture->page) { return std::any_of(page->inks.begin(), page->inks.end(), [&](const Ink& ink) { return ink.color == color; }); }
 				if (!object.drawn.bitmap)
 				{
 					const Color its = colorFromName(object.drawn.picture->color.str());

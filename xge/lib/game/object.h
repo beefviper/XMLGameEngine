@@ -289,10 +289,25 @@ namespace xge
 		std::string words;           // Words
 		WrittenValue value;              // Number, Letter, Choice (which, from 0)
 		std::vector<std::string> choices; // Choice: its <word>s
+		bool opens{ false };         // the first of a <paragraph>
+		std::string style;           // what it is drawn with in place of the text's own
 		// Word (<word />): the letters of its object's word still to type.
 	};
 
 	struct WrittenOutline;
+
+	// A text's <page>.
+	struct WrittenPage
+	{
+		PageAlign align{ PageAlign::Left };
+		PageMethod method{ PageMethod::First };
+		std::optional<WrittenValue> width;
+		std::optional<WrittenValue> height;
+		std::optional<WrittenValue> gap;
+		std::optional<WrittenValue> apart;
+		std::optional<WrittenValue> rate;
+		std::string sound;
+	};
 
 	struct WrittenSprite
 	{
@@ -339,6 +354,16 @@ namespace xge
 		// <letter> that is just an owner.variable stays live (see
 		// Object::BoundText).
 		std::vector<WrittenTextPiece> text;
+		std::optional<WrittenPage> page;
+		// Each style its pieces name, as applyStyles found it.
+		struct Ink
+		{
+			std::string style;
+			WrittenValue size;       // empty: the text's own, as are the others
+			std::string color;
+			std::string font;
+		};
+		std::vector<Ink> inks;
 
 		std::string path;            // image, svg
 
@@ -1231,6 +1256,8 @@ namespace xge
 		Name owner;
 		Name variable;
 		std::vector<std::string> choices;
+		bool opens{ false };         // the first of a <paragraph>
+		std::size_t ink{ 0 };        // which of its page's (PageLook::inks)
 	};
 
 	// What a number shows as a piece of that kind: a whole number, a
@@ -1242,6 +1269,9 @@ namespace xge
 	// What a text of these pieces reads: each piece a word, one space
 	// between, except that letters side by side make one word (initials).
 	std::string joinText(const std::vector<TextPiece>& pieces);
+	// The same for a page, with its marks (picture/page.h) and no space before
+	// a comma or what ends a sentence.
+	std::string joinPage(const std::vector<TextPiece>& pieces);
 
 	// What held keys drive, each by Direction (static_cast<size_t>; its
 	// four real values, Up/Down/Left/Right). Set by an action's verb while
@@ -2935,6 +2965,19 @@ namespace xge
 			std::vector<TextPiece> pieces;
 			std::vector<std::vector<TextPiece>> looks;
 			std::size_t look{ 0 };
+		};
+
+		// Where a text on a <page> is: its live numbers. A part
+		// (Parts::readings). Kept in step by Game::turnPages.
+		struct Reading
+		{
+			float page{ 1.0f };      // from 1
+			float pages{ 1.0f };
+			float unread{};          // letters of this page still to come
+			float shown{};           // and those there are, with parts of one
+			std::size_t at{ 0 };     // the page those are of
+			std::string text;        // what was read so far, with its marks
+			std::shared_ptr<const PageLook> look;
 		};
 
 		// A <tether>: a line from the middle of the object `from` names to

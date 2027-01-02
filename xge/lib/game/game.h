@@ -200,6 +200,8 @@ namespace xge
 		// that object.
 		const Particles& particles() const noexcept { return particlesInPlay; }
 		void burst(const Object& object, Name particle, ParticlePlace place);
+		// <read>: the rest of its page, or its next page; false on the last.
+		bool readOn(Object& object);
 		// The object some come from, or the piece it was a copy of once it has
 		// gone; null for none.
 		const Object* sourceOf(const Particles::Cloud& cloud) noexcept { return particleSource(cloud.thing, cloud.piece); }
@@ -1131,6 +1133,8 @@ namespace xge
 		// <stream> gives in that time.
 		void ageParticles(float seconds);
 		void runStreams(float seconds);
+		// What is shown of every text on a page, letter by letter.
+		void turnPages(float seconds);
 		const Object* particleSource(ObjectId thing, Name piece) noexcept;
 		ParticleSource sourceFrom(const Object& object, bool inPieces);
 		Particles particlesInPlay;

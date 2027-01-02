@@ -11,6 +11,7 @@
 #include <array>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace xge
 {
@@ -39,4 +40,27 @@ namespace xge
 	// texts use the smooth font. Throws std::invalid_argument for a size too
 	// large (refusePictureSize).
 	Bitmap drawText(const std::string& text, int size, const Color& color, const std::string& font);
+
+	// How far a line of a font goes down, and its letters' feet from its top.
+	struct LineMeasure
+	{
+		float ascent{};
+		float height{};
+	};
+	LineMeasure measureLine(int size, const std::string& font);
+	// How far along a text with no '\n' takes the next one.
+	float measureAcross(const std::string& text, int size, const std::string& font);
+
+	// Texts drawn together on one clear bitmap of that size, each with its
+	// left end and its feet where it says.
+	struct PlacedText
+	{
+		std::string text;
+		float x{};
+		float baseline{};
+		float size{};
+		Color color;
+		std::string font;
+	};
+	Bitmap drawPlaced(const std::vector<PlacedText>& texts, float width, float height);
 }

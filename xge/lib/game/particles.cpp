@@ -28,7 +28,7 @@ namespace xge
 			const Picture& picture = object.drawn.picture;
 			const Color color = colorFromName(picture.color);
 			const std::string size = std::to_string(picture.size.x) + "," + std::to_string(picture.size.y) + "," + std::to_string(picture.radius) + "," + std::to_string(picture.textSize);
-			const std::string key = "in pieces|" + std::to_string(static_cast<int>(picture.kind)) + "|" + size + "|" + picture.color.str() + "|" + picture.font.str() + "|" + picture.text;
+			const std::string key = "in pieces|" + std::to_string(static_cast<int>(picture.kind)) + "|" + size + "|" + picture.color.str() + "|" + picture.font.str() + "|" + wordsShown(picture);
 			PictureId shown;
 			switch (picture.kind)
 			{
@@ -36,7 +36,7 @@ namespace xge
 			case ShapeKind::Image: shown = picture.image; break;
 			case ShapeKind::Circle: shown = resources.picture(key, [&] { return drawCircle(picture.radius, color); }); break;
 			case ShapeKind::Rectangle: shown = resources.picture(key, [&] { return drawRectangle(picture.size.x, picture.size.y, color); }); break;
-			case ShapeKind::Text: shown = resources.picture(key, [&] { return drawText(picture.text, picture.textSize, color, textFont(picture.font)); }); break;
+			case ShapeKind::Text: shown = resources.picture(key, [&] { return drawWords(picture); }); break;
 			case ShapeKind::Unknown: break;
 			}
 			if (!shown || !object.mirror.flipped) { return shown; }

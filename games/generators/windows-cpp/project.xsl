@@ -48,6 +48,7 @@ endif()
     <xsl:if test="$sounds">&#9;source/sounds.h&#10;&#9;source/sounds.cpp&#10;</xsl:if>
     <xsl:if test="$pieces">&#9;source/board.h&#10;&#9;source/board.cpp&#10;</xsl:if>
     <xsl:if test="$bodies">&#9;source/bodies.h&#10;&#9;source/bodies.cpp&#10;</xsl:if>
+    <xsl:if test="$paged">&#9;source/pages.h&#10;&#9;source/pages.cpp&#10;</xsl:if>
     <xsl:if test="$particles">&#9;source/particles.h&#10;&#9;source/particles.cpp&#10;</xsl:if>
     <xsl:if test="$demo">&#9;source/demo.h&#10;</xsl:if>
     <xsl:value-of select="concat(')&#10;target_compile_features(', $name, ' PRIVATE cxx_std_20)&#10;target_link_libraries(', $name, ' PRIVATE SFML::Graphics')" />
@@ -115,6 +116,7 @@ endif()
     <xsl:if test="$sounds">| `source/sounds.h`, `source/sounds.cpp` | the sounds, made from their notes as it starts |&#10;</xsl:if>
     <xsl:if test="$pieces">| `source/board.h`, `source/board.cpp` | what each side can do on the board<xsl:if test="$looking-ahead">, and the computer looking ahead</xsl:if> |&#10;</xsl:if>
     <xsl:if test="$bodies">| `source/bodies.h`, `source/bodies.cpp` | how what stacks, topples and hangs pushes and turns |&#10;</xsl:if>
+    <xsl:if test="$paged">| `source/pages.h`, `source/pages.cpp` | how words are set on a page and read on |&#10;</xsl:if>
     <xsl:if test="$particles">| `source/particles.h`, `source/particles.cpp` | how sparks, smoke and rain fly |&#10;</xsl:if>
     <xsl:if test="$demo">| `source/demo.h` | the recorded game the title plays when it is left alone |&#10;</xsl:if>
     <xsl:for-each select="$fonts"><xsl:value-of select="concat('| `', ., '` | ')" /><xsl:choose><xsl:when test="$fonts[2]">a font |&#10;</xsl:when><xsl:otherwise>the font |&#10;</xsl:otherwise></xsl:choose></xsl:for-each>

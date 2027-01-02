@@ -20,6 +20,7 @@
 #include <cctype>
 #include <cstdlib>
 #include <functional>
+#include <iterator>
 #include <initializer_list>
 #include <map>
 #include <memory>
@@ -68,10 +69,11 @@ namespace xge
 		}
 
 		// The pieces of a <text>, in the order written: each <content>,
-		// <number> and <letter>.
+		// <number> and <letter>, and those of each <paragraph>.
 		std::vector<WrittenTextPiece> readTextPieces(const XmlNode& shape, const std::string& where)
 		{
 			std::vector<WrittenTextPiece> pieces;
+			bool afterParagraph = false;
 			for (std::unique_ptr<XmlNode> child = shape.getFirstChild(); child != nullptr; child = child->getNextSibling())
 			{
 				const std::string tag = child->getName();
@@ -79,6 +81,17 @@ namespace xge
 				if (tag == "content")
 				{
 					piece.words = readText(*child);
+					piece.style = child->getAttribute("style");
+				}
+				else if (tag == "paragraph")
+				{
+					// An empty one is a line with nothing on it.
+					std::vector<WrittenTextPiece> inside = readTextPieces(*child, where + " > <paragraph>");
+					if (inside.empty()) { inside.emplace_back(); }
+					inside.front().opens = true;
+					pieces.insert(pieces.end(), std::make_move_iterator(inside.begin()), std::make_move_iterator(inside.end()));
+					afterParagraph = true;
+					continue;
 				}
 				else if (tag == "number" || tag == "letter")
 				{
@@ -104,9 +117,26 @@ namespace xge
 				{
 					continue;
 				}
+				piece.opens = std::exchange(afterParagraph, false);
 				pieces.push_back(std::move(piece));
 			}
 			return pieces;
+		}
+
+		// A <page>, or what this one says of it otherwise.
+		void readPage(const XmlNode& text, std::optional<WrittenPage>& page, const std::string& where)
+		{
+			const std::unique_ptr<XmlNode> node = findChild(&text, "page");
+			if (!node) { return; }
+			if (!page) { page.emplace(); }
+			const std::string here = where + " > <page>";
+			page->align = readNamed(*node, "align", kPageAligns, page->align, here);
+			page->method = readNamed(*node, "method", kPageMethods, page->method, here);
+			for (const auto& [tag, into] : { std::pair{ "width", &page->width }, std::pair{ "height", &page->height }, std::pair{ "gap", &page->gap }, std::pair{ "apart", &page->apart }, std::pair{ "rate", &page->rate } })
+			{
+				if (const auto child = findChild(node.get(), tag)) { *into = readValue(*child, here + " > <" + tag + ">"); }
+			}
+			if (const auto rate = findChild(node.get(), "rate")) { page->sound = rate->getAttribute("sound"); }
 		}
 
 		// A bitmap's <color char="w">s: a character and the color it draws,
@@ -316,6 +346,7 @@ namespace xge
 				// No pieces is for a group whose members, rows or cells give
 				// them; a picture made with none stops the load (buildPicture).
 				sprite.text = readTextPieces(shape, here);
+				readPage(shape, sprite.page, here);
 
 				sprite.style = shape.getAttribute("style");
 				if (auto size = findChild(&shape, "size")) { sprite.size = readValue(*size, here); }
@@ -635,6 +666,7 @@ namespace xge
 				{
 					sprite.text = std::move(text);
 				}
+				readPage(*shape, sprite.page, here);
 				change("size", sprite.size);
 				if (auto font = findChild(shape.get(), "font")) { sprite.font = readFont(*font, here); }
 				if (const std::string style = shape->getAttribute("style"); !style.empty()) { sprite.style = style; }

@@ -1,0 +1,95 @@
+<!-- almanac.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!-- Almanac: a book of a few pages, for the tests. Space reads on; A goes back. -->
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Almanac">
+    <width>640</width>
+    <height>480</height>
+    <background>black</background>
+    <framerate>60</framerate>
+  </window>
+  <variables>
+    <variable name="margin">20</variable>
+  </variables>
+  <styles>
+    <style name="plain"><size>16</size><color>white</color></style>
+    <style name="loud"><size>24</size><color>orange</color></style>
+    <style name="square"><size>8</size><font><pixel /></font></style>
+  </styles>
+  <states>
+    <state name="reading">
+      <objects>
+        <object name="day">
+          <position><x>0</x><y>0</y></position>
+          <variables><variable name="count">3</variable></variables>
+        </object>
+        <!-- letter by letter, in a box of three lines -->
+        <object name="story">
+          <sprite>
+            <text style="plain">
+              <page align="left">
+                <width>280</width>
+                <height>70</height>
+                <rate sound="tick">40</rate>
+              </page>
+              <paragraph><content>On day</content><number>day.count</number><content>, the keeper climbs the stair with a</content><content style="square">lamp</content><content>in one hand and the log in the other.</content></paragraph>
+              <paragraph><content>Tonight the log is gone, the lamp is cold, and somebody has been sitting in the chair.</content></paragraph>
+            </text>
+          </sprite>
+          <position><x>margin</x><y>margin</y></position>
+        </object>
+        <!-- the same words, by each way to break a line: a line a page -->
+        <object name="first">
+          <sprite><text style="square"><page align="both"><width>48</width><height>10</height></page><content>Sea is up again</content></text></sprite>
+          <position><x>margin</x><y>140</y></position>
+        </object>
+        <object name="best">
+          <sprite><text style="square"><page align="both" method="best"><width>48</width><height>10</height></page><content>Sea is up again</content></text></sprite>
+          <position><x>margin</x><y>180</y></position>
+        </object>
+        <!-- no page named, and one word in another style -->
+        <object name="sign">
+          <sprite><text style="plain"><content>Mind the</content><content style="loud">step</content><content>!</content></text></sprite>
+          <position><x>margin</x><y>220</y></position>
+        </object>
+        <object name="poem">
+          <sprite>
+            <text style="square">
+              <page align="center"><width>280</width><gap>8</gap><apart>0</apart></page>
+              <paragraph><content>A BELL</content></paragraph>
+              <paragraph />
+              <paragraph><content>IN THE FOG</content></paragraph>
+            </text>
+          </sprite>
+          <position><x>margin</x><y>280</y></position>
+        </object>
+        <object name="end">
+          <sprite><text style="plain"><content>the end</content></text></sprite>
+          <position><x>margin</x><y>400</y></position>
+          <waiting />
+        </object>
+      </objects>
+      <shows>
+        <show object="story" />
+        <show object="first" />
+        <show object="best" />
+        <show object="sign" />
+        <show object="poem" />
+        <show object="end" />
+      </shows>
+      <inputs>
+        <input button="space"><read object="story"><otherwise><reveal object="end" /></otherwise></read></input>
+        <input button="a"><set variable="story.page">1</set></input>
+        <input button="d"><inc variable="day.count" /></input>
+        <input button="f"><read object="first" /><read object="best" /></input>
+        <input button="r"><reset object="story" /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="tick"><note pitch="C6">0.01</note></sound>
+  </sounds>
+</game>

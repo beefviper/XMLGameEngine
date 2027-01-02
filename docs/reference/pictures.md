@@ -233,6 +233,40 @@ A `<text>` is pieces, in any order, then `<size>`, `<color>` and `<font>` (or a 
 - A text whose look or width changes is measured again, so a centred one stays centred.
 - Drawn by the engine, the same in every window: `<size>` is pixels to the em, edges are smoothed, and a text's size is the box its ink covers (spaces at the ends counted).
 
+### Pages
+
+With a `<page>` in front of its pieces a text is wrapped:
+
+```xml
+<text style="story">
+  <page align="both" method="best">
+    <width>280</width>
+    <height>70</height>
+    <rate sound="tick">40</rate>
+  </page>
+  <paragraph><content>On day</content><number>day.count</number><content>, the keeper takes the</content><content style="loud">lamp</content><content>.</content></paragraph>
+  <paragraph><content>Tonight the log is gone.</content></paragraph>
+</text>
+```
+
+| In a `<page>` | |
+|---|---|
+| `align="left"` | which edge is straight: `left` (left out), `right`, `center`, or `both`, the spaces stretched to fill every line but a paragraph's last |
+| `method="first"` | where lines end: `first` (left out), each takes the words it has room for; `best`, where the least room is left over in the whole paragraph |
+| `<width>` | as wide as that; left out, as its longest line, and nothing is wrapped |
+| `<height>` | no higher than that: the lines that do not fit go on a next page; left out, as high as it needs |
+| `<gap>` | more room between two lines, 0 left out |
+| `<apart>` | and between two paragraphs; left out, half the text's size |
+| `<rate>` | its letters come one by one, so many a second, while it is shown; `sound=` is played at them. Left out, all at once |
+
+- **`<paragraph>`** holds the pieces a text does, and a text that has one holds nothing but paragraphs. A text of one needs none; an empty one is an empty line.
+- **`<content style="loud">`** is in another of the game's [styles](format.md#styles): its color, size and font. It needs no page.
+- In a page a piece that begins with `. , ; : ! ?` or `)` stands against the one before.
+- A word too wide for the page is cut. Words are never hyphenated.
+- The object's live numbers are `page`, the one shown, from 1, which can be set; `pages`, how many there are; and `unread`, the letters of this page still to come.
+- [`<read object="story" />`](commands.md#in-and-out-of-play) on a key shows the rest of the letters, else the next page. A reset goes back to the first letter of the first page.
+- When a number in it changes, what has been read and is still the same stays shown.
+
 ### Fonts
 
 The engine has two fonts in it, so most games need no font file:

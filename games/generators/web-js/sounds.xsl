@@ -94,7 +94,7 @@
   </xsl:template>
 
   <xsl:template name="sounds">
-    <xsl:if test="$sounds and (//play or $music)">
+    <xsl:if test="$sounds and (//play or $music or $let-out/@sound)">
       <xsl:text>
 // The sounds: the notes of each, how high (in hertz), what they slide to and
 // how many seconds long</xsl:text>

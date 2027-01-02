@@ -91,6 +91,7 @@
   <xsl:include href="routes.xsl" />
   <xsl:include href="thinking.xsl" />
   <xsl:include href="text.xsl" />
+  <xsl:include href="reading.xsl" />
   <xsl:include href="timers.xsl" />
   <xsl:include href="walking.xsl" />
   <xsl:include href="views.xsl" />

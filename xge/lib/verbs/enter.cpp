@@ -4,7 +4,6 @@
 // date: Nov 10, 2026
 
 #include "verbs/verb.h"
-#include "game/condition.h"
 #include "game/game.h"
 #include "load/check.h"
 #include "load/reading.h"
@@ -23,25 +22,8 @@ namespace xge
 			fail(where, "<enter> names a scene=\"...\" or a way=\"...\", or holds <next />, <previous /> or <number>, one of them");
 		}
 		if (ownOf<WrittenScenePlace>(command).place == ScenePlace::Current) { fail(where, "<enter> <current /> goes nowhere; <reset> <current /> starts the scene again"); }
-		const std::unique_ptr<XmlNode> otherwise = findChild(&node, "otherwise");
-		if (!otherwise) { return; }
-
-		auto tried = std::make_shared<WrittenCondition>();
-		tried->tries = true;
-		tried->line = command.line;
-		const std::string here = where + " > <enter> > <otherwise>";
-		for (std::unique_ptr<XmlNode> each = otherwise->getFirstChild(); each != nullptr; each = each->getNextSibling())
-		{
-			tried->unheld.push_back(readCommand(*each, here));
-		}
-		if (tried->unheld.empty()) { fail(here, "is empty; leave it out"); }
-		if (!command.scene.empty()) { fail(here, "never runs: a scene named by scene= is always there"); }
-		tried->commands.push_back(std::move(command));
-
-		command = {};
-		command.verb = "condition";
-		command.line = tried->line;
-		command.test = std::move(tried);
+		if (!command.scene.empty() && findChild(&node, "otherwise")) { fail(where + " > <enter> > <otherwise>", "never runs: a scene named by scene= is always there"); }
+		tryWithOtherwise(node, where, command);
 	}
 
 	static Command makeEnter(const WrittenCommand& written, const ValueEvaluator& worth)

@@ -50,4 +50,5 @@
 - **A word is a part of its object**: `<words>`, one drawn at random as it comes into play, so every spawned copy has its own. Its text's `<word />` shows the letters still to type; the live number `untyped` counts them, and a condition on it melts the stone. Rejected: a `<choose>` by a random number, with the typing verb reading the object's look (a verb tied to a picture).
 - **`<letters />` binds A to Z at once**, each its own key, and the engine keeps the letter of the last key pressed. **`<type class>`** takes that letter: the word begun, else the lowest starting with it, as typing tutors did. A letter no word takes is refused, so a trigger's `<otherwise>` is the miss. Rejected: a letter number put in a variable (a key as data, and a word matched by numbers), 26 inputs (the same commands written 26 times).
 - The letters left stay where they were, so a letter is knocked off the front rather than the word sliding.
-- Open: words longer than a screen line, punctuation and lower case, a game-level word list shared by several pieces.
+- A longer text, wrapped and read a page at a time: [pages](80-pages.md).
+- Open: punctuation and lower case, a game-level word list shared by several pieces.

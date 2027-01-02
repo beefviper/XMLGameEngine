@@ -205,7 +205,7 @@
        a <reset object> names, and any that changes where the game starts over. -->
   <xsl:variable name="begun" select="$placed[ancestor-or-self::*[self::object or self::group or self::member]/@name = //reset/@object]
       | $placed[$starts-over or ancestor-or-self::*/@in][not((. | parent::group)/@name = /game/keeps/keep/@object)][(. | self::member/parent::group)/velocity or (. | self::member/parent::group)/maze or (. | ancestor::group)/actions/action[move or track]
-        or (. | self::member/parent::group)/variables/variable[not(@update = 'live')] or sprite[2] or parent::group/sprite[2] or @name = $changed-things/@name
+        or (. | self::member/parent::group)/variables/variable[not(@update = 'live')] or sprite[2] or sprite/text[page or paragraph] or parent::group/sprite[2] or @name = $changed-things/@name
         or (. | self::member/parent::group)/timers or sprite/animation or parent::group/sprite/animation
         or (. | self::member/parent::group)/mass or tie or (. | self::member/parent::group)/pivot or (. | ancestor::group)/collisions//hole or count(. | $scene-placed) = count($scene-placed) or (. | self::member/parent::group)[count(. | $dying) = count($dying)]]" />
 

@@ -9,6 +9,7 @@
 #include "engine/keys.h"
 #include "game/name.h"
 #include "game/types.h"
+#include "picture/page.h"
 #include "picture/bitmap.h"
 #include "play/chasing.h"
 #include "play/round.h"
@@ -58,6 +59,12 @@ namespace xge
 		std::string text;            // a text's words as shown now
 		int textSize{};              // a text's size in pixels
 		Name font;                   // a text's font file, or one of the engine's (textFont)
+		// A text's <page>; none: one line. `text` then holds its marks
+		// (picture/page.h), and of this page so many letters are shown.
+		static constexpr std::size_t kAllLetters = static_cast<std::size_t>(-1);
+		std::shared_ptr<const PageLook> page;
+		std::size_t pageShown{ 0 };
+		std::size_t lettersShown{ kAllLetters };
 		Name file;                   // an image's file, as written
 		PictureId image;             // an image's pixels, flipped as asked (the game's Resources)
 		bool flipHorizontal{ false }; // an image's, drawn mirrored
@@ -1014,6 +1021,10 @@ namespace xge
 		Name target;
 	};
 
+	// <read object="story" /> - the rest of the letters of its page, or the
+	// next page; refused on the last.
+	struct CmdRead { Name target; };
+
 	// <burst particle="spark" /> - those particles, all at once, from the object
 	// running it, or with object= from each of that name or group.
 	struct CmdBurst
@@ -1084,7 +1095,7 @@ namespace xge
 	using Command = std::variant<
 		CmdBounce, CmdStick, CmdReset, CmdDie, CmdWrap, CmdRide, CmdCarry, CmdDrop, CmdTrack, CmdDeflect, CmdKnock, CmdHole, CmdReverse,
 		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdFlock, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdDraw, CmdSwitch, CmdPushState, CmdPopState,
-		CmdFire, CmdCut, CmdBurst, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType, CmdNoise, CmdRemember, CmdForget, CmdThrow>;
+		CmdFire, CmdCut, CmdBurst, CmdRead, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType, CmdNoise, CmdRemember, CmdForget, CmdThrow>;
 
 	struct LoadedCommand
 	{
@@ -1752,6 +1763,10 @@ namespace xge
 	// image's pixels (Picture::image, read as the game loads).
 	// ShapeKind::Unknown is {0,0}.
 	Vector2f measureShapeSize(const Picture& picture);
+
+	// A text's words as it shows them, and those drawn `scale` times its size.
+	std::string wordsShown(const Picture& picture);
+	Bitmap drawWords(const Picture& picture, float scale = 1.0f);
 
 	// A text that is one owner.variable name (paddle1.score, or
 	// playing.room1.tally.kills), split at the last dot; nullopt for

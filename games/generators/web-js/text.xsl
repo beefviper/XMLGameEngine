@@ -40,7 +40,7 @@
   </xsl:template>
   <xsl:key name="color" match="color | background | field/claimed | field/lines | field/drawing | field/fuse" use="normalize-space(.)" />
 
-  <xsl:variable name="writing" select="/game/styles/style[@name = $texts/@style or not(@name = //bitmap/@style or @name = $palettes/@name)]" />
+  <xsl:variable name="writing" select="/game/styles/style[@name = $texts/@style or @name = $texts//content/@style or not(@name = //bitmap/@style or @name = $palettes/@name)]" />
   <xsl:template name="styles">
     <xsl:variable name="own" select="(//color | //background | //field/*)[generate-id() = generate-id(key('color', normalize-space(.))[1])][not(contains($same-in-a-browser, concat(' ', normalize-space(.), ' ')))]" />
     <xsl:if test="$own">
@@ -74,7 +74,7 @@
     <xsl:if test="not(font or $style/font)"><xsl:value-of select="$plain-font" /></xsl:if>
   </xsl:template>
   <xsl:variable name="font-files">
-    <xsl:for-each select="$texts"><file><xsl:apply-templates select="." mode="font" /></file></xsl:for-each>
+    <xsl:for-each select="$texts | /game/styles/style[@name = $texts//content/@style]"><file><xsl:apply-templates select="." mode="font" /></file></xsl:for-each>
   </xsl:variable>
   <xsl:variable name="fonts" select="exsl:node-set($font-files)/file[not(. = preceding-sibling::file)]" />
   <!-- pressstart2p of assets/fonts/pressstart2p.ttf -->
@@ -103,7 +103,8 @@
   <!-- In a record: words: () => 'VOLLEY', style: banner -->
   <xsl:template match="text" mode="looks-like">
     <xsl:param name="it" />
-    <xsl:text>words: () => </xsl:text><xsl:apply-templates select="." mode="words"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
+    <xsl:param name="indent" select="'  '" />
+    <xsl:text>words: () => </xsl:text><xsl:apply-templates select="." mode="words"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:text>, style: </xsl:text>
     <xsl:variable name="style" select="/game/styles/style[@name = current()/@style]" />
     <xsl:choose>
@@ -117,6 +118,7 @@
       <xsl:when test="$style"><xsl:apply-templates select="$style" mode="called" /></xsl:when>
       <xsl:otherwise><xsl:apply-templates select="." mode="size-and-color" /></xsl:otherwise>
     </xsl:choose>
+    <xsl:apply-templates select="." mode="paper"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
   </xsl:template>
 
   <!-- The pieces with a space between them, as JavaScript says a text. -->
@@ -134,30 +136,37 @@
     <xsl:for-each select="content | number | letter | choose | word">
       <!-- but letters are a word together -->
       <xsl:if test="position() &gt; 1 and not(self::letter and preceding-sibling::*[1][self::letter])"><xsl:text> </xsl:text></xsl:if>
-      <xsl:choose>
-        <!-- of the one of a group that shows it -->
-        <xsl:when test="self and $it != ''">
-          <xsl:value-of select="concat(substring('${letterOf(', 1, 2 + 9 * boolean(self::letter)), $it, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(self)" /></xsl:call-template><xsl:value-of select="concat(substring(')', 1, number(boolean(self::letter))), '}')" />
-        </xsl:when>
-        <xsl:when test="self::letter"><xsl:text>${letterOf(</xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>)}</xsl:text></xsl:when>
-        <xsl:when test="self::choose">
-          <xsl:if test="$mark != ''">${</xsl:if><xsl:text>oneOf([</xsl:text>
-          <xsl:for-each select="word"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:text>'</xsl:text><xsl:call-template name="quoted"><xsl:with-param name="text" select="normalize-space(.)" /><xsl:with-param name="marks" select="concat('\', &quot;'&quot;)" /></xsl:call-template><xsl:text>'</xsl:text></xsl:for-each>
-          <xsl:text>], </xsl:text><xsl:apply-templates select="by" mode="value" /><xsl:text>)</xsl:text><xsl:if test="$mark != ''">}</xsl:if>
-        </xsl:when>
-        <xsl:when test="self::word"><xsl:if test="$mark != ''">${</xsl:if><xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="one" />.word<xsl:if test="$mark != ''">}</xsl:if></xsl:when>
-        <xsl:when test="self::number"><xsl:text>${</xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>}</xsl:text></xsl:when>
-        <xsl:otherwise>
-          <xsl:variable name="first" select="substring(normalize-space(.), 1, 1)" />
-          <xsl:variable name="trimmed"><xsl:choose>
-            <xsl:when test="contains(., '&#10;')"><xsl:value-of select="normalize-space(.)" /></xsl:when>
-            <xsl:otherwise><xsl:call-template name="without-end"><xsl:with-param name="text" select="concat($first, substring-after(., $first))" /></xsl:call-template></xsl:otherwise>
-          </xsl:choose></xsl:variable>
-          <xsl:call-template name="quoted"><xsl:with-param name="text" select="string($trimmed)" /><xsl:with-param name="marks" select="concat($mark, '\', substring('$', 1, number($mark = '`')))" /></xsl:call-template>
-        </xsl:otherwise>
-      </xsl:choose>
+      <xsl:apply-templates select="." mode="piece"><xsl:with-param name="it" select="$it" /><xsl:with-param name="mark" select="$mark" /></xsl:apply-templates>
     </xsl:for-each>
     <xsl:value-of select="$mark" />
+  </xsl:template>
+
+  <!-- One piece of it, where a text goes between such marks. -->
+  <xsl:template match="text/* | paragraph/*" mode="piece">
+    <xsl:param name="it" />
+    <xsl:param name="mark" />
+    <xsl:choose>
+      <!-- of the one of a group that shows it -->
+      <xsl:when test="self and $it != ''">
+        <xsl:value-of select="concat(substring('${letterOf(', 1, 2 + 9 * boolean(self::letter)), $it, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(self)" /></xsl:call-template><xsl:value-of select="concat(substring(')', 1, number(boolean(self::letter))), '}')" />
+      </xsl:when>
+      <xsl:when test="self::letter"><xsl:text>${letterOf(</xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>)}</xsl:text></xsl:when>
+      <xsl:when test="self::choose">
+        <xsl:if test="$mark != ''">${</xsl:if><xsl:text>oneOf([</xsl:text>
+        <xsl:for-each select="word"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:text>'</xsl:text><xsl:call-template name="quoted"><xsl:with-param name="text" select="normalize-space(.)" /><xsl:with-param name="marks" select="concat('\', &quot;'&quot;)" /></xsl:call-template><xsl:text>'</xsl:text></xsl:for-each>
+        <xsl:text>], </xsl:text><xsl:apply-templates select="by" mode="value" /><xsl:text>)</xsl:text><xsl:if test="$mark != ''">}</xsl:if>
+      </xsl:when>
+      <xsl:when test="self::word"><xsl:if test="$mark != ''">${</xsl:if><xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="one" />.word<xsl:if test="$mark != ''">}</xsl:if></xsl:when>
+      <xsl:when test="self::number"><xsl:text>${</xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>}</xsl:text></xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="first" select="substring(normalize-space(.), 1, 1)" />
+        <xsl:variable name="trimmed"><xsl:choose>
+          <xsl:when test="contains(., '&#10;')"><xsl:value-of select="normalize-space(.)" /></xsl:when>
+          <xsl:otherwise><xsl:call-template name="without-end"><xsl:with-param name="text" select="concat($first, substring-after(., $first))" /></xsl:call-template></xsl:otherwise>
+        </xsl:choose></xsl:variable>
+        <xsl:call-template name="quoted"><xsl:with-param name="text" select="string($trimmed)" /><xsl:with-param name="marks" select="concat($mark, '\', substring('$', 1, number($mark = '`')))" /></xsl:call-template>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="text/choose | choose/by | choose/word" mode="knows" />

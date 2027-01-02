@@ -99,6 +99,7 @@
   <xsl:include href="words/land.xsl" />
   <xsl:include href="words/light.xsl" />
   <xsl:include href="words/darkness.xsl" />
+  <xsl:include href="words/page.xsl" />
   <xsl:include href="words/particles.xsl" />
   <xsl:include href="words/noise.xsl" />
   <xsl:include href="words/sight.xsl" />
@@ -224,6 +225,12 @@
         <exsl:document href="source/bodies.h" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($solver-header-text)" /></xsl:call-template></exsl:document>
         <exsl:document href="source/bodies.cpp" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($solver-text)" /><xsl:with-param name="known" select="concat($verbs-text, $solver-header-text)" /></xsl:call-template></exsl:document>
       </xsl:if>
+      <xsl:if test="$paged">
+        <xsl:variable name="pages-header-text"><xsl:call-template name="pages-header" /></xsl:variable>
+        <xsl:variable name="pages-text"><xsl:call-template name="pages-file" /></xsl:variable>
+        <exsl:document href="source/pages.h" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($pages-header-text)" /></xsl:call-template></exsl:document>
+        <exsl:document href="source/pages.cpp" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($pages-text)" /><xsl:with-param name="known" select="concat($verbs-text, $pages-header-text)" /></xsl:call-template></exsl:document>
+      </xsl:if>
       <xsl:if test="$particles">
         <xsl:variable name="particles-header-text"><xsl:call-template name="particles-header" /></xsl:variable>
         <xsl:variable name="particles-text"><xsl:call-template name="particles-file" /></xsl:variable>
@@ -265,6 +272,10 @@ output/
       <xsl:if test="$bodies">
         <file path="source/bodies.h" />
         <file path="source/bodies.cpp" />
+      </xsl:if>
+      <xsl:if test="$paged">
+        <file path="source/pages.h" />
+        <file path="source/pages.cpp" />
       </xsl:if>
       <xsl:if test="$particles">
         <file path="source/particles.h" />

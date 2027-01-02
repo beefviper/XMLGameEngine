@@ -181,6 +181,7 @@ function </xsl:text>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$dark"><xsl:text>  lightAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$streams"><xsl:text>  runStreams(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$paged"><xsl:text>  turnPages(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$darknesses and $kinds/light/flicker"><xsl:text>  burning += seconds;&#10;</xsl:text></xsl:if>
     <xsl:if test="$going-mirrored"><xsl:text>  turnToGo();&#10;</xsl:text></xsl:if>
     <xsl:if test="$posed"><xsl:text>  poseAll();&#10;</xsl:text></xsl:if>
@@ -189,7 +190,7 @@ function </xsl:text>
     <xsl:if test="$states/conditions or $scenes/conditions"><xsl:text>  current().conditions?.();&#10;</xsl:text></xsl:if>
     <xsl:if test="$hearers and $noisy"><xsl:text>  hearAll();&#10;</xsl:text></xsl:if>
     <xsl:call-template name="shapes-seen" />
-    <xsl:if test="//play and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>
+    <xsl:if test="(//play or $let-out/@sound) and $sounds/pan/follow"><xsl:text>  panSounds();&#10;</xsl:text></xsl:if>
     <xsl:if test="$loops"><xsl:text>  loopSounds();&#10;</xsl:text></xsl:if>
     <xsl:text>}
 </xsl:text>
@@ -210,6 +211,7 @@ canvas.height = windowHeight;
     <xsl:call-template name="pen" />
     <xsl:call-template name="painting" />
     <xsl:call-template name="writing" />
+    <xsl:call-template name="reading" />
     <xsl:call-template name="drawing" />
     <xsl:call-template name="particles-drawn" />
     <xsl:call-template name="mirroring" />
@@ -364,6 +366,7 @@ function drawThing(thing) {
             <xsl:if test="$images">, image</xsl:if>
             <xsl:if test="$cuts">, sheet, cell</xsl:if>
             <xsl:if test="$texts">, words, style</xsl:if>
+            <xsl:if test="$paged">, paper</xsl:if>
             <xsl:if test="$tethers">, ends, thickness</xsl:if>
           </xsl:variable>
           <xsl:value-of select="substring($fields, 3)" />
@@ -374,6 +377,11 @@ function drawThing(thing) {
           </xsl:choose>
           <xsl:text>;&#10;</xsl:text>
           <xsl:if test="$animations"><xsl:text>  const picture = pictureOf(thing);&#10;</xsl:text></xsl:if>
+          <xsl:if test="$paged"><xsl:text>  if (paper) {
+    writePage(thing);
+    return;
+  }
+</xsl:text></xsl:if>
         </xsl:if>
         <xsl:choose>
           <xsl:when test="$texts and not($shapes or $shown-pictures or $outlines or $images or $cuts or $tethers)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>

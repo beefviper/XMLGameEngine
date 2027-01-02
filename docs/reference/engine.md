@@ -38,7 +38,7 @@ How a game is loaded and played, the libraries behind it, how to build it, and w
 6. **the move**: hops are made, carried things lent their carrier's motion, everything moves (a swing turns through it), and each touch found on the way runs its rules; then what has a rule for a field meets its edge and the lines being drawn;
 7. sticks hold, carried things are placed, `update="live"` numbers are worked out again (`Game::follow`), tethers and shadows follow, light and dark worked out, poses picked;
 8. conditions: the state's, then its current scene's;
-9. copies made join, despawned ones go; then [streams](pictures.md#particles) give off theirs.
+9. copies made join, despawned ones go; then [streams](pictures.md#particles) give off theirs, and [pages](pictures.md#pages) show more letters.
 
 An object is **in play** when it is not out of play (`<waiting />`, dead, despawned) and belongs to the current state, its current scene, or the game, or is shown by the state. Timers count seconds, and every speed is a second.
 
@@ -259,7 +259,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/sums.*` | a game's [`<sums>`](format.md#sums): the table of directions, the rough distance, the ways to add up a pull, whole pixels |
 | | `play/ticks.*` | a game's [`<time>`](format.md#time), and the time handed out in ticks |
 | | `play/numbers.h` | the one-number operations of a value (`sign`, `sine`, `cosine`) |
-| pictures | `picture/bitmap.cpp`, `outline.cpp`, `svg.cpp`, `image.cpp`, `font.cpp`, `color.cpp` | pixels, flips and turns, and what of a turned drawing is at one pixel (`TurnedDrawing`); a tile of a [wall](pictures.md#outlines), by the ones beside it (`game/outlines.cpp` finds those); SVG with lunasvg; picture sheets cut and shrunk (`<pictures>`); text, and the engine's two fonts (`picture/fonts/`, put into the programs by the build); colour names |
+| pictures | `picture/bitmap.cpp`, `outline.cpp`, `svg.cpp`, `image.cpp`, `font.cpp`, `page.cpp`, `color.cpp` | pixels, flips and turns, and what of a turned drawing is at one pixel (`TurnedDrawing`); a tile of a [wall](pictures.md#outlines), by the ones beside it (`game/outlines.cpp` finds those); SVG with lunasvg; picture sheets cut and shrunk (`<pictures>`); text, and the engine's two fonts (`picture/fonts/`, put into the programs by the build); colour names |
 | resources | `engine/resources.cpp` | `Resources`, one a game (in its `Evaluator`, `Game::resources()`): every picture loaded or made, held once and named by a `PictureId`, which objects hold; each sound's samples, shared by sounds that sound the same and handed to the audio library (`Audio::load`); a sheet's picture while the game loads |
 | | `engine/ahead.cpp`, `engine/workers.*` | the computer that looks ahead (`Engine::Ahead`): plans of held keys tried on a snapshot of the game, the best kept; each round's tries on `Workers`, threads kept for the game, each with its own copy (`Game::makeCopy`) |
 | packages | `engine/package.cpp`, `load/pack.cpp` | any file read, on the disk or in a `.xge` (`wholeFile`); a game packed into one (`packGame`) |

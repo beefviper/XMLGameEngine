@@ -32,6 +32,7 @@
       <xsl:apply-templates select="light" mode="glow-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     </xsl:if>
     <xsl:for-each select="opacity"><xsl:value-of select="concat($indent, 'opacity: ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>,&#10;</xsl:text></xsl:for-each>
+    <xsl:apply-templates select="." mode="page-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="stream" mode="fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="dark"><xsl:value-of select="concat($indent, &quot;dark: '&quot;, dark, &quot;',&#10;&quot;, $indent, 'lit: false,&#10;')" /></xsl:if>
   </xsl:template>
@@ -43,6 +44,7 @@
     <xsl:if test="//@variable = concat(@name, '.light') and light"><xsl:value-of select="concat($indent, $it, '.light = ')" /><xsl:apply-templates select="light" mode="lead-value" /><xsl:text>;&#10;</xsl:text></xsl:if>
     <xsl:for-each select="$kind/opacity"><xsl:value-of select="concat($indent, $it, '.opacity = ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
     <xsl:for-each select="$kind/stream"><xsl:value-of select="concat($indent, $it, '.stream = ')" /><xsl:apply-templates select="." mode="lead-value" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
+    <xsl:apply-templates select="." mode="page-back"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="$kind/dark = 'unseen'"><xsl:value-of select="concat($indent, $it, '.lit = false;&#10;')" /></xsl:if>
   </xsl:template>
 

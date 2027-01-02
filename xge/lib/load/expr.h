@@ -36,6 +36,9 @@ namespace xge
 {
 	// Whether a text sprite has a <number> or a <letter> among its pieces.
 	bool showsNumbers(const WrittenSprite& sprite);
+	// Whether that text is laid out (PageLook): on a <page>, in <paragraph>s or
+	// with words in another style.
+	bool isPage(const WrittenSprite& sprite);
 
 	// Works out what load/xml read: every WrittenValue to a number, every
 	// WrittenSprite to the Picture the window backends draw, every
@@ -338,6 +341,7 @@ namespace xge
 		// The pieces of a text sprite as they show now: a <number> or a
 		// <letter> that is just owner.variable follows that variable (of
 		// `self`, for its group's name), the rest worked out once.
+		std::shared_ptr<const PageLook> makePage(const WrittenSprite& sprite, const Picture& picture, const std::string& where);
 		std::vector<TextPiece> textPieces(const WrittenSprite& sprite, const std::string& where, const WrittenObject* self);
 
 		// Where each cell of a group laid out in <columns> and <rows> goes,

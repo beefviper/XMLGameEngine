@@ -69,6 +69,7 @@ namespace xge
 		words.remove(id);
 		lamps.remove(id);
 		streams.remove(id);
+		readings.remove(id);
 		sights.remove(id);
 		memories.remove(id);
 		mapPlaces.remove(id);
@@ -122,6 +123,7 @@ namespace xge
 		copyPart(words, from.words, id);
 		copyPart(lamps, from.lamps, id);
 		copyPart(streams, from.streams, id);
+		copyPart(readings, from.readings, id);
 		copyPart(sights, from.sights, id);
 		copyPart(memories, from.memories, id);
 		copyPart(mapPlaces, from.mapPlaces, id);

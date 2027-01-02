@@ -114,6 +114,17 @@ namespace xge
 		}
 	}
 
+	namespace
+	{
+		// The surface's pixels, and the surface gone.
+		void takePixels(plutovg_surface_t* surface, Bitmap& bitmap)
+		{
+			bitmap.rgba.resize(static_cast<std::size_t>(bitmap.width) * static_cast<std::size_t>(bitmap.height) * 4);
+			plutovg_convert_argb_to_rgba(bitmap.rgba.data(), plutovg_surface_get_data(surface), bitmap.width, bitmap.height, plutovg_surface_get_stride(surface));
+			plutovg_surface_destroy(surface);
+		}
+	}
+
 	Bitmap drawText(const std::string& text, int size, const Color& color, const std::string& font)
 	{
 		std::lock_guard<std::mutex> hold(facesLock);
@@ -166,8 +177,8 @@ namespace xge
 		constexpr float slack = 1.0f / 64.0f;
 		const float x0 = std::floor(left + slack);
 		const float y0 = std::floor(top + slack);
-		const double wide = std::max(1.0f, std::ceil(right - slack) - x0);
-		const double high = std::max(1.0f, std::ceil(bottom - slack) - y0);
+		const double wide = static_cast<double>(std::max(1.0f, std::ceil(right - slack) - x0));
+		const double high = static_cast<double>(std::max(1.0f, std::ceil(bottom - slack) - y0));
 		refusePictureSize(wide, high, "a text");
 		bitmap.width = static_cast<int>(wide);
 		bitmap.height = static_cast<int>(high);
@@ -188,9 +199,59 @@ namespace xge
 		plutovg_canvas_fill(canvas);
 		plutovg_canvas_destroy(canvas);
 
-		bitmap.rgba.resize(static_cast<std::size_t>(bitmap.width) * static_cast<std::size_t>(bitmap.height) * 4);
-		plutovg_convert_argb_to_rgba(bitmap.rgba.data(), plutovg_surface_get_data(surface), bitmap.width, bitmap.height, plutovg_surface_get_stride(surface));
-		plutovg_surface_destroy(surface);
+		takePixels(surface, bitmap);
+		return bitmap;
+	}
+
+	LineMeasure measureLine(int size, const std::string& font)
+	{
+		std::lock_guard<std::mutex> hold(facesLock);
+		float ascent = 0.0f;
+		float descent = 0.0f;
+		float gap = 0.0f;
+		plutovg_font_face_get_metrics(faceFor(font), static_cast<float>(size), &ascent, &descent, &gap, nullptr);
+		return { ascent, ascent - descent + gap };
+	}
+
+	float measureAcross(const std::string& text, int size, const std::string& font)
+	{
+		std::lock_guard<std::mutex> hold(facesLock);
+		plutovg_font_face_t* face = faceFor(font);
+		float across = 0.0f;
+		const auto lines = codepointLines(text);
+		for (const plutovg_codepoint_t codepoint : lines.front())
+		{
+			float advance = 0.0f;
+			plutovg_rect_t ink{};
+			plutovg_font_face_get_glyph_metrics(face, static_cast<float>(size), codepoint, &advance, nullptr, &ink);
+			across += advance;
+		}
+		return across;
+	}
+
+	Bitmap drawPlaced(const std::vector<PlacedText>& texts, float width, float height)
+	{
+		Bitmap bitmap;
+		const double wide = static_cast<double>(std::max(1.0f, std::ceil(width)));
+		const double high = static_cast<double>(std::max(1.0f, std::ceil(height)));
+		refusePictureSize(wide, high, "a text");
+		bitmap.width = static_cast<int>(wide);
+		bitmap.height = static_cast<int>(high);
+
+		std::lock_guard<std::mutex> hold(facesLock);
+		plutovg_surface_t* surface = plutovg_surface_create(bitmap.width, bitmap.height);
+		plutovg_canvas_t* canvas = plutovg_canvas_create(surface);
+		for (const PlacedText& each : texts)
+		{
+			plutovg_canvas_set_font(canvas, faceFor(each.font), each.size);
+			plutovg_canvas_set_rgba(canvas, each.color.r / 255.0f, each.color.g / 255.0f, each.color.b / 255.0f, each.color.a / 255.0f);
+			float pen = each.x;
+			const auto lines = codepointLines(each.text);
+			for (const plutovg_codepoint_t codepoint : lines.front()) { pen += plutovg_canvas_add_glyph(canvas, codepoint, pen, each.baseline); }
+			plutovg_canvas_fill(canvas);
+		}
+		plutovg_canvas_destroy(canvas);
+		takePixels(surface, bitmap);
 		return bitmap;
 	}
 }

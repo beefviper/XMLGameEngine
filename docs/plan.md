@@ -24,7 +24,7 @@ The number is the order, which may change; the letter is the block's name, which
 | | Block | What it gives | Size | Status |
 |---|---|---|---|---|
 | | **What a player reads, picks and types** | | | |
-| 1 | [Y. Words](#y-words) | a page of text laid out, a name typed in and kept, word games and text adventures | L, in steps | chosen |
+| 1 | [Y. Words](#y-words) | a name typed in and kept, word games and text adventures | L, in steps | chosen |
 | 2 | [I. Bars, menus and talk](#i-bars-menus-and-talk) | a gauge that follows a number, menus to move through, boxes of talk, things carried | L, in steps | chosen |
 | 3 | [J. Joining in](#j-joining-in) | more pads, a button to join, teams, and a seat that anyone or anything can play | M, in steps | chosen |
 | | **Larger games** | | | |
@@ -79,29 +79,23 @@ The number is the order, which may change; the letter is the block's name, which
 
 ### Y. Words
 
-**Why.** A text is one line: anything longer is broken by hand, a row an object. And a name, a guess or an answer cannot be typed: Swarm Dive takes three initials in three states, each letter turned up and down and kept as a number.
+**Why.** A name, a guess or an answer cannot be typed: Swarm Dive takes three initials in three states, each letter turned up and down and kept as a number.
 
-What a page can hold comes before 1.0. What is longer than its box and slides through it comes [with the camera](designs/57-ideas.md#a-box-to-look-through).
-
-**A page of text**
-
-- [ ] **1. A width to fill (M).** Lines broken between words; left, right, centred, or both edges straight, the gaps between words stretched to fit; the space between lines and between paragraphs; a height, and what is too long for it goes to a next page. **Check:** the same breaks in the engine and both written-out programs.
-- [ ] **2. Letters shown one by one (S),** at a speed, a key showing the rest.
-- [ ] **3. A word of another color or font** inside a text (S).
+[Pages of text](reference/pictures.md#pages) are built. A text longer than its box that slides through it comes [with the camera](designs/57-ideas.md#a-box-to-look-through).
 
 **Typing**
 
-- [ ] **4. Letters as typed (M).** A window reports the character typed beside the key pressed, since they are not the same on every keyboard. **Check:** the window test types a small letter, a capital and a digit in every library.
-- [ ] **5. A field to type in (M).** A word an object holds: at most so many letters, of which kinds, with a cursor and backspace, and commands when done. The field says what is wanted and the engine how it is entered: a keyboard where there is one, else step 7's. It may ask for the arcade's way, a few letters each turned up and down, which suits three initials and nothing longer. **Check:** a test types, corrects and ends a name.
-- [ ] **6. Names kept (S).** What is held goes where a number does: into a table of the best, from one object to another, and into a save. **Check:** Swarm Dive's three states become one field, and `<letter>` (a number shown as a letter), which only it uses, goes: a letter is a word of one. A table of the best can say a row's place, too.
-- [ ] **7. An on-screen keyboard, the engine's own (M),** for systems with no keyboard (the author). It opens when a field is typed in with a pad, a mouse or a finger, shows only the letters the field takes, and closes when done; a game may give it a style and a place, and need not. Where a system has one of its own (a phone's), a written-out game uses that. **Check:** a name entered with a pad alone, in the engine and both programs, in a game that says nothing of a keyboard.
+- [ ] **1. Letters as typed (M).** A window reports the character typed beside the key pressed, since they are not the same on every keyboard. **Check:** the window test types a small letter, a capital and a digit in every library.
+- [ ] **2. A field to type in (M).** A word an object holds: at most so many letters, of which kinds, with a cursor and backspace, and commands when done. The field says what is wanted and the engine how it is entered: a keyboard where there is one, else step 4's. It may ask for the arcade's way, a few letters each turned up and down, which suits three initials and nothing longer. **Check:** a test types, corrects and ends a name.
+- [ ] **3. Names kept (S).** What is held goes where a number does: into a table of the best, from one object to another, and into a save. **Check:** Swarm Dive's three states become one field, and `<letter>` (a number shown as a letter), which only it uses, goes: a letter is a word of one. A table of the best can say a row's place, too.
+- [ ] **4. An on-screen keyboard, the engine's own (M),** for systems with no keyboard (the author). It opens when a field is typed in with a pad, a mouse or a finger, shows only the letters the field takes, and closes when done; a game may give it a style and a place, and need not. Where a system has one of its own (a phone's), a written-out game uses that. **Check:** a name entered with a pad alone, in the engine and both programs, in a game that says nothing of a keyboard.
 
 **Word games**
 
-- [ ] **8. A word as a row of letters (M).** Its letters are members like any group's, so `<match>` tells which are right and which are only in it, a letter can be looked for, and a letter can lie on a cell. **Check:** a hidden-word game and a guess-in-six game, both original.
-- [ ] **9. Lists of words (S).** A named list, in the game or a file beside it, to draw from and to ask whether a word is in it.
-- [ ] **10. Two words as an order (M):** TAKE LAMP, a list of deeds and one of things, with others that mean the same. **Check:** a small text adventure: the page printed from the top down, an order typed under it, the screen cleared.
-- [ ] **11. An order picked, not typed (S).** The same deeds and things chosen from a panel of deeds and from what is on the screen, so one adventure can be played either way. Made of block I's menus.
+- [ ] **5. A word as a row of letters (M).** Its letters are members like any group's, so `<match>` tells which are right and which are only in it, a letter can be looked for, and a letter can lie on a cell. **Check:** a hidden-word game and a guess-in-six game, both original.
+- [ ] **6. Lists of words (S).** A named list, in the game or a file beside it, to draw from and to ask whether a word is in it.
+- [ ] **7. Two words as an order (M):** TAKE LAMP, a list of deeds and one of things, with others that mean the same. **Check:** a small text adventure: the page printed from the top down, an order typed under it, the screen cleared.
+- [ ] **8. An order picked, not typed (S).** The same deeds and things chosen from a panel of deeds and from what is on the screen, so one adventure can be played either way. Made of block I's menus.
 
 The word is `<word>`, not string: it says what it is to someone who has never programmed. No arithmetic on text: no cutting, joining or replacing. A game that needs one says so first.
 
@@ -111,7 +105,7 @@ The word is `<word>`, not string: it says what it is to someone who has never pr
 
 - [ ] **1. A bar (S).** A picture whose filled share follows a live number out of a most, in any of four directions, its color changing at a share; or a row of small pictures, so many full (hearts). **Check:** Junk Storm's gauge is one object.
 - [ ] **2. A menu (M).** A list of choices with one marked, moved by keys, a pad or the mouse, each with commands; one may step a value (a level, a volume); a menu under a menu is a state pushed over it. **Check:** a shipped title's options become one.
-- [ ] **3. Talk (M).** Who speaks, in a box of [laid out text](#y-words), pages turned by a key, and answers to choose from (a menu), each with commands. Its frame can be an [outline](reference/pictures.md#outlines).
+- [ ] **3. Talk (M).** Who speaks, in a box of [laid out text](reference/pictures.md#pages), pages turned by a key, and answers to choose from (a menu), each with commands. Its frame can be an [outline](reference/pictures.md#outlines).
 - [ ] **4. Things carried (M).** An inventory as a holder, as cards have: so many places, like things counted together, one chosen to use. First tried with today's holders, to see what is missing.
 - [ ] **5. A small adventure** of one screen a room that uses them all, with its tests and both generators.
 
@@ -259,7 +253,7 @@ Two pieces that each add a word to the language. Both words would be optional, s
 
 **Why.** Both generators write every shipped game, and so know every word, but not every use of one: a use no shipped game makes may be refused, by name. Each target's stylesheets hold those refusals (the templates with `mode="knows"` that say something), and nobody has looked at which of them a new game would soon meet.
 
-- [ ] **1. The list (S).** The refusals of both targets gathered in one table, by word, and which of the two makes each. [Places](reference/states.md#which-things) are the newest: a condition on cells (Geode's variables would go), `<touching>` or `<nearest>` beside another place, and several kinds of thing in one class are not written yet. Nor is an [outline](reference/pictures.md#outlines) with a `class=`, one among several looks, one touched by its pixels, or a shape's picture that is not a bitmap. Of [noticing](reference/states.md#noticing), what blocks a sight or a noise must be a plain box and stand on no map; and `windows-cpp` wants a `<heading>` on what has a `<sight>`, and the same `<past>` classes on all of them. Of [forces](reference/objects.md#air-water-and-gravity), what blows, holds up or flows must stand on no map, and a `<ride>` with a share comes last in its rule. Of [views](reference/maps.md#ways-to-show-a-map), `<keys method="screen" />`, a `<flat />` thing the mouse moves, a map of cells, a worked-out tile size, and a thing that lies or is tall and turns, has several looks or is no plain shape or bitmap. Of [darkness](reference/pictures.md#darkness), two looks in one game, one beside a `<screen>` of another way than `hardware` or a map with a `<view>`, and a beam on what has no heading; `windows-cpp` also wants the same `<bright>` classes in all of them, and writes no `<opacity>` of a line drawing, an image file, a tie or a field. Of [particles](reference/pictures.md#particles), a game with a `<screen method=>` or a map with a `<view>`, and a number in a `<particle>` that changes as the game goes; and `windows-cpp` writes no `<pieces>` in a stream or of what is no plain shape or bitmap, and no `<spread>` round what has only a `<facing>`. **The author** says which matter.
+- [ ] **1. The list (S).** The refusals of both targets gathered in one table, by word, and which of the two makes each. [Places](reference/states.md#which-things) are the newest: a condition on cells (Geode's variables would go), `<touching>` or `<nearest>` beside another place, and several kinds of thing in one class are not written yet. Nor is an [outline](reference/pictures.md#outlines) with a `class=`, one among several looks, one touched by its pixels, or a shape's picture that is not a bitmap. Of [noticing](reference/states.md#noticing), what blocks a sight or a noise must be a plain box and stand on no map; and `windows-cpp` wants a `<heading>` on what has a `<sight>`, and the same `<past>` classes on all of them. Of [forces](reference/objects.md#air-water-and-gravity), what blows, holds up or flows must stand on no map, and a `<ride>` with a share comes last in its rule. Of [views](reference/maps.md#ways-to-show-a-map), `<keys method="screen" />`, a `<flat />` thing the mouse moves, a map of cells, a worked-out tile size, and a thing that lies or is tall and turns, has several looks or is no plain shape or bitmap. Of [darkness](reference/pictures.md#darkness), two looks in one game, one beside a `<screen>` of another way than `hardware` or a map with a `<view>`, and a beam on what has no heading; `windows-cpp` also wants the same `<bright>` classes in all of them, and writes no `<opacity>` of a line drawing, an image file, a tie or a field. Of [particles](reference/pictures.md#particles), a game with a `<screen method=>` or a map with a `<view>`, and a number in a `<particle>` that changes as the game goes; and `windows-cpp` writes no `<pieces>` in a stream or of what is no plain shape or bitmap, and no `<spread>` round what has only a `<facing>`. Of [pages](reference/pictures.md#pages), one in a group or a map's cell, one that something can touch, and a `<letter>`, a `<choose>` or a sum inside one; `windows-cpp` writes none that moves or is one of several looks. **The author** says which matter.
 - [ ] **2. Games never seen (M).** Five or six small games of known words, written as a newcomer would (the guide's Rally already writes out with both), each written, built and played by its tests. What is refused or plays wrong is filled in, a word at a time. **Check:** they join `xge/tests/written/descriptions/` with nothing added for them.
 - [ ] **3. The worst of the list (M, in steps)** as the author picked.
 
@@ -379,6 +373,7 @@ What only eyes and ears can judge; everything a test can ask is asked. Whoever l
 
 - **Walls that draw themselves:** Crumbs' new maze (its size, its speeds, its lanes), Crates' planks, Snake's pipe and Wicket's hedges.
 - **Brass Orrery:** winding up and letting go feels right, the bell leaves time enough, and with 15 ticks a second (T on the title) it still looks smooth.
+- **A page of text:** `xgecli` with `xge/tests/written/descriptions/almanac.xml` (Space reads on, A goes back, F turns the two one-line pages): whether wrapped words, both ways, and letters that come one by one look right.
 - **Short Fuse:** whether the sparks look right, by both ways (`--particles table`), and the game is fair; with `--measure` in a window, what drawing them takes. Then which older games should have some.
 - **Lantern Bay's flicker:** hard to read but fair with eight to a line, and comfortable to look at; the same with L on all of them.
 - **Games new since mid December:** Belfry, Burrow, Corner Hop, Crosswise, Crownfall, Fenceline, Foxfold, Hailword, Homefold, Millward, Mowline, Ravine, Sapper, Short Order, Starleap, Sunwell, Tin Row, Tumblers and Wicket; and since then Bramble, Geode, Lampkeeper, Picnic, Puddle Pop (does a blast throw the ducks far enough to be fun?), Slyfoot (is the dog fair, and its light easy to read?), Tidepool and Updraft (are the belt and the power easy to follow?). Also Three Keys' magpie and marsh, Quadfall's hold and landing mark, Bead Drop's chains and Swarm Dive's looping queens.

@@ -37,6 +37,7 @@
 #include <cstdio>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string_view>
 #include <utility>
@@ -268,17 +269,25 @@ namespace xge
 		// game's files as text, for a target that writes a single file.
 		constexpr const char* filesNamespace = "urn:xge:files";
 
-		void fileAsBase64(xmlXPathParserContext* parser, int arguments)
+		std::optional<std::string> onePath(xmlXPathParserContext* parser, int arguments)
 		{
 			if (arguments != 1)
 			{
 				xmlXPathSetArityError(parser);
-				return;
+				return std::nullopt;
 			}
 			xmlChar* name = xmlXPathPopString(parser);
-			if (!name) { return; }
-			const std::string path(reinterpret_cast<const char*>(name));
+			if (!name) { return std::nullopt; }
+			std::string path(reinterpret_cast<const char*>(name));
 			xmlFree(name);
+			return path;
+		}
+
+		void fileAsBase64(xmlXPathParserContext* parser, int arguments)
+		{
+			const auto asked = onePath(parser, arguments);
+			if (!asked) { return; }
+			const std::string& path = *asked;
 
 			xsltTransformContext* context = xsltXPathGetTransformContext(parser);
 			const auto& dataFolder = *static_cast<const std::filesystem::path*>(context->_private);
@@ -296,6 +305,34 @@ namespace xge
 			std::ostringstream bytes;
 			bytes << file.rdbuf();
 			xmlXPathReturnString(parser, xmlStrdup(xml(base64(bytes.str()))));
+		}
+
+		// files:line('assets/fonts/tuffy.ttf') and files:ascent: how high a line of
+		// a font is, and how far down in it its letters stand, one pixel high.
+		constexpr int manyPixels = 1000;
+		LineMeasure lineOf(xmlXPathParserContext* parser, const std::string& path)
+		{
+			const auto& dataFolder = *static_cast<const std::filesystem::path*>(xsltXPathGetTransformContext(parser)->_private);
+			const EngineFont* font = engineFontAt(dataFolder, path);
+			return measureLine(manyPixels, font ? std::string(font->name) : (dataFolder / path).string());
+		}
+		double ofOnePixel(float measured) { return std::round(static_cast<double>(measured)) / manyPixels; }
+
+		void fontLine(xmlXPathParserContext* parser, int arguments)
+		{
+			if (const auto path = onePath(parser, arguments)) { xmlXPathReturnNumber(parser, ofOnePixel(lineOf(parser, *path).height)); }
+		}
+
+		void fontAscent(xmlXPathParserContext* parser, int arguments)
+		{
+			if (const auto path = onePath(parser, arguments)) { xmlXPathReturnNumber(parser, ofOnePixel(lineOf(parser, *path).ascent)); }
+		}
+
+		void registerFiles(xsltTransformContext* context)
+		{
+			xsltRegisterExtFunction(context, xml("base64"), xml(filesNamespace), fileAsBase64);
+			xsltRegisterExtFunction(context, xml("line"), xml(filesNamespace), fontLine);
+			xsltRegisterExtFunction(context, xml("ascent"), xml(filesNamespace), fontAscent);
 		}
 
 		// A font's licences beside it, named after it (pressstart2p.ttf,
@@ -612,7 +649,7 @@ namespace xge
 					throw GenerateError(withMessages("could not start the stylesheet " + prepareFile.string(), messages));
 				}
 				preparing->_private = &dataFolder;
-				xsltRegisterExtFunction(preparing.get(), xml("base64"), xml(filesNamespace), fileAsBase64);
+				registerFiles(preparing.get());
 				prepared.reset(xsltApplyStylesheetUser(prepare.get(), game.get(), nullptr, nullptr, nullptr, preparing.get()));
 				if (!prepared || preparing->state == XSLT_STATE_ERROR || preparing->state == XSLT_STATE_STOPPED)
 				{
@@ -644,7 +681,7 @@ namespace xge
 			}
 
 			context->_private = &dataFolder;
-			xsltRegisterExtFunction(context.get(), xml("base64"), xml(filesNamespace), fileAsBase64);
+			registerFiles(context.get());
 
 			// A program is laid out in source/ and engine/, which exsl:document
 			// does not make for the files it writes there.

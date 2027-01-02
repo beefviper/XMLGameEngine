@@ -37,10 +37,14 @@ const pen = {
   setTransform() {},
   resetTransform() {},
   createRadialGradient: () => ({ addColorStop() {} }),
+  size: () => parseInt(pen.font, 10),
+  // As the engine's 8 x 8 letters are; the others are about half as wide as high.
+  isSquare: () => /pressstart2p/.test(pen.font),
   measureText: words => ({
+    width: words.length * pen.size() * (pen.isSquare() ? 1 : 0.5),
     actualBoundingBoxLeft: 0,
-    actualBoundingBoxRight: words.length * parseInt(pen.font, 10) / 2,
-    actualBoundingBoxAscent: parseInt(pen.font, 10) / 2,
+    actualBoundingBoxRight: words.length * pen.size() / 2,
+    actualBoundingBoxAscent: pen.size() / 2,
     actualBoundingBoxDescent: 0,
   }),
 };

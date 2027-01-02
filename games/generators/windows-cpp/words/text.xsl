@@ -12,7 +12,7 @@
     xmlns:exsl="http://exslt.org/common"
     exclude-result-prefixes="exsl">
 
-  <xsl:variable name="written" select="$objects[sprite/text/*[self::number or self::choose or self::letter]]" />
+  <xsl:variable name="written" select="$objects[sprite/text[not(page or content/@style)]/*[self::number or self::choose or self::letter]]" />
   <!-- rows that each show numbers of their own -->
   <xsl:variable name="written-rows" select="$grids[not(ancestor::map)][count(sprite) = 1]/sprite[text/*[self::number or self::letter]]/.." />
 
@@ -63,7 +63,7 @@ inline std::string letterOf(int number)
     <xsl:value-of select="normalize-space((font | $style[not(current()/font)]/font)[1])" />
     <xsl:if test="not(font or $style/font)">assets/fonts/tuffy.ttf</xsl:if>
   </xsl:template>
-  <xsl:variable name="font-files"><xsl:for-each select="//text"><file><xsl:apply-templates select="." mode="font" /></file></xsl:for-each></xsl:variable>
+  <xsl:variable name="font-files"><xsl:for-each select="//text | /game/styles/style[@name = //text//content/@style]"><file><xsl:apply-templates select="." mode="font" /></file></xsl:for-each></xsl:variable>
   <xsl:variable name="fonts" select="exsl:node-set($font-files)/file[not(. = preceding-sibling::file)]" />
   <!-- Tuffy of assets/fonts/tuffy.ttf -->
   <xsl:template name="font-name">
@@ -221,7 +221,7 @@ void writeEach(Things&amp; things, std::initializer_list&lt;const char*&gt; line
 
   <!-- shows one that is no count -->
   <xsl:template match="number" mode="verb">
-    <xsl:variable name="others"><xsl:for-each select="//text/number"><xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable><xsl:if test="$count = '' and not(scene)">yes</xsl:if></xsl:for-each></xsl:variable>
+    <xsl:variable name="others"><xsl:for-each select="//text/number | //paragraph/number"><xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable><xsl:if test="$count = '' and not(scene)">yes</xsl:if></xsl:for-each></xsl:variable>
     <xsl:if test="$others != ''">
 // A number in words: 120, or 0.250000 for one that is not whole.
 inline std::string shown(float number)

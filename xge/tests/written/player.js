@@ -303,6 +303,19 @@ const piecesOnMaps = () => Object.values(maps).filter(isThere).flatMap(map => pa
 
 const lookOf = thing => thing.looks?.[thing.look] ?? thing;
 
+// What a page shows of its words, in the order they are read.
+function readOf({ set, at, shown }) {
+  let left = Math.floor(shown);
+  let words = '';
+  for (const { text, goesOn } of set.parts.filter(part => part.page === at)) {
+    const letters = [...text].slice(0, left);
+    if (!letters.length) break;
+    left -= letters.length;
+    words += `${words && !goesOn ? ' ' : ''}${letters.join('')}`;
+  }
+  return words;
+}
+
 // All that is drawn, from the back.
 function drawn() {
   const state = page.at('typeof current === "undefined" ? { things } : current()');
@@ -492,7 +505,7 @@ const asked = {
   },
   reads(name) {
     const { thing } = find(name) ?? {};
-    return thing && lookOf(thing).words?.();
+    return thing?.reading ? readOf(thing.reading) : thing && lookOf(thing).words?.();
   },
   holder(name) {
     const { thing } = find(name) ?? {};
@@ -508,7 +521,8 @@ const asked = {
     if (!thing) return undefined;
     const { color, style, picture, animation, palette } = { ...thing, ...lookOf(thing) };
     const pictures = [picture, ...(animation?.frames ?? [])].map(each => (typeof each === 'function' ? each() : each)).filter(Boolean);
-    const all = [color, style?.color, ...pictures.flatMap(each => [each.color, ...Object.values({ ...each.colors, ...palette })])];
+    const written = thing.reading ? thing.reading.set.parts.map(part => part.style.color) : [style?.color];
+    const all = [color, ...written, ...pictures.flatMap(each => [each.color, ...Object.values({ ...each.colors, ...palette })])];
     return all.filter(Boolean).map(each => plain[each] ?? each.match(/\d+/g)?.join(' ')).filter(Boolean).join('\t');
   },
   mirrored(name) {

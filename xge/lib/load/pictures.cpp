@@ -16,6 +16,7 @@
 #include "engine/keys.h"
 #include "load/spelling.h"
 #include "picture/outline.h"
+#include "picture/font.h"
 #include "picture/shapes.h"
 #include "picture/svg.h"
 #include "play/numbers.h"
@@ -32,6 +33,7 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <sstream>
 #include <stdexcept>
 
 namespace xge
@@ -138,6 +140,48 @@ namespace xge
 		}
 	}
 
+	std::shared_ptr<const PageLook> Evaluator::makePage(const WrittenSprite& sprite, const Picture& picture, const std::string& where)
+	{
+		const std::string here = where + " > <text>";
+		auto look = std::make_shared<PageLook>();
+		look->inks.push_back({ picture.textSize, colorFromName(sprite.color.empty() ? "white" : sprite.color), textFont(sprite.font) });
+		look->apart = static_cast<float>(picture.textSize) * 0.5f;
+		for (const WrittenSprite::Ink& written : sprite.inks)
+		{
+			Ink ink = look->inks.front();
+			if (!(written.size.kind == WrittenValue::Kind::Expression && written.size.text.empty())) { ink.size = static_cast<int>(evaluate(written.size, here)); }
+			if (ink.size < 1) { throw std::runtime_error(here + ": the <size> of <style name=\"" + written.style + "\"> is below 1 pixel"); }
+			if (!written.color.empty()) { ink.color = colorFromName(written.color); }
+			if (!written.font.empty()) { ink.font = written.font; }
+			look->inks.push_back(std::move(ink));
+		}
+		if (sprite.page)
+		{
+			const auto number = [&](const std::optional<WrittenValue>& value, const char* tag, float otherwise)
+			{
+				if (!value) { return otherwise; }
+				const std::string at = here + " > <page> > <" + tag + ">";
+				const float worth = evaluate(*value, at);
+				if (!(worth >= 0.0f)) { throw std::runtime_error(at + " is " + formatDisplayNumber(worth) + "; expected 0 or more"); }
+				return worth;
+			};
+			look->align = sprite.page->align;
+			look->method = sprite.page->method;
+			look->width = number(sprite.page->width, "width", 0.0f);
+			look->height = number(sprite.page->height, "height", 0.0f);
+			look->gap = number(sprite.page->gap, "gap", 0.0f);
+			look->apart = number(sprite.page->apart, "apart", look->apart);
+			look->rate = number(sprite.page->rate, "rate", 0.0f);
+			look->sound = sprite.page->sound;
+			if (look->align == PageAlign::Both && !(look->width > 0.0f)) { throw std::runtime_error(here + " > <page align=\"both\">: has no <width> for its lines to fill"); }
+		}
+		std::ostringstream key;
+		key << static_cast<int>(look->align) << static_cast<int>(look->method) << '|' << look->width << '|' << look->height << '|' << look->gap << '|' << look->apart;
+		for (const Ink& ink : look->inks) { key << '|' << ink.size << ',' << int{ ink.color.r } << ',' << int{ ink.color.g } << ',' << int{ ink.color.b } << ',' << ink.font; }
+		look->key = key.str();
+		return look;
+	}
+
 	std::vector<TextPiece> Evaluator::textPieces(const WrittenSprite& sprite, const std::string& where, const WrittenObject* self)
 	{
 		std::vector<TextPiece> pieces;
@@ -145,6 +189,12 @@ namespace xge
 		{
 			TextPiece piece;
 			piece.kind = written.kind;
+			piece.opens = written.opens;
+			if (!written.style.empty())
+			{
+				const auto ink = std::find_if(sprite.inks.begin(), sprite.inks.end(), [&](const WrittenSprite::Ink& each) { return each.style == written.style; });
+				piece.ink = static_cast<std::size_t>(ink - sprite.inks.begin()) + 1;
+			}
 			if (written.kind == WrittenTextPiece::Kind::Words)
 			{
 				piece.shown = written.words;
@@ -330,11 +380,18 @@ namespace xge
 				throw std::runtime_error(where + " > <text>: needs a <content> (a label), a <number>, a <letter> or a <choose>; only a group's text can leave them to its members, rows or cells");
 			}
 			picture.kind = ShapeKind::Text;
-			picture.text = joinText(textPieces(sprite, where, self));
 			const float size = evaluate(sprite.size, where);
 			if (!(size > 0.0f)) { throw std::runtime_error(where + " > <text> > <size> is " + formatDisplayNumber(size) + "; expected a number of pixels above 0"); }
 			picture.textSize = static_cast<int>(size);
 			picture.font = Name::of(sprite.font);
+			const std::vector<TextPiece> pieces = textPieces(sprite, where, self);
+			if (isPage(sprite))
+			{
+				picture.page = makePage(sprite, picture, where);
+				picture.text = joinPage(pieces);
+				if (picture.page->rate > 0.0f) { picture.lettersShown = 0; }
+			}
+			else { picture.text = joinText(pieces); }
 		}
 		else if (sprite.kind == "image")
 		{

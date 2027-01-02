@@ -33,7 +33,7 @@ namespace xge
 	// Numbers.
 	extern const Verb incVerb, decVerb, setVerb, copyVerb, countVerb, matchVerb, rankVerb, typeVerb, drawVerb;
 	// Look and sound.
-	extern const Verb becomeVerb, playVerb, silenceVerb, switchVerb, burstVerb;
+	extern const Verb becomeVerb, playVerb, silenceVerb, switchVerb, burstVerb, readVerb;
 	// Flow.
 	extern const Verb pushVerb, popVerb, enterVerb, triggerVerb, alternateVerb, passVerb, outVerb, demoVerb, fullscreenVerb, peopleVerb, undoVerb;
 	// Cells.
@@ -51,7 +51,7 @@ namespace xge
 			&chaseVerb, &flockVerb, &aimVerb, &huntVerb, &wanderVerb, &noiseVerb, &rememberVerb, &forgetVerb,
 			&dieVerb, &resetVerb, &spawnVerb, &despawnVerb, &cutVerb, &untouchableVerb, &touchableVerb, &fireVerb, &revealVerb, &dropVerb,
 			&incVerb, &decVerb, &setVerb, &copyVerb, &countVerb, &matchVerb, &rankVerb, &typeVerb, &drawVerb,
-			&becomeVerb, &playVerb, &silenceVerb, &switchVerb, &burstVerb,
+			&becomeVerb, &playVerb, &silenceVerb, &switchVerb, &burstVerb, &readVerb,
 			&pushVerb, &popVerb, &enterVerb, &triggerVerb, &alternateVerb, &passVerb, &outVerb, &demoVerb, &fullscreenVerb, &peopleVerb, &undoVerb,
 			&settleVerb, &slideVerb, &cycleVerb, &growVerb, &splitVerb, &fillVerb, &clearVerb, &collapseVerb, &fallVerb,
 			&pickVerb, &placeVerb, &takeVerb, &selectVerb, &putVerb, &callVerb, &sendVerb, &distributeVerb, &orderVerb,
@@ -134,6 +134,28 @@ namespace xge
 	static WrittenCommand readCommandHere(const XmlNode& node, const std::string& where);
 
 	Game& Doer::game() const noexcept { return executor->game; }
+
+	void tryWithOtherwise(const XmlNode& node, const std::string& where, WrittenCommand& command)
+	{
+		const std::unique_ptr<XmlNode> otherwise = findChild(&node, "otherwise");
+		if (!otherwise) { return; }
+
+		auto tried = std::make_shared<WrittenCondition>();
+		tried->tries = true;
+		tried->line = command.line;
+		const std::string here = where + " > <" + command.verb + "> > <otherwise>";
+		for (std::unique_ptr<XmlNode> each = otherwise->getFirstChild(); each != nullptr; each = each->getNextSibling())
+		{
+			tried->unheld.push_back(readCommand(*each, here));
+		}
+		if (tried->unheld.empty()) { fail(here, "is empty; leave it out"); }
+		tried->commands.push_back(std::move(command));
+
+		command = {};
+		command.verb = "condition";
+		command.line = tried->line;
+		command.test = std::move(tried);
+	}
 
 	WrittenCommand readCommand(const XmlNode& node, const std::string& where)
 	{
