@@ -217,6 +217,7 @@ namespace xge
 			if (arg == "--avoid") return 'q';
 			if (arg == "--sight") return 'K';
 			if (arg == "--screen") return 'U';
+			if (arg == "--darkness") return 'n';
 			if (arg == "--view") return 'v';
 			if (arg == "--nearby") return 'N';
 			if (arg == "--bodies") return 'Q';
@@ -278,6 +279,7 @@ namespace xge
 			case 'q': return "avoid";
 			case 'K': return "sight";
 			case 'U': return "screen";
+			case 'n': return "darkness";
 			case 'v': return "view";
 			case 'k': return "file";
 			case 'd': return "file";
@@ -565,6 +567,13 @@ namespace xge
 					throw CliError("--screen was given more than once");
 				}
 				options.screen = methodNamed(kDrawNames, "screen", value);
+				break;
+			case 'n':
+				if (options.darkness)
+				{
+					throw CliError("--darkness was given more than once");
+				}
+				options.darkness = methodNamed(kDarkNames, "darkness", value);
 				break;
 			case 'v':
 				if (options.view)
@@ -1072,6 +1081,9 @@ namespace xge
 			"                       hardware (by the window's library, the usual one, with\n"
 			"                       nothing left out of a line), whole (by the engine), changed\n"
 			"                       (only what changed) or lines (a line at a time)\n"
+			"  --darkness <name>    how every <darkness> is laid, in place of what it says:\n"
+			"                       smooth (the usual one), bands (in a few steps), dither (in\n"
+			"                       dots) or tiles (one brightness to a tile)\n"
 			"  --view <name>        how every map is shown: above (as it is, the usual one),\n"
 			"                       fronts, leaning, isometric or slanted\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"

@@ -38,9 +38,14 @@ namespace xge
 			return std::clamp(static_cast<int>((static_cast<float>(place) + 0.5f - start) / length * static_cast<float>(across)), 0, across - 1);
 		}
 
-		void lay(const std::uint8_t* from, std::uint8_t* to) noexcept
+		void multiply(const std::uint8_t* from, std::uint8_t* to) noexcept
 		{
-			const unsigned alpha = from[3];
+			for (int channel = 0; channel < 3; ++channel) { to[channel] = static_cast<std::uint8_t>((from[channel] * to[channel] + 127u) / 255u); }
+		}
+
+		void lay(const std::uint8_t* from, std::uint8_t* to, unsigned opacity) noexcept
+		{
+			const unsigned alpha = opacity == 255 ? from[3] : (from[3] * opacity + 127u) / 255u;
 			if (alpha == 0) { return; }
 			if (alpha == 255)
 			{
@@ -169,6 +174,19 @@ namespace xge
 		}
 	}
 
+	// Part of a line of one thing: the picture's pixels under it.
+	void Painter::layOn(const Item& item, int y, int left, int right)
+	{
+		const Shown& shown = item.shown;
+		const Bitmap& picture = *shown.picture;
+		const std::uint8_t* row = picture.rgba.data() + at(under(y, shown.top, shown.high, picture.height)) * at(picture.width) * 4;
+		std::uint8_t* to = frame.rgba.data() + (at(y) * at(frame.width) + at(left)) * 4;
+		const auto from = [&](int x) { return row + at(under(x, shown.left, shown.wide, picture.width)) * 4; };
+		if (shown.multiplies) { for (int x = left; x < right; ++x, to += 4) { multiply(from(x), to); } }
+		else { for (int x = left; x < right; ++x, to += 4) { lay(from(x), to, shown.opacity); } }
+		drawn += at(right - left);
+	}
+
 	bool Painter::showsOn(const Item& item, int y) const noexcept
 	{
 		return item.shown.counted == Shown::kUncounted || allowed[item.rows + at(y - item.place.top)] != 0;
@@ -186,16 +204,11 @@ namespace xge
 		for (const Item& item : items)
 		{
 			if (!overlap(item.place, patch)) { continue; }
-			const Bitmap& picture = *item.shown.picture;
 			const int left = std::max(item.place.left, patch.left);
 			const int right = std::min(item.place.right, patch.right);
 			for (int y = std::max(item.place.top, patch.top); y < std::min(item.place.bottom, patch.bottom); ++y)
 			{
-				if (!showsOn(item, y)) { continue; }
-				const std::uint8_t* row = picture.rgba.data() + at(under(y, item.shown.top, item.shown.high, picture.height)) * at(picture.width) * 4;
-				std::uint8_t* to = frame.rgba.data() + (at(y) * at(frame.width) + at(left)) * 4;
-				for (int x = left; x < right; ++x, to += 4) { lay(row + at(under(x, item.shown.left, item.shown.wide, picture.width)) * 4, to); }
-				drawn += at(right - left);
+				if (showsOn(item, y)) { layOn(item, y, left, right); }
 			}
 		}
 	}
@@ -236,12 +249,7 @@ namespace xge
 			for (const std::size_t index : crossing)
 			{
 				const Item& item = items[index];
-				if (!showsOn(item, y)) { continue; }
-				const Bitmap& picture = *item.shown.picture;
-				const std::uint8_t* row = picture.rgba.data() + at(under(y, item.shown.top, item.shown.high, picture.height)) * at(picture.width) * 4;
-				std::uint8_t* to = frame.rgba.data() + (at(y) * at(frame.width) + at(item.place.left)) * 4;
-				for (int x = item.place.left; x < item.place.right; ++x, to += 4) { lay(row + at(under(x, item.shown.left, item.shown.wide, picture.width)) * 4, to); }
-				drawn += at(item.place.right - item.place.left);
+				if (showsOn(item, y)) { layOn(item, y, item.place.left, item.place.right); }
 			}
 		}
 	}
@@ -271,7 +279,7 @@ namespace xge
 			placeBefore.erase(found);
 			const Item& before = itemsBefore[index];
 			const bool same = before.shown.picture == item.shown.picture && before.version == item.version
-				&& before.shown.left == item.shown.left && before.shown.top == item.shown.top && before.shown.wide == item.shown.wide && before.shown.high == item.shown.high;
+				&& before.shown.left == item.shown.left && before.shown.top == item.shown.top && before.shown.wide == item.shown.wide && before.shown.high == item.shown.high && before.shown.opacity == item.shown.opacity;
 			if (!same || index < furthest)
 			{
 				patches.push_back(before.place);

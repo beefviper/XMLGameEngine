@@ -10,9 +10,11 @@
 #include "engine/resources.h"
 #include "game/object.h"
 #include "picture/color.h"
+#include "play/light.h"
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -38,7 +40,8 @@ namespace xge
 	//      (PictureId::version);
 	//   5. show() each picture it is given, between clear() and display():
 	//      where and as large as it says, turned about its middle, flipped,
-	//      its colours times the tint, smoothed or with hard edges;
+	//      its colours times the tint, smoothed or with hard edges, laid
+	//      over what is there or multiplying it;
 	//   6. report keys that changed (pollEvents()) and close when asked;
 	//   7. report the mouse, in the game's pixels, and the pads (controls());
 	//   8. say how many of its pixels go to one of the game's now (fit()),
@@ -61,6 +64,7 @@ namespace xge
 			bool flipped{ false };      // left to right
 			bool smooth{ false };
 			Color tint{ 255, 255, 255, 255 };   // its alpha: how much of it is there
+			bool multiplies{ false };   // what is there is multiplied by it, not covered
 			Name of;                    // who shows it
 		};
 
@@ -118,6 +122,11 @@ namespace xge
 		// Shows what the object is made of (shownOf), a picture at a time.
 		virtual void draw(Object& object);
 
+		// Lays the dark over what has been drawn since clear(): a picture
+		// that multiplies it. `layer` tells two in one frame apart; the
+		// picture is made again only when the night is another.
+		virtual void darken(const Night& night, Vector2f size, std::size_t layer);
+
 		virtual void display() = 0;
 
 		// What has been drawn since clear(), asked for before display(): the
@@ -148,6 +157,9 @@ namespace xge
 		// colour; a text is the object's own picture, drawn again when its
 		// words or the scale change.
 		PictureId pictureOf(const Object& object);
+
+		// How much of it is seen: 0 none, 255 all.
+		static std::uint8_t opacityOf(const Object& object) noexcept { return static_cast<std::uint8_t>(std::lround(std::clamp(object.opacity, 0.0f, 1.0f) * 255.0f)); }
 
 		// The object as a graphics card is to show it: its picture as it was
 		// drawn, and how to turn and flip it. A turning drawing of lines is
@@ -261,6 +273,15 @@ namespace xge
 			float drawnAt{ 0.0f };
 		};
 		std::unordered_map<int, Round> rounds;
+
+		// The dark of each layer, as last laid.
+		struct Laid
+		{
+			Night night;
+			Vector2f size;
+			PictureId picture;
+		};
+		std::vector<Laid> nights;
 
 		float drawnScale{ 1.0f };
 		Resources ownPictures;

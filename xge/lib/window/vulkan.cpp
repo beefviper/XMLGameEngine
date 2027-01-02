@@ -219,7 +219,8 @@ namespace xge
 		VkRenderPass renderPass{ VK_NULL_HANDLE };
 		VkDescriptorSetLayout setLayout{ VK_NULL_HANDLE };
 		VkPipelineLayout pipelineLayout{ VK_NULL_HANDLE };
-		VkPipeline pipeline{ VK_NULL_HANDLE };
+		VkPipeline pipeline{ VK_NULL_HANDLE };      // over what is there
+		VkPipeline multiplying{ VK_NULL_HANDLE };   // times what is there
 		VkSampler hardEdges{ VK_NULL_HANDLE };
 		VkSampler smooth{ VK_NULL_HANDLE };
 		// Pools of sets for the pictures, each with how many it has left:
@@ -261,6 +262,7 @@ namespace xge
 				vkDestroySampler(device, hardEdges, nullptr);
 				vkDestroySampler(device, smooth, nullptr);
 				vkDestroyPipeline(device, pipeline, nullptr);
+				vkDestroyPipeline(device, multiplying, nullptr);
 				vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
 				vkDestroyDescriptorSetLayout(device, setLayout, nullptr);
 				vkDestroyRenderPass(device, renderPass, nullptr);
@@ -663,7 +665,13 @@ namespace xge
 			about.pDynamicState = &dynamic;
 			about.layout = pipelineLayout;
 			about.renderPass = renderPass;
-			const VkResult made = vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &about, nullptr, &pipeline);
+			VkResult made = vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &about, nullptr, &pipeline);
+			if (made == VK_SUCCESS)
+			{
+				over.srcColorBlendFactor = VK_BLEND_FACTOR_DST_COLOR;
+				over.dstColorBlendFactor = VK_BLEND_FACTOR_ZERO;
+				made = vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &about, nullptr, &multiplying);
+			}
 			vkDestroyShaderModule(device, vertex, nullptr);
 			vkDestroyShaderModule(device, fragment, nullptr);
 			check(made, "set up its drawing");
@@ -1071,7 +1079,9 @@ namespace xge
 		const Place place{ cornersOf(shown), { shown.tint.r / 255.0f, shown.tint.g / 255.0f, shown.tint.b / 255.0f, shown.tint.a / 255.0f }, p.gameWidth, p.gameHeight };
 		vkCmdBindDescriptorSets(p.frame, VK_PIPELINE_BIND_POINT_GRAPHICS, p.pipelineLayout, 0, 1, &picture.set, 0, nullptr);
 		vkCmdPushConstants(p.frame, p.pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(place), &place);
+		if (shown.multiplies) { vkCmdBindPipeline(p.frame, VK_PIPELINE_BIND_POINT_GRAPHICS, p.multiplying); }
 		vkCmdDraw(p.frame, 4, 1, 0, 0);
+		if (shown.multiplies) { vkCmdBindPipeline(p.frame, VK_PIPELINE_BIND_POINT_GRAPHICS, p.pipeline); }
 	}
 
 	void VulkanWindow::display()

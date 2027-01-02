@@ -113,7 +113,7 @@ namespace played
 	class Scratch
 	{
 	public:
-		Scratch(const std::string& objects, const std::string& onSpace, const std::string& more = "", const std::string& kit = "")
+		Scratch(const std::string& objects, const std::string& onSpace, const std::string& more = "", const std::string& kit = "", const std::string& afterObjects = "")
 		{
 			std::ofstream out(path);
 			out << "<game xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"../xgedef.xsd\">"
@@ -121,7 +121,7 @@ namespace played
 				"<framerate>60</framerate></window>"
 				"<variables><variable name=\"unused\">0</variable></variables>"
 				<< (kit.empty() ? std::string{} : "<objects>" + kit + "</objects>") <<
-				"<states><state name=\"playing\"><objects>" << objects << "</objects>"
+				"<states><state name=\"playing\"><objects>" << objects << "</objects>" << afterObjects <<
 				"<inputs><input button=\"space\">" << onSpace << "</input></inputs>" << more << "</state></states></game>";
 		}
 		~Scratch()

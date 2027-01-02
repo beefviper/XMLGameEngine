@@ -1,0 +1,500 @@
+<!-- stilllife.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  Still Life, an original game of light and dark: a night watchman keeps a
+  gallery until morning. The statues stand still while the torch is on them,
+  and creep off their plinths when it is not. Walk up to one in the light of
+  the torch to send it back, for 10 points times the night. One that gets to
+  the watchman in the dark costs a try. With the morning come 100 points times
+  the night, and the next one, in which they are quicker.
+
+  W A S D or the arrows walk and turn the torch, Space held keeps it pointing
+  where it points, 1 starts, Space plays again, Pause pauses.
+
+  How it is written:
+  * The gallery's <darkness> is a number, status.dark, which goes down as the
+    morning comes, and darkblue, so that it is never quite black. The labels,
+    the windows and the watchman are its <bright> ones.
+  * The torch is a <light> with an <angle>, a <color> and a <past>: the pillars
+    throw shadows. The watchman's <sight> is as wide and a little shorter, and
+    <seen /> asks a statue whether it is in it. Nothing in the rules knows of
+    the light itself.
+  * A statue has patience, each its own, which runs out while it is out of the
+    light; then it steps down.
+  * The candles are a <light> with a <flicker>. They hold no statue.
+  * Dust where a statue was fades by its <opacity>.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Still Life">
+    <width>800</width>
+    <height>600</height>
+    <background>black</background>
+  </window>
+  <variables>
+    <variable name="walk">95</variable>
+    <!-- how long a night is, in seconds -->
+    <variable name="nightlong">60</variable>
+    <!-- how long a statue takes for lit what was just now -->
+    <variable name="afterglow">0.4</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>64</size><color>gold</color></style>
+    <style name="prompt"><size>28</size></style>
+    <style name="help"><size>19</size><color>lightgrey</color></style>
+    <style name="hud"><size>22</size></style>
+  </styles>
+  <objects>
+    <object name="dust">
+      <sprite><circle><radius>16</radius><color>white</color></circle></sprite>
+      <opacity>0.6</opacity>
+      <timers>
+        <timer>
+          <every>0.05</every>
+          <set variable="dust.opacity"><subtract><value>dust.opacity</value><value>0.04</value></subtract></set>
+          <condition variable="opacity"><atmost>0.02</atmost><despawn /></condition>
+        </timer>
+      </timers>
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="again" class="label">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>STILL LIFE</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-130</offset></centered></y></position>
+        </object>
+        <group name="help">
+          <rows>4</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-40</offset></centered></y></position>
+          <row number="1"><sprite><text><content>keep the gallery until morning: w a s d or the arrows walk</content></text></sprite></row>
+          <row number="2"><sprite><text><content>the statues move when your torch is not on them</content></text></sprite></row>
+          <row number="3"><sprite><text><content>walk up to one in its light to send it back</content></text></sprite></row>
+          <row number="4"><sprite><text><content>space held keeps the torch where it points</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>120</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <action name="next">
+              <inc variable="status.night" />
+              <set variable="status.left">nightlong</set>
+              <set variable="status.pace"><add><value>22</value><value><multiply><value>6</value><value>status.night</value></multiply></value></add></set>
+              <trigger action="calm" />
+              <play sound="strike" />
+            </action>
+            <!-- every statue on its plinth, the watchman in the middle -->
+            <action name="calm">
+              <reset object="statues" />
+              <reset object="watchman" />
+            </action>
+            <action name="caught">
+              <play sound="caught" />
+              <dec variable="status.tries" />
+              <trigger action="calm" />
+            </action>
+            <action name="morning">
+              <inc variable="status.score"><multiply><value>100</value><value>status.night</value></multiply></inc>
+              <play sound="morning" />
+              <trigger action="next" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="night">0</variable>
+            <variable name="tries">3</variable>
+            <variable name="left">nightlong</variable>
+            <variable name="hours">6</variable>
+            <variable name="dark">0.9</variable>
+            <variable name="pace">28</variable>
+          </variables>
+          <timers>
+            <!-- as dark as it gets until half the night is over, then lighter and lighter -->
+            <timer>
+              <every>0.1</every>
+              <dec variable="status.left">0.1</dec>
+              <set variable="status.hours"><ceiling><value><divide><value>status.left</value><value>10</value></divide></value></ceiling></set>
+              <set variable="status.dark"><smallest><value>0.9</value><value><add><value>0.3</value><value><multiply><value>0.02</value><value>status.left</value></multiply></value></add></value></smallest></set>
+            </timer>
+          </timers>
+        </object>
+        <object name="floor">
+          <sprite><bitmap from="floor" /></sprite>
+          <position><x>0</x><y>0</y></position>
+        </object>
+        <object name="ledge" class="wall">
+          <sprite><rectangle><width>800</width><height>40</height><color>grey</color></rectangle></sprite>
+          <position><x>0</x><y>34</y></position>
+          <collisions />
+        </object>
+        <group name="windows" class="window">
+          <columns>4</columns>
+          <padding><x>130</x></padding>
+          <sprite name="night"><rectangle><width>70</width><height>24</height><color>darkblue</color></rectangle></sprite>
+          <sprite name="dawn"><rectangle><width>70</width><height>24</height><color>purple</color></rectangle></sprite>
+          <sprite name="sunrise"><rectangle><width>70</width><height>24</height><color>orange</color></rectangle></sprite>
+          <position><x>65</x><y>42</y></position>
+          <timers>
+            <timer sprite="night"><every>0.5</every><condition object="status" variable="left"><below>20</below><become sprite="dawn" /></condition></timer>
+            <timer sprite="dawn"><every>0.5</every><condition object="status" variable="left"><below>10</below><become sprite="sunrise" /></condition></timer>
+            <timer sprite="sunrise"><every>0.5</every><condition object="status" variable="left"><above>20</above><become sprite="night" /></condition></timer>
+          </timers>
+        </group>
+        <group name="pillars" class="wall">
+          <sprite><bitmap from="pillar" /></sprite>
+          <collisions />
+          <member name="pillar1"><position><x>200</x><y>190</y></position></member>
+          <member name="pillar2"><position><x>380</x><y>160</y></position></member>
+          <member name="pillar3"><position><x>560</x><y>190</y></position></member>
+          <member name="pillar4"><position><x>200</x><y>430</y></position></member>
+          <member name="pillar5"><position><x>380</x><y>470</y></position></member>
+          <member name="pillar6"><position><x>560</x><y>430</y></position></member>
+        </group>
+        <group name="plinths">
+          <sprite><rectangle><width>44</width><height>44</height><color>brown</color></rectangle></sprite>
+          <member name="plinth1"><position><x>40</x><y>110</y></position></member>
+          <member name="plinth2"><position><x>716</x><y>110</y></position></member>
+          <member name="plinth3"><position><x>40</x><y>520</y></position></member>
+          <member name="plinth4"><position><x>716</x><y>520</y></position></member>
+          <member name="plinth5"><position><x>30</x><y>310</y></position></member>
+          <member name="plinth6"><position><x>726</x><y>310</y></position></member>
+        </group>
+        <group name="candles">
+          <sprite><rectangle><width>6</width><height>10</height><color>yellow</color></rectangle></sprite>
+          <light>95<color>orange</color><flicker>0.18</flicker><past class="wall" /></light>
+          <member name="candle1"><position><x>300</x><y>90</y></position></member>
+          <member name="candle2"><position><x>494</x><y>90</y></position></member>
+          <member name="candle3"><position><x>397</x><y>560</y></position></member>
+        </group>
+        <group name="statues" class="statue">
+          <sprite name="posed"><bitmap from="posed" /></sprite>
+          <sprite name="out"><bitmap from="reaching" /></sprite>
+          <velocity><x>0</x><y>0</y></velocity>
+          <collisions>
+            <collision edge="all"><stick /></collision>
+            <collision class="wall"><stick /></collision>
+            <collision object="watchman" sprite="out"><trigger action="touch" /></collision>
+          </collisions>
+          <actions>
+            <action name="touch">
+              <condition>
+                <condition who="self" variable="lit"><above>0</above><trigger action="back" /></condition>
+                <otherwise><trigger object="status" action="caught" /></otherwise>
+              </condition>
+            </action>
+            <action name="back">
+              <fire object="dust" />
+              <inc variable="status.score"><multiply><value>10</value><value>status.night</value></multiply></inc>
+              <play sound="back" />
+              <reset />
+              <become sprite="posed" />
+              <set who="self" variable="patience">10</set>
+            </action>
+          </actions>
+          <variables>
+            <!-- how much longer out of the light before it steps down, and how
+                 lately it was in it -->
+            <variable name="patience">3</variable>
+            <variable name="lit">0</variable>
+          </variables>
+          <timers>
+            <timer sprite="posed">
+              <every>0.1</every>
+              <condition>
+                <condition><seen object="watchman" /><stop /></condition>
+                <otherwise><dec who="self" variable="patience">0.1</dec></otherwise>
+              </condition>
+              <condition who="self" variable="patience"><atmost>0</atmost><become sprite="out" /><play sound="scrape" /></condition>
+            </timer>
+            <timer sprite="out">
+              <every>0.05</every>
+              <condition>
+                <condition><seen object="watchman" /><stop /><set who="self" variable="lit">afterglow</set></condition>
+                <otherwise>
+                  <dec who="self" variable="lit">0.05</dec>
+                  <chase object="watchman">status.pace<avoid class="wall"><tile>20</tile></avoid></chase>
+                </otherwise>
+              </condition>
+            </timer>
+          </timers>
+          <member name="statue1"><position><x>50</x><y>116</y></position><variables><variable name="patience">7</variable></variables></member>
+          <member name="statue2"><position><x>726</x><y>116</y></position><variables><variable name="patience">2</variable></variables></member>
+          <member name="statue3"><position><x>50</x><y>526</y></position><variables><variable name="patience">4</variable></variables></member>
+          <member name="statue4"><position><x>726</x><y>526</y></position><variables><variable name="patience">9</variable></variables></member>
+          <member name="statue5"><position><x>40</x><y>316</y></position><variables><variable name="patience">14</variable></variables></member>
+          <member name="statue6"><position><x>736</x><y>316</y></position><variables><variable name="patience">18</variable></variables></member>
+        </group>
+        <object name="watchman" class="watchman">
+          <sprite><bitmap from="watchman" /></sprite>
+          <position><x>388</x><y>320</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <heading>90</heading>
+          <light>250<angle>70</angle><color>peach</color><past class="wall" /></light>
+          <sight><angle>70</angle><reach>225</reach><past class="wall" /></sight>
+          <collisions>
+            <collision edge="all"><stick /></collision>
+            <collision class="wall"><stick /></collision>
+          </collisions>
+          <actions>
+            <action name="up"><move direction="up">walk</move></action>
+            <action name="down"><move direction="down">walk</move></action>
+            <action name="left"><move direction="left">walk</move></action>
+            <action name="right"><move direction="right">walk</move></action>
+            <action name="keep"><set variable="watchman.kept">1</set></action>
+            <action name="letgo"><set variable="watchman.kept">0</set></action>
+            <!-- the torch goes the way the watchman does -->
+            <action name="point">
+              <condition>
+                <condition variable="velocity.x">
+                  <above>0</above>
+                  <condition variable="velocity.y"><below>0</below><set variable="watchman.heading">45</set></condition>
+                  <condition variable="velocity.y"><above>0</above><set variable="watchman.heading">135</set></condition>
+                  <otherwise><set variable="watchman.heading">90</set></otherwise>
+                </condition>
+                <condition variable="velocity.x">
+                  <below>0</below>
+                  <condition variable="velocity.y"><below>0</below><set variable="watchman.heading">315</set></condition>
+                  <condition variable="velocity.y"><above>0</above><set variable="watchman.heading">225</set></condition>
+                  <otherwise><set variable="watchman.heading">270</set></otherwise>
+                </condition>
+                <condition variable="velocity.y"><below>0</below><set variable="watchman.heading">0</set></condition>
+                <condition variable="velocity.y"><above>0</above><set variable="watchman.heading">180</set></condition>
+              </condition>
+            </action>
+          </actions>
+          <variables>
+            <variable name="kept">0</variable>
+          </variables>
+          <timers>
+            <timer>
+              <every>0.05</every>
+              <condition variable="kept"><equal>0</equal><trigger action="point" /></condition>
+            </timer>
+          </timers>
+        </object>
+        <object name="scorelabel" class="label">
+          <sprite><text style="hud"><content>score </content><number>status.score</number></text></sprite>
+          <position><x>16</x><y>4</y></position>
+        </object>
+        <object name="trieslabel" class="label">
+          <sprite><text style="hud"><content>tries </content><number>status.tries</number></text></sprite>
+          <position><x>240</x><y>4</y></position>
+        </object>
+        <object name="nightlabel" class="label">
+          <sprite><text style="hud"><content>night </content><number>status.night</number></text></sprite>
+          <position><x>400</x><y>4</y></position>
+        </object>
+        <object name="hourslabel" class="label">
+          <sprite><text style="hud"><content>hours to morning </content><number>status.hours</number></text></sprite>
+          <position><x>560</x><y>4</y></position>
+        </object>
+      </objects>
+      <darkness>status.dark<color>darkblue</color><bright class="label" /><bright class="window" /><bright class="watchman" /></darkness>
+      <inputs>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="watchman" action="up" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="watchman" action="down" /></input>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="watchman" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="watchman" action="right" /></input>
+        <input><button>space</button><button>pad1.a</button><trigger object="watchman" action="keep" /></input>
+        <input on="release"><button>space</button><button>pad1.a</button><trigger object="watchman" action="letgo" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="tries"><atmost>0</atmost><push state="over" /></condition>
+        <condition object="status" variable="night"><equal>0</equal><trigger object="status" action="next" /></condition>
+        <condition object="status" variable="left"><atmost>0</atmost><trigger object="status" action="morning" /></condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>ONE STATUE MORE</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="scrape" wave="noise"><volume>0.2</volume><note pitch="C2">0.25</note></sound>
+    <sound name="back" wave="triangle"><volume>0.4</volume><note pitch="G4">0.06</note><note pitch="C5">0.1</note></sound>
+    <sound name="caught"><volume>0.4</volume><note pitch="A4" to="A2">0.5</note></sound>
+    <sound name="strike" wave="triangle"><volume>0.4</volume><note pitch="C4">0.3</note><note pitch="G3">0.5</note></sound>
+    <sound name="morning" wave="triangle"><volume>0.4</volume><note pitch="C5">0.1</note><note pitch="E5">0.1</note><note pitch="G5">0.1</note><note pitch="C6">0.3</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="posed">
+      <row>....****....</row>
+      <row>...******...</row>
+      <row>...*g**g*...</row>
+      <row>...******...</row>
+      <row>....****....</row>
+      <row>..********..</row>
+      <row>.**********.</row>
+      <row>.**g****g**.</row>
+      <row>.**g****g**.</row>
+      <row>..*g****g*..</row>
+      <row>...******...</row>
+      <row>...******...</row>
+      <row>...**gg**...</row>
+      <row>...**gg**...</row>
+      <row>..gg*gg*gg..</row>
+      <row>..gggggggg..</row>
+      <scale>2</scale>
+      <color>lightgrey</color>
+      <color char="g">grey</color>
+    </bitmap>
+    <bitmap name="reaching">
+      <row>.**......**.</row>
+      <row>.**.****.**.</row>
+      <row>.**********.</row>
+      <row>.***g**g***.</row>
+      <row>..********..</row>
+      <row>...******...</row>
+      <row>...******...</row>
+      <row>...******...</row>
+      <row>...******...</row>
+      <row>...******...</row>
+      <row>...******...</row>
+      <row>..*******...</row>
+      <row>..***g***...</row>
+      <row>..**..***...</row>
+      <row>.gg.....gg..</row>
+      <row>.ggg...ggg..</row>
+      <scale>2</scale>
+      <color>white</color>
+      <color char="g">grey</color>
+    </bitmap>
+    <bitmap name="watchman">
+      <row>.......yy.</row>
+      <row>.......gg.</row>
+      <row>.......ss.</row>
+      <row>...kkk.bb.</row>
+      <row>..kkkkkbb.</row>
+      <row>.bkkkkkbb.</row>
+      <row>.bbkkkbbb.</row>
+      <row>.bbbbbbbb.</row>
+      <row>.bbbbbbb..</row>
+      <row>..bbbbb...</row>
+      <scale>2</scale>
+      <color char="k">black</color>
+      <color char="b">blue</color>
+      <color char="g">grey</color>
+      <color char="y">yellow</color>
+      <color char="s">peach</color>
+    </bitmap>
+    <bitmap name="pillar">
+      <row>gggggggggggggggggggg</row>
+      <row>gggggggggggggggggggg</row>
+      <row>ggggggg******ggggggg</row>
+      <row>ggggg**********ggggg</row>
+      <row>gggg************gggg</row>
+      <row>ggg**************ggg</row>
+      <row>ggg**************ggg</row>
+      <row>gg****************gg</row>
+      <row>gg****************gg</row>
+      <row>gg****************gg</row>
+      <row>gg****************gg</row>
+      <row>gg****************gg</row>
+      <row>gg****************gg</row>
+      <row>ggg**************ggg</row>
+      <row>ggg**************ggg</row>
+      <row>gggg************gggg</row>
+      <row>ggggg**********ggggg</row>
+      <row>ggggggg******ggggggg</row>
+      <row>gggggggggggggggggggg</row>
+      <row>gggggggggggggggggggg</row>
+      <scale>2</scale>
+      <color>lightgrey</color>
+      <color char="g">grey</color>
+    </bitmap>
+    <bitmap name="floor">
+      <row>d*d*d*d*d*d*d*d*d*d*</row>
+      <row>*d*d*d*d*d*d*d*d*d*d</row>
+      <row>d*d*d*d*d*d*d*d*d*d*</row>
+      <row>*d*d*d*d*d*d*d*d*d*d</row>
+      <row>d*d*d*d*d*d*d*d*d*d*</row>
+      <row>*d*d*d*d*d*d*d*d*d*d</row>
+      <row>d*d*d*d*d*d*d*d*d*d*</row>
+      <row>*d*d*d*d*d*d*d*d*d*d</row>
+      <row>d*d*d*d*d*d*d*d*d*d*</row>
+      <row>*d*d*d*d*d*d*d*d*d*d</row>
+      <row>d*d*d*d*d*d*d*d*d*d*</row>
+      <row>*d*d*d*d*d*d*d*d*d*d</row>
+      <row>d*d*d*d*d*d*d*d*d*d*</row>
+      <row>*d*d*d*d*d*d*d*d*d*d</row>
+      <row>d*d*d*d*d*d*d*d*d*d*</row>
+      <scale>40</scale>
+      <color>grey</color>
+      <color char="d">darkgrey</color>
+    </bitmap>
+  </pictures>
+  <demo>
+    <seed>3</seed>
+    <seconds>34</seconds>
+    <press button="num1">0.50</press>
+    <release button="num1">0.60</release>
+    <press button="s">13.50</press>
+    <press button="a">13.50</press>
+    <release button="s">20.50</release>
+    <press button="w">20.50</press>
+    <release button="w">21.50</release>
+    <release button="a">21.50</release>
+    <press button="d">21.50</press>
+    <press button="w">23.00</press>
+    <release button="w">24.00</release>
+    <press button="s">24.00</press>
+    <release button="s">30.50</release>
+    <release button="d">30.50</release>
+    <press button="w">30.50</press>
+    <press button="a">30.50</press>
+    <release button="w">33.70</release>
+    <release button="a">33.70</release>
+  </demo>
+</game>

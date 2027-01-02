@@ -53,6 +53,28 @@ namespace xge
 		return *laidPictures;
 	}
 
+	void Window::darken(const Night& night, Vector2f size, std::size_t layer)
+	{
+		if (nights.size() <= layer) { nights.resize(layer + 1); }
+		Laid& laidNow = nights[layer];
+		if (!laidNow.picture || laidNow.night != night || laidNow.size != size)
+		{
+			laidNow.night = night;
+			laidNow.size = size;
+			gamePictures->redraw(laidNow.picture, [&](Bitmap& bitmap) { paintNight(night, size, bitmap); });
+		}
+		const auto cell = static_cast<float>(night.cell());
+		Shown dark;
+		dark.picture = laidNow.picture;
+		dark.size = Vector2f{ static_cast<float>(dark.picture->width), static_cast<float>(dark.picture->height) } * cell;
+		dark.smooth = night.way == DarkWay::Smooth;
+		dark.multiplies = true;
+		static const Name theDark = Name::of("the dark");
+		dark.of = theDark;
+		ready(dark);
+		show(dark);
+	}
+
 	void Window::draw(Object& object)
 	{
 		for (const Shown& shown : shownOf(object)) { show(shown); }
@@ -69,6 +91,7 @@ namespace xge
 		whole.flipped = object.mirror.flipped;
 		whole.smooth = object.drawnAtScale();
 		whole.of = object.name;
+		whole.tint.a = opacityOf(object);
 
 		const Turnable* drawing = object.turningDrawing();
 		if (!drawing)
@@ -77,6 +100,14 @@ namespace xge
 			return showing;
 		}
 
+		// Lines cross each other, and a round end its bar: seen through, they
+		// are one picture, turned by the engine.
+		if (!drawing->lines.empty() && whole.tint.a < 255)
+		{
+			whole.picture = pictureOf(object);
+			showing.push_back(whole);
+			return showing;
+		}
 		whole.degrees = static_cast<float>(std::max(object.drawn.turnedDegrees, 0));
 		if (!drawing->lines.empty())
 		{

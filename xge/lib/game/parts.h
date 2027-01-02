@@ -59,7 +59,7 @@ namespace xge
 		Store<Object::Swing> swings;
 		Store<Object::Sway> sways;
 		Store<Object::Word> words;
-		Store<Object::LightPast> lightPasts;
+		Store<Object::Lamp> lamps;
 		Store<Object::Sight> sights;
 		Store<Object::Memory> memories;
 		Store<Object::MapPlace> mapPlaces;

@@ -8,14 +8,40 @@
 #include "game/command.h"
 #include "engine/keys.h"
 #include "game/object.h"
+#include "play/light.h"
 
+#include <algorithm>
 #include <array>
 #include <string>
 #include <vector>
 #include <map>
+#include <optional>
 
 namespace xge
 {
+	// The <darkness> of a state or a scene, as written: how dark it is (a
+	// number, or the name of one), what color the dark is, and the classes
+	// it leaves as they are.
+	struct WrittenDarkness
+	{
+		int line{ 0 };
+		std::string amount;
+		std::string color;
+		std::vector<std::string> bright;
+		DarkWay way{ DarkWay::Smooth };
+		DarkGrain grain;
+	};
+
+	struct Darkness
+	{
+		std::string amount;
+		Color color{ 0, 0, 0, 255 };
+		std::vector<Name> bright;
+		DarkWay way{ DarkWay::Smooth };
+		DarkGrain grain;
+		bool leaves(Name objClass) const noexcept { return std::find(bright.begin(), bright.end(), objClass) != bright.end(); }
+	};
+
 	// A <scene> as written: its name inside its state, the earlier scene it
 	// is from= (or empty), its <ways> (each a name and the scene it leads to,
 	// as written), its own <variables>, its objects (those of the scene it is
@@ -31,6 +57,7 @@ namespace xge
 		std::vector<WrittenObject> objects;
 		std::vector<WrittenCondition> conditions;
 		std::vector<WrittenTimer> timers;
+		std::optional<WrittenDarkness> darkness;
 	};
 
 	// The moments of a key an <input> can answer, as on= names them:
@@ -91,6 +118,7 @@ namespace xge
 
 		// The states it draws still underneath its own (<show state="..." />).
 		std::vector<std::string> showStates;
+		std::optional<WrittenDarkness> darkness;
 
 		// <music sound="..." />: its own sound ("" for none).
 		std::string music;
@@ -119,6 +147,7 @@ namespace xge
 		std::map<Name, Name> ways; // a way's name: the path of the scene it leads to
 		std::vector<Condition> conditions;
 		std::vector<Timer> timers;
+		std::optional<Darkness> darkness;
 	};
 
 	class State
@@ -156,6 +185,7 @@ namespace xge
 
 		// The states drawn still underneath it (WrittenState::showStates).
 		std::vector<Name> showStates;
+		std::optional<Darkness> darkness;
 
 		// Its music (<music sound="..." />, "" for none): a loop plays while
 		// this is the current state, a sound that does not loop plays as it

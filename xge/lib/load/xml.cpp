@@ -984,8 +984,8 @@ namespace xge
 		}
 
 		// An object's <pull>s and its <seek>, each naming what with object=.
-		// A <light>: how far it reaches, then a <past class> for each class
-		// it does not shine through.
+		// A <light>: how far it reaches, then its <angle>, <color> and
+		// <flicker>, and a <past class> for each class it does not shine through.
 		void readLight(const XmlNode& light, WrittenObject& writtenObject, const std::string& where)
 		{
 			const std::string here = where + " > <light>";
@@ -996,13 +996,19 @@ namespace xge
 			}
 			writtenObject.lightWay = readNamed(light, "method", kSightNames, SightWay::Line, here);
 			writtenObject.writtenLightTile = readSightTile(light, writtenObject.lightWay, here);
-			if (writtenObject.lightPast.empty())
+			if (writtenObject.lightPast.empty() && !light.getAttribute("method").empty()) { fail(here, "says how it looks for what is in the way, and nothing is; it needs a <past class=\"...\" />"); }
+			const auto angle = findChild(&light, "angle");
+			const auto color = findChild(&light, "color");
+			const auto flicker = findChild(&light, "flicker");
+			writtenObject.writtenLightAngle = angle ? std::optional<WrittenValue>(readValue(*angle, here + " > <angle>")) : std::nullopt;
+			writtenObject.lightColor = color ? readText(*color) : std::string();
+			writtenObject.writtenFlicker = flicker ? std::optional<WrittenValue>(readValue(*flicker, here + " > <flicker>")) : std::nullopt;
+			if (writtenObject.lightPast.empty() && !angle && !color && !flicker) { writtenObject.writtenLight = readValue(light, here); }
+			else
 			{
-				if (!light.getAttribute("method").empty()) { fail(here, "says how it looks for what is in the way, and nothing is; it needs a <past class=\"...\" />"); }
-				writtenObject.writtenLight = readValue(light, here);
-				return;
+				writtenObject.writtenLight = readLeadValue(light, { "past", "tile", "angle", "color", "flicker" },
+					"how far it reaches, then any of <angle>, <color>, <flicker>, and a <past class=\"...\" /> for each class it does not shine through, with a <tile> if wanted", here);
 			}
-			writtenObject.writtenLight = readLeadValue(light, { "past", "tile" }, "how far it reaches, then a <past class=\"...\" /> for each class it does not shine through, and a <tile> if wanted", here);
 		}
 
 		// A <sight>: its <angle>, <reach>, <past>s and <color>, each if given.
@@ -2318,6 +2324,7 @@ namespace xge
 			{ "pull", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.writtenPulls.emplace_back(node.getAttribute("object"), readValue(node, where + " > <pull>")); } },
 			{ "seek", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.seekTarget = node.getAttribute("object"); into.writtenSeek = readValue(node, where + " > <seek>"); } },
 			{ "light", readLight },
+			{ "opacity", [](const XmlNode& node, WrittenObject& writtenObject, const std::string& where) { writtenObject.writtenOpacity = readValue(node, where + " > <opacity>"); } },
 			{ "sight", readSight },
 			{ "dark", [](const XmlNode& node, WrittenObject& into, const std::string&) { into.dark = readText(node); } },
 			{ "altitude", readAltitude },
@@ -3497,6 +3504,40 @@ namespace xge
 
 		// A state's <show>s, in order: <show object="..."> names one object (or
 		// group), <show state="..."> a state drawn still underneath.
+		// A state's or a scene's <darkness>, if it has one: how dark, then its
+		// <color>, the <bright class>es it leaves and the grain of its method.
+		std::optional<WrittenDarkness> readDarkness(const Children& children, const std::string& where)
+		{
+			const XmlNode* node = children.find("darkness");
+			if (!node) { return std::nullopt; }
+			const std::string here = where + " > <darkness>";
+			WrittenDarkness darkness;
+			darkness.line = node->line();
+			const WrittenValue amount = readLeadValue(*node, { "color", "bright", "bands", "dot", "tile" }, "how dark it is, from 0 to 1, or the name of a number, then any of <color> and <bright class=\"...\" />", here);
+			if (amount.kind != WrittenValue::Kind::Expression) { fail(here, "takes a number from 0 to 1, or the name of one"); }
+			darkness.amount = amount.text;
+			darkness.way = readNamed(*node, "method", kDarkNames, DarkWay::Smooth, here);
+			const auto grainOf = [&](const XmlNode& grain, DarkWay way, int most)
+			{
+				const std::string tag = grain.getName();
+				if (darkness.way != way) { fail(here, "has a <" + tag + ">, which is for method=\"" + std::string(nameOfWay(way)) + "\" alone"); }
+				const float size = readPlainNumber(grain, here + " > <" + tag + ">");
+				if (!(size >= 1.0f && size <= static_cast<float>(most)) || size != std::floor(size)) { fail(here, "has a <" + tag + "> of " + readText(grain) + "; expected a whole number from 1 to " + std::to_string(most)); }
+				return static_cast<int>(size);
+			};
+			constexpr int kLargest = 1000;
+			for (std::unique_ptr<XmlNode> child = node->getFirstChild(); child != nullptr; child = child->getNextSibling())
+			{
+				const std::string tag = child->getName();
+				if (tag == "color") { darkness.color = readText(*child); }
+				else if (tag == "bright") { darkness.bright.push_back(requireAttribute(*child, "class", here + " > <bright>")); }
+				else if (tag == "bands") { darkness.grain.bands = grainOf(*child, DarkWay::Bands, DarkGrain::kMostBands); }
+				else if (tag == "dot") { darkness.grain.dot = grainOf(*child, DarkWay::Dither, kLargest); }
+				else if (tag == "tile") { darkness.grain.tile = grainOf(*child, DarkWay::Tiles, kLargest); }
+			}
+			return darkness;
+		}
+
 		void readShows(const XmlNode& node, const std::string& where, std::vector<std::string>& out, std::vector<std::string>& states)
 		{
 			for (std::unique_ptr<XmlNode> show = node.getFirstChild(); show != nullptr; show = show->getNextSibling())
@@ -3790,6 +3831,7 @@ namespace xge
 				}
 
 				readVariables(parts.find("variables"), where + " > <variables>", scene.variables);
+				scene.darkness = readDarkness(parts, where);
 
 				if (const XmlNode* objects = parts.find("objects"))
 				{
@@ -3929,6 +3971,7 @@ namespace xge
 			{
 				readShows(*shows, where + " > <shows>", writtenState.show, writtenState.showStates);
 			}
+			writtenState.darkness = readDarkness(children, where);
 
 			// <music sound="..." /> (optional)
 			if (const XmlNode* music = children.find("music"))

@@ -41,7 +41,15 @@ namespace xge
 		// stretched over its size, as a window draws it.
 		const Vector2f size = object.pictureSize();
 		painting.show({ pictureOf(object), std::floor(object.position.x) * scale, std::floor(object.position.y) * scale, size.x * scale, size.y * scale,
-			static_cast<std::uint64_t>(object.id.index) << 32 | object.id.generation, countedBy ? countedBy(object) : Painter::Shown::kUncounted });
+			static_cast<std::uint64_t>(object.id.index) << 32 | object.id.generation, countedBy ? countedBy(object) : Painter::Shown::kUncounted, opacityOf(object) });
+	}
+
+	// Only what no object shows comes this way: the dark.
+	void PictureWindow::show(const Shown& shown)
+	{
+		constexpr std::uint64_t kNoObject = std::uint64_t{ 0xffffffff } << 32;
+		painting.show({ shown.picture, shown.position.x * scale, shown.position.y * scale, shown.size.x * scale, shown.size.y * scale,
+			kNoObject | shown.picture.index(), Painter::Shown::kUncounted, shown.tint.a, shown.multiplies });
 	}
 
 	void limit(PictureWindow& picture, Game& game)

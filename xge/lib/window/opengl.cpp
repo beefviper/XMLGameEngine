@@ -196,6 +196,7 @@ namespace xge
 	{
 		const unsigned int texture = textureOf(shown);
 		const std::array<Vector2f, 4> corners = cornersOf(shown);
+		if (shown.multiplies) { glBlendFunc(GL_DST_COLOR, GL_ZERO); }
 		glBindTexture(GL_TEXTURE_2D, texture);
 		glColor4ub(shown.tint.r, shown.tint.g, shown.tint.b, shown.tint.a);
 		glBegin(GL_TRIANGLE_STRIP);
@@ -204,6 +205,7 @@ namespace xge
 		glTexCoord2f(0.0f, 1.0f); glVertex2f(corners[2].x, corners[2].y);
 		glTexCoord2f(1.0f, 1.0f); glVertex2f(corners[3].x, corners[3].y);
 		glEnd();
+		if (shown.multiplies) { glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); }
 	}
 
 	float OpenGLWindow::fit() const

@@ -106,6 +106,7 @@ namespace xge
 		}
 		checkDemo();
 		checkScreen();
+		checkDarkness();
 		checkTime(summed);
 
 		for (const auto& state : states)
@@ -1401,6 +1402,36 @@ namespace xge
 			}
 			const bool digits = most.number.find_first_not_of("0123456789") == std::string::npos;
 			if (!digits && !numberNow(most.number)) { throw std::runtime_error(where + ": '" + most.number + "' is no whole number, and names none"); }
+		}
+	}
+
+	// Each <darkness> says how dark by a number there is, and leaves classes
+	// some object has.
+	void Game::checkDarkness()
+	{
+		const auto check = [&](const std::optional<Darkness>& darkness, const std::string& of)
+		{
+			if (!darkness) { return; }
+			const std::string where = of + " > <darkness>";
+			if (!numberNow(darkness->amount))
+			{
+				std::size_t used = 0;
+				try { (void)std::stof(darkness->amount, &used); }
+				catch (const std::exception&) { used = 0; }
+				if (used == 0 || used != darkness->amount.size()) { throw std::runtime_error(where + ": '" + darkness->amount + "' is no number, and names none"); }
+			}
+			for (const Name objClass : darkness->bright)
+			{
+				if (std::none_of(objects.begin(), objects.end(), [&](const Object& object) { return object.objClass == objClass; }))
+				{
+					throw std::runtime_error(where + " > <bright class=\"" + objClass.str() + "\" />: no object has that class");
+				}
+			}
+		};
+		for (const State& state : states)
+		{
+			check(state.darkness, "state '" + state.name.str() + "'");
+			for (const Scene& scene : state.scenes) { check(scene.darkness, "scene '" + scene.name.str() + "'"); }
 		}
 	}
 

@@ -480,13 +480,47 @@ namespace xge
 			if (tile < 1.0f) { throw std::runtime_error(here + ": <tile> is " + formatDisplayNumber(tile) + " pixels; expected 1 or more"); }
 			return tile;
 		};
+		// Half to each side of the way it faces, so it has to face one.
+		const auto angleOf = [&](const WrittenValue& written, const std::string& here)
+		{
+			const float angle = evaluate(written, here + " > <angle>");
+			if (!(angle >= 0.0f && angle <= 360.0f)) { throw std::runtime_error(here + ": <angle> is " + formatDisplayNumber(angle) + "; expected 0 up to 360 degrees"); }
+			if (writtenObject.facing.empty() && !writtenObject.writtenHeading) { throw std::runtime_error(here + ": <angle> is half to each side of the way it faces, and it faces none; it needs a <facing> or a <heading>"); }
+			return angle;
+		};
+		const auto shareOf = [&](const WrittenValue& written, const std::string& here)
+		{
+			const float share = evaluate(written, here);
+			if (!(share >= 0.0f && share <= 1.0f)) { throw std::runtime_error(here + " is " + formatDisplayNumber(share) + "; expected 0 up to 1"); }
+			return share;
+		};
+		if (writtenObject.writtenOpacity)
+		{
+			object.opacity = shareOf(*writtenObject.writtenOpacity, where + " > <opacity>");
+			startFor(object).opacity = object.opacity;
+		}
 		if (writtenObject.writtenLight)
 		{
 			object.light = evaluate(*writtenObject.writtenLight, where + " > <light>");
 			if (object.light < 0.0f) { throw std::runtime_error(where + ": <light> reaches " + formatDisplayNumber(object.light) + " pixels; expected 0 or more"); }
 			startFor(object).light = object.light;
-			if (!writtenObject.lightPast.empty()) { parts->lightPasts.add(object.id, parts->orderOf(object.id), { NameStore::program().of(writtenObject.lightPast),
-				givenSight().value_or(writtenObject.lightWay), sightTile(writtenObject.writtenLightTile, where + " > <light>") }); }
+			if (!writtenObject.lightPast.empty() || writtenObject.writtenLightAngle || !writtenObject.lightColor.empty() || writtenObject.writtenFlicker)
+			{
+				const std::string here = where + " > <light>";
+				Object::Lamp lamp;
+				lamp.shines.reach = std::numeric_limits<float>::max();   // its reach is the light's
+				lamp.shines.past = NameStore::program().of(writtenObject.lightPast);
+				lamp.shines.way = lamp.shines.past.empty() ? SightWay::Line : givenSight().value_or(writtenObject.lightWay);
+				lamp.shines.tile = sightTile(writtenObject.writtenLightTile, here);
+				if (writtenObject.writtenLightAngle) { lamp.shines.angle = angleOf(*writtenObject.writtenLightAngle, here); }
+				if (!writtenObject.lightColor.empty())
+				{
+					checkColor(writtenObject.lightColor, here + " > <color>");
+					lamp.color = colorFromName(writtenObject.lightColor);
+				}
+				if (writtenObject.writtenFlicker) { lamp.flicker = shareOf(*writtenObject.writtenFlicker, here + " > <flicker>"); }
+				parts->lamps.add(object.id, parts->orderOf(object.id), std::move(lamp));
+			}
 		}
 		if (writtenObject.hasSight)
 		{
@@ -496,12 +530,7 @@ namespace xge
 			sight.reach = writtenObject.writtenReach ? evaluate(*writtenObject.writtenReach, here + " > <reach>")
 				: std::hypot(evaluate(WrittenValue::expression("@window.width"), here), evaluate(WrittenValue::expression("@window.height"), here));
 			if (sight.reach < 0.0f) { throw std::runtime_error(here + ": <reach> is " + formatDisplayNumber(sight.reach) + " pixels; expected 0 or more"); }
-			if (writtenObject.writtenAngle)
-			{
-				sight.angle = evaluate(*writtenObject.writtenAngle, here + " > <angle>");
-				if (!(sight.angle >= 0.0f && sight.angle <= 360.0f)) { throw std::runtime_error(here + ": <angle> is " + formatDisplayNumber(sight.angle) + "; expected 0 up to 360 degrees"); }
-				if (writtenObject.facing.empty() && !writtenObject.writtenHeading) { throw std::runtime_error(here + ": <angle> is half to each side of the way it faces, and it faces none; it needs a <facing> or a <heading>"); }
-			}
+			if (writtenObject.writtenAngle) { sight.angle = angleOf(*writtenObject.writtenAngle, here); }
 			sight.angleStart = sight.angle;
 			sight.reachStart = sight.reach;
 			sight.past = NameStore::program().of(writtenObject.sightPast);

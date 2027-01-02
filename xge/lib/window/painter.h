@@ -70,6 +70,8 @@ namespace xge
 			float high{};
 			std::uint64_t by{};
 			std::size_t counted{ kUncounted };
+			std::uint8_t opacity{ 255 };   // how much of it is seen
+			bool multiplies{ false };      // what is there is multiplied by it
 		};
 
 		Painter(int width, int height, DrawWay way);
@@ -114,6 +116,7 @@ namespace xge
 		void leaveOut();
 		void paintPatch(const Patch& patch);
 		void paintLine(int y, int left, int right);
+		void layOn(const Item& item, int y, int left, int right);
 		void paintChanged();
 		void paintLines();
 		void noteChanges();

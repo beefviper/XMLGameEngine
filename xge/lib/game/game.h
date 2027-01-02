@@ -8,6 +8,7 @@
 #include "play/collision.h"
 #include "game/command.h"
 #include "play/frame.h"
+#include "play/light.h"
 #include "game/data.h"
 #include "game/event.h"
 #include "load/expr.h"
@@ -193,6 +194,13 @@ namespace xge
 		// Draws the cone of each <sight> with a <color> again, where its
 		// thing now is and faces, cut off by what it does not see through.
 		void drawSights();
+
+		// The <darkness> over what is in play, its scene's or else its
+		// state's, or over what is drawn still under it; null for none.
+		const Darkness* darknessOver(bool still) const noexcept;
+		// That darkness as it is now, and the lights in it, on a ground seen
+		// at an angle or flat.
+		Night nightNow(const Darkness& darkness, bool still, const SeenGround* ground);
 
 		WindowDesc& getWindowDesc(void) noexcept;
 
@@ -590,7 +598,7 @@ namespace xge
 
 		// The step being played, set as it begins: a verb that heads for a
 		// point (<chase>) stops there rather than going past inside it.
-		void beginStep(float seconds) noexcept { stepSeconds = seconds; }
+		void beginStep(float seconds) noexcept { stepSeconds = seconds; burning += static_cast<double>(seconds); }
 		float stepTime() const noexcept { return stepSeconds; }
 
 		// Where one that chases and goes round some things (<avoid>) is to
@@ -963,6 +971,7 @@ namespace xge
 		bool fullscreenAsked = false;
 		int people = 1;
 		float stepSeconds = kSixtieth;
+		double burning{ 0.0 };   // how long it has been played: what a <flicker> goes by
 		std::uint64_t ticksPlayed = 0;   // sixtieths of a second, for those that take turns
 		float tickOwed = 0.0f;
 
@@ -1066,6 +1075,8 @@ namespace xge
 		void checkDemo(void) const;
 		// Each <most> names a class that something has, and a number.
 		void checkScreen();
+		void checkDarkness();
+		void shineOn(const Object& lamp, const Object::Sight& shines, const SeenGround* ground, Glow& glow);
 		// The same of its <time> and its <pulls>.
 		void checkTime(const Sums& written);
 
@@ -1161,8 +1172,8 @@ namespace xge
 		std::vector<Box> inTheWay;
 		SightGround& sightGround(const Object& watcher, const std::vector<Name>& classes, const std::vector<Name>& more, float tile);
 		bool seesByTiles(const Object& watcher, const Object& thing, const Object::Sight& sight, const std::vector<Name>& past);
-		void seenCone(const Object& watcher, const Object::Sight& sight, std::vector<Vector2f>& cone);
-		void seenTiles(const Object& watcher, const Object::Sight& sight, std::vector<Vector2f>& corners);
+		void seenCone(const Object& watcher, const Object::Sight& sight, float within, bool into, std::vector<Vector2f>& cone);
+		void seenTiles(const Object& watcher, const Object::Sight& sight, float reach, bool into, std::vector<Vector2f>& corners);
 		bool crossesOne(const Vector2f& from, const Vector2f& to, const std::vector<Name>& classes, const Object* one, const Object* other);
 		// A name in the condition, with self the object testing it.
 		Name selfIn(const Condition& condition, Name name) const noexcept;

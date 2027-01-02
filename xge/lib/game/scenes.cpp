@@ -578,6 +578,7 @@ namespace xge
 			}
 			made.timers = mergedByName(earlier->timers, state.timers);
 			if (!state.music.empty()) { made.music = state.music; }
+			if (state.darkness) { made.darkness = state.darkness; }
 			made.scenes = std::move(state.scenes);
 
 			state = std::move(made);
@@ -630,6 +631,7 @@ namespace xge
 					scene.ways = std::move(ways);
 					scene.conditions = mergedByName(earlier.conditions, scene.conditions);
 					scene.timers = mergedByName(earlier.timers, scene.timers);
+					if (!scene.darkness) { scene.darkness = earlier.darkness; }
 				}
 
 				for (const auto& [name, value] : scene.variables)
@@ -739,6 +741,11 @@ namespace xge
 		void resolveNames(GameData& data, const Names& names, std::vector<WrittenObject>& all, const std::vector<std::pair<std::size_t, Context>>& sceneVariables)
 		{
 			const Resolver resolve(names);
+			const auto nameAmount = [&](std::optional<WrittenDarkness>& darkness, const Context& context)
+			{
+				if (!darkness || darkness->amount.find_first_not_of("0123456789.") == std::string::npos) { return; }
+				darkness->amount = names.variableTarget(darkness->amount, context);
+			};
 			for (WrittenObject& object : all) { resolve.object(object); }
 			for (const auto& [index, context] : sceneVariables) { resolve.value(data.variables[index].second, context); }
 
@@ -754,12 +761,14 @@ namespace xge
 				resolve.conditions(state.conditions, context);
 				resolve.conditions(state.computer, context);
 				resolve.timers(state.timers, context);
+				nameAmount(state.darkness, context);
 				for (WrittenScene& scene : state.scenes)
 				{
 					const std::string path = state.name + "." + scene.name;
 					const Context inScene{ state.name, path, "state '" + state.name + "' > scene '" + scene.name + "'" };
 					resolve.conditions(scene.conditions, inScene);
 					resolve.timers(scene.timers, inScene);
+					nameAmount(scene.darkness, inScene);
 				}
 			}
 

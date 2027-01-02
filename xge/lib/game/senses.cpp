@@ -45,6 +45,13 @@ namespace xge
 			return object.turning.hasHeading ? object.heading : headingOf(stepToward(object.facing, 1.0f));
 		}
 
+		// How much of a flame's reach is gone now, 0 to 1, each in its own time.
+		float flickerAt(double seconds, std::uint32_t whose)
+		{
+			const double own = static_cast<double>(whose) * 1.7;
+			return static_cast<float>(0.5 + 0.25 * std::sin(seconds * 9.0 + own) + 0.25 * std::sin(seconds * 23.0 + own * 2.0));
+		}
+
 		// How much of `way` from `from`, a point in the window, stays in it.
 		float shareInside(const Vector2f& from, const Vector2f& way, const Vector2f& window)
 		{
@@ -200,10 +207,10 @@ namespace xge
 
 	bool Game::isLitPast(const Object& lamp, const Object& lit, const Vector2f& point)
 	{
-		const Object::LightPast* past = objectParts.lightPasts.find(lamp.id);
-		if (!past) { return true; }
-		const Object::LightPast& shade = *past;
-		SightGround& ground = sightGround(lamp, shade.classes, kNoClasses, shade.tile);
+		const Object::Lamp* found = objectParts.lamps.find(lamp.id);
+		if (!found || found->shines.past.empty()) { return true; }
+		const Object::Sight& shade = found->shines;
+		SightGround& ground = sightGround(lamp, shade.past, kNoClasses, shade.tile);
 		if (shade.way == SightWay::Steps)
 		{
 			const Box own{ lit.position, lit.size };
@@ -281,13 +288,13 @@ namespace xge
 	}
 
 	// The corners of what it sees, rays side by side cut off at what is in the
-	// way.
-	void Game::seenCone(const Object& watcher, const Object::Sight& sight, std::vector<Vector2f>& cone)
+	// way; `into` that, for what shines on it, and out of it where it ends.
+	void Game::seenCone(const Object& watcher, const Object::Sight& sight, float within, bool into, std::vector<Vector2f>& cone)
 	{
 		static thread_local std::vector<const Object*> blockers;
 		const Vector2f window{ windowDesc.width, windowDesc.height };
 		const Vector2f from = middleOf(watcher);
-		const float reach = std::min(sight.reach, lengthOf(window));
+		const float reach = std::min(within, lengthOf(window));
 		const float angle = std::min(sight.angle, kAllRound);
 		const Box around{ from - Vector2f{ reach, reach }, Vector2f{ reach, reach } * 2.0f };
 		blockers.clear();
@@ -309,32 +316,37 @@ namespace xge
 			Vector2f way = exactlyAhead(first + angle * static_cast<float>(i) / static_cast<float>(rays)) * reach;
 			if (inside) { way = way * shareInside(from, way, window); }
 			float share = 1.0f;
+			const Object* stoppedBy = nullptr;
 			const Box line = sweptBox({ from, {} }, way);
 			for (const Object* other : blockers)
 			{
 				if (!boxesMeet(line, Box{ other->position, other->size })) { continue; }
-				if (const std::optional<float> met = lineMeets(from, from + way, *other)) { share = std::min(share, *met); }
+				const std::optional<float> met = lineMeets(from, from + way, *other);
+				if (!met || *met >= share) { continue; }
+				share = *met;
+				stoppedBy = other;
 			}
+			if (into && stoppedBy) { share = std::max(share, 1.0f - lineMeets(from + way, from, *stoppedBy).value_or(1.0f - share)); }
 			cone.push_back(from + way * share);
 		}
 	}
 
 	// The open tiles it sees, each row's that lie side by side as one box: its
-	// first corner and the one across from it.
-	void Game::seenTiles(const Object& watcher, const Object::Sight& sight, std::vector<Vector2f>& corners)
+	// first corner and the one across from it. `into`: the shut ones too.
+	void Game::seenTiles(const Object& watcher, const Object::Sight& sight, float reach, bool into, std::vector<Vector2f>& corners)
 	{
 		SightGround& ground = sightGround(watcher, sight.past, kNoClasses, sight.tile);
 		const Vector2f from = middleOf(watcher);
 		const auto here = ground.tileAt(from);
 		if (!here) { return; }
-		const int within = tilesWithin(ground, sight.reach);
+		const int within = tilesWithin(ground, reach);
 		for (int row = std::max(0, here->row - within); row <= std::min(ground.rows() - 1, here->row + within); ++row)
 		{
 			bool wasSeen = false;
 			for (int column = std::max(0, here->column - within); column <= std::min(ground.columns() - 1, here->column + within); ++column)
 			{
 				const SightGround::Place place{ column, row };
-				const bool seen = place == *here || (!ground.isShut(place) && isInCone(watcher, sight, ground.middleOfTile(place) - from) && ground.clear(sight.way, *here, place, within));
+				const bool seen = place == *here || ((into || !ground.isShut(place)) && isInCone(watcher, sight, ground.middleOfTile(place) - from) && ground.clear(sight.way, *here, place, within));
 				if (seen)
 				{
 					if (!wasSeen) { corners.push_back(ground.cornerOfTile(place)); corners.emplace_back(); }
@@ -359,8 +371,8 @@ namespace xge
 
 			const Vector2f from = middleOf(watcher);
 			cone.clear();
-			if (sight.way == SightWay::Tiles || sight.way == SightWay::Shadows) { seenTiles(watcher, sight, cone); }
-			else { seenCone(watcher, sight, cone); }
+			if (sight.way == SightWay::Tiles || sight.way == SightWay::Shadows) { seenTiles(watcher, sight, sight.reach, false, cone); }
+			else { seenCone(watcher, sight, sight.reach, false, cone); }
 
 			Vector2f corner = from;
 			Vector2f end = from;
@@ -408,5 +420,80 @@ namespace xge
 			beneath->drawn.picture.edit().size = beneath->size;
 			beneath->drawn.visualDirty = true;
 		});
+	}
+
+	const Darkness* Game::darknessOver(bool still) const noexcept
+	{
+		if (currentState.empty()) { return nullptr; }
+		const auto of = [&](const State& state) -> const Darkness*
+		{
+			const auto current = currentScenes.find(state.name);
+			if (current != currentScenes.end())
+			{
+				const auto scene = std::find_if(state.scenes.begin(), state.scenes.end(), [&](const Scene& each) { return each.name == current->second; });
+				if (scene != state.scenes.end() && scene->darkness) { return &*scene->darkness; }
+			}
+			return state.darkness ? &*state.darkness : nullptr;
+		};
+		const State& top = currentState.top();
+		if (!still) { return of(top); }
+		for (const Name name : top.showStates)
+		{
+			const auto state = std::find_if(states.begin(), states.end(), [&](const State& each) { return each.name == name; });
+			if (state == states.end()) { continue; }
+			if (const Darkness* darkness = of(*state)) { return darkness; }
+		}
+		return nullptr;
+	}
+
+	Night Game::nightNow(const Darkness& darkness, bool still, const SeenGround* ground)
+	{
+		Night night;
+		const std::optional<float> named = numberNow(darkness.amount);
+		night.dark = std::clamp(named ? *named : std::stof(darkness.amount), 0.0f, 1.0f);
+		night.color = darkness.color;
+		night.way = darkness.way;
+		night.grain = darkness.grain;
+		if (!(night.dark > 0.0f)) { return night; }
+		if (ground)
+		{
+			night.across = ground->stepOnScreen({ 1.0f, 0.0f });
+			night.down = ground->stepOnScreen({ 0.0f, 1.0f });
+		}
+		for (const Object& lamp : objects)
+		{
+			if (!(lamp.light > 0.0f) || !(still ? isStill(lamp) : isShown(lamp))) { continue; }
+			const Object::Lamp* more = objectParts.lamps.find(lamp.id);
+			const float reach = more ? lamp.light * (1.0f - more->flicker * flickerAt(burning, lamp.id.index)) : lamp.light;
+			Glow& glow = night.glows.emplace_back();
+			glow.middle = ground ? ground->onScreen(middleOf(lamp)) : middleOf(lamp);
+			glow.reach = reach;
+			if (more && more->color) { glow.color = *more->color; }
+			if (more && (more->shines.angle < kAllRound || !more->shines.past.empty())) { shineOn(lamp, more->shines, ground, glow); }
+		}
+		return night;
+	}
+
+	// Round what it shines on: its beam, cut off behind what is in its way.
+	void Game::shineOn(const Object& lamp, const Object::Sight& shines, const SeenGround* ground, Glow& glow)
+	{
+		static thread_local std::vector<Vector2f> corners;
+		corners.clear();
+		glow.cut = true;
+		const auto placed = [&](const Vector2f& place) { return ground ? ground->onScreen(place) : place; };
+		if (shines.way != SightWay::Tiles && shines.way != SightWay::Shadows)
+		{
+			seenCone(lamp, shines, glow.reach, true, corners);
+			for (std::size_t each = 0; each < corners.size(); ++each) { glow.edges.push_back({ placed(corners[each]), placed(corners[(each + 1) % corners.size()]) }); }
+			return;
+		}
+		seenTiles(lamp, shines, glow.reach, true, corners);
+		for (std::size_t each = 0; each + 1 < corners.size(); each += 2)
+		{
+			const Vector2f& first = corners[each];
+			const Vector2f& last = corners[each + 1];
+			const Vector2f round[4]{ placed(first), placed({ last.x, first.y }), placed(last), placed({ first.x, last.y }) };
+			for (std::size_t side = 0; side < 4; ++side) { glow.edges.push_back({ round[side], round[(side + 1) % 4] }); }
+		}
 	}
 }

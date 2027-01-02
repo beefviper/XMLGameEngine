@@ -848,6 +848,12 @@ namespace xge
 		std::vector<std::string> lightPast;
 		SightWay lightWay{ SightWay::Line };
 		std::optional<WrittenValue> writtenLightTile;
+		// Its <angle>, <color> and <flicker>, each only when written.
+		std::optional<WrittenValue> writtenLightAngle;
+		std::string lightColor;
+		std::optional<WrittenValue> writtenFlicker;
+		// <opacity>, only when written.
+		std::optional<WrittenValue> writtenOpacity;
 		// <dark>unlit</dark> or <dark>unseen</dark>; "" for neither.
 		std::string dark;
 		// <altitude> with its <start>, <rise>, <fall> and <bounce>, each
@@ -887,7 +893,7 @@ namespace xge
 			{
 				if (*each) { visit((*each)->x); visit((*each)->y); }
 			}
-			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenFluidDrag, &writtenDensity, &writtenTall, &writtenBodyBounce, &writtenLight, &writtenAngle, &writtenReach, &writtenGrip })
+			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenFluidDrag, &writtenDensity, &writtenTall, &writtenBodyBounce, &writtenLight, &writtenLightAngle, &writtenFlicker, &writtenOpacity, &writtenAngle, &writtenReach, &writtenGrip })
 			{
 				if (*each) { visit(**each); }
 			}
@@ -1421,6 +1427,9 @@ namespace xge
 		float light{};
 		float altitude{};
 		float rise{};
+
+		// <opacity>: how much of it is there to see, from 0, clear, to 1.
+		float opacity{ 1.0f };
 
 		// In play: shown, and touching things when its collisions are on. die()
 		// takes it out of play and stops its collisions.
@@ -2786,15 +2795,6 @@ namespace xge
 			bool has(const std::string& part) const;
 		};
 
-		// <light>'s <past>es: the classes its light does not shine through.
-		// A part (Parts::lightPasts), for a light with <past>es only.
-		struct LightPast
-		{
-			std::vector<Name> classes;
-			SightWay way{ SightWay::Line };
-			float tile{};   // 0: as large as what shines
-		};
-
 		// <sight>: how wide it sees, half to each side of the way it faces,
 		// how far, and past what it does not. A part (Parts::sights), for a
 		// thing with a <sight> only; one with none sees all round.
@@ -2811,6 +2811,17 @@ namespace xge
 			// The corners of its cone, or of each tile of it, as last drawn
 			// (Drawn::beneath).
 			std::vector<Vector2f> cone;
+		};
+
+		// What a <light> has besides its reach: how wide it shines and what
+		// it does not shine through (as a sight looks), its color, and how
+		// much of its reach comes and goes. A part (Parts::lamps), for a
+		// light with any of them only.
+		struct Lamp
+		{
+			Sight shines;
+			std::optional<Color> color;   // none: white
+			float flicker{};
 		};
 
 		// What it has in mind (<remember>): a thing where that one was, in no
@@ -3068,7 +3079,7 @@ namespace xge
 
 	// One of the numbers every object has while the game runs, read and set
 	// as owner.part (ball.x, ship.velocity.y): its top left, its velocity,
-	// its heading, its altitude and rise, its light and its blink. A
+	// its heading, its altitude and rise, its light, its opacity and its blink. A
 	// variable of the object's own of that name wins. The one list that
 	// numberOf, <set> (Game::setNumber) and the expressions' live numbers
 	// (Game::refreshLive) all go by: a new part is a row in liveParts.

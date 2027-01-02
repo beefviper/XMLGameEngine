@@ -203,7 +203,9 @@ namespace xge
 		const std::array<Vector2f, 4> corners = cornersOf(shown);
 		sf::Vertex vertices[4];
 		for (std::size_t i = 0; i < 4; ++i) { vertices[i] = { { corners[i].x, corners[i].y }, tint, inPicture[i] }; }
-		window.draw(vertices, 4, sf::PrimitiveType::TriangleStrip, sf::RenderStates(&texture));
+		sf::RenderStates how(&texture);
+		if (shown.multiplies) { how.blendMode = sf::BlendMultiply; }
+		window.draw(vertices, 4, sf::PrimitiveType::TriangleStrip, how);
 	}
 
 	void SFMLWindow::display()

@@ -303,6 +303,7 @@ namespace xge
 
 		SDL_SetTextureColorMod(texture, shown.tint.r, shown.tint.g, shown.tint.b);
 		SDL_SetTextureAlphaMod(texture, shown.tint.a);
+		SDL_SetTextureBlendMode(texture, shown.multiplies ? SDL_BLENDMODE_MOD : SDL_BLENDMODE_BLEND);
 		const SDL_FRect where{ shown.position.x, shown.position.y, shown.size.x, shown.size.y };
 		SDL_RenderCopyExF(renderer, texture, nullptr, &where, static_cast<double>(shown.degrees), nullptr, shown.flipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 	}

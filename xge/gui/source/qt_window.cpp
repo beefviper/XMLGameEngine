@@ -90,7 +90,7 @@ namespace xge
 	{
 		const QImage& image = tinted(shown);
 		const double scale = frame.scale;
-		if (shown.degrees != 0.0f || shown.flipped || shown.tint.a != 255)
+		if (shown.degrees != 0.0f || shown.flipped || shown.tint.a != 255 || shown.multiplies)
 		{
 			// From the image's own pixels to the screen's, about its middle.
 			QTransform how;
@@ -98,7 +98,7 @@ namespace xge
 			how.rotate(static_cast<double>(shown.degrees));
 			how.scale((shown.flipped ? -1.0 : 1.0) * static_cast<double>(shown.size.x) * scale / image.width(), static_cast<double>(shown.size.y) * scale / image.height());
 			how.translate(-image.width() / 2.0, -image.height() / 2.0);
-			frame.placed.push_back({ image, {}, how, shown.tint.a / 255.0, shown.smooth });
+			frame.placed.push_back({ image, {}, how, shown.tint.a / 255.0, shown.smooth, shown.multiplies });
 			return;
 		}
 
@@ -144,10 +144,12 @@ namespace xge
 			}
 			painter.setTransform(each.how);
 			painter.setOpacity(each.opacity);
+			painter.setCompositionMode(each.multiplies ? QPainter::CompositionMode_Multiply : QPainter::CompositionMode_SourceOver);
 			painter.setRenderHint(QPainter::SmoothPixmapTransform, each.smooth);
 			painter.drawImage(QPointF(0.0, 0.0), each.image);
 			painter.resetTransform();
 			painter.setOpacity(1.0);
+			painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
 		}
 		painter.end();
 		painted = frame;

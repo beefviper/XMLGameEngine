@@ -18,6 +18,7 @@ namespace xge
 		std::uint8_t g{};
 		std::uint8_t b{};
 		std::uint8_t a{ 255 };
+		bool operator==(const Color&) const = default;
 	};
 
 	// "black" and the rest; any other name is transparent.

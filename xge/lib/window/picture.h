@@ -40,6 +40,7 @@ namespace xge
 		void clear(const std::string& colorName) override;
 		void prepare(Object& object) override { object.drawn.visualDirty = false; }
 		void draw(Object& object) override;
+		void show(const Shown& shown) override;
 		void display() override { painting.paint(); }
 		float fit() const override { return scale; }
 

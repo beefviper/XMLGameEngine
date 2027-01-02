@@ -1,0 +1,137 @@
+<!-- stilllife.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  What Still Life should do.
+
+  Seen is from middle to middle: the watchman is 20 by 20 and a statue 24 by 32, so
+  a statue straight to the right of the watchman has a y that is 6 less. "calm" is a
+  night in which no statue steps down by itself, the watchman in the middle with the
+  torch to the right.
+-->
+<tests game="stilllife" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts the first night, every statue on its plinth</says>
+    <tap button="num1" />
+    <expect state="playing" />
+    <expect object="status" variable="night"><equal>1</equal><within>0.1</within></expect>
+    <expect object="status" variable="tries"><equal>3</equal></expect>
+    <expect class="statue" total="count"><equal>6</equal></expect>
+    <expect object="statue1" sprite="posed" />
+  </test>
+
+  <test name="calm" from="playing">
+    <says>statues with all the patience there is</says>
+    <set variable="statue1.patience">500</set> <set variable="statue2.patience">500</set>
+    <set variable="statue3.patience">500</set> <set variable="statue4.patience">500</set>
+    <set variable="statue5.patience">500</set> <set variable="statue6.patience">500</set>
+    <wait>0.2</wait>
+    <expect object="watchman" variable="heading"><equal>90</equal></expect>
+  </test>
+
+  <test name="steps-down" from="calm">
+    <says>out of the light one loses patience, and comes for the watchman</says>
+    <set variable="statue1.patience">0.3</set>
+    <expect object="statue1" sprite="out"><within>0.6</within></expect>
+    <expect sound="scrape"><within>0.1</within></expect>
+    <wait>1</wait>
+    <expect object="statue1" variable="x"><above>60</above></expect>
+  </test>
+  <test name="held-on-its-plinth" from="calm">
+    <says>in the light it has all the time in the world</says>
+    <set variable="watchman.x">600</set>
+    <set variable="statue6.patience">0.3</set>
+    <wait>1.5</wait>
+    <expect object="statue6" sprite="posed" />
+  </test>
+
+  <test name="coming" from="calm">
+    <says>one that has stepped down, to the right of the watchman but too far for the torch</says>
+    <set variable="statue6.patience">0</set>
+    <expect object="statue6" sprite="out"><within>0.3</within></expect>
+    <wait>0.5</wait>
+    <expect object="statue6" variable="velocity.x"><below>-20</below></expect>
+  </test>
+  <test name="lit" from="coming">
+    <says>the torch stops it</says>
+    <set variable="statue6.x">560</set>
+    <wait>0.2</wait>
+    <expect object="statue6" variable="velocity.x"><equal>0</equal></expect>
+  </test>
+  <test name="shadow" from="coming">
+    <says>in the shadow of a pillar it comes on, near as it is</says>
+    <set variable="watchman.x">500</set> <set variable="watchman.y">440</set>
+    <set variable="statue6.x">630</set> <set variable="statue6.y">434</set>
+    <wait>0.3</wait>
+    <expect object="statue6" variable="velocity.x"><below>0</below></expect>
+  </test>
+  <test name="sent-back" from="lit">
+    <says>walked up to in the light it goes back</says>
+    <set variable="statue6.x">450</set>
+    <press button="d" />
+    <expect object="status" variable="score"><equal>10</equal><within>0.8</within></expect>
+    <expect object="statue6" sprite="posed" />
+    <expect object="statue6" variable="x"><equal>736</equal></expect>
+    <expect object="status" variable="tries"><equal>3</equal></expect>
+  </test>
+  <test name="caught" from="coming">
+    <says>one that gets to the watchman from behind costs a try, and all begin again</says>
+    <set variable="statue6.x">340</set>
+    <expect object="status" variable="tries"><equal>2</equal><within>1.5</within></expect>
+    <expect object="statue6" sprite="posed"><within>0.1</within></expect>
+    <expect object="watchman" variable="x"><equal>388</equal></expect>
+    <expect object="status" variable="score"><equal>0</equal></expect>
+  </test>
+
+  <test name="turning" from="calm">
+    <says>the torch goes the way the watchman does, slantwise too</says>
+    <press button="w" /> <wait>0.2</wait>
+    <expect object="watchman" variable="heading"><equal>0</equal></expect>
+    <press button="a" /> <wait>0.2</wait>
+    <expect object="watchman" variable="heading"><equal>315</equal></expect>
+    <release button="w" /> <wait>0.2</wait>
+    <expect object="watchman" variable="heading"><equal>270</equal></expect>
+  </test>
+  <test name="keeping" from="calm">
+    <says>with space held it stays where it points</says>
+    <press button="space" /> <press button="a" /> <wait>0.3</wait>
+    <expect object="watchman" variable="heading"><equal>90</equal></expect>
+    <expect object="watchman" variable="x"><below>375</below></expect>
+    <release button="space" /> <wait>0.2</wait>
+    <expect object="watchman" variable="heading"><equal>270</equal></expect>
+  </test>
+
+  <test name="dark-first" from="calm">
+    <says>for the first half of the night it is as dark as it gets, and then less and less</says>
+    <expect object="status" variable="dark"><equal>0.9</equal></expect>
+    <set variable="status.left">10</set>
+    <wait>0.3</wait>
+    <expect object="status" variable="dark"><below>0.51</below></expect>
+    <expect object="windows" sprite="sunrise"><within>1.2</within></expect>
+  </test>
+  <test name="morning" from="calm">
+    <says>with the morning come 100 points, and the next night is a quicker one</says>
+    <set variable="status.left">0.3</set>
+    <expect object="status" variable="night"><equal>2</equal><within>0.7</within></expect>
+    <expect object="status" variable="score"><equal>100</equal></expect>
+    <expect object="status" variable="pace"><equal>34</equal></expect>
+    <expect object="status" variable="left"><above>59</above></expect>
+  </test>
+  <test name="over" from="calm">
+    <says>with no tries left the game is over, and space plays again</says>
+    <set variable="status.tries">0</set>
+    <expect state="over"><within>0.1</within></expect>
+    <tap button="space" />
+    <expect state="title"><within>0.1</within></expect>
+  </test>
+  <test name="pausing" from="calm">
+    <says>pause pauses, and goes on</says>
+    <tap button="pause" />
+    <expect state="paused" />
+    <tap button="pause" />
+    <expect state="playing" />
+  </test>
+</tests>

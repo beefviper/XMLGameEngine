@@ -557,6 +557,25 @@ namespace xge
 		}
 	}
 
+	namespace
+	{
+		std::optional<Darkness> makeDarkness(const std::optional<WrittenDarkness>& written, const std::string& where)
+		{
+			if (!written) { return std::nullopt; }
+			Darkness darkness;
+			darkness.amount = written->amount;
+			if (!written->color.empty())
+			{
+				checkColor(written->color, where + " > <darkness> > <color>");
+				darkness.color = colorFromName(written->color);
+			}
+			darkness.bright = NameStore::program().of(written->bright);
+			darkness.way = givenDarkWay().value_or(written->way);
+			darkness.grain = written->grain;
+			return darkness;
+		}
+	}
+
 	// init's states: each one's inputs, conditions, timers and scenes.
 	void Evaluator::makeStates(std::vector<WrittenState>& writtenStates, std::vector<State>& states, const std::vector<Object>& objects)
 	{
@@ -570,6 +589,7 @@ namespace xge
 			state.show = NameStore::program().of(writtenState.show);
 			state.showStates = NameStore::program().of(writtenState.showStates);
 			state.music = writtenState.music;
+			state.darkness = makeDarkness(writtenState.darkness, where);
 
 			for (std::size_t moment = 0; moment < keyMoments.size(); ++moment)
 			{
@@ -620,6 +640,7 @@ namespace xge
 				scene.name = writtenState.name + "." + writtenScene.name;
 				scene.line = writtenScene.line;
 				const std::string sceneWhere = "scene '" + scene.name + "'";
+				scene.darkness = makeDarkness(writtenScene.darkness, sceneWhere);
 				for (const auto& [way, to] : writtenScene.ways)
 				{
 					// A scene of the same state, by its name there or by its path.

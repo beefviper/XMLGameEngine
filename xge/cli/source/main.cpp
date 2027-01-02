@@ -59,6 +59,7 @@ int main(int argc, char* argv[])
 		xge::giveAvoid(options.avoid);
 		xge::giveSight(options.sight);
 		xge::giveDrawWay(options.screen);
+		xge::giveDarkWay(options.darkness);
 		xge::giveView(options.view);
 
 		// The games folder (descriptions/ and assets/) is looked for in the
@@ -206,6 +207,7 @@ int main(int argc, char* argv[])
 		request.avoid = options.avoid;
 		request.sight = options.sight;
 		request.screen = options.screen;
+		request.darkness = options.darkness;
 		request.generators = base / "generators";
 		request.dataFolder = base;
 		request.engineFolder = XGE_ENGINE_FOLDER;

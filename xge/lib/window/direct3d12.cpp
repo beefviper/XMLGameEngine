@@ -162,7 +162,8 @@ float4 ps(Shaded shaded) : SV_TARGET
 		UINT pictureStep{ 0 };
 		std::vector<UINT> freeSlots;
 		ComPtr<ID3D12RootSignature> rootSignature;
-		ComPtr<ID3D12PipelineState> pipeline;
+		ComPtr<ID3D12PipelineState> pipeline;      // over what is there
+		ComPtr<ID3D12PipelineState> multiplying;   // times what is there
 		ComPtr<ID3D12CommandAllocator> frameAllocator;
 		ComPtr<ID3D12GraphicsCommandList> frameList;
 		ComPtr<ID3D12CommandAllocator> uploadAllocator;
@@ -458,6 +459,9 @@ float4 ps(Shaded shaded) : SV_TARGET
 		drawing.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
 		drawing.SampleDesc.Count = 1;
 		check(p.device->CreateGraphicsPipelineState(&drawing, IID_PPV_ARGS(&p.pipeline)), "set up its drawing");
+		over.SrcBlend = D3D12_BLEND_DEST_COLOR;
+		over.DestBlend = D3D12_BLEND_ZERO;
+		check(p.device->CreateGraphicsPipelineState(&drawing, IID_PPV_ARGS(&p.multiplying)), "set up its drawing");
 
 		check(p.device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&p.frameAllocator)), "set up its drawing");
 		check(p.device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, p.frameAllocator.Get(), nullptr, IID_PPV_ARGS(&p.frameList)),
@@ -582,7 +586,9 @@ float4 ps(Shaded shaded) : SV_TARGET
 		D3D12_GPU_DESCRIPTOR_HANDLE slot = p.pictureHeap->GetGPUDescriptorHandleForHeapStart();
 		slot.ptr += static_cast<UINT64>(picture.slot) * p.pictureStep;
 		p.frameList->SetGraphicsRootDescriptorTable(1, slot);
+		if (shown.multiplies) { p.frameList->SetPipelineState(p.multiplying.Get()); }
 		p.frameList->DrawInstanced(4, 1, 0, 0);
+		if (shown.multiplies) { p.frameList->SetPipelineState(p.pipeline.Get()); }
 	}
 
 	void Direct3D12Window::display()

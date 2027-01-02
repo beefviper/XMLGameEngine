@@ -211,6 +211,7 @@ namespace xge
 				shown.drawn.picture = other->picture;
 				shown.drawn.bitmap = other->bitmap;
 				shown.mirror.flipped = object.mirror.flipped;
+				shown.opacity = object.opacity;
 				const Vector2f otherSize = shown.pictureSize();
 				shown.position = { foot.x - otherSize.x * 0.5f, foot.y - otherSize.y };
 				window.draw(shown);
@@ -308,6 +309,7 @@ namespace xge
 		stand.drawn.bitmap = now.picture;
 		stand.drawn.visualDirty = true;
 		stand.position = whole + now.corner;
+		stand.opacity = object.opacity;
 		window.draw(stand);
 	}
 
@@ -321,8 +323,28 @@ namespace xge
 			else { OnGround(window, game, *ground, window.laid()).draw(drawingOrder(game.getCurrentObjects(), which)); }
 		};
 		window.clear(game.getWindowDesc().background);
-		draw([&](const Object& object) { return object.isDrawn && game.isStill(object); });
-		draw([&](const Object& object) { return object.isDrawn && game.isShown(object); });
+		// What stands still first, then what is in play, each under its own
+		// dark, and what that leaves bright over it.
+		const auto inItsDark = [&](bool still, const auto& which)
+		{
+			const Darkness* darkness = game.darknessOver(still);
+			if (!darkness)
+			{
+				draw(which);
+				return;
+			}
+			const Night night = game.nightNow(*darkness, still, ground ? &*ground : nullptr);
+			if (!(night.dark > 0.0f))
+			{
+				draw(which);
+				return;
+			}
+			draw([&](const Object& object) { return which(object) && !darkness->leaves(object.objClass); });
+			window.darken(night, { game.getWindowDesc().width, game.getWindowDesc().height }, still ? 0 : 1);
+			draw([&](const Object& object) { return which(object) && darkness->leaves(object.objClass); });
+		};
+		inItsDark(true, [&](const Object& object) { return object.isDrawn && game.isStill(object); });
+		inItsDark(false, [&](const Object& object) { return object.isDrawn && game.isShown(object); });
 		window.display();
 	}
 }

@@ -2020,13 +2020,29 @@
       <xs:documentation>An object's light, darkness, height off the ground and shadow.</xs:documentation>
     </xs:annotation>
     <xs:sequence>
+      <xs:element name="opacity" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>how much of it is there to see, from 0, clear, to 1</xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="light" minOccurs="0">
         <xs:annotation>
-          <xs:documentation>how far round its middle it lights what is dark, and a past element for each class it does not shine through (a wall)</xs:documentation>
+          <xs:documentation>how far round its middle it lights what is dark, and a past element for each class it does not shine through (a wall); in a darkness it brightens, fading to its reach</xs:documentation>
         </xs:annotation>
         <xs:complexType mixed="true">
           <xs:sequence>
             <xs:group ref="valueTag" minOccurs="0" />
+            <xs:element name="angle" type="valueType" minOccurs="0">
+              <xs:annotation>
+                <xs:documentation>how wide its beam is, in degrees, half to each side of the way it faces; left out: all round</xs:documentation>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="color" type="xs:string" minOccurs="0" />
+            <xs:element name="flicker" type="valueType" minOccurs="0">
+              <xs:annotation>
+                <xs:documentation>how much of its reach comes and goes, 0 to 1; what it lights is the same</xs:documentation>
+              </xs:annotation>
+            </xs:element>
             <xs:element name="past" minOccurs="0" maxOccurs="unbounded">
               <xs:complexType>
                 <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
@@ -2389,6 +2405,57 @@
     </xs:sequence>
     <xs:attribute name="method" type="sightMethodType" />
   </xs:complexType>
+  <xs:complexType name="darknessType" mixed="true">
+    <xs:annotation>
+      <xs:documentation>how dark it is, from 0, day, to 1: a number, or the name of one</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="color" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>what the dark is tinted with; left out: black</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="bright" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>a class the dark leaves as it is, drawn over it</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:choice minOccurs="0">
+        <xs:element name="bands" type="xs:positiveInteger">
+          <xs:annotation>
+            <xs:documentation>how many steps of brightness; left out: 4</xs:documentation>
+          </xs:annotation>
+        </xs:element>
+        <xs:element name="dot" type="xs:positiveInteger">
+          <xs:annotation>
+            <xs:documentation>how many pixels a dot is across; left out: 1</xs:documentation>
+          </xs:annotation>
+        </xs:element>
+        <xs:element name="tile" type="xs:positiveInteger">
+          <xs:annotation>
+            <xs:documentation>how many pixels a tile is across; left out: 20</xs:documentation>
+          </xs:annotation>
+        </xs:element>
+      </xs:choice>
+    </xs:sequence>
+    <xs:attribute name="method" type="darknessMethodType">
+      <xs:annotation>
+        <xs:documentation>smooth, the same as left out: it fades evenly; bands: in so many steps; dither: in dots; tiles: one brightness to a tile</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+  <xs:simpleType name="darknessMethodType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="smooth" />
+      <xs:enumeration value="bands" />
+      <xs:enumeration value="dither" />
+      <xs:enumeration value="tiles" />
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="sightMethodType">
     <xs:annotation>
       <xs:documentation>how it looks past what is in the way. line: a straight line, tried against each thing (when left out); tiles: a line walked from tile to tile; shadows: all the tiles it sees at once, each wall leaving a shadow; steps: along the line in jumps, each as long as the nearest thing is far</xs:documentation>
@@ -5168,6 +5235,11 @@
       </xs:documentation>
     </xs:annotation>
     <xs:sequence>
+      <xs:element name="darkness" type="darknessType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>how dark it is over what is shown, where no light shines; a scene's own goes before its state's</xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="ways" type="waysType" minOccurs="0" />
       <xs:element name="variables" type="variablesType" minOccurs="0" />
       <xs:element name="objects" type="objectsType" minOccurs="0" />
@@ -5736,6 +5808,11 @@
                           <xs:element name="show" type="showType" maxOccurs="unbounded" />
                         </xs:sequence>
                       </xs:complexType>
+                    </xs:element>
+                    <xs:element name="darkness" type="darknessType" minOccurs="0">
+                      <xs:annotation>
+                        <xs:documentation>how dark it is over what is shown, where no light shines; a scene's own goes before its state's</xs:documentation>
+                      </xs:annotation>
                     </xs:element>
                     <xs:element name="music" minOccurs="0">
                       <xs:annotation>

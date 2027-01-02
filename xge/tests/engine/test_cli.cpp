@@ -402,6 +402,11 @@ TEST_CASE("physics picks how things move, and measure asks for what it took", "[
 	CHECK_THROWS_AS(parseCommandLine({ "slyfoot", "--sight", "mirrors" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "slyfoot", "--sight", "line", "--sight", "line" }), CliError);
 
+	CHECK_FALSE(parseCommandLine({ "volley" }).darkness);
+	CHECK(parseCommandLine({ "stilllife", "--darkness", "dither" }).darkness == DarkWay::Dither);
+	CHECK_THROWS_AS(parseCommandLine({ "stilllife", "--darkness", "gloomy" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "stilllife", "--darkness", "bands", "--darkness", "bands" }), CliError);
+
 	CHECK_FALSE(parseCommandLine({ "volley" }).screen);
 	CHECK(parseCommandLine({ "swarmdive", "--screen", "lines" }).screen == DrawWay::Lines);
 	CHECK_THROWS_AS(parseCommandLine({ "swarmdive", "--screen", "paper" }), CliError);

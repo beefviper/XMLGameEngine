@@ -235,7 +235,9 @@ namespace xge
 		const ::Rectangle source{ 0.0f, 0.0f, shown.flipped ? -wide : wide, static_cast<float>(texture.height) };
 		const ::Vector2 middle{ shown.size.x * scale / 2.0f, shown.size.y * scale / 2.0f };
 		const ::Rectangle where{ shown.position.x * scale + middle.x, shown.position.y * scale + middle.y, shown.size.x * scale, shown.size.y * scale };
+		if (shown.multiplies) { BeginBlendMode(BLEND_MULTIPLIED); }
 		DrawTexturePro(texture, source, where, middle, shown.degrees, toRaylibColor(shown.tint));
+		if (shown.multiplies) { EndBlendMode(); }
 	}
 
 	float RaylibWindow::fit() const

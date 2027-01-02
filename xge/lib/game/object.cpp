@@ -652,6 +652,7 @@ namespace xge
 			{ "altitude", [](Parts&, Object& o) -> float& { return o.altitude; }, true, nullptr },
 			{ "rise", [](Parts&, Object& o) -> float& { return o.rise; }, false, nullptr },
 			{ "light", [](Parts&, Object& o) -> float& { return o.light; }, true, nullptr },
+			{ "opacity", [](Parts&, Object& o) -> float& { return o.opacity; }, true, nullptr },
 			{ "angle", [](Parts& p, Object& o) -> float& { return sightNumber(p, o, &Object::Sight::angle); }, true, hasSight },
 			{ "reach", [](Parts& p, Object& o) -> float& { return sightNumber(p, o, &Object::Sight::reach); }, true, hasSight },
 			{ "flow.x", [](Parts& p, Object& o) -> float& { return flowNumber(p, o, &Vector2f::x); }, false, hasFlow },

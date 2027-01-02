@@ -42,6 +42,7 @@ namespace xge
 			object.drawn.visualDirty = false;
 		}
 		void draw(Object& object) override { prepare(object); }
+		void darken(const Night& night, Vector2f size, std::size_t layer) override { (void)night; (void)size; (void)layer; }
 		void display() override {}
 
 	protected:

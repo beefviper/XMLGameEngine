@@ -12,6 +12,7 @@
 #include "play/sums.h"
 #include "play/ticks.h"
 #include "play/chasing.h"
+#include "play/light.h"
 #include "play/round.h"
 #include "play/search.h"
 #include "play/solver.h"
@@ -124,6 +125,8 @@ namespace xge
 		std::optional<SightWay> sight;
 		// --screen NAME: how each frame is drawn.
 		std::optional<DrawWay> screen;
+		// --darkness NAME: how the dark is laid over what is drawn.
+		std::optional<DarkWay> darkness;
 		// --view NAME: how every map is shown.
 		std::optional<ViewWay> view;
 		// --lookahead NAME: how a computer looks ahead at a board.

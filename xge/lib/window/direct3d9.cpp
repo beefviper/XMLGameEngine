@@ -256,6 +256,8 @@ namespace xge
 		const DWORD filter = shown.smooth ? D3DTEXF_LINEAR : D3DTEXF_POINT;
 		p.device->SetSamplerState(0, D3DSAMP_MINFILTER, filter);
 		p.device->SetSamplerState(0, D3DSAMP_MAGFILTER, filter);
+		p.device->SetRenderState(D3DRS_SRCBLEND, shown.multiplies ? D3DBLEND_DESTCOLOR : D3DBLEND_SRCALPHA);
+		p.device->SetRenderState(D3DRS_DESTBLEND, shown.multiplies ? D3DBLEND_ZERO : D3DBLEND_INVSRCALPHA);
 		p.device->SetTexture(0, picture.Get());
 		p.device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, corners, sizeof(Corner));
 	}

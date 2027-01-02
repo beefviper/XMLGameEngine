@@ -97,7 +97,8 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv) * s
 		ComPtr<ID3D11Buffer> gameSize;
 		ComPtr<ID3D11SamplerState> hardEdges;
 		ComPtr<ID3D11SamplerState> smooth;
-		ComPtr<ID3D11BlendState> blend;
+		ComPtr<ID3D11BlendState> blend;      // over what is there
+		ComPtr<ID3D11BlendState> multiply;   // times what is there
 		ComPtr<ID3D11RasterizerState> rasterizer;
 
 		Window::Textures<ComPtr<ID3D11ShaderResourceView>> textures;
@@ -236,6 +237,9 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv) * s
 		blend.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
 		blend.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
 		p.device->CreateBlendState(&blend, &p.blend);
+		blend.RenderTarget[0].SrcBlend = D3D11_BLEND_DEST_COLOR;
+		blend.RenderTarget[0].DestBlend = D3D11_BLEND_ZERO;
+		p.device->CreateBlendState(&blend, &p.multiply);
 
 		// Rectangles are drawn whichever way round their corners come.
 		D3D11_RASTERIZER_DESC rasterizer{};
@@ -244,7 +248,7 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv) * s
 		rasterizer.DepthClipEnable = TRUE;
 		p.device->CreateRasterizerState(&rasterizer, &p.rasterizer);
 
-		if (!p.vertexShader || !p.pixelShader || !p.layout || !p.corners || !p.gameSize || !p.hardEdges || !p.smooth || !p.blend || !p.rasterizer)
+		if (!p.vertexShader || !p.pixelShader || !p.layout || !p.corners || !p.gameSize || !p.hardEdges || !p.smooth || !p.blend || !p.multiply || !p.rasterizer)
 		{
 			throw std::runtime_error("Direct3D 11 could not set up its drawing");
 		}
@@ -357,7 +361,9 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv) * s
 		p.context->PSSetShaderResources(0, 1, pictures);
 		ID3D11SamplerState* samplers[] = { shown.smooth ? p.smooth.Get() : p.hardEdges.Get() };
 		p.context->PSSetSamplers(0, 1, samplers);
+		if (shown.multiplies) { p.context->OMSetBlendState(p.multiply.Get(), nullptr, 0xFFFFFFFF); }
 		p.context->Draw(4, 0);
+		if (shown.multiplies) { p.context->OMSetBlendState(p.blend.Get(), nullptr, 0xFFFFFFFF); }
 	}
 
 	void Direct3D11Window::display()

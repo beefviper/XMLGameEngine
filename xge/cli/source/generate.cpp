@@ -505,6 +505,22 @@ namespace xge
 			}
 		}
 
+		// Each darkness, whose grain for another way goes.
+		void sayDarknesses(xmlNode* from, DarkWay way)
+		{
+			constexpr std::pair<const char*, DarkWay> kGrains[]{ { "bands", DarkWay::Bands }, { "dot", DarkWay::Dither }, { "tile", DarkWay::Tiles } };
+			for (xmlNode* node = from->children; node; node = node->next)
+			{
+				if (node->type != XML_ELEMENT_NODE) { continue; }
+				if (xmlStrEqual(node->name, xml("darkness")))
+				{
+					sayMethod(node, nameIn(kDarkNames, way));
+					for (const auto& [grain, its] : kGrains) { if (its != way) { dropChild(node, grain); } }
+				}
+				sayDarknesses(node, way);
+			}
+		}
+
 		// Hardware leaves nothing out of a line.
 		void sayScreen(xmlNode* game, DrawWay way)
 		{
@@ -524,6 +540,7 @@ namespace xge
 			if (request.avoid) { sayAvoids(game, *request.avoid); }
 			if (request.sight) { saySights(game, *request.sight); }
 			if (request.screen) { sayScreen(game, *request.screen); }
+			if (request.darkness) { sayDarknesses(game, *request.darkness); }
 			if (request.lookahead) { sayLookaheads(game, *request.lookahead); }
 			if (request.sums.directions || request.sums.distances || request.sums.pulls || request.sums.wholeSpeeds) { saySums(request.sums, game); }
 			const bool needsTicks = request.sums.wholeSpeeds.value_or(false) && !movesInTicks(game);

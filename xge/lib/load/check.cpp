@@ -620,9 +620,9 @@ namespace xge
 					{
 						for (const EdgeGuard& guard : edge.guards) { checkClass(object, "collision", "unless", guard.unlessClass); }
 					}
-					if (const Object::LightPast* past = parts.lightPasts.find(object.id))
+					if (const Object::Lamp* lamp = parts.lamps.find(object.id))
 					{
-						for (const std::string& each : past->classes) { checkClass(object, "light > <past", "class", each); }
+						for (const std::string& each : lamp->shines.past) { checkClass(object, "light > <past", "class", each); }
 					}
 					if (const Object::Sight* sight = parts.sights.find(object.id))
 					{

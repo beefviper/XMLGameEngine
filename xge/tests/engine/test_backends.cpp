@@ -446,6 +446,41 @@ TEST_CASE("every window backend keeps the window contract", "[.][window]")
 				CHECK(looksLike(pixelAt(shot, static_cast<int>(fadedMiddle.x), static_cast<int>(fadedMiddle.y)), { 128, 128, 0 }));    // half there
 			}
 
+			// Rule 5, the other way to lay one: a white rectangle half there, and
+			// the dark over it, half red and lit white round the window's middle.
+			std::vector<Object> floor{ pictureAt("floor", 0.0f, 0.0f, [](Object& o)
+			{
+				o.drawn.picture.edit().kind = ShapeKind::Rectangle;
+				o.drawn.picture.edit().size = { 160.0f, 120.0f };
+				o.drawn.picture.edit().color = heldNames.of("white");
+			}) };
+			Night night;
+			night.dark = 1.0f;
+			night.color = { 128, 0, 0, 255 };
+			Glow& lamp = night.glows.emplace_back();
+			lamp.middle = { 80.0f, 60.0f };
+			lamp.reach = 40.0f;
+			Bitmap lit;
+			for (const bool faded : { false, true })
+			{
+				floor.front().opacity = faded ? 0.5f : 1.0f;
+				for (int i = 0; i < 2; ++i)
+				{
+					window->pollEvents();
+					window->clear("black");
+					window->draw(floor.front());
+					window->darken(night, { 160.0f, 120.0f }, 0);
+					lit = window->capture();
+					window->display();
+				}
+				if (lit.rgba.empty()) { break; }
+				const int full = faded ? 128 : 255;
+				CHECK(looksLike(pixelAt(lit, 80, 60), { full, full, full }));
+				CHECK(looksLike(pixelAt(lit, 5, 5), { full / 2, 0, 0 }));
+				CHECK(looksLike(pixelAt(lit, 157, 117), { full / 2, 0, 0 }));
+				CHECK(looksLike(pixelAt(lit, 100, 60), { full, full * 9 / 16, full * 9 / 16 }));
+			}
+
 			// Rule 6: a key pressed in the window is reported down, then up.
 			if (!sendKeyA(desc.name, true))
 			{

@@ -98,7 +98,8 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv) * s
 		ComPtr<ID3D10Buffer> gameSize;
 		ComPtr<ID3D10SamplerState> hardEdges;
 		ComPtr<ID3D10SamplerState> smooth;
-		ComPtr<ID3D10BlendState> blend;
+		ComPtr<ID3D10BlendState> blend;      // over what is there
+		ComPtr<ID3D10BlendState> multiply;   // times what is there
 		ComPtr<ID3D10RasterizerState> rasterizer;
 
 		Window::Textures<ComPtr<ID3D10ShaderResourceView>> textures;
@@ -237,6 +238,9 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv) * s
 		blend.BlendOpAlpha = D3D10_BLEND_OP_ADD;
 		blend.RenderTargetWriteMask[0] = D3D10_COLOR_WRITE_ENABLE_ALL;
 		p.device->CreateBlendState(&blend, &p.blend);
+		blend.SrcBlend = D3D10_BLEND_DEST_COLOR;
+		blend.DestBlend = D3D10_BLEND_ZERO;
+		p.device->CreateBlendState(&blend, &p.multiply);
 
 		// Rectangles are drawn whichever way round their corners come.
 		D3D10_RASTERIZER_DESC rasterizer{};
@@ -245,7 +249,7 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv) * s
 		rasterizer.DepthClipEnable = TRUE;
 		p.device->CreateRasterizerState(&rasterizer, &p.rasterizer);
 
-		if (!p.vertexShader || !p.pixelShader || !p.layout || !p.corners || !p.gameSize || !p.hardEdges || !p.smooth || !p.blend || !p.rasterizer)
+		if (!p.vertexShader || !p.pixelShader || !p.layout || !p.corners || !p.gameSize || !p.hardEdges || !p.smooth || !p.blend || !p.multiply || !p.rasterizer)
 		{
 			throw std::runtime_error("Direct3D 10 could not set up its drawing");
 		}
@@ -359,7 +363,10 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv) * s
 		p.device->PSSetShaderResources(0, 1, pictures);
 		ID3D10SamplerState* samplers[] = { shown.smooth ? p.smooth.Get() : p.hardEdges.Get() };
 		p.device->PSSetSamplers(0, 1, samplers);
+		const float blendFactor[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		if (shown.multiplies) { p.device->OMSetBlendState(p.multiply.Get(), blendFactor, 0xFFFFFFFF); }
 		p.device->Draw(4, 0);
+		if (shown.multiplies) { p.device->OMSetBlendState(p.blend.Get(), blendFactor, 0xFFFFFFFF); }
 	}
 
 	void Direct3D10Window::display()

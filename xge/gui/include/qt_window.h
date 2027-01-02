@@ -76,9 +76,10 @@ namespace xge
 			QTransform how;
 			double opacity{ 1.0 };
 			bool smooth{ false };
+			bool multiplies{ false };
 			bool operator==(const Placed& other) const
 			{
-				return where == other.where && image.cacheKey() == other.image.cacheKey() && how == other.how && opacity == other.opacity && smooth == other.smooth;
+				return where == other.where && image.cacheKey() == other.image.cacheKey() && how == other.how && opacity == other.opacity && smooth == other.smooth && multiplies == other.multiplies;
 			}
 		};
 		struct Frame
