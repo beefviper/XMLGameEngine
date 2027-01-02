@@ -483,7 +483,7 @@ function speedOf(thing) {
   </xsl:template>
 
   <xsl:template name="conditions">
-    <xsl:if test="(//throw or //found/distance or //distance[not(*) or remembered] or $watchers or $hearers or $kinds/light/angle and ($dark or $darknesses)) and not(//aim or //chase or //flock or //seek or //pull)"><xsl:call-template name="aiming" /></xsl:if>
+    <xsl:if test="(//throw or //found[distance or @nearest] or //distance[not(*) or remembered] or $watchers or $hearers or $kinds/light/angle and ($dark or $darknesses)) and not(//aim or //chase or //flock or //seek or //pull)"><xsl:call-template name="aiming" /></xsl:if>
     <xsl:call-template name="sensing" />
     <xsl:call-template name="looking" />
     <xsl:if test="//sees | //seen | //noise/past">

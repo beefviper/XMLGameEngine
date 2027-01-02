@@ -24,7 +24,7 @@
   </xsl:template>
   <xsl:template match="room" mode="room"><variable name="room"><xsl:apply-templates select="node()" mode="orders" /></variable></xsl:template>
 
-  <xsl:template match="states//group[things]" mode="orders" priority="2">
+  <xsl:template match="group[things]" mode="orders" priority="2">
     <group>
       <xsl:apply-templates select="@* | node()[not(self::variables)]" mode="orders" />
       <xsl:if test="sprite/text and not(waiting)"><waiting /></xsl:if>

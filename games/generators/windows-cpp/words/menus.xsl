@@ -400,8 +400,21 @@
 		const Menu* const now = menuNow();
 		for (Menu* menu : menus())
 		{
-			if (menu-&gt;screen != screen() || markedOf(*menu) == 0) { continue; }
-			menu-&gt;marked = markedOf(*menu);
+</xsl:text>
+      <xsl:choose>
+        <xsl:when test="$menu-pointers or $choices-empty"><xsl:text>			if (menu-&gt;screen != screen()) { continue; }
+			if (markedOf(*menu) == 0)
+			{
+				menu-&gt;shown = 0;
+</xsl:text>
+          <xsl:if test="$menu-pointers">&#9;&#9;&#9;&#9;if (menu-&gt;pointer) { menu-&gt;pointer-&gt;aside = true; }&#10;</xsl:if>
+          <xsl:text>				continue;
+			}
+</xsl:text></xsl:when>
+        <xsl:otherwise><xsl:text>			if (menu-&gt;screen != screen() || markedOf(*menu) == 0) { continue; }
+</xsl:text></xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>			menu-&gt;marked = markedOf(*menu);
 			menu-&gt;shown = menu == now</xsl:text><xsl:if test="$menus-numbered"> &amp;&amp; menu-&gt;way != Menu::Way::Numbered</xsl:if><xsl:text> ? menu-&gt;marked : 0;
 </xsl:text>
       <xsl:if test="$menus-turned"><xsl:text>			if (menu-&gt;way == Menu::Way::Turned)

@@ -10,7 +10,7 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="found | found/@object | found/@class" mode="knows">
+  <xsl:template match="found | found/@object | found/@class | found/@nearest" mode="knows">
     <xsl:if test="self::found">
       <xsl:choose>
         <xsl:when test="not(($grids | $copied | $outer-groups)[not(parent::map)][@name = current()/@object or @class = current()/@class])
@@ -20,6 +20,14 @@
       </xsl:choose>
     </xsl:if>
   </xsl:template>
+  <xsl:template match="found[@nearest]" mode="knows" priority="1">
+    <xsl:choose>
+      <xsl:when test="not($kinds[ancestor-or-self::*[@class][1]/@class = current()/@class])">of what is not there</xsl:when>
+      <xsl:when test="($grids | $copied)[ancestor-or-self::*[@class][1]/@class = current()/@class]">of rows or copies, and the nearest</xsl:when>
+      <xsl:when test="distance or sees or seen">of the nearest of those somewhere</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="found[@nearest]/trigger[@who = 'other']" mode="knows" priority="4" />
   <xsl:template match="found//inc[@who = 'other'] | found//dec[@who = 'other'] | found//set[@who = 'other']" mode="knows" priority="3">
     <xsl:if test="not($kinds[@name = current()/ancestor::found/@object or @class = current()/ancestor::found/@class]/variables/variable/@name = @variable)">of a number they have not</xsl:if>
   </xsl:template>
@@ -80,6 +88,26 @@
       </xsl:for-each>
     </xsl:for-each>
   </xsl:template>
+  <!-- const Thing* const found = nearest(you, { &hearth, &pell, &log1 });
+       if (found == &hearth) { hearthMeet(); }
+       else if (found == &log1) { logMeet(log1); } -->
+  <xsl:template match="found[@nearest]" mode="lines" priority="1">
+    <xsl:param name="thing" />
+    <xsl:param name="indent" />
+    <xsl:variable name="does-of" select="trigger/@action" />
+    <xsl:variable name="does"><xsl:call-template name="capital"><xsl:with-param name="name" select="$does-of" /></xsl:call-template></xsl:variable>
+    <xsl:variable name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/@class]" />
+    <xsl:variable name="each" select="$matched/self::object | $matched/member" />
+    <xsl:value-of select="concat($indent, 'const Thing* const found = nearest(', $thing, ', { ')" />
+    <xsl:for-each select="$each"><xsl:if test="position() &gt; 1">, </xsl:if>&amp;<xsl:apply-templates select="." mode="field" /></xsl:for-each>
+    <xsl:text> });&#10;</xsl:text>
+    <xsl:for-each select="$each[ancestor-or-self::*/actions/action/@name = $does-of]">
+      <xsl:value-of select="concat($indent, substring('else ', 1, 5 * (position() &gt; 1)), 'if (found == &amp;')" /><xsl:apply-templates select="." mode="field" /><xsl:text>) { </xsl:text>
+      <xsl:for-each select="ancestor-or-self::*[actions/action/@name = $does-of][1]"><xsl:call-template name="rule-name"><xsl:with-param name="what" select="$does" /></xsl:call-template></xsl:for-each>
+      <xsl:text>(</xsl:text><xsl:if test="not(self::object[actions/action/@name = $does-of])"><xsl:apply-templates select="." mode="field" /></xsl:if><xsl:text>); }&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+
   <!-- an action each group has its own of, by this one's name (trigger.xsl leaves a mark
        on each side of what it does) -->
   <xsl:template name="with-its-own">

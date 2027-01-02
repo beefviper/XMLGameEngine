@@ -23,7 +23,7 @@
   <xsl:template match="game/deeds | deeds/@method[. = 'start'] | deeds/letters | deeds/deed | deed/@name | deed/word" mode="knows" />
   <xsl:template match="object/called | called/word | called/content | object/told | scene/told | state/told | told/@deed | told/@class | told/action" mode="knows" />
   <xsl:template match="state[preceding-sibling::state/told]/told" mode="knows" priority="2">in a second state</xsl:template>
-  <xsl:template match="group//called | map//called" mode="knows" priority="2">of one of a group</xsl:template>
+  <xsl:template match="group/called | member/called | map//called" mode="knows" priority="2">of one of a group</xsl:template>
   <xsl:template match="object[called]/variables/variable[@name = 'carried']" mode="knows" priority="7"><xsl:if test="$carriers">where things are carried by hand</xsl:if></xsl:template>
   <xsl:template match="object[called]/variables/variable[contains(' called listed sort told things said ', concat(' ', @name, ' '))]" mode="knows" priority="7">named as a field of its own</xsl:template>
 
@@ -41,7 +41,7 @@
   <xsl:template match="lay" mode="knows"><xsl:if test="not($rooms)">where there are no rooms gone back to</xsl:if></xsl:template>
   <xsl:template match="lay/@object | lay/@to | lay/@scene" mode="knows" />
   <xsl:template match="lay/otherwise" mode="knows">of a thing put where it is</xsl:template>
-  <xsl:template match="lay[not(../../self::told and not(preceding-sibling::*))][@to != '@nowhere'][following-sibling::*]" mode="knows" priority="2">that may be there, with more after it</xsl:template>
+  <xsl:template match="lay[not(../../self::told and not(preceding-sibling::*) or ancestor::action and not(ancestor::found))][@to != '@nowhere'][following-sibling::*]" mode="knows" priority="2">that may be there, with more after it</xsl:template>
   <!-- an answer refused at its first verb is no answer; these never are -->
   <xsl:template match="told/action[*[1][not(self::lay or self::say or self::condition or self::set or self::inc or self::dec or self::play or self::trigger or self::become or self::clear or self::ask or self::enter[@scene] or self::push or self::pop)]]" mode="knows" priority="2">that begins with what may be refused</xsl:template>
 
@@ -92,6 +92,8 @@
     </xsl:variable>
     <xsl:choose>
       <xsl:when test="parent::action/parent::told and not(preceding-sibling::*)"><xsl:value-of select="concat('if (!', $puts, ') return false;')" /></xsl:when>
+      <!-- refused, the rest of an action is not done -->
+      <xsl:when test="ancestor::action and following-sibling::* and @to != '@nowhere'"><xsl:value-of select="concat('if (!', $puts, ') return;')" /></xsl:when>
       <xsl:otherwise><xsl:value-of select="concat($puts, ';')" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -232,7 +234,7 @@ function putIn(thing, place) {
   place.things = [...place.things, thing];
 </xsl:text>
         <xsl:value-of select="concat('  if (from === ', $scene-one, ') putAway([thing]);&#10;  if (place === ', $scene-one, ') thing.visible = thing.asLeft;&#10;')" />
-        <xsl:text>  thing.carried = Number(!all.includes(place));
+        <xsl:text>  thing.carried = Number(place !== nowhere &amp;&amp; !all.includes(place));
   return true;
 }
 </xsl:text>

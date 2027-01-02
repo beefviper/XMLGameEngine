@@ -296,7 +296,20 @@ function showMenus() {
     }
 </xsl:text></xsl:if>
         <xsl:text>  }
-}
+</xsl:text>
+        <xsl:if test="$menu-pointers or $choices-empty">
+          <xsl:text>  // with nothing to choose there is no mark
+  for (const menu of menus.filter(each =&gt; !isHere(each) &amp;&amp; current().things.flat().includes(each.choices[0]))) {
+</xsl:text>
+          <xsl:if test="$looks"><xsl:text>    if (menu.look &amp;&amp; menu.shown?.look === menu.look) menu.shown.look = menu.before;
+    menu.shown = undefined;
+</xsl:text></xsl:if>
+          <xsl:if test="$menu-pointers"><xsl:text>    if (menu.beside) menu.beside.aside = true;
+</xsl:text></xsl:if>
+          <xsl:text>  }
+</xsl:text>
+        </xsl:if>
+        <xsl:text>}
 </xsl:text></xsl:if>
     </xsl:if>
   </xsl:template>

@@ -17,7 +17,7 @@
   <xsl:template match="reset[@numbered = following-sibling::*[1]/self::enter/@numbered] | enter[@numbered = preceding-sibling::*[1]/self::reset/@numbered]" mode="knows" priority="6" />
   <xsl:template match="reset[@way = following-sibling::*[1]/self::enter/@way or @scene = following-sibling::*[1]/self::enter/@scene]" mode="knows" priority="6" />
   <xsl:template match="enter[@way = preceding-sibling::*[1]/self::reset/@way or @scene = preceding-sibling::*[1]/self::reset/@scene]" mode="knows" priority="6" />
-  <xsl:template match="conditions//condition/enter | input/enter | collision/enter | action/enter | timer/enter" mode="knows">
+  <xsl:template match="conditions//condition/enter | input/enter | collision/enter | action//enter | timer/enter" mode="knows">
     <xsl:variable name="own" select="ancestor::scene/@name | ancestor::*/@only" />
     <xsl:variable name="from" select="$scenes[not($own) or @name = $own or conditions/@like = $own]" />
     <xsl:choose>

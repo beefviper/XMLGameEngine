@@ -292,7 +292,7 @@
         <xsl:for-each select="$roomy">
           <xsl:text>&#9;&#9;if (&amp;into == &amp;</xsl:text><xsl:call-template name="holds-name"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text> &amp;&amp; static_cast&lt;float&gt;(into.size()) >= </xsl:text><xsl:call-template name="number-of-an-object"><xsl:with-param name="name" select="concat(@name, '.room')" /></xsl:call-template><xsl:text>) { return false; }&#10;</xsl:text>
         </xsl:for-each>
-        <xsl:text>		thing.carried = 1;
+        <xsl:text>		thing.carried = </xsl:text><xsl:choose><xsl:when test="$lays/@to = '@nowhere'">&amp;into == &amp;usedUp ? 0.0f : 1.0f</xsl:when><xsl:otherwise>1</xsl:otherwise></xsl:choose><xsl:text>;
 		for (std::vector&lt;Thing*&gt;&amp; room : inRooms)
 		{
 			std::erase(room, &amp;thing);

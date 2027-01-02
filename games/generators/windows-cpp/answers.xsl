@@ -57,7 +57,7 @@ struct Opened : Game
 	}
 };
 
-static void maps([[maybe_unused]] Answers&lt;Opened&gt;&amp; it)
+static void nameLetters([[maybe_unused]] Answers&lt;Opened&gt;&amp; it)
 {
 </xsl:text>
     <xsl:variable name="letters"><xsl:for-each select="//@char"><xsl:if test=". = '\' or . = '&quot;'">\</xsl:if><xsl:value-of select="." /></xsl:for-each></xsl:variable>
@@ -73,7 +73,7 @@ static void maps([[maybe_unused]] Answers&lt;Opened&gt;&amp; it)
     </xsl:for-each>
     <xsl:text>}
 
-static void name(Answers&lt;Opened&gt;&amp; it, Opened&amp; game)
+static void nameParts(Answers&lt;Opened&gt;&amp; it, Opened&amp; game)
 {
 </xsl:text>
     <xsl:if test="$sticks">	it.window(windowWidth, windowHeight);&#10;</xsl:if>
@@ -171,7 +171,7 @@ static void name(Answers&lt;Opened&gt;&amp; it, Opened&amp; game)
 
 int main()
 {
-	Answers&lt;Opened&gt;(maps, name).run();
+	Answers&lt;Opened&gt;(nameLetters, nameParts).run();
 }
 </xsl:text>
   </xsl:template>

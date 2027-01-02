@@ -541,6 +541,8 @@ namespace xge
 	void Game::despawn(Object& object)
 	{
 		if (isHeard() && object.exists) { tell({ Topic::Object, Did::Gone, object.name, {}, object.line }); }
+		static const Name carried{ "carried" };
+		if (!object.kind->answersTo.empty() && isHeld(object)) { setVariable(object.name, carried, 0.0f); }
 		object.exists = false;
 		object.isVisible = false;
 		object.collisionsOn = false;
@@ -2858,10 +2860,10 @@ namespace xge
 
 		// The name is the object's, or one of its groups', under the path of
 		// the scene or state it belongs to: not the name its state gives that
-		// piece in every scene.
-		bool namedByPath(const Object& object, const Name name)
+		// piece in every scene. One that is carried belongs to its state.
+		bool namedByPath(const Object& object, const Name name, bool held)
 		{
-			const Name owner = object.ownerScene.empty() ? object.ownerState : object.ownerScene;
+			const Name owner = object.ownerScene.empty() || held ? object.ownerState : object.ownerScene;
 			return !name.empty() && !owner.empty() && object.named(name)
 				&& name.str().compare(0, owner.size() + 1, owner + ".") == 0;
 		}
@@ -3620,7 +3622,7 @@ namespace xge
 	// thing, wherever it is.
 	bool Game::considers(const Condition& condition, const Object& object)
 	{
-		return (inScope(object) || namedByPath(object, selfIn(condition, condition.filterObject)))
+		return (inScope(object) || namedByPath(object, selfIn(condition, condition.filterObject), isHeld(object)))
 			&& (condition.sprite.empty() || object.lookName() == condition.sprite)
 			&& (!condition.word || isWord(*condition.word, object));
 	}

@@ -34,7 +34,7 @@
   <xsl:template match="talks//say[not(@object)]" mode="orders" priority="2">
     <xsl:variable name="plain"><xsl:call-template name="said-in-pieces" /></xsl:variable>
     <says>
-      <xsl:for-each select="@who"><xsl:attribute name="object"><xsl:value-of select="." /></xsl:attribute></xsl:for-each>
+      <xsl:for-each select="@who"><xsl:attribute name="object"><xsl:apply-templates select="." mode="shorter" /></xsl:attribute></xsl:for-each>
       <xsl:copy-of select="$plain" />
     </says>
   </xsl:template>

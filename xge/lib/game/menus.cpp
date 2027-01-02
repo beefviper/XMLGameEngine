@@ -250,18 +250,29 @@ namespace xge
 
 	void Menus::show()
 	{
+		const auto unmark = [this](Object::Menu& own)
+		{
+			if (Object* const before = game.find(own.shownOn); before && before->lookName() == own.sprite) { game.showLook(*before, own.before); }
+			own.shownOn = {};
+			if (Object* const pointer = own.pointer.empty() ? nullptr : game.find(own.pointer)) { pointer->isDrawn = false; }
+		};
 		game.parts().menus.each([&](ObjectId id, Object::Menu& own)
 		{
 			Object* const menu = game.find(id);
 			if (!menu) { return; }
 			const std::vector<Listed> choices = choicesOf(*menu, true);
-			if (choices.empty()) { return; }   // as it was left, under another state
+			if (choices.empty())
+			{
+				// Under another state it is as it was left.
+				if (!game.hasState() || menu->ownerState == game.getCurrentState().name) { unmark(own); }
+				return;
+			}
 			const Listed marked = *markedOf(*menu);
 			const bool hasMark = own.way != MenuWay::Numbered && listening() == menu;
 
 			if (const ObjectId shownOn = hasMark ? marked.object->id : ObjectId{}; !(own.shownOn == shownOn) && !own.sprite.empty())
 			{
-				if (Object* const before = game.find(own.shownOn); before && before->lookName() == own.sprite) { game.showLook(*before, own.before); }
+				unmark(own);
 				own.shownOn = shownOn;
 				if (hasMark)
 				{

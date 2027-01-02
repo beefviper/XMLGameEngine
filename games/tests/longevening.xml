@@ -1,0 +1,160 @@
+<!-- longevening.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!-- What The Long Evening should do: an evening played through, a guest at a time. -->
+<tests game="longevening" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+  <test name="hired">
+    <says>1 begins it, and the keeper says what there is to do</says>
+    <expect state="title" />
+    <tap button="num1" /> <wait>0.1</wait>
+    <expect state="talking" />
+    <expect object="box" variable="talking"><equal>1</equal></expect>
+    <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect state="playing" />
+    <expect scene="common" />
+  </test>
+
+  <test name="asked" from="hired">
+    <says>a guest says what is wrong, and a question is answered once</says>
+    <set variable="you.x">424</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect state="talking" />
+    <expect object="speaker"><reads>Tam</reads></expect>
+    <tap button="space" /> <wait>0.05</wait>
+    <expect object="replies.1"><reads>What would mend it?</reads></expect>
+    <expect object="replies.2"><reads>I will see what I can find.</reads></expect>
+    <tap button="space" /> <wait>0.05</wait>
+    <tap button="space" /> <wait>0.05</wait>
+    <expect object="box"><reads>Horsehair. Grey, for choice: it sings better. Do not ask me why.</reads></expect>
+    <expect object="replies.1"><reads>I will see what I can find.</reads></expect>
+    <tap button="space" /> <wait>0.05</wait>
+    <expect state="playing" />
+    <expect object="common.tam" variable="content"><equal>0</equal></expect>
+  </test>
+
+  <test name="burns" from="hired">
+    <says>a log is fetched from the stable, and feeds the fire</says>
+    <set variable="fire.warmth">10</set>
+    <set variable="you.x">6</set> <press button="a" /> <wait>0.3</wait> <release button="a" /> <wait>0.05</wait> <expect scene="stable" />
+    <set variable="you.x">470</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect object="counts.1"><reads>1</reads></expect>
+    <set variable="you.x">590</set> <press button="d" /> <wait>0.3</wait> <release button="d" /> <wait>0.05</wait> <expect scene="common" />
+    <tap button="b" /> <wait>0.05</wait>
+    <expect state="bag" />
+    <expect object="bag.places.1" sprite="lit" />
+    <tap button="space" /> <wait>0.05</wait>
+    <expect state="playing" />
+    <expect object="fire" variable="warmth"><equal>54</equal><within>1.1</within></expect>
+    <expect object="note"><reads>The log catches, and the room draws nearer.</reads></expect>
+    <expect object="playing.places.1" variable="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="full" from="hired">
+    <says>logs share a place, and there is room for four things</says>
+    <set variable="you.x">6</set> <press button="a" /> <wait>0.3</wait> <release button="a" /> <wait>0.05</wait> <expect scene="stable" />
+    <set variable="you.x">500</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <set variable="you.x">500</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <set variable="you.x">500</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <set variable="you.x">500</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect object="playing.places.1" variable="count"><equal>4</equal></expect>
+    <set variable="you.x">560</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect object="playing.places.1" variable="count"><equal>4</equal></expect>
+    <expect object="counts.1"><reads>4</reads></expect>
+  </test>
+
+  <test name="down" from="full">
+    <says>what is no use here is put down here, and stays</says>
+    <tap button="b" /> <wait>0.05</wait>
+    <tap button="space" /> <wait>0.05</wait>
+    <expect object="playing.places.1" variable="count"><equal>3</equal></expect>
+    <expect object="note"><reads>There is no hearth in here. You put it down.</reads></expect>
+  </test>
+
+  <test name="unfed" from="hired">
+    <says>the fire goes out, and then their patience goes quickly</says>
+    <set variable="fire.warmth">1</set> <wait>1.5</wait>
+    <expect object="common.hearth" sprite="out" />
+    <wait>5</wait>
+    <expect object="guests" variable="patience"><below>5</below></expect>
+    <set variable="guests.patience">0.5</set> <wait>5.2</wait>
+    <expect state="cold" />
+    <tap button="space" /> <wait>0.05</wait>
+    <expect state="title" />
+  </test>
+
+  <test name="fetched" from="hired">
+    <says>a candle and a bowl come up from the cellar</says>
+    <set variable="you.x">590</set> <press button="d" /> <wait>0.3</wait> <release button="d" /> <wait>0.05</wait> <expect scene="kitchen" />
+    <set variable="you.x">230</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <tap button="space" /> <wait>0.05</wait>
+    <expect object="box"><reads>Soup, and it is ready. All the bowls are down in the cellar, though.</reads></expect>
+    <tap button="space" /> <wait>0.05</wait>
+    <expect state="playing" />
+    <set variable="you.x">400</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect scene="cellar" />
+    <set variable="you.x">490</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect object="cellar.candle" variable="carried"><equal>1</equal></expect>
+    <set variable="you.x">250</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect object="cellar.bowl" variable="carried"><equal>1</equal></expect>
+    <set variable="you.x">400</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect scene="kitchen" />
+  </test>
+
+  <test name="fed" from="fetched">
+    <says>the bowl is filled, and Bram has his supper</says>
+    <set variable="you.x">230</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect object="cellar.bowl" variable="carried"><equal>0</equal></expect>
+    <set variable="you.x">330</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect object="kitchen.soup" variable="carried"><equal>1</equal></expect>
+    <set variable="you.x">6</set> <press button="a" /> <wait>0.3</wait> <release button="a" /> <wait>0.05</wait> <expect scene="common" />
+    <set variable="you.x">6</set> <press button="a" /> <wait>0.3</wait> <release button="a" /> <wait>0.05</wait> <expect scene="stable" />
+    <set variable="you.x">300</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="down" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <expect state="playing" />
+    <expect object="stable.bram" variable="content"><equal>1</equal></expect>
+    <set variable="you.x">392</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect object="stable.hair" variable="carried"><equal>1</equal></expect>
+  </test>
+
+  <test name="played" from="fed">
+    <says>with hair from the mare Tam plays</says>
+    <set variable="you.x">590</set> <press button="d" /> <wait>0.3</wait> <release button="d" /> <wait>0.05</wait> <expect scene="common" />
+    <set variable="you.x">424</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="down" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect object="box"><reads>Would it! Give me a moment.</reads></expect>
+    <tap button="space" /> <wait>0.05</wait>
+    <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect state="playing" />
+    <expect object="guests" variable="content"><equal>2</equal></expect>
+  </test>
+
+  <test name="lit" from="played">
+    <says>by the light of a candle the captain sees what is under the bed</says>
+    <set variable="you.x">560</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect scene="landing" />
+    <set variable="you.x">120</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect scene="attic" />
+    <wait>0.05</wait>
+    <set variable="you.x">290</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="down" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <expect state="playing" />
+    <expect object="guests" variable="content"><equal>3</equal></expect>
+    <set variable="you.x">470</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect object="attic.hare" variable="carried"><equal>1</equal></expect>
+  </test>
+
+  <test name="traded" from="lit">
+    <says>Wren has Hob again, and gives up the spectacles</says>
+    <set variable="you.x">130</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect scene="landing" />
+    <set variable="you.x">262</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="down" /> <wait>0.05</wait> <tap button="down" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <expect state="playing" />
+    <set variable="you.x">340</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect object="landing.spectacles" variable="carried"><equal>1</equal></expect>
+    <expect object="guests" variable="content"><equal>4</equal></expect>
+  </test>
+
+  <test name="late" from="traded">
+    <says>with the clock right everybody is content, and it is late</says>
+    <set variable="you.x">560</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <expect scene="common" />
+    <set variable="you.x">66</set> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="down" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait> <tap button="space" /> <wait>0.05</wait>
+    <wait>0.1</wait>
+    <expect state="late" />
+    <tap button="space" /> <wait>0.05</wait>
+    <expect state="title" />
+  </test>
+</tests>

@@ -51,6 +51,10 @@
     <found><xsl:apply-templates select="@* | node()" mode="places" /></found>
   </xsl:template>
 
+  <!-- the nearest of them told to do something, of those some places leave -->
+  <xsl:template match="trigger[@class and nearest[not(@* or node())] and not(here or around or beside or touching) and (ancestor::action or ancestor::timer[not(../parent::state)])]" mode="places">
+    <found class="{@class}" nearest="yes"><xsl:copy-of select="distance | sees | seen" /><trigger who="other" action="{@action}" /></found>
+  </xsl:template>
   <!-- those in a place told to do something: found, and each told -->
   <xsl:template match="trigger[@class and (distance or sees or seen) and not(here or around or beside or touching or nearest) and (ancestor::action or ancestor::timer[not(../parent::state)])]" mode="places">
     <found class="{@class}"><xsl:copy-of select="distance | sees | seen" /><trigger who="other" action="{@action}" /></found>

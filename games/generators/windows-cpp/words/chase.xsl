@@ -159,7 +159,7 @@ inline float distance(const Thing&amp; from, const Thing&amp; to)
 }
 </xsl:text>
       <xsl:call-template name="nearest-that-verb" />
-      <xsl:if test="($kinds[self::group] | $outer-groups)/@name = $near-by-names">
+      <xsl:if test="($kinds[self::group] | $outer-groups)/@name = $near-by-names or //found[@nearest]">
         <xsl:text>
 // The nearest of them to that one that is in the game, leaving itself out;
 // nullptr when none is.
@@ -192,7 +192,7 @@ const Thing* nearest(const Thing&amp; from, const std::vector&lt;Any*&gt;&amp; t
 }
 </xsl:text>
         </xsl:if>
-        <xsl:if test="$kinds[self::group][not(columns or rows or @copies)]/@name = $near-by-names">
+        <xsl:if test="$kinds[self::group][not(columns or rows or @copies)]/@name = $near-by-names or //found[@nearest]">
           <xsl:text>inline const Thing* nearest(const Thing&amp; from, std::initializer_list&lt;const Thing*&gt; things)
 {
 	const Thing* found = nullptr;

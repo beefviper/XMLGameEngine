@@ -12,7 +12,7 @@
 
   <xsl:key name="found-of" match="found" use="@object | @class" />
 
-  <xsl:template match="found | found/@object | found/@class" mode="knows">
+  <xsl:template match="found | found/@object | found/@class | found/@nearest" mode="knows">
     <xsl:if test="self::found">
       <xsl:choose>
         <xsl:when test="not($kinds[ancestor-or-self::*[@class][1]/@class = current()/@class or ancestor-or-self::*/@name = current()/@object])">of what is not there</xsl:when>
@@ -25,7 +25,7 @@
     <xsl:if test="$kinds[ancestor-or-self::*[@class][1]/@class = current()/ancestor::found/@class or ancestor-or-self::*/@name = current()/ancestor::found/@object][not(ancestor-or-self::*/variables/variable/@name = current()/../@variable)]">of a number not all of them have</xsl:if>
   </xsl:template>
   <xsl:template match="found/trigger[@who = 'other']" mode="knows" priority="4">
-    <xsl:if test="$kinds[ancestor-or-self::*[@class][1]/@class = current()/ancestor::found/@class or ancestor-or-self::*/@name = current()/ancestor::found/@object][not(ancestor-or-self::*/actions/action/@name = current()/@action)]">of an action not all of them have</xsl:if>
+    <xsl:if test="not(../@nearest) and $kinds[ancestor-or-self::*[@class][1]/@class = current()/ancestor::found/@class or ancestor-or-self::*/@name = current()/ancestor::found/@object][not(ancestor-or-self::*/actions/action/@name = current()/@action)]">of an action not all of them have</xsl:if>
   </xsl:template>
   <xsl:template match="found/trigger/@who" mode="knows" />
   <xsl:template match="found/trigger[@who = 'other']" mode="do" priority="3">
@@ -87,6 +87,37 @@
       <xsl:otherwise><xsl:call-template name="found-in"><xsl:with-param name="matched" select="$matched" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <!-- const found = nearest(you, [hearth, pell, ...logs]);
+       if (found === hearth) hearthMeet(hearth);
+       if (logs.includes(found)) logsMeet(found); -->
+  <xsl:template match="found[@nearest]" mode="lines" priority="1">
+    <xsl:param name="it" />
+    <xsl:param name="indent" />
+    <xsl:variable name="found" select="." />
+    <xsl:variable name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/@class]" />
+    <xsl:value-of select="concat($indent, 'const found = nearest(', $it, ', ')" />
+    <xsl:call-template name="list-of"><xsl:with-param name="matched" select="$matched" /></xsl:call-template>
+    <xsl:if test="distance or sees or seen">
+      <xsl:text>.filter(other =&gt; </xsl:text><xsl:call-template name="where-it-is"><xsl:with-param name="one" select="'other'" /><xsl:with-param name="it" select="$it" /></xsl:call-template><xsl:text>)</xsl:text>
+    </xsl:if>
+    <xsl:text>);&#10;</xsl:text>
+    <xsl:for-each select="$matched/ancestor-or-self::*[actions/action/@name = $found/trigger/@action]">
+      <xsl:variable name="its" select="descendant-or-self::*[count(. | $matched) = count($matched)]" />
+      <xsl:variable name="one"><xsl:choose>
+        <xsl:when test="self::object"><xsl:apply-templates select="." mode="called" /></xsl:when>
+        <xsl:otherwise>found</xsl:otherwise>
+      </xsl:choose></xsl:variable>
+      <xsl:value-of select="concat($indent, 'if (')" />
+      <xsl:choose>
+        <xsl:when test="self::object"><xsl:value-of select="concat('found === ', $one)" /></xsl:when>
+        <xsl:otherwise><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$its" /></xsl:call-template>.includes(found)</xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>) </xsl:text>
+      <xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="$found/trigger/@action" /></xsl:apply-templates>
+      <xsl:value-of select="concat('(', $one, ');&#10;')" />
+    </xsl:for-each>
+  </xsl:template>
+
   <!-- an action each has its own of, by this one's name -->
   <xsl:template name="with-its-own">
     <xsl:param name="lines" />

@@ -7,7 +7,8 @@
 <!-- Orders of two words said more plainly, before anything else is done with the
      game:
 
-     - yard.door is door, where only one scene has a door.
+     - yard.door is door, where only one scene has a door, and playing.door is, where
+       only one state has.
      - What a thing is called is its words, and the <content> it is listed by.
      - A thing that is only called something is a dot too small to see.
      - Every piece of a <say> has its style itself.
@@ -32,16 +33,34 @@
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="orders" /></xsl:copy>
   </xsl:template>
 
-  <xsl:template match="states//@object | states//@variable | states//@into | states//@word | states//text()[contains(., '.') and not(parent::content or parent::row or parent::say or parent::none)]" mode="orders">
-    <xsl:variable name="said" select="normalize-space(.)" />
+  <xsl:template match="@object | @variable | @into | @word | @holder | text()[contains(., '.') and not(parent::content or parent::row or parent::say or parent::none)]" mode="orders">
+    <xsl:choose>
+      <xsl:when test="self::text()"><xsl:apply-templates select="." mode="shorter" /></xsl:when>
+      <xsl:otherwise><xsl:attribute name="{name()}"><xsl:apply-templates select="." mode="shorter" /></xsl:attribute></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="@* | text()" mode="shorter">
+    <xsl:variable name="whole" select="normalize-space(.)" />
+    <xsl:variable name="state" select="/game/states/state[@name = substring-before($whole, '.')]" />
+    <xsl:variable name="in-state" select="substring-after($whole, '.')" />
+    <xsl:variable name="first" select="substring-before(concat($in-state, '.'), '.')" />
+    <xsl:variable name="its-thing"><xsl:choose>
+      <xsl:when test="$state/scenes/scene/@name = $first"><xsl:value-of select="substring-before(concat(substring-after($in-state, '.'), '.'), '.')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$first" /></xsl:otherwise>
+    </xsl:choose></xsl:variable>
+    <xsl:variable name="with-it" select="/game/states/state[objects/*/@name = $its-thing or scenes/scene/objects/*/@name = $its-thing]" />
+    <xsl:variable name="said"><xsl:choose>
+      <xsl:when test="count($with-it) = 1 and $with-it/@name = $state/@name"><xsl:value-of select="$in-state" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="$whole" /></xsl:otherwise>
+    </xsl:choose></xsl:variable>
     <xsl:variable name="rest" select="substring-after($said, '.')" />
     <xsl:variable name="its" select="substring-before(concat($rest, '.'), '.')" />
-    <xsl:variable name="scenes" select="ancestor::state/scenes/scene" />
+    <xsl:variable name="scenes" select="/game/states/state/scenes/scene" />
     <xsl:variable name="one" select="$scenes[@name = substring-before($said, '.')]/objects/*[@name = $its] and count($scenes/objects/*[@name = $its]) = 1" />
-    <xsl:variable name="now"><xsl:choose><xsl:when test="$one"><xsl:value-of select="$rest" /></xsl:when><xsl:otherwise><xsl:value-of select="." /></xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:choose>
-      <xsl:when test="self::text()"><xsl:value-of select="$now" /></xsl:when>
-      <xsl:otherwise><xsl:attribute name="{name()}"><xsl:value-of select="$now" /></xsl:attribute></xsl:otherwise>
+      <xsl:when test="$one"><xsl:value-of select="$rest" /></xsl:when>
+      <xsl:when test="$said != $whole"><xsl:value-of select="$said" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="." /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
@@ -85,7 +104,7 @@
       <xsl:apply-templates select="@object | @scene" mode="orders" />
       <xsl:choose>
         <xsl:when test="here"><xsl:attribute name="to">@here</xsl:attribute></xsl:when>
-        <xsl:when test="@into"><xsl:attribute name="to"><xsl:value-of select="@into" /></xsl:attribute></xsl:when>
+        <xsl:when test="@into"><xsl:attribute name="to"><xsl:apply-templates select="@into" mode="shorter" /></xsl:attribute></xsl:when>
       </xsl:choose>
       <xsl:apply-templates select="otherwise" mode="orders" />
     </lay>
@@ -94,8 +113,8 @@
   <xsl:template match="despawn[@object]" mode="orders">
     <xsl:variable name="name"><xsl:call-template name="last-name"><xsl:with-param name="path" select="@object" /></xsl:call-template></xsl:variable>
     <xsl:choose>
-      <xsl:when test="ancestor::state//object[called]/@name = $name"><lay object="{$name}" to="@nowhere" /></xsl:when>
-      <xsl:otherwise><xsl:copy-of select="." /></xsl:otherwise>
+      <xsl:when test="/game/states//object[called or @from = /game/objects/object[called]/@name]/@name = $name"><lay object="{$name}" to="@nowhere" /></xsl:when>
+      <xsl:otherwise><despawn><xsl:apply-templates select="@* | node()" mode="orders" /></despawn></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
   <xsl:template name="last-name">

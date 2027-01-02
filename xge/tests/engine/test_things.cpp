@@ -123,6 +123,21 @@ TEST_CASE("a mark passes over a place with nothing in it, and a mouse too", "[th
 	CHECK(size() == 9.0f);
 }
 
+TEST_CASE("what is used up is carried no more, and the last of it leaves no mark", "[things]")
+{
+	const std::string hand = "<object name=\"hand\"><sprite><rectangle><width>8</width><height>8</height><color>green</color></rectangle></sprite><position><x>0</x><y>0</y></position></object>";
+	Carrying game(hand + pockets("held", kHeld, "<chosen><despawn object=\"lamp\" /></chosen><menu><pointer object=\"hand\" /></menu>"),
+		"<place object=\"lamp\" into=\"bag\" />");
+	CHECK_FALSE(game.played.get("hand").isDrawn);
+	game.press();
+	CHECK(game.played.get("hand").isDrawn);
+	CHECK(game.carried("lamp") == 1.0f);
+	game.press();
+	CHECK(game.count("held.1") == 0.0f);
+	CHECK(game.carried("lamp") == 0.0f);
+	CHECK_FALSE(game.played.get("hand").isDrawn);
+}
+
 TEST_CASE("mistakes in what shows things are named as the game loads", "[things]")
 {
 	const auto refuses = [](const std::string& things, const std::string& message)

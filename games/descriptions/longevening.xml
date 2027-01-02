@@ -1,0 +1,1530 @@
+<!-- longevening.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  The Long Evening, an original small adventure: your first evening at an inn,
+  with a storm outside. Five guests each want something, and it is somewhere in
+  the house. Keep the fire in: once it is out, their patience goes quickly.
+
+  A and D or the arrows walk. Space speaks to a guest, takes a thing, and goes up
+  or down where there is a way. B opens what you carry; choosing a thing uses it,
+  or puts it down. 1 starts, Pause pauses, Space goes back to the title.
+
+  How it is written:
+  * The six rooms are the <scenes> of one state, each as it was left.
+  * All that can be met is of the class spot. Space asks the <nearest>, and its
+    own action, meet, looks whether you are close enough.
+  * What you carry is in the keeping of the object bag, which has <room> for
+    four. A group with <things holder="bag"> shows it, and the same group again
+    with a <menu>, in a state of its own, is where a thing is chosen. Choosing
+    is the order use, which the thing is <told>.
+  * Every guest has a <talk>. An answer that needs a thing stands in a condition
+    on whether it is <carried>, so it is offered only then.
+  * The fire is a number that runs down, and its bar is <filled> as far; the
+    hearts are one group filled the same way, by halves.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="The Long Evening">
+    <width>640</width>
+    <height>480</height>
+    <background>black</background>
+  </window>
+  <variables>
+    <variable name="pace">170</variable>
+    <!-- how near is near enough, middle to middle -->
+    <variable name="reach">75</variable>
+    <!-- what a fire is that burns high, and what a log adds -->
+    <variable name="high">100</variable>
+    <variable name="log">45</variable>
+    <variable name="hearts">5</variable>
+    <variable name="guests">5</variable>
+  </variables>
+  <deeds>
+    <deed name="use"><word>use</word></deed>
+  </deeds>
+  <styles>
+    <style name="title"><size>52</size><color>gold</color><font><smooth /></font></style>
+    <style name="line"><size>18</size><color>lightgrey</color><font><smooth /></font></style>
+    <style name="bright"><size>18</size><color>yellow</color><font><smooth /></font></style>
+    <style name="name"><size>18</size><color>orange</color><font><smooth /></font></style>
+    <style name="small"><size>15</size><color>lightgrey</color><font><smooth /></font></style>
+  </styles>
+  <objects>
+    <object name="way" class="spot">
+      <sprite><rectangle><width>40</width><height>60</height></rectangle></sprite>
+      <position><x>0</x><y>270</y></position>
+      <hidden />
+    </object>
+    <object name="thing" class="spot">
+      <sprite><rectangle><width>28</width><height>24</height></rectangle></sprite>
+      <position><x>0</x><y>306</y></position>
+      <actions>
+        <action name="meet">
+          <condition who="self"><distance object="playing.you"><below>reach</below></distance><place into="playing.bag" /><play sound="taken" /></condition>
+        </action>
+      </actions>
+    </object>
+    <object name="log" from="thing">
+      <sprite><bitmap from="log" /></sprite>
+      <called><word>log</word><content>a log</content></called>
+      <told deed="use">
+        <condition>
+          <condition object="playing.you" variable="hearth">
+            <equal>1</equal>
+            <despawn />
+            <set variable="playing.fire.warmth"><smallest><value>high</value><value><add><value>playing.fire.warmth</value><value>log</value></add></value></smallest></set>
+            <play sound="crackle" />
+            <say object="playing.note">The log catches, and the room draws nearer.</say>
+          </condition>
+          <otherwise><place><here /></place><say object="playing.note">There is no hearth in here. You put it down.</say></otherwise>
+        </condition>
+      </told>
+    </object>
+    <object name="westward" class="westside">
+      <sprite><rectangle><width>4</width><height>360</height></rectangle></sprite>
+      <position><x>0</x><y>0</y></position>
+      <hidden />
+      <collisions><collision object="you"><enter way="west" /><set variable="playing.you.hearth">0</set><play sound="steps" /></collision></collisions>
+    </object>
+    <object name="eastward" class="eastside">
+      <sprite><rectangle><width>4</width><height>360</height></rectangle></sprite>
+      <position><x>636</x><y>0</y></position>
+      <hidden />
+      <collisions><collision object="you"><enter way="east" /><set variable="playing.you.hearth">0</set><play sound="steps" /></collision></collisions>
+    </object>
+    <group name="places">
+      <columns>4</columns>
+      <padding><x>6</x></padding>
+      <sprite name="dim"><rectangle><width>44</width><height>44</height><color>darkgrey</color></rectangle></sprite>
+      <sprite name="lit"><rectangle><width>44</width><height>44</height><color>blue</color></rectangle></sprite>
+      <position><x>432</x><y>394</y></position>
+      <things holder="playing.bag"><alike /></things>
+    </group>
+    <object name="again">
+      <sprite><text style="bright"><content>Press Space for another evening</content></text></sprite>
+      <position><x><centered /></x><y>440</y></position>
+    </object>
+  </objects>
+  <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="view"><sprite><bitmap from="common" /></sprite><position><x>0</x><y>0</y></position></object>
+        <object name="flames" class="flames">
+          <animation><seconds>0.22</seconds><frame><bitmap from="fire" /></frame><frame><bitmap from="fire2" /></frame></animation>
+          <position><x>258</x><y>285</y></position>
+        </object>
+        <object name="title">
+          <sprite><text style="title"><content>The Long Evening</content></text></sprite>
+          <position><x><centered /></x><y>366</y></position>
+        </object>
+        <object name="start">
+          <sprite><text style="bright"><content>Press 1 to hang up your coat</content></text></sprite>
+          <position><x><centered /></x><y>438</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /><push state="talking" /><talk name="keeper" /></input>
+      </inputs>
+    </state>
+
+    <state name="playing">
+      <objects>
+        <object name="bag"><room>4</room></object>
+        <object name="fire"><variables><variable name="warmth">high</variable></variables></object>
+        <object name="guests">
+          <variables>
+            <variable name="patience">hearts</variable>
+            <variable name="content">0</variable>
+            <!-- whom you went up to: in the order of the first <conditions> -->
+            <variable name="asked">0</variable>
+          </variables>
+        </object>
+        <object name="you">
+          <sprite name="standing"><bitmap from="you" /></sprite>
+          <animation name="walking"><seconds>0.14</seconds><frame><bitmap from="walking" /></frame><frame><bitmap from="you" /></frame></animation>
+          <position><x>196</x><y>250</y></position>
+          <poses><standing sprite="standing" /><walking sprite="walking" /></poses>
+          <mirror>left</mirror>
+          <collisions>
+            <collision edge="horizontal"><stop /></collision>
+            <collision class="westside"><move direction="right">570</move></collision>
+            <collision class="eastside"><move direction="left">570</move></collision>
+          </collisions>
+          <actions>
+            <action name="left"><move direction="left">pace</move></action>
+            <action name="right"><move direction="right">pace</move></action>
+            <action name="meet"><clear object="note" /><trigger class="spot" action="meet"><nearest /></trigger></action>
+          </actions>
+          <!-- 1 in the room with the fire -->
+          <variables><variable name="hearth">1</variable></variables>
+        </object>
+        <object name="floor">
+          <sprite><rectangle><width>640</width><height>120</height><color>black</color></rectangle></sprite>
+          <position><x>0</x><y>360</y></position>
+        </object>
+        <object name="warm">
+          <sprite><text style="small"><content>the fire</content></text></sprite>
+          <position><x>16</x><y>372</y></position>
+        </object>
+        <object name="gauge">
+          <sprite><rectangle><width>180</width><height>14</height><color>orange</color></rectangle></sprite>
+          <position><x>16</x><y>394</y></position>
+          <filled from="left"><value>fire.warmth</value><most>high</most><when><below>25</below><color>red</color></when><rest><color>darkgrey</color></rest></filled>
+        </object>
+        <object name="waiting">
+          <sprite><text style="small"><content>the guests</content></text></sprite>
+          <position><x>226</x><y>372</y></position>
+        </object>
+        <group name="patience">
+          <columns>5</columns>
+          <padding><x>6</x></padding>
+          <sprite><bitmap from="heart" /></sprite>
+          <position><x>226</x><y>390</y></position>
+          <filled method="steps"><value>guests.patience</value><most>hearts</most><steps>10</steps><rest><color>darkgrey</color></rest></filled>
+        </group>
+        <object name="carrying">
+          <sprite><text style="small"><content>B: what you carry</content></text></sprite>
+          <position><x>432</x><y>372</y></position>
+        </object>
+        <group name="places" />
+        <group name="counts">
+          <columns>4</columns>
+          <padding><x>42</x></padding>
+          <sprite><text style="small"><number><self>count</self></number></text></sprite>
+          <position><x>462</x><y>440</y></position>
+          <things holder="bag"><alike /></things>
+        </group>
+        <object name="note">
+          <sprite><text style="line"><page><width>400</width><height>46</height></page></text></sprite>
+          <position><x>16</x><y>426</y></position>
+        </object>
+      </objects>
+      <scenes>
+        <scene name="common">
+          <ways><way name="west" scene="stable" /><way name="east" scene="kitchen" /></ways>
+          <objects>
+            <object name="scenery">
+              <sprite><bitmap from="common" /></sprite>
+              <position><x>0</x><y>0</y></position>
+            </object>
+            <object name="westward" />
+            <object name="eastward" />
+            <object name="hearth" class="spot">
+              <sprite name="out"><bitmap from="embers" /></sprite>
+              <animation name="burning"><seconds>0.22</seconds><frame><bitmap from="fire" /></frame><frame><bitmap from="fire2" /></frame></animation>
+              <position><x>258</x><y>285</y></position>
+              <actions>
+                <action name="meet">
+                  <condition who="self"><distance object="playing.you"><below>reach</below></distance><set variable="playing.guests.asked">6</set></condition>
+                </action>
+              </actions>
+            </object>
+            <object name="pell" class="spot">
+              <sprite><bitmap from="pell" /></sprite>
+              <position><x>66</x><y>255</y></position>
+              <called><word>pell</word><content>Mrs. Pell</content></called>
+              <actions>
+                <action name="meet">
+                  <condition who="self"><distance object="playing.you"><below>reach</below></distance><set variable="playing.guests.asked">1</set></condition>
+                </action>
+              </actions>
+              <variables><variable name="content">0</variable></variables>
+            </object>
+            <object name="tam" class="spot">
+              <sprite><bitmap from="tam" /></sprite>
+              <position><x>424</x><y>245</y></position>
+              <called><word>tam</word><content>Tam</content></called>
+              <actions>
+                <action name="meet">
+                  <condition who="self"><distance object="playing.you"><below>reach</below></distance><set variable="playing.guests.asked">2</set></condition>
+                </action>
+              </actions>
+              <variables><variable name="content">0</variable></variables>
+            </object>
+            <object name="stairs" from="way">
+              <position><x>560</x></position>
+              <actions><action name="meet"><condition who="self"><distance object="playing.you"><below>reach</below></distance><enter scene="landing" /><set variable="you.hearth">0</set><play sound="steps" /></condition></action></actions>
+            </object>
+          </objects>
+          <conditions>
+            <condition object="you" variable="hearth"><equal>0</equal><set variable="you.hearth">1</set></condition>
+          </conditions>
+        </scene>
+        <scene name="stable">
+          <ways><way name="east" scene="common" /></ways>
+          <objects>
+            <object name="scenery">
+              <sprite><bitmap from="stable" /></sprite>
+              <position><x>0</x><y>0</y></position>
+            </object>
+            <object name="eastward" />
+            <object name="bram" class="spot">
+              <sprite><bitmap from="bram" /></sprite>
+              <position><x>300</x><y>240</y></position>
+              <called><word>bram</word><content>Bram</content></called>
+              <actions>
+                <action name="meet">
+                  <condition who="self"><distance object="playing.you"><below>reach</below></distance><set variable="playing.guests.asked">3</set></condition>
+                </action>
+              </actions>
+              <variables><variable name="content">0</variable></variables>
+            </object>
+            <object name="log1" from="log"><position><x>462</x><y>314</y></position></object>
+            <object name="log2" from="log"><position><x>498</x><y>314</y></position></object>
+            <object name="log3" from="log"><position><x>534</x><y>314</y></position></object>
+            <object name="log4" from="log"><position><x>570</x><y>314</y></position></object>
+            <object name="log5" from="log"><position><x>480</x><y>298</y></position></object>
+            <object name="log6" from="log"><position><x>516</x><y>298</y></position></object>
+            <object name="hair" from="thing">
+              <sprite><bitmap from="hair" /></sprite>
+              <position><x>392</x><y>306</y></position>
+              <called><word>hair</word><content>hair from a tail</content></called><waiting />
+            </object>
+          </objects>
+        </scene>
+        <scene name="kitchen">
+          <ways><way name="west" scene="common" /></ways>
+          <objects>
+            <object name="scenery">
+              <sprite><bitmap from="kitchen" /></sprite>
+              <position><x>0</x><y>0</y></position>
+            </object>
+            <object name="westward" />
+            <object name="pot" class="spot">
+              <sprite><rectangle><width>100</width><height>60</height></rectangle></sprite>
+              <position><x>195</x><y>250</y></position>
+              <hidden />
+              <actions>
+                <action name="meet">
+                  <condition who="self"><distance object="playing.you"><below>reach</below></distance><set variable="playing.guests.asked">7</set></condition>
+                </action>
+              </actions>
+            </object>
+            <object name="soup" from="thing">
+              <sprite><bitmap from="soup" /></sprite>
+              <position><x>330</x><y>306</y></position>
+              <called><word>soup</word><content>hot soup</content></called><told deed="use"><say object="playing.note">It is too hot to put down, and too good to eat yourself.</say></told><waiting />
+            </object>
+            <object name="hatch" from="way">
+              <position><x>400</x></position>
+              <actions><action name="meet"><condition who="self"><distance object="playing.you"><below>reach</below></distance><enter scene="cellar" /><play sound="steps" /></condition></action></actions>
+            </object>
+          </objects>
+        </scene>
+        <scene name="cellar">
+          <objects>
+            <object name="scenery">
+              <sprite><bitmap from="cellar" /></sprite>
+              <position><x>0</x><y>0</y></position>
+            </object>
+            <object name="up" from="way">
+              <position><x>400</x></position>
+              <actions><action name="meet"><condition who="self"><distance object="playing.you"><below>reach</below></distance><enter scene="kitchen" /><play sound="steps" /></condition></action></actions>
+            </object>
+            <object name="bowl" from="thing">
+              <sprite><bitmap from="bowl" /></sprite>
+              <position><x>256</x><y>314</y></position>
+              <called><word>bowl</word><content>a bowl</content></called>
+            </object>
+            <object name="candle" from="thing">
+              <sprite><bitmap from="candle" /></sprite>
+              <position><x>500</x><y>306</y></position>
+              <called><word>candle</word><content>a candle</content></called>
+            </object>
+          </objects>
+        </scene>
+        <scene name="landing">
+          <objects>
+            <object name="scenery">
+              <sprite><bitmap from="landing" /></sprite>
+              <position><x>0</x><y>0</y></position>
+            </object>
+            <object name="downstairs" from="way">
+              <position><x>560</x></position>
+              <actions><action name="meet"><condition who="self"><distance object="playing.you"><below>reach</below></distance><enter scene="common" /><play sound="steps" /></condition></action></actions>
+            </object>
+            <object name="ladder" from="way">
+              <position><x>120</x></position>
+              <actions><action name="meet"><condition who="self"><distance object="playing.you"><below>reach</below></distance><enter scene="attic" /><play sound="steps" /></condition></action></actions>
+            </object>
+            <object name="wren" class="spot">
+              <sprite><bitmap from="wren" /></sprite>
+              <position><x>262</x><y>275</y></position>
+              <called><word>wren</word><content>Wren</content></called>
+              <actions>
+                <action name="meet">
+                  <condition who="self"><distance object="playing.you"><below>reach</below></distance><set variable="playing.guests.asked">4</set></condition>
+                </action>
+              </actions>
+              <variables><variable name="content">0</variable></variables>
+            </object>
+            <object name="spectacles" from="thing">
+              <sprite><bitmap from="spectacles" /></sprite>
+              <position><x>340</x><y>314</y></position>
+              <called><word>spectacles</word><content>spectacles</content></called><waiting />
+            </object>
+          </objects>
+        </scene>
+        <scene name="attic">
+          <objects>
+            <object name="scenery">
+              <sprite><bitmap from="attic" /></sprite>
+              <position><x>0</x><y>0</y></position>
+            </object>
+            <object name="captain" class="spot">
+              <sprite><bitmap from="captain" /></sprite>
+              <position><x>290</x><y>240</y></position>
+              <called><word>captain</word><content>The captain</content></called>
+              <actions>
+                <action name="meet">
+                  <condition who="self"><distance object="playing.you"><below>reach</below></distance><set variable="playing.guests.asked">5</set></condition>
+                </action>
+              </actions>
+              <variables><variable name="content">0</variable></variables>
+            </object>
+            <object name="hare" from="thing">
+              <sprite><bitmap from="hare" /></sprite>
+              <position><x>470</x><y>302</y></position>
+              <called><word>hare</word><content>a hare with one ear</content></called><waiting />
+            </object>
+            <object name="hole" from="way">
+              <position><x>130</x></position>
+              <actions><action name="meet"><condition who="self"><distance object="playing.you"><below>reach</below></distance><enter scene="landing" /><play sound="steps" /></condition></action></actions>
+            </object>
+            <object name="gloom">
+              <sprite><rectangle><width>640</width><height>360</height><color>black</color></rectangle></sprite>
+              <position><x>0</x><y>0</y></position>
+              <opacity>0.6</opacity>
+            </object>
+          </objects>
+        </scene>
+      </scenes>
+      <inputs>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="you" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="you" action="right" /></input>
+        <input><button>space</button><button>w</button><button>up</button><button>pad1.a</button><trigger object="you" action="meet" /></input>
+        <input><button>b</button><button>pad1.b</button><push state="bag" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="guests" variable="asked"><equal>1</equal><set variable="guests.asked">0</set><push state="talking" /><talk name="pell" /></condition>
+        <condition object="guests" variable="asked"><equal>2</equal><set variable="guests.asked">0</set><push state="talking" /><talk name="tam" /></condition>
+        <condition object="guests" variable="asked"><equal>3</equal><set variable="guests.asked">0</set><push state="talking" /><talk name="bram" /></condition>
+        <condition object="guests" variable="asked"><equal>4</equal><set variable="guests.asked">0</set><push state="talking" /><talk name="wren" /></condition>
+        <condition object="guests" variable="asked"><equal>5</equal><set variable="guests.asked">0</set><push state="talking" /><talk name="captain" /></condition>
+        <condition object="guests" variable="asked"><equal>6</equal><set variable="guests.asked">0</set><push state="talking" /><talk name="fire" /></condition>
+        <condition object="guests" variable="asked"><equal>7</equal><set variable="guests.asked">0</set><push state="talking" /><talk name="pot" /></condition>
+        <condition object="guests" variable="patience"><atmost>0</atmost><push state="cold" /></condition>
+        <condition object="guests" variable="content"><atleast>guests</atleast><push state="late" /></condition>
+        <condition object="fire" variable="warmth"><equal>0</equal><condition object="playing.common.hearth" sprite="burning"><become object="playing.common.hearth" sprite="out" /></condition></condition>
+        <condition object="fire" variable="warmth"><above>0</above><condition object="playing.common.hearth" sprite="out"><become object="playing.common.hearth" sprite="burning" /></condition></condition>
+      </conditions>
+      <timers>
+        <timer><every>1.3</every><condition object="fire" variable="warmth"><above>0</above><dec variable="fire.warmth" /></condition></timer>
+        <timer><every>40</every><dec variable="guests.patience">0.5</dec></timer>
+        <timer><every>5</every><condition object="fire" variable="warmth"><equal>0</equal><dec variable="guests.patience">0.5</dec></condition></timer>
+      </timers>
+    </state>
+
+    <state name="bag">
+      <objects>
+        <group name="places">
+          <chosen><pop /><clear object="playing.note" /><obey deed="use" /></chosen>
+          <menu><marked sprite="lit" sound="tick" /><pointer object="hand" /></menu>
+        </group>
+        <object name="hand">
+          <sprite><bitmap from="hand" /></sprite>
+          <position><x>0</x><y>0</y></position>
+        </object>
+      </objects>
+      <shows><show state="playing" /></shows>
+      <inputs>
+        <input><button>b</button><button>pad1.b</button><pop /></input>
+      </inputs>
+      <told deed="use" class="spot"><place><here /></place><say object="playing.note">You put it down.</say></told>
+    </state>
+
+    <state name="talking">
+      <objects>
+        <object name="table">
+          <sprite><rectangle><width>640</width><height>190</height><color>black</color></rectangle></sprite>
+          <position><x>0</x><y>0</y></position>
+        </object>
+        <object name="edge">
+          <sprite><rectangle><width>640</width><height>3</height><color>gold</color></rectangle></sprite>
+          <position><x>0</x><y>190</y></position>
+        </object>
+        <object name="speaker">
+          <sprite><text style="name"><speaker /></text></sprite>
+          <position><x>24</x><y>10</y></position>
+        </object>
+        <object name="box">
+          <sprite><text style="line"><page><width>592</width><height>50</height><rate>60</rate></page></text></sprite>
+          <position><x>24</x><y>36</y></position>
+        </object>
+        <group name="replies">
+          <rows>4</rows>
+          <padding><y>24</y></padding>
+          <sprite><text style="line"><word /></text></sprite>
+          <position><x>60</x><y>92</y></position>
+          <menu><marked style="bright" sound="tick" /><pointer object="finger" /></menu>
+        </group>
+        <object name="finger">
+          <sprite><bitmap from="hand" /></sprite>
+          <position><x>0</x><y>0</y></position>
+        </object>
+      </objects>
+      <shows><show state="playing" /></shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <talks in="box" answers="replies">
+        <talk name="keeper">
+          <say>The keeper has a cold, and talks through the bedroom door.</say>
+          <say>Is that the new one? Good. The road is under water, so we have five in, and they are all out of sorts.</say>
+          <say>Find out what each of them wants. And keep the fire in, whatever you do. The wood is in the stable.</say>
+          <pop />
+        </talk>
+        <talk name="fire">
+          <condition>
+            <condition object="playing.fire" variable="warmth"><equal>0</equal><say>It is out. The embers would still take a log.</say></condition>
+            <condition object="playing.fire" variable="warmth"><below>40</below><say>It is burning low. A log from what you carry would see to that.</say></condition>
+            <otherwise><say>It burns well, and smells of apple wood.</say></otherwise>
+          </condition>
+          <pop />
+        </talk>
+        <talk name="pot">
+          <condition>
+            <condition object="playing.cellar.bowl" variable="carried"><equal>1</equal><despawn object="playing.cellar.bowl" /><reveal object="playing.kitchen.soup" /><say>Barley, onions, and a good deal of pepper. You fill the bowl to the brim and set it by.</say></condition>
+            <otherwise><say>Soup, and it is ready. All the bowls are down in the cellar, though.</say></otherwise>
+          </condition>
+          <pop />
+        </talk>
+        <talk name="pell">
+          <condition>
+            <condition object="playing.common.pell" variable="content"><equal>1</equal><say who="playing.common.pell">Listen to it. You could set the sun by that clock now.</say></condition>
+            <otherwise>
+              <say who="playing.common.pell">That clock of yours is eleven minutes slow, dear. I mend them. I would see to it, if I could see at all.</say>
+              <answers>
+                <answer><once /><content>Have you lost something?</content><say who="playing.common.pell">My spectacles. I had them on the stairs. There was a child there, or a very small man.</say><again /></answer>
+              <condition object="playing.landing.spectacles" variable="carried">
+                <equal>1</equal>
+                <answer>
+                  <content>Are these yours?</content>
+                  <despawn object="playing.landing.spectacles" />
+                  <set variable="playing.common.pell.content">1</set>
+                  <inc variable="playing.guests.content" />
+                  <set variable="playing.guests.patience"><smallest><value>hearts</value><value><add><value>playing.guests.patience</value><value>1</value></add></value></smallest></set>
+                  <play sound="glad" />
+                  <say who="playing.common.pell">Oh, you clever thing. Now, hold that door open for me.</say>
+                  <say>She does something with a hairpin, and the clock clears its throat.</say>
+                  <say who="playing.common.pell">There. Right to the minute.</say>
+                </answer>
+              </condition>
+                <answer><content>I will see what I can find.</content></answer>
+              </answers>
+            </otherwise>
+          </condition>
+          <pop />
+        </talk>
+        <talk name="bram">
+          <condition>
+            <condition object="playing.stable.bram" variable="content"><equal>1</equal><say who="playing.stable.bram">She has settled. So have I, near enough.</say></condition>
+            <otherwise>
+              <say who="playing.stable.bram">Easy, Juno. She hates thunder, so I am stopping out here with her. No, not for supper either.</say>
+              <answers>
+                <answer><once /><content>You must be cold.</content><say who="playing.stable.bram">I have been colder. But I have had nothing hot since morning, and that is the truth.</say><again /></answer>
+              <condition object="playing.kitchen.soup" variable="carried">
+                <equal>1</equal>
+                <answer>
+                  <content>I brought supper to you.</content>
+                  <despawn object="playing.kitchen.soup" />
+                  <set variable="playing.stable.bram.content">1</set>
+                  <inc variable="playing.guests.content" />
+                  <set variable="playing.guests.patience"><smallest><value>hearts</value><value><add><value>playing.guests.patience</value><value>1</value></add></value></smallest></set>
+                  <play sound="glad" />
+                  <say who="playing.stable.bram">Well. That is a kindness, that is.</say>
+                  <reveal object="playing.stable.hair" />
+                  <say who="playing.stable.bram">Here, take some hair from her tail. The best there is. Somebody always wants it.</say>
+                </answer>
+              </condition>
+                <answer><content>I will see what I can find.</content></answer>
+              </answers>
+            </otherwise>
+          </condition>
+          <pop />
+        </talk>
+        <talk name="tam">
+          <condition>
+            <condition object="playing.common.tam" variable="content"><equal>1</equal><say who="playing.common.tam">Ask me for any of the forty. Not that one.</say></condition>
+            <otherwise>
+              <say who="playing.common.tam">I know forty songs, and I can play you none of them. My bow came to pieces on the road.</say>
+              <answers>
+                <answer><once /><content>What would mend it?</content><say who="playing.common.tam">Horsehair. Grey, for choice: it sings better. Do not ask me why.</say><again /></answer>
+              <condition object="playing.stable.hair" variable="carried">
+                <equal>1</equal>
+                <answer>
+                  <content>Would this do?</content>
+                  <despawn object="playing.stable.hair" />
+                  <set variable="playing.common.tam.content">1</set>
+                  <inc variable="playing.guests.content" />
+                  <set variable="playing.guests.patience"><smallest><value>hearts</value><value><add><value>playing.guests.patience</value><value>1</value></add></value></smallest></set>
+                  <play sound="glad" />
+                  <say who="playing.common.tam">Would it! Give me a moment.</say>
+                  <play sound="waltz" />
+                  <say who="playing.common.tam">This is a slow one. It has no name yet, so I will call it The Long Evening.</say>
+                </answer>
+              </condition>
+                <answer><content>I will see what I can find.</content></answer>
+              </answers>
+            </otherwise>
+          </condition>
+          <pop />
+        </talk>
+        <talk name="wren">
+          <condition>
+            <condition object="playing.landing.wren" variable="content"><equal>1</equal><say who="playing.landing.wren">Hob is asleep. Shh.</say></condition>
+            <otherwise>
+              <say who="playing.landing.wren">I can not sleep. Hob is gone. He is a hare, and he has one ear, and he is not afraid of anything.</say>
+              <answers>
+                <answer><once /><content>Where did you last see him?</content><say who="playing.landing.wren">In the attic. I was hiding there, and then the lady came and I ran. I left him behind.</say><again /></answer>
+                <answer><once /><content>What have you got on your nose?</content><say who="playing.landing.wren">I found them on the stairs. Everything is very big.</say><again /></answer>
+              <condition object="playing.attic.hare" variable="carried">
+                <equal>1</equal>
+                <answer>
+                  <content>Is this Hob?</content>
+                  <despawn object="playing.attic.hare" />
+                  <set variable="playing.landing.wren.content">1</set>
+                  <inc variable="playing.guests.content" />
+                  <set variable="playing.guests.patience"><smallest><value>hearts</value><value><add><value>playing.guests.patience</value><value>1</value></add></value></smallest></set>
+                  <play sound="glad" />
+                  <say who="playing.landing.wren">Hob! Were you brave? He says he was.</say>
+                  <reveal object="playing.landing.spectacles" />
+                  <say who="playing.landing.wren">You can have these. They make my eyes go funny.</say>
+                </answer>
+              </condition>
+                <answer><content>I will see what I can find.</content></answer>
+              </answers>
+            </otherwise>
+          </condition>
+          <pop />
+        </talk>
+        <talk name="captain">
+          <condition>
+            <condition object="playing.attic.captain" variable="content"><equal>1</equal><say who="playing.attic.captain">Wind south by west, and easing. Write that down, I said to myself, and I did.</say></condition>
+            <otherwise>
+              <say who="playing.attic.captain">Who is there? Stand in the light. No, there is none. The draught had my candle an hour ago.</say>
+              <answers>
+                <answer><once /><content>Are you comfortable?</content><say who="playing.attic.captain">I have slept in worse ships. But I have kept my log by a light each night for thirty years.</say><again /></answer>
+              <condition object="playing.cellar.candle" variable="carried">
+                <equal>1</equal>
+                <answer>
+                  <content>Here is a candle.</content>
+                  <despawn object="playing.cellar.candle" />
+                  <set variable="playing.attic.captain.content">1</set>
+                  <inc variable="playing.guests.content" />
+                  <set variable="playing.guests.patience"><smallest><value>hearts</value><value><add><value>playing.guests.patience</value><value>1</value></add></value></smallest></set>
+                  <play sound="glad" />
+                  <despawn object="playing.attic.gloom" />
+                  <say who="playing.attic.captain">Ah. Now I can see you. You are shorter than you sound.</say>
+                  <reveal object="playing.attic.hare" />
+                  <say who="playing.attic.captain">And what is that under my bed? It has one ear, and it is looking at me.</say>
+                </answer>
+              </condition>
+                <answer><content>I will see what I can find.</content></answer>
+              </answers>
+            </otherwise>
+          </condition>
+          <pop />
+        </talk>
+      </talks>
+    </state>
+
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="title"><content>Paused</content></text></sprite>
+          <position><x><centered /></x><y>60</y></position>
+        </object>
+      </objects>
+      <shows><show state="playing" /></shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+
+    <state name="late">
+      <objects>
+        <object name="view"><sprite><bitmap from="common" /></sprite><position><x>0</x><y>0</y></position></object>
+        <object name="tells">
+          <sprite><text style="line"><page><width>600</width></page>
+            <paragraph><content>Past midnight the rain stops, and nobody gets up to look. Tam plays the slow one again, and the clock keeps time with him.</content></paragraph>
+          </text></sprite>
+          <position><x>20</x><y>374</y></position>
+        </object>
+        <object name="again" />
+      </objects>
+      <shows><show object="title.flames" /></shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+
+    <state name="cold">
+      <objects>
+        <object name="view"><sprite><bitmap from="landing" /></sprite><position><x>0</x><y>0</y></position></object>
+        <object name="tells">
+          <sprite><text style="line"><page><width>600</width></page>
+            <paragraph><content>One door closes, and then the others. They have gone up to bed in their coats. In the morning there will be a word about it.</content></paragraph>
+          </text></sprite>
+          <position><x>20</x><y>374</y></position>
+        </object>
+        <object name="again" />
+      </objects>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="taken"><volume>0.3</volume><note pitch="E5">0.05</note><note pitch="A5">0.06</note></sound>
+    <sound name="tick" wave="triangle"><volume>0.3</volume><note pitch="C6">0.03</note></sound>
+    <sound name="steps" wave="noise"><volume>0.15</volume><note pitch="220">0.05</note><rest>0.08</rest><note pitch="180">0.05</note><rest>0.08</rest><note pitch="220">0.05</note></sound>
+    <sound name="crackle" wave="noise"><volume>0.3</volume><note pitch="900">0.03</note><rest>0.05</rest><note pitch="1400">0.02</note><rest>0.09</rest><note pitch="700">0.04</note><rest>0.04</rest><note pitch="1700">0.02</note></sound>
+    <sound name="glad" wave="triangle"><volume>0.4</volume><note pitch="G4">0.1</note><note pitch="B4">0.1</note><note pitch="D5">0.25</note></sound>
+    <!-- the slow one: a waltz, over its bass -->
+    <sound name="waltz">
+      <volume>0.2</volume>
+      <part wave="sawtooth">
+        <note pitch="D4">0.35</note><note pitch="G4">0.7</note><note pitch="A4">0.35</note><note pitch="B4">0.7</note><note pitch="D5">0.35</note><note pitch="C5">0.7</note><note pitch="A4">0.35</note><note pitch="B4">1.05</note>
+        <note pitch="G4">0.35</note><note pitch="E4">0.7</note><note pitch="G4">0.35</note><note pitch="F#4">0.7</note><note pitch="A4">0.35</note><note pitch="G4">1.4</note>
+      </part>
+      <part wave="triangle">
+        <rest>0.35</rest><note pitch="G2">1.05</note><note pitch="G2">1.05</note><note pitch="D3">1.05</note><note pitch="G2">1.05</note>
+        <note pitch="C3">1.05</note><note pitch="D3">1.05</note><note pitch="G2">1.4</note>
+      </part>
+    </sound>
+  </sounds>
+  <pictures>
+    <bitmap name="common">
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>ddddddddkddddddddkddddddddbbbbkddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddbbbbkddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddddddddbbbbkddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddbbbbkddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddddddddbbbbkddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddbbbbkddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddddddddbbbbkddddkddddddddddddddddddddddddddddddddddddddddddddkddddddddkddddddddbbbbkddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddddddddbbbbkddddkddddddddgggggdgggggggggdgggggggggdggggggddddkddddddddkddddddddbbbbkddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddddddddbbbbkddddkddddddddgggggdgggggggggdgggggggggdggggggddddkddddddddkddddddddbbbbkddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddddddddbbbbkddddkddddddddgggggdgggggggggdgggggggggdggggggddddkddddddddkddddddddbbbbkddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddddddddbbbbkddddkddddddddgggggdgggggggggdgggggggggdggggggddddkddddddddkddddddddbbbbkddddkddddddddkddddddddkdd</row>
+      <row>dddddddbbbbbbbbbbbbbbdddddbbbbkddddkddddddddgggggdgggggggggdgggggggggdggggggddddkddddddddkddddddddbbbbkddddkddddddddkddddddddkdd</row>
+      <row>dddddddbnnnnnnbnngnnbdddddbbbbkddddkddddddddddddddddddddddddddddddddddddddddddddkddddddddkddddddddbbbbkddddkddddddddkddddddddbdd</row>
+      <row>dddddddbnnnnnnbnngnnbdddddbbbbkaaaaaaaaadddddgggggggggdgggggggggdgggggggggdgddddkddddddddkddddddddbbbbkddddkddddddddkdddddddbkdd</row>
+      <row>dddddddbnnnnnnbnggnnbdddddbbbbkbbbbbbbbbdddddgggggggggdgggggggggdgggggggggdgddddkddddddddkddddddddbbbbkddddkddddddddkdddddddbkdd</row>
+      <row>dddddddbnnnnnnbngnnnbdddddbbbbkbbbbbbbbbdddddgggggggggdgggggggggdgggggggggdgddddkddddddddkddddddddbbbbkddddkddddddddkddddddbdkdd</row>
+      <row>dddddddbnnnnnnbggnnnbdddddbbbbkbbbbbbbbbdddddgggggggggdgggggggggdgggggggggdgddddkddddddddkddddddddbbbbkddddkddddddddkddddddbdkdd</row>
+      <row>dddddddbnnnnnnbgnnnnbdddddbbbbkbbbwwwbbbdddddgggggggggdgggggggggdgggggggggdgddddkddddddddkddddddddbbbbkddddkddddddddkdddddbddkdd</row>
+      <row>dddddddbnnnnnnbnnnnnbdddddbbbbkbbwwkwwbbddddddddddddddddddddddddddddddddddddddddkddddddddkddddddddbbbbkddddkddddddddkddddbdddkdd</row>
+      <row>dddddddbnnnnnnbnnnnnbdddddbbbbkbwwwkwwwbddddgggggdgggggggggdgggggggggdggggggddddkddddddddkddddddddbbbbkddddkddddddddkddddbdddkdd</row>
+      <row>dddddddbbbbbbbbbbbbbbdddddbbbbkbwwwkkwwbddddgggggdgggggggggdggggggrrrrggggggddddkddddddddkddddddddbbbbkddddkddddddddkdddbddddkdd</row>
+      <row>dddddddbnnngngbnnnnnbdddddbbbbkbwwwwwwwbddddgggggdggggyygggdggggggrrrrggggggddddkddddddddkddddddddbbbbkddddkddddddddkdddbddddkdd</row>
+      <row>dddddddbnnngngbgnnnnbdddddbbbbkbbwwwwwbbddddgggggdggggwwgggdggggggvvvvggggggddddkddddddddkddddddddbbbbkddddkddddddddkddbdddddkdd</row>
+      <row>dddddddbnnngnnbgnnnnbdddddbbbbkbbbwwwbbbddddgggggdggggwwgggdggggggvvvvggggggddddkddddddddkddddddddbbbbkddddkddddddddkdbddddddkdd</row>
+      <row>dddddddbnnngnnbnnnnnbdddddbbbbkbbbbbbbbbddddddddddddddwwddddddddddvvvvddddddddddkddddddddkddddddddbbbbkddddkddddddddkdbddddddaaa</row>
+      <row>dddddddbnnnnnnbnnnnnbdddddbbbbkbbbbbbbbbdddddgggggggggwwggggggggdgvvvvggggdgddddkddddddddkddddddddbbbbkddddkddddddddkbdddddddbbb</row>
+      <row>dddddddbnnnnnnbnnnnnbdddddbbbbkbbbbbbbbbdddddgggggggggwwggggggggdgvvvvggggdgddddkddddddddkddddddddbbbbkddddkddddddddkbdddddddbbb</row>
+      <row>dddddddbnnnnnnbnnnnnbdddddbbbbkbbkkkkkbbdddddgggggggggwwggggggggdgvvvvggggdgddddkddddddddkddddddddbbbbkddddkddddddddbddddddddbbb</row>
+      <row>dddddddbbbbbbbbbbbbbbdddddbbbbkbbkkakkbbddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddkddddddddkddddddddbbbbkddddkdddddddbkddddddddbbb</row>
+      <row>ddddddbbbbbbbbbbbbbbbbddddbbbbkbbkkakkbbddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddkddddddddkddddddddbbbbkddddkdddddddbkdddddaaabbb</row>
+      <row>ddddddddkddddddddkddddddddbbbbkbbkkakkbbddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddkddddddddkddddddddbbbbkddddkddddddbdkdddddbbbbbb</row>
+      <row>ddddddddkddddddddkddddddddbbbbkbbkkakkbbddddgggggdgggggggggdgggggggggdggggggddddkddddddddkddddddddbbbbkddddkddddddbdkdddddbbbbbb</row>
+      <row>ddddddddkddddddddkddddddddbbbbkbbkkakkbbddddgggggdgggggggggdgggggggggdggggggddddkddddddddkddddddddbbbbkddddkdddddbddkdddddbbbbbb</row>
+      <row>ddddddddkddddddddkddddddddbbbbkbbkkakkbbddddgggggdgggggggggdgggggggggdggggggddddkddddddddkddddddddbbbbkddddkddddbdddkdddddbbbbbb</row>
+      <row>ddddddddkddddddddkddddddddbbbbkbbkkakkbbddddgggggdgggggggggdgggggggggdggggggddddkddddddddkddddddddbbbbkddddkddddbdddkddaaabbbbbb</row>
+      <row>ddddddddkddddddddkddddddddbbbbkbbkkakkbbddddgggggdgggggggggdgggggggggdggggggddddkddddddddkddddddddbbbbkddddkdddbddddkddbbbbbbbbb</row>
+      <row>ddddddddkddddddddkddddddddbbbbkbbkkakkbbddddddddddddddddddddddddddddddddddddddddkddddddddkddddddddbbbbkddddkdddbddddkddbbbbbbbbb</row>
+      <row>ddddddddkddddddddkddddddddbbbbkbbkkakkbbdddddgggggggggdgggggggggdgggggggggdgddddkddddddddkddddddddbbbbkddddkddbdddddkddbbbbbbbbb</row>
+      <row>ddddddddkddddddddkddddddddbbbbkbbkkakkbbdddddgggggggggdgggggggggdgggggggggdgddddkddddddddkddddddddbbbbkddddkdbddddddkddbbbbbbbbb</row>
+      <row>ddddddddkddddddddkddddddddbbbbkbbkkakkbbdddddggggkkkkkkkkkkkkkkkkkkkkkkgggdgddddkddddddddkddddddddbbbbkddddkdbddddddaaabbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbkbbkaaakbbdddddggggkkkkkkkkkkkkkkkkkkkkkkgggdgddddkddddddddkddddddddbbbbkddddkbdddddddbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbkbbkaaakbbdddddggggkkkkkkkkkkkkkkkkkkkkkkgggdgddddkddddddddkddddddddbbbbkddddkbdddddddbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbkbbkaaakbbdddddddddkkkkkkkkkkkkkkkkkkkkkkdddddddddkddddddddkddddddddbbbbkddddbddddddddbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbkbbkkkkkbbddddgggggkkkkkkkkkkkkkkkkkkkkkkgggggddddkddddddddkddddddddbbbbkdddbkddddddddbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbkbbkkkkkbbddddgggggkkkkkkkkkkkkkkkkkkkkkkgggggddddkddddddddkddddddddbbbbkdddbkdddddaaabbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbkbbkkkkkbbddddgggggkkkkkkkkkkkkkkkkkkkkkkgggggddddkddddddddkddddddddbbbbkddbdkdddddbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbkbbkkkkkbbddddgggggkkkkkkkkkkkkkkkkkkkkkkgggggddddkddddddddkddddddddbbbbkddbdkdddddbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbkbbbbbbbbbddddgggggkkkkkkkkkkkkkkkkkkkkkkgggggddddkddddddddkddddddddbbbbkdbddkdddddbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbkbbbbbbbbbdddddddddkkkkkkkkkkkkkkkkkkkkkkdddddddddkddddddddkddddddddbbbbkddddkdddddbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbkbbbbbbbbbdddddggggkkkkkkkkkkkkkkkkkkkkkkgggdgddddkddddddddkddddddddbbbbkddddkddaaabbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbkbbbbbbbbbdddddggggkkkkkkkkkkkkkkkkkkkkkkgggdgddddkddddddddkddddddddbbbbkddddkddbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbkbbbbbbbbbdddddggggkkkkkkkkkkkkkkkkkkkkkkgggdgddddkddddddddkddddddddbbbbkddddkddbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbbbbbbbbbbbbddddggggkkkkkkkkkkkkkkkkkkkkkkgggdgddddkddddddddkddddddddbbbbkddddkddbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbbbbbbbbbbbbddddggggkkkkkkkkkkkkkkkkkkkkkkgggdgddddkddddddddkddddddddbbbbkddddkddbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbbbbbbbbbbbbddddddddkkkkkkkkkkkkkkkkkkkkkkdddddddddkddddddddkddddddddbbbbkddddaaabbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbbbbbbbbbbbbdddgggggkkkkkkkkkkkkkkkkkkkkkkgggggddddkddddddddkddddddddbbbbkddddbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbbbbbbbbbbbbdddgggggkkkkkkkkkkkkkkkkkkkkkkgggggddddkddddddddkddddddddbbbbkddddbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbbbbbbbbbbbbdddgggggkkkkkkkkkkkkkkkkkkkkkkgggggddddkddddddddkddddddddbbbbkddddbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbbbbbbbbbbbbdddgggggkkkkkkkkkkkkkkkkkkkkkkgggggddddkddddddddkddddddddbbbbkddddbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbbbbbbbbbbbbdddgggggkkkkkkkkkkkkkkkkkkkkkkgggggddddkddddddddkddddddddbbbbkdaaabbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbbbbbbbbbbbbddddddddkkkkkkkkkkkkkkkkkkkkkkdddddddddkddddddddkddddddddbbbbkdbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbbbbbbbbbbbbddddggggkkkkkkkkkkkkkkkkkkkkkkgggdgddddkddddddddkddddddddbbbbkdbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbbbbbbbbbbbbddddglllllllllllllllllllllllllllldgddddkddddddddkddddddddbbbbkdbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkdddddkddddddddkddddddddbbbbbbbbbbbbbbbddddglllllllllllllllllllllllllllldgddddkddddddddkddddddddbbbbkdbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkdkkkkkkkkkdkkkkkkkkkdkkkkkkkkkdkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>bbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbdbbbbbbbbbdbkbbbbbbbdbbbbbbbbkdbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbb</row>
+      <row>bbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbb</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>bbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbb</row>
+      <scale>5</scale>
+      <color char="a">gold</color>
+      <color char="b">brown</color>
+      <color char="d">darkgrey</color>
+      <color char="g">grey</color>
+      <color char="k">black</color>
+      <color char="l">lightgrey</color>
+      <color char="n">darkblue</color>
+      <color char="r">red</color>
+      <color char="v">forestgreen</color>
+      <color char="w">white</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="kitchen">
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkbbbbbbbbbbbbbbbbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkllddldddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkbnnnnnnnbnnnnnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkllddldddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkbnnnnnnnbnnnnnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkllddldddkddddddddkddddddddkdddddddkdddkdddddrrdlldvvdlldoodlldkddbbbbkdkbgnnnnnnbnnnnnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkllddldddkddddddddkddddddddkdddddddkdddkdddddrrdlldvvdlldoodlldkddbbbbkdkbgnnnnnnbnnnnnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkllddldddkddddddddkddddddddkdddddddkdddkdddddrrdlldvvdlldoodlldkddbbbbkdkbnnnnnnnbngnnnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkllddldddkddddddddkddddddddkdddddddkdddkdddddrrdlldvvdlldoodlldkddbbbbkdkbnnnnnnnbngngnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkllddldddkddddddddkddddddddkdddddddkdddkddddbbbbbbbbbbbbbbbbbbbbddbbbbkdkbnnnnnnnbnnngnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkllddldddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkbnnnnnnnbnnnnnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdklldlllddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkbbbbbbbbbbbbbbbbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdklldlllddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkbnnnnnnnbnngnnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkdddlllddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkbnnngnnnbnnnnnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkdddlllddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkbnnngnnnbnnnnggbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkbnnnnnnnbnnnnggbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkbgnnnnnnbnnnnnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddllldllldaaadllldlllddbbbbkdkbgnnnnnnbnnnnnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddllldllldaaadllldlllddbbbbkdkbnnnnnnnbnnnnnnbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddllldllldaaadllldlllddbbbbkdkbbbbbbbbbbbbbbbbdkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkdddddlddkdddddddkdddkddddbbbbbbbbbbbbbbbbbbbbddbbbbkdbbbbbbbbbbbbbbbbbbkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddldddddlddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddldddddlddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddlddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddddlllllllllllllllllldddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkdddddddddddddddddddddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkdddddddddddddddddddddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkddllddddddddddddddddddlldkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>ddddddddkddddddddkddbbbbkdkddddddddkdddddddddddddddddddddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkdddddddddddddddddddddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkdddddddddddddddddddddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkdddddddddddddddddddddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkdddddddddddddddddddddddddkdddkdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddklllllllllllllllllllllllllllllldddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddklllllllllllllllllllllllllllllldddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkggggggggggggggggggggggggggggggdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkggggggggggggggggggggggggggggggdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkggggggggggggggggggggggggggggggdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkggggggggggggggggggggggggggggggdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkggggggggggggggggggggggggggggggdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkggggggggggggggggggggggggggggggdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkgggggkkkkkkkkkkkkkkkkkkkkgggggdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkgggggkkkkkkkkkkkkkkkkkkkkgggggdddddkddddddddkddddddddkddbbbbkdkddddddddkddddddddkddddddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkgggggkkkkkkkkkkkkkkkkkkkkgggggdddddkddddddddkddddddddkddbbbbkdaaaaaaaaaaaaaaaaaaaaaaaadddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkgggggkkkkkkyyykkkkkkkkkkkgggggdddddkddddddddkddddddddkddbbbbkdbbbbbbbbbbbbbbbbbbbbbbbbdddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkgggggkkkkkkyyykkkyyykkkkkgggggdddddkddddddddkddddddddkddbbbbkdkdbbdddddkddddddddkdbbdddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkgggggkkkooooooooooooookkkgggggdddddkddddddddkddddddddkddbbbbkdkdbbdddddkddddddddkdbbdddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkgggggkkkooooooooooooookkkgggggdddddkddddddddkddddddddkddbbbbkdkdbbdddddkddddddddkdbbdddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkgggggkkkooooooooooooookkkgggggdddddkddddddddkddddddddkddbbbbkdkdbbdddddkddddddddkdbbdddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkgggggkkkooooooooooooookkkgggggdddddkddddddddkddddddddkddbbbbkdkdbbdddddkddddddddkdbbdddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkggggggggggggggggggggggggggggggdddddkddddddddkddddddddkddbbbbkdkdbbdddddkddddddddkdbbdddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkggggggggggggggggggggggggggggggdddddkddddddddkddddddddkddbbbbkdkdbbdddddkddddddddkdbbdddddkdd</row>
+      <row>kkkdddddkddddddddkddbbbbkdkddddddddkggggggggggggggggggggggggggggggdddddkddddddddkddddddddkddbbbbkdkdbbdddddkddddddddkdbbdddddkdd</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>bbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbkkkkkkbkkkkkbkkkbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbb</row>
+      <row>bbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbkkkkkkbkkkkkbkkkbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbb</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbkkkkkbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>bbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbkkkkkkbkkkkkbkkkbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbb</row>
+      <scale>5</scale>
+      <color char="a">gold</color>
+      <color char="b">brown</color>
+      <color char="d">darkgrey</color>
+      <color char="g">grey</color>
+      <color char="k">black</color>
+      <color char="l">lightgrey</color>
+      <color char="n">darkblue</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
+      <color char="v">forestgreen</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="cellar">
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbyyyybyyyyyybyyyybbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbyyyybyyyyyybyyyybbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbyyyybyyyyyybyyyybbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbyyyyaaaaaaaayyyybbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddyyyybyyyyyybyyyyddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddaaaaaaaakdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbkkkkkkbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddaaaaaaaaddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddaaaaaaaaddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbkkkkkkbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddedddedddvdkdedddvdddedddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddedddedddvdkdedddvdddedddddkdddddddaaaaaaaakdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddeeddeeddvvkdeeddvvddeeddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddeeddeeddvvkdeeddvvddeeddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkdddddddddddddddkdddddddddddddddkdddddeeddeeddvvkdeeddvvddeeddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkeekkeekkvvkkeekkvvkkeekkkkkkkkkkkkbkkkkkkbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kdddddddddddddddkdddddddddddddddkdddddddddddddeekdeeddvvddeeddvvkdeeddddddddddddaaaaaaaaddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddddddddddddbbbbbbbbbbbbbbddkdddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kddddddddddddddbbbbbbbbbbbbbbbbdkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kddddddddddddddbbbbbbbbbbbbbbbbdkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kddddddddddddddbggggggggggggggbdkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kddddddddddddddbbbbbbbbbbbbbbbbdkdddddddddddddddkdddddddddddddddkdddddddddddddddaaaaaaaaddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kddddddddddddddbbbbbbbbbbbbbbbbdkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kkkkkkkkkkkkkkkbbbbbbbbbbbbbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbkkkkkkbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>ddddddddkddddddbbbbbbbkkbbbbbbbdddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkddddddbbbbbbbkkbbbbbbbdddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkddddddbbbbbbbbbbbbbbbbdddddddddkdddddddddddddddkdddddddddddddddkdddddddaaaaaaaakdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkddddddbbbbbbbbbbbbbbbbdddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkddddddbbbbbbbbbbbbbbbbdddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkddddddbggggggggggggggbdddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>ddddddddkddddddbbbbbbbbbbbbbbbbdddddddddkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddkdddddddddddddddkddddddd</row>
+      <row>kkkkkkkkkkkkkkkbbbbbbbbbbbbbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kdddddddddddddddbbbbbbbbbbbbbbddkdddddddddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kddddddbbbbbbbbbbbbbbddddbbbbbbbbbbbbbbdddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddbggggggggggggggbddbggggggggggggggbddddddddkdddddddddddddddkdddddddddddddddaaaaaaaaddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kdddddbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddddddddddkddddddddddddddd</row>
+      <row>kkkkkkbbbbbbbbbbbbbbbbkkbbbbbbbbbbbbbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbkkkkkkbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>ddddddbbbbbbbkkbbbbbbbddbbbbbbbkkbbbbbbbkdddbbbbbbbbbbbbbbbbbbbbbbbbbbddkdddddddbddddddbkdddddddddddddddkaadaadaadaadaadaadddddd</row>
+      <row>ddddddbbbbbbbkkbbbbbbbddbbbbbbbkkbbbbbbbkdddddddddddddddkdddddddddddddddkdddddddaaaaaaaakdddddddddddddddkaadaadaadaadaadaadddddd</row>
+      <row>ddddddbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddaaaaaaaaaaaaaaaaaadddddd</row>
+      <row>ddddddbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddbbbbbbbbbbbbbbbbbbdddddd</row>
+      <row>ddddddbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddbbbbbbbbbbbbbbbbbbdddddd</row>
+      <row>ddddddbggggggggggggggbddbggggggggggggggbkdddddddddddddddkdddddddddddddddkdddddddbddddddbkdddddddddddddddbbbbbbbbbbbbbbbbbbdddddd</row>
+      <row>ddddddbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbkdddddddddddddddkdddddddddddddddkdddddddaaaaaaaakdddddddddddddddbbbbbbbbbbbbbbbbbbdddddd</row>
+      <row>kkkkkkbbbbbbbbbbbbbbbbkkbbbbbbbbbbbbbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbkkkkkkbkkkkkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbkkkkkk</row>
+      <row>kddddddbbbbbbbbbbbbbbddddbbbbbbbbbbbbbbdddddddddkdddddddddddddddkdddddddddddddddbddddddbddddddddkdddddddbbbbbbbbbbbbbbbbbbdddddd</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>gggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggg</row>
+      <row>gggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggg</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>gggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkgggggggggggg</row>
+      <row>gggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkggggggggggggggggkgggggggggggg</row>
+      <scale>5</scale>
+      <color char="a">gold</color>
+      <color char="b">brown</color>
+      <color char="d">darkgrey</color>
+      <color char="e">darkgreen</color>
+      <color char="g">grey</color>
+      <color char="k">black</color>
+      <color char="v">forestgreen</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="stable">
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkkdddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkkdddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkkdddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkkdddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkkdddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkkdddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbbbbbbbbbbbbbbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkkdddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbnnngnnbnnngnbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkkdddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbnnngnnbnnngnbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkkdddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbngnnnnbnnnnnbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddgggddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbngnnnnbnnnnnbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddyyyddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbnnnnnnbnnnnnbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddyyyddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbnnngnnbnnnnnbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddyyyddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbbbbbbbbbbbbbbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddgggddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbnnngnnbgnnnnbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbnnngnnbgnnnnbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbnnngnnbnnnnnbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbnnnnnnbnnnnnbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbnnnnnnbnnnnnbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddbbbbbbbbbbbbbbddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkdbbbbbbbbbbbbbbbbdddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddggkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddggkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddggggggggdbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkdlllggggggggdbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkdlllggggkgggdbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkddddddkddddddkddddddkddddddkdlllgggggglllbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkddddddkddddddkdlllgggggglllbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkddddddkddddddkdlllgggggglllbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkddddddkddddddkdlllggggdddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkddddddkddddddkdlllggggdddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdd</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkddddddkddddddkdlllggggdddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkddddddkddddddkdlllggggdddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkkk</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbkddddddgggggggggggggggglllggggdddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkkk</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbkddddllgggggggggggggggglllggggdddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddllgggggggggggggggggggggggdddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddllggggggggggggggggggggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddllggggggggggggggggggggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddllggggggggggggggggggggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddllggggggggggggggggggggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddllggggggggggggggggggggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddllggggggggggggggggggggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddllkgggdddddddddddddgggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkkk</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbkddddllkgggdddddddddddddgggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdddbbdkkk</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbkddddllkgggdddddddddddddgggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdddbbdkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddllkgggdddddddddddddgggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdddbbdkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkgggdddddddddddddgggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdddbbdkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkgggdddddddddddddgggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdddbbdkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkgggdddddddddddddgggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdddbbdkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkgggdddddddddddddgggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdddbbdkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkgggdddddddddddddgggdkddddddbbbbkddkddddddkddddddkddddddkddddddkddddddkddddddkddddddkdddbbdkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkgggdddddddddddddgggdkddddddbbbbkddkddddddkddddddkddddddkddddddkbbddddkddddddkddddddkdddbbdkkk</row>
+      <row>ddddddkddddddkddddddkdddbbbkddddddkgggdddddddddddddgggdkddddddbbbbkddkddddddkddddddkddddddkddddddkbbddddkddddddkddddddkdddbbdkkk</row>
+      <row>aadaadaadaadaadaadaakaadbbbaadaadaagggdaakaadaadaadgggaadaadddbbbbkddkddddddkddddddkddddddkddddddkbbddddkddddddkddddddkdddbbdkkk</row>
+      <row>aaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaakkkaaaaaaaaaaaaakkkaaaaaaddbbbbkddkddddddkddddddkddddddkddddddkbbddddkddddddkddddddkdddbbdkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>dddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddd</row>
+      <row>dddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddd</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>dddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkdddddddddddd</row>
+      <row>dddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkddddddddddddddddkdddddddddddd</row>
+      <scale>5</scale>
+      <color char="a">gold</color>
+      <color char="b">brown</color>
+      <color char="d">darkgrey</color>
+      <color char="g">grey</color>
+      <color char="k">black</color>
+      <color char="l">lightgrey</color>
+      <color char="n">darkblue</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="landing">
+      <row>bbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddaaaaaaaakddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddaaaaaaaakddddddddddkddbbbbkdddkbbbbbbbbbbbbbbbbbbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbnnnnnnnnbnnnnnnnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbnnnnnnnnbnnnnnnnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbgnnngnnnbnnnnnnnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbgnnnggnnbnnnnnnnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddaaaaaaaakddddddddddkddbbbbkdddkbnnnnngnnbnnnnnnnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbnnnnnnnnbnnnnngnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbnnnnnnnnbnnnnngnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbnnnnnnnnbnnnnngnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbnnnnnnnnbnnnnnnnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddaaaaaaaakddddddddddkddbbbbkdddkbbbbbbbbbbbbbbbbbbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbnnnnnnnnbnnnnngnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbnnnnnnnnbnnnnnnnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbngnnnnnnbnnnnnnnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbngnnnnnnbnnnnnnnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddaaaaaaaakddddddddddkddbbbbkdddkbnnnnnnnnbnnnnngnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbnnnnngnnbnnnnngnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbnnnnngnnbnnnnnnnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbnnnnnnnnbnnnnnnnbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkbbbbbbbbbbbbbbbbbbdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddaaaaaaaakddddddddddkddbbbbkdddbbbbbbbbbbbbbbbbbbbbddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddaaaaaaaakddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddddddddkddddddddddkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbbbbbbbbbbbbbbbbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbbbbbbbbbbbbbbbbbbddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbkkkkkkkkkkkkkkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkkkkkkkkkkkkkkkkbddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddaaaaaaaakddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddaaaaaaaakddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkddddddddddkddddddddddkddddddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkdddddbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <row>ddddbkbbbbbbbbbbabkbdkddaaaaaaaakddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbabbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>ddddbkbbbbbbbbbbabkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbabbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddaaaaaaaakddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddaaaaaaaakddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>ddddbkbbbbbbbbbbbbkbdkddbddddddbkddddddddddkddbbbbkdddkddddddddddkddddddddddkdbkbbbbbbbbbbbbbbkbddkdddddbdddbkddbdddbdddbdddbddd</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>bbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkaaaaakkkkkkkkkkkkkkk</row>
+      <row>bbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbaaaaakkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbbbbbbbbaaaaakkkkk</row>
+      <row>bbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbbbbbbbbbaaaaa</row>
+      <row>bbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <scale>5</scale>
+      <color char="a">gold</color>
+      <color char="b">brown</color>
+      <color char="d">darkgrey</color>
+      <color char="g">grey</color>
+      <color char="k">black</color>
+      <color char="n">darkblue</color>
+    </bitmap>
+    <bitmap name="attic">
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbddddddddkddddddddkddddddddkddddddddkbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbddddddddkddddddddkddddddddkddddddddkbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkddddddddkddddddddkddddddddkddddddddkdbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbdkddddddddkddddddddkddddddddkddddddddkddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbddkddddddddkddddddddkddddddddkddddddddkdddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbdddkddddddddkddddddddkddddddddkddddddddkddddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbddddkddddddddkddddddddkddddddddkddddddddkdddddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbdddddkddddddddkddddddddkddddddddkddddddddkddddddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbddddddkddddddddkddddddddkddddddddkddddddddkdddddddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbdddddddkddddddddkddddddddkddddddddkddddddddkddddddddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkdbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbdkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkdddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbdddkddddddddkddddddddkdddddddbbbbbdddddkddddddddkddddddddkddddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbddddkddddddddkddddddddkdddddbbbbbbbbbdddkddddddddkddddddddkdddddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbdddddkddddddddkddddddddkddddbbbbnbnbbbbddkddddddddkddddddddkddddddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkbbbddddddkddddddddkddddddddkdddbbbnnnbnnnbbbdkddddddddkddddddddkdddddddbbbkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkbbbdddddddkddddddddkddddddddkddbbbgnnnbnnnnbbbkddddddddkddddddddkddddddddbbbkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkbbbddddddddkddddddddkddddddddkddbbngnnnbnnnnnbbkddddddddkddddddddkddddddddkbbbkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkbbbkddddddddkddddddddkddddddddkdbbbnnnnnbnngnnbbbddddddddkddddddddkddddddddkdbbbkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkbbbdkddddddddkddddddddkddddddddkdbbnnnnnnbnngnnnbbddddddddkddddddddkddddddddkddbbbkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkbbbddkddddddddkddddddddkddddddddkdbbbbbbbbbbbbbbbbbddddddddkddddddddkddddddddkdddbbbkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkbbbdddkddddddddkddddddddkddddddddkdbbnnnnnnbnnnnnnbbddddddddkddddddddkddddddddkddddbbbkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkbbbddddkddddddddkddddddddkddddddddkdbbbnnnnnbnnnnnbbbddddddddkddddddddkddddddddkdddddbbbkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkbbbdddddkddddddddkddddddddkddddddddkddbbnngnnbnnnnnbbkddddddddkddddddddkddddddddkddddddbbbkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkbbbddddddkddddddddkddddddddkddddddddkddbbbngnnbnnngbbbkddddddddkddddddddkddddddddkdddddddbbbkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkbbbdddddddkddddddddkddddddddkddddddddkdddbbbnnnbnnngbbdkddddddddkddddddddkddddddddkddddddddbbbkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkbbbddddddddkddddddddkddddddddkddddddddkddddbbbbnbnbbbbddkddddddddkddddddddkddddddddkddddddddkbbbkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkbbbkddddddddkddddddddkddddddddkddddddddkdddddbbbbbbbbbdddkddddddddkddddddddkddddddddkddddddddkdbbbkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkbbbdkddddddddkddddddddkddddddddkddddddddkdddddddbbbbbdddddkddddddddkddddddddkddddddddkddddddddkddbbbkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkbbbddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkdddbbbkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkbbbdddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddbbbkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkbbbddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkdddddbbbkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkbbbdddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddbbbkkkkkkkkkk</row>
+      <row>kkkkkkkkkbbbddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkdddddddbbbkkkkkkkkk</row>
+      <row>kkkkkkkkbbbdddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddbbbkkkkkkkk</row>
+      <row>kkkkkkkbbbddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkbbbkkkkkkk</row>
+      <row>kkkkkkbbbkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkdbbbkkkkkk</row>
+      <row>kkkkkbbbdkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddbbbkkkkk</row>
+      <row>kkkkbbbddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkdddbbbkkkk</row>
+      <row>kkkbbbdddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddbbbkkk</row>
+      <row>kkbbbddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkdddddbbbkk</row>
+      <row>kbbbdddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddbbbk</row>
+      <row>bbbddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkdddddddbbb</row>
+      <row>bbdddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddbb</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkbbddddddkddddddddkddddddddkddddddddkddddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkbbddddddkddddddddkddddddddkddddddddkddddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkbbddddddkddddddddkddddddddkddddddddkddddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkbbddddddkddddddddkddddddddkddddddddkddddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkbbddddddkddddddddkddddddddkddddddddkbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkbbwwwwwwwwwwdddddkddddddddkddddddddkbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkbbwwwwwwwwwwdddddkddddddddkddddddddkbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkbbwwwwwwwwwwmmmmmmmmmmmmmmmmmmmmmmmmbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkbbmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddaaaaaaaaaddkbbmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddbbbbbbbbbddkbbmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddbbbbbbbbbddkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddbbbbbbbbbddkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddbbbbabbbbddkbbddddddkddddddddkddddddddkddddddddkbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddbbbbbbbbbddkbbddddddkddddddddkddddddddkddddddddkbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddbbbbbbbbbddkbbddddddkddddddddkddddddddkddddddddkbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddbbbbbbbbbddkbbddddddkddddddddkddddddddkddddddddkbbddddddkd</row>
+      <row>kddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddddkddddddbbbbbbbbbddkbbddddddkddddddddkddddddddkddddddddkbbddddddkd</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>bbbbbkbbbbbbbbbbbbbbbbkbkkbkkkkkkbkkbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbb</row>
+      <row>bbbbbkbbbbbbbbbbbbbbbbkbkkbkkkkkkbkkbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbb</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkbkkkkkkbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>bbbbbbbbbbbbbkbbbbbbbbbbkkbkkkkkkbkkbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbkbbbbbbbbbbbb</row>
+      <scale>5</scale>
+      <color char="a">gold</color>
+      <color char="b">brown</color>
+      <color char="d">darkgrey</color>
+      <color char="g">grey</color>
+      <color char="k">black</color>
+      <color char="m">blue</color>
+      <color char="n">darkblue</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="you">
+      <row>...ooooo...</row>
+      <row>...opppp...</row>
+      <row>...oppkp...</row>
+      <row>...ppppp...</row>
+      <row>...ppppp...</row>
+      <row>..vvvvvvv..</row>
+      <row>.vvvvvvvvv.</row>
+      <row>.vvwwwwwvv.</row>
+      <row>.vvwwwwwvv.</row>
+      <row>.vvwwwwwvv.</row>
+      <row>.pvwwwwwvp.</row>
+      <row>...wwwww...</row>
+      <row>...wwwww...</row>
+      <row>...wwwww...</row>
+      <row>...nn.nn...</row>
+      <row>...kk.kk...</row>
+      <scale>5</scale>
+      <color char="k">black</color>
+      <color char="n">darkblue</color>
+      <color char="o">orange</color>
+      <color char="p">peach</color>
+      <color char="v">forestgreen</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="walking">
+      <row>...ooooo...</row>
+      <row>...opppp...</row>
+      <row>...oppkp...</row>
+      <row>...ppppp...</row>
+      <row>...ppppp...</row>
+      <row>..vvvvvvv..</row>
+      <row>.vvvvvvvvv.</row>
+      <row>.vvwwwwwvv.</row>
+      <row>.vvwwwwwvv.</row>
+      <row>.vvwwwwwvv.</row>
+      <row>.pvwwwwwvp.</row>
+      <row>...nnnnn...</row>
+      <row>..nn...nn..</row>
+      <row>..nn...nn..</row>
+      <row>..nn...nn..</row>
+      <row>.kk....kk..</row>
+      <scale>5</scale>
+      <color char="k">black</color>
+      <color char="n">darkblue</color>
+      <color char="o">orange</color>
+      <color char="p">peach</color>
+      <color char="v">forestgreen</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="pell">
+      <row>....lll....</row>
+      <row>...lllll...</row>
+      <row>...lpppp...</row>
+      <row>...lppkp...</row>
+      <row>...ppppp...</row>
+      <row>...ppppp...</row>
+      <row>..uwwwwwu..</row>
+      <row>.uuuuuuuuu.</row>
+      <row>.uuuuuuuuu.</row>
+      <row>.puuuuuuup.</row>
+      <row>.uuuuuuuuu.</row>
+      <row>.uuuuuuuuu.</row>
+      <row>.uuuuuuuuu.</row>
+      <row>.uuuuuuuuu.</row>
+      <row>...kk.kk...</row>
+      <scale>5</scale>
+      <color char="k">black</color>
+      <color char="l">lightgrey</color>
+      <color char="p">peach</color>
+      <color char="u">purple</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="bram">
+      <row>...bbbbb...</row>
+      <row>..bbbbbbb..</row>
+      <row>...bpppp...</row>
+      <row>...bppkp...</row>
+      <row>...ppppp...</row>
+      <row>...ppbbb...</row>
+      <row>..bbbbbbb..</row>
+      <row>.bbbabbbbb.</row>
+      <row>.bbbabbbbb.</row>
+      <row>.bbbabbbbb.</row>
+      <row>.bbbabbbbb.</row>
+      <row>.bbbabbbbb.</row>
+      <row>.pbbabbbbp.</row>
+      <row>...dd.dd...</row>
+      <row>...dd.dd...</row>
+      <row>...dd.dd...</row>
+      <row>...dd.dd...</row>
+      <row>...kk.kk...</row>
+      <scale>5</scale>
+      <color char="a">gold</color>
+      <color char="b">brown</color>
+      <color char="d">darkgrey</color>
+      <color char="k">black</color>
+      <color char="p">peach</color>
+    </bitmap>
+    <bitmap name="tam">
+      <row>...eeeee...</row>
+      <row>..eeeeeee..</row>
+      <row>...opppp...</row>
+      <row>...oppkp...</row>
+      <row>...ppppp...</row>
+      <row>...ppppp...</row>
+      <row>..eeeeeooo.</row>
+      <row>.eeeeooooo.</row>
+      <row>.eeeeokoee.</row>
+      <row>.eeeeooowe.</row>
+      <row>.eeeeeeewe.</row>
+      <row>.peeeeeewp.</row>
+      <row>...bb.bbw..</row>
+      <row>...bb.bb...</row>
+      <row>...bb.bb...</row>
+      <row>...bb.bb...</row>
+      <row>...kk.kk...</row>
+      <scale>5</scale>
+      <color char="b">brown</color>
+      <color char="e">darkgreen</color>
+      <color char="k">black</color>
+      <color char="o">orange</color>
+      <color char="p">peach</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="wren">
+      <row>...aaaaa...</row>
+      <row>..aapppp...</row>
+      <row>..aappkp...</row>
+      <row>..appppp...</row>
+      <row>..appppp...</row>
+      <row>.pwwwwwwwp.</row>
+      <row>.wwwwwwwww.</row>
+      <row>.wwwwwwwww.</row>
+      <row>.wwwwwwwww.</row>
+      <row>.wwwwwwwww.</row>
+      <row>...kk.kk...</row>
+      <scale>5</scale>
+      <color char="a">gold</color>
+      <color char="k">black</color>
+      <color char="p">peach</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="captain">
+      <row>...nnann...</row>
+      <row>..nnnnnnn..</row>
+      <row>...gpppp...</row>
+      <row>...gppkp...</row>
+      <row>...ppppp...</row>
+      <row>...ppppp...</row>
+      <row>..nnnnnnn..</row>
+      <row>.nnnnnnnnn.</row>
+      <row>.nnnannnnn.</row>
+      <row>.nnnnnnnnn.</row>
+      <row>.nnnannnnn.</row>
+      <row>.nnnnnnnnn.</row>
+      <row>.pnnnnnnnp.</row>
+      <row>...kk.kk...</row>
+      <row>...kk.kk...</row>
+      <row>...kk.kk...</row>
+      <row>...kk.kk...</row>
+      <row>...kk.kk...</row>
+      <scale>5</scale>
+      <color char="a">gold</color>
+      <color char="g">grey</color>
+      <color char="k">black</color>
+      <color char="n">darkblue</color>
+      <color char="p">peach</color>
+    </bitmap>
+    <bitmap name="fire">
+      <row>........y........</row>
+      <row>...y...yy...y....</row>
+      <row>...yy.yooy.yy....</row>
+      <row>..yoyyoooyyoy.y..</row>
+      <row>..yooooroooooyy..</row>
+      <row>.yoorroorrorooy..</row>
+      <row>.yorrrrrrrrrroy..</row>
+      <row>bbbbbbbbbbbbbbbbb</row>
+      <row>.bbkbbbbbbkbbbbb.</row>
+      <scale>5</scale>
+      <color char="b">brown</color>
+      <color char="k">black</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="fire2">
+      <row>......y..........</row>
+      <row>..y...yy....y....</row>
+      <row>..yy..yoy..yy.y..</row>
+      <row>..yoyyyooyyooyy..</row>
+      <row>.yooooorooooroy..</row>
+      <row>.yorroorrroorroy.</row>
+      <row>.yorrrrrrrrrrroy.</row>
+      <row>bbbbbbbbbbbbbbbbb</row>
+      <row>.bbkbbbbbbkbbbbb.</row>
+      <scale>5</scale>
+      <color char="b">brown</color>
+      <color char="k">black</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="embers">
+      <row>.................</row>
+      <row>.................</row>
+      <row>.................</row>
+      <row>.................</row>
+      <row>.................</row>
+      <row>.................</row>
+      <row>r..o...r....r..r.</row>
+      <row>bbkkbrbbkkbbkbrbb</row>
+      <row>.bbkbbbbbbkbbbbb.</row>
+      <scale>5</scale>
+      <color char="b">brown</color>
+      <color char="k">black</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
+    </bitmap>
+    <bitmap name="log">
+      <row>.bbbbbbb</row>
+      <row>bbbbkbba</row>
+      <row>bkbbbbba</row>
+      <row>.bbbbbbb</row>
+      <scale>4</scale>
+      <color char="a">gold</color>
+      <color char="b">brown</color>
+      <color char="k">black</color>
+    </bitmap>
+    <bitmap name="candle">
+      <row>..y..</row>
+      <row>..o..</row>
+      <row>.www.</row>
+      <row>.www.</row>
+      <row>.www.</row>
+      <row>ggggg</row>
+      <scale>4</scale>
+      <color char="g">grey</color>
+      <color char="o">orange</color>
+      <color char="w">white</color>
+      <color char="y">yellow</color>
+    </bitmap>
+    <bitmap name="bowl">
+      <row>b.....b</row>
+      <row>bbbbbbb</row>
+      <row>.bbbbb.</row>
+      <row>..bbb..</row>
+      <scale>4</scale>
+      <color char="b">brown</color>
+    </bitmap>
+    <bitmap name="soup">
+      <row>.l...l.</row>
+      <row>..l.l..</row>
+      <row>booooob</row>
+      <row>bbbbbbb</row>
+      <row>.bbbbb.</row>
+      <row>..bbb..</row>
+      <scale>4</scale>
+      <color char="b">brown</color>
+      <color char="l">lightgrey</color>
+      <color char="o">orange</color>
+    </bitmap>
+    <bitmap name="hair">
+      <row>..ll..</row>
+      <row>.l..l.</row>
+      <row>.l..l.</row>
+      <row>..ll..</row>
+      <row>..ll..</row>
+      <row>.llll.</row>
+      <scale>4</scale>
+      <color char="l">lightgrey</color>
+    </bitmap>
+    <bitmap name="hare">
+      <row>.g.....</row>
+      <row>.g.gg..</row>
+      <row>.ggg...</row>
+      <row>.gkg...</row>
+      <row>..gggg.</row>
+      <row>..gggwg</row>
+      <row>..ggggw</row>
+      <scale>4</scale>
+      <color char="g">grey</color>
+      <color char="k">black</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="spectacles">
+      <row>.aa.aa.</row>
+      <row>a.aaa.a</row>
+      <row>a..a..a</row>
+      <row>.aa.aa.</row>
+      <scale>4</scale>
+      <color char="a">gold</color>
+    </bitmap>
+    <bitmap name="hand">
+      <row>a....</row>
+      <row>aaa..</row>
+      <row>aaaaa</row>
+      <row>aaa..</row>
+      <row>a....</row>
+      <scale>4</scale>
+      <color char="a">gold</color>
+    </bitmap>
+    <bitmap name="heart">
+      <row>.rr.rr.</row>
+      <row>rrrrrrr</row>
+      <row>rrrrrrr</row>
+      <row>.rrrrr.</row>
+      <row>..rrr..</row>
+      <row>...r...</row>
+      <scale>4</scale>
+      <color char="r">red</color>
+    </bitmap>
+  </pictures>
+</game>

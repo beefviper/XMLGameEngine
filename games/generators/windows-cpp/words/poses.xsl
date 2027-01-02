@@ -12,7 +12,8 @@
   <xsl:variable name="posed" select="$kinds[poses]" />
 
   <xsl:template match="object/poses | group/poses | poses/*/@sprite" mode="knows" />
-  <!-- on the ground and off it, of what lands -->
+  <!-- on the ground and off it, of what lands; what never does walks as it goes sideways -->
+  <xsl:template match="poses/walking[not(../skidding or ../rising or ../falling or ../thrusting)]" mode="knows" priority="0.6" />
   <xsl:template match="poses/walking | poses/skidding | poses/rising | poses/falling" mode="knows"><xsl:if test="not(../..//land and ../../acceleration/y) or ../thrusting">of what never lands</xsl:if></xsl:template>
   <xsl:template match="poses/standing | poses/thrusting" mode="knows" />
   <xsl:template match="poses/*[not(@sprite = ../../sprite/@name)]" mode="knows" priority="1">of a look it has not</xsl:template>
@@ -36,11 +37,14 @@
         </xsl:for-each>
         <xsl:text>) { return; }&#10;</xsl:text>
       </xsl:if>
-      <xsl:variable name="lands" select="boolean(poses/*[self::walking or self::skidding or self::rising or self::falling])" />
+      <xsl:variable name="lands" select="boolean(poses/*[self::walking or self::skidding or self::rising or self::falling]) and boolean(.//land and acceleration/y)" />
       <xsl:choose><xsl:when test="$lands">&#9;&#9;auto look = </xsl:when><xsl:otherwise>&#9;&#9;const auto look = </xsl:otherwise></xsl:choose>
       <xsl:if test="poses/thrusting">
         <xsl:for-each select="actions/action[thrust]"><xsl:if test="position() &gt; 1"> || </xsl:if><xsl:value-of select="concat($it, '.')" /><xsl:call-template name="member-name" /></xsl:for-each>
         <xsl:text> ? </xsl:text><xsl:call-template name="look"><xsl:with-param name="sprite" select="poses/thrusting/@sprite" /></xsl:call-template><xsl:text> : </xsl:text>
+      </xsl:if>
+      <xsl:if test="poses/walking and not($lands)">
+        <xsl:value-of select="concat($it, '.velocity.x != 0 ? ')" /><xsl:call-template name="look"><xsl:with-param name="sprite" select="poses/walking/@sprite" /></xsl:call-template><xsl:text> : </xsl:text>
       </xsl:if>
       <xsl:call-template name="look"><xsl:with-param name="sprite" select="poses/standing/@sprite" /></xsl:call-template>
       <xsl:if test="$lands">
