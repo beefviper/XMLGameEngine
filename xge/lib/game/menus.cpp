@@ -82,12 +82,12 @@ namespace xge
 	std::optional<Menus::Listed> Menus::markedOf(Object& menu)
 	{
 		const std::vector<Listed> choices = choicesOf(menu, true);
-		if (choices.empty()) { return std::nullopt; }
-		float& marked = game.parts().menus.find(menu.id)->marked;
-		const auto wanted = static_cast<std::size_t>(std::max(1.0f, std::round(marked)));
+		Object::Menu* const own = game.parts().menus.find(menu.id);
+		if (!own || choices.empty()) { return std::nullopt; }
+		const auto wanted = static_cast<std::size_t>(std::max(1.0f, std::round(own->marked)));
 		const auto next = std::find_if(choices.begin(), choices.end(), [&](const Listed& each) { return each.choice->number >= wanted; });
 		const Listed& found = next == choices.end() ? choices.back() : *next;
-		marked = static_cast<float>(found.choice->number);
+		own->marked = static_cast<float>(found.choice->number);
 		return found;
 	}
 
@@ -113,11 +113,11 @@ namespace xge
 
 	void Menus::mark(Object& menu, const Listed& which)
 	{
-		Object::Menu& own = *game.parts().menus.find(menu.id);
+		Object::Menu* const own = game.parts().menus.find(menu.id);
 		const auto number = static_cast<float>(which.choice->number);
-		if (own.marked == number) { return; }
-		own.marked = number;
-		if (!own.sound.empty() && own.way != MenuWay::Numbered) { game.sounds().request(own.sound); }
+		if (!own || own->marked == number) { return; }
+		own->marked = number;
+		if (!own->sound.empty() && own->way != MenuWay::Numbered) { game.sounds().request(own->sound); }
 	}
 
 	// The next or the one before, round and round.
@@ -170,8 +170,8 @@ namespace xge
 		next = std::clamp(next, dial.min, dial.max);
 		if (next == was) { return; }
 		game.setNumber(dial.variable, next);
-		const Object::Menu& own = *game.parts().menus.find(menu.id);
-		if (!own.sound.empty()) { game.sounds().request(own.sound); }
+		const Object::Menu* const own = game.parts().menus.find(menu.id);
+		if (own && !own->sound.empty()) { game.sounds().request(own->sound); }
 	}
 
 	bool Menus::go(Object& menu, KeyCode key)
