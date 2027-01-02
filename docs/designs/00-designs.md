@@ -86,6 +86,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [moving in time](76-moving-in-time.md) | Ticks of one length beside the time that passed, four ways to add up a pull, and speeds of whole pixels | Built |
 | [bodies](77-bodies.md) | Things that stack, topple and hang: a body, its ties, how they are worked out, and our own solver beside a library | Built |
 | [light](78-light.md) | Darkness by degrees, lights that glow, beams and shadows, four looks for the dark, and see-through things | Built |
+| [particles](79-particles.md) | Sparks, smoke and rain by the hundred that touch nothing, each free or sixteen ways from a table, and a thing that flies apart | Built |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |
 
 ## Keeping these files

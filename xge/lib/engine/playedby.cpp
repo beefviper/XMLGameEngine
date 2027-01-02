@@ -131,6 +131,7 @@ namespace xge
 			}
 
 			void quiet() override { tell("quiet"); }
+			float particles(const std::string& kind) override { return numberFrom(said("particles", kind)); }
 
 			bool isKnown(const Object& object) override { return answer("shown", nameOf(object)) != "?"; }
 

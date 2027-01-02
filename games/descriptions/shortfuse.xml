@@ -1,0 +1,929 @@
+<!-- shortfuse.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  Short Fuse, an original game of fireworks: one of the crew on a barge at night
+  lights the shells in five mortars and sets them off over the town. The nearer
+  the top one goes off, the more it is worth, up to 100 points. Shells of the same
+  color near one that goes off go off too, each worth one time more. The crowd
+  wants its colors in an order, the lamps at the top, before its patience is out:
+  100 points a lamp, and the next order is longer. An order too late costs a try,
+  and a shell that falls apart at the top costs patience. Rain puts fuses out.
+
+  A D or the arrows walk, W or up lights the fuse at your mortar, Space sets its
+  shell off, S or down changes the shell in it. 1 starts, Space plays again,
+  Pause pauses.
+
+  How it is written:
+  * Everything that flies and glows is a particle: the trail is a <stream> of the
+    shell, the rain one of the cloud, and a shell that goes off throws a <burst> of
+    its color. No rule knows of them.
+  * A shell belongs to its mortar, and comes back into it. What it is doing is the
+    number stage: 0 waits, 1 has its fuse lit, 2 climbs, 3 is caught by another that
+    went off, 4 is on its way from the hold.
+  * A shell that goes off leaves word of where and in what color with the status;
+    every other one climbing then sees for itself whether it is near.
+  * The <darkness> is lit by what goes off: a glow is a <light> that fades.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Short Fuse">
+    <width>800</width>
+    <height>600</height>
+    <background>darkblue</background>
+  </window>
+  <variables>
+    <variable name="walk">230</variable>
+    <!-- how fast a shell climbs, how long its fuse is, and how far off it sets others off -->
+    <variable name="climb">-190</variable>
+    <variable name="fuse">0.8</variable>
+    <variable name="reach">150</variable>
+    <!-- where the first mortar is, and how far it is to the next -->
+    <variable name="first">160</variable>
+    <variable name="apart">120</variable>
+  </variables>
+  <styles>
+    <style name="banner"><size>64</size><color>gold</color></style>
+    <style name="prompt"><size>28</size></style>
+    <style name="help"><size>19</size><color>lightgrey</color></style>
+    <style name="hud"><size>22</size></style>
+  </styles>
+  <objects>
+    <object name="redglow">
+      <sprite><circle><radius>36</radius><color>red</color></circle></sprite>
+      <opacity>0.25</opacity>
+      <light>330<color>red</color></light>
+      <timers>
+        <timer>
+          <every>0.05</every>
+          <set who="self" variable="opacity"><subtract><value><self>opacity</self></value><value>0.0125</value></subtract></set>
+          <set who="self" variable="light"><subtract><value><self>light</self></value><value>15</value></subtract></set>
+          <condition who="self" variable="opacity"><atmost>0.02</atmost><despawn /></condition>
+        </timer>
+      </timers>
+    </object>
+    <object name="greenglow" from="redglow">
+      <sprite><circle><radius>36</radius><color>green</color></circle></sprite>
+      <light>330<color>green</color></light>
+    </object>
+    <object name="blueglow" from="redglow">
+      <sprite><circle><radius>36</radius><color>cyan</color></circle></sprite>
+      <light>330<color>cyan</color></light>
+    </object>
+    <object name="goldglow" from="redglow">
+      <sprite><circle><radius>36</radius><color>gold</color></circle></sprite>
+      <light>330<color>gold</color></light>
+    </object>
+  </objects>
+  <states>
+    <objects>
+      <object name="again" class="label">
+        <sprite><text style="prompt"><content>spacebar to play again</content></text></sprite>
+        <position><x><centered /></x><y><centered><offset>50</offset></centered></y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>SHORT FUSE</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-130</offset></centered></y></position>
+          <stream particle="ember">40<across /><under /></stream>
+        </object>
+        <group name="help">
+          <rows>5</rows>
+          <padding><y>24</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+          <row number="1"><sprite><text><content>a and d or the arrows walk, w lights the fuse at your mortar</content></text></sprite></row>
+          <row number="2"><sprite><text><content>space sets its shell off: the nearer the top, the more it is worth</content></text></sprite></row>
+          <row number="3"><sprite><text><content>shells of one color near each other go off together</content></text></sprite></row>
+          <row number="4"><sprite><text><content>give the crowd its colors in the order of the lamps</content></text></sprite></row>
+          <row number="5"><sprite><text><content>s changes the shell, and rain puts fuses out</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 to start</content></text></sprite>
+          <position><x><centered /></x><y><centered><offset>140</offset></centered></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+      <timers>
+        <timer><after>10</after><demo /></timer>
+      </timers>
+    </state>
+    <state name="playing">
+      <objects>
+        <object name="status">
+          <actions>
+            <!-- another order: every second one a color longer, and always less patience -->
+            <action name="order">
+              <set variable="status.many"><smallest><value>5</value><value><add><value>3</value><value><floor><value><divide><value>status.orders</value><value>2</value></divide></value></floor></value></add></value></smallest></set>
+              <set variable="status.left"><largest><value>16</value><value><subtract><value>34</value><value><multiply><value>2</value><value>status.orders</value></multiply></value></subtract></value></largest></set>
+              <set variable="status.next">1</set>
+              <trigger object="lamps" action="ask" />
+            </action>
+            <action name="filled">
+              <inc variable="status.score"><multiply><value>100</value><value>status.many</value></multiply></inc>
+              <inc variable="status.orders" />
+              <burst particle="confetti" object="crowd" />
+              <trigger object="crowd" action="cheer" />
+              <play sound="cheer" />
+              <trigger action="order" />
+            </action>
+            <action name="late">
+              <dec variable="status.tries" />
+              <play sound="boo" />
+              <trigger action="order" />
+            </action>
+          </actions>
+          <variables>
+            <variable name="score">0</variable>
+            <variable name="tries">3</variable>
+            <variable name="orders">0</variable>
+            <!-- of the order: how many lamps, the next one, and the seconds left for it -->
+            <variable name="many">0</variable>
+            <variable name="next">1</variable>
+            <variable name="left">34</variable>
+            <variable name="patience">34</variable>
+            <!-- of the last shell that went off: where, its color, and whether that was wanted -->
+            <variable name="wentx">0</variable>
+            <variable name="wenty">0</variable>
+            <variable name="hue">0</variable>
+            <variable name="wanted">0</variable>
+            <!-- how many went off in one go -->
+            <variable name="chain">0</variable>
+          </variables>
+          <timers>
+            <timer>
+              <every>0.1</every>
+              <dec variable="status.left">0.1</dec>
+              <set variable="status.patience"><ceiling><value>status.left</value></ceiling></set>
+            </timer>
+          </timers>
+        </object>
+        <group name="stars">
+          <sprite><rectangle><width>2</width><height>2</height><color>white</color></rectangle></sprite>
+          <member name="star1"><position><x>60</x><y>90</y></position></member>
+          <member name="star2"><position><x>130</x><y>40</y></position></member>
+          <member name="star3"><position><x>215</x><y>130</y></position></member>
+          <member name="star4"><position><x>290</x><y>60</y></position></member>
+          <member name="star5"><position><x>350</x><y>170</y></position></member>
+          <member name="star6"><position><x>455</x><y>50</y></position></member>
+          <member name="star7"><position><x>520</x><y>140</y></position></member>
+          <member name="star8"><position><x>600</x><y>80</y></position></member>
+          <member name="star9"><position><x>670</x><y>190</y></position></member>
+          <member name="star10"><position><x>745</x><y>60</y></position></member>
+          <member name="star11"><position><x>90</x><y>230</y></position></member>
+          <member name="star12"><position><x>715</x><y>290</y></position></member>
+          <member name="star13"><position><x>405</x><y>110</y></position></member>
+          <member name="star14"><position><x>260</x><y>250</y></position></member>
+        </group>
+        <object name="river">
+          <sprite><rectangle><width>800</width><height>90</height><color>blue</color></rectangle></sprite>
+          <position><x>0</x><y>510</y></position>
+        </object>
+        <object name="barge">
+          <sprite><bitmap from="barge" /></sprite>
+          <position><x>80</x><y>500</y></position>
+        </object>
+        <group name="crowd" class="crowd">
+          <columns>16</columns>
+          <padding><x>19</x></padding>
+          <sprite name="still"><bitmap from="watching" /></sprite>
+          <sprite name="glad"><bitmap from="cheering" /></sprite>
+          <position><x>12</x><y>572</y></position>
+          <actions>
+            <action name="cheer"><become sprite="glad" /></action>
+          </actions>
+          <timers>
+            <timer sprite="glad"><every>1.2</every><become sprite="still" /></timer>
+          </timers>
+        </group>
+        <group name="shells" class="shell">
+          <sprite name="red"><bitmap from="shell"><color>red</color></bitmap></sprite>
+          <sprite name="green"><bitmap from="shell"><color>green</color></bitmap></sprite>
+          <sprite name="blue"><bitmap from="shell"><color>cyan</color></bitmap></sprite>
+          <sprite name="gold"><bitmap from="shell"><color>gold</color></bitmap></sprite>
+          <sprite name="away" />
+          <velocity><x>0</x><y>0</y></velocity>
+          <stream particle="ember">0</stream>
+          <actions>
+            <!-- another one in its mortar -->
+            <action name="load">
+              <reset />
+              <set who="self" variable="stage">0</set>
+              <set who="self" variable="hue"><smallest><value><floor><value><random><min>1</min><max>5</max></random></value></floor></value><value>4</value></smallest></set>
+              <condition>
+                <condition who="self" variable="hue"><equal>1</equal><become sprite="red" /></condition>
+                <condition who="self" variable="hue"><equal>2</equal><become sprite="green" /></condition>
+                <condition who="self" variable="hue"><equal>3</equal><become sprite="blue" /></condition>
+                <condition who="self" variable="hue"><equal>4</equal><become sprite="gold" /></condition>
+              </condition>
+            </action>
+            <action name="light">
+              <condition who="self" variable="post">
+                <equal>crew.post</equal>
+                <condition who="self" variable="stage">
+                  <equal>0</equal>
+                  <set who="self" variable="stage">1</set>
+                  <set who="self" variable="wait">fuse</set>
+                  <set who="self" variable="stream">30</set>
+                  <play sound="fizz" />
+                </condition>
+              </condition>
+            </action>
+            <action name="change">
+              <condition who="self" variable="post">
+                <equal>crew.post</equal>
+                <condition who="self" variable="stage"><equal>0</equal><trigger action="leave" /><play sound="clunk" /></condition>
+              </condition>
+            </action>
+            <action name="leave">
+              <set who="self" variable="stage">4</set>
+              <set who="self" variable="wait">0.9</set>
+              <set who="self" variable="stream">0</set>
+              <become sprite="away" />
+            </action>
+            <action name="setoff">
+              <condition who="self" variable="post">
+                <equal>crew.post</equal>
+                <condition who="self" variable="stage"><equal>2</equal><set variable="status.chain">0</set><trigger action="goesoff" /></condition>
+              </condition>
+            </action>
+            <!-- a tenth of the way up is 10 points, times how many went off before it and it -->
+            <action name="goesoff">
+              <inc variable="status.chain" />
+              <inc variable="status.score"><multiply><value>status.chain</value><value>10</value><value><smallest><value>10</value><value><ceiling><value><divide><value><subtract><value>446</value><value><self>y</self></value></subtract></value><value>40</value></divide></value></ceiling></value></smallest></value></multiply></inc>
+              <set variable="status.wentx"><self>x</self></set>
+              <set variable="status.wenty"><self>y</self></set>
+              <set variable="status.hue"><self>hue</self></set>
+              <condition>
+                <condition who="self" variable="hue"><equal>1</equal><burst particle="redstar" /><spawn object="redglow" /></condition>
+                <condition who="self" variable="hue"><equal>2</equal><burst particle="greenstar" /><spawn object="greenglow" /></condition>
+                <condition who="self" variable="hue"><equal>3</equal><burst particle="bluestar" /><spawn object="blueglow" /></condition>
+                <condition who="self" variable="hue"><equal>4</equal><burst particle="goldstar" /><spawn object="goldglow" /></condition>
+              </condition>
+              <burst particle="smoke" />
+              <trigger action="leave" />
+              <play sound="bang" />
+              <trigger object="shells" action="near" />
+              <set variable="status.wanted">0</set>
+              <trigger object="lamps" action="see" />
+              <condition object="status" variable="wanted"><equal>1</equal><inc variable="status.next" /></condition>
+            </action>
+            <!-- one of its color went off: is it near? Then so does this, a moment later -->
+            <action name="near">
+              <set who="self" variable="off"><subtract><value><add>
+                <value><multiply><value><subtract><value><self>x</self></value><value>status.wentx</value></subtract></value><value><subtract><value><self>x</self></value><value>status.wentx</value></subtract></value></multiply></value>
+                <value><multiply><value><subtract><value><self>y</self></value><value>status.wenty</value></subtract></value><value><subtract><value><self>y</self></value><value>status.wenty</value></subtract></value></multiply></value>
+              </add></value><value><multiply><value>reach</value><value>reach</value></multiply></value></subtract></set>
+              <condition who="self" variable="stage">
+                <equal>2</equal>
+                <condition who="self" variable="hue">
+                  <equal>status.hue</equal>
+                  <condition who="self" variable="off"><below>0</below><set who="self" variable="stage">3</set><set who="self" variable="wait">0.15</set></condition>
+                </condition>
+              </condition>
+            </action>
+          </actions>
+          <variables>
+            <variable name="post">0</variable>
+            <variable name="hue">1</variable>
+            <variable name="stage">0</variable>
+            <variable name="wait">0</variable>
+            <!-- how far off it is from one that went off and how far that reaches,
+                 both squared, the one less the other -->
+            <variable name="off">0</variable>
+          </variables>
+          <timers>
+            <timer>
+              <every>0.05</every>
+              <dec who="self" variable="wait">0.05</dec>
+              <condition>
+                <condition who="self" variable="stage">
+                  <equal>1</equal>
+                  <first />
+                  <condition who="self" variable="x"><above>cloud.x</above><condition object="cloud" variable="far"><above><self>x</self></above><set who="self" variable="stage">0</set><set who="self" variable="stream">0</set><burst particle="smoke" /><play sound="hiss" /></condition></condition>
+                  <condition who="self" variable="wait"><atmost>0</atmost><set who="self" variable="stage">2</set><set who="self" variable="velocity.y">climb</set><set who="self" variable="stream">90</set><burst particle="smoke" /><play sound="whoosh" /></condition>
+                </condition>
+                <condition who="self" variable="stage"><equal>2</equal><condition who="self" variable="y"><below>26</below><burst particle="bit" /><trigger action="leave" /><dec variable="status.left">3</dec><play sound="dud" /></condition></condition>
+                <condition who="self" variable="stage"><equal>3</equal><condition who="self" variable="wait"><atmost>0</atmost><trigger action="goesoff" /></condition></condition>
+                <condition who="self" variable="stage"><equal>4</equal><condition who="self" variable="wait"><atmost>0</atmost><trigger action="load" /></condition></condition>
+              </condition>
+            </timer>
+          </timers>
+          <member name="shell1"><position><x>154</x><y>446</y></position><variables><variable name="post">1</variable><variable name="hue">1</variable></variables></member>
+          <member name="shell2"><position><x>274</x><y>446</y></position><variables><variable name="post">2</variable><variable name="hue">4</variable></variables></member>
+          <member name="shell3"><position><x>394</x><y>446</y></position><variables><variable name="post">3</variable><variable name="hue">2</variable></variables></member>
+          <member name="shell4"><position><x>514</x><y>446</y></position><variables><variable name="post">4</variable><variable name="hue">1</variable></variables></member>
+          <member name="shell5"><position><x>634</x><y>446</y></position><variables><variable name="post">5</variable><variable name="hue">3</variable></variables></member>
+        </group>
+        <group name="mortars">
+          <columns>5</columns>
+          <padding><x>96</x></padding>
+          <sprite><bitmap from="mortar" /></sprite>
+          <position><x>148</x><y>460</y></position>
+        </group>
+        <object name="crew" class="label">
+          <sprite><bitmap from="crew" /></sprite>
+          <position><x>390</x><y>468</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <light>90<color>peach</color></light>
+          <collisions>
+            <collision class="end"><stick /></collision>
+          </collisions>
+          <actions>
+            <action name="left"><move direction="left">walk</move></action>
+            <action name="right"><move direction="right">walk</move></action>
+          </actions>
+          <variables>
+            <!-- which mortar is the nearest -->
+            <variable name="post">3</variable>
+          </variables>
+          <timers>
+            <timer>
+              <every>0.05</every>
+              <set variable="crew.post"><largest><value>1</value><value><smallest><value>5</value><value><floor><value><add><value>1</value><value><divide><value><subtract><value>crew.x</value><value>90</value></subtract></value><value>apart</value></divide></value></add></value></floor></value></smallest></value></largest></set>
+              <set variable="mark.x"><add><value>first</value><value>-6</value><value><multiply><value>apart</value><value><subtract><value>crew.post</value><value>1</value></subtract></value></multiply></value></add></set>
+            </timer>
+          </timers>
+        </object>
+        <object name="mark" class="label">
+          <sprite><bitmap from="mark" /></sprite>
+          <position><x>394</x><y>506</y></position>
+        </object>
+        <group name="ends" class="end">
+          <sprite><rectangle><width>10</width><height>34</height><color>brown</color></rectangle></sprite>
+          <collisions />
+          <member name="bow"><position><x>82</x><y>468</y></position></member>
+          <member name="stern"><position><x>708</x><y>468</y></position></member>
+        </group>
+        <object name="cloud">
+          <sprite><bitmap from="cloud" /></sprite>
+          <position><x>-260</x><y>64</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <opacity>0.85</opacity>
+          <stream particle="rain">0<across /></stream>
+          <actions>
+            <action name="rest"><reset /></action>
+            <action name="drift">
+              <reset />
+              <set variable="cloud.velocity.x"><random><min>45</min><max>80</max></random></set>
+              <set variable="cloud.stream">170</set>
+              <play sound="rain" />
+            </action>
+          </actions>
+          <variables>
+            <!-- where it ends on the right -->
+            <variable name="far">-20</variable>
+          </variables>
+          <timers>
+            <timer><every>19</every><trigger action="drift" /></timer>
+            <timer>
+              <every>0.05</every>
+              <set variable="cloud.far"><add><value>cloud.x</value><value>224</value></add></set>
+              <condition object="cloud" variable="x"><above>820</above><trigger action="rest" /></condition>
+            </timer>
+          </timers>
+        </object>
+        <group name="lamps" class="label">
+          <sprite name="red"><circle><radius>10</radius><color>red</color></circle></sprite>
+          <sprite name="green"><circle><radius>10</radius><color>green</color></circle></sprite>
+          <sprite name="blue"><circle><radius>10</radius><color>cyan</color></circle></sprite>
+          <sprite name="gold"><circle><radius>10</radius><color>gold</color></circle></sprite>
+          <sprite name="done"><circle><radius>10</radius><color>darkgrey</color></circle></sprite>
+          <sprite name="away" />
+          <actions>
+            <action name="ask">
+              <set who="self" variable="hue"><smallest><value><floor><value><random><min>1</min><max>5</max></random></value></floor></value><value>4</value></smallest></set>
+              <condition>
+                <condition who="self" variable="hue"><equal>1</equal><become sprite="red" /></condition>
+                <condition who="self" variable="hue"><equal>2</equal><become sprite="green" /></condition>
+                <condition who="self" variable="hue"><equal>3</equal><become sprite="blue" /></condition>
+                <condition who="self" variable="hue"><equal>4</equal><become sprite="gold" /></condition>
+              </condition>
+              <condition who="self" variable="which"><above>status.many</above><become sprite="away" /></condition>
+            </action>
+            <!-- the next lamp, of the color that went off, goes out -->
+            <action name="see">
+              <condition who="self" variable="which">
+                <equal>status.next</equal>
+                <condition who="self" variable="hue"><equal>status.hue</equal><set variable="status.wanted">1</set><become sprite="done" /><play sound="ding" /></condition>
+              </condition>
+            </action>
+          </actions>
+          <variables>
+            <variable name="which">0</variable>
+            <variable name="hue">1</variable>
+          </variables>
+          <member name="lamp1"><position><x>330</x><y>8</y></position><variables><variable name="which">1</variable></variables></member>
+          <member name="lamp2"><position><x>360</x><y>8</y></position><variables><variable name="which">2</variable></variables></member>
+          <member name="lamp3"><position><x>390</x><y>8</y></position><variables><variable name="which">3</variable></variables></member>
+          <member name="lamp4"><position><x>420</x><y>8</y></position><variables><variable name="which">4</variable></variables></member>
+          <member name="lamp5"><position><x>450</x><y>8</y></position><variables><variable name="which">5</variable></variables></member>
+        </group>
+        <object name="scorelabel" class="label">
+          <sprite><text style="hud"><content>score </content><number>status.score</number></text></sprite>
+          <position><x>16</x><y>4</y></position>
+        </object>
+        <object name="trieslabel" class="label">
+          <sprite><text style="hud"><content>tries </content><number>status.tries</number></text></sprite>
+          <position><x>200</x><y>4</y></position>
+        </object>
+        <object name="patiencelabel" class="label">
+          <sprite><text style="hud"><content>the crowd waits </content><number>status.patience</number></text></sprite>
+          <position><x>560</x><y>4</y></position>
+        </object>
+      </objects>
+      <darkness>0.7<color>darkblue</color><bright class="label" /><bright class="shell" /><bright class="glowing" /></darkness>
+      <inputs>
+        <input><button>a</button><button>left</button><button>pad1.left</button><trigger object="crew" action="left" /></input>
+        <input><button>d</button><button>right</button><button>pad1.right</button><trigger object="crew" action="right" /></input>
+        <input><button>w</button><button>up</button><button>pad1.up</button><trigger object="shells" action="light" /></input>
+        <input><button>s</button><button>down</button><button>pad1.down</button><trigger object="shells" action="change" /></input>
+        <input><button>space</button><button>pad1.a</button><trigger object="shells" action="setoff" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition object="status" variable="tries"><atmost>0</atmost><push state="over" /></condition>
+        <condition object="status" variable="many"><equal>0</equal><trigger object="shells" action="load" /><trigger object="status" action="order" /></condition>
+        <condition object="status" variable="next"><above>status.many</above><trigger object="status" action="filled" /></condition>
+        <condition object="status" variable="left"><atmost>0</atmost><trigger object="status" action="late" /></condition>
+      </conditions>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="banner"><content>PAUSED</content><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+      </shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+    <state name="over">
+      <objects>
+        <object name="message">
+          <sprite><text style="banner"><content>THE CROWD WENT HOME</content><size>54</size><color>white</color></text></sprite>
+          <position><x><centered /></x><y><centered><offset>-50</offset></centered></y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="fizz" wave="noise"><volume>0.15</volume><note pitch="C6">0.5</note></sound>
+    <sound name="hiss" wave="noise"><volume>0.2</volume><note pitch="C5" to="C3">0.3</note></sound>
+    <sound name="whoosh" wave="noise"><volume>0.2</volume><note pitch="C3" to="C5">0.5</note></sound>
+    <sound name="bang" wave="noise"><volume>0.5</volume><note pitch="C3" to="C1">0.5</note></sound>
+    <sound name="dud" wave="triangle"><volume>0.3</volume><note pitch="E3" to="C2">0.3</note></sound>
+    <sound name="clunk" wave="triangle"><volume>0.4</volume><note pitch="C2">0.08</note></sound>
+    <sound name="ding" wave="triangle"><volume>0.4</volume><note pitch="G5">0.06</note><note pitch="C6">0.15</note></sound>
+    <sound name="cheer" wave="triangle"><volume>0.4</volume><note pitch="C5">0.1</note><note pitch="E5">0.1</note><note pitch="G5">0.1</note><note pitch="C6">0.3</note></sound>
+    <sound name="boo"><volume>0.3</volume><note pitch="A3" to="D3">0.6</note></sound>
+    <sound name="rain" wave="noise"><volume>0.1</volume><note pitch="C7">1.2</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="shell">
+      <row>..**..</row>
+      <row>.****.</row>
+      <row>.****.</row>
+      <row>.wwww.</row>
+      <row>.****.</row>
+      <row>.****.</row>
+      <row>.*..*.</row>
+      <row>*....*</row>
+      <scale>2</scale>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="mortar">
+      <row>************</row>
+      <row>.**********.</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>.*gg******..</row>
+      <row>bbbbbbbbbbbb</row>
+      <row>bbbbbbbbbbbb</row>
+      <row>bb........bb</row>
+      <row>bb........bb</row>
+      <scale>2</scale>
+      <color>darkgrey</color>
+      <color char="g">lightgrey</color>
+      <color char="b">brown</color>
+    </bitmap>
+    <bitmap name="crew">
+      <row>...yyyy...</row>
+      <row>..yyyyyy..</row>
+      <row>...ssss...</row>
+      <row>...ssss.w.</row>
+      <row>..oooo..k.</row>
+      <row>.oooooossk</row>
+      <row>.oooooo...</row>
+      <row>.soooo....</row>
+      <row>..oooo....</row>
+      <row>..bbbb....</row>
+      <row>..bbbb....</row>
+      <row>..b..b....</row>
+      <row>..b..b....</row>
+      <row>..b..b....</row>
+      <row>.kk..kk...</row>
+      <row>.kk..kk...</row>
+      <scale>2</scale>
+      <color char="y">yellow</color>
+      <color char="s">peach</color>
+      <color char="o">orange</color>
+      <color char="b">blue</color>
+      <color char="k">brown</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="mark">
+      <row>..**..</row>
+      <row>.****.</row>
+      <row>******</row>
+      <scale>2</scale>
+      <color>white</color>
+    </bitmap>
+    <bitmap name="barge">
+      <row>****************************************************************</row>
+      <row>.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.</row>
+      <row>..dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..</row>
+      <row>...dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd...</row>
+      <scale>10</scale>
+      <color>brown</color>
+      <color char="d">darkgrey</color>
+    </bitmap>
+    <bitmap name="cloud">
+      <row>.........*****..............</row>
+      <row>.....***********..***.......</row>
+      <row>...**********************...</row>
+      <row>.**************************.</row>
+      <row>****************************</row>
+      <row>.dddddddddddddddddddddddddd.</row>
+      <scale>8</scale>
+      <color>lightgrey</color>
+      <color char="d">grey</color>
+    </bitmap>
+    <bitmap name="watching">
+      <row>....****....</row>
+      <row>...******...</row>
+      <row>...******...</row>
+      <row>...******...</row>
+      <row>....****....</row>
+      <row>..********..</row>
+      <row>.**********.</row>
+      <row>.**********.</row>
+      <row>.**********.</row>
+      <row>.**********.</row>
+      <row>.**********.</row>
+      <row>.**********.</row>
+      <row>.**********.</row>
+      <row>.**********.</row>
+      <scale>2.5</scale>
+      <color>purple</color>
+    </bitmap>
+    <bitmap name="cheering">
+      <row>.*..****..*.</row>
+      <row>.*.******.*.</row>
+      <row>.*.******.*.</row>
+      <row>.*.******.*.</row>
+      <row>.**.****.**.</row>
+      <row>.**********.</row>
+      <row>..********..</row>
+      <row>..********..</row>
+      <row>..********..</row>
+      <row>..********..</row>
+      <row>..********..</row>
+      <row>..********..</row>
+      <row>..********..</row>
+      <row>..********..</row>
+      <scale>2.5</scale>
+      <color>magenta</color>
+    </bitmap>
+  </pictures>
+  <particles>
+    <!-- a peony, full and round -->
+    <particle name="redstar" class="glowing">
+      <count>90</count>
+      <life><random><min>0.8</min><max>1.4</max></random></life>
+      <speed><random><min>20</min><max>230</max></random></speed>
+      <acceleration><x>0</x><y>60</y></acceleration>
+      <drag>0.35</drag>
+      <color>white</color>
+      <color>red</color>
+      <color>red</color>
+      <color>brown</color>
+      <size>4</size>
+      <size>4</size>
+      <size>1</size>
+    </particle>
+    <!-- a ring -->
+    <particle name="bluestar" class="glowing">
+      <count>60</count>
+      <life><random><min>0.9</min><max>1.2</max></random></life>
+      <speed>210</speed>
+      <acceleration><x>0</x><y>50</y></acceleration>
+      <drag>0.35</drag>
+      <color>white</color>
+      <color>cyan</color>
+      <color>cyan</color>
+      <color>blue</color>
+      <size>4</size>
+      <size>2</size>
+    </particle>
+    <!-- a few large ones -->
+    <particle name="greenstar" class="glowing">
+      <count>36</count>
+      <life><random><min>0.9</min><max>1.5</max></random></life>
+      <speed><random><min>110</min><max>200</max></random></speed>
+      <acceleration><x>0</x><y>70</y></acceleration>
+      <drag>0.4</drag>
+      <size>12</size>
+      <size>10</size>
+      <size>4</size>
+      <opacity>1</opacity>
+      <opacity>1</opacity>
+      <opacity>0</opacity>
+      <sprite><bitmap><row>.*.</row><row>*w*</row><row>.*.</row><scale>4</scale><color>green</color><color char="w">white</color></bitmap></sprite>
+    </particle>
+    <!-- a willow, that hangs and falls -->
+    <particle name="goldstar" class="glowing">
+      <count>110</count>
+      <life><random><min>1.3</min><max>2.2</max></random></life>
+      <speed><random><min>60</min><max>190</max></random></speed>
+      <acceleration><x>0</x><y>130</y></acceleration>
+      <drag>0.3</drag>
+      <color>white</color>
+      <color>yellow</color>
+      <color>gold</color>
+      <color>orange</color>
+      <color>brown</color>
+      <size>3</size>
+      <size>2</size>
+    </particle>
+    <particle name="ember" class="glowing">
+      <life><random><min>0.2</min><max>0.6</max></random></life>
+      <speed><random><min>5</min><max>35</max></random></speed>
+      <acceleration><x>0</x><y>130</y></acceleration>
+      <color>yellow</color>
+      <color>orange</color>
+      <color>red</color>
+      <size>3</size>
+      <size>1</size>
+    </particle>
+    <particle name="smoke">
+      <count>14</count>
+      <life><random><min>0.8</min><max>1.8</max></random></life>
+      <speed><random><min>10</min><max>45</max></random></speed>
+      <acceleration><x>12</x><y>-14</y></acceleration>
+      <drag>0.5</drag>
+      <color>lightgrey</color>
+      <size>5</size>
+      <size>20</size>
+      <opacity>0.35</opacity>
+      <opacity>0</opacity>
+    </particle>
+    <particle name="rain">
+      <life><random><min>1.25</min><max>1.45</max></random></life>
+      <acceleration><x>-25</x><y>420</y></acceleration>
+      <opacity>0.7</opacity>
+      <sprite><bitmap><row>.*</row><row>.*</row><row>.*</row><row>*.</row><row>*.</row><scale>2</scale><color>cyan</color></bitmap></sprite>
+      <most>260</most>
+    </particle>
+    <particle name="confetti" class="glowing">
+      <count>6</count>
+      <life><random><min>0.8</min><max>1.4</max></random></life>
+      <speed><random><min>120</min><max>260</max></random></speed>
+      <spread>50</spread>
+      <acceleration><x>0</x><y>160</y></acceleration>
+      <drag>0.5</drag>
+      <color>gold</color>
+      <size>4</size>
+    </particle>
+    <!-- a shell that did not go off, in pieces -->
+    <particle name="bit">
+      <life>1.2</life>
+      <speed><random><min>20</min><max>70</max></random></speed>
+      <acceleration><x>0</x><y>240</y></acceleration>
+      <pieces>4</pieces>
+    </particle>
+  </particles>
+  <demo>
+    <seed>5</seed>
+    <seconds>34</seconds>
+    <press button="num1">0.50</press>
+    <release button="num1">0.60</release>
+    <press button="a">1.20</press>
+    <release button="a">1.50</release>
+    <press button="s">1.50</press>
+    <release button="s">1.56</release>
+    <press button="a">1.72</press>
+    <release button="a">2.32</release>
+    <press button="s">2.32</press>
+    <release button="s">2.38</release>
+    <press button="d">2.54</press>
+    <release button="d">2.74</release>
+    <press button="s">2.74</press>
+    <release button="s">2.80</release>
+    <press button="d">2.96</press>
+    <release button="d">3.26</release>
+    <press button="a">3.26</press>
+    <release button="a">3.76</release>
+    <press button="w">3.76</press>
+    <release button="w">3.82</release>
+    <press button="d">3.98</press>
+    <release button="d">4.18</release>
+    <press button="w">4.18</press>
+    <release button="w">4.24</release>
+    <press button="d">4.40</press>
+    <release button="d">4.90</release>
+    <press button="w">4.90</press>
+    <release button="w">4.96</release>
+    <press button="a">5.32</press>
+    <release button="a">6.12</release>
+    <press button="space">6.12</press>
+    <release button="space">6.18</release>
+    <press button="d">6.34</press>
+    <release button="d">6.64</release>
+    <press button="space">6.64</press>
+    <release button="space">6.70</release>
+    <press button="d">6.86</press>
+    <release button="d">7.36</release>
+    <press button="space">7.36</press>
+    <release button="space">7.42</release>
+    <press button="a">7.58</press>
+    <release button="a">7.78</release>
+    <press button="s">7.78</press>
+    <release button="s">7.84</release>
+    <press button="d">8.00</press>
+    <release button="d">8.30</release>
+    <press button="s">8.30</press>
+    <release button="s">8.36</release>
+    <press button="d">8.52</press>
+    <release button="d">8.72</release>
+    <press button="a">8.72</press>
+    <release button="a">9.12</release>
+    <press button="w">9.12</press>
+    <release button="w">9.18</release>
+    <press button="a">9.34</press>
+    <release button="a">9.94</release>
+    <press button="w">9.94</press>
+    <release button="w">10.00</release>
+    <press button="d">10.16</press>
+    <release button="d">10.86</release>
+    <press button="s">10.86</press>
+    <release button="s">10.92</release>
+    <press button="d">11.08</press>
+    <release button="d">11.18</release>
+    <press button="a">11.18</press>
+    <release button="a">11.48</release>
+    <press button="space">11.48</press>
+    <release button="space">11.54</release>
+    <press button="a">11.70</press>
+    <release button="a">12.30</release>
+    <press button="space">12.30</press>
+    <release button="space">12.36</release>
+    <press button="d">12.52</press>
+    <release button="d">12.82</release>
+    <press button="w">12.82</press>
+    <release button="w">12.88</release>
+    <press button="d">15.04</press>
+    <release button="d">15.14</release>
+    <press button="space">15.24</press>
+    <release button="space">15.30</release>
+    <press button="a">15.46</press>
+    <release button="a">15.76</release>
+    <press button="w">15.76</press>
+    <release button="w">15.82</release>
+    <press button="d">15.98</press>
+    <release button="d">16.68</release>
+    <press button="w">16.68</press>
+    <release button="w">16.74</release>
+    <press button="d">16.90</press>
+    <release button="d">17.10</release>
+    <press button="a">17.10</press>
+    <release button="a">18.10</release>
+    <press button="space">18.10</press>
+    <release button="space">18.16</release>
+    <press button="d">18.32</press>
+    <release button="d">19.12</release>
+    <press button="space">19.12</press>
+    <release button="space">19.18</release>
+    <press button="d">19.34</press>
+    <release button="d">19.94</release>
+    <press button="w">19.94</press>
+    <release button="w">20.00</release>
+    <press button="d">20.16</press>
+    <release button="d">20.66</release>
+    <press button="w">20.66</press>
+    <release button="w">20.72</release>
+    <press button="a">21.88</press>
+    <release button="a">21.98</release>
+    <press button="a">22.08</press>
+    <release button="a">22.28</release>
+    <press button="space">22.28</press>
+    <release button="space">22.34</release>
+    <press button="d">22.60</press>
+    <release button="d">23.00</release>
+    <press button="space">23.00</press>
+    <release button="space">23.06</release>
+    <press button="a">23.22</press>
+    <release button="a">24.02</release>
+    <press button="s">24.02</press>
+    <release button="s">24.08</release>
+    <press button="a">24.24</press>
+    <release button="a">24.84</release>
+    <press button="s">24.84</press>
+    <release button="s">24.90</release>
+    <press button="d">25.06</press>
+    <release button="d">25.26</release>
+    <press button="s">25.26</press>
+    <release button="s">25.32</release>
+    <press button="a">25.48</press>
+    <release button="a">25.78</release>
+    <press button="s">25.78</press>
+    <release button="s">25.84</release>
+    <press button="a">26.00</press>
+    <release button="a">26.30</release>
+    <press button="s">26.30</press>
+    <release button="s">26.36</release>
+    <press button="d">26.52</press>
+    <release button="d">26.72</release>
+    <press button="s">26.72</press>
+    <release button="s">26.78</release>
+    <press button="d">26.94</press>
+    <release button="d">27.34</release>
+    <press button="s">27.34</press>
+    <release button="s">27.40</release>
+    <press button="a">27.56</press>
+    <release button="a">27.66</release>
+    <press button="w">27.66</press>
+    <release button="w">27.72</release>
+    <press button="w">27.88</press>
+    <release button="w">27.94</release>
+    <press button="w">28.10</press>
+    <release button="w">28.16</release>
+    <press button="w">28.32</press>
+    <release button="w">28.38</release>
+    <press button="w">28.54</press>
+    <release button="w">28.60</release>
+    <press button="w">28.76</press>
+    <release button="w">28.82</release>
+    <press button="w">28.98</press>
+    <release button="w">29.04</release>
+    <press button="w">29.20</press>
+    <release button="w">29.26</release>
+    <press button="w">29.42</press>
+    <release button="w">29.48</release>
+    <press button="w">29.64</press>
+    <release button="w">29.70</release>
+    <press button="w">29.86</press>
+    <release button="w">29.92</release>
+    <press button="w">30.08</press>
+    <release button="w">30.14</release>
+    <press button="w">30.30</press>
+    <release button="w">30.36</release>
+    <press button="w">30.52</press>
+    <release button="w">30.58</release>
+    <press button="d">30.74</press>
+    <release button="d">31.44</release>
+    <press button="w">31.44</press>
+    <release button="w">31.50</release>
+    <press button="w">31.66</press>
+    <release button="w">31.72</release>
+    <press button="w">31.88</press>
+    <release button="w">31.94</release>
+    <press button="a">32.10</press>
+    <release button="a">32.90</release>
+    <press button="space">32.90</press>
+    <release button="space">32.96</release>
+    <press button="d">33.12</press>
+    <release button="d">33.70</release>
+  </demo>
+</game>

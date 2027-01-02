@@ -9,6 +9,7 @@
 #include "game/command.h"
 #include "play/frame.h"
 #include "play/light.h"
+#include "play/particles.h"
 #include "game/data.h"
 #include "game/event.h"
 #include "load/expr.h"
@@ -194,6 +195,17 @@ namespace xge
 		// Draws the cone of each <sight> with a <color> again, where its
 		// thing now is and faces, cut off by what it does not see through.
 		void drawSights();
+
+		// Its sparks, smoke and rain, and <burst>: as many as one throws, from
+		// that object.
+		const Particles& particles() const noexcept { return particlesInPlay; }
+		void burst(const Object& object, Name particle, ParticlePlace place);
+		// The object some come from, or the piece it was a copy of once it has
+		// gone; null for none.
+		const Object* sourceOf(const Particles::Cloud& cloud) noexcept { return particleSource(cloud.thing, cloud.piece); }
+		// Whether that object's place is where the game is played now, hidden
+		// or not, or, `still`, in what is drawn still under it.
+		bool belongs(const Object& object, bool still) const;
 
 		// The <darkness> over what is in play, its scene's or else its
 		// state's, or over what is drawn still under it; null for none.
@@ -1115,6 +1127,13 @@ namespace xge
 		// Whether the object would be in play were `state` the current one
 		// (hidden or not).
 		bool runsIn(const Object& object, const State& state) const;
+		// Every particle a step older, where it may move, and what every
+		// <stream> gives in that time.
+		void ageParticles(float seconds);
+		void runStreams(float seconds);
+		const Object* particleSource(ObjectId thing, Name piece) noexcept;
+		ParticleSource sourceFrom(const Object& object, bool inPieces);
+		Particles particlesInPlay;
 
 		// Whether a condition that names no object looks at it: the game's
 		// own, and the current state's in play or in its current scene.

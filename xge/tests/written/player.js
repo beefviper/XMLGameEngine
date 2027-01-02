@@ -521,6 +521,10 @@ const asked = {
     const round = Object.entries(isThere('sounds') ? page.at('sounds') : {}).filter(([, { loop, ends }]) => loop && ends > 0);
     return [...new Set([...heard, ...round.map(([name]) => name)])].join('\t');
   },
+  particles(kind) {
+    const its = page.at('flying').filter(cloud => cloud.kind === page.at('particles')[camel(kind)]);
+    return String(its.flatMap(({ dots }) => dots).reduce((many, { count }) => many + (count ?? 1), 0));
+  },
   drawn() { return drawn().map(nameOf).filter(Boolean).join('\t'); },
 };
 

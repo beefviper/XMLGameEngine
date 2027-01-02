@@ -22,8 +22,8 @@
   <!-- looks that change a picture the same way are one -->
   <!-- those of lines (line.xsl), and those in rows -->
   <xsl:variable name="in-rows" select="$bitmaps[row or key('picture', @from)/row or $pixels and (polygon or key('picture', @from)/polygon)]" />
-  <xsl:key name="picture-made" match="objects//sprite/bitmap[not(@scene)] | look/bitmap" use="concat(@from, @drawing, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char)" />
-  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap[not(@scene)] | $scenes/scene/look/bitmap | $animated/frame/bitmap | $outline-pictures" />
+  <xsl:key name="picture-made" match="objects//sprite/bitmap[not(@scene)] | look/bitmap | particle/sprite/bitmap" use="concat(@from, @drawing, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char)" />
+  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap[not(@scene)] | $scenes/scene/look/bitmap | $animated/frame/bitmap | $outline-pictures | $particles/sprite/bitmap" />
   <!-- those a thing shows; a wall has its own way to -->
   <xsl:variable name="shown-pictures" select="$bitmaps[not(ancestor::outline)]" />
   <xsl:variable name="made-pictures" select="$bitmaps[not(@from) or @style or row or scale or color or flip][generate-id() = generate-id(key('picture-made', concat(@from, @drawing, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]) or parent::frame or ancestor::outline]" />
@@ -41,7 +41,7 @@
       <xsl:otherwise>
         <xsl:for-each select="key('picture-made', concat(@from, @drawing, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]">
           <xsl:variable name="name">
-            <xsl:value-of select="ancestor::*[self::object or self::member or self::group][1]/@name" />
+            <xsl:value-of select="ancestor::*[self::object or self::member or self::group or self::particle][1]/@name" />
             <xsl:if test="parent::look"><xsl:value-of select="concat(../@name, ' ', ancestor::scene/@name)" /></xsl:if>
             <xsl:if test="ancestor::member[not(@name)]"><xsl:value-of select="concat(ancestor::group[1]/@name, count(ancestor::member/preceding-sibling::member) + 1)" /></xsl:if>
             <xsl:if test="../../sprite[2]"><xsl:value-of select="concat(' ', ../@name)" /></xsl:if>

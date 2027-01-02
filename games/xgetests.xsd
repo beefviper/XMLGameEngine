@@ -326,6 +326,7 @@
     <xs:attribute name="scene" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="sound" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="same" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="particle" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="map" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
     <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />

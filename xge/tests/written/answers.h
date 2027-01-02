@@ -122,6 +122,12 @@ public:
 	// The only one it has.
 	void look(const std::string& name, const std::string& called) { parts[name].looks.push_back({ called, [] { return true; }, [] {} }); }
 
+	template <typename Kind>
+	void particle(const std::string& name, const Kind& kind)
+	{
+		particles[name] = [this, &kind] { return game->flying.howMany(kind); };
+	}
+
 	template <typename Sound>
 	void sound(const std::string& name, Sound sound)
 	{
@@ -550,6 +556,11 @@ private:
 			return its == scenes.end() ? "?" : makeSo(its->second, name);
 		}
 		if (asked == "sounds") { return allSo(sounds); }
+		if (asked == "particles")
+		{
+			const auto its = particles.find(name);
+			return its == particles.end() ? "?" : std::to_string(its->second());
+		}
 		if (asked == "names") { return joined(parts); }
 		if (asked == "maps") { return onMaps(); }
 		if (asked == "places") { return places(); }
@@ -1121,6 +1132,7 @@ private:
 		sticks = {};
 		states.clear();
 		sounds.clear();
+		particles.clear();
 		scenes.clear();
 		parts.clear();
 		lists.clear();
@@ -1148,6 +1160,7 @@ private:
 	std::unique_ptr<Game> game;
 	std::vector<Called> states;
 	std::vector<Called> sounds;
+	std::map<std::string, std::function<std::size_t()>> particles;
 	std::map<std::string, std::vector<Called>> scenes; // by the state they are in
 	std::map<std::string, Part> parts;
 	std::vector<Holds> piles;

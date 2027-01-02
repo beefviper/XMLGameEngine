@@ -99,6 +99,7 @@
   <xsl:include href="words/land.xsl" />
   <xsl:include href="words/light.xsl" />
   <xsl:include href="words/darkness.xsl" />
+  <xsl:include href="words/particles.xsl" />
   <xsl:include href="words/noise.xsl" />
   <xsl:include href="words/sight.xsl" />
   <xsl:include href="words/looking.xsl" />
@@ -223,6 +224,12 @@
         <exsl:document href="source/bodies.h" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($solver-header-text)" /></xsl:call-template></exsl:document>
         <exsl:document href="source/bodies.cpp" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($solver-text)" /><xsl:with-param name="known" select="concat($verbs-text, $solver-header-text)" /></xsl:call-template></exsl:document>
       </xsl:if>
+      <xsl:if test="$particles">
+        <xsl:variable name="particles-header-text"><xsl:call-template name="particles-header" /></xsl:variable>
+        <xsl:variable name="particles-text"><xsl:call-template name="particles-file" /></xsl:variable>
+        <exsl:document href="source/particles.h" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($particles-header-text)" /></xsl:call-template></exsl:document>
+        <exsl:document href="source/particles.cpp" method="text" encoding="UTF-8"><xsl:call-template name="with-headers"><xsl:with-param name="text" select="string($particles-text)" /><xsl:with-param name="known" select="concat($verbs-text, $particles-header-text)" /></xsl:call-template></exsl:document>
+      </xsl:if>
       <xsl:if test="$demo">
         <exsl:document href="source/demo.h" method="text" encoding="UTF-8"><xsl:call-template name="demo-file" /></exsl:document>
       </xsl:if>
@@ -258,6 +265,10 @@ output/
       <xsl:if test="$bodies">
         <file path="source/bodies.h" />
         <file path="source/bodies.cpp" />
+      </xsl:if>
+      <xsl:if test="$particles">
+        <file path="source/particles.h" />
+        <file path="source/particles.cpp" />
       </xsl:if>
       <xsl:if test="$demo"><file path="source/demo.h" /></xsl:if>
       <file path="CMakeLists.txt" />

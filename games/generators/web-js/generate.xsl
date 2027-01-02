@@ -78,6 +78,7 @@
   <xsl:include href="states.xsl" />
   <xsl:include href="light.xsl" />
   <xsl:include href="darkness.xsl" />
+  <xsl:include href="particles.xsl" />
   <xsl:include href="live.xsl" />
   <xsl:include href="tethers.xsl" />
   <xsl:include href="tricks.xsl" />

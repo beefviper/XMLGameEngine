@@ -293,6 +293,7 @@
       </xsl:choose>
       <xsl:text>&#9;void Game::</xsl:text><xsl:apply-templates select="." mode="scene-enter" /><xsl:text>(</xsl:text><xsl:if test="scene[2]">int number</xsl:if><xsl:text>)&#10;&#9;{&#10;</xsl:text><xsl:call-template name="undo-forgotten"><xsl:with-param name="entering" select="true()" /></xsl:call-template>
       <xsl:if test="scene[2]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="scene-now" /><xsl:text> = number;&#10;</xsl:text></xsl:if>
+      <xsl:call-template name="particles-gone" />
       <xsl:call-template name="lay-again" />
       <xsl:call-template name="beginnings-again"><xsl:with-param name="of" select="$beginnings[ancestor::scene]" /></xsl:call-template>
       <xsl:if test="scene/conditions[count(. | $begun) = count($begun)]"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="new-name" /><xsl:text> = true;&#10;</xsl:text></xsl:if>

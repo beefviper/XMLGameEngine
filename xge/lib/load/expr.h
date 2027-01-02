@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "play/particles.h"
 #include "picture/bitmap.h"
 #include "picture/image.h"
 #include "engine/resources.h"
@@ -63,6 +64,10 @@ namespace xge
 		// So many on, or back.
 		void drawOn(std::string_view name, bool back, int times);
 		std::vector<RandomWay> randomWays() const;
+
+		// The game's <particles>, as written and then worked out (init).
+		std::vector<WrittenParticle> writtenParticles;
+		std::vector<ParticleKind> particleKinds;
 		// Where all of them are, to put them back there: a number drawn only
 		// to check it is then not used up.
 		struct Drawn
@@ -167,6 +172,9 @@ namespace xge
 		// The tests of the conditions in a list of commands (CmdWhen), and in theirs.
 		void makeWhenTests(std::vector<Command>& list, const std::string& here, const std::vector<Object>& objects);
 		// init's states: each one's inputs, conditions, timers and scenes.
+		void makeParticles();
+		ParticleKind makeParticle(const WrittenParticle& written);
+		ParticleKind::Range rangeOf(const WrittenValue& value, const std::string& where);
 		void makeStates(std::vector<WrittenState>& writtenStates, std::vector<State>& states, const std::vector<Object>& objects);
 		// init's sounds, after everything else so that a length can use any variable.
 		void makeSounds(const std::vector<WrittenWave>& writtenWaves, const std::vector<WrittenSound>& writtenSounds, std::vector<SoundDesc>& sounds);

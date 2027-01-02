@@ -516,6 +516,7 @@ namespace xge
 				case TestStep::Kind::Sound:
 				case TestStep::Kind::Silent: return wrongSound(each);
 				case TestStep::Kind::Same: return wrongEnd(each.name);
+				case TestStep::Kind::Particles: return wrongParticles(each);
 				default: return wrongOnScreen(each);
 				}
 			}
@@ -548,6 +549,15 @@ namespace xge
 				std::string found;
 				for (const std::string& other : heard) { found += (found.empty() ? "'" : ", '") + other + "'"; }
 				return found.empty() ? "no sound is played" : "played: " + found;
+			}
+
+			std::string wrongParticles(const TestStep& each)
+			{
+				std::vector<std::string> names;
+				for (const ParticleKind& kind : game().particles().kinds()) { names.push_back(kind.name); }
+				if (std::find(names.begin(), names.end(), each.name) == names.end()) { throw std::runtime_error("the game has no particle named '" + each.name + "'" + didYouMean(each.name, names)); }
+				const float many = it.particles(each.name);
+				return comparesInTest(each.compare, many, valueOf(each.value)) ? std::string{} : "there are " + written(many) + " of '" + each.name + "'";
 			}
 
 			std::string wrongEnd(const std::string& test)

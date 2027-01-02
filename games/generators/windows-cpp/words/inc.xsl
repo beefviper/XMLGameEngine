@@ -17,7 +17,7 @@
         <xsl:if test="$met = ''">of whichever it met</xsl:if>
       </xsl:when>
       <xsl:when test="@who and @who != 'self'">of <xsl:value-of select="@who" /></xsl:when>
-      <xsl:when test="@who and contains(' x y velocity.x velocity.y heading opacity ', concat(' ', @variable, ' '))" />
+      <xsl:when test="@who and contains(' x y velocity.x velocity.y heading opacity light stream ', concat(' ', @variable, ' '))" />
       <xsl:when test="@group and not($kinds[not(ancestor::map)][@name = current()/@group][(. | parent::group)/variables/variable/@name = current()/@variable or contains(' x y velocity.x velocity.y ', concat(' ', current()/@variable, ' '))])">of each of a group</xsl:when>
       <xsl:when test="@group" />
       <xsl:when test="$objects[starts-with(current()/@variable, concat(@name, '.'))]" />

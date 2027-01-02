@@ -9,6 +9,7 @@
 #include "play/physics.h"
 #include "play/chasing.h"
 #include "play/light.h"
+#include "play/particles.h"
 #include "play/round.h"
 #include "play/search.h"
 #include "play/seeing.h"
@@ -58,6 +59,7 @@ namespace xge
 		std::optional<SightWay> sight{};
 		std::optional<DrawWay> screen{};
 		std::optional<DarkWay> darkness{};
+		std::optional<ParticleWay> particles{};
 		bool answers{ false };             // not the program: what the game's tests ask of it (tests/answers.cpp)
 	};
 

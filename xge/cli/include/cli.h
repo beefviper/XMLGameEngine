@@ -13,6 +13,7 @@
 #include "play/ticks.h"
 #include "play/chasing.h"
 #include "play/light.h"
+#include "play/particles.h"
 #include "play/round.h"
 #include "play/search.h"
 #include "play/solver.h"
@@ -125,6 +126,9 @@ namespace xge
 		std::optional<SightWay> sight;
 		// --screen NAME: how each frame is drawn.
 		std::optional<DrawWay> screen;
+		// --particles NAME: how sparks, smoke and rain are worked out.
+		std::optional<ParticleWay> particles;
+
 		// --darkness NAME: how the dark is laid over what is drawn.
 		std::optional<DarkWay> darkness;
 		// --view NAME: how every map is shown.

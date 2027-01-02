@@ -183,13 +183,14 @@ namespace xge
 
 		hasScenes = std::any_of(writtenStates.begin(), writtenStates.end(), [](const WrittenState& state) { return !state.scenes.empty(); });
 		nameNumbers(windowDesc, writtenVariables, variables, writtenObjects);
+		makeParticles();
 		makeObjects(writtenObjects, objects);
 		makeRuleTests(writtenObjects, objects);
 		clock.done("make its objects and draw their pictures");
 		makeStates(writtenStates, states, objects);
 		makeSounds(writtenWaves, writtenSounds, sounds);
 		makePaths(writtenPaths, paths, states, objects);
-		makePalettes(writtenObjects, objects, checkReferences(*parts, states, objects, sounds, paths, styles, randomWays()));
+		makePalettes(writtenObjects, objects, checkReferences(*parts, states, objects, sounds, paths, styles, randomWays(), particleKinds));
 		for (Object& object : objects)
 		{
 			for (CollisionRule& rule : object.kind->collisionData.others) { std::vector<std::vector<Command>>().swap(rule.loadChecks); }

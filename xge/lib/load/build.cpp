@@ -494,6 +494,17 @@ namespace xge
 			if (!(share >= 0.0f && share <= 1.0f)) { throw std::runtime_error(here + " is " + formatDisplayNumber(share) + "; expected 0 up to 1"); }
 			return share;
 		};
+		if (writtenObject.stream)
+		{
+			Object::Stream stream;
+			stream.particle = Name::of(writtenObject.stream->particle);
+			stream.start = evaluate(writtenObject.stream->rate, where + " > <stream>");
+			if (stream.start < 0.0f) { throw std::runtime_error(where + " > <stream> is " + formatDisplayNumber(stream.start) + " a second; expected 0 or more"); }
+			stream.rate = stream.start;
+			stream.across = writtenObject.stream->across;
+			stream.under = writtenObject.stream->under;
+			parts->streams.add(object.id, parts->orderOf(object.id), std::move(stream));
+		}
 		if (writtenObject.writtenOpacity)
 		{
 			object.opacity = shareOf(*writtenObject.writtenOpacity, where + " > <opacity>");

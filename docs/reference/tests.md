@@ -155,6 +155,7 @@ There are as many rows as in the game, as wide, and each piece is the character 
 | `<expect object="ball"><hidden /></expect>` | it is not |
 | `<expect object="lambs" total="count"><equal>8</equal></expect>` | so many of them are on the screen |
 | `<expect object="red" variable="moves" total="sum"><equal>7</equal></expect>` | the numbers of all those on the screen make this one: `sum`, `highest` or `lowest` |
+| `<expect particle="spark"><atleast>20</atleast></expect>` | so many of those [particles](pictures.md#particles) are there |
 | `<expect map="board"><row>..r.</row>...</expect>` | the pieces on a [map of cells](maps.md#cells) lie so, a `<row>` for each of its rows |
 | `<expect sound="bat" />` | that sound began since the last step that was not an `<expect>`, or is playing over and over |
 | `<expect sound="hum"><silent /></expect>` | it did not, and is not |

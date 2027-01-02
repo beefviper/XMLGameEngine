@@ -540,6 +540,7 @@ namespace xge
 			if (request.avoid) { sayAvoids(game, *request.avoid); }
 			if (request.sight) { saySights(game, *request.sight); }
 			if (request.screen) { sayScreen(game, *request.screen); }
+			if (xmlNode* const particles = childNamed(game, "particles"); particles && request.particles) { sayMethod(particles, nameIn(kParticleNames, *request.particles)); }
 			if (request.darkness) { sayDarknesses(game, *request.darkness); }
 			if (request.lookahead) { sayLookaheads(game, *request.lookahead); }
 			if (request.sums.directions || request.sums.distances || request.sums.pulls || request.sums.wholeSpeeds) { saySums(request.sums, game); }

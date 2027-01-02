@@ -11,6 +11,7 @@
 #include "game/states.h"
 #include "load/steps.h"
 #include "picture/image.h"
+#include "play/particles.h"
 #include "play/physics.h"
 #include "window/painter.h"
 #include "game/random.h"
@@ -63,6 +64,8 @@ namespace xge
 		std::vector<WrittenObject> objects;
 		std::vector<WrittenWave> waves; // the sounds' own
 		std::vector<WrittenSound> sounds;
+		std::vector<WrittenParticle> particles;
+		ParticleWay particleWay{ ParticleWay::Free };
 		std::vector<WrittenPath> paths;
 
 		// <styles>: what a <text> or a <bitmap> can take by style="..." (see applyStyles).

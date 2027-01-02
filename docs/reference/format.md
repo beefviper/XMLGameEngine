@@ -29,6 +29,7 @@ One `<game>` root, its children in this order (the schema enforces it):
   </states>
   <sounds> ... </sounds>               <!-- optional: notes and music -->
   <pictures> ... </pictures>           <!-- optional: bitmaps and drawings sprites take, sheets -->
+  <particles> ... </particles>         <!-- optional: sparks, smoke and rain -->
   <demo> ... </demo>                   <!-- optional: a recorded game -->
 </game>
 ```

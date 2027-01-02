@@ -41,7 +41,7 @@ namespace xge
 		enum class Kind
 		{
 			Tap, Press, Release, Point, Wait, Set, Die, Lay, Verb, Remember, Restart, Repeat, Condition,
-			State, Scene, Compared, Look, Held, Shown, Hidden, Reads, InFront, Mirrored, Colored, Sound, Silent, Map, Same
+			State, Scene, Compared, Look, Held, Shown, Hidden, Reads, InFront, Mirrored, Colored, Sound, Silent, Map, Same, Particles
 		};
 
 		Kind kind{};

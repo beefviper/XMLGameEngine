@@ -517,6 +517,56 @@ The number is last in the `<darkness>`, and left out it is the one shown here. `
 
 `<opacity>0.4</opacity>` on an object lets what is behind it through: 0 is clear, 1 (none written) hides it. It is a live number, so a ghost fades by a `<set>`, and a reset puts it back. What is clear is still there, and touches as ever.
 
+## Particles
+
+Sparks, smoke, rain and dust: small things by the hundred that touch nothing. They are no objects, no rule can read them, and a game goes the same with them or without. A kind is said once, at the top of the game, and then thrown by a command or given off by a thing:
+
+```xml
+<particles>
+  <particle name="spark">
+    <count>40</count>
+    <life><random><min>0.4</min><max>0.9</max></random></life>
+    <speed><random><min>30</min><max>150</max></random></speed>
+    <acceleration><x>0</x><y>200</y></acceleration>
+    <color>white</color>
+    <color>orange</color>
+    <size>4</size>
+    <size>1</size>
+  </particle>
+</particles>
+...
+<burst particle="spark" />                      <!-- a command: from the middle of what runs it -->
+<burst particle="spark" object="wall" />        <!-- from the middle of each of those -->
+...
+<object name="chimney">
+  <stream particle="smoke">30</stream>          <!-- a part of an object: so many a second -->
+```
+
+In a `<particle>`, in this order, only `<life>` required:
+
+| Word | Means | Left out |
+|---|---|---|
+| `<count>` | how many a burst throws | 1 |
+| `<life>` | the seconds each is there | |
+| `<speed>` | pixels a second as they leave | still |
+| `<spread>` | the degrees they leave over, half to each side of the way the thing faces | all round |
+| `<acceleration>`, `<drag>` | [as on an object](objects.md#parts-of-an-object) | none |
+| `<color>`, any number | one after another over its life | white |
+| `<size>`, any number | how wide, gliding from one to the next | 3, or its picture's own |
+| `<opacity>`, any number | 0 to 1, gliding too | 1 |
+| `<sprite>` | a [picture](#sprites) in place of a square | |
+| `<pieces>4</pieces>` | squares of 4 pixels cut from the picture of the thing that bursts, flying out from its middle: the thing itself comes apart. It needs no `<count>` or `<color>` | |
+| `<most>` | how many of the kind at once; past it the oldest go | 500 |
+
+- **A `<random>`** in a `<life>` or a `<speed>` is drawn by each for itself, and in a `<count>` by each burst. They draw numbers of their own, never the game's.
+- **`<across />`** in a burst or a stream starts them anywhere on the thing in place of its middle: rain from the whole width of a cloud.
+- **`<under />`** puts them under the thing; else they are just over it.
+- **A `<stream>`** is given off while its thing is in play and shown. Its number is a live one, `chimney.stream`: a `<set>` to 0 stops it, and a reset puts it back.
+- **They move while the game moves** and wait under a pause. A change of scene or a new game clears them. What a thing gave off goes on without it.
+- **In the [dark](#darkness)** they are as dark as the rest, unless the `<particle>` has a `class=` that is `<bright>`.
+
+`<particles method="table">` makes them as an 8-bit machine would: sixteen ways to fly from a small table, every particle of a burst of one age, on whole pixels. A burst is then a few bytes, and a ring or a star and no cloud. `free` is the usual way. `--particles` [compares them](programs.md) ([why, and what each costs](../designs/79-particles.md)).
+
 ## Height and shadows
 
 An object with an `<altitude>` is in the air over its position: it touches at the point on the ground, and is drawn raised.

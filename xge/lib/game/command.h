@@ -1014,6 +1014,16 @@ namespace xge
 		Name target;
 	};
 
+	// <burst particle="spark" /> - those particles, all at once, from the object
+	// running it, or with object= from each of that name or group.
+	struct CmdBurst
+	{
+		Name target;
+		Name particle;
+		bool across{ false };   // from anywhere on it, not its middle
+		bool under{ false };    // drawn under it, not over
+	};
+
 	// <untouchable /> - the object running it, or with object= every object
 	// of that name or group, touches nothing and nothing touches it, while
 	// it stays in play: drawn, moving, running its timers. <touchable />
@@ -1074,7 +1084,7 @@ namespace xge
 	using Command = std::variant<
 		CmdBounce, CmdStick, CmdReset, CmdDie, CmdWrap, CmdRide, CmdCarry, CmdDrop, CmdTrack, CmdDeflect, CmdKnock, CmdHole, CmdReverse,
 		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdFlock, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdDraw, CmdSwitch, CmdPushState, CmdPopState,
-		CmdFire, CmdCut, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType, CmdNoise, CmdRemember, CmdForget, CmdThrow>;
+		CmdFire, CmdCut, CmdBurst, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType, CmdNoise, CmdRemember, CmdForget, CmdThrow>;
 
 	struct LoadedCommand
 	{
@@ -1507,10 +1517,12 @@ namespace xge
 	// <switch view="turned"><seconds>1</seconds></switch>.
 	struct WrittenSwitch { std::string view; int by{ 0 }; std::optional<WrittenValue> seconds; static auto values(auto& own) { return std::tie(own.seconds); } };
 
+	struct WrittenBurst { std::string particle; bool across{ false }; bool under{ false }; static auto values(auto&) { return std::tie(); } };
+
 	using WrittenOwn = std::variant<std::monostate, WrittenBounce, WrittenHop, WrittenSpawn,
 		WrittenInc, WrittenDec, WrittenSet, WrittenJump, WrittenKnock, WrittenPass, WrittenReveal, WrittenGo, WrittenWander, WrittenClimb,
 		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenFlock, WrittenAim, WrittenShift,
-		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace, WrittenDraw, WrittenSwitch, WrittenNoise, WrittenThrow, WrittenRide>;
+		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace, WrittenDraw, WrittenSwitch, WrittenNoise, WrittenThrow, WrittenRide, WrittenBurst>;
 
 	// Each number among a verb's own parts that was written: a WrittenValue, or
 	// an optional one, or pair, that holds something.

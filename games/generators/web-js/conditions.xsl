@@ -16,7 +16,7 @@
       | action/condition | timer/condition | collision/condition | collision/any | condition/any" mode="knows" />
   <xsl:template match="condition/@variable" mode="knows">
     <xsl:variable name="of-lines"><xsl:apply-templates select="self::node()[. = 'claimed' or . = 'drawing' or . = 'fused']" mode="of-lines" /></xsl:variable>
-    <xsl:if test="not($of-lines = 'true' or . = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise opacity ', concat(' ', ., ' ')) or $bodies and (. = 'resting' or . = 'struck') or $ties and (. = 'pull' or . = 'tied') or . = 'blink' and $blinking or . = //objects//*[self::columns or self::rows]/@name or (. = 'moves' or $moved and (. = 'taking' or . = 'supply' or . = 'repeats' or . = 'quiet' or . = 'arrived' or . = 'covered')) and $board or . = 'worth' and ($thrown/@name = substring-before(../@object, '.') or not(../@object or ../@class) and count(ancestor::group[1] | $thrown) = count($thrown)) or . = 'untyped' and $worded or . = 'turn' and $turn-takers or . = 'tricks' and $tricks and ../@object = $owning/owns/@object or (. = 'deadwood' or . = 'laidoff') and ../@object = $melding/@name or (. = 'pattern' or . = 'strength' or . = 'odds') and ../@object = $scoring/@name or . = 'person' and ../@object = $turn-takers/member/@name or . = 'selected' and $selecting and (../@object = $seen-holders/@name or ../@class = $seen-holders/@class) or ../@object = $holders/@name and (. = 'held' or . = 'cards' or . = 'hidden' and $seen-holders or (. = 'calling' or . = 'called') and $wild or . = $holders/holds/counts/@variable or starts-with(., 'top.') and (. = 'top.worth' or substring-after(., '.') = $packs/*/variables/variable/@name or substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
+    <xsl:if test="not($of-lines = 'true' or . = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise opacity stream ', concat(' ', ., ' ')) or $bodies and (. = 'resting' or . = 'struck') or $ties and (. = 'pull' or . = 'tied') or . = 'blink' and $blinking or . = //objects//*[self::columns or self::rows]/@name or (. = 'moves' or $moved and (. = 'taking' or . = 'supply' or . = 'repeats' or . = 'quiet' or . = 'arrived' or . = 'covered')) and $board or . = 'worth' and ($thrown/@name = substring-before(../@object, '.') or not(../@object or ../@class) and count(ancestor::group[1] | $thrown) = count($thrown)) or . = 'untyped' and $worded or . = 'turn' and $turn-takers or . = 'tricks' and $tricks and ../@object = $owning/owns/@object or (. = 'deadwood' or . = 'laidoff') and ../@object = $melding/@name or (. = 'pattern' or . = 'strength' or . = 'odds') and ../@object = $scoring/@name or . = 'person' and ../@object = $turn-takers/member/@name or . = 'selected' and $selecting and (../@object = $seen-holders/@name or ../@class = $seen-holders/@class) or ../@object = $holders/@name and (. = 'held' or . = 'cards' or . = 'hidden' and $seen-holders or (. = 'calling' or . = 'called') and $wild or . = $holders/holds/counts/@variable or starts-with(., 'top.') and (. = 'top.worth' or substring-after(., '.') = $packs/*/variables/variable/@name or substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- how fast a thing goes, where it has no number of that name -->
   <xsl:variable name="numbered-speed" select="//*[self::object or self::group or self::member][variables/variable/@name = 'speed']" />
@@ -337,6 +337,10 @@ function speedOf(thing) {
     </xsl:if>
   </xsl:template>
 
+  <!-- A condition that only holds one more, with another case after it: both tests are
+       asked at once, since the next case is tried when either fails. -->
+  <xsl:key name="tested-with" match="condition/condition[not(@on or condition or any or ../any or ../@on or remaining or ../remaining or found or ../found or @total or ../@total)][@variable and ../@variable][count(../*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal)]) = 1][../following-sibling::condition or ../following-sibling::otherwise][not(ancestor::conditions or ancestor::computer)]" use="generate-id(..)" />
+
   <!-- if (it holds) { its commands }; one of several cases, else if. One that tests
        nothing only picks the first of those it holds. -->
   <xsl:template match="condition" mode="if">
@@ -345,11 +349,12 @@ function speedOf(thing) {
     <xsl:param name="last" select="''" />
     <xsl:param name="after" select="/.." />
     <xsl:param name="chained" select="false()" />
-    <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::any)]" />
+    <xsl:variable name="inner" select="key('tested-with', generate-id())" />
+    <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::any)][not($inner)] | $inner/*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::any)]" />
     <xsl:variable name="before"><xsl:if test="$after"><xsl:apply-templates select="$after" mode="on-one-line"><xsl:with-param name="last" select="$last" /></xsl:apply-templates></xsl:if></xsl:variable>
     <xsl:choose>
       <xsl:when test="count(. | $each-found) = count($each-found)"><xsl:apply-templates select="." mode="for-each-found"><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="last" select="$last" /></xsl:apply-templates></xsl:when>
-      <xsl:when test="not(@object or @class or @variable or @sprite or @on or count(*) != count($runs))">
+      <xsl:when test="not(@object or @class or @variable or @sprite or @on or $inner or count(*) != count($runs))">
         <xsl:call-template name="cases"><xsl:with-param name="things" select="$runs" /><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="last" select="$last" /></xsl:call-template>
       </xsl:when>
       <xsl:otherwise>
@@ -363,6 +368,7 @@ function speedOf(thing) {
           <xsl:when test="@on"><xsl:apply-templates select="." mode="watch-name" /><xsl:text>.began</xsl:text></xsl:when>
           <xsl:otherwise><xsl:apply-templates select="." mode="test"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:otherwise>
         </xsl:choose>
+        <xsl:for-each select="$inner"><xsl:text> &amp;&amp; </xsl:text><xsl:apply-templates select="." mode="test"><xsl:with-param name="it" select="$it" /></xsl:apply-templates></xsl:for-each>
         <xsl:text>) </xsl:text>
         <xsl:variable name="short"><xsl:apply-templates select="." mode="on-one-line"><xsl:with-param name="last" select="$last" /></xsl:apply-templates></xsl:variable>
         <xsl:choose>
@@ -386,7 +392,8 @@ function speedOf(thing) {
   <!-- if (it holds) one thing; -->
   <xsl:template match="condition" mode="on-one-line">
     <xsl:param name="last" select="''" />
-    <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::any)]" />
+    <xsl:variable name="inner" select="key('tested-with', generate-id())" />
+    <xsl:variable name="runs" select="*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::any)][not($inner)] | $inner/*[not(self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::any)]" />
     <xsl:value-of select="count($runs) = 1 and $last = '' and not($runs/self::condition or $runs/self::found or $runs/self::enter[otherwise or @way and $scenes[not(ways/way/@name = current()/enter/@way)]] or @on)" />
   </xsl:template>
 
@@ -400,7 +407,7 @@ function speedOf(thing) {
     <xsl:variable name="cases" select="$things/self::condition" />
     <!-- one whose own conditions may all fail leaves it to the next; a computer does
          all that hold -->
-    <xsl:variable name="chain" select="$last = '' and not($things/ancestor::computer) and not($cases[condition and not(otherwise)][position() != last() or $things/self::otherwise])" />
+    <xsl:variable name="chain" select="$last = '' and not($things/ancestor::computer) and not($cases[condition and not(otherwise) and not(key('tested-with', generate-id()))][following-sibling::condition or following-sibling::otherwise])" />
     <xsl:for-each select="$things[not(self::otherwise)]">
       <xsl:choose>
         <xsl:when test="self::condition">

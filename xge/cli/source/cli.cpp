@@ -218,6 +218,7 @@ namespace xge
 			if (arg == "--sight") return 'K';
 			if (arg == "--screen") return 'U';
 			if (arg == "--darkness") return 'n';
+			if (arg == "--particles") return 'i';
 			if (arg == "--view") return 'v';
 			if (arg == "--nearby") return 'N';
 			if (arg == "--bodies") return 'Q';
@@ -280,6 +281,7 @@ namespace xge
 			case 'K': return "sight";
 			case 'U': return "screen";
 			case 'n': return "darkness";
+			case 'i': return "particles";
 			case 'v': return "view";
 			case 'k': return "file";
 			case 'd': return "file";
@@ -575,6 +577,13 @@ namespace xge
 				}
 				options.darkness = methodNamed(kDarkNames, "darkness", value);
 				break;
+			case 'i':
+				if (options.particles)
+				{
+					throw CliError("--particles was given more than once");
+				}
+				options.particles = methodNamed(kParticleChoices, "particles", value);
+				break;
 			case 'v':
 				if (options.view)
 				{
@@ -851,6 +860,10 @@ namespace xge
 		{
 			throw CliError("--seed is for playing: --check and --generate draw no numbers");
 		}
+		if (options.particles == ParticleWay::Off && haveGenerate)
+		{
+			throw CliError("--particles off is for playing; --generate writes the free way or the table");
+		}
 		if (!options.keys.empty())
 		{
 			if (options.check || haveGenerate || options.record)
@@ -1084,6 +1097,10 @@ namespace xge
 			"  --darkness <name>    how every <darkness> is laid, in place of what it says:\n"
 			"                       smooth (the usual one), bands (in a few steps), dither (in\n"
 			"                       dots) or tiles (one brightness to a tile)\n"
+			"  --particles <name>   how sparks, smoke and rain are worked out, in place of what\n"
+			"                       the game's <particles> says: free (each for itself, the\n"
+			"                       usual one), table (sixteen ways to fly, a few bytes a\n"
+			"                       burst) or off (none)\n"
 			"  --view <name>        how every map is shown: above (as it is, the usual one),\n"
 			"                       fronts, leaning, isometric or slanted\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"

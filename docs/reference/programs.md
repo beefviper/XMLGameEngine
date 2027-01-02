@@ -65,6 +65,7 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--avoid <name>` | in place of how each [`<avoid>`](commands.md#round-what-is-in-the-way) says to go round, to compare: `field`, `corners` or `mesh` |
 | `--sight <name>` | in place of what each [`<sight>` and `<light>`](states.md#ways-to-see) says, to compare: `line`, `tiles`, `shadows` or `steps` |
 | `--darkness <name>` | in place of how each [`<darkness>`](pictures.md#darkness) looks, to compare: `smooth`, `bands`, `dither` or `tiles` |
+| `--particles <name>` | in place of how the game's [`<particles>`](pictures.md#particles) fly, to compare: `free`, `table` or `off`, none at all |
 | `--screen <name>` | in place of the game's [`<screen>`](format.md#screen), to compare: `hardware`, `whole`, `changed` or `lines` |
 | `--view <name>` | how every map is shown, to try: `above` (as it is), `fronts`, `leaning`, `isometric` or `slanted` ([ways to show a map](maps.md#ways-to-show-a-map)), in place of the views it has. Only the drawing changes, so the game plays the same |
 | `--measure` | [what each frame takes and does](#what-a-frame-takes), as a table once the play is over. In a window, with `--frames` or with `--playtest` |
@@ -193,6 +194,7 @@ xgecli scaffold --playtest 2 --measure           # over all the plays, the title
 | `moving` | the move, and finding who touches whom |
 | `rules of touches` | the rules those touches run |
 | `carried and followed`, `pictures drawn again`, `conditions` | steps 7 and 8 |
+| `particles` | the sparks, smoke and rain given off and moved |
 | `drawing` | the engine's own drawing, for a game with a [`<screen>`](format.md#screen) |
 | `the rest` | what lies between: copies joining, sounds asked for |
 
@@ -303,14 +305,14 @@ xgecli sapper --generate web-js --search astar          # with that search, what
 
 | Target | Writes |
 |---|---|
-| `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses), `main.cpp` (the window) and, when the game has them, `sounds.cpp`, `demo.h` and, for a [`<screen>`](format.md#screen), `canvas.cpp`, and for a [`<view>`](maps.md#ways-to-show-a-map), `views.cpp` |
+| `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses), `main.cpp` (the window) and, when the game has them, `sounds.cpp`, `demo.h` and, for a [`<screen>`](format.md#screen), `canvas.cpp`, for [`<particles>`](pictures.md#particles), `particles.cpp`, and for a [`<view>`](maps.md#ways-to-show-a-map), `views.cpp` |
 | `web-js` | one web page, `<game>.html`, in plain JavaScript on a canvas: a double click plays it. The numbers, a record per object, the verbs the game uses, its rules, its states and one `frame()`. A page with words holds the font too, at its end, and that font's licence, if it has one, is beside it |
 
 **A written game does what the engine does,** not to the last decimal, and uses none of its code.
 
 **Every shipped game is written by both,** and since every word of the language is in one of them, both know every word. `ctest --test-dir build/generated` writes each out, builds it and plays [the game's own tests](tests.md) in it.
 
-**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics`, `--physics-fraction`, `--nearby`, `--directions`, `--distances`, `--lookahead`, `--chase`, `--avoid`, `--sight`, `--darkness` and `--screen` say otherwise for one program, as they do for a game played.
+**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics`, `--physics-fraction`, `--nearby`, `--directions`, `--distances`, `--lookahead`, `--chase`, `--avoid`, `--sight`, `--darkness`, `--particles` and `--screen` say otherwise for one program, as they do for a game played.
 
 | | Written |
 |---|---|
@@ -319,6 +321,7 @@ xgecli sapper --generate web-js --search astar          # with that search, what
 | `<nearby method=>` | all five; none named is written as `pairs`, the plainest to read, and plays the same. In C++, where a rule is about many things and many others, those near each are asked for; one thing and many are still looked at in turn |
 | [`<lookahead method=>`](states.md#named-computers) | all three; computers may differ in one game |
 | [`<sums>`](format.md#sums) | the table of directions and the rough distance |
+| [`<particles method=>`](pictures.md#particles) | both; `off` leaves them out |
 | [`<lockstep method=>`](collisions.md#lockstep), [`<shifts>`](timers.md#timers) | all three; and the turns taken |
 
 **A use of a word no shipped game makes may still be refused:** a `<chain>` beside another on one map, say, or a `<heading>` on something that is no picture. Nothing is written then, and each such use is listed with what is not known of it:

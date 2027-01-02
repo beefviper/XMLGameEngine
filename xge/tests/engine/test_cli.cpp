@@ -407,6 +407,12 @@ TEST_CASE("physics picks how things move, and measure asks for what it took", "[
 	CHECK_THROWS_AS(parseCommandLine({ "stilllife", "--darkness", "gloomy" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "stilllife", "--darkness", "bands", "--darkness", "bands" }), CliError);
 
+	CHECK_FALSE(parseCommandLine({ "volley" }).particles);
+	CHECK(parseCommandLine({ "volley", "--particles", "table" }).particles == ParticleWay::Table);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--particles", "few" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--particles", "off", "--particles", "off" }), CliError);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--particles", "off", "--generate", "web-js" }), CliError);
+
 	CHECK_FALSE(parseCommandLine({ "volley" }).screen);
 	CHECK(parseCommandLine({ "swarmdive", "--screen", "lines" }).screen == DrawWay::Lines);
 	CHECK_THROWS_AS(parseCommandLine({ "swarmdive", "--screen", "paper" }), CliError);

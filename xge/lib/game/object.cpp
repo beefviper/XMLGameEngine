@@ -595,6 +595,15 @@ namespace xge
 
 	namespace
 	{
+		bool hasStream(const Parts& parts, const Object& object) { return parts.streams.has(object.id); }
+		float& streamNumber(Parts& parts, Object& object)
+		{
+			if (Object::Stream* stream = parts.streams.find(object.id)) { return stream->rate; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
+
 		bool hasSight(const Parts& parts, const Object& object) { return parts.sights.has(object.id); }
 		float& sightNumber(Parts& parts, Object& object, float Object::Sight::* number)
 		{
@@ -653,6 +662,7 @@ namespace xge
 			{ "rise", [](Parts&, Object& o) -> float& { return o.rise; }, false, nullptr },
 			{ "light", [](Parts&, Object& o) -> float& { return o.light; }, true, nullptr },
 			{ "opacity", [](Parts&, Object& o) -> float& { return o.opacity; }, true, nullptr },
+			{ "stream", [](Parts& p, Object& o) -> float& { return streamNumber(p, o); }, true, hasStream },
 			{ "angle", [](Parts& p, Object& o) -> float& { return sightNumber(p, o, &Object::Sight::angle); }, true, hasSight },
 			{ "reach", [](Parts& p, Object& o) -> float& { return sightNumber(p, o, &Object::Sight::reach); }, true, hasSight },
 			{ "flow.x", [](Parts& p, Object& o) -> float& { return flowNumber(p, o, &Vector2f::x); }, false, hasFlow },

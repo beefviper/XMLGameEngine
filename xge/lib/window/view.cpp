@@ -313,15 +313,72 @@ namespace xge
 		window.draw(stand);
 	}
 
+	namespace
+	{
+		// The particles of one pass, each cloud with the object it came from.
+		struct CloudsHere
+		{
+			struct Cloud
+			{
+				const Particles::Cloud* cloud;
+				const Object* source;
+			};
+			std::vector<Cloud> clouds;
+
+			bool have(const Object& object) const { return std::any_of(clouds.begin(), clouds.end(), [&](const Cloud& each) { return each.source == &object; }); }
+		};
+
+		template <typename Which>
+		CloudsHere cloudsOf(Game& game, bool still, Which which)
+		{
+			CloudsHere here;
+			for (const Particles::Cloud& cloud : game.particles().shown())
+			{
+				const Object* source = game.sourceOf(cloud);
+				if (source && which(cloud.kind->objClass) && game.belongs(*source, still)) { here.clouds.push_back({ &cloud, source }); }
+			}
+			return here;
+		}
+
+		// Each cloud under or over the object it came from, which is not
+		// always there to draw itself any more.
+		template <typename Which>
+		void drawWithClouds(Window& window, Game& game, const CloudsHere& here, Which which)
+		{
+			const auto asIs = [](Vector2f place) { return place; };
+			const auto draw = [&](const Object& source, bool under)
+			{
+				for (const CloudsHere::Cloud& each : here.clouds)
+				{
+					if (each.source == &source && each.cloud->under == under) { window.drawParticles(*each.cloud, asIs); }
+				}
+			};
+			for (Object* object : drawingOrder(game.getCurrentObjects(), [&](const Object& each) { return which(each) || here.have(each); }))
+			{
+				draw(*object, true);
+				if (which(*object)) { drawObject(window, *object); }
+				draw(*object, false);
+			}
+		}
+	}
+
 	void drawGame(Window& window, Game& game)
 	{
 		const std::optional<SeenGround> ground = game.views().seen(game);
 		if (ground) { window.laid().begin(); }
-		const auto draw = [&](const auto& which)
+		// Under a map's view the particles are over all that stands there.
+		const auto draw = [&](const auto& which, bool still, const auto& ofClass)
 		{
-			if (!ground) { drawInOrder(window, game.getCurrentObjects(), which); }
-			else { OnGround(window, game, *ground, window.laid()).draw(drawingOrder(game.getCurrentObjects(), which)); }
+			const CloudsHere here = cloudsOf(game, still, ofClass);
+			if (ground)
+			{
+				OnGround(window, game, *ground, window.laid()).draw(drawingOrder(game.getCurrentObjects(), which));
+				for (const CloudsHere::Cloud& each : here.clouds) { window.drawParticles(*each.cloud, [&](Vector2f place) { return ground->onScreen(place, 0.0f); }); }
+			}
+			else if (here.clouds.empty()) { drawInOrder(window, game.getCurrentObjects(), which); }
+			else { drawWithClouds(window, game, here, which); }
 		};
+		const auto everyClass = [](Name) { return true; };
 		window.clear(game.getWindowDesc().background);
 		// What stands still first, then what is in play, each under its own
 		// dark, and what that leaves bright over it.
@@ -330,18 +387,18 @@ namespace xge
 			const Darkness* darkness = game.darknessOver(still);
 			if (!darkness)
 			{
-				draw(which);
+				draw(which, still, everyClass);
 				return;
 			}
 			const Night night = game.nightNow(*darkness, still, ground ? &*ground : nullptr);
 			if (!(night.dark > 0.0f))
 			{
-				draw(which);
+				draw(which, still, everyClass);
 				return;
 			}
-			draw([&](const Object& object) { return which(object) && !darkness->leaves(object.objClass); });
+			draw([&](const Object& object) { return which(object) && !darkness->leaves(object.objClass); }, still, [&](Name objClass) { return !darkness->leaves(objClass); });
 			window.darken(night, { game.getWindowDesc().width, game.getWindowDesc().height }, still ? 0 : 1);
-			draw([&](const Object& object) { return which(object) && darkness->leaves(object.objClass); });
+			draw([&](const Object& object) { return which(object) && darkness->leaves(object.objClass); }, still, [&](Name objClass) { return darkness->leaves(objClass); });
 		};
 		inItsDark(true, [&](const Object& object) { return object.isDrawn && game.isStill(object); });
 		inItsDark(false, [&](const Object& object) { return object.isDrawn && game.isShown(object); });

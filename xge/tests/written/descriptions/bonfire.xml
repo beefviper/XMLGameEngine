@@ -1,0 +1,158 @@
+<!-- bonfire.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  Bonfire: every way particles come and go, in two places. By the fire, a chimney
+  smokes as much as it is told to, a cloud rains from all along it, and a log
+  kicked throws sparks, stars and chips and flies apart. In the field a hare kicks
+  up dust under itself. X pauses, and all of it waits.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Bonfire">
+    <width>320</width>
+    <height>200</height>
+    <background>darkblue</background>
+  </window>
+  <variables>
+    <variable name="gloom">0.5</variable>
+  </variables>
+  <states>
+    <state name="playing">
+      <scenes>
+        <scene name="fire">
+          <darkness>gloom<bright class="glowing" /></darkness>
+          <ways><way name="on" scene="field" /></ways>
+          <objects>
+            <object name="chimney">
+              <sprite><rectangle><width>12</width><height>40</height><color>brown</color></rectangle></sprite>
+              <position><x>40</x><y>120</y></position>
+              <stream particle="smoke">20</stream>
+              <actions>
+                <action name="choke"><set who="self" variable="stream">0</set></action>
+                <action name="stoke"><set who="self" variable="stream">40</set></action>
+              </actions>
+            </object>
+            <object name="cloud">
+              <sprite><bitmap><row>..****..</row><row>.******.</row><row>********</row><scale>8</scale><color>lightgrey</color></bitmap></sprite>
+              <position><x>200</x><y>10</y></position>
+              <velocity><x>-20</x><y>0</y></velocity>
+              <stream particle="rain">60<across /></stream>
+            </object>
+            <object name="log">
+              <sprite><bitmap><row>******</row><row>*....*</row><row>******</row><scale>4</scale><color>orange</color></bitmap></sprite>
+              <position><x>120</x><y>120</y></position>
+              <actions>
+                <action name="kick">
+                  <burst particle="spark" />
+                  <burst particle="star"><under /></burst>
+                  <burst particle="chip"><across /></burst>
+                </action>
+                <action name="break">
+                  <burst particle="bit" />
+                  <despawn object="log" />
+                </action>
+              </actions>
+            </object>
+            <object name="owl">
+              <sprite><circle><radius>8</radius><color>white</color></circle></sprite>
+              <position><x>280</x><y>150</y></position>
+            </object>
+          </objects>
+        </scene>
+        <scene name="field">
+          <ways><way name="on" scene="fire" /></ways>
+          <objects>
+            <object name="hare">
+              <sprite><rectangle><width>16</width><height>10</height><color>peach</color></rectangle></sprite>
+              <position><x>20</x><y>120</y></position>
+              <velocity><x>60</x><y>0</y></velocity>
+              <stream particle="smoke">10<across /><under /></stream>
+            </object>
+          </objects>
+        </scene>
+      </scenes>
+      <inputs>
+        <input><button>k</button><trigger object="log" action="kick" /></input>
+        <input><button>b</button><trigger object="log" action="break" /></input>
+        <input><button>o</button><burst object="owl" particle="feather" /></input>
+        <input><button>c</button><trigger object="chimney" action="choke" /></input>
+        <input><button>s</button><trigger object="chimney" action="stoke" /></input>
+        <input><button>e</button><enter way="on" /></input>
+        <input><button>x</button><push state="paused" /></input>
+      </inputs>
+    </state>
+    <state name="paused">
+      <objects>
+        <object name="sign">
+          <sprite><text><content>WAIT</content><size>16</size><color>white</color></text></sprite>
+          <position><x>20</x><y>160</y></position>
+        </object>
+      </objects>
+      <shows><show state="playing" /></shows>
+      <inputs>
+        <input><button>x</button><pop /></input>
+      </inputs>
+    </state>
+  </states>
+  <particles>
+    <particle name="spark" class="glowing">
+      <count>40</count>
+      <life><random><min>0.4</min><max>0.9</max></random></life>
+      <speed><random><min>30</min><max>150</max></random></speed>
+      <spread>120</spread>
+      <acceleration><x>0</x><y>200</y></acceleration>
+      <color>white</color>
+      <color>yellow</color>
+      <color>red</color>
+      <size>4</size>
+      <size>1</size>
+    </particle>
+    <particle name="smoke">
+      <life>1</life>
+      <speed>30</speed>
+      <spread>40</spread>
+      <drag>0.5</drag>
+      <color>grey</color>
+      <size>3</size>
+      <size>10</size>
+      <opacity>0.6</opacity>
+      <opacity>0</opacity>
+    </particle>
+    <particle name="rain">
+      <life>0.5</life>
+      <acceleration><x>-20</x><y>400</y></acceleration>
+      <color>cyan</color>
+      <size>2</size>
+      <most>20</most>
+    </particle>
+    <particle name="star">
+      <count>12</count>
+      <life>0.8</life>
+      <speed>90</speed>
+      <opacity>1</opacity>
+      <opacity>1</opacity>
+      <opacity>0</opacity>
+      <sprite><bitmap><row>.*.</row><row>***</row><row>.*.</row><scale>2</scale><color>yellow</color></bitmap></sprite>
+    </particle>
+    <particle name="chip">
+      <count><random><min>5</min><max>9</max></random></count>
+      <life>0.5</life>
+      <speed>40</speed>
+      <color>orange</color>
+    </particle>
+    <particle name="bit">
+      <life>0.7</life>
+      <speed>60</speed>
+      <acceleration><x>0</x><y>150</y></acceleration>
+      <pieces>4</pieces>
+    </particle>
+    <particle name="feather">
+      <life>0.6</life>
+      <speed>25</speed>
+      <pieces>3</pieces>
+    </particle>
+  </particles>
+</game>

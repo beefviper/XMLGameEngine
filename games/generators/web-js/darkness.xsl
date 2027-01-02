@@ -49,7 +49,7 @@
         <xsl:if test="not($by-scene)">(</xsl:if>
         <xsl:text>{ dark: </xsl:text><xsl:apply-templates select="." mode="lead-value" />
         <xsl:text>, color: </xsl:text><xsl:apply-templates select="color" mode="color" /><xsl:if test="not(color)">'black'</xsl:if>
-        <xsl:text>, bright: </xsl:text><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/bright/@class]" /></xsl:call-template>
+        <xsl:text>, bright: </xsl:text><xsl:call-template name="list-of"><xsl:with-param name="matched" select="$kinds[ancestor-or-self::*[@class][1]/@class = current()/bright/@class] | $particles[@class = current()/bright/@class]" /></xsl:call-template>
         <xsl:text> }</xsl:text>
         <xsl:if test="not($by-scene)">)</xsl:if>
       </xsl:for-each>
@@ -92,17 +92,16 @@ night.height = Math.ceil(windowHeight / nightCell);
 const nightPen = night.getContext('2d'</xsl:text><xsl:if test="$dark-way = 'bands' or $dark-way = 'dither'">, { willReadFrequently: true }</xsl:if><xsl:text>);
 
 // What is there, then the dark over it, then what the dark leaves bright.
-function drawInItsDark({ things</xsl:text><xsl:if test="$flat != ''">: lists</xsl:if><xsl:text>, darkness }) {
-</xsl:text>
+function drawInItsDark(</xsl:text><xsl:choose><xsl:when test="$particles">state) {&#10;  const { things<xsl:if test="$flat != ''">: lists</xsl:if>, darkness } = state;&#10;</xsl:when><xsl:otherwise>{ things<xsl:if test="$flat != ''">: lists</xsl:if>, darkness }) {&#10;</xsl:otherwise></xsl:choose>
       <xsl:if test="$flat != ''"><xsl:value-of select="concat('  const things = lists', $flat, ';&#10;')" /></xsl:if>
       <xsl:text>  const { dark, color, bright } = darkness?.() ?? { dark: 0 };
   if (dark &lt;= 0) {
-    things.forEach(drawThing);
+    </xsl:text><xsl:choose><xsl:when test="$particles">drawWithParticles(things, state)</xsl:when><xsl:otherwise>things.forEach(drawThing)</xsl:otherwise></xsl:choose><xsl:text>;
     return;
   }
-  things.filter(thing =&gt; !bright.includes(thing)).forEach(drawThing);
+  </xsl:text><xsl:choose><xsl:when test="$particles">drawWithParticles(things, state, it =&gt; !bright.includes(it))</xsl:when><xsl:otherwise>things.filter(thing =&gt; !bright.includes(thing)).forEach(drawThing)</xsl:otherwise></xsl:choose><xsl:text>;
   fallDark(Math.min(1, dark), color, things</xsl:text><xsl:if test="$hides">.filter(thing =&gt; thing.visible)</xsl:if><xsl:text>);
-  things.filter(thing =&gt; bright.includes(thing)).forEach(drawThing);
+  </xsl:text><xsl:choose><xsl:when test="$particles">drawWithParticles(things, state, it =&gt; bright.includes(it))</xsl:when><xsl:otherwise>things.filter(thing =&gt; bright.includes(thing)).forEach(drawThing)</xsl:otherwise></xsl:choose><xsl:text>;
 }
 
 function fallDark(dark, color, things) {

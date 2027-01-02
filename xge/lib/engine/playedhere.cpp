@@ -97,6 +97,8 @@ namespace xge
 				return all;
 			}
 
+			float particles(const std::string& kind) override { return static_cast<float>(game().particles().countOf(Name::of(kind))); }
+
 			void quiet() override
 			{
 				before.clear();

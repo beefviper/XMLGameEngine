@@ -741,6 +741,28 @@ namespace xge
 		std::vector<Pattern> patterns;
 	};
 
+	// A <particle> as written (play/particles.h): each number, where it is a
+	// <random>, drawn by each particle for itself.
+	struct WrittenParticle
+	{
+		std::string name;
+		std::string objClass;
+		int line{ 0 };
+		std::optional<WrittenValue> count;
+		WrittenValue life;
+		std::optional<WrittenValue> speed;
+		std::optional<WrittenValue> spread;
+		std::optional<WrittenValue> accelerationX;
+		std::optional<WrittenValue> accelerationY;
+		std::optional<WrittenValue> drag;
+		std::vector<std::string> colors;
+		std::vector<WrittenValue> sizes;
+		std::vector<WrittenValue> opacities;
+		std::optional<WrittenSprite> sprite;
+		int pieces{ 0 };
+		std::optional<int> most;
+	};
+
 	struct WrittenObject
 	{
 		std::string name;
@@ -852,6 +874,15 @@ namespace xge
 		std::optional<WrittenValue> writtenLightAngle;
 		std::string lightColor;
 		std::optional<WrittenValue> writtenFlicker;
+		// Its <stream>: how many of which <particle> a second.
+		struct WrittenStream
+		{
+			std::string particle;
+			WrittenValue rate;
+			bool across{ false };
+			bool under{ false };
+		};
+		std::optional<WrittenStream> stream;
 		// <opacity>, only when written.
 		std::optional<WrittenValue> writtenOpacity;
 		// <dark>unlit</dark> or <dark>unseen</dark>; "" for neither.
@@ -893,6 +924,7 @@ namespace xge
 			{
 				if (*each) { visit((*each)->x); visit((*each)->y); }
 			}
+			if (stream) { visit(stream->rate); }
 			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenFluidDrag, &writtenDensity, &writtenTall, &writtenBodyBounce, &writtenLight, &writtenLightAngle, &writtenFlicker, &writtenOpacity, &writtenAngle, &writtenReach, &writtenGrip })
 			{
 				if (*each) { visit(**each); }
@@ -2811,6 +2843,20 @@ namespace xge
 			// The corners of its cone, or of each tile of it, as last drawn
 			// (Drawn::beneath).
 			std::vector<Vector2f> cone;
+		};
+
+		// A <stream>: particles it gives all the while it is in play. A part
+		// (Parts::streams).
+		struct Stream
+		{
+			Name particle;
+			float rate{};        // a second, a live number
+			float start{};       // that as written
+			bool across{ false };
+			bool under{ false };
+			float owed{};        // parts of one not given yet
+			Vector2f corner;     // where it was when it last gave
+			bool goingOn{ false };
 		};
 
 		// What a <light> has besides its reach: how wide it shines and what

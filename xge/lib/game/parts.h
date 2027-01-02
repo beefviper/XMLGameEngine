@@ -60,6 +60,7 @@ namespace xge
 		Store<Object::Sway> sways;
 		Store<Object::Word> words;
 		Store<Object::Lamp> lamps;
+		Store<Object::Stream> streams;
 		Store<Object::Sight> sights;
 		Store<Object::Memory> memories;
 		Store<Object::MapPlace> mapPlaces;

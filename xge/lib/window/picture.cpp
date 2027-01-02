@@ -44,12 +44,13 @@ namespace xge
 			static_cast<std::uint64_t>(object.id.index) << 32 | object.id.generation, countedBy ? countedBy(object) : Painter::Shown::kUncounted, opacityOf(object) });
 	}
 
-	// Only what no object shows comes this way: the dark.
+	// Only what no object shows comes this way: particles and the dark.
 	void PictureWindow::show(const Shown& shown)
 	{
-		constexpr std::uint64_t kNoObject = std::uint64_t{ 0xffffffff } << 32;
+		// No object's own number is this high: those count up from nothing.
+		const std::uint64_t noObject = std::uint64_t{ 0xffffffff - shown.number } << 32;
 		painting.show({ shown.picture, shown.position.x * scale, shown.position.y * scale, shown.size.x * scale, shown.size.y * scale,
-			kNoObject | shown.picture.index(), Painter::Shown::kUncounted, shown.tint.a, shown.multiplies });
+			noObject | shown.picture.index(), Painter::Shown::kUncounted, shown.tint.a, shown.multiplies });
 	}
 
 	void limit(PictureWindow& picture, Game& game)

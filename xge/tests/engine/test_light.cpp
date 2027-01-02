@@ -219,7 +219,7 @@ TEST_CASE("a <darkness> that cannot be says why", "[light]")
 	CHECK(why("<darkness>0.5</darkness>").empty());
 	CHECK_THAT(why("<darkness>moon.dark</darkness>"), ContainsSubstring("is no number, and names none"));
 	CHECK_THAT(why("<darkness>1<color>purplish</color></darkness>"), ContainsSubstring("purplish"));
-	CHECK_THAT(why("<darkness>1<bright class=\"owl\" /></darkness>"), ContainsSubstring("no object has that class"));
+	CHECK_THAT(why("<darkness>1<bright class=\"owl\" /></darkness>"), ContainsSubstring("no object or particle has that class"));
 	CHECK_THAT(why("<darkness>1<bands>3</bands></darkness>"), ContainsSubstring("method=\"bands\""));
 	CHECK_THAT(why("<darkness method=\"tiles\">1<tile>2.5</tile></darkness>"), ContainsSubstring("2.5"));
 	CHECK_THAT(why("<darkness method=\"murky\">1</darkness>"), ContainsSubstring("murky"));

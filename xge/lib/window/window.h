@@ -11,6 +11,7 @@
 #include "game/object.h"
 #include "picture/color.h"
 #include "play/light.h"
+#include "play/particles.h"
 
 #include <algorithm>
 #include <array>
@@ -66,6 +67,7 @@ namespace xge
 			Color tint{ 255, 255, 255, 255 };   // its alpha: how much of it is there
 			bool multiplies{ false };   // what is there is multiplied by it, not covered
 			Name of;                    // who shows it
+			std::uint32_t number{ 0 };  // above 0: which of the many of that one
 		};
 
 		// Where its corners come: top left, top right, bottom left and bottom
@@ -125,6 +127,9 @@ namespace xge
 		// Lays the dark over what has been drawn since clear(): a picture
 		// that multiplies it. `layer` tells two in one frame apart; the
 		// picture is made again only when the night is another.
+		// Every particle of a cloud, over what has been drawn. `placed` says where
+		// on the screen a place of the game is.
+		void drawParticles(const Particles::Cloud& cloud, const std::function<Vector2f(Vector2f)>& placed);
 		virtual void darken(const Night& night, Vector2f size, std::size_t layer);
 
 		virtual void display() = 0;
@@ -282,6 +287,7 @@ namespace xge
 			PictureId picture;
 		};
 		std::vector<Laid> nights;
+		std::uint32_t dotsShown{ 0 };   // since the picture was begun
 
 		float drawnScale{ 1.0f };
 		Resources ownPictures;

@@ -16,9 +16,9 @@ namespace xge
 	// them, and what is left between them.
 	enum class Stage
 	{
-		Keys, Computer, Animations, Timers, Paths, Mazes, Ground, Pulls, Moves, Touches, Carried, Pictures, Conditions, Drawing, Rest
+		Keys, Computer, Animations, Timers, Paths, Mazes, Ground, Pulls, Moves, Touches, Carried, Particles, Pictures, Conditions, Drawing, Rest
 	};
-	inline constexpr std::size_t kStages = 15;
+	inline constexpr std::size_t kStages = 16;
 
 	// What a frame does that is counted.
 	enum class Deed

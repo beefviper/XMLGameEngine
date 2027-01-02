@@ -141,16 +141,33 @@ struct Night
   <!-- the frame: $is-drawn, what of a thing says so -->
   <xsl:template name="draw-layers">
     <xsl:param name="each" />
-    <xsl:text>		for (const auto&amp; [things, night] : game.layers())
+    <xsl:variable name="dark-bright"><xsl:choose><xsl:when test="$brights">(isDark &amp;&amp; thing->bright)</xsl:when><xsl:otherwise>false</xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:variable name="cloud-bright"><xsl:choose><xsl:when test="$particles[@class = $darknesses/bright/@class]"> &amp;&amp; (isDark &amp;&amp; cloud.kind->bright) == bright</xsl:when><xsl:otherwise> &amp;&amp; !bright</xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:if test="$particles">&#9;&#9;const auto layers = game.layers();&#10;</xsl:if>
+    <xsl:text>		for (const auto&amp; [things, night] : </xsl:text><xsl:value-of select="concat(substring('layers', 1, 6 * boolean($particles)), substring('game.layers()', 1, 13 * not($particles)))" /><xsl:text>)
 		{
 			const bool isDark = night.dark &gt; 0;
 			const auto drawThose = [&amp;](bool bright)
 			{
-				for (const Thing* thing : things)
+</xsl:text>
+    <xsl:call-template name="draw-beside"><xsl:with-param name="indent" select="'&#9;&#9;&#9;&#9;'" /><xsl:with-param name="if" select="$cloud-bright" /></xsl:call-template>
+    <xsl:text>				for (const Thing* thing : things)
 				{
-					if (</xsl:text><xsl:choose><xsl:when test="$brights">(isDark &amp;&amp; thing->bright)</xsl:when><xsl:otherwise>false</xsl:otherwise></xsl:choose><xsl:text> != bright) { continue; }
-</xsl:text><xsl:value-of select="$each" /><xsl:text>				}
-			};
+</xsl:text>
+    <xsl:choose>
+      <xsl:when test="$particles">
+        <xsl:call-template name="particles-beside"><xsl:with-param name="indent" select="'&#9;&#9;&#9;&#9;&#9;'" /><xsl:with-param name="under" select="'true'" /></xsl:call-template>
+        <xsl:value-of select="concat('&#9;&#9;&#9;&#9;&#9;if (', substring(concat($dark-bright, ' == '), 1, 200 * boolean($brights)), substring('!', 1, 1 * not($brights)), 'bright)&#10;&#9;&#9;&#9;&#9;&#9;{&#10;')" />
+        <xsl:call-template name="further-in"><xsl:with-param name="text" select="string($each)" /></xsl:call-template>
+        <xsl:text>&#9;&#9;&#9;&#9;&#9;}&#10;</xsl:text>
+        <xsl:call-template name="particles-beside"><xsl:with-param name="indent" select="'&#9;&#9;&#9;&#9;&#9;'" /><xsl:with-param name="under" select="'false'" /></xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;&#9;&#9;&#9;if (', $dark-bright, ' != bright) { continue; }&#10;', $each)" /></xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>				}
+</xsl:text>
+    <xsl:call-template name="draw-strays"><xsl:with-param name="indent" select="'&#9;&#9;&#9;&#9;'" /><xsl:with-param name="if" select="concat($cloud-bright, ' &amp;&amp; &amp;things == &amp;layers.front().things')" /></xsl:call-template>
+    <xsl:text>			};
 			drawThose(false);
 			if (!isDark) { continue; }
 			fallDark(window, night, things);

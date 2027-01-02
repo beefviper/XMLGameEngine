@@ -89,8 +89,10 @@ namespace xge
 		expr.styles = data.styles;
 		expr.sheets = data.sheets;
 		expr.nameRandom(data.randoms);
+		expr.writtenParticles = std::move(data.particles);
 		clock.done("lay out its states and scenes");
 		expr.init(clock, windowDesc, writtenVariables, variables, writtenStates, states, writtenObjects, objects, writtenWaves, writtenSounds, soundDescs, writtenPaths, paths);
+		particlesInPlay.begin(std::move(expr.particleKinds), givenParticleWay().value_or(data.particleWay));
 		expr.finishLoading();
 		for (std::size_t i = 0; i < objects.size(); ++i) { objectParts.placeAt(objects[i].id, i); }
 		expr.whenLiveRead = [this] { refreshLive(); };
@@ -320,6 +322,7 @@ namespace xge
 		const UsingSums bySums(sums);
 		sums.countStep();
 		beginStep(seconds);
+		ageParticles(seconds);
 		// Anything changed from outside since (a test moving an object to
 		// another scene) is seen, and so is anything this frame changes.
 		settle();
@@ -331,6 +334,7 @@ namespace xge
 		cellMapping.layStacks();
 		joinOutlines();
 		drawSights();
+		runStreams(seconds);
 		showDrawn();
 		placeByResizedTexts();
 	}
@@ -793,6 +797,7 @@ namespace xge
 			// The file is checked for this when it loads; this is for a caller in C++.
 			throw std::out_of_range("no scene named '" + scene + "'");
 		}
+		particlesInPlay.clear();
 
 		Name& current = currentScenes[state];
 		if (current == scene) { return; }
@@ -1226,6 +1231,7 @@ namespace xge
 
 	void Game::takeSnapshot(Snapshot& into, bool trying)
 	{
+		particlesInPlay.pretend(trying);
 		into.objects = objects;
 		into.parts = objectParts;
 		into.spawned = spawned;
@@ -1261,6 +1267,7 @@ namespace xge
 	void Game::backTo(const Snapshot& from)
 	{
 		expr.resources.endTrying();
+		particlesInPlay.pretend(false);
 		// The same objects in the same order (a try that spawned or lost
 		// none): who can touch whom is as it was worked out.
 		const bool sameRoster = objects.size() == from.objects.size()
@@ -1422,9 +1429,11 @@ namespace xge
 			}
 			for (const Name objClass : darkness->bright)
 			{
+				const std::vector<ParticleKind>& kinds = particlesInPlay.kinds();
+				if (std::any_of(kinds.begin(), kinds.end(), [&](const ParticleKind& kind) { return kind.objClass == objClass; })) { continue; }
 				if (std::none_of(objects.begin(), objects.end(), [&](const Object& object) { return object.objClass == objClass; }))
 				{
-					throw std::runtime_error(where + " > <bright class=\"" + objClass.str() + "\" />: no object has that class");
+					throw std::runtime_error(where + " > <bright class=\"" + objClass.str() + "\" />: no object or particle has that class");
 				}
 			}
 		};
@@ -1941,6 +1950,11 @@ namespace xge
 			if (Object::Word* word = parts.words.find(object.id)) { word->draw(); }
 			if (Object::Sight* sight = parts.sights.find(object.id)) { sight->angle = sight->angleStart; sight->reach = sight->reachStart; }
 			if (Object::Flow* flow = parts.flows.find(object.id)) { flow->speed = flow->start; }
+			if (Object::Stream* stream = parts.streams.find(object.id))
+			{
+				stream->rate = stream->start;
+				stream->goingOn = false;
+			}
 			parts.memories.remove(object.id);
 			if (Object::Picker* picker = parts.pickers.find(object.id))
 			{
@@ -2392,6 +2406,7 @@ namespace xge
 		undoKept.forget();
 		noises.clear();
 		mapViews.startAgain();
+		particlesInPlay.startAgain();
 		expr.startSeeded();
 		++resets;
 		if (isHeard()) { tell({ Topic::State, Did::Began, Name::of("a new game") }); }

@@ -75,6 +75,38 @@ namespace xge
 		show(dark);
 	}
 
+	void Window::drawParticles(const Particles::Cloud& cloud, const std::function<Vector2f(Vector2f)>& placed)
+	{
+		static const Name particle = Name::of("a particle");
+		const ParticleKind& kind = *cloud.kind;
+		Shown shown;
+		shown.of = particle;
+		shown.picture = kind.picture;
+		const Vector2f shape = kind.picture ? Vector2f{ 1.0f, static_cast<float>(kind.picture->height) / static_cast<float>(kind.picture->width) } : Vector2f{ 1.0f, 1.0f };
+		Color last{ 0, 0, 0, 0 };
+		Particles::eachOf(cloud, [&](const ParticleDot& now)
+		{
+			const auto alpha = static_cast<std::uint8_t>(std::lround(now.opacity * 255.0f));
+			if (alpha == 0 || !(now.size > 0.0f)) { return; }
+			if (!kind.picture && now.color != last)
+			{
+				last = now.color;
+				shown.picture = gamePictures->picture("dot|" + std::to_string(last.r) + "," + std::to_string(last.g) + "," + std::to_string(last.b), [&] { return Bitmap{ 1, 1, { last.r, last.g, last.b, 255 }, {} }; });
+			}
+			shown.size = shape * now.size;
+			shown.position = placed(now.middle) - shown.size * 0.5f;
+			if (onWholePixels())
+			{
+				shown.size = { std::max(1.0f, std::round(shown.size.x)), std::max(1.0f, std::round(shown.size.y)) };
+				shown.position = { std::round(shown.position.x), std::round(shown.position.y) };
+			}
+			shown.tint.a = alpha;
+			shown.number = ++dotsShown;
+			ready(shown);
+			show(shown);
+		});
+	}
+
 	void Window::draw(Object& object)
 	{
 		for (const Shown& shown : shownOf(object)) { show(shown); }

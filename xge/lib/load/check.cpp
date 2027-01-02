@@ -233,6 +233,14 @@ namespace xge
 		}
 	}
 
+	void checkParticle(const std::vector<ParticleKind>& particles, const std::string& name, const std::string& what)
+	{
+		if (std::any_of(particles.begin(), particles.end(), [&](const ParticleKind& kind) { return kind.name == name; })) { return; }
+		std::vector<std::string> names;
+		for (const ParticleKind& kind : particles) { names.push_back(kind.name); }
+		throw std::runtime_error(what + " names no <particle> of the game" + didYouMean(name, names));
+	}
+
 	void checkSound(const Checking& checking, const char* verb, const std::string& name)
 	{
 		const bool known = std::any_of(checking.sounds.begin(), checking.sounds.end(), [&](const SoundDesc& sound) { return sound.name == name; });
@@ -407,11 +415,11 @@ namespace xge
 				if (when->body->ofCommand) { checkFoundAct(*when->body, checking); }
 				for (const Command& inner : when->body->commands)
 				{
-					checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts, checking.randoms });
+					checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts, checking.randoms, checking.particles });
 				}
 				for (const std::vector<Command>& made : std::exchange(when->body->loadChecks, {}))
 				{
-					for (const Command& inner : made) { checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts, checking.randoms }); }
+					for (const Command& inner : made) { checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts, checking.randoms, checking.particles }); }
 				}
 				for (const Command& inner : when->body->otherwise) { checkCommand(inner, checking); }
 				if (!when->body->test && !when->body->tries)
@@ -740,12 +748,13 @@ namespace xge
 			WantedPalettes& wanted;
 			const Parts& parts;
 			const std::vector<RandomWay>& randoms;
+			const std::vector<ParticleKind>& particles;
 
 			void all(const std::vector<Command>& commands, const std::string& where) const
 			{
 				for (const auto& command : commands)
 				{
-					checkCommand(command, { states, objects, sounds, paths, styles, wanted, where, parts, randoms });
+					checkCommand(command, { states, objects, sounds, paths, styles, wanted, where, parts, randoms, particles });
 				}
 			}
 
@@ -784,7 +793,7 @@ namespace xge
 					{
 						throw std::runtime_error(where + ": <become> needs object=\"...\" here; only an object's own rules, actions and timers can leave it out");
 					}
-					if (!become->style.empty()) { wantPalette({ states, objects, sounds, paths, styles, wanted, where, parts, randoms }, *self, become->style); }
+					if (!become->style.empty()) { wantPalette({ states, objects, sounds, paths, styles, wanted, where, parts, randoms, particles }, *self, become->style); }
 					if (!become->sprite.empty() && std::none_of(self->looks.all().begin(), self->looks.all().end(), [&](const Object::Look& look) { return look.name == become->sprite; }))
 					{
 						throw std::runtime_error(where + ": <become sprite=\"" + become->sprite + "\" />: it has no look of that name (a look is one of several named <sprite>s)");
@@ -1185,18 +1194,23 @@ namespace xge
 	}
 
 	WantedPalettes checkReferences(const Parts& parts, const std::vector<State>& states, const std::vector<Object>& objects, const std::vector<SoundDesc>& sounds,
-		const std::map<std::string, Path>& paths, const std::vector<WrittenStyle>& styles, const std::vector<RandomWay>& randoms)
+		const std::map<std::string, Path>& paths, const std::vector<WrittenStyle>& styles, const std::vector<RandomWay>& randoms, const std::vector<ParticleKind>& particles)
 	{
 		WantedPalettes wanted;
 		checkObjectNames(parts, objects);
 		checkRuleNames(parts, objects);
 		checkHeldVariables(parts, objects);
 		checkStateNames(states, objects, sounds);
-		const CommandChecks checks{ states, objects, sounds, paths, styles, wanted, parts, randoms };
+		const CommandChecks checks{ states, objects, sounds, paths, styles, wanted, parts, randoms, particles };
 		checkPathCommands(checks);
 		checkTileSteps(parts, states, objects, paths);
 		checkStateCommands(checks);
 		checkObjectCommands(checks);
+		for (const Object& object : objects)
+		{
+			const Object::Stream* stream = parts.streams.find(object.id);
+			if (stream) { onLine(object.line, [&] { checkParticle(particles, stream->particle, "object '" + object.name + "' > <stream particle=\"" + stream->particle + "\">"); }); }
+		}
 		return wanted;
 	}
 }

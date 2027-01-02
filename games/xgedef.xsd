@@ -25,6 +25,75 @@
 
   <!-- The words an attribute may hold. -->
 
+  <xs:simpleType name="particlesMethodType">
+    <xs:annotation>
+      <xs:documentation>free: each flies for itself; table: sixteen ways to fly, a few bytes a burst</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="free" />
+      <xs:enumeration value="table" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="particleType">
+    <xs:sequence>
+      <xs:element name="count" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>how many a burst throws; left out: one</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="life" type="valueType">
+        <xs:annotation>
+          <xs:documentation>how many seconds each is there</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="speed" type="valueType" minOccurs="0" />
+      <xs:element name="spread" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>degrees they fly out over, half to each side of the way the thing faces; left out: all round</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="acceleration" type="vector2Type" minOccurs="0" />
+      <xs:element name="drag" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>the seconds in which half their speed goes</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="color" type="xs:string" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>one after another over its life; left out: white</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="size" type="valueType" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>how wide, going from one to the next over its life; left out: 3, or its picture's own</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="opacity" type="valueType" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>0 to 1, going from one to the next over its life; left out: 1</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:choice minOccurs="0">
+        <xs:element name="sprite" type="spriteType">
+          <xs:annotation>
+            <xs:documentation>a picture in place of a square</xs:documentation>
+          </xs:annotation>
+        </xs:element>
+        <xs:element name="pieces" type="xs:positiveInteger">
+          <xs:annotation>
+            <xs:documentation>the thing's own picture, cut into squares so large</xs:documentation>
+          </xs:annotation>
+        </xs:element>
+      </xs:choice>
+      <xs:element name="most" type="xs:positiveInteger" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>of these at once, the oldest going first; left out: 500</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
+  </xs:complexType>
   <xs:simpleType name="screenMethodType">
     <xs:restriction base="xs:string">
       <xs:enumeration value="hardware" />
@@ -2053,6 +2122,19 @@
           <xs:attribute name="method" type="sightMethodType" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="stream" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>how many of that particle it gives a second, from its middle, or from across it; under puts them under it</xs:documentation>
+        </xs:annotation>
+        <xs:complexType mixed="true">
+          <xs:sequence>
+            <xs:group ref="valueTag" minOccurs="0" />
+            <xs:element name="across" type="emptyType" minOccurs="0" />
+            <xs:element name="under" type="emptyType" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="particle" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
       <xs:element name="dark" type="darkType" minOccurs="0">
         <xs:annotation>
           <xs:documentation>unlit: drawn only while lit; unseen: drawn once it has been lit</xs:documentation>
@@ -3136,6 +3218,19 @@
             <xs:element name="seconds" type="valueType" minOccurs="0" />
           </xs:sequence>
           <xs:attribute name="view" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="burst">
+        <xs:annotation>
+          <xs:documentation><![CDATA[burst: that <particle>'s count of them at once, from the middle of the object running it or, with <across />, from anywhere on it; or object= from every one of that name or group; <under /> puts them under it]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="across" type="emptyType" minOccurs="0" />
+            <xs:element name="under" type="emptyType" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="particle" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
       </xs:element>
       <xs:element name="cut">
@@ -5957,6 +6052,21 @@
                 </xs:complexType>
               </xs:element>
             </xs:choice>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="particles" minOccurs="0">
+          <xs:annotation>
+            <xs:documentation><![CDATA[
+              Sparks, smoke and rain: each <particle name>, thrown by a <burst>
+              or given by a <stream>. They are drawn and never touch anything,
+              so the game plays the same without them.
+            ]]></xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="particle" type="particleType" maxOccurs="unbounded" />
+            </xs:sequence>
+            <xs:attribute name="method" type="particlesMethodType" />
           </xs:complexType>
         </xs:element>
         <xs:element name="demo" minOccurs="0">

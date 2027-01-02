@@ -93,6 +93,7 @@ static void name(Answers&lt;Opened&gt;&amp; it, Opened&amp; game)
     <xsl:for-each select="$sounds">
       <xsl:value-of select="concat('&#9;it.sound(&quot;', @name, '&quot;, ')" />Sound::<xsl:call-template name="look-name"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>);&#10;</xsl:text>
     </xsl:for-each>
+    <xsl:for-each select="$particles"><xsl:value-of select="concat('&#9;it.particle(&quot;', @name, '&quot;, ')" /><xsl:apply-templates select="." mode="called" /><xsl:text>);&#10;</xsl:text></xsl:for-each>
     <xsl:for-each select="$objects | $kinds[columns or rows]">
       <xsl:variable name="called"><xsl:for-each select="ancestor::state | ancestor::scene"><xsl:value-of select="concat(@name, '.')" /></xsl:for-each><xsl:apply-templates select="." mode="asked-name" /></xsl:variable>
       <xsl:variable name="field"><xsl:text>game.</xsl:text><xsl:apply-templates select="." mode="field" /></xsl:variable>

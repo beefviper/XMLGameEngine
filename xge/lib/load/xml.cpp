@@ -984,6 +984,19 @@ namespace xge
 		}
 
 		// An object's <pull>s and its <seek>, each naming what with object=.
+		// <stream particle="smoke">30</stream>: how many a second.
+		void readStream(const XmlNode& node, WrittenObject& into, const std::string& where)
+		{
+			const std::string here = where + " > <stream>";
+			WrittenObject::WrittenStream stream;
+			stream.particle = requireAttribute(node, "particle", here);
+			stream.across = findChild(&node, "across") != nullptr;
+			stream.under = findChild(&node, "under") != nullptr;
+			if (stream.across || stream.under) { stream.rate = readLeadValue(node, { "across", "under" }, "how many a second, then <across /> or <under /> if wanted", here); }
+			else { stream.rate = readValue(node, here); }
+			into.stream = std::move(stream);
+		}
+
 		// A <light>: how far it reaches, then its <angle>, <color> and
 		// <flicker>, and a <past class> for each class it does not shine through.
 		void readLight(const XmlNode& light, WrittenObject& writtenObject, const std::string& where)
@@ -2325,6 +2338,7 @@ namespace xge
 			{ "seek", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.seekTarget = node.getAttribute("object"); into.writtenSeek = readValue(node, where + " > <seek>"); } },
 			{ "light", readLight },
 			{ "opacity", [](const XmlNode& node, WrittenObject& writtenObject, const std::string& where) { writtenObject.writtenOpacity = readValue(node, where + " > <opacity>"); } },
+			{ "stream", readStream },
 			{ "sight", readSight },
 			{ "dark", [](const XmlNode& node, WrittenObject& into, const std::string&) { into.dark = readText(node); } },
 			{ "altitude", readAltitude },
@@ -4381,6 +4395,49 @@ namespace xge
 			}
 		}
 
+		// <particles> (optional): each kind of spark, smoke or rain.
+		void readParticles(const Children& top, std::vector<WrittenParticle>& particles, ParticleWay& way)
+		{
+			const XmlNode* all = top.find("particles");
+			if (!all) { return; }
+			way = readNamed(*all, "method", kParticleNames, ParticleWay::Free, "<particles>");
+			for (std::unique_ptr<XmlNode> node = all->getFirstChild(); node != nullptr; node = node->getNextSibling())
+			{
+				WrittenParticle particle;
+				particle.name = node->getAttribute("name");
+				particle.objClass = node->getAttribute("class");
+				particle.line = node->line();
+				const std::string here = "<particles> > <particle name=\"" + particle.name + "\">";
+				if (std::any_of(particles.begin(), particles.end(), [&](const WrittenParticle& each) { return each.name == particle.name; })) { fail("<particles>", "two <particle>s are called '" + particle.name + "'"); }
+				for (std::unique_ptr<XmlNode> child = node->getFirstChild(); child != nullptr; child = child->getNextSibling())
+				{
+					const std::string tag = child->getName();
+					const std::string at = here + " > <" + tag + ">";
+					if (tag == "count") { particle.count = readValue(*child, at); }
+					else if (tag == "life") { particle.life = readValue(*child, at); }
+					else if (tag == "speed") { particle.speed = readValue(*child, at); }
+					else if (tag == "spread") { particle.spread = readValue(*child, at); }
+					else if (tag == "drag") { particle.drag = readValue(*child, at); }
+					else if (tag == "color") { particle.colors.push_back(readText(*child)); }
+					else if (tag == "size") { particle.sizes.push_back(readValue(*child, at)); }
+					else if (tag == "opacity") { particle.opacities.push_back(readValue(*child, at)); }
+					else if (tag == "pieces") { particle.pieces = readCount(*child, here); }
+					else if (tag == "most") { particle.most = readCount(*child, here); }
+					else if (tag == "sprite") { particle.sprite = readSprite(*child, here); }
+					else if (tag == "acceleration")
+					{
+						PartialVector2 both = readPartialVector2(*child, here);
+						particle.accelerationX = std::move(both.x);
+						particle.accelerationY = std::move(both.y);
+					}
+				}
+				if (particle.pieces > 0 && particle.count) { fail(here, "has <pieces>, as many as the thing's picture makes, and a <count>; give one"); }
+				if (particle.sprite && !particle.colors.empty()) { fail(here, "has a <sprite>, which has its own colors, and a <color>; give one"); }
+				if (particle.pieces == 0 && !particle.sprite && particle.colors.empty()) { particle.colors.emplace_back("white"); }
+				particles.push_back(std::move(particle));
+			}
+		}
+
 		// <styles> (optional): what a <text> or a <bitmap> can take by style="...".
 		void readStyles(const Children& top, std::vector<WrittenStyle>& writtenStyles)
 		{
@@ -4700,6 +4757,7 @@ namespace xge
 
 		readStyles(top, writtenStyles);
 		readSheets(top, writtenSheets);
+		readParticles(top, data.particles, data.particleWay);
 		readPatterns(top, writtenPatterns);
 		readComputers(top, data.computers);
 

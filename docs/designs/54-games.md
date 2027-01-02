@@ -113,6 +113,7 @@ Lanes are groups inside one `lanes` group that gives the `<wrap />`; each lays i
 | Plank and Twine | a bridge to build | [pins that part, a walker on a floor that sags](77-bodies.md), and a tie taken from a piece |
 | Moorings | being chased round things that move | [three ways round what is in the way, and a curve at each corner](71-chasing-and-crowds.md#round-what-is-in-the-way) |
 | Still Life | the dark as a thing to play with | [a beam, a dusk that moves, shadows to hide in](78-light.md), and a rule that asks a `<sight>` what the light shows |
+| Short Fuse | sparks by the hundred that mean nothing | [bursts, streams and a thing that flies apart](79-particles.md), a class of spark that the dark leaves alone |
 | Hen Court | something hidden that shows from another side | [three views of one map, a switch that glides, walls that stand up](60-views.md) |
 | Fenlight | a world made of random numbers | [a shift register's bytes as screens](67-random-numbers.md), and all a game says in 128 by 64 pixels of two colors |
 

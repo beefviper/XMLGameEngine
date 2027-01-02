@@ -148,6 +148,7 @@ function </xsl:text>
       <xsl:value-of select="concat(') {&#10;    if (!', $things, '.includes(carried)) continue;&#10;    ', $things, ' = ', $things, '.filter(thing =&gt; thing !== carried);&#10;')" />
       <xsl:text>    next.things = [...next.things, carried];&#10;  }&#10;</xsl:text>
     </xsl:if>
+    <xsl:if test="$particles"><xsl:text>  flying = [];&#10;</xsl:text></xsl:if>
     <xsl:value-of select="concat('  putAway(', $scene-one, '.things);&#10;  ', $scene-one, ' = ')" />
     <xsl:choose>
       <xsl:when test="$carriers">next</xsl:when>
@@ -183,6 +184,7 @@ function </xsl:text>
       <xsl:call-template name="scene-does"><xsl:with-param name="does" select="'enter'" /></xsl:call-template>
       <xsl:value-of select="concat('(name) {&#10;  ', $scene-one, ' = ', $many, '[name];&#10;')" />
       <xsl:if test="//undo"><xsl:text>  undoSteps = [];&#10;</xsl:text></xsl:if>
+      <xsl:if test="$particles"><xsl:text>  flying = [];&#10;</xsl:text></xsl:if>
       <xsl:text>  </xsl:text><xsl:call-template name="scene-does"><xsl:with-param name="does" select="'start'" /></xsl:call-template><xsl:text>();&#10;}&#10;&#10;function </xsl:text>
       <xsl:call-template name="scene-does"><xsl:with-param name="does" select="'start'" /></xsl:call-template>
       <xsl:text>() {&#10;</xsl:text>

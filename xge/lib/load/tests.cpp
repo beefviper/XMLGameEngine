@@ -93,6 +93,7 @@ namespace xge
 				{ "sound", TestStep::Kind::Sound },
 				{ "sound silent", TestStep::Kind::Silent },
 				{ "same", TestStep::Kind::Same },
+				{ "particle compare", TestStep::Kind::Particles },
 				{ "object reads", TestStep::Kind::Reads },
 				{ "object infront", TestStep::Kind::InFront },
 				{ "object mirrored", TestStep::Kind::Mirrored },
@@ -110,7 +111,7 @@ namespace xge
 
 			std::string madeOf;
 			const auto note = [&](const std::string& part) { madeOf += (madeOf.empty() ? "" : " ") + part; };
-			for (const char* attribute : { "state", "scene", "sound", "same", "map", "object", "class", "variable", "distance", "total", "sprite", "holder" })
+			for (const char* attribute : { "state", "scene", "sound", "same", "particle", "map", "object", "class", "variable", "distance", "total", "sprite", "holder" })
 			{
 				const std::string value = node.getAttribute(attribute);
 				if (value.empty()) { continue; }
@@ -153,7 +154,7 @@ namespace xge
 			const auto kind = kinds.find(madeOf);
 			if (kind == kinds.end())
 			{
-				fail(where, "says one thing: state=, scene=, sound= (or that with <silent />) or same=; map= with its <row>s; or object= (or class=) with variable= or distance= and a comparison (or total=, of all of them), with sprite=, with holder=, or with one of <shown />, <hidden />, <reads>, <infront />, <mirrored /> and <color>");
+				fail(where, "says one thing: state=, scene=, sound= (or that with <silent />) or same=; particle= with a comparison; map= with its <row>s; or object= (or class=) with variable= or distance= and a comparison (or total=, of all of them), with sprite=, with holder=, or with one of <shown />, <hidden />, <reads>, <infront />, <mirrored /> and <color>");
 			}
 			step.kind = kind->second;
 			step.object = node.getAttribute("object");
@@ -162,7 +163,7 @@ namespace xge
 			step.variable = node.getAttribute("variable");
 			step.distance = node.getAttribute("distance");
 			if (const auto total = totals.find(node.getAttribute("total")); total != totals.end()) { step.total = total->second; }
-			for (const char* named : { "state", "scene", "sound", "same", "map", "sprite", "holder" })
+			for (const char* named : { "state", "scene", "sound", "same", "particle", "map", "sprite", "holder" })
 			{
 				if (const std::string name = node.getAttribute(named); !name.empty()) { step.name = name; }
 			}

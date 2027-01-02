@@ -33,7 +33,7 @@ namespace xge
 	// Numbers.
 	extern const Verb incVerb, decVerb, setVerb, copyVerb, countVerb, matchVerb, rankVerb, typeVerb, drawVerb;
 	// Look and sound.
-	extern const Verb becomeVerb, playVerb, silenceVerb, switchVerb;
+	extern const Verb becomeVerb, playVerb, silenceVerb, switchVerb, burstVerb;
 	// Flow.
 	extern const Verb pushVerb, popVerb, enterVerb, triggerVerb, alternateVerb, passVerb, outVerb, demoVerb, fullscreenVerb, peopleVerb, undoVerb;
 	// Cells.
@@ -51,7 +51,7 @@ namespace xge
 			&chaseVerb, &flockVerb, &aimVerb, &huntVerb, &wanderVerb, &noiseVerb, &rememberVerb, &forgetVerb,
 			&dieVerb, &resetVerb, &spawnVerb, &despawnVerb, &cutVerb, &untouchableVerb, &touchableVerb, &fireVerb, &revealVerb, &dropVerb,
 			&incVerb, &decVerb, &setVerb, &copyVerb, &countVerb, &matchVerb, &rankVerb, &typeVerb, &drawVerb,
-			&becomeVerb, &playVerb, &silenceVerb, &switchVerb,
+			&becomeVerb, &playVerb, &silenceVerb, &switchVerb, &burstVerb,
 			&pushVerb, &popVerb, &enterVerb, &triggerVerb, &alternateVerb, &passVerb, &outVerb, &demoVerb, &fullscreenVerb, &peopleVerb, &undoVerb,
 			&settleVerb, &slideVerb, &cycleVerb, &growVerb, &splitVerb, &fillVerb, &clearVerb, &collapseVerb, &fallVerb,
 			&pickVerb, &placeVerb, &takeVerb, &selectVerb, &putVerb, &callVerb, &sendVerb, &distributeVerb, &orderVerb,

@@ -57,6 +57,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="outlines" />
     <xsl:call-template name="sheets" />
     <xsl:call-template name="body-shapes" />
+    <xsl:call-template name="particles" />
     <xsl:call-template name="objects" />
     <xsl:call-template name="paths" />
     <xsl:call-template name="sounds" />
@@ -105,6 +106,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="settling" />
     <xsl:call-template name="solver" />
     <xsl:call-template name="swinging" />
+    <xsl:call-template name="particles-fly" />
     <xsl:call-template name="demo" />
     <xsl:text>
 // One frame: </xsl:text>
@@ -123,6 +125,7 @@ function </xsl:text>
     <xsl:if test="$computers"><xsl:value-of select="concat('  computerPlays(', substring('seconds', 1, 7 * boolean($paced or $thinks)), ');&#10;')" /></xsl:if>
     <xsl:if test="$thinking"><xsl:value-of select="concat('  ', $computer-steps, '(seconds);&#10;')" /></xsl:if>
     <xsl:if test="$while-down"><xsl:text>  current().whileDown?.(</xsl:text><xsl:if test="$adding or $while-down[inc or dec]">seconds</xsl:if><xsl:text>);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$particles"><xsl:text>  ageParticles(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$gathered"><xsl:text>  gather();&#10;</xsl:text></xsl:if>
     <xsl:if test="$blinking"><xsl:text>  blinkAll(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$ticking"><xsl:text>  passTime(seconds);&#10;</xsl:text></xsl:if>
@@ -177,6 +180,7 @@ function </xsl:text>
     <xsl:if test="$carriers"><xsl:text>  holdAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$dark"><xsl:text>  lightAll();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$streams"><xsl:text>  runStreams(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$darknesses and $kinds/light/flicker"><xsl:text>  burning += seconds;&#10;</xsl:text></xsl:if>
     <xsl:if test="$going-mirrored"><xsl:text>  turnToGo();&#10;</xsl:text></xsl:if>
     <xsl:if test="$posed"><xsl:text>  poseAll();&#10;</xsl:text></xsl:if>
@@ -207,6 +211,7 @@ canvas.height = windowHeight;
     <xsl:call-template name="painting" />
     <xsl:call-template name="writing" />
     <xsl:call-template name="drawing" />
+    <xsl:call-template name="particles-drawn" />
     <xsl:call-template name="mirroring" />
     <xsl:call-template name="pointing" />
     <xsl:text>
@@ -282,10 +287,10 @@ function play(now) {
     <xsl:if test="$screen"><xsl:text>  });&#10;</xsl:text></xsl:if>
     <xsl:variable name="each"><xsl:choose><xsl:when test="$screen">thing => sketchOf(thing, drawThing)</xsl:when><xsl:otherwise>drawThing</xsl:otherwise></xsl:choose></xsl:variable>
     <!-- all in their order, or on a map where its view puts them -->
-    <xsl:variable name="all-of"><xsl:if test="$viewed">drawSeen(</xsl:if></xsl:variable>
-    <xsl:variable name="to-each"><xsl:if test="not($viewed)"><xsl:value-of select="concat('.forEach(', $each)" /></xsl:if></xsl:variable>
+    <xsl:variable name="all-of"><xsl:if test="$viewed">drawSeen(</xsl:if><xsl:if test="$particles">drawWithParticles(</xsl:if></xsl:variable>
+    <xsl:variable name="to-each"><xsl:if test="$particles and $staged">, current()</xsl:if><xsl:if test="not($viewed or $particles)"><xsl:value-of select="concat('.forEach(', $each)" /></xsl:if></xsl:variable>
     <xsl:choose>
-      <xsl:when test="not($staged) and not($colored) and not($screen) and not($faint)">
+      <xsl:when test="not($staged) and not($colored) and not($screen) and not($faint) and not($particles)">
         <xsl:text>  for (const thing of things) {
     </xsl:text><xsl:if test="$hides">if (thing.visible) </xsl:if><xsl:text>pen.fillRect(thing.x, thing.y, thing.width, thing.height);
   }
@@ -304,12 +309,12 @@ function play(now) {
             </xsl:choose>
             <xsl:value-of select="$flat" /><xsl:text>;
   joinWalls(shown);
-  shown.forEach(</xsl:text><xsl:value-of select="$each" /><xsl:text>);
+  </xsl:text><xsl:choose><xsl:when test="$particles">drawWithParticles(shown<xsl:if test="$staged">, current()</xsl:if></xsl:when><xsl:otherwise>shown.forEach(<xsl:value-of select="$each" /></xsl:otherwise></xsl:choose><xsl:text>);
 </xsl:text>
           </xsl:when>
           <xsl:when test="$states/shows/show/@state">
             <xsl:text>  const state = current();
-  for (const name of state.behind ?? []) </xsl:text><xsl:value-of select="concat($all-of, 'states[name].things', $flat, $to-each, ');&#10;  ', $all-of, 'state.things', $flat, $to-each, ');')" /><xsl:text>
+  for (const name of state.behind ?? []) </xsl:text><xsl:value-of select="concat($all-of, 'states[name].things', $flat, substring(', states[name]', 1, 14 * boolean($particles)), substring($to-each, 1 + 11 * boolean($particles)), ');&#10;  ', $all-of, 'state.things', $flat, $to-each, ');')" /><xsl:text>
 </xsl:text>
           </xsl:when>
           <xsl:when test="$staged"><xsl:value-of select="concat('  ', $all-of, 'current().things', $flat, $to-each, ');&#10;')" /></xsl:when>

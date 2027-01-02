@@ -38,7 +38,7 @@ How a game is loaded and played, the libraries behind it, how to build it, and w
 6. **the move**: hops are made, carried things lent their carrier's motion, everything moves (a swing turns through it), and each touch found on the way runs its rules; then what has a rule for a field meets its edge and the lines being drawn;
 7. sticks hold, carried things are placed, `update="live"` numbers are worked out again (`Game::follow`), tethers and shadows follow, light and dark worked out, poses picked;
 8. conditions: the state's, then its current scene's;
-9. copies made join, despawned ones go.
+9. copies made join, despawned ones go; then [streams](pictures.md#particles) give off theirs.
 
 An object is **in play** when it is not out of play (`<waiting />`, dead, despawned) and belongs to the current state, its current scene, or the game, or is shown by the state. Timers count seconds, and every speed is a second.
 
@@ -221,6 +221,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `load/conditions.cpp` | conditions and their tests, as states, rules and holders use them |
 | | `load/places.cpp` | [which things](states.md#which-things): the place tags, and the commands and values that hold them |
 | | `load/pictures.cpp` | pictures (`buildPicture`, `drawPicture`), animations, styles and palettes, cell layout |
+| | `load/particles.cpp` | each `<particle>`'s numbers worked out |
 | | `load/calc.cpp` | a value's text: one number or one name, bound once |
 | | `load/tests.cpp`, `engine/testplay.cpp`, `engine/tests.cpp` | a game's [tests](tests.md) read, one played, and a file of them |
 | | `engine/played.h`, `playedhere.cpp`, `playedby.cpp`, `partnames.cpp`, `talk.cpp` | the game those tests are played in: the engine's, or [another program](tests.md#played-by-another-program) and the talk with it |
@@ -250,6 +251,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/round.cpp` | the two other ways [round what is in the way](commands.md#round-what-is-in-the-way), corner to corner and through a mesh, and the bend |
 | | `play/seeing.cpp` | the [ways to see](states.md#ways-to-see) past walls but the line: the window in tiles, the shadows cast over them, and the jumps (`SightGround`) |
 | | `play/light.*` | the picture of a [`<darkness>`](pictures.md#darkness) and the lights in it, by any of its four looks |
+| | `play/particles.*`, `game/particles.cpp` | [sparks, smoke and rain](pictures.md#particles), free or by the table; where they come from and what becomes of them |
 | | `play/fields.cpp` | a field claimed by drawing lines: its polygons and picture, its riders, closing a line |
 | | `play/bodies.*`, `play/solver.*`, `play/solvers/` | [what stacks, topples and hangs](bodies.md): objects as solids and ties as bonds, and [what plays them](#bodies-by-a-library) |
 | | `play/nearby.*` | [what is near](#what-is-near) enough to be looked at |

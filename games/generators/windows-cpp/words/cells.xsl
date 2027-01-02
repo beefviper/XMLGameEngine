@@ -173,7 +173,7 @@
       <xsl:if test="$board-marks">&#9;&#9;showMarks();&#10;</xsl:if>
       <xsl:for-each select="$map-groups[.//despawn[not(@object)] or .//merge or @name = //despawn/@object or shape or ../checks//clear and not(@marks)] | $maps/group[shape] | $copied">
         <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
-        <xsl:value-of select="concat('&#9;&#9;', $field)" /><xsl:text>.remove_if([](const Thing&amp; thing) { return thing.gone; });&#10;</xsl:text>
+        <xsl:value-of select="concat('&#9;&#9;', $field)" /><xsl:choose><xsl:when test="$particles"><xsl:text>.remove_if([this](const Thing&amp; thing)&#10;&#9;&#9;{&#10;&#9;&#9;&#9;if (thing.gone) { flying.forget(thing); }&#10;&#9;&#9;&#9;return thing.gone;&#10;&#9;&#9;});&#10;</xsl:text></xsl:when><xsl:otherwise><xsl:text>.remove_if([](const Thing&amp; thing) { return thing.gone; });&#10;</xsl:text></xsl:otherwise></xsl:choose>
         <xsl:if test="@copies"><xsl:value-of select="concat('&#9;&#9;', $field, '.splice(', $field, '.end(), ')" /><xsl:apply-templates select="." mode="coming" /><xsl:text>);&#10;</xsl:text></xsl:if>
       </xsl:for-each>
       <xsl:call-template name="stack-calls" />
