@@ -3112,24 +3112,42 @@
       </xs:element>
       <xs:element name="match">
         <xs:annotation>
-          <xs:documentation><![CDATA[match: the variable into= (owner.variable) takes how many members of group= and with= (groups, or holders read from the bottom) hold the same number in variable= at the same place; with <anywhere />, how many numbers the two share wherever they are, each counted once]]></xs:documentation>
+          <xs:documentation><![CDATA[match: the variable into= (owner.variable) takes how many members of group= and with= (groups, or holders read from the bottom) hold the same number in variable= at the same place; with <anywhere />, how many numbers the two share wherever they are, each counted once. With no variable= their letters are compared, and either may be an object with a word. <right>, <elsewhere> and <nowhere> give each member of group= a look by how it did, one of with= counted once; <row>: only that row of group=, laid out in columns and rows]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:sequence>
+            <xs:element name="row" type="valueType" minOccurs="0" />
             <xs:element name="anywhere" type="emptyType" minOccurs="0" />
+            <xs:element name="right" type="takesLookType" minOccurs="0" />
+            <xs:element name="elsewhere" type="takesLookType" minOccurs="0" />
+            <xs:element name="nowhere" type="takesLookType" minOccurs="0" />
           </xs:sequence>
           <xs:attribute name="group" type="xs:NMTOKEN" use="required" />
           <xs:attribute name="with" type="xs:NMTOKEN" use="required" />
-          <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
-          <xs:attribute name="into" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="variable" type="xs:NMTOKEN" use="optional" />
+          <xs:attribute name="into" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
       </xs:element>
       <xs:element name="type">
         <xs:annotation>
-          <xs:documentation><![CDATA[type: in a key's commands or an action it runs: the letter pressed knocks the first letter off a word of class= (an object with <words>), the one being typed or else the lowest starting with it; refused when none takes it]]></xs:documentation>
+          <xs:documentation><![CDATA[type: in a key's commands or an action it runs: the letter pressed knocks the first letter off a word of class= (an object with <words>), the one being typed or else the lowest starting with it; refused when none takes it. With group= and sprite=, each member of the group whose letter is the one pressed takes that look; refused when none is, or all show it already]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
-          <xs:attribute name="class" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
+          <xs:attribute name="group" type="xs:NMTOKEN" use="optional" />
+          <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="spell">
+        <xs:annotation>
+          <xs:documentation><![CDATA[spell: the word of object= laid out over the group into=, a letter for each member (each with <words />); members past its end go out of play; <row>: over that row of a group laid out in columns and rows]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="row" type="valueType" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="into" type="xs:NMTOKEN" use="required" />
         </xs:complexType>
       </xs:element>
       <xs:element name="rank">
@@ -4184,8 +4202,24 @@
         </xs:annotation>
       </xs:element>
       <xs:element name="highest" type="emptyType" />
+      <xs:element name="same">
+        <xs:annotation>
+          <xs:documentation><![CDATA[of a word= condition: the word is the one that object holds]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType><xs:attribute name="object" type="xs:NMTOKEN" use="required" /></xs:complexType>
+      </xs:element>
+      <xs:element name="among">
+        <xs:annotation>
+          <xs:documentation><![CDATA[of a word= condition: the word is one of that <list>]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType><xs:attribute name="list" type="xs:NMTOKEN" use="required" /></xs:complexType>
+      </xs:element>
     </xs:choice>
   </xs:group>
+
+  <xs:complexType name="takesLookType">
+    <xs:attribute name="sprite" type="xs:NMTOKEN" use="required" />
+  </xs:complexType>
 
   <xs:simpleType name="totalType">
     <xs:restriction base="xs:string">
@@ -4221,7 +4255,15 @@
         <xs:documentation>only those showing this look</xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attributeGroup ref="wordAttribute" />
   </xs:complexType>
+  <xs:attributeGroup name="wordAttribute">
+    <xs:attribute name="word" type="xs:NMTOKEN" use="optional">
+      <xs:annotation>
+        <xs:documentation><![CDATA[the object whose word is asked about: <equal> that word, <same> as another object's, <among> a list's; capitals or not]]></xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+  </xs:attributeGroup>
 
   <xs:complexType name="joinType">
     <xs:annotation>
@@ -4268,6 +4310,7 @@
         <xs:documentation>only those showing this look; with no test, showing it is the test</xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attributeGroup ref="wordAttribute" />
     <xs:attribute name="name" type="xs:NMTOKEN" use="optional">
       <xs:annotation>
         <xs:documentation>a scene from= this one's can put a condition of the same name in its place</xs:documentation>
@@ -4876,12 +4919,13 @@
       </xs:element>
       <xs:element name="words" minOccurs="0">
         <xs:annotation>
-          <xs:documentation><![CDATA[the words it may hold, capitals A to Z, one drawn at random as it comes into play (loaded, spawned, reset); a <type> knocks letters off its front, a <word /> in its text shows what is left, and its live number untyped counts the letters left]]></xs:documentation>
+          <xs:documentation><![CDATA[the words it may hold, of the letters A to Z, one drawn at random as it comes into play (loaded, spawned, reset), or with list= those of a <list>; with neither it holds none until one is given it (<copy word=>, <spell>); a <type> knocks letters off its front, a <word /> in its text shows what is left, and its live number untyped counts the letters left]]></xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:sequence>
-            <xs:element name="word" type="xs:string" maxOccurs="unbounded" />
+            <xs:element name="word" type="xs:string" minOccurs="0" maxOccurs="unbounded" />
           </xs:sequence>
+          <xs:attribute name="list" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
       </xs:element>
       <xs:element name="entry" type="entryType" minOccurs="0">
@@ -5721,6 +5765,24 @@
         </xs:element>
         <xs:element name="random" type="randomWayType" minOccurs="0" maxOccurs="unbounded" />
         <xs:element name="variables" type="variablesType" />
+        <xs:element name="lists" minOccurs="0">
+          <xs:annotation>
+            <xs:documentation><![CDATA[words by the list, each of the letters A to Z: written here, or in a file (<path>, from the games folder) parted by spaces or line ends. An object's <words list=> draws from one, and a condition looks for a word <among> one]]></xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="list" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:choice>
+                    <xs:element name="path" type="xs:string" />
+                    <xs:element name="word" type="xs:string" maxOccurs="unbounded" />
+                  </xs:choice>
+                  <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
         <xs:element name="paths" minOccurs="0">
           <xs:complexType>
             <xs:sequence>

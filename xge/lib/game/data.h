@@ -75,6 +75,9 @@ namespace xge
 		// pictures from (see Sheet).
 		std::vector<Sheet> sheets;
 
+		// <lists>: words to draw from and look in.
+		std::vector<WordList> lists;
+
 		// <patterns>: what holders with a <score> are scored by (see WrittenPatterns).
 		std::vector<WrittenPatterns> patterns;
 

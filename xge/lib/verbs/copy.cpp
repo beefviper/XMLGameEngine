@@ -45,8 +45,7 @@ namespace xge
 		for (const Name name : { copy.from, copy.into })
 		{
 			checkObject(checking, name, tag, "object");
-			const bool holds = std::any_of(checking.objects.begin(), checking.objects.end(), [&](const Object& object) { return object.name == name && checking.parts.words.has(object.id); });
-			if (!holds) { throw std::runtime_error(checking.where + ": " + tag + ": '" + name + "' has no <words> or <entry> to hold a word"); }
+			if (!holdsWord(checking, name)) { throw std::runtime_error(checking.where + ": " + tag + ": '" + name + "' has no <words> or <entry> to hold a word"); }
 		}
 	}
 

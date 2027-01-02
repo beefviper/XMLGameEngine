@@ -15,7 +15,7 @@
       | bitmap/row | bitmap/scale | bitmap/color/@char | bitmap/flip | bitmap/width | bitmap/height | style/scale | style/color/@char" mode="knows" />
   <xsl:template match="bitmap/@scene | look | look/@name | look/bitmap" mode="knows" />
   <xsl:template match="sprite/bitmap" mode="knows" priority="1">
-    <xsl:if test="../../sprite/text">beside words among its looks</xsl:if>
+    <xsl:if test="../../sprite/text and not($written-looks[count(. | current()/../..) = 1])">beside words among its looks</xsl:if>
   </xsl:template>
 
   <xsl:key name="picture" match="pictures/bitmap" use="@name" />

@@ -228,6 +228,7 @@ namespace xge
 		}
 		condition.variableName = writtenCondition.variableName;
 		condition.sprite = writtenCondition.sprite;
+		if (writtenCondition.word) { condition.word = makeWord(*writtenCondition.word, writtenCondition.filterObject, where, objects); }
 		condition.past = NameStore::program().of(writtenCondition.past);
 		if (writtenCondition.total == "count") { condition.total = Total::Count; }
 		else if (writtenCondition.total == "sum") { condition.total = Total::Sum; }
@@ -271,6 +272,20 @@ namespace xge
 
 		checkTestNames(writtenCondition, condition, where, owner, objects);
 		return condition;
+	}
+
+	// What an object's word has to be: the objects it names hold words, and
+	// the list is one of the game's.
+	Condition::Word Evaluator::makeWord(const WrittenCondition::Word& written, const std::string& asked, const std::string& where, const std::vector<Object>& objects)
+	{
+		for (const std::string& name : { asked, written.object })
+		{
+			if (name.empty()) { continue; }
+			const Object* const object = findObject(objects, name);
+			if (!object) { throw std::runtime_error(where + ": '" + name + "' names no object" + didYouMean(name, objectNames(objects))); }
+			if (!parts->words.has(object->id)) { throw std::runtime_error(where + ": '" + name + "' has no <words> or <entry>, so it holds no word to ask about"); }
+		}
+		return Condition::Word{ written.text, Name::of(written.object), written.list, written.list.empty() ? SharedWords{} : listNamed(written.list, where + " > <among>") };
 	}
 
 	// makeTestHere's checks: what a test names (what it sees and what is in

@@ -13,11 +13,11 @@
   <xsl:variable name="worded" select="$kinds[words][@copies]" />
 
   <xsl:template match="words/word" mode="knows" />
-  <xsl:template match="group/words | object/words" mode="knows"><xsl:if test="not(../@copies) and word[2]">of a thing that is not made while the game runs</xsl:if></xsl:template>
-  <xsl:template match="text/word" mode="knows"><xsl:if test="not(ancestor::*[self::object or self::group][1][words or entry]) or ../../../sprite[2]">of a thing that has none, or several looks</xsl:if></xsl:template>
+  <xsl:template match="group/words | object/words" mode="knows"><xsl:if test="not(../@copies) and word[2] or ../@copies and @list">of a thing that is not made while the game runs</xsl:if></xsl:template>
+  <xsl:template match="text/word" mode="knows"><xsl:if test="not(ancestor::*[self::object or self::group][1][words or entry]) or ../../../sprite[2] and not($written-looks[count(. | current()/ancestor::group[1]) = count($written-looks)])">of a thing that has none, or several looks</xsl:if></xsl:template>
   <xsl:template match="input/letters" mode="knows"><xsl:if test="../@on or ancestor::seat or //input[letters]//trigger[@action = $holds/../trigger/@action]">that go on, or of a seat</xsl:if></xsl:template>
   <xsl:template match="action/type" mode="knows">
-    <xsl:if test="//trigger[@action = current()/../@name][not(parent::input/letters)]">that something else than a letter does</xsl:if>
+    <xsl:if test="//trigger[@action = current()/../@name][not(parent::input/letters or ancestor::action/type)]">that something else than a letter does</xsl:if>
   </xsl:template>
   <xsl:template match="type/@class" mode="knows"><xsl:if test="count($worded[@class = current()]) != 1">that has no words, or more than one kind of thing is of</xsl:if></xsl:template>
 
@@ -34,6 +34,7 @@
 	}
 </xsl:text>
     </xsl:if>
+    <xsl:apply-templates select="/game/lists/list" mode="constant" />
     <xsl:for-each select="$worded">
       <xsl:text>&#10;&#9;constexpr std::array&lt;std::string_view, </xsl:text><xsl:value-of select="count(words/word)" /><xsl:text>&gt; </xsl:text><xsl:apply-templates select="." mode="word-list" /><xsl:text>{</xsl:text>
       <xsl:for-each select="words/word">
@@ -63,10 +64,15 @@
       <xsl:text>)</xsl:text>
     </xsl:for-each>
   </xsl:template>
-  <xsl:template match="action/type" mode="statement"><xsl:apply-templates select="." mode="refusable" />;</xsl:template>
+  <xsl:template match="action/type" mode="statement" priority="3"><xsl:apply-templates select="." mode="refusable" />;</xsl:template>
 
   <xsl:template match="action/type" mode="verb">
-    <xsl:text>
+    <xsl:if test="//type[@group]"><xsl:call-template name="show-letter-verb" /></xsl:if>
+    <xsl:if test="//type[@class]"><xsl:call-template name="type-verb" /></xsl:if>
+  </xsl:template>
+  <xsl:template match="words" mode="verb">
+    <xsl:if test="@list or parent::*/@copies">
+      <xsl:text>
 // One of these words, by a number drawn between 0 and 1.
 template &lt;typename Words&gt;
 std::string oneOf(const Words&amp; words, float drawn)
@@ -74,7 +80,11 @@ std::string oneOf(const Words&amp; words, float drawn)
 	const auto pick = static_cast&lt;std::size_t&gt;(drawn * static_cast&lt;float&gt;(words.size()));
 	return std::string(words[std::min(pick, words.size() - 1)]);
 }
-
+</xsl:text>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template name="type-verb">
+    <xsl:text>
 // Takes a letter off the front of a word: the one begun, or else the lowest that
 // starts with it. The letters left stay where they were. Whether a word took it.
 template &lt;typename Things&gt;

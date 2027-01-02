@@ -217,7 +217,7 @@ namespace xge
 			// (Game::relabel).
 			if (written.kind == WrittenTextPiece::Kind::Word)
 			{
-				if (!self || (self->words.empty() && !self->entry)) { throw std::runtime_error(where + " > <word />: shows the object's word, but it has no <words> or <entry>"); }
+				if (!self || (!self->words && !self->entry)) { throw std::runtime_error(where + " > <word />: shows the object's word, but it has no <words> or <entry>"); }
 				piece.owner = self->name;
 				pieces.push_back(std::move(piece));
 				continue;

@@ -221,14 +221,14 @@ What stands in a `<hunt>`, after its speed, says what the walker heads for inste
 | `<copy word="typed" into="ship" />` | the second object takes the first's word. Both must have one: an [`<entry>`](input.md#entering-a-word) or `<words>` |
 | `<draw random="fen"><next /></draw>`, `<draw random="fen"><previous /><times>3</times></draw>` | the game's [random numbers](format.md#random-numbers) of that name go on to the next (the same with nothing in it), or back to the one before: a `register` and a `table` only. With `<times>`, so many times, up to 10,000 |
 | `<count class="black" into="score.black" />` | how many of that class are in play; with [places](states.md#which-things) in it, how many of those they leave (in cells, of anything with no `class=`) |
-| `<match group="dials" with="setting" variable="hue" into="status.right" />` | how many members of the two hold the same `hue` at the same place, the first with the first and so on; with `<anywhere />` inside, how many numbers the two share wherever they are, each member counted once (Tumblers: right is the by-place count, the near ones are anywhere less right). Each is a group (its members in order) or a [holder](cards.md#holders) (its items from the bottom) |
+| `<match group="dials" with="setting" variable="hue" into="status.right" />` | how many members of the two hold the same `hue` at the same place, the first with the first and so on; with `<anywhere />` inside, how many numbers the two share wherever they are, each member counted once (Tumblers: right is the by-place count, the near ones are anywhere less right). Each is a group (its members in order) or a [holder](cards.md#holders) (its items from the bottom). With no `variable=`, [letters](#letters) are compared. Members of the first can take a look by how each did: `<right>`, `<elsewhere>`, `<nowhere>`, as letters do |
 | `<rank variable="entry.score" into="table" />` | the entry takes its place in a [table of the best](states.md#a-table-of-the-best), its word with it where the table has words |
 
 The variable must belong to an object; one no object has stops the load. So does a group's name in `variable=` (`dice.kept`), since it cannot say which member: name one (`dice.2.kept`, `who="self" variable="kept"`, `players.current.score` for the [player on its turn](states.md#players-as-a-group)), or set them all with `group=`.
 
 ## Typing
 
-An object with **`<words>`** holds one of them, drawn at random as it comes into play (loaded, spawned or reset): capitals `A` to `Z`. A [`<word />`](pictures.md#text) piece of its text shows the letters still to type, and its live number `untyped` counts them.
+An object with **`<words>`** holds one of them, drawn at random as it comes into play (loaded, spawned or reset): letters `A` to `Z`, held as capitals. `<words list="winter" />` draws from a [list](format.md#lists-of-words), and an empty `<words />` holds none until it is given one. A [`<word />`](pictures.md#text) piece of its text shows the letters still to type, and its live number `untyped` counts them.
 
 ```xml
 <object name="stone" class="stone">
@@ -244,6 +244,33 @@ An object with **`<words>`** holds one of them, drawn at random as it comes into
 |---|---|
 | `<type class="stone" />` | in a key's commands, or an action a key runs: the letter of the key knocks the first letter off a word of that class, the one already begun, else the lowest on the screen starting with it. The letters left stay where they were. [Refused](#a-press-that-cannot-be-done) when no word takes it, so what follows runs only for a letter typed right |
 | `<ask object="typed" />` | that object's word is [entered](input.md#entering-a-word), from empty. Asked in the state it is shown in: after the `<push>` or `<pop>` that goes there |
+
+## Letters
+
+A word laid out over a group is a row of letters, each a member like any other: it has looks, a place, a map to lie on. Each member has `<words />`, to hold its letter.
+
+```xml
+<group name="row">
+  <columns>8</columns>
+  <rows>1</rows>
+  <sprite name="unknown"><text style="letter"><content>_</content></text></sprite>
+  <sprite name="shown"><text style="letter"><word /></text></sprite>
+  <words />
+</group>
+...
+<spell object="secret" into="row" />
+<type group="row" sprite="shown" />
+```
+
+| Command | Does |
+|---|---|
+| `<spell object="secret" into="row" />` | that object's word over the group, a letter for each member in their order. Members past its end go out of play, and come back in with a longer one; letters past the last member are left out |
+| `<type group="row" sprite="shown" />` | every member in play whose letter is the key pressed takes that look. Refused when there is none, or each of them shows it already, so an `<otherwise>` is the miss |
+| `<match group="row" with="secret">` with `<right sprite="green" />`, `<elsewhere sprite="orange" />`, `<nowhere sprite="grey" />` | each member takes the look of how its letter did: the same one is at its place in the other, or elsewhere in it, or nowhere. One left out changes nothing. Each letter of the other counts once, and first for the one at its place, so a doubled letter is not marked twice. `with=` is an object with a word, or another group of letters; `into=` takes [how many](#numbers) as well |
+
+**`<row>2</row>`** first in a `<spell>` or a `<match>` is about that row alone of a group in `<columns>` and `<rows>`: this try of six.
+
+Whether a word is the right one, or is a word at all, is a [condition](states.md#about-a-word). [Letterlock](games.md) lays a try over two groups, the letters and the tiles under them, and matches the tiles; [Thaw](games.md) shows a hidden word a letter at a time.
 
 ## Look and sound
 

@@ -81,6 +81,13 @@ namespace xge
 	// The variable a command names: owner.variable, the variable after the
 	// last dot (the owner may be a path).
 	void checkVariable(const Checking& checking, const VariableName& target, const std::string& tag);
+	// Whether an object of that name has a word (<words>, <entry>).
+	bool holdsWord(const Checking& checking, Name name);
+	// A command's group of letters: its members hold words, and are in rows
+	// when one of them is asked for.
+	void checkLetters(const Checking& checking, Name group, bool inRows, const std::string& tag);
+	// That every member of a group a command changes has a look.
+	void checkMembersLook(const Checking& checking, Name group, Name sprite, const std::string& tag);
 	// Whether a name is a group's and no object's.
 	bool isGroup(const std::vector<Object>& objects, const std::string& name);
 	// A variable's owner that is a group, not one object: refused, since

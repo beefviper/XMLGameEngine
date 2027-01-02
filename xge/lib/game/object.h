@@ -1148,8 +1148,14 @@ namespace xge
 			WrittenValue seconds;
 		};
 		std::optional<WrittenSway> sway;
-		// <words>: the <word>s it may hold, one drawn as it comes into play.
-		std::vector<std::string> words;
+		// <words>: the <word>s it may hold, one drawn as it comes into play,
+		// or the <list> they are in; neither: it holds what it is given.
+		struct WrittenWords
+		{
+			std::vector<std::string> words;
+			std::string list;
+		};
+		std::optional<WrittenWords> words;
 		std::vector<WrittenTimer> timers;
 		WrittenCollisionData writtenCollisionData;
 		std::map<std::string, std::vector<WrittenCommand>> action;
@@ -1843,7 +1849,8 @@ namespace xge
 		// still to type: its live number `untyped`. See verbs/type.cpp.
 		struct Word
 		{
-			std::vector<std::string> list;
+			SharedWords list;
+			int row{};   // of the group laid out in rows it is a member of, from 1
 			std::string word;
 			float left{};
 			float length{};

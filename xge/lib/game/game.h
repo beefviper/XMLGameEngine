@@ -566,6 +566,12 @@ namespace xge
 		// class being typed, or of the lowest one starting with it; false
 		// when no word takes it.
 		bool typeLetter(Name objClass);
+		// <type group sprite>: that look for each member whose letter is the
+		// one typed and does not show it yet; false when there is none.
+		bool typeInto(Name group, Name sprite);
+		// <spell>: an object's word over a group's members, or those of one
+		// of its rows, a letter each; those past its end go out of play.
+		bool spell(Name from, Name into, std::optional<int> row);
 		// Gives an object of <words> this one to hold, none of it typed: how
 		// a game's test says what falls. False for one that holds none.
 		bool giveWord(Object& object, const std::string& word);
@@ -1208,7 +1214,8 @@ namespace xge
 		// A name in the condition, with self the object testing it.
 		Name selfIn(const Condition& condition, Name name) const noexcept;
 		// The parts of holds.
-		bool considers(const Condition& condition, const Object& object) const;
+		bool considers(const Condition& condition, const Object& object);
+		bool isWord(const Condition::Word& wanted, const Object& object);
 		float comparedWith(const Condition& condition);
 		bool holdsAmong(const Condition& condition, const std::vector<const Object*>& things, float against, std::vector<const Object*>* who);
 		bool holdsTotal(const Condition& condition, const std::vector<const Object*>& candidates, float against);

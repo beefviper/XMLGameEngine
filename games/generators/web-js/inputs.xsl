@@ -280,7 +280,7 @@
       <xsl:otherwise><xsl:apply-templates select="$object" mode="called" /></xsl:otherwise>
     </xsl:choose>
     <xsl:if test="$adding[@name = current()/@action]">, seconds</xsl:if>
-    <xsl:if test="//action[@name = current()/@action]/type">, key.at(-1)</xsl:if>
+    <xsl:if test="//action[@name = current()/@action]/type"><xsl:choose><xsl:when test="ancestor::action/type">, letter</xsl:when><xsl:otherwise>, key.at(-1)</xsl:otherwise></xsl:choose></xsl:if>
     <xsl:text>)</xsl:text>
     <xsl:choose>
       <xsl:when test="otherwise/*[2]">

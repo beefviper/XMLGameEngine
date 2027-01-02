@@ -1157,6 +1157,15 @@ namespace xge
 		return evaluateExpression(value.text, where);
 	}
 
+	SharedWords Evaluator::listNamed(const std::string& name, const std::string& where) const
+	{
+		const auto found = std::find_if(lists.begin(), lists.end(), [&](const WordList& list) { return list.name == name; });
+		if (found != lists.end()) { return found->words; }
+		std::vector<std::string> names;
+		for (const WordList& list : lists) { names.push_back(list.name); }
+		throw std::runtime_error(where + ": list=\"" + name + "\" names no <list> of the game" + didYouMean(name, names));
+	}
+
 	void Evaluator::nameRandom(const std::vector<RandomWay>& ways)
 	{
 		for (const RandomWay& way : ways)

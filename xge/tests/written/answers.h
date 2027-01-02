@@ -422,11 +422,12 @@ private:
 
 	void seen(const std::string& name, auto& own)
 	{
-		if constexpr (requires { own.word; own.begun; })
+		if constexpr (requires { own.word; })
 		{
 			parts[name].word = [&own](const std::string& word)
 			{
 				own.word = word;
+				if constexpr (!requires { own.begun; }) { return; }
 				own.text = word;
 				if constexpr (requires { own.font; }) { own.size = measured(word, own.textSize, own.font); }
 				else { own.size = measured(word, own.textSize); }

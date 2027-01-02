@@ -1,0 +1,102 @@
+<!-- letterlock.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  What Letterlock should do.
+-->
+<tests game="letterlock" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: no letters, the whole alphabet fresh, the first try</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="safe" variable="try"><equal>1</equal></expect>
+    <expect object="tiles.1.1" sprite="open" />
+    <expect object="tiles.5.6" sprite="open" />
+    <expect object="alphabet.5.1" sprite="fresh" />
+    <expect object="alphabet.13.2" sprite="fresh" />
+    <expect object="alphabet.1.1"><reads>A</reads></expect>
+    <expect object="alphabet.13.2"><reads>Z</reads></expect>
+  </test>
+
+  <test name="typing" from="playing">
+    <says>the letters typed stand in the row of this try</says>
+    <type>CRA</type>
+    <wait>0.1</wait>
+    <expect object="letters.1.1"><reads>C</reads></expect>
+    <expect object="letters.3.1"><reads>A</reads></expect>
+  </test>
+
+  <test name="short" from="typing">
+    <says>three letters are no try</says>
+    <tap button="enter" />
+    <wait>0.1</wait>
+    <expect object="remark" sprite="short" />
+    <expect object="safe" variable="try"><equal>1</equal></expect>
+  </test>
+
+  <test name="unknown" from="playing">
+    <says>five letters that are no word are no try</says>
+    <type>XQZJK</type>
+    <tap button="enter" />
+    <wait>0.1</wait>
+    <expect object="remark" sprite="unknown" />
+    <expect object="safe" variable="try"><equal>1</equal></expect>
+    <expect object="tiles.1.1" sprite="open" />
+    <expect object="tiles.5.6" sprite="open" />
+  </test>
+
+  <test name="try" from="playing">
+    <says>a try lights its letters, the right place first and each of the safe's letters once</says>
+    <set variable="secret.word">LEVER</set>
+    <type>EERIE</type>
+    <tap button="enter" />
+    <wait>0.1</wait>
+    <expect object="tiles.1.1" sprite="elsewhere" />
+    <expect object="tiles.2.1" sprite="right" />
+    <expect object="tiles.3.1" sprite="elsewhere" />
+    <expect object="tiles.4.1" sprite="nowhere" />
+    <expect object="tiles.5.1" sprite="nowhere" />
+    <expect object="tiles.1.2" sprite="open" />
+    <expect object="safe" variable="try"><equal>2</equal></expect>
+    <expect object="alphabet.5.1" sprite="tried" />
+    <expect object="alphabet.4.1" sprite="fresh" />
+  </test>
+
+  <test name="open" from="try">
+    <says>the word opens the safe</says>
+    <type>LEVER</type>
+    <tap button="enter" />
+    <wait>0.1</wait>
+    <expect state="opened" />
+    <expect object="tiles.1.2" sprite="right" />
+    <expect object="tiles.5.2" sprite="right" />
+  </test>
+
+  <test name="again" from="open">
+    <says>space plays again, the letters fresh</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="tiles.1.1" sprite="open" />
+    <expect object="tiles.5.6" sprite="open" />
+    <expect object="alphabet.5.1" sprite="fresh" />
+    <expect object="alphabet.13.2" sprite="fresh" />
+  </test>
+
+  <test name="shut" from="playing">
+    <says>after the sixth try that is not the word it stays shut</says>
+    <set variable="secret.word">LEVER</set>
+    <set variable="safe.try">6</set>
+    <type>BRASS</type>
+    <tap button="enter" />
+    <wait>0.1</wait>
+    <expect state="over" />
+  </test>
+</tests>

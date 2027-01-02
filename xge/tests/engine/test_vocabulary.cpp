@@ -79,7 +79,6 @@ namespace
 		{ "read", "a page's own, turning it" },
 		{ "digits", "an entry's own; the one shipped game with an entry takes three initials" },
 		{ "spaces", "an entry's own" },
-		{ "keyboard", "an entry's own, and only how the engine's looks and where it is" },
 		{ "angles", "sums' own; how a much weaker machine would do them, which changes where a shot goes" },
 		{ "directions", "sums' own" },
 		{ "bands", "a darkness' own, for a machine with few colors; the one game with a darkness is smooth" },

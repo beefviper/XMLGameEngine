@@ -15,7 +15,7 @@
   <xsl:variable name="typed-entries" select="$entries[not(entry/@method = 'turned')]" />
   <!-- those with one word of their own, that are there from the start -->
   <xsl:variable name="wordy" select="$kinds[entry or words][not(@copies)]" />
-  <xsl:variable name="wordy-changing" select="$objects[self::object][entry or @name = //copy[@word]/@into]" />
+  <xsl:variable name="wordy-changing" select="$objects[self::object][entry or words/@list or @name = //copy[@word]/@into]" />
 
   <xsl:template match="entry | entry/@method | entry/most | entry/letters | entry/capitals | entry/digits | entry/spaces | entry/keyboard | entry/keyboard/@style | entry/keyboard/position | entry/keyboard/position/* | entry/done | entry/done/input" mode="knows" />
   <xsl:template match="entry" mode="knows" priority="1">
@@ -52,8 +52,8 @@
   <!-- a word of a thing that is there from the start -->
   <xsl:template match="*" mode="word-held" />
   <xsl:template match="*[entry or words][not(@copies)]" mode="word-held">
-    <xsl:text>&#9;&#9;std::string word</xsl:text><xsl:if test="words"><xsl:text> = </xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="normalize-space(words/word)" /></xsl:call-template></xsl:if><xsl:text>;&#10;</xsl:text>
-    <xsl:if test=".//@variable[. = 'length'] or //@variable[. = concat(current()/@name, '.length')] or //*[not(*)][normalize-space(.) = concat(current()/@name, '.length')]"><xsl:text>&#9;&#9;float length() const { return static_cast&lt;float&gt;(word.size()); }&#10;</xsl:text></xsl:if>
+    <xsl:text>&#9;&#9;std::string word</xsl:text><xsl:if test="words/word"><xsl:text> = </xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="normalize-space(words/word)" /></xsl:call-template></xsl:if><xsl:text>;&#10;</xsl:text>
+    <xsl:if test=".//@variable[. = 'length'] or //condition[@object = current()/@name]/@variable[. = 'length'] or //@variable[. = concat(current()/@name, '.length')] or //*[not(*)][normalize-space(.) = concat(current()/@name, '.length')]"><xsl:text>&#9;&#9;float length() const { return static_cast&lt;float&gt;(word.size()); }&#10;</xsl:text></xsl:if>
   </xsl:template>
 
   <!-- constexpr Entry typedEntry{ EntryWay::Typed, 8, "ABC", "name: ", plain, keys }; -->

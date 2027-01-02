@@ -150,6 +150,11 @@ namespace xge
 		}
 
 		std::string what = condition.filterObject.empty() ? condition.filterClass : condition.filterObject;
+		if (condition.word)
+		{
+			const Condition::Word& word = *condition.word;
+			return "the word of " + what + (word.among ? " is among " + word.list : " is " + (word.object.empty() ? word.text : "that of " + word.object));
+		}
 		if (condition.compare == Compare::Shows)
 		{
 			text << (what.empty() ? "anything" : what) << (condition.sprite.empty() ? std::string() : " shows " + condition.sprite) << placesText(condition);

@@ -430,6 +430,21 @@ How random numbers are made, for a game that cares. Optional, after the sums. Wi
 
 [Fenlight](games.md) is made of one such byte. Design: [random numbers](../designs/67-random-numbers.md).
 
+## Lists of words
+
+`<lists>` holds words by the list, for objects to [draw from](commands.md#typing) and conditions to [look in](states.md#about-a-word).
+
+```xml
+<lists>
+  <list name="safe"><word>BRASS</word><word>HINGE</word></list>
+  <list name="english"><path>assets/words/five.txt</path></list>
+</lists>
+```
+
+- A `<path>` is a file of plain text from the games folder, its words parted by spaces or line ends. Its licence lies beside it, named after it: `five-licence.txt`.
+- Each word is of the letters A to Z, capitals or not; anything else in one stops the load. One written twice counts once.
+- `five.txt` is the 6,448 English words of five letters, from [SCOWL](http://wordlist.aspell.net/), less those no game should show.
+
 ## Variables
 
 ```xml

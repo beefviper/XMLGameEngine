@@ -323,6 +323,26 @@ In a condition matching a class (or a group), `self` is each one it holds for an
 </condition>
 ```
 
+### About a word
+
+`word=` names an object that holds a word, [drawn](commands.md#typing) or [entered](input.md#entering-a-word), and the test says what it has to be. Capitals or not is all the same.
+
+| Test | Holds when the word is |
+|---|---|
+| `<equal>XYZZY</equal>` | that one |
+| `<same object="secret" />` | the one that object holds |
+| `<among list="english" />` | one of that [list](format.md#lists-of-words) |
+
+```xml
+<condition>
+  <condition word="typed"><same object="secret" /><push state="opened" /></condition>
+  <condition word="typed"><among list="english" /><inc variable="safe.try" /></condition>
+  <otherwise><become object="message" sprite="unknown" /></otherwise>
+</condition>
+```
+
+It goes where any condition does, and takes no `class=`, `object=` or `variable=`. How long a word is, is the live number `length`.
+
 ### Conditions in conditions
 
 A condition may hold conditions after its test, so the test they share is written once. They are checked only while it holds, in order, and the first that holds runs.

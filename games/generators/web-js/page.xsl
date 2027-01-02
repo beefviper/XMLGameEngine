@@ -54,6 +54,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="styles" />
     <xsl:call-template name="letters-entered" />
     <xsl:call-template name="value-functions" />
+    <xsl:call-template name="word-lists" />
     <xsl:call-template name="pictures" />
     <xsl:call-template name="outlines" />
     <xsl:call-template name="sheets" />
@@ -389,7 +390,7 @@ function drawThing(thing) {
 </xsl:text></xsl:if>
         </xsl:if>
         <xsl:choose>
-          <xsl:when test="$texts and not($shapes or $shown-pictures or $outlines or $images or $cuts or $tethers)"><xsl:text>  write(thing, words(), style);&#10;</xsl:text></xsl:when>
+          <xsl:when test="$texts and not($shapes or $shown-pictures or $outlines or $images or $cuts or $tethers)"><xsl:text>  write(thing, words(</xsl:text><xsl:if test="$lettered">thing</xsl:if><xsl:text>), style);&#10;</xsl:text></xsl:when>
           <xsl:otherwise>
             <xsl:if test="//objects//sprite[@name][not(*)] or $kinds[timers][not(sprite or member/sprite or ancestor::group/sprite)]">
               <xsl:text>  if (!(</xsl:text>
@@ -398,7 +399,7 @@ function drawThing(thing) {
             </xsl:if>
             <xsl:if test="$texts">
               <xsl:text>  if (words) {
-    write(thing, words(), style);
+    write(thing, words(</xsl:text><xsl:if test="$lettered">thing</xsl:if><xsl:text>), style);
     return;
   }
 </xsl:text>

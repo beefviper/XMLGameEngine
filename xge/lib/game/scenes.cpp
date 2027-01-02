@@ -455,6 +455,7 @@ namespace xge
 				{
 					condition.filterObject = names_.object(condition.filterObject, context);
 					value(condition.threshold, context);
+					if (condition.word) { condition.word->object = names_.object(condition.word->object, context); }
 					this->conditions(condition.places, context);
 					this->conditions(condition.parts, context);
 					this->conditions(condition.inner, context);

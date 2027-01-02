@@ -28,7 +28,8 @@
   </xsl:template>
 
   <xsl:template match="match" mode="function-of">
-    <xsl:if test="//match[not(anywhere)]"><xsl:text>
+    <xsl:if test="//match[not(@variable)]"><xsl:call-template name="mark-function" /></xsl:if>
+    <xsl:if test="//match[@variable][not(anywhere)]"><xsl:text>
 // How many of some have the same number as the other in their place.
 function matches(some, others, name) {
   return some.filter((thing, index) =&gt; thing[name] === others[index]?.[name]).length;

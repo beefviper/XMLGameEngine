@@ -124,22 +124,22 @@ namespace xge
 			std::map<std::string, std::size_t> byName;
 		};
 
-		// A font's licence is the .txt beside it named after it
-		// (pressstart2p.ttf, pressstart2p-ofl.txt).
-		void addLicences(Contents& contents, const fs::path& font, const std::string& packedFont)
+		// The licence of a font or of a list of words is the .txt beside it
+		// named after it (pressstart2p.ttf, pressstart2p-ofl.txt).
+		void addLicences(Contents& contents, const fs::path& licensed, const std::string& packedAs)
 		{
 			std::vector<fs::path> licences;
 			std::error_code error;
-			const fs::path folder = font.has_parent_path() ? font.parent_path() : fs::path(".");
+			const fs::path folder = licensed.has_parent_path() ? licensed.parent_path() : fs::path(".");
 			for (const auto& entry : fs::directory_iterator(folder, error))
 			{
 				const std::string file = entry.path().filename().string();
-				if (file.rfind(font.stem().string() + "-", 0) == 0 && entry.path().extension() == ".txt") { licences.push_back(entry.path()); }
+				if (file.rfind(licensed.stem().string() + "-", 0) == 0 && entry.path().extension() == ".txt") { licences.push_back(entry.path()); }
 			}
 			std::sort(licences.begin(), licences.end());
 			for (const fs::path& licence : licences)
 			{
-				if (const auto bytes = wholeFile(licence)) { contents.add((fs::path(packedFont).parent_path() / licence.filename()).generic_string(), *bytes); }
+				if (const auto bytes = wholeFile(licence)) { contents.add((fs::path(packedAs).parent_path() / licence.filename()).generic_string(), *bytes); }
 			}
 		}
 	}
@@ -235,12 +235,12 @@ namespace xge
 		// so that they are the ones that keep their names.
 		const std::vector<std::size_t> naming = namingElements(xml);
 		std::vector<std::string> written;
-		std::set<std::string> fonts;
+		std::set<std::string> licensed;
 		for (const std::size_t element : naming)
 		{
 			const std::string path = trimmed(xml.textOf(element));
 			if (std::find(written.begin(), written.end(), path) == written.end()) { written.push_back(path); }
-			if (xml.node(element).name == "font") { fonts.insert(path); }
+			if (xml.node(element).name == "font" || lowerCase(fs::path(path).extension().string()) == ".txt") { licensed.insert(path); }
 		}
 		std::stable_partition(written.begin(), written.end(), [](const std::string& path) { return path.rfind("assets/", 0) == 0; });
 
@@ -259,7 +259,7 @@ namespace xge
 				}
 			}
 			packed[written[i]] = contents.add(names[i], *bytes);
-			if (fonts.count(written[i]) > 0) { addLicences(contents, source, packed[written[i]]); }
+			if (licensed.count(written[i]) > 0) { addLicences(contents, source, packed[written[i]]); }
 			if (packed[written[i]] != written[i]) { report.moved.emplace_back(written[i], packed[written[i]]); }
 		}
 

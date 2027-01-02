@@ -99,6 +99,7 @@
   <xsl:include href="words/keep.xsl" />
   <xsl:include href="words/knock.xsl" />
   <xsl:include href="words/land.xsl" />
+  <xsl:include href="words/letters.xsl" />
   <xsl:include href="words/light.xsl" />
   <xsl:include href="words/darkness.xsl" />
   <xsl:include href="words/page.xsl" />
@@ -299,6 +300,7 @@ output/
       <file path=".gitignore" />
       <license path="LICENSE" from="LICENSE" />
       <xsl:for-each select="$fonts"><asset path="{.}" /></xsl:for-each>
+      <xsl:for-each select="$word-files"><asset path="{normalize-space(.)}" /></xsl:for-each>
       <xsl:for-each select="$picture-files | $recordings/path"><asset path="{normalize-space(.)}" /></xsl:for-each>
     </generated>
   </xsl:template>

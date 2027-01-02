@@ -1,0 +1,80 @@
+<!-- thaw.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  What Thaw should do.
+-->
+<tests game="thaw" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="playing">
+    <says>1 starts a game: a line for each letter of the word, the snowman whole</says>
+    <expect state="title" />
+    <set variable="secret.word">COCOA</set>
+    <tap button="num1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="row" total="count"><equal>5</equal></expect>
+    <expect object="row.1.1" sprite="unknown" />
+    <expect object="alphabet.13.2" sprite="fresh" />
+    <expect object="snowman" sprite="cold" />
+  </test>
+
+  <test name="found" from="playing">
+    <says>a letter of the word is shown wherever it is</says>
+    <tap button="c" />
+    <expect object="row.1.1" sprite="shown" />
+    <expect object="row.2.1" sprite="unknown" />
+    <expect object="row.3.1" sprite="shown" />
+    <expect object="alphabet.3.1" sprite="tried" />
+    <expect object="day" variable="warmth"><equal>0</equal></expect>
+  </test>
+
+  <test name="twice" from="found">
+    <says>the same letter again changes nothing</says>
+    <tap button="c" />
+    <expect object="day" variable="warmth"><equal>0</equal></expect>
+  </test>
+
+  <test name="miss" from="playing">
+    <says>a letter that is not in it warms the day: the sun climbs and the snowman sinks</says>
+    <tap button="q" />
+    <expect object="day" variable="warmth"><equal>1</equal></expect>
+    <expect object="snowman" sprite="warm1" />
+    <expect object="sun" variable="y"><equal>312</equal></expect>
+    <tap button="q" />
+    <expect object="day" variable="warmth"><equal>1</equal></expect>
+  </test>
+
+  <test name="saved" from="playing">
+    <says>every letter shown, the snowman stays</says>
+    <tap button="c" />
+    <tap button="o" />
+    <expect state="playing" />
+    <tap button="a" />
+    <wait>0.1</wait>
+    <expect state="saved" />
+  </test>
+
+  <test name="melted" from="playing">
+    <says>the seventh wrong letter melts it, and the word is told</says>
+    <set variable="day.warmth">6</set>
+    <tap button="q" />
+    <wait>0.1</wait>
+    <expect state="melted" />
+    <expect object="snowman" sprite="gone" />
+    <expect object="row.1.1" sprite="shown" />
+  </test>
+
+  <test name="again" from="melted">
+    <says>space plays again, the morning cold and another word</says>
+    <tap button="space" />
+    <expect state="title" />
+    <tap button="num1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="snowman" sprite="cold" />
+    <expect object="alphabet.13.2" sprite="fresh" />
+  </test>
+</tests>

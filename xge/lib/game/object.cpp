@@ -48,9 +48,9 @@ namespace xge
 
 	void Object::Word::draw()
 	{
-		if (list.empty()) { return; }
-		const auto pick = static_cast<std::size_t>(std::floor(randomBetween(0.0f, static_cast<float>(list.size()))));
-		hold(list[std::min(pick, list.size() - 1)]);
+		if (!list) { hold({}); return; }
+		const auto pick = static_cast<std::size_t>(std::floor(randomBetween(0.0f, static_cast<float>(list->size()))));
+		hold((*list)[std::min(pick, list->size() - 1)]);
 	}
 
 	void Object::Word::hold(const std::string& next)
@@ -1022,6 +1022,7 @@ namespace xge
 			if (condition.filterObject == from) { condition.filterObject = to; changed = true; }
 			changed = renameStart(condition.variableName, from, to) || changed;
 			changed = renameInValue(condition.threshold, from, to) || changed;
+			if (condition.word && condition.word->object == from) { condition.word->object = to; changed = true; }
 			for (std::vector<WrittenCondition>* list : { &condition.places, &condition.parts, &condition.inner })
 			{
 				for (WrittenCondition& part : *list) { changed = renameObjectInCheck(part, from, to) || changed; }

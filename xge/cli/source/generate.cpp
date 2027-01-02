@@ -6,6 +6,7 @@
 #include "generate.h"
 
 #include "game/game.h"
+#include "game/wordlist.h"
 #include "load/xml.h"
 #include "picture/font.h"
 
@@ -328,20 +329,43 @@ namespace xge
 			if (const auto path = onePath(parser, arguments)) { xmlXPathReturnNumber(parser, ofOnePixel(lineOf(parser, *path).ascent)); }
 		}
 
+		// files:words('assets/words/five.txt'): the words of a list as the
+		// engine holds them, a row at a time
+		void listedWords(xmlXPathParserContext* parser, int arguments)
+		{
+			const auto path = onePath(parser, arguments);
+			if (!path) { return; }
+			xsltTransformContext* context = xsltXPathGetTransformContext(parser);
+			std::ifstream file(*static_cast<const std::filesystem::path*>(context->_private) / *path);
+			const SharedWords words = wordsOf({ std::istream_iterator<std::string>(file), {} });
+			constexpr std::size_t across = 100;
+			std::string rows;
+			std::size_t rowStart = 0;
+			for (const std::string& word : *words)
+			{
+				const bool isFull = rows.size() - rowStart + word.size() > across;
+				if (!rows.empty()) { rows += isFull ? '\n' : ' '; }
+				if (isFull) { rowStart = rows.size(); }
+				rows += word;
+			}
+			xmlXPathReturnString(parser, xmlStrdup(xml(rows + '\n')));
+		}
+
 		void registerFiles(xsltTransformContext* context)
 		{
 			xsltRegisterExtFunction(context, xml("base64"), xml(filesNamespace), fileAsBase64);
 			xsltRegisterExtFunction(context, xml("line"), xml(filesNamespace), fontLine);
 			xsltRegisterExtFunction(context, xml("ascent"), xml(filesNamespace), fontAscent);
+			xsltRegisterExtFunction(context, xml("words"), xml(filesNamespace), listedWords);
 		}
 
-		// A font's licences beside it, named after it (pressstart2p.ttf,
-		// pressstart2p-ofl.txt). None for a file that is not a font.
-		std::vector<std::filesystem::path> fontLicences(const std::filesystem::path& font)
+		// The licences beside a font or a list of words, named after it
+		// (pressstart2p.ttf, pressstart2p-ofl.txt). None for any other file.
+		std::vector<std::filesystem::path> licencesBeside(const std::filesystem::path& font)
 		{
 			std::vector<std::filesystem::path> licences;
 			const std::string extension = font.extension().string();
-			if ((extension != ".ttf" && extension != ".otf") || !std::filesystem::is_directory(font.parent_path()))
+			if ((extension != ".ttf" && extension != ".otf" && extension != ".txt") || !std::filesystem::is_directory(font.parent_path()))
 			{
 				return licences;
 			}
@@ -369,7 +393,7 @@ namespace xge
 				}
 				return names;
 			}
-			for (const std::filesystem::path& licence : fontLicences(dataFolder / font))
+			for (const std::filesystem::path& licence : licencesBeside(dataFolder / font))
 			{
 				names.push_back(licence.filename());
 				copyFile(licence, folder / names.back());

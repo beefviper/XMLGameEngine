@@ -33,7 +33,8 @@
   </xsl:template>
 
   <xsl:template match="match" mode="verb">
-    <xsl:if test="//match[not(anywhere)]">
+    <xsl:if test="//match[not(@variable)]"><xsl:call-template name="mark-verb" /></xsl:if>
+    <xsl:if test="//match[@variable][not(anywhere)]">
 // How many of some have the same number as the other in their place.
 template &lt;typename Some, typename Others, typename Number&gt;
 int matches(const Some&amp; some, const Others&amp; others, const Number&amp; number)

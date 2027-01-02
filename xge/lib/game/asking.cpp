@@ -401,7 +401,7 @@ namespace xge
 	{
 		const Picture& picture = object.drawn.picture;
 		const Object::BoundText* const bound = game.parts().boundTexts.find(object.id);
-		if (std::fmod(now.blink, 1.0f) >= 0.5f || picture.kind != ShapeKind::Text || picture.page || !bound) { return; }
+		if (!object.isDrawn || std::fmod(now.blink, 1.0f) >= 0.5f || picture.kind != ShapeKind::Text || picture.page || !bound) { return; }
 		const auto shown = std::find_if(bound->pieces.begin(), bound->pieces.end(), [](const TextPiece& piece) { return piece.kind == WrittenTextPiece::Kind::Word; });
 		if (shown == bound->pieces.end()) { return; }
 		const bool turned = wayOf(entry) == EntryWay::Turned;

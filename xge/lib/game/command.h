@@ -234,7 +234,23 @@ namespace xge
 	// <fall /> - in a cell map's check: every loose piece of the map drops
 	// down its column onto what is under it.
 	struct CmdFall { Name objClass; }; // only pieces of this class fall; empty: all
-	struct CmdType { Name objClass; }; // the words of this class take the typed letter
+	// The words of this class take the typed letter, or the letters of this
+	// group that are it take a look.
+	struct CmdType
+	{
+		Name objClass;
+		Name group;
+		Name sprite;
+	};
+
+	// <spell object= into=>: a word laid out over a group, a letter a
+	// member, or over one row of it.
+	struct CmdSpell
+	{
+		Name from;
+		Name into;
+		std::optional<int> row;
+	};
 
 	// <cycle /> - a shape's cells each move on to the next cell of its
 	// outline, in reading order, the last to the first.
@@ -978,7 +994,10 @@ namespace xge
 	// how many members of the two (groups, or holders bottom first) hold
 	// the same number at the same place, into a variable; with
 	// <anywhere />, how many numbers the two share wherever they are, each
-	// member counted once.
+	// member counted once. With no variable it is their letters that are
+	// compared, and either may be an object with a word. The members of
+	// group= (of one of its rows, with <row>) can take a look by how each
+	// did: matched at its place, elsewhere or nowhere.
 	struct CmdMatch
 	{
 		Name group;
@@ -986,6 +1005,10 @@ namespace xge
 		Name variable;
 		VariableName target;
 		bool anywhere{ false };
+		Name right;
+		Name elsewhere;
+		Name nowhere;
+		std::optional<int> row;
 	};
 
 	// <send object from into>: the object's piece on map `from` goes to map
@@ -1105,7 +1128,7 @@ namespace xge
 
 	using Command = std::variant<
 		CmdBounce, CmdStick, CmdReset, CmdDie, CmdWrap, CmdRide, CmdCarry, CmdDrop, CmdTrack, CmdDeflect, CmdKnock, CmdHole, CmdReverse,
-		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdFlock, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdCopyWord, CmdAsk, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdDraw, CmdSwitch, CmdPushState, CmdPopState,
+		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdFlock, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdCopyWord, CmdSpell, CmdAsk, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdDraw, CmdSwitch, CmdPushState, CmdPopState,
 		CmdFire, CmdCut, CmdBurst, CmdRead, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType, CmdNoise, CmdRemember, CmdForget, CmdThrow>;
 
 	struct LoadedCommand
@@ -1523,8 +1546,18 @@ namespace xge
 	struct WrittenSlide { bool columns{ false }; static auto values(auto&) { return std::tie(); } };
 
 	// <match><anywhere /></match>: whether it compares anywhere, not by place
-	// (group= and with= are kept as the command's object and from).
-	struct WrittenMatch { bool anywhere{ false }; static auto values(auto&) { return std::tie(); } };
+	// (group= and with= are kept as the command's object and from), and the
+	// looks its members take.
+	struct WrittenMatch
+	{
+		bool anywhere{ false };
+		std::string right;
+		std::string elsewhere;
+		std::string nowhere;
+		std::optional<WrittenValue> row;
+		static auto values(auto& own) { return std::tie(own.row); }
+	};
+	struct WrittenSpell { std::optional<WrittenValue> row; static auto values(auto& own) { return std::tie(own.row); } };
 
 	// <people>2</people>: how many seats people take.
 	struct WrittenPeople { int count{ 1 }; static auto values(auto&) { return std::tie(); } };
@@ -1544,7 +1577,7 @@ namespace xge
 	using WrittenOwn = std::variant<std::monostate, WrittenBounce, WrittenHop, WrittenSpawn,
 		WrittenInc, WrittenDec, WrittenSet, WrittenJump, WrittenKnock, WrittenPass, WrittenReveal, WrittenGo, WrittenWander, WrittenClimb,
 		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenFlock, WrittenAim, WrittenShift,
-		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenPeople, WrittenScenePlace, WrittenDraw, WrittenSwitch, WrittenNoise, WrittenThrow, WrittenRide, WrittenBurst>;
+		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenSpell, WrittenPeople, WrittenScenePlace, WrittenDraw, WrittenSwitch, WrittenNoise, WrittenThrow, WrittenRide, WrittenBurst>;
 
 	// Each number among a verb's own parts that was written: a WrittenValue, or
 	// an optional one, or pair, that holds something.

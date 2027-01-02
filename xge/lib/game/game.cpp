@@ -90,6 +90,7 @@ namespace xge
 		expr.styles = data.styles;
 		expr.sheets = data.sheets;
 		expr.nameRandom(data.randoms);
+		expr.lists = std::move(data.lists);
 		expr.writtenParticles = std::move(data.particles);
 		clock.done("lay out its states and scenes");
 		expr.init(clock, windowDesc, writtenVariables, variables, writtenStates, states, writtenObjects, objects, writtenWaves, writtenSounds, soundDescs, writtenPaths, paths);
@@ -1962,7 +1963,7 @@ namespace xge
 			parts.drives.remove(object.id);
 			if (Object::Swing* swing = parts.swings.find(object.id)) { swing->held = false; swing->done = 0.0f; }
 			if (Object::Sway* sway = parts.sways.find(object.id)) { sway->age = 0.0f; }
-			if (Object::Word* word = parts.words.find(object.id)) { word->draw(); }
+			if (Object::Word* word = parts.entries.has(object.id) ? nullptr : parts.words.find(object.id)) { word->draw(); }
 			if (Object::Sight* sight = parts.sights.find(object.id)) { sight->angle = sight->angleStart; sight->reach = sight->reachStart; }
 			if (Object::Flow* flow = parts.flows.find(object.id)) { flow->speed = flow->start; }
 			if (Object::Stream* stream = parts.streams.find(object.id))
@@ -2515,10 +2516,43 @@ namespace xge
 		return true;
 	}
 
+	bool Game::typeInto(Name group, Name sprite)
+	{
+		if (typedLetter == 0) { return false; }
+		bool taken = false;
+		for (Object& object : objects)
+		{
+			if (!object.named(group) || !isShown(object) || object.lookName() == sprite) { continue; }
+			const Object::Word* const word = objectParts.words.find(object.id);
+			if (!word || word->word.size() != 1 || !isSameWord(word->word, std::string_view(&typedLetter, 1))) { continue; }
+			taken = showLook(object, sprite) || taken;
+		}
+		return taken;
+	}
+
+	bool Game::spell(Name from, Name into, std::optional<int> row)
+	{
+		const Object* const speller = find(from);
+		const Object::Word* const spelled = speller ? objectParts.words.find(speller->id) : nullptr;
+		if (!spelled) { return false; }
+		const std::string word = spelled->word;
+		std::size_t at = 0;
+		for (Object& object : objects)
+		{
+			const Object::Word* const letter = object.named(into) ? objectParts.words.find(object.id) : nullptr;
+			if (!letter || (row && letter->row != *row)) { continue; }
+			object.isVisible = at < word.size();
+			giveWord(object, object.isVisible ? word.substr(at, 1) : std::string{});
+			++at;
+		}
+		return true;
+	}
+
 	bool Game::giveWord(Object& object, const std::string& word)
 	{
 		Object::Word* const holds = objectParts.words.find(object.id);
 		if (!holds) { return false; }
+		if (holds->word == word && holds->left == holds->length) { return true; }
 		holds->hold(word);
 		relabel(object);
 		static const Name length{ "length" };
@@ -2539,6 +2573,8 @@ namespace xge
 			bound->look = object.looks.shown;
 			bound->pieces = bound->look < bound->looks.size() ? bound->looks[bound->look] : std::vector<TextPiece>{};
 		}
+		// A look that says the same always, or is no text.
+		if (bound->pieces.empty()) { return; }
 		if (object.drawn.picture->kind != ShapeKind::Text)
 		{
 			return;
@@ -3533,10 +3569,22 @@ namespace xge
 	// is what is in this state and scene (and the game's own); a name
 	// by its path (room2.robots, playing.room2.robots.3) is that
 	// thing, wherever it is.
-	bool Game::considers(const Condition& condition, const Object& object) const
+	bool Game::considers(const Condition& condition, const Object& object)
 	{
 		return (inScope(object) || namedByPath(object, selfIn(condition, condition.filterObject)))
-			&& (condition.sprite.empty() || object.lookName() == condition.sprite);
+			&& (condition.sprite.empty() || object.lookName() == condition.sprite)
+			&& (!condition.word || isWord(*condition.word, object));
+	}
+
+	bool Game::isWord(const Condition::Word& wanted, const Object& object)
+	{
+		const Object::Word* const holds = objectParts.words.find(object.id);
+		if (!holds) { return false; }
+		if (wanted.among) { return isAmong(wanted.among, holds->word); }
+		if (wanted.object.empty()) { return isSameWord(holds->word, wanted.text); }
+		const Object* const other = find(wanted.object);
+		const Object::Word* const theirs = other ? objectParts.words.find(other->id) : nullptr;
+		return theirs && isSameWord(holds->word, theirs->word);
 	}
 
 	// The number compared with: as it was at load, or, when it names

@@ -12,24 +12,24 @@
 
   <xsl:variable name="worded" select="$kinds[words][@copies]" />
 
-  <xsl:template match="group/words | object/words" mode="knows"><xsl:if test="not(../@copies) and word[2]">of a thing that is not made while the game runs</xsl:if></xsl:template>
+  <xsl:template match="group/words | object/words" mode="knows"></xsl:template>
   <xsl:template match="words/word" mode="knows" />
   <xsl:template match="text/word" mode="knows"><xsl:if test="not(ancestor::*[self::object or self::group][1][words or entry])">of a thing that has none</xsl:if></xsl:template>
   <!-- one that is there from the start has one -->
   <xsl:template match="*" mode="word-held" />
   <xsl:template match="*[words][not(@copies)]" mode="word-held">
     <xsl:param name="indent" />
-    <xsl:value-of select="concat($indent, &quot;word: '&quot;, normalize-space(words/word), &quot;',&#10;&quot;)" />
+    <xsl:value-of select="concat($indent, 'word: ')" /><xsl:apply-templates select="." mode="first-word" /><xsl:text>,&#10;</xsl:text>
   </xsl:template>
   <xsl:template match="*" mode="word-back" />
   <xsl:template match="*[words or entry][not(@copies)]" mode="word-back">
     <xsl:param name="it" />
     <xsl:param name="indent" />
-    <xsl:value-of select="concat($indent, $it, &quot;.word = '&quot;, normalize-space(words/word), &quot;';&#10;&quot;)" />
+    <xsl:value-of select="concat($indent, $it, '.word = ')" /><xsl:apply-templates select="." mode="first-word" /><xsl:text>;&#10;</xsl:text>
   </xsl:template>
   <xsl:template match="input/letters" mode="knows"><xsl:if test="../@on">that go on, or do something when let go</xsl:if></xsl:template>
   <xsl:template match="action/type" mode="knows">
-    <xsl:if test="//trigger[@action = current()/../@name][not(parent::input)]">that something else than a key does</xsl:if>
+    <xsl:if test="//trigger[@action = current()/../@name][not(parent::input or ancestor::action/type)]">that something else than a key does</xsl:if>
   </xsl:template>
   <xsl:template match="type/@class" mode="knows"><xsl:if test="not(. = $worded/@class)">that has no words</xsl:if></xsl:template>
 
@@ -65,6 +65,8 @@
     <xsl:text>, letter)</xsl:text>
   </xsl:template>
   <xsl:template match="type" mode="function-of">
+    <xsl:if test="//type[@group]"><xsl:call-template name="show-letter-function" /></xsl:if>
+    <xsl:if test="//type[@class]">
     <xsl:text>
 // Takes a letter off the front of a word: the one begun, or else the lowest that
 // starts with it. The letters left stay where they were. Whether a word took it.
@@ -80,5 +82,6 @@ function type(things, letter) {
   return true;
 }
 </xsl:text>
+    </xsl:if>
   </xsl:template>
 </xsl:stylesheet>

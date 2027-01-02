@@ -505,7 +505,7 @@ const asked = {
   },
   reads(name) {
     const { thing } = find(name) ?? {};
-    return thing?.reading ? readOf(thing.reading) : thing && lookOf(thing).words?.();
+    return thing?.reading ? readOf(thing.reading) : thing && lookOf(thing).words?.(thing);
   },
   holder(name) {
     const { thing } = find(name) ?? {};

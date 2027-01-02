@@ -219,7 +219,7 @@
   </xsl:template>
   <xsl:template name="numbers-again">
     <xsl:variable name="here" select="." />
-    <xsl:if test="count(. | $wordy-changing) = count($wordy-changing)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.word = </xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="normalize-space(words/word)" /></xsl:call-template><xsl:text>;&#10;</xsl:text></xsl:if>
+    <xsl:if test="count(. | $wordy-changing) = count($wordy-changing)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.word = </xsl:text><xsl:apply-templates select="." mode="first-word" /><xsl:text>;&#10;</xsl:text></xsl:if>
     <xsl:variable name="names" select="@name | parent::group/@name" />
     <xsl:variable name="thing" select=". | parent::group" />
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>

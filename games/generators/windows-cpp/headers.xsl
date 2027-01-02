@@ -14,8 +14,9 @@
     extension-element-prefixes="exsl">
 
   <xsl:variable name="headers-listed">
-    <header name="algorithm" of="all_of any_of clamp copy copy_if count count_if equal fill find find_if for_each max max_element min minmax min_element minmax_element lower_bound none_of remove_if reverse rotate shuffle sort stable_sort transform unique" />
+    <header name="algorithm" of="all_of any_of binary_search clamp copy copy_if count count_if equal fill find find_if for_each max max_element min minmax min_element minmax_element lower_bound none_of remove_if reverse rotate shuffle sort stable_sort transform unique" />
     <header name="array" of="array" />
+    <header name="cctype" of="toupper" />
     <header name="cmath" of="abs asin atan2 ceil cos exp exp2 expm1 floor fmod hypot copysign llround log lround pow remainder round sin sqrt tan trunc" />
     <header name="compare" of="strong_ordering partial_ordering weak_ordering" />
     <header name="cstdint" of="int64_t uint8_t uint32_t uint64_t" />
@@ -26,7 +27,7 @@
     <header name="iomanip" of="quoted" />
     <header name="iostream" of="cerr cin cout" />
     <header name="istream" of="istream" />
-    <header name="iterator" of="back_inserter distance next prev" />
+    <header name="iterator" of="back_inserter distance istream_iterator next prev" />
     <header name="limits" of="numeric_limits" />
     <header name="list" of="list" />
     <header name="map" of="map" />

@@ -146,6 +146,7 @@
   <xsl:include href="verbs/track.xsl" />
   <xsl:include href="verbs/type.xsl" />
   <xsl:include href="entry.xsl" />
+  <xsl:include href="letters.xsl" />
   <xsl:include href="verbs/undo.xsl" />
   <xsl:include href="verbs/wrap.xsl" />
   <xsl:include href="wrap.xsl" />
@@ -176,6 +177,7 @@
       <file path="{$name}.html" />
       <license path="LICENSE" from="LICENSE" />
       <xsl:for-each select="$fonts"><embedded path="{.}" /></xsl:for-each>
+      <xsl:for-each select="/game/lists/list/path"><embedded path="{normalize-space(.)}" /></xsl:for-each>
     </generated>
   </xsl:template>
 </xsl:stylesheet>

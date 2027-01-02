@@ -17,7 +17,7 @@
   <xsl:variable name="written-rows" select="$grids[not(ancestor::map)][count(sprite) = 1]/sprite[text/*[self::number or self::word[not(ancestor::*[@copies])] or self::place]]/.." />
 
   <!-- those with several looks, some of them words -->
-  <xsl:variable name="written-looks" select="$grids[@many][not(ancestor::map)][sprite[2]][sprite/text/*[self::number]]" />
+  <xsl:variable name="written-looks" select="$grids[@many][not(ancestor::map)][sprite[2]][sprite/text/*[self::number or self::word]]" />
   <!-- and rows that each say something else -->
   <xsl:variable name="worded-rows" select="$grids[@many][rows][not(columns or sprite[2])][sprite/text][not(row[not(sprite/text/content)]) and count(row) = rows][not(row/sprite/*/*[not(self::content)] or row/sprite/*/@*)]" />
 
@@ -43,7 +43,7 @@
   <xsl:template match="text/number" mode="knows">
     <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
     <xsl:variable name="part" select="substring-after(normalize-space(.), '.')" />
-    <xsl:if test="$part != 'length' and $count = '' and not(self or scene and count(*) = 1) and not($holders[@name = substring-before(normalize-space(current()), '.')][$part = 'held' or $part = 'cards' or $part = 'hidden' or $part = 'worth' and holds/counts or $part = 'deadwood' and holds/score/melds or $part = 'pattern' and holds/score[not(melds)]]) and not($part = '@scene' and $objects[@name = substring-before(normalize-space(current()), '.')]) and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
+    <xsl:if test="$part != 'length' and $count = '' and not(/game/variables/variable/@name = normalize-space(current())) and not(self or scene and count(*) = 1) and not($holders[@name = substring-before(normalize-space(current()), '.')][$part = 'held' or $part = 'cards' or $part = 'hidden' or $part = 'worth' and holds/counts or $part = 'deadwood' and holds/score/melds or $part = 'pattern' and holds/score[not(melds)]]) and not($part = '@scene' and $objects[@name = substring-before(normalize-space(current()), '.')]) and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
   </xsl:template>
 
   <!-- <place />: which of its rows it is -->
@@ -87,7 +87,7 @@
     <xsl:call-template name="number-name">
       <xsl:with-param name="name">
         <xsl:value-of select="$name" />
-        <xsl:if test="//*[self::color or self::background][normalize-space(.) = $name] or $states//group[@class = $name][not(@name = $name)]">Style</xsl:if>
+        <xsl:if test="//*[self::color or self::background][normalize-space(.) = $name] or $states//group[@class = $name][not(@name = $name)] or $states//group[@name = concat($name, 's')]">Style</xsl:if>
       </xsl:with-param>
     </xsl:call-template>
   </xsl:template>

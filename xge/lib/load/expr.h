@@ -60,6 +60,8 @@ namespace xge
 		// The game's random numbers, by the ways it names: known by their
 		// names from here on, and drawn from once started.
 		void nameRandom(const std::vector<RandomWay>& ways);
+		std::vector<WordList> lists;   // the game's <lists>
+		SharedWords listNamed(const std::string& name, const std::string& where) const;
 		// All of them from this seed, but those with one of their own.
 		void startRandom(unsigned int seed);
 		// A new game: those with a seed of their own from it again.
@@ -188,6 +190,7 @@ namespace xge
 		// What a <condition> tests, made ready (with its <all> or <any>'s
 		// checks, each made the same way), checked against the objects.
 		Condition makeTest(const WrittenCondition& writtenCondition, const std::string& where, const std::string& owner, const std::vector<Object>& objects);
+		Condition::Word makeWord(const WrittenCondition::Word& written, const std::string& asked, const std::string& where, const std::vector<Object>& objects);
 		Condition makeTestHere(const WrittenCondition& writtenCondition, const std::string& where, const std::string& owner, const std::vector<Object>& objects);
 		// makeTestHere's checks: what a test names (what it sees and what is in
 		// the way, a look, a distance, a variable) is something the game has.

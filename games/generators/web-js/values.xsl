@@ -185,7 +185,7 @@
   </xsl:template>
 
   <!-- Whatever draws a number at random. -->
-  <xsl:variable name="chances" select="//random[not(parent::game or @from)] | $unseeded-randoms | //spawn/free | //wander | //hole/rough | $thinks" />
+  <xsl:variable name="chances" select="//random[not(parent::game or @from)] | $unseeded-randoms | //spawn/free | //wander | //hole/rough | $drawn-words | $thinks" />
 
   <!-- What draws from the twister with a seed: a demo, and those that name it. -->
   <xsl:variable name="twisted" select="$demo[$chances][not($own-usual)] | $usual-random[@method = 'twister'][seed] | $named-randoms[@method = 'twister']" />

@@ -314,6 +314,36 @@ namespace xge
 			&& std::any_of(objects.begin(), objects.end(), [&](const Object& object) { return object.inGroup(name); });
 	}
 
+	bool holdsWord(const Checking& checking, Name name)
+	{
+		return std::any_of(checking.objects.begin(), checking.objects.end(), [&](const Object& object) { return object.name == name && checking.parts.words.has(object.id); });
+	}
+
+	void checkLetters(const Checking& checking, Name group, bool inRows, const std::string& tag)
+	{
+		checkObject(checking, group, tag, "group");
+		for (const Object& object : checking.objects)
+		{
+			if (!object.named(group)) { continue; }
+			const Object::Word* const word = checking.parts.words.find(object.id);
+			if (!word) { throw std::runtime_error(checking.where + ": " + tag + ": '" + object.name + "' has no <words /> to hold a letter"); }
+			if (inRows && word->row == 0) { throw std::runtime_error(checking.where + ": " + tag + " > <row>: '" + group + "' is not laid out in <columns> and <rows>"); }
+		}
+	}
+
+	void checkMembersLook(const Checking& checking, Name group, Name sprite, const std::string& tag)
+	{
+		for (const Object& object : checking.objects)
+		{
+			if (!object.named(group)) { continue; }
+			const auto looks = object.looks.all();
+			if (std::none_of(looks.begin(), looks.end(), [&](const Object::Look& look) { return look.name == sprite; }))
+			{
+				throw std::runtime_error(checking.where + ": " + tag + ": '" + object.name + "' has no look '" + sprite + "'");
+			}
+		}
+	}
+
 	void refuseGroupOwner(const Checking& checking, const std::string& owner, const std::string& tag)
 	{
 		if (!isGroup(checking.objects, owner)) { return; }

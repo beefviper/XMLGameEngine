@@ -1,0 +1,567 @@
+<!-- thaw.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  Thaw, an original word game: a winter word is hidden, and a snowman
+  stands in the cold of the morning. A letter that is in the word is shown
+  wherever it stands; one that is not warms the day, and the sun climbs.
+  Seven wrong letters, and there is a hat in a puddle.
+
+  The letter keys guess, 1 starts, Space plays again, Pause pauses.
+
+  How it is written:
+  * The word is drawn by an object never seen, and a <spell> lays it over
+    a row of eight letters as the game starts; those past its end go out of
+    play. A letter of the row is a line until it takes the look shown.
+  * A letter key's <type group="alphabet"> darkens that letter, and is
+    refused if it is dark already, so a letter tried twice costs nothing.
+    The <type group="row"> after it shows the letter wherever it is, and is
+    refused if it is nowhere, which leaves it a miss.
+  * A miss gives the snowman its next look, by the warmth of the day.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="Thaw">
+    <width>640</width>
+    <height>480</height>
+    <background>darkblue</background>
+  </window>
+  <variables>
+    <variable name="misses">7</variable>
+    <variable name="climb">28</variable>
+  </variables>
+  <lists>
+    <list name="winter">
+      <word>BLANKET</word><word>BLIZZARD</word><word>BOOTS</word><word>BRANCH</word><word>CANDLE</word><word>CARROT</word><word>CEDAR</word>
+      <word>CHIMNEY</word><word>CLOUDS</word><word>COCOA</word><word>COTTAGE</word><word>FEATHER</word><word>FINCH</word><word>FIREWOOD</word>
+      <word>FLURRY</word><word>FOREST</word><word>FROSTY</word><word>FROZEN</word><word>GLACIER</word><word>GLOVES</word><word>HOLLY</word>
+      <word>ICICLE</word><word>IGLOO</word><word>JANUARY</word><word>KETTLE</word><word>LANTERN</word><word>MITTENS</word><word>MORNING</word>
+      <word>MOUNTAIN</word><word>MUFFLER</word><word>NORTHERN</word><word>ORCHARD</word><word>OUTSIDE</word><word>PENGUIN</word><word>PILLOW</word>
+      <word>PORRIDGE</word><word>POWDER</word><word>QUILT</word><word>REINDEER</word><word>ROBIN</word><word>SCARF</word><word>SHOVEL</word>
+      <word>SKATES</word><word>SLEIGH</word><word>SLIPPER</word><word>SNOWBALL</word><word>SNOWFALL</word><word>SNOWSHOE</word><word>SPARROW</word>
+      <word>SPRUCE</word><word>STOCKING</word><word>STOVE</word><word>SUNRISE</word><word>SWEATER</word><word>THICKET</word><word>TOBOGGAN</word>
+      <word>TURNIP</word><word>VALLEY</word><word>WALNUT</word><word>WEATHER</word><word>WHISTLE</word><word>WINDOW</word><word>WINTER</word>
+      <word>WOODLAND</word><word>WOOLLEN</word>
+    </list>
+  </lists>
+  <styles>
+    <style name="banner"><size>64</size><color>white</color><font><pixel /></font></style>
+    <style name="prompt"><size>16</size><font><pixel /></font></style>
+    <style name="help"><size>8</size><color>lightgrey</color><font><pixel /></font></style>
+    <style name="letter"><size>32</size><font><pixel /></font></style>
+    <style name="alphabet"><size>24</size><font><pixel /></font></style>
+  </styles>
+  <states>
+    <objects>
+      <!-- the day: the sun climbs behind the snow as it warms -->
+      <object name="sun">
+        <sprite><circle><radius>28</radius><color>gold</color></circle></sprite>
+        <position><x>236</x><y>340</y></position>
+      </object>
+      <object name="snow">
+        <sprite><rectangle><width>640</width><height>150</height><color>white</color></rectangle></sprite>
+        <position><x>0</x><y>330</y></position>
+      </object>
+      <object name="snowman">
+        <sprite name="cold"><bitmap from="cold" /></sprite>
+        <sprite name="warm1"><bitmap from="warm1" /></sprite>
+        <sprite name="warm2"><bitmap from="warm2" /></sprite>
+        <sprite name="warm3"><bitmap from="warm3" /></sprite>
+        <sprite name="warm4"><bitmap from="warm4" /></sprite>
+        <sprite name="warm5"><bitmap from="warm5" /></sprite>
+        <sprite name="warm6"><bitmap from="warm6" /></sprite>
+        <sprite name="gone"><bitmap from="gone" /></sprite>
+        <position><x>40</x><y>140</y></position>
+      </object>
+      <object name="again">
+        <sprite><text style="prompt"><content>SPACE TO PLAY AGAIN</content></text></sprite>
+        <position><x>312</x><y>190</y></position>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+
+    <state name="title">
+      <objects>
+        <object name="title">
+          <sprite><text style="banner"><content>THAW</content></text></sprite>
+          <position><x>312</x><y>60</y></position>
+        </object>
+        <group name="help">
+          <rows>3</rows>
+          <padding><y>12</y></padding>
+          <sprite><text style="help" /></sprite>
+          <position><x>312</x><y>160</y></position>
+          <row number="1"><sprite><text><content>GUESS THE WORD, A LETTER AT A TIME</content></text></sprite></row>
+          <row number="2"><sprite><text><content>A WRONG ONE WARMS THE DAY</content></text></sprite></row>
+          <row number="3"><sprite><text><content>SEVEN, AND THE SNOWMAN IS GONE</content></text></sprite></row>
+        </group>
+        <object name="start">
+          <sprite><text style="prompt"><content>1 TO START</content><color>darkblue</color></text></sprite>
+          <position><x>312</x><y>400</y></position>
+        </object>
+      </objects>
+      <shows><show object="sun" /><show object="snow" /><show object="snowman" /></shows>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+    </state>
+
+    <state name="playing">
+      <objects>
+        <object name="day">
+          <actions>
+            <!-- a letter key: once for each letter -->
+            <action name="letter">
+              <type group="alphabet" sprite="tried" />
+              <set variable="day.missed">1</set>
+              <trigger object="day" action="guess" />
+              <condition object="day" variable="missed"><equal>1</equal><trigger object="day" action="warm" /></condition>
+            </action>
+            <action name="guess">
+              <type group="row" sprite="shown" />
+              <set variable="day.missed">0</set>
+              <play sound="found" />
+            </action>
+            <action name="warm">
+              <inc variable="day.warmth" />
+              <set variable="sun.y"><subtract><value>sun.y</value><value>climb</value></subtract></set>
+              <play sound="drip" />
+              <condition>
+                <condition object="day" variable="warmth"><equal>1</equal><become object="snowman" sprite="warm1" /></condition>
+                <condition object="day" variable="warmth"><equal>2</equal><become object="snowman" sprite="warm2" /></condition>
+                <condition object="day" variable="warmth"><equal>3</equal><become object="snowman" sprite="warm3" /></condition>
+                <condition object="day" variable="warmth"><equal>4</equal><become object="snowman" sprite="warm4" /></condition>
+                <condition object="day" variable="warmth"><equal>5</equal><become object="snowman" sprite="warm5" /></condition>
+                <condition object="day" variable="warmth"><equal>6</equal><become object="snowman" sprite="warm6" /></condition>
+                <otherwise><become object="snowman" sprite="gone" /></otherwise>
+              </condition>
+            </action>
+          </actions>
+          <variables>
+            <variable name="warmth">0</variable>
+            <variable name="missed">0</variable>
+          </variables>
+        </object>
+        <object name="secret">
+          <sprite><text style="letter"><word /></text></sprite>
+          <position><x>0</x><y>0</y></position>
+          <words list="winter" />
+          <hidden />
+        </object>
+        <group name="row">
+          <columns>8</columns>
+          <rows>1</rows>
+          <padding><x>8</x></padding>
+          <sprite name="unknown"><bitmap from="line" /></sprite>
+          <sprite name="shown"><text style="letter"><word /></text></sprite>
+          <position><x>312</x><y>70</y></position>
+          <words />
+        </group>
+        <object name="abc">
+          <sprite><text style="alphabet"><word /></text></sprite>
+          <position><x>0</x><y>0</y></position>
+          <words><word>ABCDEFGHIJKLMNOPQRSTUVWXYZ</word></words>
+          <hidden />
+        </object>
+        <group name="alphabet">
+          <columns>13</columns>
+          <rows>2</rows>
+          <padding><x>40</x><y>40</y></padding>
+          <sprite name="fresh"><text style="alphabet"><word /><color>darkblue</color></text></sprite>
+          <sprite name="tried"><text style="alphabet"><word /><color>lightgrey</color></text></sprite>
+          <position><x>68</x><y>388</y></position>
+          <words />
+        </group>
+      </objects>
+      <shows><show object="sun" /><show object="snow" /><show object="snowman" /></shows>
+      <inputs>
+        <input><letters /><trigger object="day" action="letter" /></input>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition on="start">
+          <spell object="secret" into="row" />
+          <spell object="abc" into="alphabet" />
+        </condition>
+        <condition object="row" sprite="unknown" total="count">
+          <equal>0</equal>
+          <play sound="saved" />
+          <push state="saved" />
+        </condition>
+        <condition object="day" variable="warmth">
+          <atleast>misses</atleast>
+          <become object="row" sprite="shown" />
+          <play sound="melted" />
+          <push state="melted" />
+        </condition>
+      </conditions>
+    </state>
+
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="letter"><content>PAUSED</content></text></sprite>
+          <position><x><centered /></x><y><centered /></y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+
+    <state name="saved">
+      <objects>
+        <object name="message">
+          <sprite><text style="prompt"><content>THE SNOWMAN STAYS</content><color>gold</color></text></sprite>
+          <position><x>312</x><y>130</y></position>
+        </object>
+      </objects>
+      <shows>
+        <show state="playing" />
+        <show object="again" />
+      </shows>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+    <state name="melted" from="saved">
+      <objects>
+        <object name="message">
+          <sprite><text style="prompt"><content>A HAT IN A PUDDLE</content><color>orange</color></text></sprite>
+        </object>
+      </objects>
+    </state>
+  </states>
+  <sounds>
+    <sound name="found" wave="triangle"><volume>0.5</volume><note pitch="E5">0.06</note><note pitch="A5">0.1</note></sound>
+    <sound name="drip"><volume>0.5</volume><note pitch="A5">0.03</note><note pitch="D5">0.05</note></sound>
+    <sound name="saved">
+      <note pitch="G4">0.12</note>
+      <note pitch="C5">0.12</note>
+      <note pitch="E5">0.12</note>
+      <note pitch="G5">0.3</note>
+    </sound>
+    <sound name="melted" wave="triangle">
+      <note pitch="E4">0.2</note>
+      <note pitch="D4">0.2</note>
+      <note pitch="C4">0.5</note>
+    </sound>
+  </sounds>
+  <pictures>
+    <!-- where a letter is still to come -->
+    <bitmap name="line">
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>........</row>
+      <row>*******.</row>
+      <scale>4</scale>
+      <color>white</color>
+    </bitmap>
+    <bitmap name="cold">
+      <row>..........................</row>
+      <row>...........kkkk...........</row>
+      <row>...........kkkk...........</row>
+      <row>...........kkkk...........</row>
+      <row>...........rrrr...........</row>
+      <row>.........kkkkkkkk.........</row>
+      <row>..........wwwwws..........</row>
+      <row>.........wwwwwwws.........</row>
+      <row>.........wwkwwkws.........</row>
+      <row>.........wwwwooos.........</row>
+      <row>....nn....wwwwws....nn....</row>
+      <row>......n..wrrrrrrs..n......</row>
+      <row>.......nnwwwwwwrsnn.......</row>
+      <row>........wwwwkwwrss........</row>
+      <row>........wwwwwwwwws........</row>
+      <row>........wwwwwwwwss........</row>
+      <row>.........wwwkwwss.........</row>
+      <row>.........wsssssss.........</row>
+      <row>.......wwwwwwwwwsss.......</row>
+      <row>......wwwwwwwwwwwsss......</row>
+      <row>......wwwwwwwwwwwwss......</row>
+      <row>......wwwwwwwwwwwwss......</row>
+      <row>......wwwwwwwwwwwwss......</row>
+      <row>......wwwwwwwwwwwsss......</row>
+      <row>.......wwwwwwwwwsss.......</row>
+      <row>........wwwwwwwwss........</row>
+      <row>..........ssssss..........</row>
+      <row>..........................</row>
+      <scale>8</scale>
+      <color char="k">black</color>
+      <color char="n">brown</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
+      <color char="s">lightgrey</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="warm1">
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>...........kkkk...........</row>
+      <row>...........kkkk...........</row>
+      <row>...........kkkk...........</row>
+      <row>...........rrrr...........</row>
+      <row>.........kkkkkkkk.........</row>
+      <row>..........wwwwwss.........</row>
+      <row>.........wwwwwwws.........</row>
+      <row>.........wwkwwkws.........</row>
+      <row>..........wwwooo..........</row>
+      <row>....nn....rrrrrrs....nn...</row>
+      <row>......nnnwwwwwwrssnnn.....</row>
+      <row>........wwwwwkwrws........</row>
+      <row>........wwwwwwwwwss.......</row>
+      <row>........wwwwwwwwss........</row>
+      <row>.........wwwwkwwss........</row>
+      <row>........wwssssssss........</row>
+      <row>.......wwwwwwwwwsss.......</row>
+      <row>......wwwwwwwwwwwsss......</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>......wwwwwwwwwwwwss......</row>
+      <row>......wwwwwwwwwwwsss......</row>
+      <row>.......wwwwwwwwwsss.......</row>
+      <row>..........ssssss..........</row>
+      <row>........bbbbbbbbbb........</row>
+      <scale>8</scale>
+      <color char="b">cyan</color>
+      <color char="k">black</color>
+      <color char="n">brown</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
+      <color char="s">lightgrey</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="warm2">
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>...........kkkk...........</row>
+      <row>...........kkkk...........</row>
+      <row>...........kkkk...........</row>
+      <row>...........rrrr...........</row>
+      <row>.........kkkkkkkk.........</row>
+      <row>..........wwwwwws.........</row>
+      <row>..........wkwwkws.........</row>
+      <row>..........wwwooos.........</row>
+      <row>...........sssss..........</row>
+      <row>.......nnwrrrrrrssnn......</row>
+      <row>....nnn.wwwwwkwrws..nnn...</row>
+      <row>........wwwwwwwrwss.......</row>
+      <row>........wwwwwwwwss........</row>
+      <row>.........wwwwkwwss........</row>
+      <row>........wwwsssswws........</row>
+      <row>......wwwwwwwwwwwsss......</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>......wwwwwwwwwwwsss......</row>
+      <row>.......wwwwwwwwwwss.......</row>
+      <row>.........ssssssss.........</row>
+      <row>......bbbbbbbbbbbbbb......</row>
+      <scale>8</scale>
+      <color char="b">cyan</color>
+      <color char="k">black</color>
+      <color char="n">brown</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
+      <color char="s">lightgrey</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="warm3">
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>.............kkkk.........</row>
+      <row>.............kkkk.........</row>
+      <row>............kkkk..........</row>
+      <row>............rrrr..........</row>
+      <row>..........kkkkkkkk........</row>
+      <row>..........wwwwwws.........</row>
+      <row>..........wwkwwks.........</row>
+      <row>...........wwwooo.........</row>
+      <row>.........wrrrrrrs.........</row>
+      <row>......nnnwwwwkwwrsnnn.....</row>
+      <row>....nn..wwwwwwwwrss..nn...</row>
+      <row>........wwwwwwwwwss.......</row>
+      <row>.........wwwwkwwss........</row>
+      <row>.......wwwwwsswwwss.......</row>
+      <row>......wwwwwwwwwwwsss......</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>.......wwwwwwwwwwss.......</row>
+      <row>.........ssssssss.........</row>
+      <row>.....bbbbbbbbbbbbbbbb.....</row>
+      <scale>8</scale>
+      <color char="b">cyan</color>
+      <color char="k">black</color>
+      <color char="n">brown</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
+      <color char="s">lightgrey</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="warm4">
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>.............kkkk.........</row>
+      <row>.............kkkk.........</row>
+      <row>............kkkk..........</row>
+      <row>............rrrr..........</row>
+      <row>..........kkkkkkkk........</row>
+      <row>..........wwwwwws.........</row>
+      <row>..........wwkwwkss........</row>
+      <row>...........wwwooo.........</row>
+      <row>..........rrrrrr..........</row>
+      <row>.......nnwwwwwwwss.nn.....</row>
+      <row>......n.wwwwwkwwrss..n....</row>
+      <row>....nn..wwwwwwwwrss...nn..</row>
+      <row>.........wwwwkwwss........</row>
+      <row>.......wwwwwwwwwwss.......</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>......wwwwwwwwwwwsss......</row>
+      <row>......bbbssssssssbbb......</row>
+      <row>...bbbbbbbbbbbbbbbbbbbb...</row>
+      <scale>8</scale>
+      <color char="b">cyan</color>
+      <color char="k">black</color>
+      <color char="n">brown</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
+      <color char="s">lightgrey</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="warm5">
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>.............kkkk.........</row>
+      <row>.............kkkk.........</row>
+      <row>............kkkk..........</row>
+      <row>............rrrr..........</row>
+      <row>..........kkkkkkkk........</row>
+      <row>...........wwwwwss........</row>
+      <row>...........wkwwkws........</row>
+      <row>...........wwwooo.........</row>
+      <row>.........wwrrrrrrs........</row>
+      <row>........wwwwwkwwrss.......</row>
+      <row>........wwwwwwwwrss.......</row>
+      <row>.........wsssksss.........</row>
+      <row>......wwwwwwwwwwwsss......</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>......wwwwwwwwwwwsss......</row>
+      <row>.....bbbssssssssssbbb.....</row>
+      <row>..bbbbbbbbbbbbbbbbbbbbbb..</row>
+      <scale>8</scale>
+      <color char="b">cyan</color>
+      <color char="k">black</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
+      <color char="s">lightgrey</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="warm6">
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>.............kkkk.........</row>
+      <row>.............kkkk.........</row>
+      <row>............kkkk..........</row>
+      <row>............rrrr..........</row>
+      <row>..........kkkkkkkk........</row>
+      <row>...........wwwwwws........</row>
+      <row>...........wkwwkss........</row>
+      <row>..........wrrrooo.........</row>
+      <row>........wwwwwkwwrss.......</row>
+      <row>........wwwwwwwwrss.......</row>
+      <row>........wwssskssss........</row>
+      <row>.....wwwwwwwwwwwwssss.....</row>
+      <row>....wwwwwwwwwwwwwwwsss....</row>
+      <row>.....wwwwwwwwwwwwwsss.....</row>
+      <row>...bbbbbssssssssssbbbbb...</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <scale>8</scale>
+      <color char="b">cyan</color>
+      <color char="k">black</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
+      <color char="s">lightgrey</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="gone">
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........................</row>
+      <row>..........kkkk............</row>
+      <row>..........kkkk............</row>
+      <row>..........kkkk............</row>
+      <row>..........rrrr............</row>
+      <row>....rrr.kkkkkkkk..oooo....</row>
+      <row>.bbbbbbbbbbbbbbbbbbbbbbbb.</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbb</row>
+      <scale>8</scale>
+      <color char="b">cyan</color>
+      <color char="k">black</color>
+      <color char="o">orange</color>
+      <color char="r">red</color>
+    </bitmap>
+  </pictures>
+</game>

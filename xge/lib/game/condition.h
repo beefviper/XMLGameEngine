@@ -6,6 +6,7 @@
 #pragma once
 
 #include "game/command.h"
+#include "game/wordlist.h"
 
 #include <optional>
 #include <string>
@@ -62,6 +63,15 @@ namespace xge
 		std::string variableName;
 		std::string total;    // total="...": "" (each object), count, sum, highest, lowest
 		std::string sprite;   // sprite="...": only those showing this look
+		// word="you": what its word has to be, one of the three: this text,
+		// the word of that object, or one of that <list>.
+		struct Word
+		{
+			std::string text;
+			std::string object;
+			std::string list;
+		};
+		std::optional<Word> word;
 		// The places its things have to be in, all of them: each is a
 		// condition that says `where`, and whose test is of the distance, of
 		// how many are touched, or of how many of the nearest are kept.
@@ -129,6 +139,15 @@ namespace xge
 		Name variableName;
 		Total total{ Total::None };
 		Name sprite;     // only those showing this look
+		// WrittenCondition::word, its list found.
+		struct Word
+		{
+			std::string text;
+			Name object;
+			std::string list;
+			SharedWords among;
+		};
+		std::optional<Word> word;
 		// WrittenCondition::places, `where` (here `place`), `past` and `cells`.
 		std::vector<Condition> places;
 		WrittenCondition::Where place{ WrittenCondition::Where::None };

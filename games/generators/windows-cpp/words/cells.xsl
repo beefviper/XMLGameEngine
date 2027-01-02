@@ -29,7 +29,7 @@
   <!-- lists that change as the game is played -->
   <xsl:variable name="comings" select="$copied or $seen-holders or $maps and (//spawn or //despawn or //grow or //merge or //undo or //fill or //trail or $maps/@in or $landings or //action[put or place])" />
   <!-- something is drawn at random -->
-  <xsl:variable name="chances" select="//random[not(parent::game or @from)] | $unseeded-randoms | //spawn/free | $looking-ahead | //wander | //words[../@copies]" />
+  <xsl:variable name="chances" select="//random[not(parent::game or @from)] | $unseeded-randoms | //spawn/free | $looking-ahead | //wander | //words[../@copies or @list]" />
   <!-- rules of what one that steps comes at -->
   <xsl:variable name="met-back" select="$maps/*/collisions/collision[not(@edge)][not(@class or @object) or @class = $steppers/@class or @object = $steppers/@name]" />
 

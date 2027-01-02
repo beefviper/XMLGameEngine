@@ -97,7 +97,7 @@ namespace xge
 				look.name = writtenLook.name;
 				std::shared_ptr<const Turnable> turned;
 				look.picture = buildPicture(writtenLook, where + " > <sprite name=\"" + writtenLook.name + "\">", &look.bitmap,
-					writtenObject.writtenHeading ? &turned : nullptr);
+					writtenObject.writtenHeading ? &turned : nullptr, &writtenObject);
 				if (turned) { look.turnables = { turned }; }
 				look.outline = outlineOf(look.bitmap);
 				if (!writtenLook.frames.empty())
@@ -1060,17 +1060,17 @@ namespace xge
 			field.drawingColor = colorFromName(written.drawing);
 			field.fuseColor = colorFromName(written.fuse);
 		}
-		if (!writtenObject.words.empty())
+		if (writtenObject.words)
 		{
-			for (const std::string& word : writtenObject.words)
-			{
-				if (word.empty() || !std::all_of(word.begin(), word.end(), [](char c) { return c >= 'A' && c <= 'Z'; }))
-				{
-					throw std::runtime_error(where + " > <words>: '" + word + "' is not a word of the capitals A to Z, the letters a key types");
-				}
-			}
+			const WrittenObject::WrittenWords& written = *writtenObject.words;
 			Object::Word& word = parts->words.add(object.id, parts->orderOf(object.id), {});
-			word.list = writtenObject.words;
+			word.row = writtenObject.cell.row;
+			if (!written.list.empty()) { word.list = listNamed(written.list, where + " > <words>"); }
+			else if (!written.words.empty())
+			{
+				try { word.list = wordsOf(written.words); }
+				catch (const std::runtime_error& error) { throw std::runtime_error(where + " > <words>: " + error.what()); }
+			}
 			word.draw();
 		}
 		if (writtenObject.entry) { buildEntry(writtenObject, object, where); }

@@ -76,6 +76,12 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- about one thing that is always there, and asks nothing of it -->
+  <xsl:template match="conditions/condition[@object][count(@*) = 1][not(atleast or atmost or above or below or equal or unequal or remaining or any or condition or otherwise or first or sees or seen or distance)]" mode="knows" priority="7">
+    <xsl:if test="not(@object = $objects[not(ancestor::map)][count(. | $dying) != count($dying)]/@name)">of what may be out of play, and nothing more</xsl:if>
+  </xsl:template>
+  <xsl:template match="conditions/condition[@object][count(@*) = 1][not(atleast or atmost or above or below or equal or unequal or remaining or any or condition or otherwise or first or sees or seen or distance)]" mode="test" priority="7" />
+
   <!-- <condition on="start"> of nothing: once, as its state or its scene begins -->
   <xsl:variable name="begun" select="($states | $states/scenes/scene)/conditions[condition[@on = 'start'][not(@object or @class)]]" />
   <xsl:template match="condition/@on" mode="knows" />
@@ -373,7 +379,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
       <xsl:otherwise>
         <xsl:call-template name="when">
           <xsl:with-param name="test" select="$test" />
-          <xsl:with-param name="commands" select="@on[not(../@object or ../@class)] | *[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance)]" />
+          <xsl:with-param name="commands" select="@on[not(../@object or ../@class)] | *[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::among or self::same)]" />
           <xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="word" select="$word" />
         </xsl:call-template>
       </xsl:otherwise>
@@ -496,7 +502,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
     <xsl:variable name="group" select="$grids[@name = current()/@object or @class = current()/@class]" />
     <xsl:variable name="type"><xsl:apply-templates select="$group" mode="type" /></xsl:variable>
     <xsl:variable name="one"><xsl:apply-templates select="$group" mode="one" /></xsl:variable>
-    <xsl:variable name="commands" select="*[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance)]" />
+    <xsl:variable name="commands" select="*[not(self::any or self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::among or self::same)]" />
     <xsl:variable name="others" select="$commands[@who = 'others']" />
     <xsl:variable name="own" select="$commands[@who = 'self' or @as = 'self' or .//self][not(@who = 'others')]" />
     <xsl:value-of select="concat('&#9;&#9;', $word, 'if (const auto found = ')" /><xsl:apply-templates select="." mode="test"><xsl:with-param name="which" select="true()" /></xsl:apply-templates>

@@ -104,7 +104,7 @@
   <xsl:template match="text" mode="looks-like">
     <xsl:param name="it" />
     <xsl:param name="indent" select="'  '" />
-    <xsl:text>words: () => </xsl:text><xsl:apply-templates select="." mode="words"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:text>words: </xsl:text><xsl:choose><xsl:when test="word and ancestor::group[count(. | $lettered) = count($lettered)]">thing</xsl:when><xsl:otherwise>()</xsl:otherwise></xsl:choose><xsl:text> => </xsl:text><xsl:apply-templates select="." mode="words"><xsl:with-param name="it" select="$it" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:text>, style: </xsl:text>
     <xsl:variable name="style" select="/game/styles/style[@name = current()/@style]" />
     <xsl:choose>
@@ -159,7 +159,7 @@
         <xsl:for-each select="word"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:text>'</xsl:text><xsl:call-template name="quoted"><xsl:with-param name="text" select="normalize-space(.)" /><xsl:with-param name="marks" select="concat('\', &quot;'&quot;)" /></xsl:call-template><xsl:text>'</xsl:text></xsl:for-each>
         <xsl:text>], </xsl:text><xsl:apply-templates select="by" mode="value" /><xsl:text>)</xsl:text><xsl:if test="$mark != ''">}</xsl:if>
       </xsl:when>
-      <xsl:when test="self::word"><xsl:if test="$mark != ''">${</xsl:if><xsl:value-of select="$it" /><xsl:if test="$it = '' or ancestor::*[@copies]"><xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="one" /></xsl:if>.word<xsl:if test="$mark != ''">}</xsl:if></xsl:when>
+      <xsl:when test="self::word"><xsl:if test="$mark != ''">${</xsl:if><xsl:choose><xsl:when test="ancestor::group[count(. | $lettered) = count($lettered)]">thing</xsl:when><xsl:otherwise><xsl:value-of select="$it" /></xsl:otherwise></xsl:choose><xsl:if test="($it = '' or ancestor::*[@copies]) and not(ancestor::group[count(. | $lettered) = count($lettered)])"><xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="one" /></xsl:if>.word<xsl:if test="$mark != ''">}</xsl:if></xsl:when>
       <xsl:when test="self::number"><xsl:text>${</xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>}</xsl:text></xsl:when>
       <xsl:otherwise>
         <xsl:variable name="first" select="substring(normalize-space(.), 1, 1)" />
@@ -237,7 +237,7 @@ function oneOf(words, number) {
       <xsl:text>.
 </xsl:text>
       <xsl:choose>
-        <xsl:when test="$measured">function measure(thing, words = thing.words(), style = thing.style) {</xsl:when>
+        <xsl:when test="$measured"><xsl:text>function measure(thing, words = thing.words(</xsl:text><xsl:if test="$lettered">thing</xsl:if><xsl:text>), style = thing.style) {</xsl:text></xsl:when>
         <xsl:otherwise>function write(thing, words, style) {</xsl:otherwise>
       </xsl:choose><xsl:text>
   pen.font = `${style.size}px </xsl:text><xsl:choose><xsl:when test="count($fonts) &gt; 1">${style.font}</xsl:when><xsl:otherwise>Letters</xsl:otherwise></xsl:choose><xsl:text>`;

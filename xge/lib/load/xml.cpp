@@ -6,6 +6,8 @@
 #include "load/xml.h"
 
 #include "engine/keys.h"
+#include "engine/package.h"
+#include "game/wordlist.h"
 #include "load/merge.h"
 #include "load/places.h"
 #include "load/reading.h"
@@ -26,6 +28,7 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <sstream>
 #include <stdexcept>
 #include <string_view>
 
@@ -2288,6 +2291,17 @@ namespace xge
 			return character[0];
 		}
 
+		// The <word>s among a tag's children.
+		std::vector<std::string> readWords(const XmlNode& node)
+		{
+			std::vector<std::string> words;
+			for (std::unique_ptr<XmlNode> word = node.getFirstChild(); word; word = word->getNextSibling())
+			{
+				if (word->getName() == "word") { words.push_back(readText(*word)); }
+			}
+			return words;
+		}
+
 		// between="right" or "down" of a piece on a map: half a tile on.
 		WrittenCell::Between readBetween(const XmlNode& node, const MapLayout& map, const std::string& where)
 		{
@@ -2379,13 +2393,11 @@ namespace xge
 			{ "maze", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.maze = readMaze(node, where); } },
 			{ "field", readField },
 			{ "rides", readRides },
-			{ "words", [](const XmlNode& node, WrittenObject& into, const std::string&)
+			{ "words", [](const XmlNode& node, WrittenObject& into, const std::string& where)
 				{
-					into.words.clear();
-					for (std::unique_ptr<XmlNode> word = node.getFirstChild(); word != nullptr; word = word->getNextSibling())
-					{
-						if (word->getName() == "word") { into.words.push_back(readText(*word)); }
-					}
+					WrittenObject::WrittenWords words{ readWords(node), node.getAttribute("list") };
+					if (!words.list.empty() && !words.words.empty()) { fail(where + " > <words>", "has a list= and <word>s of its own; give one"); }
+					into.words = std::move(words);
 				} },
 			{ "entry", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readEntry(node, into, where); } },
 			{ "sway", [](const XmlNode& node, WrittenObject& into, const std::string& where)
@@ -3653,6 +3665,26 @@ namespace xge
 			}
 		}
 
+		// <condition word="you">: what that object's word has to be.
+		std::unique_ptr<XmlNode> readWordCheck(const XmlNode& node, const std::string& here, WrittenCondition& written)
+		{
+			if (!written.filterClass.empty() || !written.filterObject.empty() || !written.variableName.empty() || !written.total.empty() || !written.sprite.empty())
+			{
+				fail(here, "word= says whose word is asked about, so the condition has no class=, object=, who=, variable=, total= or sprite=");
+			}
+			written.filterObject = node.getAttribute("word");
+			written.test = WrittenCondition::Test::Shows;
+			std::unique_ptr<XmlNode> test = node.getFirstChild();
+			const std::string tag = test ? test->getName() : std::string{};
+			WrittenCondition::Word word;
+			if (tag == "equal") { word.text = readText(*test); }
+			else if (tag == "same") { word.object = requireAttribute(*test, "object", here); }
+			else if (tag == "among") { word.list = requireAttribute(*test, "list", here); }
+			else { fail(here, "asks about a word, so it starts with <equal> and a word, <same object=\"...\" /> or <among list=\"...\" />"); }
+			written.word = std::move(word);
+			return test->getNextSibling();
+		}
+
 		// What a <condition> tests, into `written`: its filters and
 		// what it measures (attributes), then its test tag, or an <all> or
 		// <any> of <condition>s. Gives back what follows (a condition's commands).
@@ -3669,6 +3701,7 @@ namespace xge
 			written.variableName = node.getAttribute("variable");
 			written.total = node.getAttribute("total");
 			written.sprite = node.getAttribute("sprite");
+			if (!node.getAttribute("word").empty()) { return readWordCheck(node, here, written); }
 
 			std::unique_ptr<XmlNode> test = readPlaces(node, here, written.places);
 
@@ -3757,7 +3790,7 @@ namespace xge
 			// Testing nothing: <condition on="start">, the frame its state or
 			// scene begins; or one holding conditions, to choose the first of
 			// them that holds.
-			static const std::set<std::string> attributes{ "class", "object", "who", "variable", "total", "distance", "touching", "sprite" };
+			static const std::set<std::string> attributes{ "class", "object", "who", "variable", "total", "distance", "touching", "sprite", "word" };
 			const std::unique_ptr<XmlNode> head = condition.getFirstChild();
 			const bool tests = std::any_of(attributes.begin(), attributes.end(), [&](const std::string& each) { return !condition.getAttribute(each).empty(); })
 				|| (head && (head->getName() == "any" || isPlace(head->getName()) || head->getName() == "atleast" || head->getName() == "atmost" || head->getName() == "above"
@@ -4529,6 +4562,34 @@ namespace xge
 			}
 		}
 
+		// <lists>: each <list>'s words, written in it or in a file beside the
+		// game.
+		void readLists(const Children& top, std::vector<WordList>& lists)
+		{
+			const XmlNode* const node = top.find("lists");
+			if (!node) { return; }
+			for (std::unique_ptr<XmlNode> each = node->getFirstChild(); each; each = each->getNextSibling())
+			{
+				WordList list;
+				list.name = each->getAttribute("name");
+				const std::string here = "<lists> > <list name=\"" + list.name + "\">";
+				if (std::any_of(lists.begin(), lists.end(), [&](const WordList& other) { return other.name == list.name; })) { fail("<lists>", "two <list>s are called '" + list.name + "'"); }
+				std::vector<std::string> words = readWords(*each);
+				if (const auto path = findChild(each.get(), "path"))
+				{
+					list.path = readText(*path);
+					const std::optional<std::string> file = wholeFile(list.path);
+					if (!file) { fail(here, "could not read " + list.path); }
+					std::istringstream text(*file);
+					words.assign(std::istream_iterator<std::string>(text), {});
+				}
+				if (words.empty()) { fail(here, "has no words"); }
+				try { list.words = wordsOf(std::move(words)); }
+				catch (const std::runtime_error& error) { fail(here, (list.path.empty() ? std::string{} : list.path + ": ") + error.what()); }
+				lists.push_back(std::move(list));
+			}
+		}
+
 		// The <sheet>s among the <pictures> (optional): the pictures sprites,
 		// animations and packs cut theirs from.
 		void readSheets(const Children& top, std::vector<Sheet>& writtenSheets)
@@ -4796,6 +4857,7 @@ namespace xge
 		readPhysics(top, data.physics, data.nearWay, data.bodyWay);
 		readSums(top, data.time, data.sums);
 		readRandoms(*root, data.randoms);
+		readLists(top, data.lists);
 
 		// load variables
 		readVariables(variablesNode, "<variables>", writtenVariables);

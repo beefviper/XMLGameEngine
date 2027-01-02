@@ -1,6 +1,6 @@
 # The shipped games
 
-101 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
+103 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
 
 ## The key convention
 
@@ -74,6 +74,8 @@ The tables list only keys beyond that.
 | `scaffold` | A/D walk, W/S climb, Space jumps | an original climbing game: a goat kicking tyres down sloping planks and, likelier when the builder is below, down ladders, a brazier spitting embers, a kitten to fetch |
 | `ravine` | A/D run, Space jumps and lets go | an original swinging game: three ropes that [`<sway>`](pictures.md#turning-about-a-pivot) about their tops, a knot (pixel collisions, one `<solid char>`) that [`<carry>`s](commands.md#touching) the explorer round with the rope, and its `<drop />` flinging it off at the knot's speed to the next rope or the far cliff |
 | `hailword` | the letter keys type | an original typing game: hailstones that each hold one of their [`<words>`](commands.md#typing), shown by a `<word />` text, every letter key bound by `<letters />`, and [`<type>`](commands.md#typing) knocking the letter pressed off the word begun or the lowest one; a miss is the trigger's `<otherwise>` |
+| `letterlock` | the letter keys type, Backspace, Enter | an original word game: the five-letter word of a safe in six tries. The try is an [`<entry>`](input.md#entering-a-word), laid over its row of letters by a [`<spell>`](commands.md#letters), looked for among a [list](format.md#lists-of-words) of 6,448 words, and marked by a `<match>` with the safe's |
+| `thaw` | the letter keys guess | an original word game: a winter word shown a letter at a time by [`<type group>`](commands.md#letters), and a snowman that sinks as each wrong one warms the day |
 | `cellarpests` | A/D walk, W or Space jumps; title 1 one player, 2 for Bess on the arrows | an original pest-bumping game for one or two: a knock through a shelf, [`<poses>`](pictures.md#poses-mirror-grip-and-blinking), a window [`<scale>`](format.md#window), [palette swaps](format.md#palette-swap), six phases |
 | `vinerun` | A/D run, Space jumps, W/S climb | an original explorer game: screens built from [pieces](objects.md#pieces-and-from), stone wheels, mud, hippos, four relics |
 | `cabbagerow` | W A S D or arrows walk; title C the dog's way to chase | an original garden game: keep two dozen cabbages until dark from a [flock](commands.md#a-flock) of starlings, geese that [come round the hedges](commands.md#ways-to-chase) and a hare, with a dog on a [round](timers.md#paths) that runs after it in one of four ways |
