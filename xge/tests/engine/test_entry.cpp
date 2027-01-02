@@ -132,6 +132,17 @@ TEST_CASE("a space that picks a key of the engine's own keyboard is not typed as
 	CHECK(played.word() == "2b ");
 }
 
+TEST_CASE("a keyboard given no style fits the window, however large its text", "[entry]")
+{
+	std::string large = entryObject("<capitals />", " method=\"panel\"");
+	large.replace(large.find("<size>16"), 8, "<size>56");
+	const Scratch file(large, kAsk);
+	Game game(file.path);
+	const Object::Entry& entry = *game.parts().entries.find(game.object("you").id);
+	CHECK(entry.keys.size % 8 == 0);
+	CHECK(static_cast<float>(entry.keys.size) * 25.0f <= game.getWindowDesc().width);
+}
+
 TEST_CASE("every word can be entered another way than its own", "[entry]")
 {
 	const Scratch file(entryObject("<digits />"), kAsk);

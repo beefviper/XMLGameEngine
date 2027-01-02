@@ -326,7 +326,7 @@ function play(now) {
           <xsl:when test="$staged"><xsl:value-of select="concat('  ', $all-of, 'current().things', $flat, $to-each, ');&#10;')" /></xsl:when>
           <xsl:otherwise><xsl:value-of select="concat('  ', $all-of, 'things', $flat, $to-each, ');&#10;')" /></xsl:otherwise>
         </xsl:choose>
-        <xsl:if test="$entries"><xsl:text>  drawAsking();&#10;</xsl:text></xsl:if>
+        <xsl:if test="$entries"><xsl:text>  </xsl:text><xsl:choose><xsl:when test="$screen">sketchOf('the word', drawAsking)</xsl:when><xsl:otherwise>drawAsking()</xsl:otherwise></xsl:choose><xsl:text>;&#10;</xsl:text></xsl:if>
         <xsl:if test="$screen"><xsl:text>  showFrame();&#10;</xsl:text></xsl:if>
         <xsl:text>}
 

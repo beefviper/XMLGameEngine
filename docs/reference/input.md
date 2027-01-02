@@ -136,7 +136,7 @@ A name, a guess, an answer. An object with an `<entry>` holds a word, shown by t
 | `method=` | left out, it is typed; `panel`, picked on a [keyboard on the screen](#the-keyboard-on-the-screen); `turned`, the arcade's way, each letter turned up and down |
 | `<most>` | how many letters it may have; turned, how many it has |
 | `<letters />`, `<capitals />`, `<digits />`, `<spaces />` | what it takes, at least one: `a` to `z` and `A` to `Z`, `A` to `Z` only (a small letter typed becomes a capital), `0` to `9`, a space |
-| `<keyboard style="keys"><position>...</position></keyboard>` | how the letters of the keyboard on the screen look, and where its top left is, either half of it. Left out, as the text, along the bottom in the middle |
+| `<keyboard style="keys"><position>...</position></keyboard>` | how the letters of the keyboard on the screen look, and where its top left is, either half of it. Left out, as the text, but small enough to fit the window and cover no more than half of it, along the bottom in the middle |
 | `<done>` | what is done once the word is there: the commands a key may have |
 
 The word is the object's own, as a number is:

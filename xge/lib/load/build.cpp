@@ -1276,6 +1276,20 @@ namespace xge
 		}
 	}
 
+	namespace
+	{
+		// How high the letters of a keyboard on the screen can be for it to fit
+		// in the window and cover no more than half of it. A row is ten keys of
+		// 2.5 letters, 1.75 high; square letters stay a multiple of 8.
+		int roomForKeys(const Object::Entry& entry, Vector2f window)
+		{
+			const int keys = 2 + (entry.digits ? 10 : 0) + (entry.letters || entry.capitals ? 26 : 0) + (entry.letters ? 1 : 0) + (entry.spaces ? 1 : 0);
+			const auto rows = static_cast<float>((keys + 9) / 10);
+			const auto room = static_cast<int>(std::min(window.x / 26.0f, window.y / 2.0f / (1.75f * rows + 1.0f)));
+			return std::max(8, entry.keys.size % 8 == 0 ? room - room % 8 : room);
+		}
+	}
+
 	// makeObject's <entry>: what it takes, and the look of the engine's own
 	// keyboard, which is its text's unless another style was named.
 	void Evaluator::buildEntry(const WrittenObject& writtenObject, Object& object, const std::string& objectIs)
@@ -1305,6 +1319,7 @@ namespace xge
 			if (!style->color.empty()) { entry.keys.color = style->color; }
 			if (!style->font.empty()) { entry.keys.font = textFont(style->font); }
 		}
+		else { entry.keys.size = std::min(entry.keys.size, roomForKeys(entry, { evaluate(WrittenValue::expression("@window.width"), where), evaluate(WrittenValue::expression("@window.height"), where) })); }
 		if (written.x) { entry.x = evaluate(*written.x, where + " > <keyboard> > <x>"); }
 		if (written.y) { entry.y = evaluate(*written.y, where + " > <keyboard> > <y>"); }
 		if (!parts->words.has(object.id)) { parts->words.add(object.id, parts->orderOf(object.id), {}); }

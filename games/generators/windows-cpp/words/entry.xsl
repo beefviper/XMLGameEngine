@@ -11,6 +11,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="entries" select="$objects[entry]" />
+  <xsl:variable name="keys-sizes"><xsl:apply-templates select="$entries" mode="keys-size" /></xsl:variable>
   <xsl:variable name="typed-entries" select="$entries[not(entry/@method = 'turned')]" />
   <!-- those with one word of their own, that are there from the start -->
   <xsl:variable name="wordy" select="$kinds[entry or words][not(@copies)]" />
@@ -24,7 +25,6 @@
       <xsl:when test="../words">of a thing that has words</xsl:when>
       <xsl:when test="../sprite[2]">of a thing with several looks</xsl:when>
       <xsl:when test="not($screens)">in a game of one state</xsl:when>
-      <xsl:when test="/game/screen">on a screen of few colors</xsl:when>
       <xsl:when test="../sprite/text[page or paragraph]">on a page</xsl:when>
       <xsl:when test="../sprite/text/word/preceding-sibling::*[self::number or self::choose or self::place]">after a number in its text</xsl:when>
       <xsl:when test="not(@method = 'turned') and //state//demo">typed, in a game with a demo</xsl:when>
@@ -80,7 +80,12 @@
       <xsl:text>, </xsl:text>
       <xsl:choose>
         <xsl:when test="entry/keyboard/@style"><xsl:call-template name="style-name"><xsl:with-param name="name" select="entry/keyboard/@style" /></xsl:call-template></xsl:when>
-        <xsl:when test="sprite/text"><xsl:for-each select="sprite/text"><xsl:call-template name="text-style" /></xsl:for-each></xsl:when>
+        <xsl:when test="sprite/text">
+          <xsl:variable name="size"><xsl:apply-templates select="." mode="keys-size" /></xsl:variable>
+          <xsl:if test="$size != ''">inSize(</xsl:if>
+          <xsl:for-each select="sprite/text"><xsl:call-template name="text-style" /></xsl:for-each>
+          <xsl:if test="$size != ''"><xsl:value-of select="concat(', ', $size, ')')" /></xsl:if>
+        </xsl:when>
         <xsl:otherwise>{ 16, sf::Color::White }</xsl:otherwise>
       </xsl:choose>
       <xsl:for-each select="entry"><xsl:text>, </xsl:text><xsl:apply-templates select="keyboard/position/x" mode="value" /><xsl:if test="not(keyboard/position/x)">{}</xsl:if><xsl:text>, </xsl:text><xsl:apply-templates select="keyboard/position/y" mode="value" /><xsl:if test="not(keyboard/position/y)">{}</xsl:if></xsl:for-each>
@@ -203,7 +208,13 @@ struct Entry
 	std::optional&lt;float&gt; y;
 };
 
-// What a key does to a word. Yes, No and Start are a pad's.
+</xsl:text><xsl:if test="$keys-sizes != ''"><xsl:text>constexpr Style inSize(Style style, unsigned size)
+{
+	style.size = size;
+	return style;
+}
+
+</xsl:text></xsl:if><xsl:text>// What a key does to a word. Yes, No and Start are a pad's.
 enum class EntryKey { Up, Down, Left, Right, Space, Enter, Back, Yes, No, Start, Letter, None };
 EntryKey entryKeyOf(sf::Keyboard::Key key, bool isTurned);
 

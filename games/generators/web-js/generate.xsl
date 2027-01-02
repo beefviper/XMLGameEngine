@@ -23,6 +23,7 @@
 
   <xsl:include href="../words/bodies.xsl" />
   <xsl:include href="../words/colors.xsl" />
+  <xsl:include href="../words/entry.xsl" />
   <xsl:include href="../words/gaps.xsl" />
   <xsl:include href="../words/names.xsl" />
   <xsl:include href="../words/pitches.xsl" />

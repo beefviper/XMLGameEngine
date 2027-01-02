@@ -23,7 +23,6 @@
       <xsl:when test="../@copies">of what is made while the game runs</xsl:when>
       <xsl:when test="../words">of a thing that has words</xsl:when>
       <xsl:when test="../sprite[2]">of a thing with several looks</xsl:when>
-      <xsl:when test="/game/screen">on a screen of few colors</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="entry/done//*[@who = 'self']" mode="knows" priority="9">of itself, in what is done with a word</xsl:template>
@@ -64,10 +63,12 @@
       <xsl:for-each select="$before"><xsl:apply-templates select="." mode="piece"><xsl:with-param name="mark" select="$mark" /></xsl:apply-templates><xsl:text> </xsl:text></xsl:for-each>
       <xsl:value-of select="concat($mark, ',&#10;')" />
     </xsl:if>
-    <xsl:for-each select="entry[not(@method = 'turned')]/keyboard[@style or position]">
+    <xsl:variable name="keys-size"><xsl:apply-templates select="." mode="keys-size" /></xsl:variable>
+    <xsl:for-each select="entry[not(@method = 'turned')][keyboard[@style or position] or $keys-size != '']">
       <xsl:value-of select="concat($indent, '  keyboard: {')" />
-      <xsl:for-each select="position/*"><xsl:value-of select="concat(' ', name(), ': ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>,</xsl:text></xsl:for-each>
-      <xsl:for-each select="@style"><xsl:text> style: </xsl:text><xsl:apply-templates select="/game/styles/style[@name = current()]" mode="called" /></xsl:for-each>
+      <xsl:if test="$keys-size != ''"><xsl:value-of select="concat(' size: ', $keys-size, ',')" /></xsl:if>
+      <xsl:for-each select="keyboard/position/*"><xsl:value-of select="concat(' ', name(), ': ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>,</xsl:text></xsl:for-each>
+      <xsl:for-each select="keyboard/@style"><xsl:text> style: </xsl:text><xsl:apply-templates select="/game/styles/style[@name = current()]" mode="called" /></xsl:for-each>
       <xsl:text> },&#10;</xsl:text>
     </xsl:for-each>
     <xsl:if test="entry/done/input/*"><xsl:value-of select="concat($indent, '  done: ')" /><xsl:apply-templates select="." mode="done-name" /><xsl:text>,&#10;</xsl:text></xsl:if>
@@ -323,7 +324,7 @@ function drawAsking() {
       <xsl:if test="$entered-by-typing"><xsl:text>
 // Where the keyboard is, along the bottom if it was given no place, and how big a key.
 function keyboardPlace({ entry, style: its }) {
-  const { style = its, x, y } = entry.keyboard ?? {};
+  const { size = its.size, style = { ...its, size }, x, y } = entry.keyboard ?? {};
   </xsl:text><xsl:call-template name="pen-font" /><xsl:text>  const count = keysOn(entry).length;
   const key = { width: Math.ceil(pen.measureText('OK').width + style.size / 2), height: Math.ceil(style.size * 1.75) };
   const width = key.width * Math.min(count, keysAcross);

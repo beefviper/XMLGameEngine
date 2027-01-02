@@ -24,6 +24,7 @@
     extension-element-prefixes="exsl">
 
   <xsl:include href="../words/bodies.xsl" />
+  <xsl:include href="../words/entry.xsl" />
   <xsl:include href="../words/gaps.xsl" />
   <xsl:include href="../words/views.xsl" />
   <xsl:include href="names.xsl" />

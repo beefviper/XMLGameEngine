@@ -874,6 +874,7 @@ int main(int, char* argv[])
     <xsl:if test="$keeping">&#9;if (std::ifstream kept(keptFile); kept) { game.recall(kept); }&#10;</xsl:if>
     <xsl:if test="$sounds">&#9;Speaker speaker;&#10;</xsl:if>
     <xsl:if test="$drawn-by">&#9;Canvas canvas;&#10;</xsl:if>
+    <xsl:if test="$drawn-by and $entries">&#9;const Thing entered; // what the cursor and the keyboard are drawn as&#10;</xsl:if>
     <xsl:if test="$has-pads">&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; pads;&#10;</xsl:if>
     <xsl:text>	sf::Clock clock;
 	while (window.isOpen())
@@ -952,12 +953,12 @@ int main(int, char* argv[])
 		{
 </xsl:text><xsl:if test="$drawn-by">&#9;&#9;&#9;canvas.next(*thing);&#10;</xsl:if><xsl:call-template name="particles-beside"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /><xsl:with-param name="under" select="'true'" /></xsl:call-template><xsl:if test="$glowing">&#9;&#9;&#9;if (thing->visible<xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if> &amp;&amp; thing->glow) { drawSight(<xsl:value-of select="$canvas" />, *thing, game.things<xsl:if test="$screens">()</xsl:if>); }&#10;</xsl:if><xsl:text>			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>) { </xsl:text><xsl:if test="$outlines"><xsl:value-of select="concat('thing->outline ? drawWall(', $canvas, ', *thing, walls) : ')" /></xsl:if><xsl:value-of select="concat('draw(', $canvas, ', *thing);')" /><xsl:text> }
 </xsl:text><xsl:call-template name="particles-beside"><xsl:with-param name="indent" select="'&#9;&#9;&#9;'" /><xsl:with-param name="under" select="'false'" /></xsl:call-template><xsl:text>		}
-</xsl:text><xsl:call-template name="draw-strays"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:call-template></xsl:otherwise></xsl:choose><xsl:if test="$drawn-by">&#9;&#9;canvas.show(window<xsl:if test="$most-on-line">, game.mostOnLine()</xsl:if>);&#10;</xsl:if><xsl:if test="$part-way">&#9;&#9;for (const auto&amp; [thing, place] : places) { thing->position = place; }&#10;</xsl:if><xsl:if test="$entries"><xsl:text>&#9;&#9;if (game.isEntering())&#10;&#9;&#9;{&#10;			for (Thing part : game.entering.drawn())
+</xsl:text><xsl:call-template name="draw-strays"><xsl:with-param name="indent" select="'&#9;&#9;'" /></xsl:call-template></xsl:otherwise></xsl:choose><xsl:if test="$entries"><xsl:text>&#9;&#9;if (game.isEntering())&#10;&#9;&#9;{&#10;</xsl:text><xsl:if test="$drawn-by">&#9;&#9;&#9;canvas.next(entered);&#10;</xsl:if><xsl:text>			for (Thing part : game.entering.drawn())
 			{
 				if (!part.text.empty()) { part.position += sf::Text(font(</xsl:text><xsl:if test="$fonts[2]">part.font</xsl:if><xsl:text>), part.text, part.textSize).getLocalBounds().position; }
-				draw(window, part);
+				draw(</xsl:text><xsl:value-of select="$canvas" /><xsl:text>, part);
 			}
-&#9;&#9;}&#10;</xsl:text></xsl:if><xsl:text>		window.display();
+&#9;&#9;}&#10;</xsl:text></xsl:if><xsl:if test="$drawn-by">&#9;&#9;canvas.show(window<xsl:if test="$most-on-line">, game.mostOnLine()</xsl:if>);&#10;</xsl:if><xsl:if test="$part-way">&#9;&#9;for (const auto&amp; [thing, place] : places) { thing->position = place; }&#10;</xsl:if><xsl:text>		window.display();
 	}
 </xsl:text>
     <xsl:if test="$keeping">&#10;&#9;std::ofstream kept(keptFile);&#10;&#9;game.keep(kept);&#10;</xsl:if>
