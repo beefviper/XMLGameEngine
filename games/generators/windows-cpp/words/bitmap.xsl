@@ -23,7 +23,7 @@
   <!-- those of lines (line.xsl), and those in rows -->
   <xsl:variable name="in-rows" select="$bitmaps[row or key('picture', @from)/row or $pixels and (polygon or key('picture', @from)/polygon)]" />
   <xsl:key name="picture-made" match="objects//sprite/bitmap[not(@scene)] | look/bitmap | particle/sprite/bitmap" use="concat(@from, @drawing, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char)" />
-  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap[not(@scene)] | $scenes/scene/look/bitmap | $animated/frame/bitmap | $outline-pictures | $particles/sprite/bitmap" />
+  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap[not(@scene)] | $scenes/scene/look/bitmap | $animated/frame/bitmap | $outline-pictures | $particles/sprite/bitmap | $bar-pictures" />
   <!-- those a thing shows; a wall has its own way to -->
   <xsl:variable name="shown-pictures" select="$bitmaps[not(ancestor::outline)]" />
   <xsl:variable name="made-pictures" select="$bitmaps[not(@from) or @style or row or scale or color or flip][generate-id() = generate-id(key('picture-made', concat(@from, @drawing, ' ', @style, ' ', flip, ' ', normalize-space(.), ' ', line[1]/color, ' ', color[1]/@char, color[2]/@char, color[3]/@char, color[4]/@char))[1]) or parent::frame or ancestor::outline]" />

@@ -257,6 +257,8 @@ namespace xge
 
 	private:
 		PictureId pictureNow(const Object& object);
+		// The same, all of it, for one that is <filled>.
+		PictureId wholePicture(const Object& object);
 		void showLines(const Turnable& drawing, const Shown& square);
 
 		// What each object showed when it was last made ready, and the
@@ -296,12 +298,14 @@ namespace xge
 		std::size_t madeTextures{};
 		// Each text's own picture, by its object, with what it was drawn
 		// from.
-		struct DrawnText
+		struct DrawnFrom
 		{
 			PictureId picture;
 			std::string drawnFrom;
 		};
-		std::unordered_map<std::uint32_t, DrawnText> texts;
+		std::unordered_map<std::uint32_t, DrawnFrom> texts;
+		// Each bar's, the same way.
+		std::unordered_map<std::uint32_t, DrawnFrom> bars;
 	};
 
 	// When a window's pictures are drawn again at its size: once its fit()

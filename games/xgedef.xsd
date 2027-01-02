@@ -2200,11 +2200,83 @@
     <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
   </xs:complexType>
 
+  <xs:group name="filledPaint">
+    <xs:annotation>
+      <xs:documentation>What a part of a bar shows: a color, which is the picture's shape in it, or another picture over the same place.</xs:documentation>
+    </xs:annotation>
+    <xs:choice>
+      <xs:element name="color" type="xs:string" />
+      <xs:element name="drawing" type="drawingFromType" />
+      <xs:group ref="shape" />
+    </xs:choice>
+  </xs:group>
+
   <xs:group name="sightParts">
     <xs:annotation>
       <xs:documentation>An object's light, darkness, height off the ground and shadow.</xs:documentation>
     </xs:annotation>
     <xs:sequence>
+      <xs:element name="filled" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[a bar: only a share of the picture is drawn, from that side; the members of a group are filled one after another]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="value" type="valueType">
+              <xs:annotation>
+                <xs:documentation>the number it follows</xs:documentation>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="most" type="valueType">
+              <xs:annotation>
+                <xs:documentation>the number that fills it</xs:documentation>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="steps" type="xs:positiveInteger" minOccurs="0">
+              <xs:annotation>
+                <xs:documentation>with method="steps": how many equal parts it is filled in</xs:documentation>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="when" minOccurs="0" maxOccurs="unbounded">
+              <xs:annotation>
+                <xs:documentation>what the filled part shows while the number passes a test; the first that holds wins</xs:documentation>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:group ref="numberTest" />
+                  <xs:group ref="filledPaint" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="rest" minOccurs="0">
+              <xs:annotation>
+                <xs:documentation>what the part that is not filled shows; left out: nothing</xs:documentation>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:group ref="filledPaint" />
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="from">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="left" />
+                <xs:enumeration value="right" />
+                <xs:enumeration value="top" />
+                <xs:enumeration value="bottom" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="method">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="smooth" />
+                <xs:enumeration value="steps" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="opacity" type="valueType" minOccurs="0">
         <xs:annotation>
           <xs:documentation>how much of it is there to see, from 0, clear, to 1</xs:documentation>

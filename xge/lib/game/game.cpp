@@ -245,6 +245,7 @@ namespace xge
 		if (nearWay().method == NearWay::Method::Pairs) { partners(objects); }
 		// What follows something, from where everything starts.
 		follow();
+		fillBars();
 		// Positions made from a text's size, from the text it shows now.
 		resolveSizeDependentPositions();
 		joinOutlines();
@@ -339,6 +340,7 @@ namespace xge
 		drawSights();
 		runStreams(seconds);
 		listNames();
+		fillBars();
 		turnPages(seconds);
 		showDrawn();
 		placeByResizedTexts();
@@ -2633,6 +2635,25 @@ namespace xge
 		const Vector2f before = object.size;
 		object.size = object.pictureSize();
 		textsResized = textsResized || object.size != before;
+	}
+
+	// Each <filled>'s share, from what its numbers are at the end of the frame.
+	void Game::fillBars()
+	{
+		for (Object& object : objects)
+		{
+			const Filling* const filling = object.drawn.filling.get();
+			if (!filling || !object.exists) { continue; }
+			const float value = evaluateFor(filling->value, object);
+			const float most = evaluateFor(filling->most, object);
+			const float share = filling->ownShare(most > 0.0f ? value / most : 0.0f);
+			const auto holds = std::find_if(filling->whens.begin(), filling->whens.end(), [&](const Filling::Paint& each) { return passes(each.compare, value, evaluateFor(each.against, object)); });
+			const int as = holds == filling->whens.end() ? -1 : static_cast<int>(holds - filling->whens.begin());
+			if (share == object.drawn.filled && as == object.drawn.filledAs) { continue; }
+			object.drawn.filled = share;
+			object.drawn.filledAs = as;
+			object.drawn.visualDirty = true;
+		}
 	}
 
 	void Game::turnPages(float seconds)

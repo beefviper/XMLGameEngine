@@ -34,16 +34,14 @@ namespace
 	}
 }
 
-TEST_CASE("the fuel runs down, its cover slides over the gauge, and none of it costs a tug", "[junkstorm]")
+TEST_CASE("the fuel runs down, the gauge with it, and none of it costs a tug", "[junkstorm]")
 {
 	Game game(3);
 	tap(game, Key::Num1);
 	play(game, 1);
-	const float covered = game.cover.position.x;
 	game.fuel.levelTimer = 20;
 	play(game, 70);
-	CHECK(game.cover.position.x < covered);
-	CHECK_THAT(game.cover.position.x, WithinAbs(game.bar.position.x + 360.0f * 19 / 45, 0.01));
+	CHECK_THAT(game.gauge.filled, WithinAbs(19.0 / 45, 0.001));
 	game.fuel.levelTimer = 0.01f;
 	play(game, 2);
 	CHECK_FALSE(game.player.visible);

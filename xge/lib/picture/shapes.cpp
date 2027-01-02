@@ -64,4 +64,31 @@ namespace xge
 		}
 		return bitmap;
 	}
+
+	Bitmap drawFilled(const Bitmap& whole, bool sideways, bool backward, int across, const FilledPart& filled, const FilledPart& rest)
+	{
+		Bitmap bar;
+		bar.width = whole.width;
+		bar.height = whole.height;
+		bar.rgba.resize(whole.rgba.size());
+		const int length = sideways ? whole.width : whole.height;
+		const auto at = [](const Bitmap& picture, int x, int y) { return (static_cast<std::size_t>(y) * static_cast<std::size_t>(picture.width) + static_cast<std::size_t>(x)) * 4; };
+		for (int y = 0; y < whole.height; ++y)
+		{
+			for (int x = 0; x < whole.width; ++x)
+			{
+				const int along = sideways ? x : y;
+				const FilledPart& part = (backward ? length - 1 - along : along) < across ? filled : rest;
+				if (!part.shown) { continue; }
+				const Bitmap& from = part.picture ? *part.picture : whole;
+				const std::uint8_t* const pixel = from.rgba.data() + at(from, x * from.width / whole.width, y * from.height / whole.height);
+				std::uint8_t* const to = bar.rgba.data() + at(bar, x, y);
+				to[0] = part.color ? part.color->r : pixel[0];
+				to[1] = part.color ? part.color->g : pixel[1];
+				to[2] = part.color ? part.color->b : pixel[2];
+				to[3] = pixel[3];
+			}
+		}
+		return bar;
+	}
 }

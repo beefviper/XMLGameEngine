@@ -8,6 +8,8 @@
 #include "picture/bitmap.h"
 #include "picture/color.h"
 
+#include <optional>
+
 namespace xge
 {
 	// A circle's and a rectangle's pictures, drawn by the engine so that
@@ -21,4 +23,14 @@ namespace xge
 	// filled to the edges.
 	Bitmap drawCircle(float radius, const Color& color, float scale = 1.0f);
 	Bitmap drawRectangle(float width, float height, const Color& color, float scale = 1.0f);
+
+	// A bar: `whole`'s pixels, as `filled` shows them for so many across from
+	// one side, and as `rest` does for the others.
+	struct FilledPart
+	{
+		bool shown{ true };
+		std::optional<Color> color;       // its shape in one color
+		const Bitmap* picture{ nullptr }; // or another picture over the same place
+	};
+	Bitmap drawFilled(const Bitmap& whole, bool sideways, bool backward, int across, const FilledPart& filled, const FilledPart& rest);
 }

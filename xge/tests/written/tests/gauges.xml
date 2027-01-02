@@ -1,0 +1,52 @@
+<!-- gauges.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!-- What Gauges should do. -->
+<tests game="gauges" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+  <test name="smooth">
+    <says>a bar is as full as its number is of its most</says>
+    <wait>0.1</wait>
+    <expect object="strip" variable="filled"><equal>1</equal></expect>
+    <tap button="d" />
+    <wait>0.1</wait>
+    <expect object="strip" variable="filled"><equal>0.85</equal></expect>
+    <expect object="bottle" variable="filled"><equal>0.85</equal></expect>
+  </test>
+
+  <test name="steps">
+    <says>in steps, what is left of one still fills it</says>
+    <tap button="d" />
+    <wait>0.1</wait>
+    <expect object="lights.5.1" variable="filled"><equal>1</equal></expect>
+    <tap button="d" />
+    <wait>0.1</wait>
+    <expect object="lights.5.1" variable="filled"><equal>0</equal></expect>
+    <expect object="lights.4.1" variable="filled"><equal>1</equal></expect>
+  </test>
+
+  <test name="row">
+    <says>the members of a group are filled one after another</says>
+    <tap button="d" />
+    <tap button="d" />
+    <tap button="d" />
+    <wait>0.1</wait>
+    <expect object="drops.1.1" variable="filled"><equal>1</equal></expect>
+    <expect object="drops.2.1" variable="filled"><above>0.64</above></expect>
+    <expect object="drops.2.1" variable="filled"><below>0.66</below></expect>
+    <expect object="drops.3.1" variable="filled"><equal>0</equal></expect>
+  </test>
+
+  <test name="empty">
+    <says>a bar with nothing in it says so to a condition</says>
+    <tap button="d" /><tap button="d" /><tap button="d" /><tap button="d" />
+    <tap button="d" /><tap button="d" /><tap button="d" />
+    <wait>0.1</wait>
+    <expect state="dark" />
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect object="strip" variable="filled"><equal>1</equal></expect>
+  </test>
+</tests>

@@ -48,6 +48,7 @@ enum class Dark { No, Unlit, Unseen };
     <xsl:param name="thing" />
     <xsl:param name="indent" />
     <xsl:call-template name="darkness-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+    <xsl:call-template name="bar-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
     <xsl:if test="$darks or $darknesses">
       <xsl:if test="(. | ancestor::group)/dark[normalize-space(.) = 'unlit']"><xsl:value-of select="concat($indent, $thing, '.dark = Dark::Unlit;&#10;')" /></xsl:if>
       <xsl:if test="count((self::object | self::group | self::member/parent::group) | $opaque) = count($opaque)"><xsl:value-of select="concat($indent, $thing, '.opaque = true;&#10;')" /></xsl:if>

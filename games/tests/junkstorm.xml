@@ -160,11 +160,12 @@
   <!-- the fuel -->
 
   <test name="burns" from="playing">
-    <says>the fuel goes a second at a time, and its bar is covered as it does</says>
+    <says>the fuel goes a second at a time, and its bar empties as it does</says>
     <die object="player" />
     <wait>10.05</wait>
     <expect object="fuel" variable="level"><atleast>34</atleast></expect> <expect object="fuel" variable="level"><atmost>36</atmost></expect>
-    <expect object="cover" variable="x"><atleast><subtract><value><subtract><value>500</value><value><multiply><value>8</value><value><subtract><value>45</value><value>fuel.level</value></subtract></value></multiply></value></subtract></value><value>9</value></subtract></atleast></expect> <expect object="cover" variable="x"><atmost><add><value><subtract><value>500</value><value><multiply><value>8</value><value><subtract><value>45</value><value>fuel.level</value></subtract></value></multiply></value></subtract></value><value>9</value></add></atmost></expect>
+    <expect object="gauge" variable="filled"><atleast><subtract><value><divide><value>fuel.level</value><value>45</value></divide></value><value>0.001</value></subtract></atleast></expect>
+    <expect object="gauge" variable="filled"><atmost><add><value><divide><value>fuel.level</value><value>45</value></divide></value><value>0.001</value></add></atmost></expect>
   </test>
 
   <test name="bonus" from="burns">

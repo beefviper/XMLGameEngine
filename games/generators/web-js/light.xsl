@@ -32,6 +32,7 @@
       <xsl:apply-templates select="light" mode="glow-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     </xsl:if>
     <xsl:for-each select="opacity"><xsl:value-of select="concat($indent, 'opacity: ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>,&#10;</xsl:text></xsl:for-each>
+    <xsl:apply-templates select="." mode="bar-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="." mode="page-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="." mode="word-held"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="stream" mode="fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>

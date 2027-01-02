@@ -11,8 +11,8 @@ const assert = require('assert');
 const { open, near } = require('./page.js');
 
 const page = open(process.argv[2]);
-const [player, fuel, cover, junk, zaps, drips, wrecks] =
-  ['player', 'fuel', 'cover', 'junk', 'zaps', 'drips', 'wrecks'].map(page.at);
+const [player, fuel, gauge, junk, zaps, drips, wrecks] =
+  ['player', 'fuel', 'gauge', 'junk', 'zaps', 'drips', 'wrecks'].map(page.at);
 const pass = seconds => { for (let i = 0; i < seconds * 60; ++i) page.frame(1 / 60); };
 const there = () => [...junk].filter(piece => piece.visible);
 const wave = () => page.at('wave.name');
@@ -36,11 +36,11 @@ junk[3].x = 635;
 pass(0.2);
 assert.ok(junk[3].x < 0);
 
-// the fuel runs down, whole seconds, and the cover with it
+// the fuel runs down, whole seconds, and the gauge with them
 assert.strictEqual(fuel.level, 45);
 pass(4.9);
 assert.strictEqual(fuel.level, 40);
-near(assert, cover.x, page.at('barleft') + 360 * 40 / 45);
+near(assert, gauge.filled, 40 / 45);
 
 // a bolt is worth twenty, and the last one brings the cans, ten a second left
 zap(there()[0]);

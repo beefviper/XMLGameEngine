@@ -154,6 +154,7 @@ namespace xge
 		void buildTimers(WrittenObject& writtenObject, Object& object, const std::string& where);
 		// makeObject's looks given it, the first one's animation, the look for
 		// each way it moves (<poses>) and for where what it is joined to lies.
+		void buildFilled(const WrittenObject& writtenObject, Object& object, const std::string& where);
 		void orderFollows(const WrittenObject& writtenObject, Object& object);
 		void buildLookParts(WrittenObject& writtenObject, Object& object, const std::vector<Object::Look>& looks, const std::string& where);
 		// makeObject's board-game moves and marks, each set's look found.

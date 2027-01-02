@@ -301,6 +301,35 @@ namespace xge
 		std::string sound;
 	};
 
+	// <filled from="left">: the side a bar fills from.
+	enum class FillFrom { Left, Right, Top, Bottom };
+
+	// A <filled> as it is drawn: a share of a picture, and what is shown in
+	// its place while its number passes a test, and where it is not filled.
+	struct Filling
+	{
+		struct Paint
+		{
+			Compare compare{ Compare::Shows };
+			WrittenValue against;
+			std::optional<Color> color;   // the picture's shape in it
+			PictureId picture;            // or this one over the same place
+		};
+		FillFrom from{ FillFrom::Left };
+		WrittenValue value;
+		WrittenValue most;
+		int steps{ 0 };               // 0: smooth
+		std::vector<Paint> whens;
+		std::optional<Paint> rest;
+		// Of a group, which is filled one after another: which it is, and of
+		// how many.
+		std::size_t member{ 0 };
+		std::size_t members{ 1 };
+
+		// How much of this one is filled when `share` of them all is.
+		float ownShare(float share) const noexcept;
+	};
+
 	struct WrittenSprite
 	{
 		std::string kind;
@@ -901,6 +930,29 @@ namespace xge
 		std::optional<WrittenStream> stream;
 		// <opacity>, only when written.
 		std::optional<WrittenValue> writtenOpacity;
+		// <filled>: how much of its picture is drawn, a bar.
+		struct WrittenFilled
+		{
+			FillFrom from{ FillFrom::Left };
+			WrittenValue value;
+			WrittenValue most;
+			int steps{ 0 };          // 0: smooth
+			// What a part of it shows: a color, or a picture. A <when>'s holds
+			// while the value passes its test; the <rest> has none.
+			struct Paint
+			{
+				WrittenCondition::Test test{ WrittenCondition::Test::Shows };
+				WrittenValue against;
+				std::string color;
+				std::optional<WrittenSprite> picture;
+			};
+			std::vector<Paint> whens;
+			std::optional<Paint> rest;
+		};
+		std::optional<WrittenFilled> filled;
+		// Of its group, all filled as one bar: which it is, and of how many.
+		std::size_t filledMember{ 0 };
+		std::size_t filledMembers{ 1 };
 		// <dark>unlit</dark> or <dark>unseen</dark>; "" for neither.
 		std::string dark;
 		// <altitude> with its <start>, <rise>, <fall> and <bounce>, each
@@ -941,6 +993,12 @@ namespace xge
 				if (*each) { visit((*each)->x); visit((*each)->y); }
 			}
 			if (stream) { visit(stream->rate); }
+			if (filled)
+			{
+				visit(filled->value);
+				visit(filled->most);
+				for (WrittenFilled::Paint& each : filled->whens) { visit(each.against); }
+			}
 			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenFluidDrag, &writtenDensity, &writtenTall, &writtenBodyBounce, &writtenLight, &writtenLightAngle, &writtenFlicker, &writtenOpacity, &writtenAngle, &writtenReach, &writtenGrip })
 			{
 				if (*each) { visit(**each); }
@@ -2955,6 +3013,13 @@ namespace xge
 			// What is drawn just beneath it, a thing of no list: the cone of
 			// its <sight> (Game::drawSights). Null for all others.
 			std::shared_ptr<Object> beneath;
+
+			// A <filled>: how a share of the picture is drawn, null for all
+			// others; the share of it now, and which of its <when>s holds (-1:
+			// none). See Game::fillBars.
+			std::shared_ptr<const Filling> filling;
+			float filled{ 1.0f };
+			int filledAs{ -1 };
 
 			// True until the active Window backend has built (or rebuilt) this
 			// object's own visual - set again whenever something changes what

@@ -1177,6 +1177,7 @@ namespace xge
 		// A text with new words, as large as they are.
 		void sizeText(Object& object);
 		// What is shown of every text on a page, letter by letter.
+		void fillBars();
 		void turnPages(float seconds);
 		const Object* particleSource(ObjectId thing, Name piece) noexcept;
 		ParticleSource sourceFrom(const Object& object, bool inPieces);

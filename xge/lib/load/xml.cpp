@@ -977,6 +977,53 @@ namespace xge
 			into.stream = std::move(stream);
 		}
 
+		// What a part of a bar shows: a <color>, or a picture.
+		void readPaint(std::unique_ptr<XmlNode> shown, WrittenObject::WrittenFilled::Paint& paint, const std::string& here)
+		{
+			if (!shown) { fail(here, "needs a <color> or a picture"); }
+			if (shown->getName() == "color") { paint.color = readText(*shown); return; }
+			if (!isPictureTag(shown->getName())) { fail(here, "holds <" + shown->getName() + ">; expected a <color> or a picture"); }
+			readPicture(shown, paint.picture.emplace(), here);
+		}
+
+		// <filled from="left">: how much of its picture is drawn.
+		void readFilled(const XmlNode& node, WrittenObject& into, const std::string& where)
+		{
+			const std::string here = where + " > <filled>";
+			static constexpr std::pair<std::string_view, FillFrom> sides[]{ { "left", FillFrom::Left }, { "right", FillFrom::Right }, { "top", FillFrom::Top }, { "bottom", FillFrom::Bottom } };
+			static constexpr std::pair<std::string_view, bool> ways[]{ { "smooth", false }, { "steps", true } };
+			WrittenObject::WrittenFilled filled;
+			filled.from = readNamed(node, "from", sides, FillFrom::Left, here);
+			const bool stepped = readNamed(node, "method", ways, false, here);
+			for (std::unique_ptr<XmlNode> child = node.getFirstChild(); child != nullptr; child = child->getNextSibling())
+			{
+				const std::string tag = child->getName();
+				if (tag == "value") { filled.value = readValue(*child, here); }
+				else if (tag == "most") { filled.most = readValue(*child, here); }
+				else if (tag == "steps") { filled.steps = readCount(*child, here); }
+				else if (tag == "when")
+				{
+					WrittenObject::WrittenFilled::Paint paint;
+					std::unique_ptr<XmlNode> held = child->getFirstChild();
+					if (!held || !isNumberTest(held->getName(), paint.test)) { fail(here + " > <when>", "begins with a test of the number, such as <below>8</below>"); }
+					paint.against = readValue(*held, here + " > <when>");
+					readPaint(held->getNextSibling(), paint, here + " > <when>");
+					filled.whens.push_back(std::move(paint));
+				}
+				else if (tag == "rest")
+				{
+					filled.rest = WrittenObject::WrittenFilled::Paint{};
+					readPaint(child->getFirstChild(), *filled.rest, here + " > <rest>");
+				}
+				else { fail(here, "unknown element <" + tag + ">"); }
+			}
+			const auto missing = [](const WrittenValue& value) { return value.kind == WrittenValue::Kind::Expression && value.text.empty(); };
+			if (missing(filled.value)) { fail(here, "needs a <value>, the number it follows"); }
+			if (missing(filled.most)) { fail(here, "needs a <most>, the number that fills it"); }
+			if (stepped != (filled.steps > 0)) { fail(here, stepped ? "is filled in steps and needs its <steps>, how many" : "has <steps>, which are for method=\"steps\""); }
+			into.filled = std::move(filled);
+		}
+
 		// A <light>: how far it reaches, then its <angle>, <color> and
 		// <flicker>, and a <past class> for each class it does not shine through.
 		void readLight(const XmlNode& light, WrittenObject& writtenObject, const std::string& where)
@@ -2383,6 +2430,7 @@ namespace xge
 			{ "light", readLight },
 			{ "opacity", [](const XmlNode& node, WrittenObject& writtenObject, const std::string& where) { writtenObject.writtenOpacity = readValue(node, where + " > <opacity>"); } },
 			{ "stream", readStream },
+			{ "filled", readFilled },
 			{ "sight", readSight },
 			{ "dark", [](const XmlNode& node, WrittenObject& into, const std::string&) { into.dark = readText(node); } },
 			{ "altitude", readAltitude },

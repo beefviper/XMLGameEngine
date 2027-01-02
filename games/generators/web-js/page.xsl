@@ -186,6 +186,7 @@ function </xsl:text>
     <xsl:if test="$streams"><xsl:text>  runStreams(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$entries"><xsl:text>  passAsking(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$paged"><xsl:text>  turnPages(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$bars"><xsl:text>  fillBars();&#10;</xsl:text></xsl:if>
     <xsl:if test="$darknesses and $kinds/light/flicker"><xsl:text>  burning += seconds;&#10;</xsl:text></xsl:if>
     <xsl:if test="$going-mirrored"><xsl:text>  turnToGo();&#10;</xsl:text></xsl:if>
     <xsl:if test="$posed"><xsl:text>  poseAll();&#10;</xsl:text></xsl:if>
@@ -216,6 +217,7 @@ canvas.height = windowHeight;
     <xsl:call-template name="painting" />
     <xsl:call-template name="writing" />
     <xsl:call-template name="reading" />
+    <xsl:call-template name="filling" />
     <xsl:call-template name="drawing" />
     <xsl:call-template name="particles-drawn" />
     <xsl:call-template name="mirroring" />
@@ -297,7 +299,7 @@ function play(now) {
     <xsl:variable name="all-of"><xsl:if test="$viewed">drawSeen(</xsl:if><xsl:if test="$particles">drawWithParticles(</xsl:if></xsl:variable>
     <xsl:variable name="to-each"><xsl:if test="$particles and $staged">, current()</xsl:if><xsl:if test="not($viewed or $particles)"><xsl:value-of select="concat('.forEach(', $each)" /></xsl:if></xsl:variable>
     <xsl:choose>
-      <xsl:when test="not($staged) and not($colored) and not($screen) and not($faint) and not($particles)">
+      <xsl:when test="not($staged) and not($colored) and not($screen) and not($faint) and not($bars) and not($particles)">
         <xsl:text>  for (const thing of things) {
     </xsl:text><xsl:if test="$hides">if (thing.visible) </xsl:if><xsl:text>pen.fillRect(thing.x, thing.y, thing.width, thing.height);
   }
@@ -354,6 +356,11 @@ function drawThing(thing) {
         <xsl:if test="$glowing"><xsl:text>  if (thing.glow) drawSight(thing);&#10;</xsl:text></xsl:if>
         <xsl:if test="$faint"><xsl:text>  if (thing.opacity !== undefined) {
     drawFaintly(thing);
+    return;
+  }
+</xsl:text></xsl:if>
+        <xsl:if test="$bars"><xsl:text>  if (thing.filled !== undefined) {
+    drawBar(thing);
     return;
   }
 </xsl:text></xsl:if>

@@ -389,6 +389,17 @@ namespace xge
 		}
 	}
 
+	namespace
+	{
+		// Which of its group each bar is, for those filled as one.
+		void countFilled(std::vector<WrittenObject>& objects)
+		{
+			std::map<std::string, std::size_t> members;
+			for (WrittenObject& object : objects) { if (object.filled && !object.groupName.empty()) { object.filledMember = members[object.groupName]++; } }
+			for (WrittenObject& object : objects) { if (object.filled && !object.groupName.empty()) { object.filledMembers = members[object.groupName]; } }
+		}
+	}
+
 	// init's objects: every sprite measured once (its size a name), the
 	// cells of groups laid out, then each object made, groups in lockstep.
 	void Evaluator::makeObjects(std::vector<WrittenObject>& writtenObjects, std::vector<Object>& objects)
@@ -410,6 +421,7 @@ namespace xge
 		std::map<std::string, std::shared_ptr<const Turnable>> firstPassTurned;
 		std::map<std::string, std::vector<PictureId>> firstPassAnimation;
 		std::map<std::string, std::vector<std::shared_ptr<const Turnable>>> firstPassAnimationTurned;
+		countFilled(writtenObjects);
 		for (auto& writtenObject : writtenObjects)
 		{
 			if (!objectSizes.count(writtenObject.name)) { makeBodyTurn(writtenObject); }

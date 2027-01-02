@@ -64,6 +64,7 @@ namespace xge
 		buildTimers(writtenObject, object, where);
 		buildLookParts(writtenObject, object, looks, where);
 		orderFollows(writtenObject, object);
+		if (writtenObject.filled) { buildFilled(writtenObject, object, where); }
 		buildMoves(writtenObject, object, looks, where);
 		buildHolder(writtenObject, object, order, where);
 		buildPlace(writtenObject, object, looks, where);
@@ -623,6 +624,43 @@ namespace xge
 			startFor(object).variable[timer.name] = left;
 			objectVariables[writtenObject.name + "." + timer.name] = left;
 		}
+	}
+
+	// Its <filled>: what each part of the bar shows.
+	void Evaluator::buildFilled(const WrittenObject& writtenObject, Object& object, const std::string& objectIs)
+	{
+		const WrittenObject::WrittenFilled& written = *writtenObject.filled;
+		const std::string where = objectIs + " > <filled>";
+		const ShapeKind kind = object.drawn.picture->kind;
+		if (writtenObject.writtenHeading || !writtenObject.mirror.empty()) { throw std::runtime_error(where + ": a bar stands as it is drawn, so it has no <heading> and no <mirror>"); }
+		if (object.drawn.outline || writtenObject.sprite.kind == "tether" || kind == ShapeKind::Unknown) { throw std::runtime_error(where + ": is a share of one picture; an <outline>, a <tether> or nothing at all is none"); }
+
+		const auto paintOf = [&](const WrittenObject::WrittenFilled::Paint& from, const std::string& here)
+		{
+			Filling::Paint paint;
+			paint.compare = compareOf(from.test);
+			paint.against = from.against;
+			if (!from.picture)
+			{
+				checkColor(from.color, here);
+				paint.color = colorFromName(from.color);
+				return paint;
+			}
+			const Picture picture = buildPicture(*from.picture, here, &paint.picture, nullptr);
+			if (!paint.picture) { paint.picture = picture.image; }
+			if (!paint.picture) { throw std::runtime_error(here + " is a <color>, a <bitmap>, a drawing of lines or an <image>"); }
+			return paint;
+		};
+		auto filling = std::make_shared<Filling>();
+		filling->from = written.from;
+		filling->value = written.value;
+		filling->most = written.most;
+		filling->steps = written.steps;
+		for (const WrittenObject::WrittenFilled::Paint& each : written.whens) { filling->whens.push_back(paintOf(each, where + " > <when>")); }
+		if (written.rest) { filling->rest = paintOf(*written.rest, where + " > <rest>"); }
+		filling->member = writtenObject.filledMember;
+		filling->members = writtenObject.filledMembers;
+		object.drawn.filling = std::move(filling);
 	}
 
 	// What it follows, one that reads another of its own after that one. In

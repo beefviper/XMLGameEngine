@@ -227,6 +227,28 @@ namespace xge
 
 	PictureId Window::pictureNow(const Object& object)
 	{
+		const PictureId whole = wholePicture(object);
+		const Filling* const filling = object.drawn.filling.get();
+		if (!filling || !whole.get() || whole->width <= 0 || whole->height <= 0) { return whole; }
+
+		const bool sideways = filling->from == FillFrom::Left || filling->from == FillFrom::Right;
+		const bool backward = filling->from == FillFrom::Right || filling->from == FillFrom::Bottom;
+		const auto length = static_cast<float>(sideways ? whole->width : whole->height);
+		const int across = static_cast<int>(std::ceil(object.drawn.filled * length - 0.001f));
+		const std::string from = std::to_string(whole.index()) + ',' + std::to_string(whole.version()) + ',' + std::to_string(across) + ',' + std::to_string(object.drawn.filledAs);
+		DrawnFrom& bar = bars[object.id.index];
+		if (bar.picture && bar.drawnFrom == from) { return bar.picture; }
+
+		const auto partOf = [](const Filling::Paint& paint) { return FilledPart{ true, paint.color, paint.picture.get() }; };
+		const FilledPart filled = object.drawn.filledAs < 0 ? FilledPart{} : partOf(filling->whens[static_cast<std::size_t>(object.drawn.filledAs)]);
+		const FilledPart rest = filling->rest ? partOf(*filling->rest) : FilledPart{ false, {}, nullptr };
+		gamePictures->redraw(bar.picture, [&](Bitmap& bitmap) { bitmap = drawFilled(*whole, sideways, backward, across, filled, rest); });
+		bar.drawnFrom = from;
+		return bar.picture;
+	}
+
+	PictureId Window::wholePicture(const Object& object)
+	{
 		const Picture& picture = object.drawn.picture;
 		const float scale = pictureScale();
 		switch (picture.kind)
@@ -248,7 +270,7 @@ namespace xge
 			const int pixels = std::max(1, static_cast<int>(std::lround(static_cast<float>(picture.textSize) * scale)));
 			const std::string page = picture.page ? picture.page->key + '\n' + std::to_string(picture.pageShown) + ',' + std::to_string(picture.lettersShown) + '\n' : std::string{};
 			const std::string from = page + picture.text + '\n' + picture.font.str() + '\n' + std::to_string(pixels) + '\n' + picture.color.str();
-			DrawnText& text = texts[object.id.index];
+			DrawnFrom& text = texts[object.id.index];
 			if (text.picture && text.drawnFrom == from) { return text.picture; }
 			gamePictures->redraw(text.picture, [&](Bitmap& bitmap) { bitmap = drawWords(picture, scale); });
 			text.drawnFrom = from;

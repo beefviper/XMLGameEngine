@@ -424,6 +424,11 @@ namespace xge
 			}
 			for (WrittenSprite& frame : object.animation.frames) { apply(apply, frame); }
 			for (WrittenObject::SpriteByView& other : object.spritesByView) { apply(apply, other.sprite); }
+			if (object.filled)
+			{
+				for (WrittenObject::WrittenFilled::Paint& each : object.filled->whens) { if (each.picture) { apply(apply, *each.picture); } }
+				if (object.filled->rest && object.filled->rest->picture) { apply(apply, *object.filled->rest->picture); }
+			}
 			apply(apply, object.cell.slot);
 		}
 	}
@@ -691,8 +696,20 @@ namespace xge
 		}
 	}
 
+	float Filling::ownShare(float share) const noexcept
+	{
+		// The least there is shows, so the first of them goes last.
+		constexpr float settled = 0.0001f;
+		float of = std::clamp(share, 0.0f, 1.0f);
+		if (steps > 0) { of = std::ceil(of * static_cast<float>(steps) - settled) / static_cast<float>(steps); }
+		const bool backward = from == FillFrom::Right || from == FillFrom::Bottom;
+		const auto before = static_cast<float>(backward ? members - 1 - member : member);
+		return std::clamp(of * static_cast<float>(members) - before, 0.0f, 1.0f);
+	}
+
 	namespace
 	{
+		bool isBar(const Parts&, const Object& object) { return object.drawn.filling != nullptr; }
 		bool hasTie(const Parts& parts, const Object& object) { return parts.ties.has(object.id); }
 		float& tieNumber(Parts& parts, Object& object, float Object::Tie::* number)
 		{
@@ -715,6 +732,7 @@ namespace xge
 			{ "rise", [](Parts&, Object& o) -> float& { return o.rise; }, false, nullptr },
 			{ "light", [](Parts&, Object& o) -> float& { return o.light; }, true, nullptr },
 			{ "opacity", [](Parts&, Object& o) -> float& { return o.opacity; }, true, nullptr },
+			{ "filled", [](Parts&, Object& o) -> float& { return o.drawn.filled; }, true, isBar },
 			{ "stream", [](Parts& p, Object& o) -> float& { return streamNumber(p, o); }, true, hasStream },
 			{ "page", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::page); }, true, isPage },
 			{ "pages", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::pages); }, true, isPage },
@@ -1273,6 +1291,12 @@ namespace xge
 			for (auto& each : object.variable) { value(each.second); }
 			for (WrittenValue* half : { &object.writtenPosition.x, &object.writtenPosition.y }) { value(*half); }
 			if (object.writtenHeading) { value(*object.writtenHeading); }
+			if (object.filled)
+			{
+				value(object.filled->value);
+				value(object.filled->most);
+				for (WrittenObject::WrittenFilled::Paint& each : object.filled->whens) { value(each.against); }
+			}
 			// The numbers its texts show (<number>self.value</number>).
 			for (WrittenTextPiece& piece : object.sprite.text) { value(piece.value); }
 			for (WrittenSprite& look : object.looks)

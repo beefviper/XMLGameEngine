@@ -32,9 +32,8 @@
   * The fuel is a timer of its own object, named "level", so fuel.level is
     the seconds it has left; when it goes off a tug is lost, and a
     <reset object="fuel" /> fills it again at the start of each wave and
-    when a tug is lost another way. The gauge is drawn as a green strip with
-    a black cover laid over it, which another timer slides along to where
-    the fuel has got to.
+    when a tug is lost another way. The gauge is
+    a green strip, <filled> by it, and red when little is left.
   * A wave's condition that none of it is left (a class counts the wave in
     play, not the others) scores the fuel left and <enter>s the <next />
     one; its <otherwise> says what comes after the last: the game is won.
@@ -55,15 +54,8 @@
     <variable name="slide">240</variable>
     <!-- a piece of junk drips every drop - 1 to drop + 2 seconds -->
     <variable name="drop">3</variable>
-    <!-- the fuel gauge: seconds of fuel, and how wide it is drawn -->
+    <!-- seconds of fuel -->
     <variable name="full">45</variable>
-    <variable name="barwidth">360</variable>
-    <variable name="barleft">
-      <subtract>
-        <value><window><x><center /></x></window></value>
-        <value><divide><value>barwidth</value><value>2</value></divide></value>
-      </subtract>
-    </variable>
   </variables>
   <styles>
     <style name="banner"><size>100</size><color>cyan</color></style>
@@ -234,8 +226,7 @@
           </variables>
         </object>
 
-        <!-- the fuel that runs down, and its gauge: a green strip, and a black
-             cover over what is spent -->
+        <!-- the fuel that runs down, and its gauge -->
         <object name="fuel">
           <timers>
             <!-- out of fuel: a tug lost, and the tank filled again -->
@@ -245,13 +236,14 @@
             </timer>
           </timers>
         </object>
-        <object name="bar">
-          <sprite><rectangle><width>barwidth</width><height>12</height><color>green</color></rectangle></sprite>
-          <position><x>barleft</x><y><subtract><value><window><bottom /></window></value><value>24</value></subtract></y></position>
-        </object>
-        <object name="cover">
-          <sprite><rectangle><width>barwidth</width><height>12</height><color>black</color></rectangle></sprite>
-          <position><x><add><value>barleft</value><value>barwidth</value></add></x><y><subtract><value><window><bottom /></window></value><value>24</value></subtract></y></position>
+        <object name="gauge">
+          <sprite><rectangle><width>360</width><height>12</height><color>green</color></rectangle></sprite>
+          <position><x><centered /></x><y><subtract><value><window><bottom /></window></value><value>24</value></subtract></y></position>
+          <filled>
+            <value>fuel.level</value>
+            <most>full</most>
+            <when><below>10</below><color>red</color></when>
+          </filled>
         </object>
 
         <object name="score">
@@ -421,19 +413,6 @@
           <push state="over" />
         </condition>
       </conditions>
-      <timers>
-        <timer><every>0.1</every><set variable="cover.x">
-          <add>
-            <value>barleft</value>
-            <value>
-              <divide>
-                <value><multiply><value>barwidth</value><value>fuel.level</value></multiply></value>
-                <value>full</value>
-              </divide>
-            </value>
-          </add>
-        </set></timer>
-      </timers>
     </state>
 
     <state name="paused">

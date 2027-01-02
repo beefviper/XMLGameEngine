@@ -31,7 +31,7 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 |---|---|
 | [The game file](reference/format.md) | layout, how long an object is in play, the one rule, values and arithmetic, names, window, variables, styles, colours |
 | [Objects](reference/objects.md) | parts of an object, groups, columns and rows, lines of text, pieces and `from=`, spawn and despawn |
-| [Pictures](reference/pictures.md) | shapes, lines, polygons, bitmaps, SVG, sheets, text, animation, looks, poses, turning, light, height |
+| [Pictures](reference/pictures.md) | shapes, lines, polygons, bitmaps, SVG, sheets, text, animation, looks, poses, turning, light, bars, height |
 | [Sounds](reference/sounds.md) | notes, waves, music, recordings, playing |
 | [Collisions](reference/collisions.md) | rules, filters, how a touch is found, hitboxes, knocks |
 | [Bodies](reference/bodies.md) | what stacks, topples and hangs: a body, ties, cutting, how it is worked out |
@@ -62,6 +62,7 @@ A small whole game is in the [root readme](../readme.md#a-whole-game). Run a gam
 | the window | `window` (`width`, `height`, `right`, `bottom`, `x` or `y` with `center`) in a value | [the window's numbers](reference/format.md#the-windows-numbers) |
 | when a game moves | `time` (`method=`) with `rate` and `between` | [time](reference/format.md#time) |
 | the dark | `darkness` (`method=`) with `color`, `bright` (`class=`), and `bands`, `dot` or `tile` | [darkness](reference/pictures.md#darkness) |
+| bars and hearts | `filled` (`from=`, `method=`) with `value`, `most`, `steps`, `when` and `rest`; live `filled` | [bars](reference/pictures.md#bars) |
 | sparks, smoke and rain | `particles` (`method=`) with `particle` (`name=`, `class=`) and its `count`, `life`, `speed`, `spread`, `acceleration`, `drag`, `color`, `size`, `opacity`, `sprite`, `pieces`, `most`; `burst` and `stream` (`particle=`) with `across` and `under`; live `stream` | [particles](reference/pictures.md#particles) |
 | how a frame is drawn | `screen` (`method=`) with `most` (`class=`) and `flicker` | [screen](reference/format.md#screen) |
 | physics | `physics` (`method=`, `rate`, `fraction`), `nearby` (`method=`, `cell`, `row`), `bodies` (`method=`, `rate`), `sums` (`angles`, `directions`, `distances`, `pulls`, `speeds`), `lockstep` (`method=`) | [physics](reference/format.md#physics), [sums](reference/format.md#sums), [lockstep](reference/collisions.md#lockstep) |

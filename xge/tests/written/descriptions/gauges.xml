@@ -1,0 +1,135 @@
+<!-- gauges.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  Gauges: a lamp that burns its oil, and every kind of bar to show how much there is:
+  a strip, a bottle filled from the bottom, a row of lights in steps, drops of oil one
+  after another, a key that fades from the right and a flame with another picture for
+  the rest. A adds oil and D pours some out.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Gauges">
+    <width>400</width>
+    <height>240</height>
+  </window>
+  <variables>
+    <variable name="full">10</variable>
+  </variables>
+  <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="playing">
+      <objects>
+        <object name="lamp">
+          <variables><variable name="oil">10</variable></variables>
+        </object>
+        <object name="strip">
+          <sprite><rectangle><width>200</width><height>12</height><color>green</color></rectangle></sprite>
+          <position><x>20</x><y>20</y></position>
+          <filled>
+            <value>lamp.oil</value>
+            <most>full</most>
+            <when><below>2</below><color>red</color></when>
+            <when><below><divide><value>full</value><value>2</value></divide></below><color>yellow</color></when>
+            <rest><color>darkgrey</color></rest>
+          </filled>
+        </object>
+        <object name="bottle">
+          <sprite><rectangle><width>40</width><height>100</height><color>blue</color></rectangle></sprite>
+          <position><x>20</x><y>60</y></position>
+          <filled from="bottom">
+            <value>lamp.oil</value>
+            <most>full</most>
+          </filled>
+        </object>
+        <group name="lights">
+          <columns>5</columns>
+          <rows>1</rows>
+          <padding><x>4</x><y>0</y></padding>
+          <sprite><rectangle><width>16</width><height>16</height><color>gold</color></rectangle></sprite>
+          <position><x>100</x><y>60</y></position>
+          <filled method="steps">
+            <value>lamp.oil</value>
+            <most>full</most>
+            <steps>5</steps>
+            <rest><color>brown</color></rest>
+          </filled>
+        </group>
+        <group name="drops">
+          <columns>3</columns>
+          <rows>1</rows>
+          <padding><x>8</x><y>0</y></padding>
+          <sprite><bitmap from="drop" /></sprite>
+          <position><x>100</x><y>100</y></position>
+          <filled>
+            <value>lamp.oil</value>
+            <most>full</most>
+            <when><below>2</below><color>red</color></when>
+            <rest><color>darkgrey</color></rest>
+          </filled>
+        </group>
+        <object name="key">
+          <sprite><bitmap from="key" /></sprite>
+          <position><x>100</x><y>150</y></position>
+          <filled from="right">
+            <value>lamp.oil</value>
+            <most>full</most>
+          </filled>
+        </object>
+        <object name="flame">
+          <sprite><bitmap from="drop" /></sprite>
+          <position><x>200</x><y>150</y></position>
+          <filled from="bottom">
+            <value>lamp.oil</value>
+            <most>full</most>
+            <rest><bitmap from="wick" /></rest>
+          </filled>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>a</button><set variable="lamp.oil"><clamp><value><add><value>lamp.oil</value><value>1.5</value></add></value><atleast>0</atleast><atmost>full</atmost></clamp></set></input>
+        <input><button>d</button><set variable="lamp.oil"><clamp><value><subtract><value>lamp.oil</value><value>1.5</value></subtract></value><atleast>0</atleast><atmost>full</atmost></clamp></set></input>
+      </inputs>
+      <conditions>
+        <condition object="lamp" variable="oil"><atmost>0</atmost><push state="dark" /></condition>
+      </conditions>
+    </state>
+    <state name="dark">
+      <inputs>
+        <input><button>space</button><set variable="playing.lamp.oil">full</set><pop /></input>
+      </inputs>
+    </state>
+  </states>
+  <pictures>
+    <bitmap name="drop">
+      <row>..**..</row>
+      <row>.****.</row>
+      <row>***w**</row>
+      <row>***w**</row>
+      <row>.****.</row>
+      <scale>4</scale>
+      <color>orange</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="wick">
+      <row>......</row>
+      <row>..**..</row>
+      <row>..**..</row>
+      <row>..**..</row>
+      <row>..**..</row>
+      <scale>4</scale>
+      <color>brown</color>
+    </bitmap>
+    <bitmap name="key">
+      <row>.**.....</row>
+      <row>*..*****</row>
+      <row>.**..*.*</row>
+      <scale>6</scale>
+      <color>lightgrey</color>
+    </bitmap>
+  </pictures>
+</game>

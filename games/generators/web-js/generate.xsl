@@ -79,6 +79,7 @@
   <xsl:include href="sounds.xsl" />
   <xsl:include href="states.xsl" />
   <xsl:include href="light.xsl" />
+  <xsl:include href="filled.xsl" />
   <xsl:include href="darkness.xsl" />
   <xsl:include href="particles.xsl" />
   <xsl:include href="live.xsl" />

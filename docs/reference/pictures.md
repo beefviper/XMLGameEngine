@@ -553,6 +553,46 @@ The number is last in the `<darkness>`, and left out it is the one shown here. `
 
 `<opacity>0.4</opacity>` on an object lets what is behind it through: 0 is clear, 1 (none written) hides it. It is a live number, so a ghost fades by a `<set>`, and a reset puts it back. What is clear is still there, and touches as ever.
 
+## Bars
+
+`<filled>` draws only a share of an object's picture, as full as one number is of another:
+
+```xml
+<object name="gauge">
+  <sprite><rectangle><width>360</width><height>12</height><color>green</color></rectangle></sprite>
+  <position><x>140</x><y>568</y></position>
+  <filled from="left">
+    <value>fuel.level</value>
+    <most>full</most>
+    <when><below>10</below><color>red</color></when>
+    <rest><color>darkgrey</color></rest>
+  </filled>
+</object>
+```
+
+| Word | Means |
+|---|---|
+| `from=` | the side it is filled from: `left` (none written), `right`, `top` or `bottom` |
+| `<value>`, `<most>` | the number it follows, and the number that fills it |
+| `method="steps"` with `<steps>5</steps>` | filled in so many equal parts, the last of them full until nothing is left of it. `smooth`, the same as none, is filled to the pixel |
+| `<when>` | how the filled part looks while the value passes a [test](states.md#conditions); the first that holds wins |
+| `<rest>` | how the part that is not filled looks. None: it is not drawn |
+
+A `<when>` or a `<rest>` holds a `<color>`, which is the picture's own shape in that color, or a `<bitmap>`, which is another picture over the same place. The sprite may be any picture or shape, a bottle as well as a strip.
+
+On a group its members are filled one after another, so this shows two and a half hearts of three:
+
+```xml
+<group name="hearts">
+  <columns>3</columns>
+  <rows>1</rows>
+  <sprite><bitmap from="heart" /></sprite>
+  <filled><value>hero.lives</value><most>3</most><rest><color>darkgrey</color></rest></filled>
+</group>
+```
+
+`gauge.filled` is a live number from 0 to 1, read only, worked out at the end of each frame. Only the picture changes: what is not filled still touches. A bar has no `<heading>`, `<mirror>`, tether or outline.
+
 ## Particles
 
 Sparks, smoke, rain and dust: small things by the hundred that touch nothing. They are no objects, no rule can read them, and a game goes the same with them or without. A kind is said once, at the top of the game, and then thrown by a command or given off by a thing:

@@ -37,7 +37,7 @@
   <xsl:variable name="in-rows" select="$bitmaps[row or key('picture', @from)/row] | $filled-in" />
   <xsl:template match="bitmap/@by" mode="knows" />
 
-  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap | //objects//frame/bitmap | /game/pictures/animation[@name = //objects//animation/@from]/frame/bitmap | $outline-patterns | $outline-shapes | $particles/sprite/bitmap" />
+  <xsl:variable name="bitmaps" select="//objects//sprite/bitmap | //objects//frame/bitmap | /game/pictures/animation[@name = //objects//animation/@from]/frame/bitmap | $outline-patterns | $outline-shapes | $particles/sprite/bitmap | $bar-pictures" />
   <!-- those a thing shows; a wall has its own way to -->
   <xsl:variable name="shown-pictures" select="$bitmaps[not(ancestor::outline or ancestor::particle)]" />
 
