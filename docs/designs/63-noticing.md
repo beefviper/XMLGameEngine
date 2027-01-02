@@ -93,9 +93,9 @@ A place in mind is an object to the rest of the engine, one that is nowhere else
 
 ## What it joins up with
 
-- **[Light](../plan.md#e-light):** a torch's beam is the same `<angle>` in a `<light>`.
+- **[Light](78-light.md):** a torch's beam is the same `<angle>` in a `<light>`.
 - **Any seat:** the hero can be a person or a computer, and there may be two.
-- **Dark:** as today, darkness changes only drawing. A guard that cannot see an unlit hero waits for block E.
+- **Dark:** as today, darkness changes only drawing. A guard that cannot see an unlit hero asks whether the hero is near a lamp.
 
 ## The game
 

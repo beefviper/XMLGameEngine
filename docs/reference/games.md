@@ -1,6 +1,6 @@
 # The shipped games
 
-99 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
+100 games in `games/descriptions/`, each one file. Why each was written and what it left out: [games as tests](../designs/54-games.md).
 
 ## The key convention
 
@@ -82,6 +82,7 @@ The tables list only keys beyond that.
 | `robothalls` | W A S D walk and face, Space fires | an original robot-maze shooter: rooms as [maps](maps.md), robots that line up and fire, a warden that cannot be shot |
 | `threekeys` | W A S D walk, Space drops | an original quest: seven rooms, [`<carry />`](commands.md#touching), three trolls that wake (not Moss while the hero is in the reeds: [`<touching>`](states.md#which-things)), a magpie that steals, three keys |
 | `darkmanor` | W A S D walk, Space strikes a match | an original search: a manor seen only by [light](pictures.md#light-and-dark), a locket in three parts |
+| `stilllife` | W A S D or the arrows walk and turn the torch, Space holds it where it points | an original night in a gallery: statues creep while no [light](pictures.md#darkness) is on them, pillars throw shadows, and the windows go from black to dawn |
 | `cubehop` | W D S A hop up-right, down-right, down-left, up-left | an original hop-and-colour game: a stack of blocks drawn as a [map](maps.md), timed hops with an `<arc>`, a hornet hunting by hops, balloons |
 | `crumbs` | W A S D steer | an original maze chase: a mouse, crumbs and cheese in a kitchen maze drawn as a [map](maps.md) of 20 by 30 tiles, its cupboards by an [`<outline>`](pictures.md#outlines), four cats hunting their own ways ([hunting](commands.md#hunting)); their schedule is a holder of waves in order ([a list](cards.md#the-pack)) |
 | `wicket` | W A S D steer | an original maze game of swinging gates: each gate four arms round a crossing, two of them [walls](maps.md#walking-a-map) to the foxes and two open; the rabbit walks through, and its touch swings every arm (`<untouchable />`, `<touchable />`); the hedges are an [`<outline>`](pictures.md#outlines) of leaves |

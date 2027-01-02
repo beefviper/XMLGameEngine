@@ -75,6 +75,6 @@ Text and `<image>` files are made by the engine as well (plutovg reads both), so
 ## Light and dark
 
 - Dark Manor: walls seen only by a match. **`<light>`** is a radius; **`<dark>`** `unlit` draws only while lit, `unseen` from the first time lit. Only drawing changes, in one place (`drawObject`), so every library gets it.
-- Rejected: darkening the screen and cutting a circle (a backend effect four times), clipping pixels to the circle, a map of seen tiles.
-- **Line of sight:** `<past class>` in a `<light>` names what it does not shine through. A dark thing is lit when the line to its nearest part (a pixel in, so a touching neighbour does not count) crosses none in play; the test is `lineCrosses` (play/collision), shared with `<sees>`. Rejected: casting shadows as shapes (a backend effect), a map of seen tiles.
-- Open: lights that fade at the edge, colored light and shadows ([block E](../plan.md#e-light)).
+- Rejected for `<dark>`: clipping pixels to the circle, a map of seen tiles.
+- **Line of sight:** `<past class>` in a `<light>` names what it does not shine through. A dark thing is lit when the line to its nearest part (a pixel in, so a touching neighbour does not count) crosses none in play; the test is `lineCrosses` (play/collision), shared with `<sees>`.
+- Half light, glow, beams and shadows are a `<darkness>`: [light](78-light.md).

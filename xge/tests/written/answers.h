@@ -470,6 +470,7 @@ private:
 		}
 		if constexpr (requires { own.rise; }) { number(name, "rise", own.rise); }
 		if constexpr (requires { own.light; }) { number(name, "light", own.light); }
+		if constexpr (requires { own.opacity; }) { number(name, "opacity", own.opacity); }
 		if constexpr (requires { own.reach; }) { number(name, "reach", own.reach); }
 		if constexpr (requires { own.angle; }) { number(name, "angle", own.angle); }
 		if constexpr (requires { own.cell.column; own.cell.row; })

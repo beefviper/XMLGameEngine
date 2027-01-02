@@ -35,7 +35,8 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<air>`, `<water>`, `<gravity>` | something to be in, which moves what has a `<mass>` ([air, water and gravity](#air-water-and-gravity)) |
 | `<pull object="sun">strength</pull>` | that much more speed, in pixels a second each second, toward the nearest of that name; several add up, [as the game's `<pulls>` say](format.md#sums) |
 | `<seek object="ship">degrees</seek>` | a homing missile: its way turns toward the nearest of that name, at most that many degrees a second, keeping its speed |
-| `<light>`, `<dark>` | how far it lights; drawn only when lit ([light and dark](pictures.md#light-and-dark)) |
+| `<opacity>` | how much of it is there to see, 0 to 1 ([opacity](pictures.md#opacity)) |
+| `<light>`, `<dark>` | how far it lights, and how; drawn only when lit ([light and dark](pictures.md#light-and-dark)) |
 | `<altitude>`, `<shadow object>` | height off the ground; kept under another ([height and shadows](pictures.md#height-and-shadows)) |
 | `<tall>`, `<lies />`, `<flat />` | how it stands on a map that is shown by a `<view>` ([what stands, what lies](maps.md#what-stands-what-lies)) |
 | `<facing>` | `up`, `down`, `left`, `right`, without turning the picture: follows its last move; a `<fire>` leaves that way |

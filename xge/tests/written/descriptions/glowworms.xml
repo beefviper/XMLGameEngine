@@ -1,0 +1,106 @@
+<!-- glowworms.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  Glowworms: two caves, one dark and one darker, each with a darkness of its own. In
+  them lights that look past the stones by tiles, by shadows, by steps and by a line,
+  one of them a beam. A bat is there only where one of them falls on it. A cobweb
+  thins out as it is walked through.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Glowworms">
+    <width>400</width>
+    <height>240</height>
+  </window>
+  <variables>
+    <variable name="gloom">0.5</variable>
+  </variables>
+  <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="playing">
+      <objects>
+        <object name="floor">
+          <sprite><rectangle><width>400</width><height>240</height><color>brown</color></rectangle></sprite>
+          <position><x>0</x><y>0</y></position>
+        </object>
+        <group name="stones" class="stone">
+          <sprite><rectangle><width>20</width><height>20</height><color>grey</color></rectangle></sprite>
+          <collisions />
+          <member name="stone1"><position><x>100</x><y>60</y></position></member>
+          <member name="stone2"><position><x>200</x><y>140</y></position></member>
+          <member name="stone3"><position><x>300</x><y>60</y></position></member>
+        </group>
+        <object name="bytiles">
+          <sprite><circle><radius>4</radius><color>green</color></circle></sprite>
+          <position><x>60</x><y>60</y></position>
+          <light method="tiles">90<color>green</color><past class="stone" /><tile>10</tile></light>
+        </object>
+        <object name="byshadows">
+          <sprite><circle><radius>4</radius><color>yellow</color></circle></sprite>
+          <position><x>160</x><y>140</y></position>
+          <light method="shadows">90<flicker>0.2</flicker><past class="stone" /><tile>10</tile></light>
+        </object>
+        <object name="bysteps">
+          <sprite><circle><radius>4</radius><color>red</color></circle></sprite>
+          <position><x>340</x><y>60</y></position>
+          <light method="steps">90<past class="stone" /></light>
+        </object>
+        <object name="miner">
+          <sprite><bitmap><row>*****</row><row>*****</row><row>*****</row><row>*****</row><row>*****</row><scale>2</scale><color>white</color></bitmap></sprite>
+          <position><x>40</x><y>200</y></position>
+          <velocity><x>0</x><y>0</y></velocity>
+          <heading>90</heading>
+          <light>120<angle>50</angle><color>peach</color><past class="stone" /></light>
+          <collisions>
+            <collision edge="all"><stick /></collision>
+            <collision object="cobweb"><trigger object="cobweb" action="thin" /></collision>
+          </collisions>
+          <actions>
+            <action name="right"><move direction="right">60</move></action>
+          </actions>
+        </object>
+        <object name="bat">
+          <sprite><rectangle><width>12</width><height>6</height><color>lightgrey</color></rectangle></sprite>
+          <position><x>120</x><y>200</y></position>
+          <dark>unlit</dark>
+        </object>
+        <object name="cobweb">
+          <sprite><circle><radius>12</radius><color>white</color></circle></sprite>
+          <position><x>100</x><y>193</y></position>
+          <opacity>0.8</opacity>
+          <collisions />
+          <actions>
+            <action name="thin"><set who="self" variable="opacity">0.3</set></action>
+          </actions>
+        </object>
+        <object name="sign" class="sign">
+          <sprite><text><content>glowworms</content><size>20</size><color>white</color></text></sprite>
+          <position><x>10</x><y>4</y></position>
+          <opacity>0.7</opacity>
+        </object>
+      </objects>
+      <scenes>
+        <scene name="cave1">
+          <darkness>0.9<color>darkblue</color><bright class="sign" /></darkness>
+          <ways><way name="on" scene="cave2" /></ways>
+          <objects><object name="mark"><sprite><rectangle><width>10</width><height>10</height><color>gold</color></rectangle></sprite><position><x>380</x><y>10</y></position></object></objects>
+        </scene>
+        <scene name="cave2">
+          <darkness>1<bright class="sign" /></darkness>
+          <ways><way name="on" scene="cave1" /></ways>
+          <objects><object name="mark"><sprite><rectangle><width>10</width><height>10</height><color>gold</color></rectangle></sprite><position><x>380</x><y>210</y></position></object></objects>
+        </scene>
+      </scenes>
+      <darkness>gloom<bright class="sign" /></darkness>
+      <inputs>
+        <input><button>d</button><trigger object="miner" action="right" /></input>
+        <input><button>space</button><enter way="on" /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

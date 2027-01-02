@@ -470,6 +470,52 @@ What is `<dark>` is drawn only where there is light. Something in play with a `<
 - The light is a live number, so a `<set>` strikes a match and a timer burns it down.
 - **`<past class="wall" />`** after the reach: the light does not shine through that class. A dark thing is lit only if the line from the light to its nearest part crosses none in play; the wall itself is lit on the light's side (Dark Manor: `<light>near<past class="wall" /></light>`).
 - **`method=`** on a light with a `<past>` picks how it looks past that class, and `<tile>` how large its tiles are, as for a [sight](states.md#ways-to-see): `<light method="shadows">96<past class="wall" /><tile>16</tile></light>`.
+- **`<angle>`**, before the `<past>`, makes it a beam that many degrees wide, half to each side of the way the thing faces (its `<heading>`, else its `<facing>`).
+
+### Darkness
+
+A `<darkness>` in a [state or a scene](states.md#darkness) makes all that is drawn darker, and every `<light>` in it brightens what is around it: full in the middle, fading to its reach.
+
+```xml
+<darkness>night.dark<color>darkblue</color><bright class="label" /></darkness>
+
+<light>220<angle>50</angle><color>orange</color><flicker>0.1</flicker><past class="wall" /></light>
+```
+
+| In a `<darkness>` | |
+|---|---|
+| its number | 0 is day, 1 the whole dark. The name of a number that changes makes dusk and dawn |
+| `<color>` | what the dark is tinted with; left out, black |
+| `<bright class="label" />` | a class the dark leaves as it is, drawn over it: a score, a pair of eyes. As many as needed |
+
+| In a `<light>`, in this order | |
+|---|---|
+| its number | how far it reaches |
+| `<angle>` | how wide its beam is; left out, all round |
+| `<color>` | the light's color; left out, white |
+| `<flicker>` | how much of its reach comes and goes, 0 to 1. Only what is seen of it: what it lights is the same |
+| `<past>`, `<tile>` | as above. The glow is cut off too, so walls throw shadows, and the wall itself is lit |
+
+- **A light shows what is there in its own color.** An orange lamp on a blue floor shows next to nothing, so give floors and walls greys and browns.
+- **Lights add up,** to full day and no further.
+- **Only the drawing changes.** Rules do not know of it. Whether something is in the beam is asked of a [`<sight>`](states.md#sight) as wide as it, as Still Life does.
+- **`<dark>` is something else:** what is not to be seen at all without a light, in a `<darkness>` or not.
+- **The glow falls on the screen:** in a map shown by a [`<view>`](maps.md#ways-to-show-a-map) it lies on the ground, as that view shows it.
+
+**`method=`** picks the look, each with a number of its own:
+
+| `method=` | Looks | Its number |
+|---|---|---|
+| `smooth`, the same as none | fades evenly | |
+| `bands` | a few steps of brightness, as machines with few colors had | `<bands>4</bands>`, how many steps, to 64 |
+| `dither` | dots, more of them where it is light, as on a screen of two colors | `<dot>1</dot>`, how many pixels each is across |
+| `tiles` | one brightness to a square, as machines that color by the tile | `<tile>20</tile>`, how many pixels each is across |
+
+The number is last in the `<darkness>`, and left out it is the one shown here. `xgecli --darkness <name>` picks one for every game, to compare. Why it is so, and what each costs: [light](../designs/78-light.md).
+
+### Opacity
+
+`<opacity>0.4</opacity>` on an object lets what is behind it through: 0 is clear, 1 (none written) hides it. It is a live number, so a ghost fades by a `<set>`, and a reset puts it back. What is clear is still there, and touches as ever.
 
 ## Height and shadows
 

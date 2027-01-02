@@ -64,6 +64,7 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--chase <name>` | in place of what each [`<chase>`](commands.md#ways-to-chase) says, to compare: `straight`, `meet`, `eight` or `four` |
 | `--avoid <name>` | in place of how each [`<avoid>`](commands.md#round-what-is-in-the-way) says to go round, to compare: `field`, `corners` or `mesh` |
 | `--sight <name>` | in place of what each [`<sight>` and `<light>`](states.md#ways-to-see) says, to compare: `line`, `tiles`, `shadows` or `steps` |
+| `--darkness <name>` | in place of how each [`<darkness>`](pictures.md#darkness) looks, to compare: `smooth`, `bands`, `dither` or `tiles` |
 | `--screen <name>` | in place of the game's [`<screen>`](format.md#screen), to compare: `hardware`, `whole`, `changed` or `lines` |
 | `--view <name>` | how every map is shown, to try: `above` (as it is), `fronts`, `leaning`, `isometric` or `slanted` ([ways to show a map](maps.md#ways-to-show-a-map)), in place of the views it has. Only the drawing changes, so the game plays the same |
 | `--measure` | [what each frame takes and does](#what-a-frame-takes), as a table once the play is over. In a window, with `--frames` or with `--playtest` |
@@ -309,7 +310,7 @@ xgecli sapper --generate web-js --search astar          # with that search, what
 
 **Every shipped game is written by both,** and since every word of the language is in one of them, both know every word. `ctest --test-dir build/generated` writes each out, builds it and plays [the game's own tests](tests.md) in it.
 
-**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics`, `--physics-fraction`, `--nearby`, `--directions`, `--distances`, `--lookahead`, `--chase`, `--avoid`, `--sight` and `--screen` say otherwise for one program, as they do for a game played.
+**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics`, `--physics-fraction`, `--nearby`, `--directions`, `--distances`, `--lookahead`, `--chase`, `--avoid`, `--sight`, `--darkness` and `--screen` say otherwise for one program, as they do for a game played.
 
 | | Written |
 |---|---|

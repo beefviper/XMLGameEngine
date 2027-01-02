@@ -559,11 +559,11 @@ namespace xge
 
 	namespace
 	{
-		std::optional<Darkness> makeDarkness(const std::optional<WrittenDarkness>& written, const std::string& where)
+		std::optional<Darkness> makeDarkness(const std::optional<WrittenDarkness>& written, const std::string& where, const std::string& amount)
 		{
 			if (!written) { return std::nullopt; }
 			Darkness darkness;
-			darkness.amount = written->amount;
+			darkness.amount = amount;
 			if (!written->color.empty())
 			{
 				checkColor(written->color, where + " > <darkness> > <color>");
@@ -579,6 +579,14 @@ namespace xge
 	// init's states: each one's inputs, conditions, timers and scenes.
 	void Evaluator::makeStates(std::vector<WrittenState>& writtenStates, std::vector<State>& states, const std::vector<Object>& objects)
 	{
+		// How dark, a game's constant as its number.
+		const auto amountOf = [&](const std::optional<WrittenDarkness>& written, const std::string& here) -> std::string
+		{
+			if (!written) { return {}; }
+			const std::string& name = written->amount;
+			const bool constant = name.find('.') == std::string::npos && calc.has(name) && liveGameNames.count(name) == 0;
+			return constant ? std::to_string(evaluateExpression(name, here + " > <darkness>")) : name;
+		};
 		for (auto& writtenState : writtenStates)
 		{
 			State state{};
@@ -589,7 +597,7 @@ namespace xge
 			state.show = NameStore::program().of(writtenState.show);
 			state.showStates = NameStore::program().of(writtenState.showStates);
 			state.music = writtenState.music;
-			state.darkness = makeDarkness(writtenState.darkness, where);
+			state.darkness = makeDarkness(writtenState.darkness, where, amountOf(writtenState.darkness, where));
 
 			for (std::size_t moment = 0; moment < keyMoments.size(); ++moment)
 			{
@@ -640,7 +648,7 @@ namespace xge
 				scene.name = writtenState.name + "." + writtenScene.name;
 				scene.line = writtenScene.line;
 				const std::string sceneWhere = "scene '" + scene.name + "'";
-				scene.darkness = makeDarkness(writtenScene.darkness, sceneWhere);
+				scene.darkness = makeDarkness(writtenScene.darkness, sceneWhere, amountOf(writtenScene.darkness, sceneWhere));
 				for (const auto& [way, to] : writtenScene.ways)
 				{
 					// A scene of the same state, by its name there or by its path.

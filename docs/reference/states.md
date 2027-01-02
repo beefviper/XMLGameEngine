@@ -13,6 +13,7 @@ Every shipped game names its four states the same: `title`, `playing`, `paused` 
 | `<objects>` | the state's own objects, in play whenever it is current, in every scene of it |
 | `<scenes>` | the places it is played in, one current at a time ([scenes](#scenes)) |
 | `<shows>` | `<show object="best" />` runs another's object as its own; `<show state="playing" />` draws that state's objects **still** underneath |
+| `<darkness>` | how dark it is where no light shines ([darkness](#darkness)) |
 | `<music sound>` | a looping sound plays while it is current (restarting after a pause); one that does not loop plays as it begins |
 | `<inputs>` | the keys ([input](input.md)). Needed unless the state is `from=` another |
 | `<conditions>` | tests checked every frame ([conditions](#conditions)) |
@@ -36,6 +37,10 @@ Every shipped game names its four states the same: `title`, `playing`, `paused` 
 
 - **The stack.** `<push state="paused" />` puts a state over the current one, `<pop />` goes back, `<pop state="result" />` replaces the current one. The first state is never popped. A `<reset />` from a state's commands is a new game, and the stack goes back to the first state.
 - **Drawing order.** First what is shown still, then what is in play, each in file order (a later one over an earlier). A state's own objects come after its scenes', so they draw over them.
+
+### Darkness
+
+`<darkness>0.9<color>darkblue</color></darkness>` in a state or in a scene, after its objects, darkens what it draws, and every `<light>` shines in it. A scene's own goes before its state's. What is shown still keeps the darkness of the state it is from, and what is over it has none unless its state says so. All that goes in one: [pictures](pictures.md#darkness).
 
 ### A state from another
 

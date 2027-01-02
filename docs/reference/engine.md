@@ -131,7 +131,7 @@ A `Window` (`window/window.h`) is everything a window library adds. It must:
 2. **Keep the game's proportions** when the window is resized: the game's pixels as large as fit, centred, the rest bars.
 3. **Make ready** each object's pictures in `init()`, and again when `drawn.visualDirty` is set (`prepare()`), then clear it: `Window` does this, and calls `ready(shown)` for each. Sizes are the game's own (`Object::pictureSize`), never the window's.
 4. **Keep one texture a picture** (`Window::Textures`), by its `PictureId` from the game's `Resources`, however many objects show it. It is made again only when the picture's `version()` changes, and let go when the game lets go of the picture. When `pictureScale()` changes, objects that are `drawnAtScale()` are asked for again.
-5. **Show what it is given** (`show(shown)`), after `clear()` with the background colour and before `display()`. A `Shown` is a picture, its top left and its size in the game's pixels, turned clockwise about its middle by `degrees`, mirrored left to right if `flipped`, its colours times `tint` (whose alpha is the opacity), smoothed if `smooth` and hard edged if not. `cornersOf(shown)` gives the four corners for a library that takes those.
+5. **Show what it is given** (`show(shown)`), after `clear()` with the background colour and before `display()`. A `Shown` is a picture, its top left and its size in the game's pixels, turned clockwise about its middle by `degrees`, mirrored left to right if `flipped`, its colours times `tint` (whose alpha is the opacity), laid over what is there or, if it `multiplies`, each color of what is there times its own (the [dark](pictures.md#darkness) comes so), smoothed if `smooth` and hard edged if not. `cornersOf(shown)` gives the four corners for a library that takes those.
 6. **Report keys** that went down or up since the last call (`pollEvents()`), as `KeyCode`s, and close itself when asked to.
 7. **Report the mouse and pads** (`controls()`), the mouse in the game's own pixels; a library without them reports nothing.
 8. **Say its size** (`fit()`): how many of its pixels show one of the game's now, and start `pictureScale()` at that when it opens.
@@ -144,7 +144,7 @@ It may assume:
 
 It changes nothing on an object but `drawn.visualDirty`; it draws its texts and shapes into the game's `Resources`, which the engine gives it (`usePictures`). It counts the textures it makes (`texturesMade()`). It may also hand back what it drew (`capture()`), for the test below.
 
-**The window test** (`test_backends.cpp`, hidden: `xgetest "[window]"`) holds every backend built to this list: it opens a 160 by 120 window, draws a bitmap, a rectangle and a circle, a picture turned, one mirrored and a line half see-through, reads the pixels back, presses A (xdotool on X, `SendInput` on Windows) and closes. A new backend passes it before it is done.
+**The window test** (`test_backends.cpp`, hidden: `xgetest "[window]"`) holds every backend built to this list: it opens a 160 by 120 window, draws a bitmap, a rectangle and a circle, a picture turned, one mirrored a line half see-through and a dark that multiplies, reads the pixels back, presses A (xdotool on X, `SendInput` on Windows) and closes. A new backend passes it before it is done.
 
 **Sharp at any size.** Once a window's `fit()` has held still a quarter of a second after a change (`SettledFit`), the engine sets its `pictureScale()`, and text, circles and rectangles are drawn again with that many pixels to each of the game's. While a window is being dragged it stretches what it has. Positions, sizes and touches stay in the game's pixels. Bitmaps and image files keep their own pixels, shown hard edged. SVGs are bitmaps for now, so they stretch.
 
@@ -249,6 +249,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `play/chasing.cpp` | the [ways to chase](commands.md#ways-to-chase), and the map of ways round what is in the way (`OpenGround`) |
 | | `play/round.cpp` | the two other ways [round what is in the way](commands.md#round-what-is-in-the-way), corner to corner and through a mesh, and the bend |
 | | `play/seeing.cpp` | the [ways to see](states.md#ways-to-see) past walls but the line: the window in tiles, the shadows cast over them, and the jumps (`SightGround`) |
+| | `play/light.*` | the picture of a [`<darkness>`](pictures.md#darkness) and the lights in it, by any of its four looks |
 | | `play/fields.cpp` | a field claimed by drawing lines: its polygons and picture, its riders, closing a line |
 | | `play/bodies.*`, `play/solver.*`, `play/solvers/` | [what stacks, topples and hangs](bodies.md): objects as solids and ties as bonds, and [what plays them](#bodies-by-a-library) |
 | | `play/nearby.*` | [what is near](#what-is-near) enough to be looked at |

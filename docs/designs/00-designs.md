@@ -85,6 +85,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [the graphics card](75-the-graphics-card.md) | Each picture kept once, and turned, mirrored and tinted by the card as it is drawn; touches with no turned copies | Built |
 | [moving in time](76-moving-in-time.md) | Ticks of one length beside the time that passed, four ways to add up a pull, and speeds of whole pixels | Built |
 | [bodies](77-bodies.md) | Things that stack, topple and hang: a body, its ties, how they are worked out, and our own solver beside a library | Built |
+| [light](78-light.md) | Darkness by degrees, lights that glow, beams and shadows, four looks for the dark, and see-through things | Built |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |
 
 ## Keeping these files

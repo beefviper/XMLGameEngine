@@ -62,7 +62,7 @@ A room of 480 by 360 with 24 walls and tiles of 16, one hero walking through it,
 
 - **`shadows`** are cast once for where a watcher stands, and kept until it changes tile or a wall moves. So a standing guard costs nothing, and a whole floor lit by one lamp costs next to nothing. The price is a byte a tile for each that looks.
 - **`tiles`** keeps only which tiles are shut, and adds and compares: the one for a small machine with moving watchers.
-- **`steps`** is the dearest here. Near a wall it must ask each of them how far off it is. What it has that the others have not is how nearly a line missed, which [Light](../plan.md#e-light) can use.
+- **`steps`** is the dearest here. Near a wall it must ask each of them how far off it is. What it has that the others have not is how nearly a line missed, which a [soft shadow](78-light.md#left-for-later) can use.
 - **`line`** needs no ground at all, and is never coarse. With a few walls it is cheap enough, so it stays the one used when none is named.
 
 ## The game that shows it
@@ -72,8 +72,3 @@ A room of 480 by 360 with 24 walls and tiles of 16, one hero walking through it,
 Sheaves and posts stand on tiles the size of the sight's, so that all four hide the mouse in the same places. A method is not a live number, so there are four owls, one for each, and three of them leave as play begins.
 
 Dark Manor's match could take `<light method="shadows">`, since a whole floor is lit there. It plays its tests so, but the manor would look different, and that is the author's to say.
-
-## Left to [Light](../plan.md#e-light)
-
-- **Half light and soft edges.** How nearly a line missed a wall is how soft a shadow's edge is. Here a thing is only seen or not seen.
-- **Shadows cut out of a light's glow** can use the shapes made here.

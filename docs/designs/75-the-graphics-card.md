@@ -21,7 +21,7 @@ It needed no new word.
 - **Lines go over as lines:** a bar for each, from one white dot stretched, turned and tinted, with a round dot at each end of a thick one. So they are sharp at any size, where a turned picture of them would be stretched.
 - **Hard edges, as before.** A turned bitmap keeps its chunky pixels. Smoothing was offered and not taken.
 - **By whole degrees,** the same ones the touches use, so what is seen is what is touched.
-- **A tint and an opacity** are carried and tested in every library, but no game can ask for them yet: [light](../plan.md#e-light) and [particles](../plan.md#p-particles) will.
+- **A tint and an opacity** are carried and tested in every library, and a game asks for them by an [`<opacity>`](78-light.md).
 - **What a window makes it also lets go of:** a texture goes when the game lets go of its picture.
 
 Rejected: a list of what each library can do, with the engine filling in. All nine do all of it.
@@ -53,6 +53,5 @@ A touch by pixels needs the turned shape, whoever draws it. `TurnedDrawing` answ
 
 ## Left out
 
-- **A thick line that is see-through** is a little less so at its round ends, where the bar and the dot lie over each other. Nothing can ask for one yet; whoever gives games an opacity sees to it.
 - **Turning by parts of a degree.** The card could, but touches would have to follow.
 - **Scaling and stretching as words of the game.** The card can; [views](60-views.md) that shrink with distance will want it.

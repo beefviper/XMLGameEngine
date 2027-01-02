@@ -1,0 +1,31 @@
+<!-- glowworms.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!-- What Glowworms should do. -->
+<tests game="glowworms" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+
+  <test name="beam">
+    <says>the miner's lamp shines ahead as far as its reach, and lights the bat once near enough</says>
+    <wait>0.2</wait>
+    <expect object="bat"><shown /></expect>
+  </test>
+
+  <test name="web">
+    <says>a cobweb walked through thins out</says>
+    <expect object="cobweb" variable="opacity"><atleast>0.79</atleast></expect>
+    <press button="d" />
+    <wait>1</wait>
+    <release button="d" />
+    <expect object="cobweb" variable="opacity"><below>0.35</below></expect>
+  </test>
+
+  <test name="caves">
+    <says>Space goes into the darker cave and back</says>
+    <expect object="playing.cave1.mark" variable="y"><below>11</below></expect>
+    <tap button="space" />
+    <wait>0.2</wait>
+    <expect scene="cave2" />
+  </test>
+</tests>
