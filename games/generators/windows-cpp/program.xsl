@@ -268,6 +268,7 @@ constexpr float slack = 0.0001f;
 		const std::vector&lt;Thing*&gt;&amp; things() const;
 </xsl:text><xsl:if test="$players">&#9;&#9;int seat() const; // whose turn it is&#10;</xsl:if><xsl:text></xsl:text>
     </xsl:if>
+    <xsl:call-template name="layers-member" />
     <xsl:text>&#10;</xsl:text>
     <xsl:for-each select="$kinds">
       <xsl:choose>
@@ -789,6 +790,7 @@ constexpr float slack = 0.0001f;
     <xsl:text>&#9;}&#10;</xsl:text>
   </xsl:template>
 
+  <xsl:variable name="its-color"><xsl:if test="$faint">faded(</xsl:if><xsl:choose><xsl:when test="$colored">thing.color</xsl:when><xsl:otherwise>sf::Color::White</xsl:otherwise></xsl:choose><xsl:if test="$faint">, thing)</xsl:if></xsl:variable>
   <!-- shown that many times as big -->
   <xsl:variable name="larger"><xsl:if test="/game/window/scale != 1 and not($drawn-by)"><xsl:value-of select="concat(' * ', /game/window/scale)" /></xsl:if></xsl:variable>
   <xsl:template name="main-file">
@@ -824,6 +826,7 @@ void prepare(sf::RenderWindow&amp; window);
     <xsl:call-template name="drawing-prototype" />
     <xsl:call-template name="outline-prototypes" />
     <xsl:text>void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Thing&amp; thing);&#10;</xsl:text>
+    <xsl:call-template name="darkness-prototype" />
     <xsl:call-template name="views-prototype" />
     <xsl:call-template name="pad-prototypes" />
     <xsl:choose>
@@ -916,7 +919,8 @@ int main(int, char* argv[])
 </xsl:text><xsl:if test="$outlines">&#9;&#9;const Walls walls = wallsAmong(game.things<xsl:if test="$screens">()</xsl:if>);&#10;</xsl:if><xsl:choose><xsl:when test="$viewed"><xsl:text>		std::vector&lt;Thing*&gt; shown = game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>;
 		std::erase_if(shown, [](const Thing* thing) { return !(thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>); });
 		drawSeen(window, shown, game.seen);
-</xsl:text></xsl:when><xsl:otherwise><xsl:text>		for (const Thing* thing : game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>)
+</xsl:text></xsl:when><xsl:when test="$darknesses"><xsl:call-template name="draw-layers"><xsl:with-param name="each"><xsl:if test="$glowing">&#9;&#9;&#9;&#9;&#9;if (thing->visible<xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if> &amp;&amp; thing->glow) { drawSight(window, *thing, game.things<xsl:if test="$screens">()</xsl:if>); }&#10;</xsl:if><xsl:text>					if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>) { </xsl:text><xsl:if test="$outlines">thing->outline ? drawWall(window, *thing, walls) : </xsl:if><xsl:text>draw(window, *thing); }
+</xsl:text></xsl:with-param></xsl:call-template></xsl:when><xsl:otherwise><xsl:text>		for (const Thing* thing : game.things</xsl:text><xsl:if test="$screens">()</xsl:if><xsl:text>)
 		{
 </xsl:text><xsl:if test="$drawn-by">&#9;&#9;&#9;canvas.next(*thing);&#10;</xsl:if><xsl:if test="$glowing">&#9;&#9;&#9;if (thing->visible<xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if> &amp;&amp; thing->glow) { drawSight(<xsl:value-of select="$canvas" />, *thing, game.things<xsl:if test="$screens">()</xsl:if>); }&#10;</xsl:if><xsl:text>			if (thing->visible</xsl:text><xsl:if test="$secret"> &amp;&amp; !thing->hidden</xsl:if><xsl:if test="$blanks"> &amp;&amp; !thing->blank</xsl:if><xsl:if test="$darks"> &amp;&amp; thing->lit</xsl:if><xsl:text>) { </xsl:text><xsl:if test="$outlines"><xsl:value-of select="concat('thing->outline ? drawWall(', $canvas, ', *thing, walls) : ')" /></xsl:if><xsl:value-of select="concat('draw(', $canvas, ', *thing);')" /><xsl:text> }
 		}
@@ -959,7 +963,7 @@ void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Th
       <xsl:text>	if (!thing.text.empty())
 	{
 		sf::Text words(font(</xsl:text><xsl:if test="$fonts[2]">thing.font</xsl:if><xsl:text>), thing.text, thing.textSize</xsl:text><xsl:value-of select="$larger" /><xsl:text>);
-		words.setFillColor(thing.color);
+		words.setFillColor(</xsl:text><xsl:value-of select="$its-color" /><xsl:text>);
 </xsl:text>
       <xsl:if test="$larger != ''"><xsl:value-of select="concat('&#9;&#9;words.setScale({ 1.0f /', substring-after($larger, '*'), ', 1.0f /', substring-after($larger, '*'), ' }); // as sharp as the window is&#10;')" /></xsl:if>
       <xsl:text>		words.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text> - words.getLocalBounds().position</xsl:text><xsl:if test="$larger != ''"><xsl:value-of select="concat(' /', substring-after($larger, '*'), '.0f')" /></xsl:if><xsl:text>);
@@ -992,6 +996,7 @@ void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Th
         </xsl:when>
         <xsl:otherwise><xsl:value-of select="concat('&#9;&#9;sprite.setPosition(', $drawn-at, ');&#10;')" /></xsl:otherwise>
       </xsl:choose>
+      <xsl:if test="$faint">&#9;&#9;sprite.setColor(faded(sf::Color::White, thing));&#10;</xsl:if>
       <xsl:if test="$in-rows"><xsl:text>		sprite.setScale({ </xsl:text><xsl:if test="$mirrors">turned ? -thing.picture->scale : </xsl:if><xsl:text>thing.picture->scale, thing.picture->scale });
 </xsl:text></xsl:if>
       <xsl:text>		</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(sprite);
@@ -1006,7 +1011,7 @@ void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Th
 		sf::CircleShape circle(thing.size.x / 2);
 		circle.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text>);
 </xsl:text>
-      <xsl:if test="$colored">&#9;&#9;circle.setFillColor(thing.color);&#10;</xsl:if>
+      <xsl:if test="$colored or $faint"><xsl:value-of select="concat('&#9;&#9;circle.setFillColor(', $its-color, ');&#10;')" /></xsl:if>
       <xsl:text>		</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(circle);
 		return;
 	}
@@ -1020,7 +1025,7 @@ void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Th
 		line.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text>);
 		line.setRotation(sf::radians(std::atan2(thing.size.y, thing.size.x)));
 </xsl:text>
-      <xsl:if test="$colored">&#9;&#9;line.setFillColor(thing.color);&#10;</xsl:if>
+      <xsl:if test="$colored or $faint"><xsl:value-of select="concat('&#9;&#9;line.setFillColor(', $its-color, ');&#10;')" /></xsl:if>
       <xsl:text>		</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(line);
 		return;
 	}
@@ -1029,10 +1034,11 @@ void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Th
     <xsl:text>	sf::RectangleShape shape(thing.size);
 	shape.setPosition(</xsl:text><xsl:value-of select="$drawn-at" /><xsl:text>);
 </xsl:text>
-    <xsl:if test="$colored">&#9;shape.setFillColor(thing.color);&#10;</xsl:if>
+    <xsl:if test="$colored or $faint"><xsl:value-of select="concat('&#9;shape.setFillColor(', $its-color, ');&#10;')" /></xsl:if>
     <xsl:text>	</xsl:text><xsl:value-of select="$canvas" /><xsl:text>.draw(shape);
 }
 </xsl:text>
+    <xsl:call-template name="darkness-window" />
     <xsl:call-template name="image-of" />
     <xsl:call-template name="views-window" />
     <xsl:call-template name="pad-window" />

@@ -74,6 +74,7 @@
           <xsl:apply-templates select="row" mode="row-of-letters"><xsl:with-param name="indent" select="'      '" /></xsl:apply-templates>
           <xsl:text>    ],&#10;</xsl:text>
         </xsl:for-each>
+        <xsl:apply-templates select="." mode="darkness-field" />
         <xsl:if test="$scene-counted"><xsl:value-of select="concat('    number: ', position(), ',&#10;')" /></xsl:if>
         <!-- ground: pictures.groundField1, what holes are cut in (verbs/hole.xsl) -->
         <xsl:for-each select="$holed[sprite/bitmap/@by = 'scenes']">

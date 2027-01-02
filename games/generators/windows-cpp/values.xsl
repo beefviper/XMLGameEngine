@@ -135,7 +135,7 @@
       <xsl:when test="($part = 'angle' or $part = 'reach') and (. | parent::group)/sight"><xsl:value-of select="$part" /></xsl:when>
       <xsl:when test="($part = 'resting' or $part = 'struck') and (. | ancestor::group)/body"><xsl:value-of select="concat('body->', $part)" /></xsl:when>
       <xsl:when test="($part = 'pull' or $part = 'tied') and tie"><xsl:value-of select="concat('tie->', $part)" /></xsl:when>
-      <xsl:when test="$part = 'heading' or $part = 'light' or $part = 'altitude' or $part = 'rise' or $part = 'blink'"><xsl:value-of select="$part" /></xsl:when>
+      <xsl:when test="$part = 'heading' or $part = 'light' or $part = 'opacity' or $part = 'altitude' or $part = 'rise' or $part = 'blink'"><xsl:value-of select="$part" /></xsl:when>
       <xsl:otherwise><xsl:message terminate="yes">windows-cpp cannot write the number <xsl:value-of select="$part" /> of <xsl:value-of select="@name" /> yet</xsl:message></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -338,7 +338,7 @@ inline float cosine(float degrees) { return <xsl:choose><xsl:when test="$tabled"
       <xsl:when test="ancestor::variable/@update = 'live' or ancestor::map//sprite/text/number[count(. | current()/..) = 1] or parent::*[parent::text]/ancestor::group[1][count(. | $written-rows | $written-looks) = count($written-rows | $written-looks)] or ancestor::variable/@own" />
       <xsl:when test="ancestor::heading/@update = 'live' or ancestor::spawn[not(ancestor::map)]/ancestor::action" />
       <xsl:when test="not(ancestor::inc or ancestor::dec or ancestor::set or ancestor::condition) or not(ancestor::collision or ancestor::action or ancestor::timer)">where no rule of a thing changes a number</xsl:when>
-      <xsl:when test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' '))) and not(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">a number it has not</xsl:when>
+      <xsl:when test="not(contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' '))) and not(normalize-space(.) = 'opacity' and $faint) and not(ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable[@name = normalize-space(current())])">a number it has not</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="self" mode="operation">

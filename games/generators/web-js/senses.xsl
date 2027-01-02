@@ -18,7 +18,7 @@
     <xsl:if test="not(../heading)">of what has no heading</xsl:if>
   </xsl:template>
   <xsl:template match="sight/angle | sight/reach | sight/past | sight/color" mode="knows" />
-  <xsl:template match="sight/past/@class | noise/past/@class" mode="knows"><xsl:if test="$kinds[ancestor-or-self::*[@class][1]/@class = current()][sprite/bitmap or sprite/circle or sprite/text]">that are no rectangles</xsl:if></xsl:template>
+  <xsl:template match="sight/past/@class | noise/past/@class" mode="knows"><xsl:if test="$kinds[ancestor-or-self::*[@class][1]/@class = current()][sprite/circle or sprite/text or sprite/bitmap and ancestor-or-self::*[collisions/type][1]/collisions/type = 'pixel']">that are no rectangles</xsl:if></xsl:template>
   <xsl:template match="variables/variable[@name = 'angle' or @name = 'reach']" mode="knows" priority="5"><xsl:if test="ancestor::*/sight">named as a field of its own</xsl:if></xsl:template>
   <xsl:template match="variables/variable[@name = 'looks' or @name = 'tile' or @name = 'shines' or @name = 'shineTile']" mode="knows" priority="5"><xsl:if test="ancestor::*/*[count(. | $tiles-looking | $by-steps) = count($tiles-looking | $by-steps)]">named as a field of its own</xsl:if></xsl:template>
   <xsl:template match="sees/past | seen/past" mode="knows" priority="6"><xsl:if test="$kinds/sight[@method != 'line']">past more than its sight, which is not by a line</xsl:if></xsl:template>
@@ -81,7 +81,7 @@
   <!-- <condition object="fox"><seen />: one thing, seen by the one whose rule it is -->
   <xsl:template match="condition/seen" mode="knows">
     <xsl:choose>
-      <xsl:when test="not($objects[not(ancestor::map)]/@name = ../@object)">of what is no one thing</xsl:when>
+      <xsl:when test="../@class or ../@who or ../@object and not($objects[not(ancestor::map)]/@name = ../@object) or not(../@object) and not(@object and ancestor::*[self::object or self::group])">of what is no one thing</xsl:when>
       <xsl:when test="not(ancestor::objects) or @class or @who and @who != 'self' or @object and not($objects/@name = @object)">by what is no one thing</xsl:when>
     </xsl:choose>
   </xsl:template>

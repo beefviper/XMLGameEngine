@@ -24,7 +24,7 @@
     <xsl:variable name="made" select="not(ancestor::variables) or ancestor::variable[@update = 'live']" />
     <xsl:variable name="owner" select="$objects[@name = substring-before($text, '.')]" />
     <xsl:variable name="field" select="substring-after($text, '.')" />
-    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude or $field = 'blink' and count($owner | $blinking) = count($blinking) or ($field = 'resting' or $field = 'struck') and ($owner | $owner/parent::group)/body or ($field = 'pull' or $field = 'tied') and $owner/tie or $field = 'light' and $owner/light or $field = 'turn' and $owner/parent::group/turns or $field = 'supply' and $owner/owns/@class = $supplies/../../@class or $field = 'pips' and $pips-read and $owner/owns or $field = 'claimed' and $owner/field or $field = 'drawing' and $owner/rides/draws or $field = 'fused' and $owner/rides/fuse
+    <xsl:variable name="own" select="$owner/variables/variable[@name = $field] or $owner/parent::group/variables/variable[@name = $field] or $owner/timers/timer[@name = $field] or $field = 'heading' and ($owner | $owner/parent::group)/heading or ($field = 'altitude' or $field = 'rise') and $owner/altitude or $field = 'blink' and count($owner | $blinking) = count($blinking) or ($field = 'resting' or $field = 'struck') and ($owner | $owner/parent::group)/body or ($field = 'pull' or $field = 'tied') and $owner/tie or $field = 'light' and $owner/light or $field = 'opacity' and ($owner | $owner/parent::group)/opacity or $field = 'turn' and $owner/parent::group/turns or $field = 'supply' and $owner/owns/@class = $supplies/../../@class or $field = 'pips' and $pips-read and $owner/owns or $field = 'claimed' and $owner/field or $field = 'drawing' and $owner/rides/draws or $field = 'fused' and $owner/rides/fuse
         or ($field = 'angle' or $field = 'reach') and ($owner | $owner/parent::group)/sight or contains(' x y width height velocity.x velocity.y @scene ', concat(' ', $field, ' '))" />
     <!-- grouper.2.y: of the second of a group -->
     <xsl:variable name="number" select="number(substring-before($field, '.'))" />
@@ -76,8 +76,8 @@
   </xsl:template>
 
   <!-- The value of a verb that says how besides: 90 in <hunt>90<search /></hunt>. -->
-  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //hunt/with | //hunt/retreat | //throw/fade | //chase/near | //chase/avoid | //flock/*[self::near or self::apart or self::alike or self::together or self::toward or self::from] | //chase/*[self::distance or self::sees or self::seen or self::remembered] | //noise/past | //hop/seconds | //light/past | //light/tile | //hole/rough | //move/wait" />
-  <xsl:template match="hunt | wander | chase | flock | hop | light | hole | noise | throw | move[wait]" mode="lead-value">
+  <xsl:variable name="hows" select="//hunt/ahead | //hunt/search | //hunt/with | //hunt/retreat | //throw/fade | //chase/near | //chase/avoid | //flock/*[self::near or self::apart or self::alike or self::together or self::toward or self::from] | //chase/*[self::distance or self::sees or self::seen or self::remembered] | //noise/past | //hop/seconds | //light/* | //darkness/* | //hole/rough | //move/wait" />
+  <xsl:template match="hunt | wander | chase | flock | hop | light | darkness | hole | noise | throw | move[wait]" mode="lead-value">
     <xsl:variable name="value" select="*[count(. | $hows) != count($hows)][1]" />
     <xsl:variable name="text" select="normalize-space(text()[normalize-space(.) != ''][1])" />
     <xsl:choose>
@@ -90,7 +90,7 @@
   <!-- <self>worth</self>: of the thing whose rule or action it is in -->
   <xsl:template match="map/group/sprite/text/number/self | group[columns or rows]/sprite/text/number/self | row/variables/variable//self | group[member]/sprite/text/number/self | group[member]/sprite/text/letter/self | collision/*//self | action/*//self | object/timers//self | group/timers//self | variables/variable[@update = 'live']//self | position/*[@update = 'live']//self | heading[@update = 'live']//self" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]" />
-    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')) or . = 'heading' and $its/heading or . = 'worth' and count($its | $seen-packs) = count($seen-packs) or ($its/parent::map or $its[columns or rows]) and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
+    <xsl:if test="not($its/descendant-or-self::*/variables/variable[@name = normalize-space(current())] or contains(' x y width height velocity.x velocity.y ', concat(' ', normalize-space(.), ' ')) or . = 'heading' and $its/heading or . = 'opacity' and $its/opacity or . = 'worth' and count($its | $seen-packs) = count($seen-packs) or ($its/parent::map or $its[columns or rows]) and contains(' column row ', concat(' ', normalize-space(.), ' ')))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- <other>worth</other>: of what it touches -->
   <xsl:template match="collision//other[normalize-space(text()) != '']" mode="knows">

@@ -177,6 +177,7 @@ function </xsl:text>
     <xsl:if test="$carriers"><xsl:text>  holdAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$dark"><xsl:text>  lightAll();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$darknesses and $kinds/light/flicker"><xsl:text>  burning += seconds;&#10;</xsl:text></xsl:if>
     <xsl:if test="$going-mirrored"><xsl:text>  turnToGo();&#10;</xsl:text></xsl:if>
     <xsl:if test="$posed"><xsl:text>  poseAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$marks"><xsl:value-of select="concat('  if (current() === states.', $board/ancestor::state/@name, ') showMarks();&#10;')" /></xsl:if>
@@ -284,7 +285,7 @@ function play(now) {
     <xsl:variable name="all-of"><xsl:if test="$viewed">drawSeen(</xsl:if></xsl:variable>
     <xsl:variable name="to-each"><xsl:if test="not($viewed)"><xsl:value-of select="concat('.forEach(', $each)" /></xsl:if></xsl:variable>
     <xsl:choose>
-      <xsl:when test="not($staged) and not($colored) and not($screen)">
+      <xsl:when test="not($staged) and not($colored) and not($screen) and not($faint)">
         <xsl:text>  for (const thing of things) {
     </xsl:text><xsl:if test="$hides">if (thing.visible) </xsl:if><xsl:text>pen.fillRect(thing.x, thing.y, thing.width, thing.height);
   }
@@ -293,6 +294,7 @@ function play(now) {
       </xsl:when>
       <xsl:otherwise>
         <xsl:choose>
+          <xsl:when test="$darknesses"><xsl:call-template name="drawing-states-dark" /></xsl:when>
           <xsl:when test="$outlines">
             <xsl:choose>
               <xsl:when test="$states/shows/show/@state"><xsl:text>  const state = current();
@@ -337,6 +339,11 @@ function drawThing(thing) {
         <xsl:if test="$blinking"><xsl:text>  if (Math.floor((thing.blink ?? 0) * 15) % 2 === 1) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$dark and not($hides)"><xsl:text>  if (thing.dark &amp;&amp; !thing.lit) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$glowing"><xsl:text>  if (thing.glow) drawSight(thing);&#10;</xsl:text></xsl:if>
+        <xsl:if test="$faint"><xsl:text>  if (thing.opacity !== undefined) {
+    drawFaintly(thing);
+    return;
+  }
+</xsl:text></xsl:if>
         <xsl:if test="$fields"><xsl:text>  if (thing.riders) {
     drawField(thing);
     return;
@@ -428,6 +435,7 @@ function drawThing(thing) {
         <xsl:call-template name="draw-tie" />
         <xsl:call-template name="drawing-views" />
         <xsl:call-template name="sight-drawing" />
+        <xsl:call-template name="darkening" />
         <xsl:call-template name="cell-drawing" />
         <xsl:call-template name="outline-drawing" />
         <xsl:if test="$kinds/heading and $squared">

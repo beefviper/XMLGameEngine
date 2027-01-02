@@ -10,14 +10,14 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:template match="object/light | light/past" mode="knows" />
-  <xsl:template match="light/past/@class" mode="knows"><xsl:if test="$kinds[ancestor-or-self::*[@class][1]/@class = current()][sprite/bitmap or sprite/circle or sprite/text]">that are no rectangles</xsl:if></xsl:template>
+  <xsl:template match="object/light | group/light | light/past" mode="knows" />
+  <xsl:template match="light/past/@class" mode="knows"><xsl:if test="$kinds[ancestor-or-self::*[@class][1]/@class = current()][sprite/circle or sprite/text or sprite/bitmap and ancestor-or-self::*[collisions/type][1]/collisions/type = 'pixel']">that are no rectangles</xsl:if></xsl:template>
   <xsl:template match="object/dark[. = 'unlit' or . = 'unseen'] | group/dark[. = 'unlit' or . = 'unseen']" mode="knows" />
 
   <xsl:template match="objects[//dark]//variables/variable[@name = 'light' or @name = 'dark' or @name = 'lit' or @name = 'shade']" mode="knows" priority="4">named as a field of its own</xsl:template>
 
   <xsl:variable name="dark" select="$kinds[dark]" />
-  <xsl:variable name="shaded" select="$objects/light/past" />
+  <xsl:variable name="shaded" select="$kinds/light/past" />
 
   <xsl:template match="object | group" mode="light-fields">
     <xsl:param name="indent" />
@@ -29,7 +29,9 @@
         <xsl:text>,&#10;</xsl:text>
         <xsl:for-each select="light"><xsl:call-template name="seeing-fields"><xsl:with-param name="how" select="'shines'" /><xsl:with-param name="side" select="'shineTile'" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template></xsl:for-each>
       </xsl:if>
+      <xsl:apply-templates select="light" mode="glow-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     </xsl:if>
+    <xsl:for-each select="opacity"><xsl:value-of select="concat($indent, 'opacity: ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>,&#10;</xsl:text></xsl:for-each>
     <xsl:if test="dark"><xsl:value-of select="concat($indent, &quot;dark: '&quot;, dark, &quot;',&#10;&quot;, $indent, 'lit: false,&#10;')" /></xsl:if>
   </xsl:template>
   <!-- As it starts, a light is as bright as it was, and nobody has seen what is unseen. -->
@@ -38,10 +40,12 @@
     <xsl:param name="indent" />
     <xsl:variable name="kind" select="self::object | self::group | self::member/parent::group" />
     <xsl:if test="//@variable = concat(@name, '.light') and light"><xsl:value-of select="concat($indent, $it, '.light = ')" /><xsl:apply-templates select="light" mode="lead-value" /><xsl:text>;&#10;</xsl:text></xsl:if>
+    <xsl:for-each select="$kind/opacity"><xsl:value-of select="concat($indent, $it, '.opacity = ')" /><xsl:apply-templates select="." mode="value" /><xsl:text>;&#10;</xsl:text></xsl:for-each>
     <xsl:if test="$kind/dark = 'unseen'"><xsl:value-of select="concat($indent, $it, '.lit = false;&#10;')" /></xsl:if>
   </xsl:template>
 
   <xsl:template name="lighting">
+    <xsl:call-template name="beam-test" />
     <xsl:if test="$dark">
       <xsl:text>
 // What is dark is drawn only where there is light</xsl:text><xsl:if test="$dark/dark = 'unseen'">; what is unseen, from the first
@@ -70,7 +74,8 @@ function shinesOn(light, thing) {
   const y = light.y + light.height / 2;
   const nearX = Math.max(thing.x, Math.min(x, thing.x + thing.width));
   const nearY = Math.max(thing.y, Math.min(y, thing.y + thing.height));
-</xsl:text>
+</xsl:text><xsl:if test="$kinds/light/angle"><xsl:text>  if (!isInBeam(light, nearX - x, nearY - y)) return false;
+</xsl:text></xsl:if>
       <xsl:choose>
         <xsl:when test="$shaded"><xsl:text>  if (Math.hypot(nearX - x, nearY - y) &gt; light.light) return false;
 </xsl:text><xsl:if test="$kinds[light][not(light/past)]"><xsl:text>  if (!light.shade) return true;

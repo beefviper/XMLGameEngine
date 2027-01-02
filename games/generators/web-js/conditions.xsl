@@ -16,7 +16,7 @@
       | action/condition | timer/condition | collision/condition | collision/any | condition/any" mode="knows" />
   <xsl:template match="condition/@variable" mode="knows">
     <xsl:variable name="of-lines"><xsl:apply-templates select="self::node()[. = 'claimed' or . = 'drawing' or . = 'fused']" mode="of-lines" /></xsl:variable>
-    <xsl:if test="not($of-lines = 'true' or . = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise ', concat(' ', ., ' ')) or $bodies and (. = 'resting' or . = 'struck') or $ties and (. = 'pull' or . = 'tied') or . = 'blink' and $blinking or . = //objects//*[self::columns or self::rows]/@name or (. = 'moves' or $moved and (. = 'taking' or . = 'supply' or . = 'repeats' or . = 'quiet' or . = 'arrived' or . = 'covered')) and $board or . = 'worth' and ($thrown/@name = substring-before(../@object, '.') or not(../@object or ../@class) and count(ancestor::group[1] | $thrown) = count($thrown)) or . = 'untyped' and $worded or . = 'turn' and $turn-takers or . = 'tricks' and $tricks and ../@object = $owning/owns/@object or (. = 'deadwood' or . = 'laidoff') and ../@object = $melding/@name or (. = 'pattern' or . = 'strength' or . = 'odds') and ../@object = $scoring/@name or . = 'person' and ../@object = $turn-takers/member/@name or . = 'selected' and $selecting and (../@object = $seen-holders/@name or ../@class = $seen-holders/@class) or ../@object = $holders/@name and (. = 'held' or . = 'cards' or . = 'hidden' and $seen-holders or (. = 'calling' or . = 'called') and $wild or . = $holders/holds/counts/@variable or starts-with(., 'top.') and (. = 'top.worth' or substring-after(., '.') = $packs/*/variables/variable/@name or substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
+    <xsl:if test="not($of-lines = 'true' or . = //variable/@name or . = //timer/@name or contains(., '@') or contains(' x y width height velocity.x velocity.y heading speed altitude rise opacity ', concat(' ', ., ' ')) or $bodies and (. = 'resting' or . = 'struck') or $ties and (. = 'pull' or . = 'tied') or . = 'blink' and $blinking or . = //objects//*[self::columns or self::rows]/@name or (. = 'moves' or $moved and (. = 'taking' or . = 'supply' or . = 'repeats' or . = 'quiet' or . = 'arrived' or . = 'covered')) and $board or . = 'worth' and ($thrown/@name = substring-before(../@object, '.') or not(../@object or ../@class) and count(ancestor::group[1] | $thrown) = count($thrown)) or . = 'untyped' and $worded or . = 'turn' and $turn-takers or . = 'tricks' and $tricks and ../@object = $owning/owns/@object or (. = 'deadwood' or . = 'laidoff') and ../@object = $melding/@name or (. = 'pattern' or . = 'strength' or . = 'odds') and ../@object = $scoring/@name or . = 'person' and ../@object = $turn-takers/member/@name or . = 'selected' and $selecting and (../@object = $seen-holders/@name or ../@class = $seen-holders/@class) or ../@object = $holders/@name and (. = 'held' or . = 'cards' or . = 'hidden' and $seen-holders or (. = 'calling' or . = 'called') and $wild or . = $holders/holds/counts/@variable or starts-with(., 'top.') and (. = 'top.worth' or substring-after(., '.') = $packs/*/variables/variable/@name or substring-after(., '.') = $packs/variables/variable/@name or substring-after(., '.') = $packs/*[self::columns or self::rows]/@name)))">of a number it does not have</xsl:if>
   </xsl:template>
   <!-- how fast a thing goes, where it has no number of that name -->
   <xsl:variable name="numbered-speed" select="//*[self::object or self::group or self::member][variables/variable/@name = 'speed']" />
@@ -471,7 +471,7 @@ function speedOf(thing) {
   </xsl:template>
 
   <xsl:template name="conditions">
-    <xsl:if test="(//throw or //found/distance or //distance[not(*) or remembered] or $watchers or $hearers) and not(//aim or //chase or //flock or //seek or //pull)"><xsl:call-template name="aiming" /></xsl:if>
+    <xsl:if test="(//throw or //found/distance or //distance[not(*) or remembered] or $watchers or $hearers or $kinds/light/angle and ($dark or $darknesses)) and not(//aim or //chase or //flock or //seek or //pull)"><xsl:call-template name="aiming" /></xsl:if>
     <xsl:call-template name="sensing" />
     <xsl:call-template name="looking" />
     <xsl:if test="//sees | //seen | //noise/past">
@@ -491,7 +491,7 @@ function canSee(thing, other, walls) {
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="//sees or //seen or //noise/past or $glowing or $dark and $shaded">
+    <xsl:if test="//sees or //seen or //noise/past or $glowing or ($dark or $darknesses) and $shaded or $darknesses and $beams">
       <xsl:text>
 // Whether a wall lies on the straight way from a place, so far across and down.
 function isAcross(wall, x, y, across, down) {

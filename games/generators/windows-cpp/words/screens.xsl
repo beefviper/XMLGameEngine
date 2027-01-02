@@ -113,6 +113,7 @@
   </xsl:template>
 
   <xsl:template name="things-function">
+    <xsl:call-template name="layers-function" />
     <xsl:if test="$screens">
       <xsl:text>
 	// What the screen on top draws, what it shows still under it first.

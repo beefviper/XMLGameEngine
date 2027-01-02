@@ -98,6 +98,7 @@
   <xsl:include href="words/knock.xsl" />
   <xsl:include href="words/land.xsl" />
   <xsl:include href="words/light.xsl" />
+  <xsl:include href="words/darkness.xsl" />
   <xsl:include href="words/noise.xsl" />
   <xsl:include href="words/sight.xsl" />
   <xsl:include href="words/looking.xsl" />

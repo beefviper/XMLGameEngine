@@ -81,7 +81,7 @@
   <xsl:template match="condition/seen" mode="knows" priority="2">
     <xsl:variable name="by" select="ancestor::*[self::object or self::group][1][not(current()/@object)] | $objects[@name = current()/@object]" />
     <xsl:choose>
-      <xsl:when test="not($objects[not(ancestor::map)]/@name = ../@object) or ../@*[name() != 'object']">of what is no one thing</xsl:when>
+      <xsl:when test="../@object and not($objects[not(ancestor::map)]/@name = ../@object) or ../@*[name() != 'object'] or not(../@object) and not(@object and ancestor::*[self::object or self::group])">of what is no one thing</xsl:when>
       <xsl:when test="not($by) or @class or @who and @who != 'self'">by what is no one thing</xsl:when>
       <xsl:when test="not(past or ($by | $by/self::member/parent::group)/sight)">with nothing in the way</xsl:when>
       <xsl:when test="past[not(@class = $in-sight/@class)]">past what is not there</xsl:when>
@@ -93,7 +93,7 @@
     <xsl:call-template name="seen-by">
       <xsl:with-param name="by" select="$by | ancestor::*[self::object or self::group][1][not($by)]" />
       <xsl:with-param name="one"><xsl:choose><xsl:when test="$by"><xsl:apply-templates select="$by" mode="field" /></xsl:when><xsl:otherwise><xsl:value-of select="$thing" /></xsl:otherwise></xsl:choose></xsl:with-param>
-      <xsl:with-param name="to"><xsl:text>&amp;</xsl:text><xsl:apply-templates select="$objects[@name = current()/../@object]" mode="field" /></xsl:with-param>
+      <xsl:with-param name="to"><xsl:text>&amp;</xsl:text><xsl:choose><xsl:when test="../@object"><xsl:apply-templates select="$objects[@name = current()/../@object]" mode="field" /></xsl:when><xsl:otherwise><xsl:value-of select="$thing" /></xsl:otherwise></xsl:choose></xsl:with-param>
     </xsl:call-template>
   </xsl:template>
 

@@ -24,6 +24,7 @@
   </xsl:template>
 
   <xsl:template name="light-types">
+    <xsl:call-template name="darkness-types" />
     <xsl:if test="$darks">
 // Whether it is seen without a light, only where there is one, or from the first
 // time there is.
@@ -31,20 +32,23 @@ enum class Dark { No, Unlit, Unseen };
 </xsl:if>
   </xsl:template>
   <xsl:template name="light-fields">
-    <xsl:if test="$darks">
+    <xsl:if test="$darks or $darknesses">
       <xsl:text>	float light = 0; // how far round it others can be seen
-	Dark dark = Dark::No;
-	bool lit = true; // or too dark to be drawn
 </xsl:text>
+      <xsl:if test="$darks"><xsl:text>	Dark dark = Dark::No;
+	bool lit = true; // or too dark to be drawn
+</xsl:text></xsl:if>
       <xsl:if test="$opaque">&#9;bool opaque = false; // no light goes through it&#10;</xsl:if>
     </xsl:if>
+    <xsl:call-template name="darkness-fields" />
   </xsl:template>
 
   <!-- what never changes, as it is made -->
   <xsl:template name="light-weights">
     <xsl:param name="thing" />
     <xsl:param name="indent" />
-    <xsl:if test="$darks">
+    <xsl:call-template name="darkness-weights"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+    <xsl:if test="$darks or $darknesses">
       <xsl:if test="(. | ancestor::group)/dark[normalize-space(.) = 'unlit']"><xsl:value-of select="concat($indent, $thing, '.dark = Dark::Unlit;&#10;')" /></xsl:if>
       <xsl:if test="count((self::object | self::group | self::member/parent::group) | $opaque) = count($opaque)"><xsl:value-of select="concat($indent, $thing, '.opaque = true;&#10;')" /></xsl:if>
     </xsl:if>
@@ -53,7 +57,8 @@ enum class Dark { No, Unlit, Unseen };
   <xsl:template name="light-again">
     <xsl:param name="thing" />
     <xsl:param name="indent" />
-    <xsl:if test="$darks">
+    <xsl:call-template name="opacity-again"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
+    <xsl:if test="$darks or $darknesses">
       <xsl:for-each select="(. | ancestor::group)/light">
         <xsl:value-of select="concat($indent, $thing, '.light = ')" /><xsl:call-template name="lead-value"><xsl:with-param name="self" select="$thing" /></xsl:call-template><xsl:text>;&#10;</xsl:text>
       </xsl:for-each>
@@ -62,6 +67,7 @@ enum class Dark { No, Unlit, Unseen };
   </xsl:template>
 
   <xsl:template match="light" mode="verb">
+    <xsl:call-template name="beam-verb" />
     <xsl:if test="$darks">
       <xsl:if test="$opaque"><xsl:call-template name="crossing" /></xsl:if>
 // Whether a thing's light reaches the nearest part of another<xsl:if test="$opaque">, with nothing opaque
@@ -72,7 +78,8 @@ inline bool lights(const Thing&amp; lamp, const Thing&amp; other<xsl:if test="$o
 	const sf::Vector2f end = other.position + other.size;
 	const sf::Vector2f nearest{ std::clamp(from.x, other.position.x, end.x), std::clamp(from.y, other.position.y, end.y) };
 	if (std::hypot(nearest.x - from.x, nearest.y - from.y) &gt; lamp.light) { return false; }
-<xsl:choose><xsl:when test="$opaque">
+<xsl:if test="$lights/angle">	if (!isInBeam(lamp, nearest - from)) { return false; }
+</xsl:if><xsl:choose><xsl:when test="$opaque">
 	// a pixel in, so that one it only touches is not in the way
 	const sf::Vector2f in = other.position + other.size / 2.0f - nearest;
 	const sf::Vector2f way = nearest + in / std::max(1.0f, std::hypot(in.x, in.y)) - from;

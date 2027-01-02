@@ -12,7 +12,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
   <xsl:variable name="sights-looking" select="$watchers/sight[@method and @method != 'line']" />
-  <xsl:variable name="lights-looking" select="$lights[past][@method and @method != 'line'][$darks]" />
+  <xsl:variable name="lights-looking" select="$lights[past][@method and @method != 'line'][$darks or $darknesses]" />
   <xsl:variable name="looking" select="$sights-looking | $lights-looking" />
   <xsl:variable name="tiles-looking" select="$looking[@method != 'steps']" />
   <xsl:variable name="by-walks" select="$looking[@method = 'tiles']" />

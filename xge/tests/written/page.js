@@ -34,6 +34,9 @@ const pen = {
   getTransform: () => ({ transformPoint: point => point }),
   rect() {},
   clip() {},
+  setTransform() {},
+  resetTransform() {},
+  createRadialGradient: () => ({ addColorStop() {} }),
   measureText: words => ({
     actualBoundingBoxLeft: 0,
     actualBoundingBoxRight: words.length * parseInt(pen.font, 10) / 2,
@@ -55,6 +58,12 @@ class AudioContext {
     const samples = new Float32Array(length);
     return { getChannelData: () => samples };
   }
+}
+// The outline of something to be drawn.
+class Path2D {
+  moveTo() {}
+  lineTo() {}
+  rect() {}
 }
 class Knob {
   gain = new Setting();
@@ -95,6 +104,7 @@ function open(file, localStorage = browserStorage(), { before = '', changed = sc
   const pads = [null, null];
   const page = {
     AudioContext,
+    Path2D,
     Image: class { decode() { return Promise.resolve(); } },
     localStorage,
     performance: { now: () => 0 }, // it has all the time it needs

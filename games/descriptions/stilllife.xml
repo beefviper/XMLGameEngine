@@ -54,8 +54,8 @@
       <timers>
         <timer>
           <every>0.05</every>
-          <set variable="dust.opacity"><subtract><value>dust.opacity</value><value>0.04</value></subtract></set>
-          <condition variable="opacity"><atmost>0.02</atmost><despawn /></condition>
+          <set who="self" variable="opacity"><subtract><value><self>opacity</self></value><value>0.04</value></subtract></set>
+          <condition who="self" variable="opacity"><atmost>0.02</atmost><despawn /></condition>
         </timer>
       </timers>
     </object>
@@ -148,7 +148,7 @@
           <sprite><bitmap from="floor" /></sprite>
           <position><x>0</x><y>0</y></position>
         </object>
-        <object name="ledge" class="wall">
+        <object name="ledge">
           <sprite><rectangle><width>800</width><height>40</height><color>grey</color></rectangle></sprite>
           <position><x>0</x><y>34</y></position>
           <collisions />
@@ -199,6 +199,7 @@
           <collisions>
             <collision edge="all"><stick /></collision>
             <collision class="wall"><stick /></collision>
+            <collision object="ledge"><stick /></collision>
             <collision object="watchman" sprite="out"><trigger action="touch" /></collision>
           </collisions>
           <actions>
@@ -260,6 +261,7 @@
           <collisions>
             <collision edge="all"><stick /></collision>
             <collision class="wall"><stick /></collision>
+            <collision object="ledge"><stick /></collision>
           </collisions>
           <actions>
             <action name="up"><move direction="up">walk</move></action>

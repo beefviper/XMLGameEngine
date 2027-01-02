@@ -17,7 +17,7 @@
   <xsl:template match="keep[not(@object = //objects/object/@name)]" mode="knows" priority="2"><xsl:if test="not($kinds[@name = current()/@object][member][not(sprite[2])])">of a group</xsl:if></xsl:template>
 
   <xsl:variable name="states" select="/game/states/state" />
-  <xsl:variable name="staged" select="boolean($states[2] or $states/timers or $states/conditions or $states/scenes or $playing or //objects//group/@copies or //input[@axis] or //input//reset or //maze or /game/keeps)" />
+  <xsl:variable name="staged" select="boolean($states[2] or $states/timers or $states/conditions or $states/scenes or $playing or //objects//group/@copies or //input[@axis] or //input//reset or //maze or /game/keeps or //darkness)" />
   <xsl:variable name="starts-over" select="boolean(//input//reset[not(@*)] or //condition//reset[not(@*)][ancestor::conditions] or //timers//demo)" />
   <xsl:variable name="kept" select="($objects | $kinds)[@name = /game/keeps/keep/@object]" />
 
@@ -61,6 +61,7 @@
       </xsl:for-each>
       <xsl:text>],&#10;</xsl:text>
     </xsl:if>
+    <xsl:apply-templates select="." mode="darkness-field" />
     <xsl:variable name="state" select="." />
     <xsl:if test="inputs//trigger[count(. | $held) = count($held)]"><xsl:text>    steer: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'steer'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:if test="inputs//trigger[count(. | $driven) = count($driven)]"><xsl:text>    drive: </xsl:text><xsl:apply-templates select="." mode="function-name"><xsl:with-param name="does" select="'drive'" /></xsl:apply-templates><xsl:text>,&#10;</xsl:text></xsl:if>
