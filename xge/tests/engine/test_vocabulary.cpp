@@ -76,6 +76,8 @@ namespace
 		{ "bodies", "physics' own; the three games with bodies are tuned to the usual way" },
 		{ "angles", "sums' own; how a much weaker machine would do them, which changes where a shot goes" },
 		{ "directions", "sums' own" },
+		{ "bands", "a darkness' own, for a machine with few colors; the one game with a darkness is smooth" },
+		{ "dot", "a darkness' own, for a screen of two colors" },
 		{ "distances", "sums' own" },
 		{ "speeds", "sums' own; it changes how fast a game goes" },
 		{ "modulo", "how a congruential draws; no shipped game is made of one" },
