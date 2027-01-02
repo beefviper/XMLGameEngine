@@ -197,6 +197,14 @@ namespace xge
 			}
 		};
 
+		const auto sayTold = [&](const std::vector<Told>& written)
+		{
+			for (const Told& told : written)
+			{
+				if (!actions.contains({ told.line, Name::of(told.tag) })) { say("told", told.line, told.tag + " never ran"); }
+			}
+		};
+
 		for (const State& state : loaded.getStates())
 		{
 			if (!hasBegun(state.name))
@@ -208,6 +216,7 @@ namespace xge
 			if (!unpressed.empty()) { say("key", state.line, "never pressed in " + state.name + ": " + joined(unpressed)); }
 			sayConditions(state.conditions);
 			sayTimers(state.timers);
+			sayTold(state.told);
 			for (const Scene& scene : state.scenes)
 			{
 				if (!hasBegun(scene.name))
@@ -217,6 +226,7 @@ namespace xge
 				}
 				sayConditions(scene.conditions);
 				sayTimers(scene.timers);
+				sayTold(scene.told);
 			}
 		}
 
@@ -242,7 +252,7 @@ namespace xge
 			std::vector<std::string> notRun;
 			for (const auto& [name, commands] : object.kind->action)
 			{
-				if (!actions.contains({ object.line, name })) { notRun.push_back(name); }
+				if (!actions.contains({ object.line, name })) { notRun.push_back(Object::spokenAction(name)); }
 			}
 			if (!notRun.empty()) { say("action", object.line, "never ran: " + joined(notRun)); }
 			sayTimers(object.kind->timers);

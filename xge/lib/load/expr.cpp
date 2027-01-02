@@ -195,7 +195,7 @@ namespace xge
 		makeStates(writtenStates, states, objects);
 		makeSounds(writtenWaves, writtenSounds, sounds);
 		makePaths(writtenPaths, paths, states, objects);
-		makePalettes(writtenObjects, objects, checkReferences(*parts, states, objects, sounds, paths, styles, randomWays(), particleKinds));
+		makePalettes(writtenObjects, objects, checkReferences(*parts, states, objects, sounds, paths, styles, randomWays(), particleKinds, deeds));
 		for (Object& object : objects)
 		{
 			for (CollisionRule& rule : object.kind->collisionData.others) { std::vector<std::vector<Command>>().swap(rule.loadChecks); }
@@ -541,7 +541,7 @@ namespace xge
 				}
 			}
 			// Its actions' and timers' conditions, tests about itself.
-			for (auto& [name, list] : object->kind->action) { makeWhenTests(list, "object '" + writtenObject.name + "' > <action name=\"" + name + "\">", objects); }
+			for (auto& [name, list] : object->kind->action) { makeWhenTests(list, "object '" + writtenObject.name + "' > " + Object::tagOfAction(name.str()), objects); }
 			for (Timer& timer : object->kind->timers) { makeWhenTests(timer.commands, "object '" + writtenObject.name + "' > <timer>", objects); }
 		}
 	}
@@ -583,6 +583,18 @@ namespace xge
 	}
 
 	// init's states: each one's inputs, conditions, timers and scenes.
+	std::vector<Told> Evaluator::makeTold(const std::vector<WrittenTold>& written, const std::string& where, const std::vector<Object>& objects)
+	{
+		std::vector<Told> all;
+		for (const WrittenTold& each : written)
+		{
+			const std::string here = where + " > " + each.tag();
+			all.push_back({ Name::of(each.deed), Name::of(each.objClass), processCommands(each.commands, here), each.line, each.tag() });
+			makeWhenTests(all.back().commands, here, objects);
+		}
+		return all;
+	}
+
 	void Evaluator::makeStates(std::vector<WrittenState>& writtenStates, std::vector<State>& states, const std::vector<Object>& objects)
 	{
 		// How dark, a game's constant as its number.
@@ -645,6 +657,7 @@ namespace xge
 			state.computerPaced = Name::of(writtenState.computerPaced);
 			state.computerPlays = Name::of(writtenState.computerPlays);
 
+			state.told = makeTold(writtenState.told, where, objects);
 			state.timers = processTimers(writtenState.timers, where);
 			for (Timer& timer : state.timers) { makeWhenTests(timer.commands, where + " > <timer>", objects); }
 
@@ -676,6 +689,7 @@ namespace xge
 				{
 					scene.conditions.push_back(makeCondition(writtenCondition, sceneWhere, sceneWhere, writtenState.name, objects));
 				}
+				scene.told = makeTold(writtenScene.told, sceneWhere, objects);
 				scene.timers = processTimers(writtenScene.timers, sceneWhere);
 				for (Timer& timer : scene.timers) { makeWhenTests(timer.commands, sceneWhere + " > <timer>", objects); }
 				state.scenes.push_back(std::move(scene));

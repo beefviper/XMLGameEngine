@@ -84,6 +84,7 @@
   <xsl:include href="words/holders.xsl" />
   <xsl:include href="words/accepts.xsl" />
   <xsl:include href="words/pick.xsl" />
+  <xsl:include href="words/orders.xsl" />
   <xsl:include href="words/outline.xsl" />
   <xsl:include href="words/owns.xsl" />
   <xsl:include href="words/tricks.xsl" />

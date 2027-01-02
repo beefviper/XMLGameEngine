@@ -462,6 +462,7 @@ function speedOf(thing) {
     <xsl:if test="$watching[2] or generate-id(../../../self::state) = generate-id($states[1])">in more than one state, or in the first</xsl:if>
   </xsl:template>
   <xsl:variable name="watched" select="//condition[@on]" />
+  <xsl:variable name="watched-rooms" select="$rooms and $scenes/conditions/condition/@on" />
   <xsl:variable name="watching" select="$states[conditions/condition/@on or scenes/scene/conditions/condition/@on]" />
   <xsl:template match="condition" mode="watch-name">
     <xsl:variable name="words">
@@ -478,7 +479,7 @@ function speedOf(thing) {
       <!-- one that tests nothing comes to hold as its scene begins -->
       <xsl:when test="not(*[self::atleast or self::atmost or self::above or self::below or self::equal or self::unequal or self::remaining or self::sees or self::seen or self::distance or self::any] or @sprite)">true</xsl:when>
       <xsl:otherwise><xsl:apply-templates select="." mode="test" /></xsl:otherwise>
-    </xsl:choose><xsl:text>);&#10;</xsl:text>
+    </xsl:choose><xsl:if test="$watched-rooms and ancestor::scene">, watchedHere</xsl:if><xsl:text>);&#10;</xsl:text>
   </xsl:template>
 
   <xsl:template name="conditions">
@@ -542,9 +543,10 @@ function howFar(thing, others) {
 // Whether something holds, and whether it came to and that has not been
 // answered yet (began).
 let watched = {};
-
-function watch(name, holds) {
-  const it = watched[name] ??= { holds: false, began: false };
+</xsl:text><xsl:if test="$watched-rooms"><xsl:text>let watchedHere = {}; // what the </xsl:text><xsl:value-of select="$scene-one" /><xsl:text> played watches, anew each time it is entered
+</xsl:text></xsl:if><xsl:text>
+function watch(name, holds</xsl:text><xsl:if test="$watched-rooms">, among = watched</xsl:if><xsl:text>) {
+  const it = </xsl:text><xsl:choose><xsl:when test="$watched-rooms">among</xsl:when><xsl:otherwise>watched</xsl:otherwise></xsl:choose><xsl:text>[name] ??= { holds: false, began: false };
   if (holds &amp;&amp; !it.holds) it.began = true;
   it.holds = holds;
   return it;

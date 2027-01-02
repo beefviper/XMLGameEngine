@@ -31,7 +31,10 @@ namespace xge
 	struct Checking;
 
 	// Where a list of commands runs.
-	enum class Place { Edge, Touch, Input, Condition, StateTimer, ObjectTimer, Action, PathStep, Computer, Check, Hears };
+	enum class Place { Edge, Touch, Input, Condition, StateTimer, ObjectTimer, Action, PathStep, Computer, Check, Hears,
+		Told,     // a scene's or a state's, about no thing
+		ThingTold // about one: its own, or one with class=
+	};
 
 	// Some of the places, added up.
 	using Places = unsigned;
@@ -43,11 +46,13 @@ namespace xge
 	{
 		// What changes the game: anywhere but a <computer>.
 		constexpr Places changes = in(Place::Edge) | in(Place::Touch) | in(Place::Input) | in(Place::Condition) | in(Place::StateTimer)
-			| in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Check) | in(Place::Hears);
+			| in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Check) | in(Place::Hears) | in(Place::Told) | in(Place::ThingTold);
 		// The game's own: a state's lists.
-		constexpr Places flow = in(Place::Input) | in(Place::Condition) | in(Place::StateTimer);
+		constexpr Places flow = in(Place::Input) | in(Place::Condition) | in(Place::StateTimer) | in(Place::Told) | in(Place::ThingTold);
+		// What answers an order, which an answer does not give.
+		constexpr Places order = in(Place::Input) | in(Place::Condition) | in(Place::StateTimer);
 		// About the object running it.
-		constexpr Places self = in(Place::Edge) | in(Place::Touch) | in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Hears);
+		constexpr Places self = in(Place::Edge) | in(Place::Touch) | in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Hears) | in(Place::ThingTold);
 		constexpr Places steering = in(Place::Touch) | in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Hears);
 		// About what it touched, and the window's edge.
 		constexpr Places touch = in(Place::Touch);

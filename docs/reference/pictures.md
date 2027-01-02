@@ -226,6 +226,7 @@ A `<text>` is pieces, in any order, then `<size>`, `<color>` and `<font>` (or a 
 | `<choose><by>value</by><word>LOVE</word><word>15</word>...</choose>` | one of its words, the first for 0 (past either end, the end word), live like a number |
 | `<word />` | the object's own word: one of its [`<words>`](commands.md#typing), only the letters still to type, or what was entered in its [`<entry>`](input.md#entering-a-word) |
 | `<place />` | in a group, which of its members it is, 1 the first: the places of a [table of the best](states.md#a-table-of-the-best) |
+| `<names class="thing"><here /><none>nothing</none></names>` | the things that are [`<called>`](commands.md#orders) something, with commas between: those the scene played shows (`<here />`), or those `holder="bag"` keeps. `class=` leaves out the others, `<none>` is what it says when there is none |
 
 - Pieces are joined with a space.
 - Several lines on a screen are a [group in rows](objects.md#lines-of-text), one text style for all.
@@ -266,6 +267,7 @@ With a `<page>` in front of its pieces a text is wrapped:
 - The object's live numbers are `page`, the one shown, from 1, which can be set; `pages`, how many there are; and `unread`, the letters of this page still to come.
 - [`<read object="story" />`](commands.md#in-and-out-of-play) on a key shows the rest of the letters, else the next page. A reset goes back to the first letter of the first page.
 - When a number in it changes, what has been read and is still the same stays shown.
+- A text may be a `<page>` and nothing else: an empty one, for what is [said](commands.md#orders).
 
 ### Fonts
 

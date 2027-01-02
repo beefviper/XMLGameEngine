@@ -6,7 +6,7 @@ All of it is in **blocks**, each one goal, and a block is in **steps**, each one
 
 ## Where things stand
 
-- **103 games,** every one an original: arcade, grid puzzles, tables and tracks, boards, cards and dice ([the shipped games](reference/games.md)).
+- **104 games,** every one an original: arcade, grid puzzles, tables and tracks, boards, cards and dice ([the shipped games](reference/games.md)).
 - **Every game has tests in XML,** over 2,200 in all, played by the engine and by both written-out programs ([a game's tests](reference/tests.md)).
 - **Both generators write every game** as plain code, `windows-cpp` and `web-js`, and each written game passes its own tests ([generating](reference/programs.md#generating-a-program)).
 - **Computer players** are named in the game file: a search for boards, rules of thumb for cards and dice, and a computer that plays any game by looking ahead. Every arcade game ships a demo it made.
@@ -55,7 +55,7 @@ The number is the order, which may change; the letter is the block's name, which
 
 **Why this order.** It is a suggestion; the author picks.
 
-- **Y's page of text before I:** a box of talk holds one. Y's last step (orders picked from a panel) waits for I's menus.
+- **Y's last step after I:** orders picked from a panel are made of I's menus.
 - **S after Z and I,** as a random world is saved as its seed and the saves are picked from a menu; **T after S,** whose record it builds on.
 - **K and O once the large blocks have settled their words,** since those may fill some of the gaps. Any one step of them can be taken early.
 - **W, then D:** the editor edits every word, so it comes when they are nearly all there. Its two windows (step 2) stand alone and can come at any time.
@@ -79,18 +79,11 @@ The number is the order, which may change; the letter is the block's name, which
 
 ### Y. Words
 
-**Why.** A word can be [typed and kept](reference/input.md#entering-a-word), but a game cannot look into it: whether it is the right one, which letters are in it, or what it asks for.
+**Why.** [Pages](reference/pictures.md#pages), [typing](reference/input.md#entering-a-word) and [word games](reference/commands.md#orders) are built. What is left waits for another block: a text longer than its box that slides through it comes [with the camera](designs/57-ideas.md#a-box-to-look-through), and the step below is made of block I's menus.
 
-[Pages of text](reference/pictures.md#pages) are built. A text longer than its box that slides through it comes [with the camera](designs/57-ideas.md#a-box-to-look-through).
+- [ ] **1. An order picked, not typed (S).** The same [deeds and things](reference/commands.md#orders) chosen from a panel of deeds and from what is on the screen, so one adventure can be played either way. **Check:** The Salt Bell with a mouse or a pad alone.
 
-**Word games**
-
-- [ ] **1. A word as a row of letters (M).** Its letters are members like any group's, so `<match>` tells which are right and which are only in it, a letter can be looked for, and a letter can lie on a cell. **Check:** a hidden-word game and a guess-in-six game, both original.
-- [ ] **2. Lists of words (S).** A named list, in the game or a file beside it, to draw from and to ask whether a word is in it.
-- [ ] **3. Two words as an order (M):** TAKE LAMP, a list of deeds and one of things, with others that mean the same. **Check:** a small text adventure: the page printed from the top down, an order typed under it, the screen cleared.
-- [ ] **4. An order picked, not typed (S).** The same deeds and things chosen from a panel of deeds and from what is on the screen, so one adventure can be played either way. Made of block I's menus.
-
-The word is `<word>`, not string: it says what it is to someone who has never programmed. No arithmetic on text: no cutting, joining or replacing. A game that needs one says so first.
+No arithmetic on text: no cutting, joining or replacing. A game that needs one says so first.
 
 ### I. Bars, menus and talk
 
@@ -210,7 +203,7 @@ Two pieces that each add a word to the language. Both words would be optional, s
 
 #### A front page for the games
 
-**Why.** 103 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
+**Why.** 104 games, and no way to look through them: `xgecli` wants a name and `xgegui` opens a file dialog. A game file says nothing of itself but its window's name, so [the shipped games](reference/games.md) keeps kinds and keys by hand.
 
 - [ ] **1. The author: the words.** Suggested: an optional `<about>` at the top of a game with `<kind>`, `<players>` and one sentence, the kinds a fixed list.
 - [ ] **2. The word (S).** Schema, reader, reference, and every shipped game. **Check:** a test holds that every shipped game has one, and that the table in the reference agrees.
@@ -246,7 +239,7 @@ Two pieces that each add a word to the language. Both words would be optional, s
 
 **Why.** Both generators write every shipped game, and so know every word, but not every use of one: a use no shipped game makes may be refused, by name. Each target's stylesheets hold those refusals (the templates with `mode="knows"` that say something), and nobody has looked at which of them a new game would soon meet.
 
-- [ ] **1. The list (S).** The refusals of both targets gathered in one table, by word, and which of the two makes each. [Places](reference/states.md#which-things) are the newest: a condition on cells (Geode's variables would go), `<touching>` or `<nearest>` beside another place, and several kinds of thing in one class are not written yet. Nor is an [outline](reference/pictures.md#outlines) with a `class=`, one among several looks, one touched by its pixels, or a shape's picture that is not a bitmap. Of [noticing](reference/states.md#noticing), what blocks a sight or a noise must be a plain box and stand on no map; and `windows-cpp` wants a `<heading>` on what has a `<sight>`, and the same `<past>` classes on all of them. Of [forces](reference/objects.md#air-water-and-gravity), what blows, holds up or flows must stand on no map, and a `<ride>` with a share comes last in its rule. Of [views](reference/maps.md#ways-to-show-a-map), `<keys method="screen" />`, a `<flat />` thing the mouse moves, a map of cells, a worked-out tile size, and a thing that lies or is tall and turns, has several looks or is no plain shape or bitmap. Of [darkness](reference/pictures.md#darkness), two looks in one game, one beside a `<screen>` of another way than `hardware` or a map with a `<view>`, and a beam on what has no heading; `windows-cpp` also wants the same `<bright>` classes in all of them, and writes no `<opacity>` of a line drawing, an image file, a tie or a field. Of [particles](reference/pictures.md#particles), a game with a `<screen method=>` or a map with a `<view>`, and a number in a `<particle>` that changes as the game goes; and `windows-cpp` writes no `<pieces>` in a stream or of what is no plain shape or bitmap, and no `<spread>` round what has only a `<facing>`. Of [pages](reference/pictures.md#pages), one in a group or a map's cell, one that something can touch, and a `<choose>` or a sum inside one; `windows-cpp` writes none that moves or is one of several looks. Of a [word entered](reference/input.md#entering-a-word), one of a thing in a group, with several looks or made as the game goes; `windows-cpp` also wants a second state, no number before the word, and no demo beside a typed one. **The author** says which matter.
+- [ ] **1. The list (S).** The refusals of both targets gathered in one table, by word, and which of the two makes each. [Places](reference/states.md#which-things) are the newest: a condition on cells (Geode's variables would go), `<touching>` or `<nearest>` beside another place, and several kinds of thing in one class are not written yet. Nor is an [outline](reference/pictures.md#outlines) with a `class=`, one among several looks, one touched by its pixels, or a shape's picture that is not a bitmap. Of [noticing](reference/states.md#noticing), what blocks a sight or a noise must be a plain box and stand on no map; and `windows-cpp` wants a `<heading>` on what has a `<sight>`, and the same `<past>` classes on all of them. Of [forces](reference/objects.md#air-water-and-gravity), what blows, holds up or flows must stand on no map, and a `<ride>` with a share comes last in its rule. Of [views](reference/maps.md#ways-to-show-a-map), `<keys method="screen" />`, a `<flat />` thing the mouse moves, a map of cells, a worked-out tile size, and a thing that lies or is tall and turns, has several looks or is no plain shape or bitmap. Of [darkness](reference/pictures.md#darkness), two looks in one game, one beside a `<screen>` of another way than `hardware` or a map with a `<view>`, and a beam on what has no heading; `windows-cpp` also wants the same `<bright>` classes in all of them, and writes no `<opacity>` of a line drawing, an image file, a tie or a field. Of [particles](reference/pictures.md#particles), a game with a `<screen method=>` or a map with a `<view>`, and a number in a `<particle>` that changes as the game goes; and `windows-cpp` writes no `<pieces>` in a stream or of what is no plain shape or bitmap, and no `<spread>` round what has only a `<facing>`. Of [pages](reference/pictures.md#pages), one in a group or a map's cell, one that something can touch, and a `<choose>` or a sum inside one; `windows-cpp` writes none that moves or is one of several looks. Of a [word entered](reference/input.md#entering-a-word), one of a thing in a group, with several looks or made as the game goes; `windows-cpp` also wants a second state, no number before the word, and no demo beside a typed one. Of [letters](reference/commands.md#letters), a group not in columns and rows, or made as the game goes, and a `<match>` that counts them. Of [orders](reference/commands.md#orders), a game whose scenes are not gone back to, `<told>` in two states, a called thing in a group, a `<place>` with an `<otherwise>` or with more after it where it may be refused, and a page that is said on and has several looks or a `<rate>`; `windows-cpp` also wants that page empty at the start, and lists no `<names>` in one. **The author** says which matter.
 - [ ] **2. Games never seen (M).** Five or six small games of known words, written as a newcomer would (the guide's Rally already writes out with both), each written, built and played by its tests. What is refused or plays wrong is filled in, a word at a time. **Check:** they join `xge/tests/written/descriptions/` with nothing added for them.
 - [ ] **3. The worst of the list (M, in steps)** as the author picked.
 
@@ -367,6 +360,7 @@ What only eyes and ears can judge; everything a test can ask is asked. Whoever l
 - **Walls that draw themselves:** Crumbs' new maze (its size, its speeds, its lanes), Crates' planks, Snake's pipe and Wicket's hedges.
 - **Brass Orrery:** winding up and letting go feels right, the bell leaves time enough, and with 15 ticks a second (T on the title) it still looks smooth.
 - **A page of text:** `xgecli` with `xge/tests/written/descriptions/almanac.xml` (Space reads on, A goes back, F turns the two one-line pages): whether wrapped words, both ways, and letters that come one by one look right.
+- **The word games:** Letterlock (its tiles and their colors), Thaw (the snowman sinking) and The Salt Bell (its eight pictures, and the page under them as it rolls).
 - **Entering a word:** `xgecli` with `xge/tests/written/descriptions/logbook.xml` (N types a name, I turns three letters, K picks one on the screen's keyboard, R names the ship; the mouse or a pad opens the keyboard while one is typed), in every window library, and Swarm Dive's initials: whether the keyboard is easy to read and steer.
 - **Short Fuse:** whether the sparks look right, by both ways (`--particles table`), and the game is fair; with `--measure` in a window, what drawing them takes. Then which older games should have some.
 - **Lantern Bay's flicker:** hard to read but fair with eight to a line, and comfortable to look at; the same with L on all of them.

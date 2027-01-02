@@ -576,6 +576,32 @@ namespace xge
 		// a game's test says what falls. False for one that holds none.
 		bool giveWord(Object& object, const std::string& word);
 
+		// <say> and <clear>, on the page of each text of that name; false for
+		// none. See game/orders.cpp for these and the rest about orders.
+		bool say(const CmdSay& say);
+		bool clearPage(Name target);
+		// Whether that is a page something was said on.
+		static bool isSaidOn(const Object& object) { return object.drawn.picture->page && object.drawn.picture->page->rolls; }
+		// What <names> lists.
+		std::string namesOf(const NamesListed& names);
+		// <place>: a thing into a scene, the current one, or an object that
+		// holds it; false when it is there already.
+		bool place(Object& thing, const CmdPlace& where);
+		// Held by an object (<place into>), and so in no scene.
+		bool isHeld(const Object& object) const { return !object.ownerScene.empty() && sceneTimers.count(object.ownerScene) == 0; }
+		// <obey>: who answers an order, and with what: the next only when the
+		// first thing the one before would do is refused.
+		struct Answer
+		{
+			Object* thing{ nullptr };
+			Name from;                                       // it, the scene or the state
+			const std::vector<Command>* commands{ nullptr };
+			Name action;                                     // as the log calls it
+			bool own{ false };                               // the thing's
+			int line{ 0 };
+		};
+		std::vector<Answer> answersTo(const CmdObey& obey);
+
 		// Every sound the game file describes (<sounds>), worked out; what an
 		// Audio backend loads (see audio/audio.h, Engine).
 		const std::vector<SoundDesc>& getSounds(void) const noexcept;
@@ -1146,6 +1172,10 @@ namespace xge
 		// <stream> gives in that time.
 		void ageParticles(float seconds);
 		void runStreams(float seconds);
+		// Every text with <names> made again, as what they list comes and goes.
+		void listNames(void);
+		// A text with new words, as large as they are.
+		void sizeText(Object& object);
 		// What is shown of every text on a page, letter by letter.
 		void turnPages(float seconds);
 		const Object* particleSource(ObjectId thing, Name piece) noexcept;

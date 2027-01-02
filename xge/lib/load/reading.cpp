@@ -536,4 +536,80 @@ namespace xge
 		}
 		return std::stoi(text);
 	}
+
+	std::vector<WrittenTextPiece> readTextPieces(const XmlNode& shape, const std::string& where)
+	{
+		std::vector<WrittenTextPiece> pieces;
+		bool afterParagraph = false;
+		for (std::unique_ptr<XmlNode> child = shape.getFirstChild(); child != nullptr; child = child->getNextSibling())
+		{
+			const std::string tag = child->getName();
+			WrittenTextPiece piece;
+			if (tag == "content")
+			{
+				piece.words = readText(*child);
+				piece.style = child->getAttribute("style");
+			}
+			else if (tag == "paragraph")
+			{
+				// An empty one is a line with nothing on it.
+				std::vector<WrittenTextPiece> inside = readTextPieces(*child, where + " > <paragraph>");
+				if (inside.empty()) { inside.emplace_back(); }
+				inside.front().opens = true;
+				pieces.insert(pieces.end(), std::make_move_iterator(inside.begin()), std::make_move_iterator(inside.end()));
+				afterParagraph = true;
+				continue;
+			}
+			else if (tag == "number")
+			{
+				piece.kind = WrittenTextPiece::Kind::Number;
+				piece.value = readValue(*child, where + " > <" + tag + ">");
+			}
+			else if (tag == "word")
+			{
+				piece.kind = WrittenTextPiece::Kind::Word;
+				piece.object = child->getAttribute("object");
+			}
+			else if (tag == "place")
+			{
+				piece.kind = WrittenTextPiece::Kind::Place;
+			}
+			else if (tag == "names")
+			{
+				piece.kind = WrittenTextPiece::Kind::Names;
+				piece.objClass = child->getAttribute("class");
+				piece.object = child->getAttribute("holder");
+				if (piece.object.empty() != (findChild(child.get(), "here") != nullptr)) { fail(where + " > <names>", "lists what is <here />, or what a holder=\"...\" has; one of them"); }
+				if (const auto none = findChild(child.get(), "none")) { piece.words = readText(*none); }
+			}
+			else if (tag == "choose")
+			{
+				// <by> which, then its <word>s, the first 0.
+				const std::string here = where + " > <choose>";
+				piece.kind = WrittenTextPiece::Kind::Choice;
+				piece.value = readValue(*requireChild(*child, "by", here), here);
+				for (std::unique_ptr<XmlNode> word = child->getFirstChild(); word != nullptr; word = word->getNextSibling())
+				{
+					if (word->getName() == "word") { piece.choices.push_back(readText(*word)); }
+				}
+			}
+			else
+			{
+				continue;
+			}
+			piece.opens = std::exchange(afterParagraph, false);
+			pieces.push_back(std::move(piece));
+		}
+		return pieces;
+	}
+
+	std::vector<std::string> readWords(const XmlNode& node)
+	{
+		std::vector<std::string> words;
+		for (std::unique_ptr<XmlNode> word = node.getFirstChild(); word; word = word->getNextSibling())
+		{
+			if (word->getName() == "word") { words.push_back(readText(*word)); }
+		}
+		return words;
+	}
 }

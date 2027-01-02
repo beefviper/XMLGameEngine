@@ -34,6 +34,7 @@ namespace xge
 	// What some of its words are drawn with.
 	struct Ink
 	{
+		bool operator==(const Ink&) const = default;
 		int size{};
 		Color color;
 		std::string font;   // as textFont names it
@@ -49,8 +50,10 @@ namespace xge
 		float apart{};              // and between two paragraphs
 		float rate{};               // letters shown a second; 0: all at once
 		std::string sound;          // at each letter shown so
+		bool rolls{ false };        // its oldest lines go when it is full, for one page of the rest
 		std::vector<Ink> inks;      // the text's own first
 		std::string key;            // all of it said in a string, to tell one from another
+		void nameIt();              // gives it its key
 	};
 
 	// The marks between the words of a page's text: a new paragraph, and one
@@ -58,6 +61,8 @@ namespace xge
 	inline constexpr char kParagraphMark = '\n';
 	inline constexpr char kInkMark = '\x0e';
 	std::string inkMark(std::size_t ink);
+	// A page's text without its first so many paragraphs.
+	std::string withoutFirst(const std::string& text, std::size_t paragraphs);
 
 	// The words of a page where they are drawn.
 	struct PageLaid
@@ -75,6 +80,7 @@ namespace xge
 		std::vector<std::size_t> letters;   // on each page, its spaces not counted
 		float width{};
 		float height{};
+		std::size_t gone{ 0 };      // paragraphs of one that rolls with no line left
 	};
 
 	// Kept: what asks again with the same words gets what was laid out before.

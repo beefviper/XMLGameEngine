@@ -286,21 +286,6 @@ namespace xge
 	// or a picture written as rows of text.
 	// Which of the fields are used depends on `kind` (circle, rectangle, text,
 	// image, line, polygon, bitmap or svg).
-	// One piece of a <text>, in the order written: a fixed label
-	// (<content>), a number (<number>), or what its object is or holds.
-	struct WrittenTextPiece
-	{
-		enum class Kind { Words, Number, Choice, Word, Place };
-		Kind kind{ Kind::Words };
-		std::string words;           // Words
-		WrittenValue value;              // Number, Choice (which, from 0)
-		std::vector<std::string> choices; // Choice: its <word>s
-		bool opens{ false };         // the first of a <paragraph>
-		std::string style;           // what it is drawn with in place of the text's own
-		// Word (<word />): its object's word, of one that is typed off the
-		// letters still to type. Place (<place />): which of its group it is.
-	};
-
 	struct WrittenOutline;
 
 	// A text's <page>.
@@ -1156,6 +1141,8 @@ namespace xge
 			std::string list;
 		};
 		std::optional<WrittenWords> words;
+		std::vector<std::string> answersTo; // <called>: its <word>s
+		std::string listed;              // and its <content>
 		std::vector<WrittenTimer> timers;
 		WrittenCollisionData writtenCollisionData;
 		std::map<std::string, std::vector<WrittenCommand>> action;
@@ -1271,31 +1258,6 @@ namespace xge
 		float falling{};
 		Walk walk;
 	};
-
-	// A piece of a text as an object shows it (see WrittenTextPiece): what it
-	// shows now, and, for a number that follows a variable, its owner and
-	// name.
-	struct TextPiece
-	{
-		WrittenTextPiece::Kind kind{ WrittenTextPiece::Kind::Words };
-		std::string shown;
-		Name owner;
-		Name variable;
-		std::vector<std::string> choices;
-		bool opens{ false };         // the first of a <paragraph>
-		std::size_t ink{ 0 };        // which of its page's (PageLook::inks)
-	};
-
-	// What a number shows as a piece of that kind: itself, or the word of
-	// `choices` it picks (0 the first; below 0 the first, past the
-	// end the last).
-	std::string showPiece(WrittenTextPiece::Kind kind, float value, const std::vector<std::string>& choices = {});
-
-	// What a text of these pieces reads: one space between two.
-	std::string joinText(const std::vector<TextPiece>& pieces);
-	// The same for a page, with its marks (picture/page.h) and no space before
-	// a comma or what ends a sentence.
-	std::string joinPage(const std::vector<TextPiece>& pieces);
 
 	// What held keys drive, each by Direction (static_cast<size_t>; its
 	// four real values, Up/Down/Left/Right). Set by an action's verb while
@@ -1554,6 +1516,11 @@ namespace xge
 		// all the time since the last look; 1: all, every frame.
 		int shifts{ 1 };
 		int written{ 0 };   // WrittenObject::kind
+
+		// <called>: the words it answers to in an order, in capitals (none:
+		// it is not found by one), and how it is listed by <names>.
+		std::vector<std::string> answersTo;
+		std::string listed;
 	};
 
 	struct Object : Moment
@@ -1886,6 +1853,13 @@ namespace xge
 			std::optional<float> y;
 		};
 		static inline const Name entryDone{ "@done" };
+		// Those a <told> keeps its commands under: one for a deed, and one for
+		// anything else.
+		static std::string toldOf(const std::string& deed) { return deed.empty() ? "@told" : "@told " + deed; }
+		// An action's tag, for a message.
+		static std::string tagOfAction(const std::string& name);
+		// An action's name, or the tag of one the writer gave no name.
+		static std::string spokenAction(const std::string& name) { return name.starts_with('@') ? tagOfAction(name) : name; }
 
 		// How fast the point `at` of it is going: its velocity, and its spin
 		// about its turning point.
@@ -3030,6 +3004,8 @@ namespace xge
 			std::size_t at{ 0 };     // the page those are of
 			std::string text;        // what was read so far, with its marks
 			std::shared_ptr<const PageLook> look;
+			// What it read before anything was said on it: a reset's.
+			std::optional<HeldPicture> written;
 		};
 
 		// A <tether>: a line from the middle of the object `from` names to

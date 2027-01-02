@@ -193,4 +193,11 @@ namespace xge
 	// say how many cells there are and what they are called, so they are
 	// settled as the file is read, not worked out like other values.
 	int readCount(const XmlNode& node, const std::string& where);
+
+	// The pieces of a <text> or a <say>, in the order written: each <content>,
+	// <number>, <word /> and the like, and those of each <paragraph>.
+	std::vector<WrittenTextPiece> readTextPieces(const XmlNode& shape, const std::string& where);
+
+	// The <word>s among a tag's children.
+	std::vector<std::string> readWords(const XmlNode& node);
 }

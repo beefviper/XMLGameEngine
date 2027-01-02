@@ -97,7 +97,8 @@ namespace xge
 		//   All    every one of the kind in place of every one of base's, at the end
 		//          (member, row, column, cell; solid)
 		//   Added  after base's (collision)
-		enum class Match { Whole, Deep, Named, Inner, Tag, All, Added };
+		//   Deed   by tag, deed and class, taking its place whole (told)
+		enum class Match { Whole, Deep, Named, Inner, Tag, All, Added, Deed };
 
 		Match matchOf(const std::string& parent, const std::string& tag)
 		{
@@ -109,6 +110,7 @@ namespace xge
 			}
 			if (parent == "position" || parent == "velocity" || parent == "acceleration" || parent == "pivot" || parent == "padding" || parent == "flow" || parent == "gravity" || parent == "tie") { return Match::Tag; }
 			if (tag == "hears") { return Match::Added; }
+			if (tag == "told") { return Match::Deed; }
 			if (parent == "map" && tag == "view") { return Match::Named; }
 			if (tag == "sprite" || tag == "animation") { return Match::Whole; }
 			if (tag == "group" || tag == "object") { return Match::Deep; }
@@ -134,6 +136,7 @@ namespace xge
 			if (match == Match::All && isLayout(one->name)) { return isLayout(other->name); }
 			if (!alike(one->name, other->name)) { return false; }
 			if (match == Match::Whole || match == Match::Deep || match == Match::Named) { return one->attribute("name") == other->attribute("name"); }
+			if (match == Match::Deed) { return one->attribute("deed") == other->attribute("deed") && one->attribute("class") == other->attribute("class"); }
 			return true;
 		}
 
@@ -160,7 +163,7 @@ namespace xge
 				const Match match = matchOf(parent, child->name);
 				const ElementPtr like = lastLike(match, over, child);
 				if (match == Match::Whole && like) { made.push_back(like); continue; }
-				if (match == Match::Named && like) { made.push_back(like); continue; }
+				if ((match == Match::Named || match == Match::Deed) && like) { made.push_back(like); continue; }
 				if ((match == Match::Deep || match == Match::Inner) && like) { made.push_back(changed(child, like, where + " > <" + child->name + ">")); continue; }
 				if (match == Match::All && like) { continue; }
 				if (match == Match::Tag && like)

@@ -169,6 +169,36 @@
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
+  <xs:complexType name="namesType">
+    <xs:sequence>
+      <xs:element name="here" type="emptyType" minOccurs="0" />
+      <xs:element name="none" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>what it says when there is none; left out: nothing</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="class" type="xs:NMTOKEN" />
+    <xs:attribute name="holder" type="xs:NMTOKEN" />
+  </xs:complexType>
+  <xs:complexType name="sayType" mixed="true">
+    <xs:annotation>
+      <xs:documentation><![CDATA[what is said: its words, or pieces as a <text> has, <word object=> being the word of that object]]></xs:documentation>
+    </xs:annotation>
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="content" type="contentType" />
+      <xs:element name="number" type="valueType" />
+      <xs:element name="choose" type="chooseWordType" />
+      <xs:element name="word">
+        <xs:complexType>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="names" type="namesType" />
+    </xs:choice>
+    <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="style" type="xs:NMTOKEN" />
+  </xs:complexType>
   <!-- what a text is made of -->
   <xs:group name="textPieces">
     <xs:choice>
@@ -195,6 +225,11 @@
     <xs:element name="place" type="emptyType">
       <xs:annotation>
         <xs:documentation><![CDATA[which member of its <group> the object is, 1 the first: its place in a table]]></xs:documentation>
+      </xs:annotation>
+    </xs:element>
+    <xs:element name="names" type="namesType">
+      <xs:annotation>
+        <xs:documentation><![CDATA[the things that are <called> something, of a class if it has class=, by name with commas between: those <here />, or those kept by the object holder=]]></xs:documentation>
       </xs:annotation>
     </xs:element>
     </xs:choice>
@@ -3328,6 +3363,37 @@
           <xs:attribute name="view" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="place">
+        <xs:annotation>
+          <xs:documentation><![CDATA[
+            place: the piece held makes its move that ends in the picker's cell; refused when none does, and while it can jump on.
+            By a picker of a class a <holds> holds: lays what it holds where it points (into=: on the first of those holders that accepts it).
+            By any other, or with object= that one: goes into the scene scene=, the current one (<here />) or the keeping of the object into=, out of every scene; refused when it is there already, and its <otherwise> runs
+          ]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="here" type="emptyType" minOccurs="0" />
+            <xs:element name="otherwise" type="stateCommandsType" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+          <xs:attribute name="into" type="xs:NMTOKEN" use="optional" />
+          <xs:attribute name="scene" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="clear">
+        <xs:annotation>
+          <xs:documentation><![CDATA[clear: in a map's <check>, what it found leaves the game; with object=, all that was said on that text's <page> goes]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="say" type="sayType">
+        <xs:annotation>
+          <xs:documentation><![CDATA[say: one more paragraph at the foot of a text's <page> (one with a <height>), its words or its pieces as they are now, in the <style> style=; the oldest lines go when the page is full]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="read">
         <xs:annotation>
           <xs:documentation><![CDATA[read: the rest of the letters of a text's <page>, or its next page, of the object running it or of object=; on the last page its <otherwise> runs]]></xs:documentation>
@@ -3442,6 +3508,19 @@
         </xs:annotation>
         <xs:complexType>
           <xs:attribute name="state" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="obey">
+        <xs:annotation>
+          <xs:documentation><![CDATA[obey: the line in word='s word, done: the first word of a <deed>, then the first other word a thing here (or kept by with=) is <called>, and what the thing, the scene or the state is <told> then runs; or the deed deed=, of no thing; with no answer it is refused, and its <otherwise> runs]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="otherwise" type="stateCommandsType" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="word" type="xs:NMTOKEN" use="optional" />
+          <xs:attribute name="deed" type="xs:NMTOKEN" use="optional" />
+          <xs:attribute name="with" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
       </xs:element>
       <xs:element name="alternate">
@@ -3617,17 +3696,6 @@
             </xs:element>
           </xs:sequence>
           <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
-        </xs:complexType>
-      </xs:element>
-      <xs:element name="place">
-        <xs:annotation>
-          <xs:documentation><![CDATA[
-            place: the piece held makes its move that ends in the picker's cell; refused when none does, and while it can jump on.
-            By a picker of a class a <holds> holds: lays what it holds where it points (into=: on the first of those holders that accepts it)
-          ]]></xs:documentation>
-        </xs:annotation>
-        <xs:complexType>
-          <xs:attribute name="into" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
       </xs:element>
       <xs:element name="select" type="emptyType">
@@ -3873,11 +3941,6 @@
       <xs:documentation><![CDATA[cells: what a check of a map with <cells /> does with what it found]]></xs:documentation>
     </xs:annotation>
     <xs:choice>
-      <xs:element name="clear" type="emptyType">
-        <xs:annotation>
-          <xs:documentation>clear: what it found leaves the game</xs:documentation>
-        </xs:annotation>
-      </xs:element>
       <xs:element name="collapse" type="emptyType">
         <xs:annotation>
           <xs:documentation><![CDATA[collapse: what is above a full row comes down a row]]></xs:documentation>
@@ -4421,6 +4484,56 @@
   <xs:complexType name="stateTimerConditionTypeCommands">
     <xs:group ref="stateCommands" minOccurs="0" maxOccurs="unbounded" />
   </xs:complexType>
+  <xs:group name="toldCommands">
+    <xs:annotation>
+      <xs:documentation>What a told holds: the game's commands, and those about the thing it is done to.</xs:documentation>
+    </xs:annotation>
+    <xs:choice>
+      <xs:group ref="changesCommands" />
+      <xs:group ref="selfCommands" />
+      <xs:group ref="flowCommands" />
+    </xs:choice>
+  </xs:group>
+  <xs:complexType name="toldConditionType">
+    <xs:annotation>
+      <xs:documentation>A condition in a told: as one in a state's timer.</xs:documentation>
+    </xs:annotation>
+    <xs:sequence minOccurs="0">
+      <xs:group ref="conditionHead" minOccurs="0" />
+      <xs:choice>
+        <xs:sequence>
+          <xs:element name="first" type="toldCommandsType" minOccurs="0" />
+          <xs:element name="condition" type="toldConditionType" maxOccurs="unbounded" />
+          <xs:element name="otherwise" type="toldCommandsType" minOccurs="0" />
+        </xs:sequence>
+        <xs:group ref="toldCommands" minOccurs="0" maxOccurs="unbounded" />
+      </xs:choice>
+    </xs:sequence>
+    <xs:attributeGroup ref="conditionAttributes" />
+  </xs:complexType>
+  <xs:complexType name="toldCommandsType">
+    <xs:group ref="toldCommands" minOccurs="0" maxOccurs="unbounded" />
+  </xs:complexType>
+  <xs:complexType name="objectToldType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[what runs when deed= is done to it (an <obey>); with no deed=, when nothing else answers]]></xs:documentation>
+    </xs:annotation>
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:group ref="toldCommands" />
+      <xs:element name="condition" type="toldConditionType" />
+    </xs:choice>
+    <xs:attribute name="deed" type="xs:NMTOKEN" />
+  </xs:complexType>
+  <xs:complexType name="toldType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[what runs when deed= is done to a thing that has no answer of its own, or to none; with class=, only to one of that class, which its commands are about]]></xs:documentation>
+    </xs:annotation>
+    <xs:complexContent>
+      <xs:extension base="objectToldType">
+        <xs:attribute name="class" type="xs:NMTOKEN" />
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
   <xs:complexType name="computerConditionType">
     <xs:annotation>
       <xs:documentation><![CDATA[
@@ -4928,6 +5041,18 @@
           <xs:attribute name="list" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="called" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[the words it answers to in an <obey>, each of the letters A to Z, and its <content>, how <names> lists it (left out: its first word); it has a variable carried, 1 while an object keeps it (<place into=>)]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="word" type="xs:string" maxOccurs="unbounded" />
+            <xs:element name="content" type="xs:string" minOccurs="0" />
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="told" type="objectToldType" minOccurs="0" maxOccurs="unbounded" />
       <xs:element name="entry" type="entryType" minOccurs="0">
         <xs:annotation>
           <xs:documentation><![CDATA[a word a person types, once an <ask> wants it; a <word /> in its text shows it, and its live number length counts its letters]]></xs:documentation>
@@ -5540,6 +5665,7 @@
       <xs:element name="variables" type="variablesType" minOccurs="0" />
       <xs:element name="objects" type="objectsType" minOccurs="0" />
       <xs:element name="conditions" type="conditionsType" minOccurs="0" />
+      <xs:element name="told" type="toldType" minOccurs="0" maxOccurs="unbounded" />
       <xs:element name="timers" type="stateTimersType" minOccurs="0" />
     </xs:sequence>
     <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
@@ -5781,6 +5907,32 @@
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="deeds" minOccurs="0">
+          <xs:annotation>
+            <xs:documentation><![CDATA[what an order can ask for (<obey>), and the words for each; with method="start" only the first <letters> of a word count]]></xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="letters" type="xs:positiveInteger" minOccurs="0" />
+              <xs:element name="deed" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="word" type="xs:string" maxOccurs="unbounded" />
+                  </xs:sequence>
+                  <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="method">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="whole" />
+                  <xs:enumeration value="start" />
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
           </xs:complexType>
         </xs:element>
         <xs:element name="paths" minOccurs="0">
@@ -6161,6 +6313,7 @@
                         ]]></xs:documentation>
                       </xs:annotation>
                     </xs:element>
+                    <xs:element name="told" type="toldType" minOccurs="0" maxOccurs="unbounded" />
                     <xs:element name="timers" type="stateTimersType" minOccurs="0" />
                   </xs:sequence>
                   <xs:attribute name="name" type="xs:NMTOKEN" use="required" />

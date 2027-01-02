@@ -1,0 +1,861 @@
+<!-- saltbell.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  The Salt Bell, an original text adventure of eight rooms: the lamp of a
+  lighthouse is cold, its log is gone, and a bell rings where no bell hangs.
+
+  Type orders of two words: TAKE LANTERN, OPEN DOOR, NORTH or just N. Enter
+  sends one. 1 starts, Pause pauses.
+
+  How it is written:
+  * The <deeds> are what can be ordered, each with its words; the first four
+    letters of a word are enough.
+  * An <obey> finds the deed and the thing in the line. The thing answers with
+    what it is <told>; if it has nothing to say to that the room does, and
+    after it the state, whose last word is that it does not understand.
+  * To carry a thing is to <place> it into the bag, the line that says what
+    you have: <names> lists what is in it, and what lies here.
+  * What is said goes at the foot of the page, and the oldest lines go.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgedef.xsd">
+  <window name="The Salt Bell">
+    <width>640</width>
+    <height>480</height>
+    <background>black</background>
+  </window>
+  <variables>
+    <variable name="tolling">40</variable>
+  </variables>
+  <deeds method="start">
+    <letters>4</letters>
+    <deed name="north"><word>north</word><word>n</word></deed>
+    <deed name="south"><word>south</word><word>s</word></deed>
+    <deed name="east"><word>east</word><word>e</word></deed>
+    <deed name="west"><word>west</word><word>w</word></deed>
+    <deed name="up"><word>up</word><word>u</word><word>climb</word></deed>
+    <deed name="down"><word>down</word><word>d</word></deed>
+    <deed name="look"><word>look</word><word>l</word><word>examine</word><word>x</word><word>search</word></deed>
+    <deed name="take"><word>take</word><word>get</word></deed>
+    <deed name="drop"><word>drop</word><word>put</word><word>leave</word></deed>
+    <deed name="carried"><word>inventory</word><word>i</word></deed>
+    <deed name="open"><word>open</word><word>unlock</word></deed>
+    <deed name="light"><word>light</word></deed>
+    <deed name="fill"><word>fill</word><word>pour</word></deed>
+    <deed name="tie"><word>tie</word></deed>
+    <deed name="ring"><word>ring</word></deed>
+    <deed name="read"><word>read</word></deed>
+    <deed name="write"><word>write</word><word>sign</word></deed>
+    <deed name="help"><word>help</word></deed>
+  </deeds>
+  <styles>
+    <style name="title"><size>56</size><color>white</color><font><smooth /></font></style>
+    <style name="text"><size>17</size><color>lightgrey</color><font><smooth /></font></style>
+    <style name="place"><color>gold</color></style>
+    <style name="typed"><color>cyan</color></style>
+  </styles>
+  <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="title">
+      <objects>
+        <object name="view">
+          <sprite><bitmap from="landing" /></sprite>
+          <position><x>0</x><y>0</y></position>
+        </object>
+        <object name="title">
+          <sprite><text style="title"><content>The Salt Bell</content></text></sprite>
+          <position><x><centered /></x><y>210</y></position>
+        </object>
+        <object name="tells">
+          <sprite><text style="text"><page align="center"><width>480</width></page>
+            <paragraph><content>The lamp is cold. The log is gone. And tonight, across the water, you heard a bell.</content></paragraph>
+            <paragraph><content>Type what you would do in two words, and then Enter: TAKE LANTERN, or NORTH. HELP says more.</content></paragraph>
+            <paragraph><content style="place">Press 1 to go ashore</content></paragraph>
+          </text></sprite>
+          <position><x><centered /></x><y>300</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>num1</button><button>numpad1</button><button>pad1.start</button><push state="playing" /></input>
+      </inputs>
+    </state>
+
+    <state name="playing">
+      <objects>
+        <object name="tale">
+          <actions>
+            <!-- what two things can be asked for, done here once -->
+            <action name="open">
+              <condition>
+                <condition object="yard.door" variable="open"><equal>1</equal><say object="story">It is open.</say></condition>
+                <condition object="cove.key" variable="carried"><equal>0</equal><say object="story">It is locked, and you have no key.</say></condition>
+                <otherwise><set variable="yard.door.open">1</set><play sound="lock" /><say object="story">The key turns. The door swings in.</say></otherwise>
+              </condition>
+            </action>
+            <action name="tie">
+              <condition>
+                <condition object="path.ring" variable="tied"><equal>1</equal><say object="story">It is tied.</say></condition>
+                <condition object="shed.rope" variable="carried"><equal>0</equal><say object="story">You have no rope.</say></condition>
+                <otherwise><set variable="path.ring.tied">1</set><despawn object="shed.rope" /><say object="story">A knot your father taught you. The rope reaches all the way down.</say></otherwise>
+              </condition>
+            </action>
+            <action name="fill">
+              <condition>
+                <condition object="lamproom.lamp" variable="full"><equal>1</equal><say object="story">It is full.</say></condition>
+                <condition object="hall.oil" variable="carried"><equal>0</equal><say object="story">You have no oil.</say></condition>
+                <otherwise><set variable="lamproom.lamp.full">1</set><despawn object="hall.oil" /><say object="story">You pour in the last of the oil.</say></otherwise>
+              </condition>
+            </action>
+          </actions>
+          <variables><variable name="orders">0</variable><variable name="written">0</variable></variables>
+        </object>
+        <object name="story">
+          <sprite><text style="text"><page><width>608</width><height>206</height><apart>5</apart></page></text></sprite>
+          <position><x>16</x><y>184</y></position>
+        </object>
+        <object name="here">
+          <sprite><text style="text"><content>Here:</content><names class="thing"><here /><none>nothing to carry</none></names><color>grey</color></text></sprite>
+          <position><x>16</x><y>398</y></position>
+        </object>
+        <object name="bag">
+          <sprite><text style="text"><content>You have:</content><names class="thing" holder="bag"><none>nothing</none></names><color>grey</color></text></sprite>
+          <position><x>16</x><y>420</y></position>
+        </object>
+        <object name="sign">
+          <sprite><text style="text"><content>&gt;</content><color>cyan</color></text></sprite>
+          <position><x>16</x><y>448</y></position>
+        </object>
+        <object name="you">
+          <sprite><text style="text"><word /><color>cyan</color></text></sprite>
+          <position><x>32</x><y>448</y></position>
+          <entry>
+            <most>40</most>
+            <letters />
+            <spaces />
+            <done>
+              <say object="story" style="typed"><content>&gt;</content><word object="you" /></say>
+              <inc variable="tale.orders" />
+              <obey word="you" with="bag" />
+              <ask object="you" />
+            </done>
+          </entry>
+        </object>
+      </objects>
+      <scenes>
+        <scene name="landing">
+          <objects>
+            <object name="scenery"><sprite><bitmap from="landing" /></sprite><position><x>0</x><y>0</y></position></object>
+            <object name="boat">
+              <called><word>boat</word></called>
+              <told deed="look"><say object="story">It brought you here, and it will wait. Somebody has painted THE KEEPER on the seat.</say></told>
+              <told deed="take"><say object="story">You rowed it all this way. Let it rest.</say></told>
+            </object>
+            <object name="lantern" class="thing">
+              <sprite><bitmap from="lantern" /></sprite>
+              <position><x>330</x><y>86</y></position>
+              <called><word>lantern</word><content>a brass lantern</content></called>
+              <told deed="look">
+                <condition>
+                  <condition object="landing.lantern" variable="lit"><equal>1</equal><say object="story">It burns small and steady.</say></condition>
+                  <otherwise><say object="story">Brass, with a full tank and a dry wick. A match would do it.</say></otherwise>
+                </condition>
+              </told>
+              <told deed="light">
+                <condition>
+                  <condition object="landing.lantern" variable="lit"><equal>1</equal><say object="story">It is alight.</say></condition>
+                  <condition object="shed.matches" variable="carried"><equal>0</equal><say object="story">You have nothing to light it with.</say></condition>
+                  <condition object="landing.lantern" variable="carried"><equal>0</equal><say object="story">Pick it up first.</say></condition>
+                  <otherwise><set variable="lantern.lit">1</set><say object="story">The wick catches. A small gold light to carry.</say></otherwise>
+                </condition>
+              </told>
+              <told deed="drop"><place><here /></place><set variable="lantern.lit">0</set><say object="story">You put the lantern down and turn down the wick.</say></told>
+              <variables><variable name="lit">0</variable></variables>
+            </object>
+          </objects>
+          <conditions><condition on="start"><obey deed="look" /></condition></conditions>
+          <told deed="look">
+            <say object="story" style="place">The landing</say>
+            <say object="story">An old jetty, a rowing boat, and the tide going out. The path climbs north to the lighthouse. Its lamp should have been lit an hour ago.</say>
+          </told>
+          <told deed="north"><enter scene="path" /></told>
+          <told deed="up"><enter scene="path" /></told>
+        </scene>
+        <scene name="path">
+          <objects>
+            <object name="scenery"><sprite><bitmap from="path" /></sprite><position><x>0</x><y>0</y></position></object>
+            <object name="ring">
+              <called><word>ring</word><word>iron</word></called>
+              <told deed="look">
+                <condition>
+                  <condition object="path.ring" variable="tied"><equal>1</equal><say object="story">Your rope goes through it and over the edge.</say></condition>
+                  <otherwise><say object="story">As thick as your thumb, and worn bright by rope.</say></otherwise>
+                </condition>
+              </told>
+              <told deed="take"><say object="story">It is part of the cliff.</say></told>
+              <told deed="tie"><trigger object="tale" action="tie" /></told>
+              <variables><variable name="tied">0</variable></variables>
+            </object>
+          </objects>
+          <conditions><condition on="start"><obey deed="look" /></condition></conditions>
+          <told deed="look">
+            <say object="story" style="place">The cliff path</say>
+            <say object="story">Grass, and the wind in it. North is the keeper's yard, south the landing. An iron ring is set in the rock at the edge, and far down is a cove no path goes to.</say>
+          </told>
+          <told deed="north"><enter scene="yard" /></told>
+          <told deed="south"><enter scene="landing" /></told>
+          <told deed="down">
+            <condition>
+              <condition object="path.ring" variable="tied"><equal>1</equal><enter scene="cove" /></condition>
+              <otherwise><say object="story">It is a long way down with nothing to hold.</say></otherwise>
+            </condition>
+          </told>
+          <told deed="tie"><trigger object="tale" action="tie" /></told>
+        </scene>
+        <scene name="yard">
+          <objects>
+            <object name="scenery"><sprite><bitmap from="yard" /></sprite><position><x>0</x><y>0</y></position></object>
+            <object name="door">
+              <called><word>door</word></called>
+              <told deed="look">
+                <condition>
+                  <condition object="yard.door" variable="open"><equal>1</equal><say object="story">It stands open.</say></condition>
+                  <otherwise><say object="story">Oak and iron. The lock is stiff with salt.</say></otherwise>
+                </condition>
+              </told>
+              <told deed="open"><trigger object="tale" action="open" /></told>
+              <told deed="take"><say object="story">It weighs more than you do.</say></told>
+              <variables><variable name="open">0</variable></variables>
+            </object>
+          </objects>
+          <conditions><condition on="start"><obey deed="look" /></condition></conditions>
+          <told deed="look">
+            <say object="story" style="place">The keeper's yard</say>
+            <say object="story">The tower stands over you, white and red, and quite dark. Its door is north. A shed leans on the wall to the west. The path goes south.</say>
+          </told>
+          <told deed="north">
+            <condition>
+              <condition object="yard.door" variable="open"><equal>1</equal><enter scene="hall" /></condition>
+              <otherwise><say object="story">The tower door is locked.</say></otherwise>
+            </condition>
+          </told>
+          <told deed="open"><trigger object="tale" action="open" /></told>
+          <told deed="west"><enter scene="shed" /></told>
+          <told deed="south"><enter scene="path" /></told>
+        </scene>
+        <scene name="shed">
+          <objects>
+            <object name="scenery"><sprite><bitmap from="shed" /></sprite><position><x>0</x><y>0</y></position></object>
+            <object name="nets">
+              <called><word>nets</word><word>net</word><word>paint</word><word>shelf</word></called>
+              <told deed="look"><say object="story">Nets for mending and paint for the tower: red, white, red.</say></told>
+              <told deed="take"><say object="story">They are wanted here.</say></told>
+            </object>
+            <object name="matches" class="thing">
+              <sprite><bitmap from="matches" /></sprite>
+              <position><x>500</x><y>92</y></position>
+              <called><word>matches</word><word>match</word><word>box</word><content>a box of matches</content></called>
+              <told deed="look"><say object="story">A dozen left, and dry.</say></told>
+            </object>
+            <object name="rope" class="thing">
+              <sprite><bitmap from="rope" /></sprite>
+              <position><x>226</x><y>118</y></position>
+              <called><word>rope</word><word>coil</word><content>a coil of rope</content></called>
+              <told deed="look"><say object="story">Long, and sound all the way along.</say></told>
+              <told deed="tie"><trigger object="tale" action="tie" /></told>
+            </object>
+          </objects>
+          <conditions><condition on="start"><obey deed="look" /></condition></conditions>
+          <told deed="look">
+            <say object="story" style="place">The shed</say>
+            <say object="story">Nets, paint, and a shelf of things that may be useful one day. The yard is east.</say>
+          </told>
+          <told deed="east"><enter scene="yard" /></told>
+        </scene>
+        <scene name="cove">
+          <objects>
+            <object name="scenery"><sprite><bitmap from="cove" /></sprite><position><x>0</x><y>0</y></position></object>
+            <object name="weed">
+              <called><word>weed</word><word>heap</word><word>heaps</word><word>sand</word></called>
+              <told deed="look">
+                <condition>
+                  <condition object="weed" variable="searched"><equal>0</equal><set variable="weed.searched">1</set><reveal object="key" /><say object="story">Under the third heap something is shining: a key.</say></condition>
+                  <otherwise><say object="story">Weed, sand, and a crab who was here first.</say></otherwise>
+                </condition>
+              </told>
+              <told deed="take"><say object="story">It is happier where it is.</say></told>
+              <variables><variable name="searched">0</variable></variables>
+            </object>
+            <object name="key" class="thing">
+              <sprite><bitmap from="key" /></sprite>
+              <position><x>300</x><y>140</y></position>
+              <called><word>key</word><content>an iron key</content></called>
+              <told deed="look"><say object="story">A big one, for a big door. Somebody threw it here, or dropped it.</say></told>
+              <told deed="open"><trigger object="tale" action="open" /></told>
+              <waiting />
+            </object>
+          </objects>
+          <conditions><condition on="start"><obey deed="look" /></condition></conditions>
+          <told deed="look">
+            <say object="story" style="place">The cove</say>
+            <say object="story">A scrap of sand that is only here at low tide. Weed lies in heaps along it. Your rope goes back up.</say>
+          </told>
+          <told deed="up"><enter scene="path" /></told>
+        </scene>
+        <scene name="hall">
+          <objects>
+            <object name="scenery"><sprite><bitmap from="hall" /></sprite><position><x>0</x><y>0</y></position></object>
+            <object name="cupboard">
+              <called><word>cupboard</word></called>
+              <told deed="look">
+                <condition>
+                  <condition object="cupboard" variable="open"><equal>1</equal><say object="story">Shelves, scrubbed clean.</say></condition>
+                  <otherwise><say object="story">It is shut, not locked.</say></otherwise>
+                </condition>
+              </told>
+              <told deed="open">
+                <condition>
+                  <condition object="cupboard" variable="open"><equal>0</equal><set variable="cupboard.open">1</set><reveal object="oil" /><say object="story">On the shelf is one can of lamp oil.</say></condition>
+                  <otherwise><say object="story">It is open.</say></otherwise>
+                </condition>
+              </told>
+              <variables><variable name="open">0</variable></variables>
+            </object>
+            <object name="table">
+              <called><word>table</word><word>desk</word></called>
+              <told deed="look"><say object="story">A clean square in the dust, as large as a book. This is where the log should be.</say></told>
+            </object>
+            <object name="oil" class="thing">
+              <sprite><bitmap from="oil" /></sprite>
+              <position><x>246</x><y>126</y></position>
+              <called><word>oil</word><word>can</word><content>a can of oil</content></called>
+              <told deed="look"><say object="story">LAMP ONLY, it says, in a firm hand.</say></told>
+              <told deed="fill"><trigger object="tale" action="fill" /></told>
+              <waiting />
+            </object>
+          </objects>
+          <conditions><condition on="start"><obey deed="look" /></condition></conditions>
+          <told deed="look">
+            <say object="story" style="place">The foot of the tower</say>
+            <say object="story">A round room, a bare table and a cupboard. Stairs go up to the lamp. In the floor is a hatch, and steps going down. The yard is south.</say>
+          </told>
+          <told deed="up"><enter scene="lamproom" /></told>
+          <told deed="south"><enter scene="yard" /></told>
+          <told deed="down">
+            <condition>
+              <condition object="landing.lantern" variable="lit"><equal>0</equal><say object="story">It is as black as a boot down there, and something is ringing.</say></condition>
+              <condition object="landing.lantern" variable="carried"><equal>0</equal><say object="story">Not without the lantern.</say></condition>
+              <otherwise><enter scene="cave" /></otherwise>
+            </condition>
+          </told>
+        </scene>
+        <scene name="cave">
+          <objects>
+            <object name="scenery"><sprite><bitmap from="cave" /></sprite><position><x>0</x><y>0</y></position></object>
+            <object name="bell">
+              <called><word>bell</word><word>clapper</word><word>salt</word></called>
+              <told deed="look">
+                <condition>
+                  <condition object="bell" variable="searched"><equal>0</equal><set variable="bell.searched">1</set><reveal object="log" /><say object="story">THE KEEPER, it says under the salt. That was a ship, then. Something is tied inside it, over the clapper: a book.</say></condition>
+                  <otherwise><say object="story">THE KEEPER, 1822. It rings better with no book in it.</say></otherwise>
+                </condition>
+              </told>
+              <told deed="ring"><play sound="bell" /><say object="story">It rings. Somewhere out on the water, another answers.</say></told>
+              <told deed="take"><say object="story">It took a ship to bring it here.</say></told>
+              <variables><variable name="searched">0</variable></variables>
+            </object>
+            <object name="water">
+              <called><word>water</word><word>wave</word><word>waves</word></called>
+              <told deed="look"><say object="story">You can see yourself in it, and then you cannot.</say></told>
+            </object>
+            <object name="log" class="thing">
+              <sprite><bitmap from="log" /></sprite>
+              <position><x>340</x><y>124</y></position>
+              <called><word>log</word><word>book</word><content>the log</content></called>
+              <told deed="look"><say object="story">The lighthouse log, tied with tarred string. It can be read, and there is room on the last page to write.</say></told>
+              <told deed="read">
+                <say object="story">"When the lamp is cold the sea rings the bell, so that somebody will come. Whoever comes, light it. Then write your name here, by its light."</say>
+              </told>
+              <told deed="write">
+                <condition>
+                  <condition object="cave.log" variable="carried"><equal>0</equal><say object="story">Pick it up first.</say></condition>
+                  <condition object="lamproom.lamp" variable="lit"><equal>0</equal><say object="story">By its light, it says. The lamp is cold.</say></condition>
+                  <otherwise><enter scene="lamproom" /><set variable="tale.written">1</set><play sound="end" /><push state="end" /></otherwise>
+                </condition>
+              </told>
+              <waiting />
+            </object>
+          </objects>
+          <conditions><condition on="start"><obey deed="look" /></condition></conditions>
+          <told deed="look">
+            <say object="story" style="place">The sea cave</say>
+            <say object="story">The steps end at black water, which comes and goes. Over it hangs a ship's bell, white with salt, and every wave rings it. The steps go up.</say>
+          </told>
+          <told deed="up"><enter scene="hall" /></told>
+        </scene>
+        <scene name="lamproom">
+          <objects>
+            <object name="glass"><sprite name="dark"><bitmap from="lamproom" /></sprite><sprite name="shining"><bitmap from="shining" /></sprite><position><x>0</x><y>0</y></position></object>
+            <object name="lamp">
+              <called><word>lamp</word></called>
+              <told deed="look">
+                <condition>
+                  <condition object="lamproom.lamp" variable="lit"><equal>1</equal><say object="story">Too bright to look at for long.</say></condition>
+                  <condition object="lamproom.lamp" variable="full"><equal>1</equal><say object="story">Full, and ready for a match.</say></condition>
+                  <otherwise><say object="story">The glass is clean. The tank is empty.</say></otherwise>
+                </condition>
+              </told>
+              <told deed="fill"><trigger object="tale" action="fill" /></told>
+              <told deed="light">
+                <condition>
+                  <condition object="lamproom.lamp" variable="lit"><equal>1</equal><say object="story">It is alight.</say></condition>
+                  <condition object="lamproom.lamp" variable="full"><equal>0</equal><say object="story">There is no oil in it.</say></condition>
+                  <condition object="shed.matches" variable="carried"><equal>0</equal><say object="story">You have nothing to light it with.</say></condition>
+                  <otherwise><set variable="lamp.lit">1</set><become object="glass" sprite="shining" /><play sound="lit" /><say object="story">It catches, and the whole room is gold. Below you, the bell stops.</say></otherwise>
+                </condition>
+              </told>
+              <told deed="take"><say object="story">It is bolted to the tower, and the tower to the rock.</say></told>
+              <variables><variable name="full">0</variable><variable name="lit">0</variable></variables>
+            </object>
+          </objects>
+          <conditions><condition on="start"><obey deed="look" /></condition></conditions>
+          <told deed="look">
+            <say object="story" style="place">The lamp room</say>
+            <condition object="lamproom.lamp" variable="lit"><equal>0</equal><say object="story">Glass all round, and the night behind it. The great lamp stands in the middle, cold. Stairs go down.</say></condition>
+            <condition object="lamproom.lamp" variable="lit"><equal>1</equal><say object="story">The great lamp burns, and its light goes round the sea like a hand round a table. Stairs go down.</say></condition>
+          </told>
+          <told deed="fill"><trigger object="tale" action="fill" /></told>
+          <told deed="down"><enter scene="hall" /></told>
+        </scene>
+      </scenes>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><push state="paused" /></input>
+      </inputs>
+      <conditions>
+        <condition on="start"><ask object="you" /></condition>
+      </conditions>
+      <!-- what nothing here answers -->
+      <told deed="take" class="thing"><place into="bag" /><play sound="taken" /><say object="story">Taken.</say></told>
+      <told deed="take"><say object="story">There is no such thing here to take, or you have it.</say></told>
+      <told deed="drop" class="thing"><place><here /></place><say object="story">Dropped.</say></told>
+      <told deed="drop"><say object="story">You do not have that.</say></told>
+      <told deed="carried"><say object="story"><content>You have</content><names class="thing" holder="bag"><none>nothing but the clothes you rowed in</none></names><content>.</content></say></told>
+      <told deed="north"><say object="story">Not that way.</say></told>
+      <told deed="south"><say object="story">Not that way.</say></told>
+      <told deed="east"><say object="story">Not that way.</say></told>
+      <told deed="west"><say object="story">Not that way.</say></told>
+      <told deed="up"><say object="story">There is nothing to climb.</say></told>
+      <told deed="down"><say object="story">There is no way down.</say></told>
+      <told deed="ring"><say object="story">There is no bell. And yet.</say></told>
+      <told deed="help"><say object="story">NORTH, SOUTH, EAST, WEST, UP and DOWN go. LOOK, or LOOK BOAT. TAKE and DROP. INVENTORY. And OPEN, LIGHT, FILL, TIE, RING, READ and WRITE, each with a thing.</say></told>
+      <told><say object="story">You are not sure how to do that.</say></told>
+      <timers>
+        <!-- until the lamp is lit the bell is heard, wherever you are -->
+        <timer>
+          <every>tolling</every>
+          <condition object="lamproom.lamp" variable="lit"><equal>0</equal><play sound="bell" /><say object="story">Somewhere under you, a bell rings.</say></condition>
+        </timer>
+      </timers>
+    </state>
+
+    <state name="paused">
+      <objects>
+        <object name="paused">
+          <sprite><text style="title"><content>Paused</content></text></sprite>
+          <position><x><centered /></x><y>60</y></position>
+        </object>
+      </objects>
+      <shows><show state="playing" /></shows>
+      <inputs>
+        <input><button>pause</button><button>pad1.start</button><pop /></input>
+      </inputs>
+    </state>
+
+    <state name="end">
+      <objects>
+        <object name="light">
+          <sprite><bitmap from="shining" /></sprite>
+          <position><x>0</x><y>0</y></position>
+        </object>
+        <object name="close">
+          <sprite><text style="text"><page><width>560</width></page>
+            <paragraph><content>You write your name under all the others. The ink dries gold.</content></paragraph>
+            <paragraph><content>Far out, a ship that had been feeling its way turns, and sees where the land is.</content></paragraph>
+            <paragraph><content style="place">You are the keeper now. It took</content><number>tale.orders</number><content style="place">orders.</content></paragraph>
+            <paragraph><content>Press Space to row home.</content></paragraph>
+          </text></sprite>
+          <position><x>40</x><y>210</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input><button>space</button><button>pad1.start</button><reset /></input>
+      </inputs>
+    </state>
+  </states>
+  <sounds>
+    <sound name="bell" wave="sine"><volume>0.6</volume><note pitch="A4">0.9</note></sound>
+    <sound name="taken"><volume>0.3</volume><note pitch="E5">0.05</note></sound>
+    <sound name="lock" wave="noise"><volume>0.4</volume><note pitch="A3">0.08</note></sound>
+    <sound name="lit" wave="triangle"><note pitch="C4">0.15</note><note pitch="G4">0.15</note><note pitch="C5">0.5</note></sound>
+    <sound name="end" wave="triangle"><note pitch="G4">0.2</note><note pitch="C5">0.2</note><note pitch="E5">0.2</note><note pitch="G5">0.7</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="landing">
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlllllllllnnn</row>
+      <row>nnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnnnnnnnndddddddnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddnnnn</row>
+      <row>nnnnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlllllllllnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnwwwwwwwnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnrrrrrrrrrnnn</row>
+      <row>nnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnrrrrrrrrrnnn</row>
+      <row>nnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnwwwwwwwwwnnn</row>
+      <row>nnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnwwwwwwwwwwwnn</row>
+      <row>nnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddwwwwwwwwwwwdd</row>
+      <row>nnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddddddddddddd</row>
+      <row>bbbbbbbbbbblbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddd</row>
+      <row>bbbbbbbbbbclcbbbbbbboooooooooooooooooooooooooooooooooocccddddddddddddddddddddddd</row>
+      <row>bbbooooooooooooooooboooooooooooooooooooooooooooooooooobbdddddddddddddddddddddddd</row>
+      <row>bbccchhhhhhhhhhhhbbbbbobcccbbbobbbbcccobbbbbbboccbbbobbddddddddddddddddddddddddd</row>
+      <row>bbbbbbhhhhhhhhhhbbbbbbobbbbbbbobbbbbbbobbbbbbbobbbbbobdddddddddddddddddddddddddd</row>
+      <row>bbbbbcchhhhhhhhbcccbbbobbbbcccobbbbbbboccbbbbbobbcccoddddddddddddddddddddddddddd</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbobbbbbbbobbbbbbbobbbbbbbobbbbboddddddddddddddddddddddddddd</row>
+      <row>bbbbbbbbcccbbbbbbbbcccobbbbbbboccbbbbbobbcccbbobbbbdoddddddddddddddddddddddddddd</row>
+      <row>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddd</row>
+      <scale>8</scale>
+      <color char="b">blue</color>
+      <color char="c">cyan</color>
+      <color char="d">darkgrey</color>
+      <color char="h">orange</color>
+      <color char="l">lightgrey</color>
+      <color char="n">darkblue</color>
+      <color char="o">brown</color>
+      <color char="r">red</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="path">
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnlllllllllnnnnnnnnnnnnnnnnnnnnnnnnnlnnn</row>
+      <row>nnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddnnnnnnnnlnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnnnnndddddddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddnnnnnnnnnnnnnnnnnnnlnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnlllllllllnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnwwwwwwwwnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnnnnnnnnnrrrrrrrrrnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnrrrrrrrrrnnnnnnnnnnnnnlnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnwwwwwwwwwwnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnwwwwwwwwwwwgnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnngggggnnnnnnnnnnnnnnnnnnnngggggpppppggggggggggdnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnngggggggggggggggnnnnnnnnnnnnggggggggpppppggggggggggggdddnnnnnnnnnnnnnnnn</row>
+      <row>nnngggggggggggggggggggggggggnnnnggggggggggppppppgggggggggggggdddddnnnnnnnnnnnnnn</row>
+      <row>gggggggggggggggggggggggggggggggggggggggppppppppggggggggggggggddddddnnnnnnnnnnnnn</row>
+      <row>gggggggggggggggggggggggggggggggggggpppppppppggggggggggggglllggdddddbbbbbbbbbbbbb</row>
+      <row>ggggggggggggggggggggggggggggggggppppppppppggggggggggggggglglggddddddcccbbbbbbbbc</row>
+      <row>gggggggggggggggggggggggggggggppppppppppgggggggggggggggggglllggddddddbbbbbbbbbbbb</row>
+      <row>gggggggggggggggggggggggggggppppppppppggggggggggggggggggggggggggdddddbbbcccbbbbbb</row>
+      <row>gggggggggggggggggggggggggpppppppppppgggggggggggggggggggggggggggddddddbbbbbbbbbbb</row>
+      <row>gggggggggggggggggggggggppppppppppppggggggggggggggggggggggggggggddddddbbbbbcccbbb</row>
+      <row>gggggggggggggggggggggpppppppppppppggggggggggggggggggggggggggggggddddddbbbbbbbbbb</row>
+      <scale>8</scale>
+      <color char="b">blue</color>
+      <color char="c">cyan</color>
+      <color char="d">darkgrey</color>
+      <color char="g">darkgreen</color>
+      <color char="l">lightgrey</color>
+      <color char="n">darkblue</color>
+      <color char="p">peach</color>
+      <color char="r">red</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="yard">
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnwwwwwwwwwwwwwwwwwwwwnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnlnnnnnnnwwwwwwwwwwwwwwwwwwwwnnnnnnnnnnnnnnnnnnnnnnnnnnlnnn</row>
+      <row>nnnnlnnnnnnnnnnnnnnnnnnnnnnnnwwwwwwwwwwwwwwwwwwwwwwnnnnnnnlnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnrrrrrrrrrrrrrrrrrrrrrrnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnnrrrrrrrrrrrrrrrrrrrrrrnnnnnnnnnnnnnnnnnnlnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnlnnnnnnnnnnnnnnnrrrrrrrrrrrrrrrrrrrrrrnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnnnnnnnnnnnnnnnnnnwwwwwwwwwwwwwwwwwwwwwwwwnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnnnddnnnnnnnnnnnnnnnwwwwwwwwwwwwwwwwwwwwwwwwnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnnnddddddnnnnnnnnnnnnnwwwwwwwwwwwwwwwwwwwwwwwwnnnnnnnnnnnnlnnnnnnnnnnnnnnn</row>
+      <row>nnnnnnnddddddddddnnnnnnnnnnnwwwwwwwwoooooooowwwwwwwwnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnddddddddddddddnnnnnnnnnrrrrrrrroddddddorrrrrrrrnnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnyyyyyyyyyyyyyynnnnnnnnrrrrrrrrroddddddorrrrrrrrrnnnnnnnnnnnnnnnnnnnnnnnnnnn</row>
+      <row>nnnnnyyyyyooooyyyyynnnnnnnnrrrrrrrrroddddddorrrrrrrrrnnnnnnnnnlnnnlnnnlnnnlnnnln</row>
+      <row>nnnnnyyyyyooooyyyyynnnnnnnnwwwwwwwwwodddddaowwwwwwwwwnnnnnnnnnllllllllllllllllll</row>
+      <row>nnnnnyyyyyooooyyyyynnnnnnnnwwwwwwwwwoddddddowwwwwwwwwnnnnnnnnnlnnnlnnnlnnnlnnnln</row>
+      <row>gggggyyyyyooooyyyyygggggggwwwwwwwwwwoddddddowwwwwwwwwwgggggggglggglggglggglggglg</row>
+      <row>gggggyyyyyooooyyyyygggggggwwwwwwwwwwoddddddowwwwwwwwwwgggggggglggglggglggglggglg</row>
+      <row>gggggggggggggggggggggggggggggggggggggpppppppgggggggggggggggggggggggggggggggggggg</row>
+      <row>ggggggggggggggggggggggggggggggggggggpppppppppggggggggggggggggggggggggggggggggggg</row>
+      <row>gggggggggggggggggggggggggggggggggggpppppppppppgggggggggggggggggggggggggggggggggg</row>
+      <row>ggggggggggggggggggggggggggggggggggpppppppppppppggggggggggggggggggggggggggggggggg</row>
+      <row>gggggggggggggggggggggggggggggggggpppppppppppppppgggggggggggggggggggggggggggggggg</row>
+      <scale>8</scale>
+      <color char="a">gold</color>
+      <color char="d">darkgrey</color>
+      <color char="g">darkgreen</color>
+      <color char="l">lightgrey</color>
+      <color char="n">darkblue</color>
+      <color char="o">brown</color>
+      <color char="p">peach</color>
+      <color char="r">red</color>
+      <color char="w">white</color>
+      <color char="y">grey</color>
+    </bitmap>
+    <bitmap name="shed">
+      <row>ooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooooko</row>
+      <row>ooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooooko</row>
+      <row>ooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooooko</row>
+      <row>ooooookooooooookooooooookooooooookooooooookooooooookooooooookoollooookooooooooko</row>
+      <row>ooooookooooollllllllllllkooooooookooooooookoooooorrrooooooookoollooookooooooooko</row>
+      <row>ooooookooooolnnwnlnnnnnlkooooooookooooooookoooooorrrooyyyyyokoollooookooooooooko</row>
+      <row>ooooookooooolnnnnlnnnwnlkooooooookooooooookoooooorrrooyyyyyokoollooookooooooooko</row>
+      <row>ooooookooooollllllllllllkooooooookooooooookoooppppppppppppppppppppppppppooooooko</row>
+      <row>ooooookooooolnnnnlnnnnnlkooooooookooooooookooooooookooooooookooooooookooooooooko</row>
+      <row>ooooookooooolnnnnlnnnnnlkooooooookooooooookooooooookooooooookooooooookooooooooko</row>
+      <row>ooooookooooolnnnnlnnnnnlkooooooookooooooookoooooooffffffooookooooooookooooooooko</row>
+      <row>ooooookooooollllllllllllkooooooookooooooookoooooooffffffooookhhhoooookooooooooko</row>
+      <row>ooooookooooooookooooooookooooooookooooooookoooooooffffffooookhhhoooookooooooooko</row>
+      <row>ooooookooooooookooooooookooooooookooooooookoooppppppppppppppppppppppppppooooooko</row>
+      <row>ooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooooko</row>
+      <row>ooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooooko</row>
+      <row>ooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooooko</row>
+      <row>ooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooookooooooooko</row>
+      <row>dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd</row>
+      <row>dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd</row>
+      <row>dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd</row>
+      <row>dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd</row>
+      <scale>8</scale>
+      <color char="d">darkgrey</color>
+      <color char="f">forestgreen</color>
+      <color char="h">orange</color>
+      <color char="k">black</color>
+      <color char="l">lightgrey</color>
+      <color char="n">darkblue</color>
+      <color char="o">brown</color>
+      <color char="p">peach</color>
+      <color char="r">red</color>
+      <color char="w">white</color>
+      <color char="y">grey</color>
+    </bitmap>
+    <bitmap name="cove">
+      <row>dddddddddddddlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddddddd</row>
+      <row>dddddddddddddldnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnddddddddddddddd</row>
+      <row>dddddddddddddlddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnnndddddddddddddddd</row>
+      <row>ddddddddddddddlddnnnnnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddddddddd</row>
+      <row>ddddddddddddddlddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnddddddddddddddddd</row>
+      <row>ddddddddddddddldddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddddddddddd</row>
+      <row>ddddddddddddddlddddnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnnnnnnnnnnnndddddddddddddddddd</row>
+      <row>ddddddddddddddldddddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnddddddddddddddddddd</row>
+      <row>ddddddddddddddlddddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddddddddddddd</row>
+      <row>dddddddddddddddlddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnddddddddddddddddddd</row>
+      <row>dddddddddddddddldnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddddddddddd</row>
+      <row>dddddddddddddddlbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddddddddddd</row>
+      <row>ddddddddddddddblbbcccbbbbbbbbcccbbbbbbbbcccbbbbbbbbcccbbbbbbbbcccddddddddddddddd</row>
+      <row>dddddddddddddbblbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddd</row>
+      <row>ddddddddddddcbblbbbbbcccbbbbbbbbcccbbbbbbbbcccbbbbbbbbcccbbbbbbbbccddddddddddddd</row>
+      <row>dddddddddddddbbblbbbbbbbbbbbbbpppppppppppppbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddd</row>
+      <row>ddddddddddddddcclbbbbbppppppppppppppppppppppgppppppppbbbbcccbbbbbbbddddddddddddd</row>
+      <row>dddddddddddddddblbpppppppplppppppppppppppppgggppfppppppbbbbbbbbbbbdddddddddddddd</row>
+      <row>dddddddddddddddbcpppppppplllpppppppppppfffgggggfffpppppppbbbcccbbddddddddddddddd</row>
+      <row>ddddddddddddddddpppppppppplppppppppppppfffpgggfffffppppppppbbbbbdddddddddddddddd</row>
+      <row>dddddddddddddddppppppppppppppppppppppppfffppgppfffpppppppppppbbddddddddddddddddd</row>
+      <row>ddddddddddddddppppppppppppppppppppppppppppppppppfppppppppppppppddddddddddddddddd</row>
+      <scale>8</scale>
+      <color char="b">blue</color>
+      <color char="c">cyan</color>
+      <color char="d">darkgrey</color>
+      <color char="f">forestgreen</color>
+      <color char="g">darkgreen</color>
+      <color char="l">lightgrey</color>
+      <color char="n">darkblue</color>
+      <color char="p">peach</color>
+    </bitmap>
+    <bitmap name="hall">
+      <row>dyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydylyyyyy</row>
+      <row>dyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyllllllyyy</row>
+      <row>dyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyldyyyyyyy</row>
+      <row>ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddlllllldddddd</row>
+      <row>dyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyylyyydyyyyyyy</row>
+      <row>dyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyyllllllydyyyyyyy</row>
+      <row>dyyyyyyyooooooooooooooyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydyyyylyyyyyydyyyyyyy</row>
+      <row>ddddddddohhhhhhhhhhhhoddddddddddddddddddddddddddddddddddddddddlllllldddddddddddd</row>
+      <row>dyyyyyyyohhhhhhhhhhhhoyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyydylyyyyyyyyydyyyyyyy</row>
+      <row>dyyyyyyyohhhhhhhhhhhhoyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyllllllyyyyyyydyyyyyyy</row>
+      <row>dyyyyyyyohhhhhhhhhhhhoyydyyyyyyyyyyydyyyyyyyyyyydyyyyyyyyyyldyyyyyyyyyyydyyyyyyy</row>
+      <row>ddddddddohhhhkhhkhhhhoddddddddddddddddddddddddddddddddddlllllldddddddddddddddddd</row>
+      <row>dyyyyyyyohhhhhhhhhhhhoyydyyyyyhhhhhhhhhhhhyyyyyydyyyyyyylyyydyyyyyyyyyyydyyyyyyy</row>
+      <row>dyyyyyyyohhhhhhhhhhhhoyydyyyyyyhyyyydyyyhyyyyyyydyyyyllllllydyyyyyyyyyyydyyyyyyy</row>
+      <row>dyyyyyyyohhhhhhhhhhhhoyydyyyyyyhyyyydyyyhyyyyyyydyyyylyyyyyydyyyyyyyyyyydyyyyyyy</row>
+      <row>ddddddddohhhhhhhhhhhhodddddddddhddddddddhdddddddddlllllldddddddddddddddddddddddd</row>
+      <row>dyyyyyyyooooooooooooooyydyyyyyyhyyyydyyyhyyyyyyydylyyyyyyyyydyyyyyyyyyyydyyyyyyy</row>
+      <row>oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo</row>
+      <row>oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo</row>
+      <row>ooooooooooooooooooooooooooooooookkkkkkkkkkoooooooooooooooooooooooooooooooooooooo</row>
+      <row>ooooooooooooooooooooooooooooooookkkkkkkkkkoooooooooooooooooooooooooooooooooooooo</row>
+      <row>oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo</row>
+      <scale>8</scale>
+      <color char="d">darkgrey</color>
+      <color char="h">orange</color>
+      <color char="k">black</color>
+      <color char="l">lightgrey</color>
+      <color char="o">brown</color>
+      <color char="y">grey</color>
+    </bitmap>
+    <bitmap name="cave">
+      <row>dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd</row>
+      <row>dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd</row>
+      <row>dddddddddddddddddddddddddddddddddddkkddddddddddddddddddddddddddddddddddddddddddd</row>
+      <row>dddddddddddddddkkdddddddddddddddkkkkkkkkdddddddddddddkkkkddddddddddddkkkdddddddd</row>
+      <row>ddddddddddddddkkkkkdddddddddddkkkkkkkkkkklkddddkkkkkkkkkkkddddddddddkkkkkkkkkddd</row>
+      <row>dddddddddddddkkkkkkkkdddddddkkkkkkkkkkkkklkkkkkkkkkkkkkkkkkkdddddddkkkkkkkkkkkkk</row>
+      <row>kddddddddddkkkkkkkkkkkkddkkkkkkkkkkkkkkkhhhkkkkkkkkkkkkkkkkkkkddddkkkkkkkkkkkkkk</row>
+      <row>kkkkddddddkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhhhhhkkkkkkkkkkkkkkkkkkkddkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkddkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhhhhhkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhhhhhwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhhhhhhwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhwwhhhwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhhhhhhhkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhhhhhhhhhkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>dddkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk</row>
+      <row>dddddddddkkkkkkkkkkddddddddddkkkkkkkkkkkkkkkkkkkkkkkkkkkdddddddddddddddkkkkkkkkk</row>
+      <row>ddddddddddddddddddddddddddddddddddnnnnnnbbbbbnnnnnnnnndddddddddddddddddddddddddd</row>
+      <row>ddddddddddddddddddddddddddddddddddnnnnnnnnnnnnnnnnnnnndddddddddddddddddddddddddd</row>
+      <row>dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd</row>
+      <row>dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd</row>
+      <scale>8</scale>
+      <color char="a">gold</color>
+      <color char="b">blue</color>
+      <color char="d">darkgrey</color>
+      <color char="h">orange</color>
+      <color char="k">black</color>
+      <color char="l">lightgrey</color>
+      <color char="n">darkblue</color>
+      <color char="w">white</color>
+    </bitmap>
+    <bitmap name="lamproom">
+      <row>llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnlnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnlnnnnlnnn</row>
+      <row>nnnnlnnnlnnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnlnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnnnlnnnncnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnnnnncccccccnnnnnnnnnnnlnnnnnnnnnnnnnlnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnlnnnnnnnnnnlnnnnnnnnnnncccdddcccnnnnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnnnnccdddddccnnlnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnlnnnnncdddddddcnnnnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnnnccdddddddccnnnnnnnnnlnnnnnnnnlnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnnnncdddddddcnnnnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnnnnccdddddccnnnnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnnnncccdddcccnnnnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnnnnncccccccnnnnnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnllllllllllclllllllllnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnoooooooooooooonnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnoooooooooooooonnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnoooooooooooooonnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnoooooooooooooonnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy</row>
+      <row>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy</row>
+      <row>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy</row>
+      <row>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy</row>
+      <scale>8</scale>
+      <color char="c">cyan</color>
+      <color char="d">darkgrey</color>
+      <color char="l">lightgrey</color>
+      <color char="n">darkblue</color>
+      <color char="o">brown</color>
+      <color char="y">grey</color>
+    </bitmap>
+    <bitmap name="shining">
+      <row>llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnlnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnlnnnnlnnn</row>
+      <row>nnnnlnnnlnnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlnnlnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnnnlnnnncnnnnnnnnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>aaannnnnlnnnnnnnnnnnnnnnlnnnnnnnnnnnncccccccnnnnnnnnnnnlnnnnnnnnnnnnnlnlnnnnnaaa</row>
+      <row>aaaaaaaalannnlnnnnnnnnnnlnnnnnnnnnnncccaaacccnnnnnnnnnnlnnnnnnnnnnnnnnalaaaaaaaa</row>
+      <row>aaaaaaaalaaaaaaaannnnnnnlnnnnnnnnnnnccaaaaaccnnlnnnnnnnlnnnnnnnaaaaaaaalaaaaaaaa</row>
+      <row>aaaaaaaalaaaaaaaaaaaaaanlnnnnnlnnnnncaawwwaacnnnnnnnnnnlnaaaaaaaaaaaaaalaaaaaaaa</row>
+      <row>aaaaaaaalaaaaaaaaaaaaaaalaaaaannnnnccaawwwaaccnnnnaaaaalaaaaaaaaaaaaaaalaaaaaaaa</row>
+      <row>aaaaaaaalaaaaaaaaaaaaaaalaaaaaaaaaaacaawwwaacaaaaaaaaaalaaaaaaaaaaaaaaalaaaaaaaa</row>
+      <row>aaaaaaaalaaaaaaaaaaaaaaalaaaaaaaaaaaccaaaaaccaaaaaaaaaalaaaaaaaaaaaaaaalaaaaaaaa</row>
+      <row>aaaaaaaalaaaaaaaaaaaaaaalaaaaaaaaaaacccaaacccaaaaaaaaaalaaaaaaaaaaaaaaalaaaaaaaa</row>
+      <row>aaaaaaaalaaaaaaaaaaaaaaalaaaaannnnnnncccccccnnnnnnaaaaalaaaaaaaaaaaaaaalaaaaaaaa</row>
+      <row>aaaaaaaalaaaaaaaaaaaaaanlnnnnnllllllllllclllllllllnnnnnlnaaaaaaaaaaaaaalaaaaaaaa</row>
+      <row>aaaaaaaalaaaaaaaannnnnnnlnnnnnnnnoooooooooooooonnnnnnnnlnnnnnnnaaaaaaaalaaaaaaaa</row>
+      <row>aaaaaaaalannnnnnnnnnnnnnlnnnnnnnnoooooooooooooonnnnnnnnlnnnnnnnnnnnnnnalaaaaaaaa</row>
+      <row>aaannnnnlnnnnnnnnnnnnnnnlnnnnnnnnoooooooooooooonnnnnnnnlnnnnnnnnnnnnnnnlnnnnnaaa</row>
+      <row>nnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnnoooooooooooooonnnnnnnnlnnnnnnnnnnnnnnnlnnnnnnnn</row>
+      <row>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy</row>
+      <row>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy</row>
+      <row>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy</row>
+      <row>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy</row>
+      <scale>8</scale>
+      <color char="a">gold</color>
+      <color char="c">cyan</color>
+      <color char="l">lightgrey</color>
+      <color char="n">darkblue</color>
+      <color char="o">brown</color>
+      <color char="w">white</color>
+      <color char="y">grey</color>
+    </bitmap>
+    <bitmap name="lantern">
+      <row>.yyy.</row>
+      <row>y...y</row>
+      <row>.yyy.</row>
+      <row>.aaa.</row>
+      <row>.aaa.</row>
+      <row>.yyy.</row>
+      <scale>6</scale>
+      <color char="a">gold</color>
+      <color char="y">grey</color>
+    </bitmap>
+    <bitmap name="matches">
+      <row>rrrrrr</row>
+      <row>pppppp</row>
+      <row>rrrrrr</row>
+      <scale>6</scale>
+      <color char="p">peach</color>
+      <color char="r">red</color>
+    </bitmap>
+    <bitmap name="rope">
+      <row>.pppp.</row>
+      <row>p....p</row>
+      <row>p.pp.p</row>
+      <row>p....p</row>
+      <row>.pppp.</row>
+      <scale>6</scale>
+      <color char="p">peach</color>
+    </bitmap>
+    <bitmap name="key">
+      <row>lll....</row>
+      <row>l.lllll</row>
+      <row>lll.l.l</row>
+      <scale>6</scale>
+      <color char="l">lightgrey</color>
+    </bitmap>
+    <bitmap name="oil">
+      <row>..f.</row>
+      <row>.ff.</row>
+      <row>ffff</row>
+      <row>fhhf</row>
+      <row>ffff</row>
+      <scale>6</scale>
+      <color char="f">forestgreen</color>
+      <color char="h">orange</color>
+    </bitmap>
+    <bitmap name="log">
+      <row>rrrrr</row>
+      <row>rwwwr</row>
+      <row>rwwwr</row>
+      <row>rrrrr</row>
+      <scale>6</scale>
+      <color char="r">red</color>
+      <color char="w">white</color>
+    </bitmap>
+  </pictures>
+</game>

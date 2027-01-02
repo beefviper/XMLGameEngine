@@ -77,6 +77,8 @@ namespace xge
 
 		// <lists>: words to draw from and look in.
 		std::vector<WordList> lists;
+		// <deeds>: what an <obey> looks for in a line.
+		Deeds deeds;
 
 		// <patterns>: what holders with a <score> are scored by (see WrittenPatterns).
 		std::vector<WrittenPatterns> patterns;

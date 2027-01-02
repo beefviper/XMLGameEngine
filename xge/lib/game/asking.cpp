@@ -124,6 +124,8 @@ namespace xge
 	{
 		const Object::Entry* const entry = game.parts().entries.find(object.id);
 		if (!entry) { return false; }
+		// An order can have left the state it was typed in.
+		if (!object.ownerState.empty() && object.ownerState != game.getCurrentState().name) { return false; }
 		const bool byButtons = now.byButtons;
 		now = {};
 		now.byButtons = byButtons;

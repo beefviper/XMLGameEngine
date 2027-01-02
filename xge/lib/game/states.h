@@ -42,6 +42,27 @@ namespace xge
 		bool leaves(Name objClass) const noexcept { return std::find(bright.begin(), bright.end(), objClass) != bright.end(); }
 	};
 
+	// <told deed="take" class="small">: what runs when that is done to a thing
+	// of that class, or to none; no deed: when nothing else answers.
+	struct WrittenTold
+	{
+		std::string name;      // deed and class, for a from= to put another in its place
+		std::string deed;
+		std::string objClass;
+		std::vector<WrittenCommand> commands;
+		int line{ 0 };
+		std::string tag() const { return "<told" + (deed.empty() ? "" : " deed=\"" + deed + "\"") + (objClass.empty() ? "" : " class=\"" + objClass + "\"") + ">"; }
+	};
+
+	struct Told
+	{
+		Name deed;
+		Name objClass;
+		std::vector<Command> commands;
+		int line{ 0 };
+		std::string tag;
+	};
+
 	// A <scene> as written: its name inside its state, the earlier scene it
 	// is from= (or empty), its <ways> (each a name and the scene it leads to,
 	// as written), its own <variables>, its objects (those of the scene it is
@@ -57,6 +78,7 @@ namespace xge
 		std::vector<WrittenObject> objects;
 		std::vector<WrittenCondition> conditions;
 		std::vector<WrittenTimer> timers;
+		std::vector<WrittenTold> told;
 		std::optional<WrittenDarkness> darkness;
 	};
 
@@ -103,6 +125,7 @@ namespace xge
 		std::array<const std::map<std::string, std::vector<WrittenCommand>>*, 3> keyMaps() const { return { &input, &holding, &letGo }; }
 		std::vector<WrittenCondition> conditions;
 		std::vector<WrittenTimer> timers;
+		std::vector<WrittenTold> told;
 
 		// <computer>: conditions whose commands are only <hold>s, every one
 		// tested every frame; see State::computer.
@@ -147,6 +170,7 @@ namespace xge
 		std::map<Name, Name> ways; // a way's name: the path of the scene it leads to
 		std::vector<Condition> conditions;
 		std::vector<Timer> timers;
+		std::vector<Told> told;
 		std::optional<Darkness> darkness;
 	};
 
@@ -194,6 +218,7 @@ namespace xge
 
 		// Its scenes, in the order written; the first is current at the start.
 		std::vector<Scene> scenes;
+		std::vector<Told> told;
 
 		// Counted while this is the current state (Game::updateTimers); the
 		// counts themselves are kept by Game, per state, so a state pushed

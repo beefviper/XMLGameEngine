@@ -48,6 +48,7 @@
       <xsl:variable name="now"><xsl:apply-templates select="$rooms" mode="scene-now" /></xsl:variable>
       <xsl:variable name="carriers" select="$objects[(. | ancestor::group)/collisions//carry][not(ancestor-or-self::*/@in)]" />
       <xsl:text>&#10;&#9;// Everything back in the room it starts in.&#10;&#9;void Game::fillRooms()&#10;&#9;{&#10;</xsl:text>
+      <xsl:call-template name="orders-again" />
       <xsl:for-each select="$rooms/scene">
         <xsl:variable name="names" select="has/@object" />
         <xsl:variable name="list" select="concat('inRooms[', position() - 1, ']')" />
@@ -68,6 +69,7 @@
       </xsl:for-each>
       <xsl:value-of select="concat('&#9;&#9;', $now, ' = number;&#10;')" />
       <xsl:for-each select="$tile-maps[@in]"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /> = <xsl:apply-templates select="." mode="of-rooms" /><xsl:text>.at(static_cast&lt;std::size_t&gt;(number - 1));&#10;</xsl:text></xsl:for-each>
+      <xsl:for-each select="$rooms[scene/conditions[count(. | $begun) = count($begun)]]"><xsl:text>&#9;&#9;</xsl:text><xsl:call-template name="new-name" /><xsl:text> = true;&#10;</xsl:text></xsl:for-each>
       <xsl:text>&#9;&#9;listThings();&#10;&#9;}&#10;</xsl:text>
     </xsl:if>
   </xsl:template>

@@ -59,6 +59,8 @@ struct Reading
 	std::size_t at = 1; // the page that is read
 	float shown = 0; // so many letters of it
 </xsl:text>
+      <xsl:if test="$said-on"><xsl:text>	std::size_t gone = 0; // the paragraphs there was no room for&#10;</xsl:text></xsl:if>
+      <xsl:text></xsl:text>
       <xsl:if test="$let-out"><xsl:text>	float rate = 0; // of them come in a second; 0: all at once&#10;</xsl:text></xsl:if>
       <xsl:text>};
 </xsl:text>
@@ -77,6 +79,7 @@ struct Reading
     <xsl:param name="thing" />
     <xsl:param name="indent" />
     <xsl:if test="count(. | $readers) = count($readers)"><xsl:value-of select="concat($indent, 'readAgain(', $thing, ');&#10;')" /></xsl:if>
+    <xsl:if test="count(. | $said-on) = count($said-on)"><xsl:value-of select="$indent" /><xsl:call-template name="said-name" /><xsl:text>.clear();&#10;</xsl:text></xsl:if>
   </xsl:template>
 
   <xsl:template name="page-names">
@@ -107,10 +110,15 @@ struct Reading
         <xsl:variable name="thing" select="ancestor::object[1]" />
         <xsl:variable name="field"><xsl:apply-templates select="$thing" mode="field" /></xsl:variable>
         <xsl:variable name="call">
+          <xsl:variable name="rolls" select="count($thing | $said-on) = count($said-on)" />
+          <xsl:if test="$rolls"><xsl:value-of select="concat('rollPage(', $field, ', ')" /><xsl:for-each select="$thing"><xsl:call-template name="said-name" /></xsl:for-each></xsl:if>
+          <xsl:if test="not($rolls)">
           <xsl:value-of select="concat('turnPage(', $field, ', {&#10;')" />
           <xsl:if test="not(paragraph)"><xsl:text>&#9;&#9;&#9;</xsl:text><xsl:call-template name="paragraph-said"><xsl:with-param name="text" select="." /><xsl:with-param name="thing" select="$field" /></xsl:call-template><xsl:text>,&#10;</xsl:text></xsl:if>
           <xsl:for-each select="paragraph"><xsl:text>&#9;&#9;&#9;</xsl:text><xsl:call-template name="paragraph-said"><xsl:with-param name="text" select=".." /><xsl:with-param name="thing" select="$field" /></xsl:call-template><xsl:text>,&#10;</xsl:text></xsl:for-each>
-          <xsl:text>&#9;&#9;}, </xsl:text><xsl:call-template name="text-style" /><xsl:text>, { </xsl:text>
+          <xsl:text>&#9;&#9;}</xsl:text>
+          </xsl:if>
+          <xsl:text>, </xsl:text><xsl:call-template name="text-style" /><xsl:text>, { </xsl:text>
           <xsl:variable name="paper">
             <xsl:for-each select="page/width | page/height | page/gap"><xsl:sort select="string-length(substring-before(' width height gap ', name()))" data-type="number" /><xsl:value-of select="concat(', .', name(), ' = ')" /><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$field" /></xsl:apply-templates></xsl:for-each>
             <xsl:text>, .apart = </xsl:text>
@@ -121,7 +129,7 @@ struct Reading
             <xsl:for-each select="page/rate"><xsl:text>, .rate = </xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$field" /></xsl:apply-templates></xsl:for-each>
           </xsl:variable>
           <xsl:value-of select="concat(substring($paper, 3), ' }')" />
-          <xsl:if test="$let-out"><xsl:value-of select="concat(', passing(', $field, ')')" /></xsl:if>
+          <xsl:if test="$let-out and not($rolls)"><xsl:value-of select="concat(', passing(', $field, ')')" /></xsl:if>
           <xsl:text>)</xsl:text>
         </xsl:variable>
         <xsl:choose>
@@ -143,7 +151,7 @@ struct Reading
   <xsl:template name="paragraph-said">
     <xsl:param name="text" />
     <xsl:param name="thing" />
-    <xsl:variable name="pieces" select="content | number" />
+    <xsl:variable name="pieces" select="content | number | word | names" />
     <xsl:text>{</xsl:text>
     <xsl:for-each select="$pieces">
       <xsl:variable name="at" select="position()" />
@@ -156,14 +164,21 @@ struct Reading
       <xsl:choose>
         <xsl:when test="self::content">
           <!-- a number's space is in the words before it -->
-          <xsl:variable name="before-number" select="not($ends) and boolean($pieces[$at + 1]/self::number)" />
+          <xsl:variable name="before-number" select="not($ends) and boolean($pieces[$at + 1][not(self::content)])" />
           <xsl:variable name="before-words" select="$begins and not($ends) and not($before-number)" />
           <xsl:if test="$before-words">std::string(</xsl:if>
           <xsl:call-template name="cpp-string"><xsl:with-param name="text"><xsl:value-of select="$space" /><xsl:apply-templates select="." mode="words" /><xsl:if test="$before-number"><xsl:text> </xsl:text></xsl:if></xsl:with-param></xsl:call-template>
           <xsl:if test="$before-words">)</xsl:if>
         </xsl:when>
+        <xsl:when test="self::word or self::names">
+          <xsl:if test="$space != '' and ($begins or $pieces[$at - 1][not(self::content)])">" " + </xsl:if>
+          <xsl:choose>
+            <xsl:when test="self::word"><xsl:apply-templates select="$objects[@name = current()/@object]" mode="field" />.word</xsl:when>
+            <xsl:otherwise><xsl:apply-templates select="." mode="written" /></xsl:otherwise>
+          </xsl:choose>
+        </xsl:when>
         <xsl:otherwise>
-          <xsl:if test="$space != '' and ($begins or $pieces[$at - 1]/self::number)">" " + </xsl:if>
+          <xsl:if test="$space != '' and ($begins or $pieces[$at - 1][not(self::content)])">" " + </xsl:if>
           <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
           <xsl:choose><xsl:when test="$count != ''">std::to_string(</xsl:when><xsl:otherwise>shown(</xsl:otherwise></xsl:choose>
           <xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>)</xsl:text>
@@ -237,6 +252,7 @@ struct Paper
 	Align align = Align::Left;
 	bool best = false; // the lines end where the least room is left in all of them
 </xsl:text>
+    <xsl:if test="$said-on">&#9;bool rolls = false; // its first lines go when there is no room for all&#10;</xsl:if>
     <xsl:if test="$let-out">&#9;float rate = 0; // the letters that come in a second; 0: all at once&#10;</xsl:if>
     <xsl:text>};
 
@@ -248,6 +264,9 @@ bool turnPage(Thing&amp; thing, const std::vector&lt;Paragraph&gt;&amp; paragrap
       <xsl:otherwise>void turnPage(Thing&amp; thing, const std::vector&lt;Paragraph&gt;&amp; paragraphs, const Style&amp; style, const Paper&amp; paper);
 </xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$said-on"><xsl:text>// A page with no more paragraphs than it has room for: the first ones go.
+void rollPage(Thing&amp; thing, std::vector&lt;Paragraph&gt;&amp; paragraphs, const Style&amp; style, Paper paper);
+</xsl:text></xsl:if>
     <xsl:text>void readAgain(Thing&amp; thing);
 </xsl:text>
     <xsl:if test="//read"><xsl:text>
@@ -407,7 +426,29 @@ namespace
 		return tallest;
 	}
 
-	// Puts a text on its pages; how big they are.
+</xsl:text>
+    <xsl:if test="$said-on"><xsl:text>	// How many of the first lines there is no room for.
+	std::size_t linesOver(const std::vector&lt;std::vector&lt;Line&gt;&gt;&amp; paragraphs, const Style&amp; style, const Paper&amp; paper)
+	{
+		std::size_t over = 0;
+		for (const std::vector&lt;Line&gt;&amp; lines : paragraphs) { over += lines.size(); }
+		float high = 0;
+		for (const std::vector&lt;Line&gt;&amp; lines : paragraphs | std::views::reverse)
+		{
+			for (const Line line : lines | std::views::reverse)
+			{
+				const float its = tallnessOf(line, style).line;
+				if (high > 0 &amp;&amp; high + its > paper.height) { return over; }
+				high += its + paper.gap;
+				--over;
+			}
+			high += paper.apart;
+		}
+		return over;
+	}
+
+</xsl:text></xsl:if>
+    <xsl:text>	// Puts a text on its pages; how big they are.
 	sf::Vector2f setPages(Reading&amp; reading, const std::vector&lt;Paragraph&gt;&amp; paragraphs, const Style&amp; style, const Paper&amp; paper)
 	{
 		reading.words.clear();
@@ -424,13 +465,32 @@ namespace
 			for (const Line line : lines.back()) { size.x = std::max(size.x, std::ceil(across(line))); }
 		}
 
-		float top = 0;
+</xsl:text>
+    <xsl:if test="$said-on"><xsl:text>		std::size_t toPass = paper.rolls ? linesOver(lines, style, paper) : 0;
+		reading.gone = 0;
+</xsl:text></xsl:if>
+    <xsl:text>		float top = 0;
 		for (const auto&amp; paragraph : lines)
 		{
-			if (top &gt; 0) { top += paper.apart; }
+</xsl:text>
+    <xsl:if test="$said-on"><xsl:text>			if (toPass >= paragraph.size())
+			{
+				toPass -= paragraph.size();
+				++reading.gone;
+				continue;
+			}
+</xsl:text></xsl:if>
+    <xsl:text>			if (top &gt; 0) { top += paper.apart; }
 			for (const Line&amp; line : paragraph)
 			{
-				const Tall tall = tallnessOf(line, style);
+</xsl:text>
+    <xsl:if test="$said-on"><xsl:text>				if (toPass > 0)
+				{
+					--toPass;
+					continue;
+				}
+</xsl:text></xsl:if>
+    <xsl:text>				const Tall tall = tallnessOf(line, style);
 				if (paper.height &gt; 0 &amp;&amp; top &gt; 0 &amp;&amp; top + tall.line &gt; paper.height)
 				{
 					reading.letters.push_back(0);
@@ -512,6 +572,14 @@ namespace
 }
 </xsl:text></xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="$said-on"><xsl:text>
+void rollPage(Thing&amp; thing, std::vector&lt;Paragraph&gt;&amp; paragraphs, const Style&amp; style, Paper paper)
+{
+	paper.rolls = true;
+	turnPage(thing, paragraphs, style, paper</xsl:text><xsl:if test="$let-out">, 0</xsl:if><xsl:text>);
+	paragraphs.erase(paragraphs.begin(), paragraphs.begin() + static_cast&lt;std::ptrdiff_t&gt;(std::exchange(thing.reading->gone, 0)));
+}
+</xsl:text></xsl:if>
     <xsl:text>
 void readAgain(Thing&amp; thing)
 {

@@ -360,6 +360,12 @@ namespace xge
 					{
 						for (WrittenFlock::Pull& pull : flock->pulls) { pull.object = names_.object(pull.object, context); }
 					}
+					if (WrittenSay* say = std::get_if<WrittenSay>(&command.own)) { pieces(say->pieces, context); }
+					if (WrittenObey* obey = std::get_if<WrittenObey>(&command.own))
+					{
+						obey->word = names_.object(obey->word, context);
+						obey->with = names_.object(obey->with, context);
+					}
 					command.scene = names_.scene(command.scene, context);
 					if (!command.way.empty() && !context.scene.empty())
 					{
@@ -383,6 +389,15 @@ namespace xge
 						this->commands(command.test->commands, context);
 						this->commands(command.test->unheld, context);
 					}
+				}
+			}
+
+			void pieces(std::vector<WrittenTextPiece>& pieces, const Context& context) const
+			{
+				for (WrittenTextPiece& piece : pieces)
+				{
+					value(piece.value, context);
+					piece.object = names_.object(piece.object, context);
 				}
 			}
 
@@ -424,10 +439,7 @@ namespace xge
 				{
 					value(*part, context);
 				}
-				for (WrittenTextPiece& piece : sprite.text)
-				{
-					value(piece.value, context);
-				}
+				pieces(sprite.text, context);
 				for (WrittenSprite::Ink& ink : sprite.inks) { value(ink.size, context); }
 				if (sprite.page)
 				{
@@ -586,6 +598,7 @@ namespace xge
 				made.computerPlays = state.computerPlays;
 			}
 			made.timers = mergedByName(earlier->timers, state.timers);
+			made.told = mergedByName(earlier->told, state.told);
 			if (!state.music.empty()) { made.music = state.music; }
 			if (state.darkness) { made.darkness = state.darkness; }
 			made.scenes = std::move(state.scenes);
@@ -640,6 +653,7 @@ namespace xge
 					scene.ways = std::move(ways);
 					scene.conditions = mergedByName(earlier.conditions, scene.conditions);
 					scene.timers = mergedByName(earlier.timers, scene.timers);
+					scene.told = mergedByName(earlier.told, scene.told);
 					if (!scene.darkness) { scene.darkness = earlier.darkness; }
 				}
 
@@ -770,6 +784,7 @@ namespace xge
 				resolve.conditions(state.conditions, context);
 				resolve.conditions(state.computer, context);
 				resolve.timers(state.timers, context);
+				for (WrittenTold& told : state.told) { resolve.commands(told.commands, context); }
 				nameAmount(state.darkness, context);
 				for (WrittenScene& scene : state.scenes)
 				{
@@ -777,6 +792,7 @@ namespace xge
 					const Context inScene{ state.name, path, "state '" + state.name + "' > scene '" + scene.name + "'" };
 					resolve.conditions(scene.conditions, inScene);
 					resolve.timers(scene.timers, inScene);
+					for (WrittenTold& told : scene.told) { resolve.commands(told.commands, inScene); }
 					nameAmount(scene.darkness, inScene);
 				}
 			}

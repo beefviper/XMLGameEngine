@@ -69,6 +69,7 @@
   <xsl:include href="swinging.xsl" />
   <xsl:include href="facing.xsl" />
   <xsl:include href="rising.xsl" />
+  <xsl:include href="orders.xsl" />
   <xsl:include href="outlines.xsl" />
   <xsl:include href="pictures.xsl" />
   <xsl:include href="scenes.xsl" />

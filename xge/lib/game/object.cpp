@@ -29,7 +29,14 @@
 
 namespace xge
 {
-	std::string showPiece(WrittenTextPiece::Kind kind, float value, const std::vector<std::string>& choices)
+	std::string Object::tagOfAction(const std::string& name)
+	{
+		if (name == entryDone.str()) { return "<entry> > <done>"; }
+		if (!name.starts_with("@told")) { return "<action name=\"" + name + "\">"; }
+		return name == toldOf({}) ? "<told>" : "<told deed=\"" + name.substr(toldOf({}).size() + 1) + "\">";
+	}
+
+	std::string showPiece(TextPieceKind kind, float value, const std::vector<std::string>& choices)
 	{
 		if (kind == WrittenTextPiece::Kind::Choice)
 		{
@@ -1177,9 +1184,11 @@ namespace xge
 	{
 		for (WrittenState& state : states)
 		{
+			for (WrittenTold& told : state.told) { nameFoundIn(told.commands, state.name, objects, "state '" + state.name + "' > " + told.tag()); }
 			for (WrittenTimer& timer : state.timers) { nameFoundIn(timer.commands, state.name, objects, "state '" + state.name + "' > <timer>"); }
 			for (WrittenScene& scene : state.scenes)
 			{
+				for (WrittenTold& told : scene.told) { nameFoundIn(told.commands, state.name, objects, "scene '" + state.name + "." + scene.name + "' > " + told.tag()); }
 				for (WrittenTimer& timer : scene.timers) { nameFoundIn(timer.commands, state.name, objects, "scene '" + state.name + "." + scene.name + "' > <timer>"); }
 			}
 		}

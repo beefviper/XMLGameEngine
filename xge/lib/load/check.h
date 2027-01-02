@@ -62,6 +62,7 @@ namespace xge
 		const Parts& parts;
 		const std::vector<RandomWay>& randoms;
 		const std::vector<ParticleKind>& particles;
+		const Deeds& deeds;
 	};
 
 	// What the verbs' checks share. Each throws std::runtime_error saying
@@ -76,6 +77,10 @@ namespace xge
 	void checkScene(const Checking& checking, const char* verb, const WhichScene& which);
 	// A <particle> of the game's.
 	void checkParticle(const std::vector<ParticleKind>& particles, const std::string& name, const std::string& what);
+	// A text a <say> adds to: a page of some height, with no <rate>.
+	void checkSaidOn(const Checking& checking, Name target, const std::string& tag);
+	// A <deed> of the game's.
+	void checkDeed(const Deeds& deeds, const std::string& name, const std::string& what);
 	// A map of cells a command names (a spawn's or a send's into=).
 	void checkCellMap(const Checking& checking, const std::string& map, const std::string& tag);
 	// The variable a command names: owner.variable, the variable after the
@@ -107,5 +112,5 @@ namespace xge
 	// names it uses and for being in a place where it does something
 	// (the places of its verb, verbs/verb.h); hands back the palettes the <become style>s ask for.
 	WantedPalettes checkReferences(const Parts& parts, const std::vector<State>& states, const std::vector<Object>& objects, const std::vector<SoundDesc>& sounds,
-		const std::map<std::string, Path>& paths, const std::vector<WrittenStyle>& styles, const std::vector<RandomWay>& randoms, const std::vector<ParticleKind>& particles);
+		const std::map<std::string, Path>& paths, const std::vector<WrittenStyle>& styles, const std::vector<RandomWay>& randoms, const std::vector<ParticleKind>& particles, const Deeds& deeds);
 }

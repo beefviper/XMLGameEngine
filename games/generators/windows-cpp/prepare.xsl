@@ -27,6 +27,7 @@
   <xsl:variable name="groups-of-one" select="true()" />
   <xsl:variable name="made-by-turns" select="true()" />
   <xsl:variable name="told-by-cell" select="false()" />
+  <xsl:variable name="told-by-variables" select="false()" />
   <xsl:variable name="one-on-a-map" select="false()" />
   <xsl:variable name="shared-maps-laid" select="false()" />
 
@@ -46,7 +47,8 @@
         </xsl:choose>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:variable name="asked"><xsl:apply-templates select="node()" mode="places" /></xsl:variable>
+        <xsl:variable name="ordered"><xsl:if test="/game/deeds"><xsl:apply-templates select="node()" mode="orders" /></xsl:if></xsl:variable>
+        <xsl:variable name="asked"><xsl:apply-templates select="node()[not(/game/deeds)] | exsl:node-set($ordered)/node()" mode="places" /></xsl:variable>
         <xsl:variable name="named"><xsl:if test="//object/holds"><xsl:apply-templates select="exsl:node-set($asked)/node()" mode="told-by-number" /></xsl:if></xsl:variable>
         <xsl:variable name="stated"><xsl:apply-templates select="exsl:node-set($asked)/node()[not(//object/holds)] | exsl:node-set($named)/node()" mode="states" /></xsl:variable>
         <xsl:variable name="told"><xsl:apply-templates select="exsl:node-set($stated)/node()" mode="apart" /></xsl:variable>

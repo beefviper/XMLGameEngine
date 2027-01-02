@@ -42,7 +42,7 @@ Each was written as a small game and played with no window.
 - **Chess by its full rules.** Crownfall is chess-like by choice, with [no check](26-board-games.md). A `<step class>` may also end on an empty cell, so not even a pawn's capture can be said exactly; nor its first move of two, en passant, castling.
 - **Go's captures.** A patch can be found by its size, not by having no empty cell left beside it.
 - **A snake through a tunnel.** A chain cannot wrap round its map.
-- **Words** (Hangman, Word Zapper). `<type>` takes letters off the front of a word; a hidden word, asked for any letter anywhere in it, is not said.
+- **Words** (Hangman, Word Zapper). Said since: a word laid out as [a row of letters](82-word-games.md).
 - **Sums among cards** (Cribbage's fifteens): a pattern compares by `<alike>` and `<run>` only. **Bridge** also needs one player to play a partner's hand.
 
 ## Judged from the reference, not tried

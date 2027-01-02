@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <sstream>
 #include <unordered_map>
 
 namespace xge
@@ -178,6 +179,26 @@ namespace xge
 			std::vector<LineMeasure> heights;
 		};
 
+		// How many of the first lines there is no room for.
+		std::size_t linesOver(const Setter& setter, const std::vector<Paragraph>& paragraphs, const std::vector<std::vector<Line>>& lines, const PageLook& look)
+		{
+			std::size_t over = 0;
+			for (const std::vector<Line>& each : lines) { over += each.size(); }
+			float tall = 0.0f;
+			for (std::size_t each = paragraphs.size(); each-- > 0;)
+			{
+				for (std::size_t line = lines[each].size(); line-- > 0;)
+				{
+					const float height = setter.heightOf(paragraphs[each], lines[each][line]).height;
+					if (tall > 0.0f && tall + height > look.height + 0.01f) { return over; }
+					tall += height + look.gap;
+					--over;
+				}
+				tall += look.apart;
+			}
+			return over;
+		}
+
 		PageLaid layOut(const std::string& text, const PageLook& look)
 		{
 			const Setter setter(look);
@@ -192,14 +213,23 @@ namespace xge
 				for (const Line& line : lines.back()) { laid.width = std::max(laid.width, std::ceil(Setter::widthOf(words, line))); }
 			}
 
+			// One that rolls begins at the first line with room for all after it.
+			std::size_t passed = look.rolls && look.height > 0.0f ? linesOver(setter, paragraphs, lines, look) : 0;
 			laid.letters.push_back(0);
 			float top = 0.0f;       // of the next line, on its page
 			for (std::size_t each = 0; each < paragraphs.size(); ++each)
 			{
 				const Paragraph& words = paragraphs[each];
+				if (passed >= lines[each].size())
+				{
+					passed -= lines[each].size();
+					++laid.gone;
+					continue;
+				}
 				if (each > 0 && top > 0.0f) { top += look.apart; }
 				for (const Line& line : lines[each])
 				{
+					if (passed > 0) { --passed; continue; }
 					const LineMeasure tall = setter.heightOf(words, line);
 					if (look.height > 0.0f && top > 0.0f && top + tall.height > look.height + 0.01f)
 					{
@@ -240,6 +270,26 @@ namespace xge
 			}
 			return text.substr(0, at);
 		}
+	}
+
+	void PageLook::nameIt()
+	{
+		std::ostringstream all;
+		all << static_cast<int>(align) << static_cast<int>(method) << (rolls ? "r" : "") << '|' << width << '|' << height << '|' << gap << '|' << apart;
+		for (const Ink& ink : inks) { all << '|' << ink.size << ',' << int{ ink.color.r } << ',' << int{ ink.color.g } << ',' << int{ ink.color.b } << ',' << ink.font; }
+		key = all.str();
+	}
+
+	std::string withoutFirst(const std::string& text, std::size_t paragraphs)
+	{
+		std::size_t ink = 0;
+		std::size_t at = 0;
+		for (; at < text.size() && paragraphs > 0; ++at)
+		{
+			if (text[at] == kInkMark) { ink = inkAfter(text, at++); }
+			else if (text[at] == kParagraphMark) { --paragraphs; }
+		}
+		return (ink > 0 ? inkMark(ink) : std::string{}) + text.substr(std::min(at, text.size()));
 	}
 
 	std::string inkMark(std::size_t ink) { return { kInkMark, static_cast<char>(ink + 1) }; }

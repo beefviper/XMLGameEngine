@@ -28,7 +28,8 @@
   <xsl:template match="entry/done//*[@who = 'self']" mode="knows" priority="9">of itself, in what is done with a word</xsl:template>
   <xsl:template match="ask" mode="knows"><xsl:if test="not($entries/@name = @object)">of what has no entry</xsl:if></xsl:template>
   <xsl:template match="ask/@object" mode="knows" />
-  <xsl:template match="ask" mode="do"><xsl:text>ask(</xsl:text><xsl:apply-templates select="$entries[@name = current()/@object]" mode="called" /><xsl:text>);</xsl:text></xsl:template>
+  <!-- what was ordered before it may have left the state -->
+  <xsl:template match="ask" mode="do"><xsl:if test="preceding-sibling::obey"><xsl:text>if (current() === </xsl:text><xsl:apply-templates select="$entries[@name = current()/@object]/ancestor::state" mode="called" /><xsl:text>) </xsl:text></xsl:if><xsl:text>ask(</xsl:text><xsl:apply-templates select="$entries[@name = current()/@object]" mode="called" /><xsl:text>);</xsl:text></xsl:template>
   <xsl:template match="ask" mode="function-of" />
 
   <!-- const capitals = 'ABC'; what the letters of an entry are put together from -->

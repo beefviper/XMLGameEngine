@@ -40,6 +40,7 @@
   <xsl:include href="holders.xsl" />
   <xsl:include href="images.xsl" />
   <xsl:include href="lines.xsl" />
+  <xsl:include href="orders.xsl" />
   <xsl:include href="outlines.xsl" />
   <xsl:include href="pieces.xsl" />
   <xsl:include href="places.xsl" />
@@ -177,6 +178,8 @@
     <xsl:attribute name="object">
       <xsl:choose>
         <xsl:when test="$state/objects//*[@name = $rest]"><xsl:value-of select="$rest" /></xsl:when>
+        <!-- one scene's, of a name others have too -->
+        <xsl:when test="/game/states/state[scenes/scene/@name = substring-before(current(), '.')]/objects//*[@name = concat(substring-before(current(), '.'), '-', $rest)]"><xsl:value-of select="concat(substring-before(., '.'), '-', $rest)" /></xsl:when>
         <xsl:otherwise><xsl:value-of select="." /></xsl:otherwise>
       </xsl:choose>
     </xsl:attribute>

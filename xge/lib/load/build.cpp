@@ -170,7 +170,7 @@ namespace xge
 		const auto paged = [](const WrittenSprite& sprite) { return sprite.kind == "text" && isPage(sprite); };
 		if (paged(writtenObject.sprite) || std::any_of(writtenObject.looks.begin(), writtenObject.looks.end(), paged)) { parts->readings.add(object.id, parts->orderOf(object.id), {}); }
 
-		const auto showsLive = [](const std::vector<TextPiece>& pieces) { return std::any_of(pieces.begin(), pieces.end(), [](const TextPiece& piece) { return !piece.owner.empty(); }); };
+		const auto showsLive = [](const std::vector<TextPiece>& pieces) { return std::any_of(pieces.begin(), pieces.end(), [](const TextPiece& piece) { return !piece.owner.empty() || piece.kind == TextPieceKind::Names; }); };
 		if (writtenObject.looks.empty())
 		{
 			if (object.drawn.picture->kind == ShapeKind::Text && showsNumbers(writtenObject.sprite))
@@ -1073,6 +1073,8 @@ namespace xge
 			}
 			word.draw();
 		}
+		object.kind->answersTo = writtenObject.answersTo;
+		object.kind->listed = writtenObject.listed;
 		if (writtenObject.entry) { buildEntry(writtenObject, object, where); }
 		if (writtenObject.sway)
 		{

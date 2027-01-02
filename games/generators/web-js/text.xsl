@@ -40,7 +40,7 @@
   </xsl:template>
   <xsl:key name="color" match="color | background | field/claimed | field/lines | field/drawing | field/fuse" use="normalize-space(.)" />
 
-  <xsl:variable name="writing" select="/game/styles/style[@name = $texts/@style or @name = $texts//content/@style or not(@name = //bitmap/@style or @name = $palettes/@name)]" />
+  <xsl:variable name="writing" select="/game/styles/style[@name = $texts/@style or @name = //content/@style or not(@name = //bitmap/@style or @name = $palettes/@name)]" />
   <xsl:template name="styles">
     <xsl:variable name="own" select="(//color | //background | //field/*)[generate-id() = generate-id(key('color', normalize-space(.))[1])][not(contains($same-in-a-browser, concat(' ', normalize-space(.), ' ')))]" />
     <xsl:if test="$own">
@@ -93,7 +93,22 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="style | text" mode="size-and-color">
+  <!-- a style for some words of a page that says not all leaves the rest as the page has it -->
+  <xsl:variable name="part-styles" select="/game/styles/style[@name = //content/@style][not(@name = $texts/@style)][not(size and color)]" />
+  <xsl:template match="style" mode="size-and-color" priority="1">
+    <xsl:choose>
+      <xsl:when test="count(. | $part-styles) = count($part-styles)">
+        <xsl:variable name="said">
+          <xsl:for-each select="size"><xsl:text>, size: </xsl:text><xsl:apply-templates select="." mode="value" /></xsl:for-each>
+          <xsl:for-each select="color"><xsl:text>, color: </xsl:text><xsl:apply-templates select="." mode="color" /></xsl:for-each>
+          <xsl:if test="font"><xsl:apply-templates select="." mode="font-field" /></xsl:if>
+        </xsl:variable>
+        <xsl:value-of select="concat('{', substring($said, 2), ' }')" />
+      </xsl:when>
+      <xsl:otherwise><xsl:call-template name="size-and-color" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="style | text" mode="size-and-color" name="size-and-color">
     <xsl:text>{ size: </xsl:text><xsl:apply-templates select="size" mode="value" /><xsl:text>, color: </xsl:text>
     <xsl:apply-templates select="color" mode="color" /><xsl:if test="not(color)">'white'</xsl:if>
     <xsl:apply-templates select="." mode="font-field" />
@@ -128,12 +143,12 @@
       <xsl:choose>
         <xsl:when test="choose and count(content | number | choose | word | place) = 1" />
         <xsl:when test="word and count(content | number | choose | word | place) = 1" />
-        <xsl:when test="number or choose or word or place">`</xsl:when>
+        <xsl:when test="number or choose or word or place or names">`</xsl:when>
         <xsl:otherwise>'</xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <xsl:value-of select="$mark" />
-    <xsl:for-each select="content | number | choose | word | place">
+    <xsl:for-each select="content | number | choose | word | place | names">
       <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
       <xsl:apply-templates select="." mode="piece"><xsl:with-param name="it" select="$it" /><xsl:with-param name="mark" select="$mark" /></xsl:apply-templates>
     </xsl:for-each>
@@ -141,10 +156,12 @@
   </xsl:template>
 
   <!-- One piece of it, where a text goes between such marks. -->
-  <xsl:template match="text/* | paragraph/*" mode="piece">
+  <xsl:template match="text/* | paragraph/* | say/*" mode="piece">
     <xsl:param name="it" />
     <xsl:param name="mark" />
     <xsl:choose>
+      <!-- what was typed in another thing -->
+      <xsl:when test="self::word/@object"><xsl:text>${</xsl:text><xsl:apply-templates select="//objects//object[@name = current()/@object]" mode="called" /><xsl:text>.word}</xsl:text></xsl:when>
       <!-- of the one of a group that shows it -->
       <xsl:when test="self and $it != ''">
         <xsl:value-of select="concat('${', $it, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(self)" /></xsl:call-template><xsl:text>}</xsl:text>

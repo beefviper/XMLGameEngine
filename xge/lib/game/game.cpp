@@ -91,6 +91,7 @@ namespace xge
 		expr.sheets = data.sheets;
 		expr.nameRandom(data.randoms);
 		expr.lists = std::move(data.lists);
+		expr.deeds = std::move(data.deeds);
 		expr.writtenParticles = std::move(data.particles);
 		clock.done("lay out its states and scenes");
 		expr.init(clock, windowDesc, writtenVariables, variables, writtenStates, states, writtenObjects, objects, writtenWaves, writtenSounds, soundDescs, writtenPaths, paths);
@@ -337,6 +338,7 @@ namespace xge
 		joinOutlines();
 		drawSights();
 		runStreams(seconds);
+		listNames();
 		turnPages(seconds);
 		showDrawn();
 		placeByResizedTexts();
@@ -740,7 +742,7 @@ namespace xge
 	{
 		if (object.ownerState.empty()) { return true; }
 		if (currentState.empty() || object.ownerState != currentState.top().name) { return false; }
-		if (object.ownerScene.empty()) { return true; }
+		if (object.ownerScene.empty() || isHeld(object)) { return true; }
 		const auto current = currentScenes.find(object.ownerState);
 		return current != currentScenes.end() && current->second == object.ownerScene;
 	}
@@ -1973,6 +1975,7 @@ namespace xge
 			}
 			if (Object::Reading* reading = parts.readings.find(object.id))
 			{
+				if (reading->written) { object.drawn.picture = *reading->written; object.drawn.visualDirty = true; }
 				*reading = {};
 			}
 			parts.memories.remove(object.id);
@@ -2575,13 +2578,15 @@ namespace xge
 		}
 		// A look that says the same always, or is no text.
 		if (bound->pieces.empty()) { return; }
-		if (object.drawn.picture->kind != ShapeKind::Text)
+		// What was said on it stays.
+		if (object.drawn.picture->kind != ShapeKind::Text || isSaidOn(object))
 		{
 			return;
 		}
 
 		for (TextPiece& piece : bound->pieces)
 		{
+			if (piece.kind == TextPieceKind::Names) { piece.shown = namesOf(piece.names); continue; }
 			if (piece.owner.empty())
 			{
 				continue;
@@ -2615,16 +2620,19 @@ namespace xge
 		}
 
 		const std::string text = object.drawn.picture->page ? joinPage(bound->pieces) : joinText(bound->pieces);
-		if (object.drawn.picture->text != text)
-		{
-			object.drawn.picture.edit().text = text;
-			object.drawn.visualDirty = true;
-			// The size of its new words, now: what this frame's edges, touches
-			// and the positions made from it look at.
-			const Vector2f before = object.size;
-			object.size = object.pictureSize();
-			textsResized = textsResized || object.size != before;
-		}
+		if (object.drawn.picture->text == text) { return; }
+		object.drawn.picture.edit().text = text;
+		sizeText(object);
+	}
+
+	void Game::sizeText(Object& object)
+	{
+		object.drawn.visualDirty = true;
+		// The size of its new words, now: what this frame's edges, touches
+		// and the positions made from it look at.
+		const Vector2f before = object.size;
+		object.size = object.pictureSize();
+		textsResized = textsResized || object.size != before;
 	}
 
 	void Game::turnPages(float seconds)
@@ -2642,8 +2650,10 @@ namespace xge
 			// they part from the old ones.
 			if (reading.look != picture.page)
 			{
-				reading = {};
-				reading.look = picture.page;
+				Object::Reading afresh;
+				afresh.look = picture.page;
+				afresh.written = std::move(reading.written);
+				reading = std::move(afresh);
 			}
 			reading.pages = static_cast<float>(laid->letters.size());
 			reading.page = std::clamp(std::round(reading.page), 1.0f, reading.pages);

@@ -172,6 +172,8 @@ It has no `self` unless it matches a class (below), so it names what it compares
 - **`sprite="settling"`** looks only at the matched objects showing that look. With no test tag, showing it is the test: `<condition object="table" sprite="settling">` holds while the table shows `settling`. A look none of them has stops the load. Where a game is in its turn (betting, playing, settling) is best kept as a look of one object, changed with `<become>`, not as a number.
 - **`<lowest />` and `<highest />`** are tests too: they hold for the one matched whose variable is lowest (or highest) of all those matched, the first of a tie.
 
+- **A thing of another scene is named with its scene:** `<condition object="cellar.door" variable="open">`. A plain `door` is one in play now, and the test does not hold while there is none.
+
 ### Which things
 
 A `class=` or `object=` says what kind of thing; a **place** says which of them, by where they are. Places stand first in what holds them, and each leaves only the things it is so of:
@@ -340,6 +342,8 @@ In a condition matching a class (or a group), `self` is each one it holds for an
   <otherwise><become object="message" sprite="unknown" /></otherwise>
 </condition>
 ```
+
+Of a whole line typed as an order, what it asks for is found by an [`<obey>`](commands.md#orders).
 
 It goes where any condition does, and takes no `class=`, `object=` or `variable=`. How long a word is, is the live number `length`.
 

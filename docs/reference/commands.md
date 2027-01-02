@@ -243,7 +243,7 @@ An object with **`<words>`** holds one of them, drawn at random as it comes into
 | Command | Does |
 |---|---|
 | `<type class="stone" />` | in a key's commands, or an action a key runs: the letter of the key knocks the first letter off a word of that class, the one already begun, else the lowest on the screen starting with it. The letters left stay where they were. [Refused](#a-press-that-cannot-be-done) when no word takes it, so what follows runs only for a letter typed right |
-| `<ask object="typed" />` | that object's word is [entered](input.md#entering-a-word), from empty. Asked in the state it is shown in: after the `<push>` or `<pop>` that goes there |
+| `<ask object="typed" />` | that object's word is [entered](input.md#entering-a-word), from empty. Asked in the state it is shown in, after the `<push>` or `<pop>` that goes there; in any other it is refused |
 
 ## Letters
 
@@ -271,6 +271,53 @@ A word laid out over a group is a row of letters, each a member like any other: 
 **`<row>2</row>`** first in a `<spell>` or a `<match>` is about that row alone of a group in `<columns>` and `<rows>`: this try of six.
 
 Whether a word is the right one, or is a word at all, is a [condition](states.md#about-a-word). [Letterlock](games.md) lays a try over two groups, the letters and the tiles under them, and matches the tiles; [Thaw](games.md) shows a hidden word a letter at a time.
+
+## Orders
+
+TAKE LAMP: a line that says what to do and to what. The game lists its **deeds**, each thing says what it is **called** and what happens when it is **told** to do one, and `<obey>` puts a typed line to them.
+
+```xml
+<deeds method="start">
+  <letters>4</letters>
+  <deed name="take"><word>take</word><word>get</word></deed>
+  <deed name="drop"><word>drop</word></deed>
+  <deed name="north"><word>north</word><word>n</word></deed>
+</deeds>
+...
+<object name="lamp" class="thing">
+  <sprite><bitmap from="lamp" /></sprite>
+  <position><x>330</x><y>86</y></position>
+  <called><word>lamp</word><word>lantern</word><content>a brass lamp</content></called>
+  <told deed="light"><say object="story">The wick catches.</say></told>
+</object>
+...
+<told deed="take" class="thing"><place into="bag" /><say object="story">Taken.</say></told>   <!-- a state's, for every thing -->
+<told><say object="story">You are not sure how to do that.</say></told>                        <!-- when nothing else answers -->
+```
+
+| Where | Holds |
+|---|---|
+| `<deeds>`, in the game before its `<styles>` | a `<deed name="take">` each, with the `<word>`s that ask for it. No word is in two of them. `method="whole"` (left out): a word counts as written in full. `method="start"`: its first `<letters>` are enough, so LANT is a lantern, and a shorter one has to be whole |
+| `<called>`, in an object | the `<word>`s it answers to, and its `<content>`, how a [list of names](pictures.md#text) writes it (left out: its first word). It has a variable `carried`, 1 while an object keeps it |
+| `<told deed="take">`, in an object, a scene or a state | what then happens. With no `deed=`, what happens when nothing else answers. In a scene or a state `class="thing"` makes it only for things of that class, and lets its commands be about the thing |
+
+**The line.** The first of its words that is a deed's says what to do; the first other that a thing here answers to says to what. The rest (THE, AT) are passed over. Here is what the scene played shows, and with `with="bag"` what that object keeps.
+
+**Who answers.** The thing, then the scene, then the state, each in the order written; after them the ones with no `deed=`, in the same order. The first whose first command can be done is the answer, and no other runs. So `<place into="bag" />` written first hands over to the next `<told>` when the thing is in the bag already: "You have it."
+
+| Command | Does |
+|---|---|
+| `<obey word="you" with="bag" />` | the order in that object's [entered](input.md#entering-a-word) word. Refused when nobody answers, for its `<otherwise>` |
+| `<obey deed="look" />` | that deed, of no thing, with nothing typed: on entering a room |
+| `<say object="story">Taken.</say>`, `<say object="story" style="loud">...</say>` | one more paragraph at the foot of that text's [`<page>`](pictures.md#pages), which has a `<height>`; the oldest lines go when it is full. It holds words, or the pieces a text has (`<content>`, `<number>`, `<names>`, and `<word object="you" />`, that object's word), as they are at that moment |
+| `<clear object="story" />` | the page is empty again |
+| `<place into="bag" />`, `<place scene="cellar" />`, `<place><here /></place>` | the thing goes into that object's keeping, out of every scene; into that scene; or into the one played. `object=` names another thing. Refused when it is there already |
+
+- A kept thing is not drawn and touches nothing. What keeps it is any object: a bag, a chest, a thief.
+- A thing put down lies where its `<position>` says, in the other scene.
+- The scenes of such a game are usually gone back to, so what was done in one stays: [`<enter scene>`](#in-and-out-of-play).
+
+[The Salt Bell](games.md) is a whole adventure of eight rooms made so.
 
 ## Look and sound
 

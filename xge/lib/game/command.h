@@ -225,7 +225,7 @@ namespace xge
 
 	// <clear /> - in a cell map's check: the pieces it found are taken out
 	// of the game.
-	struct CmdClear {};
+	struct CmdClear { Name target; }; // the text it empties; empty: the cells found
 
 	// <collapse /> - in a cell map's check of full rows: every loose piece
 	// above the row comes down one row.
@@ -944,6 +944,9 @@ namespace xge
 	struct CmdPlace
 	{
 		Name into;
+		Name object;        // the thing placed; empty: the one running it
+		Name scene;         // where to
+		bool here{ false }; // the current scene
 	};
 
 	// <take />: the picker takes the other side's piece in its cell, owed
@@ -1126,9 +1129,66 @@ namespace xge
 		bool namesOther{ false };   // the same for other, in a rule about touching
 	};
 
+	// Which things <names> lists: what is called something, of a class, in the
+	// current scene or held by an object.
+	struct NamesListed
+	{
+		Name objClass;
+		Name holder;       // empty: what is here
+		std::string none;  // said when there is none
+	};
+
+	enum class TextPieceKind { Words, Number, Choice, Word, Place, Names };
+
+	// A piece of a text as an object shows it (see WrittenTextPiece): what it
+	// shows now, and, for a number that follows a variable, its owner and
+	// name.
+	struct TextPiece
+	{
+		TextPieceKind kind{ TextPieceKind::Words };
+		std::string shown;
+		Name owner;
+		Name variable;
+		std::vector<std::string> choices;
+		NamesListed names;
+		bool opens{ false };         // the first of a <paragraph>
+		std::size_t ink{ 0 };        // which of its page's (PageLook::inks)
+	};
+
+	// What a number shows as a piece of that kind: itself, or the word of
+	// `choices` it picks (0 the first; below 0 the first, past the
+	// end the last).
+	std::string showPiece(TextPieceKind kind, float value, const std::vector<std::string>& choices = {});
+
+	// What a text of these pieces reads: one space between two.
+	std::string joinText(const std::vector<TextPiece>& pieces);
+	// The same for a page, with its marks (picture/page.h) and no space before
+	// a comma or what ends a sentence.
+	std::string joinPage(const std::vector<TextPiece>& pieces);
+
+	// <say object="story">You take it.</say>: one more paragraph at the foot of
+	// a text's page, whose oldest lines go when it is full. A piece's ink is
+	// which of `styles` it is drawn with, from 1; 0: the text's own.
+	struct CmdSay
+	{
+		Name target;
+		std::vector<TextPiece> pieces;
+		std::vector<Name> styles;
+	};
+
+	// <obey word="you" with="bag" />: the deed and the thing in a typed line
+	// found, and what they are <told> done (Game::answerTo). With deed=, that
+	// deed and no thing.
+	struct CmdObey
+	{
+		Name word;
+		Name deed;
+		Name with;
+	};
+
 	using Command = std::variant<
 		CmdBounce, CmdStick, CmdReset, CmdDie, CmdWrap, CmdRide, CmdCarry, CmdDrop, CmdTrack, CmdDeflect, CmdKnock, CmdHole, CmdReverse,
-		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdFlock, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdCopyWord, CmdSpell, CmdAsk, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdDraw, CmdSwitch, CmdPushState, CmdPopState,
+		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdFlock, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdCopyWord, CmdSpell, CmdSay, CmdObey, CmdAsk, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdDraw, CmdSwitch, CmdPushState, CmdPopState,
 		CmdFire, CmdCut, CmdBurst, CmdRead, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType, CmdNoise, CmdRemember, CmdForget, CmdThrow>;
 
 	struct LoadedCommand
@@ -1348,6 +1408,27 @@ namespace xge
 	// shared fields. values() lists its numbers, for
 	// WrittenCommand::forEachValue.
 
+	// One piece of a <text> or a <say>, in the order written: a fixed label
+	// (<content>), a number (<number>), what its object is or holds, or the
+	// names of some things.
+	struct WrittenTextPiece
+	{
+		using Kind = TextPieceKind;
+		Kind kind{ Kind::Words };
+		std::string words;           // Words; Names: for none
+		WrittenValue value;              // Number, Choice (which, from 0)
+		std::vector<std::string> choices; // Choice: its <word>s
+		bool opens{ false };         // the first of a <paragraph>
+		std::string style;           // what it is drawn with in place of the text's own
+		// Word (<word />): its object's word, of one that is typed off the
+		// letters still to type; in a <say>, that of `object`. Place
+		// (<place />): which of its group it is.
+		std::string object;          // Word; Names: what holds them (empty: what is here)
+		std::string objClass;        // Names
+
+		bool hasNumber() const noexcept { return kind == Kind::Number || kind == Kind::Choice; }
+	};
+
 	// <bounce>N</bounce>: the share of its speed it keeps; left out, all.
 	struct WrittenBounce
 	{
@@ -1557,6 +1638,9 @@ namespace xge
 		std::optional<WrittenValue> row;
 		static auto values(auto& own) { return std::tie(own.row); }
 	};
+	struct WrittenPlacing { bool here{ false }; static auto values(auto&) { return std::tie(); } };
+	struct WrittenSay { std::vector<WrittenTextPiece> pieces; static auto values(auto& own) { return std::tie(own.pieces); } };
+	struct WrittenObey { std::string word; std::string deed; std::string with; static auto values(auto&) { return std::tie(); } };
 	struct WrittenSpell { std::optional<WrittenValue> row; static auto values(auto& own) { return std::tie(own.row); } };
 
 	// <people>2</people>: how many seats people take.
@@ -1577,7 +1661,7 @@ namespace xge
 	using WrittenOwn = std::variant<std::monostate, WrittenBounce, WrittenHop, WrittenSpawn,
 		WrittenInc, WrittenDec, WrittenSet, WrittenJump, WrittenKnock, WrittenPass, WrittenReveal, WrittenGo, WrittenWander, WrittenClimb,
 		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenFlock, WrittenAim, WrittenShift,
-		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenSpell, WrittenPeople, WrittenScenePlace, WrittenDraw, WrittenSwitch, WrittenNoise, WrittenThrow, WrittenRide, WrittenBurst>;
+		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenSpell, WrittenPlacing, WrittenSay, WrittenObey, WrittenPeople, WrittenScenePlace, WrittenDraw, WrittenSwitch, WrittenNoise, WrittenThrow, WrittenRide, WrittenBurst>;
 
 	// Each number among a verb's own parts that was written: a WrittenValue, or
 	// an optional one, or pair, that holds something.
@@ -1591,6 +1675,7 @@ namespace xge
 				using Part = std::remove_const_t<std::remove_reference_t<decltype(part)>>;
 				if constexpr (std::is_same_v<Part, WrittenValue>) { visit(part); }
 				else if constexpr (std::is_same_v<Part, std::optional<WrittenValue>>) { if (part) { visit(*part); } }
+				else if constexpr (std::is_same_v<Part, std::vector<WrittenTextPiece>>) { for (auto& each : part) { if (each.hasNumber()) { visit(each.value); } } }
 				else if constexpr (std::is_same_v<Part, std::vector<WrittenValue>>) { for (auto& each : part) { visit(each); } }
 				else
 				{

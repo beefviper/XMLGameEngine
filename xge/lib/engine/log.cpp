@@ -47,7 +47,7 @@ namespace xge
 			case Topic::Noise: text << who << " heard " << other << ": its rule " << did; break;
 			case Topic::Condition: text << "it " << did << (who.empty() ? "" : " for " + who); break;
 			case Topic::Timer: text << who << (other.empty() ? "" : "'s " + other) << ' ' << did; break;
-			case Topic::Action: text << who << "'s " << other << ' ' << did; break;
+			case Topic::Action: text << who << "'s " << Object::spokenAction(other) << ' ' << did; break;
 			case Topic::Verb: text << '<' << other << "> " << did << (who.empty() ? "" : " on " + who); break;
 			case Topic::Object: text << who << ' ' << did << (other.empty() ? "" : " " + other); break;
 			case Topic::Number: text << who << '.' << other << ' ' << event.before << " -> " << event.now; break;

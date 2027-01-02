@@ -34,4 +34,19 @@ namespace xge
 	// or std::runtime_error names the one that is not.
 	SharedWords wordsOf(std::vector<std::string> words);
 	bool isAmong(const SharedWords& words, std::string_view word);
+
+	// <deeds>: what an order can ask for, and the words for each.
+	struct Deeds
+	{
+		struct Deed
+		{
+			std::string name;
+			std::vector<std::string> words; // in capitals
+		};
+		std::vector<Deed> all;
+		// method="start": only so many letters of a word are looked at; 0: all.
+		std::size_t letters{ 0 };
+
+		bool isMeant(const std::vector<std::string>& words, std::string_view typed) const;
+	};
 }

@@ -1,0 +1,163 @@
+<!-- saltbell.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  What The Salt Bell should do: each line as it would be typed.
+-->
+<tests game="saltbell" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xgetests.xsd">
+
+  <test name="ashore">
+    <says>1 begins it, on the landing</says>
+    <expect state="title" />
+    <tap button="num1" />
+    <wait>0.1</wait>
+    <expect state="playing" />
+    <expect scene="landing" />
+    <expect object="bag"><reads>You have: nothing</reads></expect>
+    <expect object="here"><reads>Here: a brass lantern</reads></expect>
+    <expect object="story"><reads>The landing An old jetty, a rowing boat, and the tide going out. The path climbs north to the lighthouse. Its lamp should have been lit an hour ago.</reads></expect>
+  </test>
+
+  <test name="typed" from="ashore">
+    <says>an order can be typed letter by letter, and four letters of a word are enough</says>
+    <tap button="g" />
+    <tap button="e" />
+    <tap button="t" />
+    <tap button="space" />
+    <tap button="l" />
+    <tap button="a" />
+    <tap button="n" />
+    <tap button="t" />
+    <tap button="enter" />
+    <wait>0.05</wait>
+    <expect object="lantern" variable="carried"><equal>1</equal></expect>
+    <expect object="bag"><reads>You have: a brass lantern</reads></expect>
+    <expect object="here"><reads>Here: nothing to carry</reads></expect>
+  </test>
+
+  <test name="told" from="ashore">
+    <says>each place is told as it is entered, under what was ordered</says>
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect object="story"><reads>The landing An old jetty, a rowing boat, and the tide going out. The path climbs north to the lighthouse. Its lamp should have been lit an hour ago. &gt; n The cliff path Grass, and the wind in it. North is the keeper's yard, south the landing. An iron ring is set in the rock at the edge, and far down is a cove no path goes to.</reads></expect>
+  </test>
+
+  <test name="dropped" from="ashore">
+    <says>a thing put down stays where it is put</says>
+    <type>take lantern</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>north</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>drop lantern</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>south</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>take lantern</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect object="lantern" variable="carried"><equal>0</equal></expect>
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>take lantern</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect object="lantern" variable="carried"><equal>1</equal></expect>
+  </test>
+
+  <test name="locked" from="ashore">
+    <says>the tower is locked, and the key is not here</says>
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>open door</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect scene="yard" />
+    <expect object="door" variable="open"><equal>0</equal></expect>
+    <expect object="tale" variable="orders"><equal>4</equal></expect>
+  </test>
+
+  <test name="unlit" from="ashore">
+    <says>the steps are too dark without the lantern lit</says>
+    <type>take lantern</type> <tap button="enter" /> <wait>0.05</wait>
+    <set variable="yard.door.open">1</set>
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>down</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect scene="hall" />
+  </test>
+
+  <test name="shore" from="ashore">
+    <says>with the rope tied the cove can be reached, and the key is in the weed</says>
+    <type>take lantern</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>down</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect scene="path" />
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>west</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>take matches</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>take rope</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>light lantern</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect object="lantern" variable="lit"><equal>1</equal></expect>
+    <type>e</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>s</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>tie rope</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect object="ring" variable="tied"><equal>1</equal></expect>
+    <type>down</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect scene="cove" />
+    <type>take key</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect object="key" variable="carried"><equal>0</equal></expect>
+    <type>search weed</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>take key</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect object="key" variable="carried"><equal>1</equal></expect>
+  </test>
+
+  <test name="log" from="shore">
+    <says>the bell is under the tower, and the log is in the bell</says>
+    <type>up</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>unlock door</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>in the north</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect scene="hall" />
+    <type>open cupboard</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>take oil</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>down</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect scene="cave" />
+    <type>take log</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect object="log" variable="carried"><equal>0</equal></expect>
+    <type>look bell</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>take book</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect object="log" variable="carried"><equal>1</equal></expect>
+    <type>write log</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect state="playing" />
+  </test>
+
+  <test name="kept" from="log">
+    <says>the lamp is lit, and a name written by its light ends it</says>
+    <type>up</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>up</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>light lamp</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect object="lamp" variable="lit"><equal>0</equal></expect>
+    <type>fill lamp</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>light lamp</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect object="lamp" variable="lit"><equal>1</equal></expect>
+    <expect object="glass" sprite="shining" />
+    <type>write log</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect state="end" />
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect state="title" />
+  </test>
+
+  <test name="again" from="kept">
+    <says>a new game has everything back where it was</says>
+    <tap button="num1" />
+    <wait>0.1</wait>
+    <expect scene="landing" />
+    <expect object="bag"><reads>You have: nothing</reads></expect>
+    <expect object="lamp" variable="lit"><equal>0</equal></expect>
+    <type>take lantern</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>n</type> <tap button="enter" /> <wait>0.05</wait>
+    <type>w</type> <tap button="enter" /> <wait>0.05</wait>
+    <expect object="here"><reads>Here: a box of matches, a coil of rope</reads></expect>
+  </test>
+
+  <test name="tolling" from="ashore">
+    <says>the bell is heard until the lamp is lit</says>
+    <wait>40.5</wait>
+    <expect sound="bell" />
+  </test>
+
+</tests>

@@ -18,7 +18,7 @@
       | rules/condition | condition/condition | any/condition | condition/any | timer/condition | collision/any | collision/condition | condition/remaining" mode="knows" />
   <xsl:template match="condition/first | condition/otherwise" mode="knows">
     <xsl:choose>
-      <xsl:when test="ancestor::scene or ancestor::any">in a scene</xsl:when>
+      <xsl:when test="ancestor::scene and not(ancestor::told) or ancestor::any">in a scene</xsl:when>
       <xsl:when test="self::first and (.//*[self::set or self::inc or self::dec]/@variable = ../condition/@variable or .//*[self::set or self::inc or self::dec]/@variable[contains(., '.')][substring-after(., '.') = ../../../condition/@variable] or .//become/@object = ../condition[@sprite]/@object or .//become[not(@object)] and ../condition[@sprite][not(@object)])"><xsl:if test="count(../condition) != 1 or ../otherwise">that changes what is then asked</xsl:if></xsl:when>
     </xsl:choose>
   </xsl:template>

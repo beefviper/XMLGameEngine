@@ -35,9 +35,13 @@
   <xsl:template match="ask/@object" mode="knows" />
   <!-- ask(typed, typed.word, typedEntry); -->
   <xsl:template match="ask" mode="statement">
+    <!-- what was ordered before it may have left the screen -->
+    <xsl:variable name="left" select="$screens and preceding-sibling::obey" />
     <xsl:for-each select="$entries[@name = current()/@object]">
       <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>
+      <xsl:if test="$left"><xsl:text>if (screen() == </xsl:text><xsl:apply-templates select="ancestor::state" mode="screen" /><xsl:text>) { </xsl:text></xsl:if>
       <xsl:value-of select="concat('ask(', $field, ', ', $field, '.word, ')" /><xsl:call-template name="entry-name" /><xsl:text>);</xsl:text>
+      <xsl:if test="$left"> }</xsl:if>
     </xsl:for-each>
   </xsl:template>
   <xsl:template name="entry-name"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat(@name, ' entry')" /></xsl:call-template></xsl:template>

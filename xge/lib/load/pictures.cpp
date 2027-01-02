@@ -140,6 +140,22 @@ namespace xge
 		}
 	}
 
+	Ink Evaluator::inkFrom(const WrittenSprite::Ink& written, const Ink& own, const std::string& where)
+	{
+		Ink ink = own;
+		if (!(written.size.kind == WrittenValue::Kind::Expression && written.size.text.empty())) { ink.size = static_cast<int>(evaluate(written.size, where)); }
+		if (ink.size < 1) { throw std::runtime_error(where + ": the <size> of <style name=\"" + written.style + "\"> is below 1 pixel"); }
+		if (!written.color.empty()) { ink.color = colorFromName(written.color); }
+		if (!written.font.empty()) { ink.font = written.font; }
+		return ink;
+	}
+
+	Ink Evaluator::inkOf(const std::string& style, const Ink& own, const std::string& where)
+	{
+		const auto named = std::find_if(styles.begin(), styles.end(), [&](const WrittenStyle& each) { return each.name == style; });
+		return named == styles.end() ? own : inkFrom({ style, named->size, named->color, named->font }, own, where);
+	}
+
 	std::shared_ptr<const PageLook> Evaluator::makePage(const WrittenSprite& sprite, const Picture& picture, const std::string& where)
 	{
 		const std::string here = where + " > <text>";
@@ -148,12 +164,7 @@ namespace xge
 		look->apart = static_cast<float>(picture.textSize) * 0.5f;
 		for (const WrittenSprite::Ink& written : sprite.inks)
 		{
-			Ink ink = look->inks.front();
-			if (!(written.size.kind == WrittenValue::Kind::Expression && written.size.text.empty())) { ink.size = static_cast<int>(evaluate(written.size, here)); }
-			if (ink.size < 1) { throw std::runtime_error(here + ": the <size> of <style name=\"" + written.style + "\"> is below 1 pixel"); }
-			if (!written.color.empty()) { ink.color = colorFromName(written.color); }
-			if (!written.font.empty()) { ink.font = written.font; }
-			look->inks.push_back(std::move(ink));
+			look->inks.push_back(inkFrom(written, look->inks.front(), here));
 		}
 		if (sprite.page)
 		{
@@ -175,10 +186,7 @@ namespace xge
 			look->sound = sprite.page->sound;
 			if (look->align == PageAlign::Both && !(look->width > 0.0f)) { throw std::runtime_error(here + " > <page align=\"both\">: has no <width> for its lines to fill"); }
 		}
-		std::ostringstream key;
-		key << static_cast<int>(look->align) << static_cast<int>(look->method) << '|' << look->width << '|' << look->height << '|' << look->gap << '|' << look->apart;
-		for (const Ink& ink : look->inks) { key << '|' << ink.size << ',' << int{ ink.color.r } << ',' << int{ ink.color.g } << ',' << int{ ink.color.b } << ',' << ink.font; }
-		look->key = key.str();
+		look->nameIt();
 		return look;
 	}
 
@@ -210,6 +218,14 @@ namespace xge
 					throw std::runtime_error(where + " > <place />: shows which of its group it is, but it is in no <group>");
 				}
 				piece.shown = name.substr(point + 1);
+				pieces.push_back(std::move(piece));
+				continue;
+			}
+			// What is where, by name: known once all of it is made.
+			if (written.kind == WrittenTextPiece::Kind::Names)
+			{
+				piece.names = { Name::of(written.objClass), Name::of(written.object), written.words };
+				piece.shown = written.words;
 				pieces.push_back(std::move(piece));
 				continue;
 			}
@@ -387,9 +403,9 @@ namespace xge
 			// Its pieces: fixed labels, numbers shown as the whole numbers they
 			// are, with no decimal point, the way someone typing the label
 			// would, and letters.
-			if (sprite.text.empty())
+			if (sprite.text.empty() && !sprite.page)
 			{
-				throw std::runtime_error(where + " > <text>: needs a <content> (a label), a <number>, a <letter> or a <choose>; only a group's text can leave them to its members, rows or cells");
+				throw std::runtime_error(where + " > <text>: needs a <content> (a label), a <number>, a <word /> or a <choose>; only a <page> can start with nothing on it, and only a group's text can leave them to its members, rows or cells");
 			}
 			picture.kind = ShapeKind::Text;
 			const float size = evaluate(sprite.size, where);

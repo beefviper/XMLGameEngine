@@ -71,65 +71,6 @@ namespace xge
 			return text;
 		}
 
-		// The pieces of a <text>, in the order written: each <content>,
-		// <number>, <word /> and the like, and those of each <paragraph>.
-		std::vector<WrittenTextPiece> readTextPieces(const XmlNode& shape, const std::string& where)
-		{
-			std::vector<WrittenTextPiece> pieces;
-			bool afterParagraph = false;
-			for (std::unique_ptr<XmlNode> child = shape.getFirstChild(); child != nullptr; child = child->getNextSibling())
-			{
-				const std::string tag = child->getName();
-				WrittenTextPiece piece;
-				if (tag == "content")
-				{
-					piece.words = readText(*child);
-					piece.style = child->getAttribute("style");
-				}
-				else if (tag == "paragraph")
-				{
-					// An empty one is a line with nothing on it.
-					std::vector<WrittenTextPiece> inside = readTextPieces(*child, where + " > <paragraph>");
-					if (inside.empty()) { inside.emplace_back(); }
-					inside.front().opens = true;
-					pieces.insert(pieces.end(), std::make_move_iterator(inside.begin()), std::make_move_iterator(inside.end()));
-					afterParagraph = true;
-					continue;
-				}
-				else if (tag == "number")
-				{
-					piece.kind = WrittenTextPiece::Kind::Number;
-					piece.value = readValue(*child, where + " > <" + tag + ">");
-				}
-				else if (tag == "word")
-				{
-					piece.kind = WrittenTextPiece::Kind::Word;
-				}
-				else if (tag == "place")
-				{
-					piece.kind = WrittenTextPiece::Kind::Place;
-				}
-				else if (tag == "choose")
-				{
-					// <by> which, then its <word>s, the first 0.
-					const std::string here = where + " > <choose>";
-					piece.kind = WrittenTextPiece::Kind::Choice;
-					piece.value = readValue(*requireChild(*child, "by", here), here);
-					for (std::unique_ptr<XmlNode> word = child->getFirstChild(); word != nullptr; word = word->getNextSibling())
-					{
-						if (word->getName() == "word") { piece.choices.push_back(readText(*word)); }
-					}
-				}
-				else
-				{
-					continue;
-				}
-				piece.opens = std::exchange(afterParagraph, false);
-				pieces.push_back(std::move(piece));
-			}
-			return pieces;
-		}
-
 		// A <page>, or what this one says of it otherwise.
 		void readPage(const XmlNode& text, std::optional<WrittenPage>& page, const std::string& where)
 		{
@@ -2093,6 +2034,34 @@ namespace xge
 			}
 		}
 
+		// <told deed="take">: what it does when that is done to it, kept as an
+		// action of its own.
+		void readObjectTold(const XmlNode& node, WrittenObject& into, const std::string& where)
+		{
+			const std::string action = Object::toldOf(node.getAttribute("deed"));
+			const std::string here = where + " > " + Object::tagOfAction(action);
+			if (!node.getAttribute("class").empty()) { fail(here, "class= is for a <told> of a scene or a state; an object's is about the object"); }
+			into.action[action] = readActionCommands(node.getFirstChild(), here);
+		}
+
+		// A scene's or a state's.
+		void readTold(const Children& parts, const std::string& where, std::vector<WrittenTold>& into)
+		{
+			for (const Children::Child& each : parts)
+			{
+				if (each.name != "told") { continue; }
+				WrittenTold told;
+				told.deed = each.node->getAttribute("deed");
+				told.objClass = each.node->getAttribute("class");
+				told.name = told.deed + " " + told.objClass;
+				told.line = each.node->line();
+				const std::string here = where + " > " + told.tag();
+				if (std::any_of(into.begin(), into.end(), [&](const WrittenTold& other) { return other.name == told.name; })) { fail(here, "is there twice"); }
+				told.commands = readActionCommands(each.node->getFirstChild(), here);
+				into.push_back(std::move(told));
+			}
+		}
+
 		// <entry>: what it takes, and where and how the engine's own keyboard
 		// shows. Its <done> becomes an action of the object, though what it
 		// holds is what a key's does.
@@ -2291,17 +2260,6 @@ namespace xge
 			return character[0];
 		}
 
-		// The <word>s among a tag's children.
-		std::vector<std::string> readWords(const XmlNode& node)
-		{
-			std::vector<std::string> words;
-			for (std::unique_ptr<XmlNode> word = node.getFirstChild(); word; word = word->getNextSibling())
-			{
-				if (word->getName() == "word") { words.push_back(readText(*word)); }
-			}
-			return words;
-		}
-
 		// between="right" or "down" of a piece on a map: half a tile on.
 		WrittenCell::Between readBetween(const XmlNode& node, const MapLayout& map, const std::string& where)
 		{
@@ -2398,6 +2356,15 @@ namespace xge
 					WrittenObject::WrittenWords words{ readWords(node), node.getAttribute("list") };
 					if (!words.list.empty() && !words.words.empty()) { fail(where + " > <words>", "has a list= and <word>s of its own; give one"); }
 					into.words = std::move(words);
+				} },
+			{ "told", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readObjectTold(node, into, where); } },
+			{ "called", [](const XmlNode& node, WrittenObject& into, const std::string& where)
+				{
+					try { into.answersTo = *wordsOf(readWords(node)); }
+					catch (const std::runtime_error& error) { fail(where + " > <called>", error.what()); }
+					const auto content = findChild(&node, "content");
+					into.listed = readText(content ? *content : *requireChild(node, "word", where + " > <called>"));
+					into.variable["carried"] = WrittenValue::expression("0");
 				} },
 			{ "entry", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readEntry(node, into, where); } },
 			{ "sway", [](const XmlNode& node, WrittenObject& into, const std::string& where)
@@ -2501,7 +2468,7 @@ namespace xge
 				writtenObject.sprite = nothingSprite();
 				writtenObject.isDrawn = false;
 				if (children.find("hidden")) { fail(where, "has no <sprite>, so it is never drawn; <hidden /> is for something with a picture"); }
-				if (!children.find("variables") && !children.find("timers") && !children.find("holds")) { fail(where, "has no <sprite> and no <variables>, <timers> or <holds>, so it is nothing"); }
+				if (!children.find("variables") && !children.find("timers") && !children.find("holds") && !children.find("called")) { fail(where, "has no <sprite> and no <variables>, <timers>, <holds> or <called>, so it is nothing"); }
 			}
 			else
 			{
@@ -3955,8 +3922,9 @@ namespace xge
 					readConditions(*conditions, where, scene.conditions);
 				}
 				scene.timers = readTimers(parts.find("timers"), where, false);
+				readTold(parts, where, scene.told);
 
-				addWaiting(list, spawnedBy(parts, { "conditions", "timers" }, kit), seen, kit, where);
+				addWaiting(list, spawnedBy(parts, { "conditions", "told", "timers" }, kit), seen, kit, where);
 				readAll(list, scene.objects);
 
 				lists[scene.name] = std::move(list);
@@ -4007,6 +3975,7 @@ namespace xge
 				};
 				plain(writtenState.computer);
 			}
+			readTold(children, where, writtenState.told);
 			writtenState.timers = readTimers(children.find("timers"), where, false);
 			return writtenState;
 		}
@@ -4590,6 +4559,36 @@ namespace xge
 			}
 		}
 
+		// <deeds>: what an order can ask for, each with the words for it.
+		void readDeeds(const Children& top, Deeds& deeds)
+		{
+			const XmlNode* const node = top.find("deeds");
+			if (!node) { return; }
+			const bool byStart = node->getAttribute("method") == "start";
+			if (const auto letters = findChild(node, "letters"))
+			{
+				if (!byStart) { fail("<deeds> > <letters>", "is how many letters of a word count with method=\"start\"; without it they all do"); }
+				deeds.letters = static_cast<std::size_t>(readCount(*letters, "<deeds> > <letters>"));
+			}
+			else if (byStart) { fail("<deeds method=\"start\">", "needs <letters>, how many of a word's count"); }
+			for (std::unique_ptr<XmlNode> each = node->getFirstChild(); each; each = each->getNextSibling())
+			{
+				if (each->getName() != "deed") { continue; }
+				Deeds::Deed deed;
+				deed.name = each->getAttribute("name");
+				const std::string here = "<deeds> > <deed name=\"" + deed.name + "\">";
+				if (std::any_of(deeds.all.begin(), deeds.all.end(), [&](const Deeds::Deed& other) { return other.name == deed.name; })) { fail("<deeds>", "two <deed>s are called '" + deed.name + "'"); }
+				try { deed.words = *wordsOf(readWords(*each)); }
+				catch (const std::runtime_error& error) { fail(here, error.what()); }
+				for (const Deeds::Deed& other : deeds.all)
+				{
+					const auto shared = std::find_if(deed.words.begin(), deed.words.end(), [&](const std::string& word) { return deeds.isMeant(other.words, word); });
+					if (shared != deed.words.end()) { fail(here, "its word " + *shared + " is " + other.name + "'s too"); }
+				}
+				deeds.all.push_back(std::move(deed));
+			}
+		}
+
 		// The <sheet>s among the <pictures> (optional): the pictures sprites,
 		// animations and packs cut theirs from.
 		void readSheets(const Children& top, std::vector<Sheet>& writtenSheets)
@@ -4858,6 +4857,7 @@ namespace xge
 		readSums(top, data.time, data.sums);
 		readRandoms(*root, data.randoms);
 		readLists(top, data.lists);
+		readDeeds(top, data.deeds);
 
 		// load variables
 		readVariables(variablesNode, "<variables>", writtenVariables);

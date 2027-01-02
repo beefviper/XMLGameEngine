@@ -27,7 +27,8 @@
   <xsl:template match="/">
     <xsl:choose>
       <xsl:when test="not(/game/@named)">
-        <xsl:variable name="asked"><xsl:apply-templates select="node()" mode="places" /></xsl:variable>
+        <xsl:variable name="ordered"><xsl:if test="/game/deeds"><xsl:apply-templates select="node()" mode="orders" /></xsl:if></xsl:variable>
+        <xsl:variable name="asked"><xsl:apply-templates select="node()[not(/game/deeds)] | exsl:node-set($ordered)/node()" mode="places" /></xsl:variable>
         <xsl:variable name="stated"><xsl:apply-templates select="exsl:node-set($asked)/node()" mode="states" /></xsl:variable>
         <xsl:variable name="named"><xsl:apply-templates select="exsl:node-set($stated)/node()" mode="named" /></xsl:variable>
         <xsl:apply-templates select="exsl:node-set($named)" />

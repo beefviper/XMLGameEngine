@@ -12,7 +12,7 @@
     xmlns:exsl="http://exslt.org/common"
     exclude-result-prefixes="exsl">
 
-  <xsl:variable name="written" select="$objects[sprite/text[not(page or content/@style)]/*[self::number or self::choose or self::word[not(ancestor::*[@copies])]]]" />
+  <xsl:variable name="written" select="$objects[sprite/text[not(page or content/@style)]/*[self::number or self::choose or self::names or self::word[not(ancestor::*[@copies])]]]" />
   <!-- rows that each show numbers of their own -->
   <xsl:variable name="written-rows" select="$grids[not(ancestor::map)][count(sprite) = 1]/sprite[text/*[self::number or self::word[not(ancestor::*[@copies])] or self::place]]/.." />
 
@@ -118,12 +118,12 @@
     <xsl:param name="thing" />
     <xsl:param name="indent" select="'&#9;&#9;'" />
     <xsl:value-of select="concat($indent, 'write(', $thing, ', ')" />
-    <xsl:for-each select="text/*[self::content or self::number or self::choose or self::word or self::place]">
+    <xsl:for-each select="text/*[self::content or self::number or self::choose or self::names or self::word or self::place]">
       <xsl:if test="position() &gt; 1"> + " " + </xsl:if>
       <xsl:choose>
         <xsl:when test="self::place"><xsl:value-of select="concat('std::to_string(&amp;', $thing, ' - ')" /><xsl:apply-templates select="ancestor::group[1]" mode="field" /><xsl:text>.data() + 1)</xsl:text></xsl:when>
         <xsl:when test="self::word"><xsl:value-of select="concat($thing, '.word')" /></xsl:when>
-        <xsl:when test="self::choose"><xsl:apply-templates select="." mode="written" /></xsl:when>
+        <xsl:when test="self::choose or self::names"><xsl:apply-templates select="." mode="written" /></xsl:when>
         <xsl:when test="self::number">
           <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template><xsl:apply-templates select="self/ancestor::group[1][count(. | $written-rows | $written-looks) = count($written-rows | $written-looks)]/variables/variable[@name = normalize-space(current())]" mode="is-count" /></xsl:variable>
           <xsl:choose><xsl:when test="$count != '' or scene">std::to_string(</xsl:when><xsl:otherwise>shown(</xsl:otherwise></xsl:choose><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>)</xsl:text>

@@ -61,6 +61,9 @@ namespace xge
 		// names from here on, and drawn from once started.
 		void nameRandom(const std::vector<RandomWay>& ways);
 		std::vector<WordList> lists;   // the game's <lists>
+		Deeds deeds;
+		// A <style> as an ink, what it leaves out the text's own.
+		Ink inkOf(const std::string& style, const Ink& own, const std::string& where);
 		SharedWords listNamed(const std::string& name, const std::string& where) const;
 		// All of them from this seed, but those with one of their own.
 		void startRandom(unsigned int seed);
@@ -181,6 +184,8 @@ namespace xge
 		void makeParticles();
 		ParticleKind makeParticle(const WrittenParticle& written);
 		ParticleKind::Range rangeOf(const WrittenValue& value, const std::string& where);
+		Ink inkFrom(const WrittenSprite::Ink& written, const Ink& own, const std::string& where);
+		std::vector<Told> makeTold(const std::vector<WrittenTold>& written, const std::string& where, const std::vector<Object>& objects);
 		void makeStates(std::vector<WrittenState>& writtenStates, std::vector<State>& states, const std::vector<Object>& objects);
 		// init's sounds, after everything else so that a length can use any variable.
 		void makeSounds(const std::vector<WrittenWave>& writtenWaves, const std::vector<WrittenSound>& writtenSounds, std::vector<SoundDesc>& sounds);

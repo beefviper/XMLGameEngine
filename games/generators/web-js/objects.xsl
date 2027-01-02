@@ -274,6 +274,7 @@
     </xsl:if>
     <xsl:apply-templates select="$started | $each-back" mode="start" />
     <xsl:apply-templates select="$begun | $begun-groups" mode="begin" />
+    <xsl:call-template name="orders" />
     <xsl:call-template name="scenes" />
   </xsl:template>
 

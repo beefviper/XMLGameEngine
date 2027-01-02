@@ -127,6 +127,7 @@ struct Thing
     <xsl:call-template name="light-fields" />
     <xsl:call-template name="stream-fields" />
     <xsl:call-template name="page-fields" />
+    <xsl:call-template name="order-thing-fields" />
     <xsl:call-template name="sight-fields" />
     <xsl:call-template name="limit-field" />
     <xsl:call-template name="foot-fields" />
@@ -230,6 +231,7 @@ constexpr float slack = 0.0001f;
     </xsl:if>
     <xsl:call-template name="word-lists" />
     <xsl:call-template name="entry-constants" />
+    <xsl:call-template name="order-constants" />
     <xsl:call-template name="picture-constants" />
     <xsl:call-template name="outline-constants" />
     <xsl:call-template name="palette-constants" />
@@ -373,6 +375,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="through-names" />
     <xsl:call-template name="noise-names" />
     <xsl:call-template name="entry-names" />
+    <xsl:call-template name="order-names" />
     <xsl:if test="$demo"><xsl:text>&#10;</xsl:text><xsl:call-template name="demo-names" /></xsl:if>
     <xsl:if test="$kept-down">&#10;&#9;&#9;std::set&lt;Key&gt; keys; // down now&#10;</xsl:if>
     <xsl:if test="$has-pads and $kept-down">&#9;&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; pads;&#10;</xsl:if>
@@ -383,6 +386,7 @@ constexpr float slack = 0.0001f;
     <xsl:for-each select="$rippling"><xsl:text>&#9;&#9;Round </xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>Round;&#10;</xsl:text></xsl:for-each>
     <xsl:call-template name="noise-field" />
     <xsl:call-template name="entry-field" />
+    <xsl:call-template name="order-fields" />
     <xsl:if test="$mouse"><xsl:if test="not($kept-down)">&#10;</xsl:if>&#9;&#9;sf::Vector2f pointer{ -1, -1 }; // where the mouse was last&#10;</xsl:if>
     <xsl:if test="$sticks">&#9;&#9;std::array&lt;sf::Vector2f, 2&gt; sticks{ sf::Vector2f{ windowWidth, windowHeight } / 2.0f, sf::Vector2f{ windowWidth, windowHeight } / 2.0f }; // where each pad's was&#10;</xsl:if>
     <xsl:if test="$thinking">&#9;&#9;std::set&lt;Key&gt; computerKeys;&#10;</xsl:if>
@@ -561,6 +565,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="remaining-functions" />
     <xsl:apply-templates select="$kinds | $outer-groups" mode="steer" />
     <xsl:call-template name="entry-functions" />
+    <xsl:call-template name="order-functions" />
     <xsl:call-template name="key-functions" />
     <xsl:call-template name="mouse-function" />
     <xsl:call-template name="click-function" />

@@ -85,12 +85,14 @@ namespace
 		case Place::Action: return "actionCommands";
 		case Place::Computer: return "pressCommands";
 		case Place::Check: return "checkCommands";
+		case Place::Told:
+		case Place::ThingTold: return "toldCommands";
 		}
 		return "";
 	}
 
 	const Place everyPlace[] = { Place::Edge, Place::Touch, Place::Input, Place::Condition, Place::StateTimer,
-		Place::ObjectTimer, Place::Action, Place::PathStep, Place::Computer, Place::Check, Place::Hears };
+		Place::ObjectTimer, Place::Action, Place::PathStep, Place::Computer, Place::Check, Place::Hears, Place::Told, Place::ThingTold };
 }
 
 TEST_CASE("verbs: the list and the schema name the same commands", "[verbs]")

@@ -16,6 +16,8 @@ One `<game>` root, its children in this order (the schema enforces it):
   <sums> ... </sums>                   <!-- optional: how angles, distances and pulls are worked out -->
   <random method="register" />         <!-- optional, one or more: how random numbers are made -->
   <variables> ... </variables>         <!-- numbers the whole game uses -->
+  <lists> ... </lists>                 <!-- optional: words, by the list -->
+  <deeds> ... </deeds>                 <!-- optional: what a typed order can ask for -->
   <paths> ... </paths>                 <!-- optional: routes objects fly -->
   <styles> ... </styles>               <!-- optional: named text and bitmap looks -->
   <patterns> ... </patterns>           <!-- optional: what cards may make -->

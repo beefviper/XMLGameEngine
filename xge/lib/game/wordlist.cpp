@@ -48,6 +48,12 @@ namespace xge
 		return std::make_shared<const std::vector<std::string>>(std::move(words));
 	}
 
+	bool Deeds::isMeant(const std::vector<std::string>& words, std::string_view typed) const
+	{
+		const std::size_t most = letters == 0 ? std::string_view::npos : letters;
+		return std::any_of(words.begin(), words.end(), [&](std::string_view word) { return isSameWord(word.substr(0, most), typed.substr(0, most)); });
+	}
+
 	bool isAmong(const SharedWords& words, std::string_view word)
 	{
 		return words && std::binary_search(words->begin(), words->end(), inCapitals(word));

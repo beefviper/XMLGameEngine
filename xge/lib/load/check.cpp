@@ -115,7 +115,7 @@ namespace xge
 		{
 			static const char* const names[] = {
 				"a screen-edge <collision>", "a <collision> with another object", "an <input>", "a <condition>", "a state's <timer>",
-				"an object's <timer>", "an <action>", "a path's <step>", "a <computer>'s <condition>", "a map's check", "a <hears>",
+				"an object's <timer>", "an <action>", "a path's <step>", "a <computer>'s <condition>", "a map's check", "a <hears>", "a <told> with no class=", "a <told>",
 			};
 			return names[static_cast<std::size_t>(place)];
 		}
@@ -132,7 +132,7 @@ namespace xge
 				}
 			}
 			// A condition among an action's commands.
-			if (place == Place::Action) { tags.push_back("<condition>"); }
+			if (place == Place::Action || place == Place::Told || place == Place::ThingTold) { tags.push_back("<condition>"); }
 			return tags;
 		}
 
@@ -231,6 +231,27 @@ namespace xge
 		{
 			throw std::runtime_error(checking.where + ": " + what + " names no state of the game" + didYouMean(name, stateNames(checking.states)));
 		}
+	}
+
+	void checkSaidOn(const Checking& checking, Name target, const std::string& tag)
+	{
+		checkObject(checking, target, tag, "object or group");
+		for (const Object& object : checking.objects)
+		{
+			if (!object.named(target)) { continue; }
+			const std::shared_ptr<const PageLook>& page = object.drawn.picture->page;
+			if (!checking.parts.readings.has(object.id) || !page) { throw std::runtime_error(checking.where + ": " + tag + ": '" + object.name + "' is no text with a <page>"); }
+			if (!(page->height > 0.0f)) { throw std::runtime_error(checking.where + ": " + tag + ": the <page> of '" + object.name + "' has no <height>, so it would never be full"); }
+			if (page->rate > 0.0f) { throw std::runtime_error(checking.where + ": " + tag + ": the <page> of '" + object.name + "' comes letter by letter (<rate>), and for now what is said comes at once"); }
+		}
+	}
+
+	void checkDeed(const Deeds& deeds, const std::string& name, const std::string& what)
+	{
+		if (std::any_of(deeds.all.begin(), deeds.all.end(), [&](const Deeds::Deed& deed) { return deed.name == name; })) { return; }
+		std::vector<std::string> names;
+		for (const Deeds::Deed& deed : deeds.all) { names.push_back(deed.name); }
+		throw std::runtime_error(what + ": the game has no <deed> of that name" + didYouMean(name, names) + (names.empty() ? std::string(" (it has no <deeds>)") : ". Its deeds are: " + listOf(names)));
 	}
 
 	void checkParticle(const std::vector<ParticleKind>& particles, const std::string& name, const std::string& what)
@@ -445,11 +466,11 @@ namespace xge
 				if (when->body->ofCommand) { checkFoundAct(*when->body, checking); }
 				for (const Command& inner : when->body->commands)
 				{
-					checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts, checking.randoms, checking.particles });
+					checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts, checking.randoms, checking.particles, checking.deeds });
 				}
 				for (const std::vector<Command>& made : std::exchange(when->body->loadChecks, {}))
 				{
-					for (const Command& inner : made) { checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts, checking.randoms, checking.particles }); }
+					for (const Command& inner : made) { checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts, checking.randoms, checking.particles, checking.deeds }); }
 				}
 				for (const Command& inner : when->body->otherwise) { checkCommand(inner, checking); }
 				if (!when->body->test && !when->body->tries)
@@ -501,10 +522,12 @@ namespace xge
 				for (const Condition& condition : *conditions) { visit(condition.commands, nullptr); }
 			}
 			for (const Timer& timer : state.timers) { visit(timer.commands, nullptr); }
+			for (const Told& told : state.told) { visit(told.commands, nullptr); }
 			for (const Scene& scene : state.scenes)
 			{
 				for (const Condition& condition : scene.conditions) { visit(condition.commands, nullptr); }
 				for (const Timer& timer : scene.timers) { visit(timer.commands, nullptr); }
+				for (const Told& told : scene.told) { visit(told.commands, nullptr); }
 			}
 		}
 		for (const Object& object : objects)
@@ -779,12 +802,13 @@ namespace xge
 			const Parts& parts;
 			const std::vector<RandomWay>& randoms;
 			const std::vector<ParticleKind>& particles;
+			const Deeds& deeds;
 
 			void all(const std::vector<Command>& commands, const std::string& where) const
 			{
 				for (const auto& command : commands)
 				{
-					checkCommand(command, { states, objects, sounds, paths, styles, wanted, where, parts, randoms, particles });
+					checkCommand(command, { states, objects, sounds, paths, styles, wanted, where, parts, randoms, particles, deeds });
 				}
 			}
 
@@ -823,7 +847,7 @@ namespace xge
 					{
 						throw std::runtime_error(where + ": <become> needs object=\"...\" here; only an object's own rules, actions and timers can leave it out");
 					}
-					if (!become->style.empty()) { wantPalette({ states, objects, sounds, paths, styles, wanted, where, parts, randoms, particles }, *self, become->style); }
+					if (!become->style.empty()) { wantPalette({ states, objects, sounds, paths, styles, wanted, where, parts, randoms, particles, deeds }, *self, become->style); }
 					if (!become->sprite.empty() && std::none_of(self->looks.all().begin(), self->looks.all().end(), [&](const Object::Look& look) { return look.name == become->sprite; }))
 					{
 						throw std::runtime_error(where + ": <become sprite=\"" + become->sprite + "\" />: it has no look of that name (a look is one of several named <sprite>s)");
@@ -890,6 +914,19 @@ namespace xge
 			}
 		}
 
+		void checkTold(const CommandChecks& checks, const std::vector<Told>& all, const std::string& where)
+		{
+			for (const Told& told : all)
+			{
+				onLine(told.line, [&]
+				{
+					const std::string here = where + " > " + told.tag;
+					if (!told.deed.empty()) { checkDeed(checks.deeds, told.deed, here); }
+					checks.stateCommands(told.commands, told.objClass.empty() ? Place::Told : Place::ThingTold, here);
+				});
+			}
+		}
+
 		void checkStateCommands(const CommandChecks& checks)
 		{
 			const std::vector<State>& states = checks.states;
@@ -935,9 +972,11 @@ namespace xge
 						const std::string here = where + " > <timer>";
 						checks.stateCommands(timer.commands, Place::StateTimer, here);
 					}
+					checkTold(checks, state.told, where);
 					for (const auto& scene : state.scenes)
 					{
 						const std::string sceneWhere = "scene '" + scene.name + "'";
+						checkTold(checks, scene.told, sceneWhere);
 						for (const auto& condition : scene.conditions)
 						{
 							onLine(condition.line, [&]
@@ -1202,10 +1241,13 @@ namespace xge
 							checks.stateCommands(commands, Place::Input, where + " > <entry> > <done>");
 							continue;
 						}
+						const std::string here = where + " > " + Object::tagOfAction(name.str());
+						const bool told = name.str().starts_with(Object::toldOf({}));
+						if (told && name != Object::toldOf({})) { checkDeed(checks.deeds, name.str().substr(Object::toldOf({}).size() + 1), here); }
 						checks.all(commands, where);
-						checkPlace(commands, Place::Action, where + " > <action name=\"" + name + "\">");
+						checkPlace(commands, told ? Place::ThingTold : Place::Action, here);
 						std::vector<std::string> path;
-						checkTriggerLoop(objects, object.name, name, path, where + " > <action name=\"" + name + "\">");
+						checkTriggerLoop(objects, object.name, name, path, here);
 
 						checkActionMoves(object, objects, checks.parts, name, commands, where);
 					}
@@ -1229,14 +1271,14 @@ namespace xge
 	}
 
 	WantedPalettes checkReferences(const Parts& parts, const std::vector<State>& states, const std::vector<Object>& objects, const std::vector<SoundDesc>& sounds,
-		const std::map<std::string, Path>& paths, const std::vector<WrittenStyle>& styles, const std::vector<RandomWay>& randoms, const std::vector<ParticleKind>& particles)
+		const std::map<std::string, Path>& paths, const std::vector<WrittenStyle>& styles, const std::vector<RandomWay>& randoms, const std::vector<ParticleKind>& particles, const Deeds& deeds)
 	{
 		WantedPalettes wanted;
 		checkObjectNames(parts, objects);
 		checkRuleNames(parts, objects);
 		checkHeldVariables(parts, objects);
 		checkStateNames(states, objects, sounds);
-		const CommandChecks checks{ states, objects, sounds, paths, styles, wanted, parts, randoms, particles };
+		const CommandChecks checks{ states, objects, sounds, paths, styles, wanted, parts, randoms, particles, deeds };
 		checkPathCommands(checks);
 		checkTileSteps(parts, states, objects, paths);
 		checkStateCommands(checks);

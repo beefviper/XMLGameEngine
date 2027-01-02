@@ -51,7 +51,7 @@
   <xsl:template name="page-pieces">
     <xsl:param name="it" />
     <xsl:variable name="mark"><xsl:choose><xsl:when test="*[not(self::content or self::page or self::size or self::color or self::font)]">`</xsl:when><xsl:otherwise>'</xsl:otherwise></xsl:choose></xsl:variable>
-    <xsl:variable name="pieces" select="content | number | choose | word | place" />
+    <xsl:variable name="pieces" select="content | number | choose | word | place | names" />
     <xsl:for-each select="$pieces">
       <xsl:variable name="at" select="position()" />
       <xsl:variable name="begins" select="$at = 1 or not(string($pieces[$at - 1]/@style) = string(@style))" />
@@ -92,7 +92,7 @@
   <xsl:template match="object[sprite/text[page or paragraph or content/@style]]" mode="page-back">
     <xsl:param name="it" />
     <xsl:param name="indent" />
-    <xsl:value-of select="concat($indent, $it, '.reading = undefined;&#10;')" />
+    <xsl:value-of select="concat($indent, $it, '.reading = ', substring(concat($it, '.said = '), 1, 99 * boolean($says/@object = @name)), 'undefined;&#10;')" />
   </xsl:template>
 
   <!-- <read>: the rest of the page's letters, else its next page. -->
@@ -176,11 +176,14 @@ function turnPage(thing, seconds) {
     thing.page = 1;
   }
   const { reading } = thing;
-  const paragraphs = words();
+  const paragraphs = </xsl:text><xsl:if test="$says">thing.said ?? </xsl:if><xsl:text>words();
   const text = paragraphs.map(pieces =&gt; pieces.map(piece =&gt; typeof piece === 'string' ? piece : piece[1]).join('')).join('\n');
   if (reading.text !== text) {
-    reading.set = setPages(paragraphs, style, paper);
+    reading.set = setPages(paragraphs, style, paper</xsl:text><xsl:if test="$says">, Boolean(thing.said)</xsl:if><xsl:text>);
 </xsl:text>
+      <xsl:if test="$says"><xsl:text>    // what there is no room for any more is gone
+    thing.said?.splice(0, paragraphs.length - reading.set.many);
+</xsl:text></xsl:if>
       <xsl:if test="$let-out"><xsl:text>    // what has been read of it stays read, as far as it is the same
     const before = reading.set.letters.slice(0, reading.at - 1).reduce((all, letters) =&gt; all + letters, 0);
     reading.shown = Math.min(reading.shown, Math.max(0, alike(reading.text ?? '', text) - before));
@@ -224,7 +227,7 @@ function alike(one, other) {
 function setPages(paragraphs, style, { width, height, gap = 0, apart = style.size / 2</xsl:text>
       <xsl:if test="$paged/page/@align[not(. = 'left')]">, align</xsl:if>
       <xsl:if test="$ends-lines-best and $ends-lines-first">, method</xsl:if>
-      <xsl:text> }) {
+      <xsl:text> }</xsl:text><xsl:if test="$says">, rolls</xsl:if><xsl:text>) {
   const all = paragraphs.map(pieces =&gt; {
     const words = wordsOf(pieces, style, width);
     return words.length ? </xsl:text>
@@ -235,7 +238,8 @@ function setPages(paragraphs, style, { width, height, gap = 0, apart = style.siz
       </xsl:choose>
       <xsl:text>(words, width) : [[]];
   });
-  const set = { parts: [], letters: [0], width: width ?? Math.ceil(Math.max(...all.flat().map(across))), height: 0 };
+</xsl:text><xsl:if test="$says"><xsl:text>  if (rolls) rollOut(all, { style, height, gap, apart });
+</xsl:text></xsl:if><xsl:text>  const set = { parts: [], letters: [0], </xsl:text><xsl:if test="$says">many: all.length, </xsl:if><xsl:text>width: width ?? Math.ceil(Math.max(...all.flat().map(across))), height: 0 };
   let top = 0;
   for (const lines of all) {
     if (top) top += apart;
@@ -271,13 +275,23 @@ function setPages(paragraphs, style, { width, height, gap = 0, apart = style.siz
   return { ...set, height: height ?? set.height };
 }
 
-// The words of a paragraph, each in a part for every style it is in. One too wide
+</xsl:text><xsl:if test="$says"><xsl:text>// The first lines go when there is no room for them.
+function rollOut(all, { style, height, gap, apart }) {
+  const tallOf = line =&gt; gap + Math.max(...(line.length ? line.flatMap(word =&gt; word.parts.map(part =&gt; tallness(part.style))) : [tallness(style)]).map(each =&gt; each.height));
+  const tall = () =&gt; all.reduce((sum, lines) =&gt; sum + apart + lines.reduce((its, line) =&gt; its + tallOf(line), 0), -apart - gap);
+  while (all.length &amp;&amp; tall() &gt; height + 0.01) {
+    all[0].shift();
+    if (!all[0].length) all.shift();
+  }
+}
+
+</xsl:text></xsl:if><xsl:text>// The words of a paragraph, each in a part for every style it is in. One too wide
 // for a line of its own is cut where it has to be.
 function wordsOf(pieces, style, widest = Infinity) {
   const words = [];
   let word;
   for (const piece of pieces) {
-    const [its, text] = typeof piece === 'string' ? [style, piece] : piece;
+    const [its, text] = typeof piece === 'string' ? [style, piece] : </xsl:text><xsl:choose><xsl:when test="$part-styles">[{ ...style, ...piece[0] }, piece[1]]</xsl:when><xsl:otherwise>piece</xsl:otherwise></xsl:choose><xsl:text>;
     for (const letter of text) {
       if (letter === ' ') {
         word = undefined;
