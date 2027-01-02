@@ -89,6 +89,7 @@
   <xsl:include href="scoring.xsl" />
   <xsl:include href="boards.xsl" />
   <xsl:include href="marks.xsl" />
+  <xsl:include href="menus.xsl" />
   <xsl:include href="pieces.xsl" />
   <xsl:include href="takings.xsl" />
   <xsl:include href="routes.xsl" />

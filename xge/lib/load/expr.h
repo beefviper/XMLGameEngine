@@ -168,6 +168,7 @@ namespace xge
 		// (its own and each frame's), its edge rules and its rules with others.
 		void buildCollisions(WrittenObject& writtenObject, Object& object, const std::vector<Object::Look>& looks, int thisLockstep, const std::string& where);
 		void buildEntry(const WrittenObject& writtenObject, Object& object, const std::string& objectIs);
+		void buildMenu(const WrittenObject& writtenObject, const Object& object, const std::string& where);
 		// makeObject's actions.
 		void buildActions(WrittenObject& writtenObject, Object& object, const std::string& where);
 		// init's names: the window's edges, the game's variables, every object's

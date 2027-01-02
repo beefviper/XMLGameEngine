@@ -494,7 +494,8 @@
 
   <test name="markoptions">
     <says>the options mark the pieces that can move, and leave the moves unmarked</says>
-    <tap button="m" /> <tap button="v" />
+    <tap button="w">2</tap> <tap button="space" />
+    <tap button="w" /> <tap button="space" />
     <tap button="num2" />
     <expect map="marks">
       <row>........</row>
@@ -745,12 +746,23 @@
     <expect object="winner" sprite="draw" />
   </test>
 
-  <test name="jumperkey">
-    <says>J on the title turns that option on and off</says>
+  <test name="jumperline">
+    <says>the title's last line turns that option on and off, by space and by left and right</says>
     <expect object="options" variable="jumper"><equal>0</equal></expect>
-    <tap button="j" />
+    <tap button="w" /> <tap button="space" />
     <expect object="options" variable="jumper"><equal>1</equal></expect>
-    <tap button="j" />
+    <tap button="space" />
     <expect object="options" variable="jumper"><equal>0</equal></expect>
+    <tap button="right" />
+    <expect object="options" variable="jumper"><equal>1</equal></expect>
+    <tap button="right" />
+    <expect object="options" variable="jumper"><equal>1</equal></expect>
+  </test>
+
+  <test name="secondline">
+    <says>the second line is two players, and the keys it is chosen by do not play</says>
+    <tap button="s" /> <tap button="space" />
+    <expect state="playing" />
+    <expect object="whites" variable="person"><equal>1</equal></expect>
   </test>
 </tests>

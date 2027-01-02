@@ -1114,6 +1114,7 @@ namespace xge
 		object.kind->answersTo = writtenObject.answersTo;
 		object.kind->listed = writtenObject.listed;
 		if (writtenObject.entry) { buildEntry(writtenObject, object, where); }
+		buildMenu(writtenObject, object, where);
 		if (writtenObject.sway)
 		{
 			if (!object.turning.hasHeading) { throw std::runtime_error(where + " > <sway>: it turns its heading, so give the object a <heading>"); }
@@ -1328,6 +1329,39 @@ namespace xge
 			const auto room = static_cast<int>(std::min(window.x / 26.0f, window.y / 2.0f / (1.75f * rows + 1.0f)));
 			return std::max(8, entry.keys.size % 8 == 0 ? room - room % 8 : room);
 		}
+	}
+
+	// makeObject's <menu>, or the choice of one it is.
+	void Evaluator::buildMenu(const WrittenObject& writtenObject, const Object& object, const std::string& where)
+	{
+		if (writtenObject.menu)
+		{
+			const WrittenObject::WrittenMenu& written = *writtenObject.menu;
+			Object::Menu& menu = parts->menus.add(object.id, parts->orderOf(object.id), {});
+			menu.way = written.way;
+			menu.sprite = Name::of(written.sprite);
+			menu.sound = Name::of(written.sound);
+			menu.pointer = Name::of(written.pointer);
+			menu.dials = written.dials;
+			return;
+		}
+		const bool chosen = writtenObject.action.count(Object::choiceChosen.str()) != 0;
+		if (writtenObject.choice == 0)
+		{
+			if (chosen || writtenObject.dial) { throw std::runtime_error(where + " > " + (chosen ? "<chosen>" : "<dial>") + ": it is in no menu; give its <group> a <menu>"); }
+			return;
+		}
+		Object::Choice& choice = parts->choices.add(object.id, parts->orderOf(object.id), {});
+		choice.number = writtenObject.choice;
+		choice.column = std::max(1, writtenObject.cell.column);
+		choice.row = writtenObject.cell.row > 0 ? writtenObject.cell.row : static_cast<int>(writtenObject.choice);
+		if (!writtenObject.dial) { return; }
+		const WrittenObject::WrittenDial& written = *writtenObject.dial;
+		const std::string here = where + " > <dial>";
+		Object::Choice::Dial dial{ VariableName::of(written.variable), evaluate(written.min, here + " > <min>"), evaluate(written.max, here + " > <max>"), evaluate(written.step, here + " > <step>") };
+		if (dial.min >= dial.max) { throw std::runtime_error(here + ": its <min> is not below its <max>"); }
+		if (dial.step <= 0.0f) { throw std::runtime_error(here + " > <step>: is above 0"); }
+		choice.dial = dial;
 	}
 
 	// makeObject's <entry>: what it takes, and the look of the engine's own

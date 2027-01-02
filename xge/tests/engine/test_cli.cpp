@@ -410,6 +410,8 @@ TEST_CASE("physics picks how things move, and measure asks for what it took", "[
 	CHECK_FALSE(parseCommandLine({ "volley" }).entry);
 	CHECK(parseCommandLine({ "volley", "--entry", "panel" }).entry == EntryWay::Panel);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--entry", "spoken" }), CliError);
+	CHECK(parseCommandLine({ "volley", "--menu", "turned" }).menu == MenuWay::Turned);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--menu", "spun" }), CliError);
 	CHECK_FALSE(parseCommandLine({ "volley" }).particles);
 	CHECK(parseCommandLine({ "volley", "--particles", "table" }).particles == ParticleWay::Table);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--particles", "few" }), CliError);

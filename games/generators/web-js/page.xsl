@@ -78,7 +78,9 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="alternating" />
     <xsl:call-template name="choosing" />
     <xsl:call-template name="thinking" />
+    <xsl:call-template name="ways-of-keys" />
     <xsl:call-template name="entering" />
+    <xsl:call-template name="menus" />
     <xsl:call-template name="keys" />
     <xsl:call-template name="driving" />
     <xsl:call-template name="facing" />
@@ -187,6 +189,8 @@ function </xsl:text>
     <xsl:if test="$entries"><xsl:text>  passAsking(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$paged"><xsl:text>  turnPages(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$bars"><xsl:text>  fillBars();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$menus"><xsl:text>  passMenus(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$menus[menu/@method = 'turned' or menu/pointer or menu/marked/@sprite]"><xsl:text>  showMenus();&#10;</xsl:text></xsl:if>
     <xsl:if test="$darknesses and $kinds/light/flicker"><xsl:text>  burning += seconds;&#10;</xsl:text></xsl:if>
     <xsl:if test="$going-mirrored"><xsl:text>  turnToGo();&#10;</xsl:text></xsl:if>
     <xsl:if test="$posed"><xsl:text>  poseAll();&#10;</xsl:text></xsl:if>
@@ -221,6 +225,7 @@ canvas.height = windowHeight;
     <xsl:call-template name="drawing" />
     <xsl:call-template name="particles-drawn" />
     <xsl:call-template name="mirroring" />
+    <xsl:call-template name="pointer" />
     <xsl:call-template name="entering-drawn" />
     <xsl:call-template name="pointing" />
     <xsl:text>
@@ -299,7 +304,7 @@ function play(now) {
     <xsl:variable name="all-of"><xsl:if test="$viewed">drawSeen(</xsl:if><xsl:if test="$particles">drawWithParticles(</xsl:if></xsl:variable>
     <xsl:variable name="to-each"><xsl:if test="$particles and $staged">, current()</xsl:if><xsl:if test="not($viewed or $particles)"><xsl:value-of select="concat('.forEach(', $each)" /></xsl:if></xsl:variable>
     <xsl:choose>
-      <xsl:when test="not($staged) and not($colored) and not($screen) and not($faint) and not($bars) and not($particles)">
+      <xsl:when test="not($staged) and not($colored) and not($screen) and not($faint) and not($bars) and not($menus) and not($particles)">
         <xsl:text>  for (const thing of things) {
     </xsl:text><xsl:if test="$hides">if (thing.visible) </xsl:if><xsl:text>pen.fillRect(thing.x, thing.y, thing.width, thing.height);
   }
@@ -351,6 +356,7 @@ function drawThing(thing) {
   }
 </xsl:text></xsl:if>
         <xsl:if test="$hides"><xsl:text>  if (!thing.visible</xsl:text><xsl:if test="$unseen"> || thing.unseen</xsl:if><xsl:if test="$dark"> || thing.dark &amp;&amp; !thing.lit</xsl:if><xsl:text>) return;&#10;</xsl:text></xsl:if>
+        <xsl:if test="$menus-turned or $menu-pointers"><xsl:text>  if (thing.aside) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$blinking"><xsl:text>  if (Math.floor((thing.blink ?? 0) * 15) % 2 === 1) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$dark and not($hides)"><xsl:text>  if (thing.dark &amp;&amp; !thing.lit) return;&#10;</xsl:text></xsl:if>
         <xsl:if test="$glowing"><xsl:text>  if (thing.glow) drawSight(thing);&#10;</xsl:text></xsl:if>

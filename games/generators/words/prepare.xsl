@@ -40,6 +40,7 @@
   <xsl:include href="holders.xsl" />
   <xsl:include href="images.xsl" />
   <xsl:include href="lines.xsl" />
+  <xsl:include href="menus.xsl" />
   <xsl:include href="orders.xsl" />
   <xsl:include href="outlines.xsl" />
   <xsl:include href="pieces.xsl" />
@@ -53,7 +54,8 @@
   <xsl:template match="/">
     <xsl:variable name="stated"><xsl:apply-templates select="node()" mode="states" /></xsl:variable>
     <xsl:variable name="whole"><xsl:apply-templates select="exsl:node-set($stated)/node()" mode="pieces" /></xsl:variable>
-    <xsl:variable name="drawn"><xsl:apply-templates select="exsl:node-set($whole)/node()" mode="drawn" /></xsl:variable>
+    <xsl:variable name="listed"><xsl:if test="exsl:node-set($whole)//menu"><xsl:apply-templates select="exsl:node-set($whole)/node()" mode="menus" /></xsl:if></xsl:variable>
+    <xsl:variable name="drawn"><xsl:apply-templates select="exsl:node-set($whole)/node()[not(//menu)] | exsl:node-set($listed)/node()" mode="drawn" /></xsl:variable>
     <xsl:variable name="animated"><xsl:apply-templates select="exsl:node-set($drawn)/node()" mode="animated" /></xsl:variable>
     <xsl:variable name="laid"><xsl:apply-templates select="exsl:node-set($animated)/node()" mode="laid" /></xsl:variable>
     <xsl:variable name="ordered"><xsl:apply-templates select="exsl:node-set($laid)/node()" mode="ordered" /></xsl:variable>
@@ -70,6 +72,9 @@
 
   <!-- what is done with a word once it is entered is done as by a key -->
   <xsl:template match="entry/done[not(input)]" mode="animated"><done><input><xsl:apply-templates select="node()" mode="animated" /></input></done></xsl:template>
+
+  <!-- and what comes of a choice -->
+  <xsl:template match="chosen[not(input)]" mode="animated"><chosen><input><xsl:apply-templates select="node()" mode="animated" /></input></chosen></xsl:template>
 
   <xsl:template match="@* | node()" mode="sized">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="sized" /></xsl:copy>
@@ -329,7 +334,7 @@
   <xsl:template match="group" mode="rows-apart">
     <xsl:choose>
       <xsl:when test="@single"><object><xsl:copy-of select="@*[name() != 'single'] | *" /></object></xsl:when>
-      <xsl:when test="row and not(columns) and not(column or cell or member) and not(row[not(@number)]) and not(row/*[not(self::sprite or self::padding[y and not(*[2]) and string(number(y)) != 'NaN' and string(number(current()/padding/y)) != 'NaN'])]) and not(position//@object) and string(number(rows)) != 'NaN'">
+      <xsl:when test="row and not(columns) and not(column or cell or member) and not(row[not(@number)]) and not(row/*[not(self::sprite or self::dial or self::chosen or self::padding[y and not(*[2]) and string(number(y)) != 'NaN' and string(number(current()/padding/y)) != 'NaN'])]) and not(position//@object) and string(number(rows)) != 'NaN'">
         <group>
           <xsl:copy-of select="@*" />
           <xsl:copy-of select="*[not(self::row or self::rows or self::padding or self::sprite or self::position)]" />
@@ -368,9 +373,12 @@
           <xsl:copy-of select="position/x" />
           <xsl:choose>
             <xsl:when test="$number = 1"><xsl:copy-of select="position/y" /></xsl:when>
+            <!-- turned to, they are all in one place -->
+            <xsl:when test="menu/@method = 'turned'"><xsl:copy-of select="position/y" /></xsl:when>
             <xsl:otherwise><xsl:call-template name="further-down"><xsl:with-param name="rows" select="$number - 1" /></xsl:call-template></xsl:otherwise>
           </xsl:choose>
         </position>
+        <xsl:copy-of select="row[@number = $number]/dial | row[@number = $number]/chosen" />
       </member>
       <xsl:call-template name="row-members"><xsl:with-param name="number" select="$number + 1" /></xsl:call-template>
     </xsl:if>

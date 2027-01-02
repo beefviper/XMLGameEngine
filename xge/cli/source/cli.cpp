@@ -220,6 +220,7 @@ namespace xge
 			if (arg == "--darkness") return 'n';
 			if (arg == "--particles") return 'i';
 			if (arg == "--entry") return 'l';
+			if (arg == "--menu") return '#';
 			if (arg == "--view") return 'v';
 			if (arg == "--nearby") return 'N';
 			if (arg == "--bodies") return 'Q';
@@ -284,6 +285,7 @@ namespace xge
 			case 'n': return "darkness";
 			case 'i': return "particles";
 			case 'l': return "entry";
+			case '#': return "menu";
 			case 'v': return "view";
 			case 'k': return "file";
 			case 'd': return "file";
@@ -585,6 +587,13 @@ namespace xge
 					throw CliError("--entry was given more than once");
 				}
 				options.entry = methodNamed(kEntryChoices, "entry", value);
+				break;
+			case '#':
+				if (options.menu)
+				{
+					throw CliError("--menu was given more than once");
+				}
+				options.menu = methodNamed(kMenuNames, "menu", value);
 				break;
 			case 'i':
 				if (options.particles)
@@ -1114,6 +1123,9 @@ namespace xge
 			"                       says: typed (with a pad, on the engine's own keyboard),\n"
 			"                       panel (on that keyboard always) or turned (each letter up\n"
 			"                       and down)\n"
+			"  --menu <name>        how every menu is chosen from, in place of what its <menu>\n"
+			"                       says: marked (a mark moved among the choices), numbered\n"
+			"                       (a key to each) or turned (one shown at a time)\n"
 			"  --view <name>        how every map is shown: above (as it is, the usual one),\n"
 			"                       fronts, leaning, isometric or slanted\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"

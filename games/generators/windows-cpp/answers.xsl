@@ -190,6 +190,7 @@ int main()
       <xsl:if test="count(. | $readers) = count($readers)"><xsl:value-of select="concat($indent, $it, '.number(', $called, ', &quot;page&quot;, ', $field, '.page);&#10;', $indent, $it, '.number(', $called, ', &quot;pages&quot;, ', $field, '.pages);&#10;', $indent, $it, '.number(', $called, ', &quot;unread&quot;, ', $field, '.unread);&#10;')" /></xsl:if>
       <xsl:if test="called and $lays"><xsl:value-of select="concat($indent, $it, '.number(', $called, ', &quot;carried&quot;, ', $field, '.carried);&#10;')" /></xsl:if>
       <xsl:if test="$counts-turns and count(. | $players/member) = count($players/member)"><xsl:value-of select="concat($indent, $it, '.number(', $called, ', &quot;quiet&quot;, game.quiet);&#10;')" /></xsl:if>
+      <xsl:for-each select="(. | parent::group)[menu]"><xsl:value-of select="concat($indent, $it, '.live(', $called, ', &quot;marked&quot;, [&amp;game] { return static_cast&lt;float&gt;(game.')" /><xsl:apply-templates select="." mode="menu-field" /><xsl:text>.marked); });&#10;</xsl:text></xsl:for-each>
       <xsl:for-each select="$packs[@class = current()/holds/@class][1]/variables/variable | $tables[@class = current()/holds/@class][1]/item[1]/variables/variable">
         <xsl:value-of select="concat($indent, $it, '.top(', $called, ', &quot;', @name, '&quot;, ', $field, ', [](const auto&amp; one) { return one.')" /><xsl:call-template name="member-name" /><xsl:text>; });&#10;</xsl:text>
       </xsl:for-each>

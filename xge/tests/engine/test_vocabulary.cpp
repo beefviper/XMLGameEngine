@@ -75,6 +75,7 @@ namespace
 		{ "fraction", "physics' own" },
 		{ "bodies", "physics' own; the three games with bodies are tuned to the usual way" },
 		{ "read", "a page's own, turning it; the one shipped game with a page rolls it" },
+		{ "pointer", "a menu's own; the one shipped game with a menu marks by color" },
 		{ "digits", "an entry's own; the shipped games with one take letters alone" },
 		{ "angles", "sums' own; how a much weaker machine would do them, which changes where a shot goes" },
 		{ "directions", "sums' own" },

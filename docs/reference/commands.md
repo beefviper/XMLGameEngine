@@ -244,6 +244,7 @@ An object with **`<words>`** holds one of them, drawn at random as it comes into
 |---|---|
 | `<type class="stone" />` | in a key's commands, or an action a key runs: the letter of the key knocks the first letter off a word of that class, the one already begun, else the lowest on the screen starting with it. The letters left stay where they were. [Refused](#a-press-that-cannot-be-done) when no word takes it, so what follows runs only for a letter typed right |
 | `<ask object="typed" />` | that object's word is [entered](input.md#entering-a-word), from empty. Asked in the state it is shown in, after the `<push>` or `<pop>` that goes there; in any other it is refused |
+| `<ask object="trays" />` | that [menu](input.md#menus) is the one the keys go to, where its state has several |
 
 ## Letters
 

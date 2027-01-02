@@ -169,7 +169,7 @@
   <xsl:variable name="grids" select="$kinds/self::group[columns or rows or @many]" />
 
   <!-- The things whose numbers a verb changes (score, velocity.x). -->
-  <xsl:key name="changed" match="inc | dec | set" use="substring-before(@variable, '.')" />
+  <xsl:key name="changed" match="inc | dec | set | dial" use="substring-before(@variable, '.')" />
   <xsl:key name="changed" match="set[@group]" use="@group" />
   <!-- and by what touches it -->
   <xsl:key name="changed-by-touch" match="inc[@who = 'other'] | dec[@who = 'other'] | set[@who = 'other']" use="ancestor::collision/@object | ancestor::collision/@class" />
@@ -457,6 +457,7 @@
     <xsl:apply-templates select="$kind" mode="mirror-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="pose-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="light-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
+    <xsl:apply-templates select="." mode="choice-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:apply-templates select="$kind" mode="sense-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
     <xsl:if test="$kind/heading"><xsl:value-of select="concat($indent, 'heading: ')" /><xsl:choose><xsl:when test="self::member and $kind/heading/@update = 'live'">0</xsl:when><xsl:otherwise><xsl:apply-templates select="$kind/heading" mode="value" /></xsl:otherwise></xsl:choose><xsl:text>,&#10;</xsl:text></xsl:if>
     <xsl:apply-templates select="$kind" mode="walk-fields"><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>

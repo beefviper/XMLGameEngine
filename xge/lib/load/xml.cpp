@@ -7,6 +7,7 @@
 
 #include "engine/keys.h"
 #include "engine/package.h"
+#include "game/menus.h"
 #include "game/wordlist.h"
 #include "load/merge.h"
 #include "load/places.h"
@@ -2137,6 +2138,100 @@ namespace xge
 			if (const auto done = findChild(&node, "done")) { into.action[Object::entryDone.str()] = readKeyCommands(done->getFirstChild(), here + " > <done>"); }
 		}
 
+		// <menu>, on a group: how its members are chosen, and how the marked
+		// one shows.
+		void readMenu(const XmlNode& node, WrittenObject& into, const std::string& where)
+		{
+			const std::string here = where + " > <menu>";
+			WrittenObject::WrittenMenu menu;
+			menu.way = givenMenuWay().value_or(readNamed(node, "method", kMenuNames, MenuWay::Marked, here));
+			if (const auto marked = findChild(&node, "marked"))
+			{
+				menu.style = marked->getAttribute("style");
+				menu.sprite = marked->getAttribute("sprite");
+				menu.sound = marked->getAttribute("sound");
+				if (!menu.style.empty() && !menu.sprite.empty()) { fail(here + " > <marked>", "has a style= and a sprite=; one of them says how the marked one looks"); }
+			}
+			if (const auto pointer = findChild(&node, "pointer")) { menu.pointer = pointer->getAttribute("object"); }
+			into.menu = std::move(menu);
+		}
+
+		void readDial(const XmlNode& node, WrittenObject& into, const std::string& where)
+		{
+			const std::string here = where + " > <dial>";
+			requireAttribute(node, "variable", here);
+			WrittenObject::WrittenDial dial;
+			dial.variable = node.getAttribute("variable");
+			dial.min = readValueOf(node, "min", here);
+			dial.max = readValueOf(node, "max", here);
+			if (const auto step = findChild(&node, "step")) { dial.step = readValue(*step, here + " > <step>"); }
+			into.dial = std::move(dial);
+		}
+
+		// A sprite named as a look, when it is the only one and has no name.
+		constexpr const char* kPlainChoice = "plain";
+		constexpr const char* kMarkedChoice = "marked";
+
+		// What the way its menu is chosen from adds to a choice's words: its
+		// number, or that there are others beside it.
+		void sayChoice(WrittenSprite& sprite, MenuWay way, std::size_t number)
+		{
+			if (sprite.kind != "text" || sprite.page || way == MenuWay::Marked) { return; }
+			const auto words = [](const std::string& text)
+			{
+				WrittenTextPiece piece;
+				piece.words = text;
+				return piece;
+			};
+			if (way == MenuWay::Numbered)
+			{
+				if (number <= 10) { sprite.text.insert(sprite.text.begin(), words(std::to_string(number % 10) + ":")); }
+				return;
+			}
+			sprite.text.insert(sprite.text.begin(), words("<"));
+			sprite.text.push_back(words(">"));
+		}
+
+		// The members of a group with a <menu>, from `first` on, made its
+		// choices, and the object of the group's name that is the menu.
+		void makeChoices(std::vector<WrittenObject>& out, std::size_t first, const WrittenObject& shared, const std::string& name, const std::string& where)
+		{
+			WrittenObject::WrittenMenu menu = *shared.menu;
+			for (std::size_t i = first; i < out.size(); ++i)
+			{
+				WrittenObject& choice = out[i];
+				choice.menu.reset();
+				choice.choice = i - first + 1;
+				menu.dials = menu.dials || choice.dial.has_value();
+				if (!menu.style.empty())
+				{
+					if (!choice.looks.empty() || choice.hasAnimation) { fail("object '" + choice.name + "'", "has looks of its own, so the <marked> of its menu names one by sprite=, not a style="); }
+					choice.sprite.name = kPlainChoice;
+					WrittenSprite marked = choice.sprite;
+					marked.name = kMarkedChoice;
+					marked.style = menu.style;
+					choice.looks = { choice.sprite, std::move(marked) };
+				}
+				else if (!menu.sprite.empty() && std::none_of(choice.looks.begin(), choice.looks.end(), [&](const WrittenSprite& look) { return look.name == menu.sprite; }))
+				{
+					fail(where + " > <menu> > <marked sprite=\"" + menu.sprite + "\">", "object '" + choice.name + "' has no look of that name");
+				}
+				sayChoice(choice.sprite, menu.way, choice.choice);
+				for (WrittenSprite& look : choice.looks) { sayChoice(look, menu.way, choice.choice); }
+			}
+			if (!menu.style.empty()) { menu.sprite = kMarkedChoice; }
+
+			WrittenObject itself;
+			itself.name = name;
+			itself.line = out[first].line;
+			itself.sprite = nothingSprite();
+			itself.writtenPosition = { zeroValue(), zeroValue() };
+			itself.writtenVelocity = { zeroValue(), zeroValue() };
+			itself.isDrawn = false;
+			itself.menu = std::move(menu);
+			out.push_back(std::move(itself));
+		}
+
 		// <variables>: numbers the object owns, read elsewhere as name.variable.
 		void readObjectVariables(const XmlNode& object, const std::string& where, std::map<std::string, WrittenValue>& out)
 		{
@@ -2414,6 +2509,8 @@ namespace xge
 					into.variable["carried"] = WrittenValue::expression("0");
 				} },
 			{ "entry", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readEntry(node, into, where); } },
+			{ "dial", readDial },
+			{ "chosen", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.action[Object::choiceChosen.str()] = readKeyCommands(node.getFirstChild(), where + " > <chosen>"); } },
 			{ "sway", [](const XmlNode& node, WrittenObject& into, const std::string& where)
 				{
 					const std::string here = where + " > <sway>";
@@ -2637,6 +2734,9 @@ namespace xge
 			int team{};                             // <team>: its side, partners alike
 		};
 
+		// What a member, row, column or cell says as a choice of a <menu>.
+		constexpr const char* kChoiceParts[]{ "dial", "chosen" };
+
 		// The parts of a member, row, column or cell, as far as they are its
 		// own. Its sprites are applied to the group's later (changeSprites).
 		GroupPart readGroupPart(std::unique_ptr<XmlNode> node, const std::string& where)
@@ -2685,6 +2785,10 @@ namespace xge
 				{
 					clash(animation.name.empty() ? std::string("<animation>") : "<animation name=\"" + animation.name + "\">");
 				}
+			}
+			for (const char* const tag : kChoiceParts)
+			{
+				if (findChild(one.node.get(), tag) && findChild(other.node.get(), tag)) { clash(std::string("<") + tag + ">"); }
 			}
 			if (one.velocity.x && other.velocity.x) { clash("<velocity><x>"); }
 			if (one.velocity.y && other.velocity.y) { clash("<velocity><y>"); }
@@ -2776,6 +2880,7 @@ namespace xge
 					shared.takesTurns = true;
 					shared.turnsSprite = child->getAttribute("sprite");
 				}
+				else if (tag == "menu") { readMenu(*child, shared, where); }
 				else if (tag == "chain")
 				{
 					if (!own.map || !own.map->cells) { fail(where, "has a <chain>, which is for a group on a map with <cells />"); }
@@ -2857,6 +2962,12 @@ namespace xge
 				if (!part->ownsClass.empty()) { writtenObject.ownsClass = part->ownsClass; }
 				if (!part->think.empty()) { writtenObject.think = part->think; }
 				if (part->team != 0) { writtenObject.handTeam = part->team; }
+				for (const char* const tag : kChoiceParts)
+				{
+					if (const auto given = findChild(part->node.get(), tag)) { simplePart(tag)->read(*given, writtenObject, here); }
+				}
+				// What comes of it is no longer as of the others of its kind.
+				if (findChild(part->node.get(), "chosen")) { writtenObject.kind = 0; }
 			}
 
 			if (!writtenObject.shapeRows.empty())
@@ -3101,7 +3212,10 @@ namespace xge
 				fail(where, "char=\"" + group.getAttribute("char") + "\" picks a character of a <map>'s rows; this group is on no <map>");
 			}
 
-			if (readGroupGives(group, own, where))
+			const bool holdsGroups = readGroupGives(group, own, where);
+			if (own.object.menu && (holdsGroups || own.map)) { fail(where + " > <menu>", holdsGroups ? "is of a group of groups; give it to a group whose members are the choices" : "is on a <map>; a menu is a group on none"); }
+			const std::size_t first = out.size();
+			if (holdsGroups)
 			{
 				readInnerGroups(group, out, own, name, where);
 				return;
@@ -3131,6 +3245,7 @@ namespace xge
 			if (columns == 0)
 			{
 				readMembers(children, out, group, own, name, where);
+				if (own.object.menu) { makeChoices(out, first, own.object, name, where); }
 				return;
 			}
 
@@ -3138,6 +3253,7 @@ namespace xge
 			std::vector<GroupPart> cells;
 			readLinesAndCells(children, columns, rows, where, lines, cells);
 			placeCells(group, out, own, lines, cells, columns, rows, name, where);
+			if (own.object.menu) { makeChoices(out, first, own.object, name, where); }
 		}
 
 		// A <map name="maze">: the size of a <tile>, where its top left is (its

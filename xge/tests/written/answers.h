@@ -1019,8 +1019,9 @@ private:
 		static const std::map<std::string, sf::Mouse::Button> clicks{ { "mouse.left", sf::Mouse::Button::Left }, { "mouse.right", sf::Mouse::Button::Right }, { "mouse.middle", sf::Mouse::Button::Middle } };
 		if (const auto click = clicks.find(button); click != clicks.end())
 		{
+			if constexpr (requires { game->clickChoice(pointer); }) { if (pressed && button == "mouse.left" && game->clickChoice(pointer)) { nameLists(); return "yes"; } }
 			if constexpr (requires { game->click(click->second, pressed); }) { game->click(click->second, pressed); }
-			else { return "?"; }
+			else if constexpr (!requires { game->clickChoice(pointer); }) { return "?"; }
 		}
 		else if (button.compare(0, 3, "pad") == 0 && button.find('.') == 4)
 		{
@@ -1081,7 +1082,10 @@ private:
 
 	std::string point(sf::Vector2f at)
 	{
+		pointer = at;
+		if constexpr (requires { game->pointAt(at); }) { game->pointAt(at); }
 		if constexpr (requires { game->mouse(at); }) { game->mouse(at); nameLists(); return "yes"; }
+		else if constexpr (requires { game->pointAt(at); }) { return "yes"; }
 		else { return "?"; }
 	}
 
@@ -1200,6 +1204,7 @@ private:
 
 	Named names;
 	std::unique_ptr<Game> game;
+	sf::Vector2f pointer{ -1, -1 }; // where the mouse is
 	std::vector<Called> states;
 	std::vector<Called> sounds;
 	std::map<std::string, std::function<std::size_t()>> particles;

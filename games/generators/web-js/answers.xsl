@@ -65,6 +65,7 @@ module.exports = {
     <xsl:value-of select="concat(&quot;', &quot;, substring('listis', 1 + 4 * not(self::group), 4), &quot;: '&quot;)" />
     <xsl:apply-templates select="." mode="called" /><xsl:text>'</xsl:text>
     <xsl:for-each select="columns | rows"><xsl:value-of select="concat(', ', name(), ': ', number(.))" /></xsl:for-each>
+    <xsl:for-each select="(. | parent::group)[menu]"><xsl:text>, menu: '</xsl:text><xsl:apply-templates select="." mode="menu-called" /><xsl:text>'</xsl:text></xsl:for-each>
     <xsl:if test="places/place/@name"><xsl:text>, names: [</xsl:text>
       <xsl:for-each select="places/place"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:text>'</xsl:text>
         <xsl:choose>

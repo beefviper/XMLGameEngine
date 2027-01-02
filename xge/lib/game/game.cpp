@@ -246,6 +246,7 @@ namespace xge
 		// What follows something, from where everything starts.
 		follow();
 		fillBars();
+		menusNow.show();
 		// Positions made from a text's size, from the text it shows now.
 		resolveSizeDependentPositions();
 		joinOutlines();
@@ -341,6 +342,7 @@ namespace xge
 		runStreams(seconds);
 		listNames();
 		fillBars();
+		menusNow.show();
 		turnPages(seconds);
 		showDrawn();
 		placeByResizedTexts();
@@ -1261,6 +1263,7 @@ namespace xge
 		into.people = people;
 		into.typedLetter = typedLetter;
 		into.asking = askingNow.kept();
+		into.menus = menusNow.kept();
 		into.rulePace = rulePace;
 		into.takeOwed = cellMapping.takeOwed;
 		into.itemWait = itemHolders.itemWait;
@@ -1311,6 +1314,7 @@ namespace xge
 		people = from.people;
 		typedLetter = from.typedLetter;
 		askingNow.goBackTo(from.asking);
+		menusNow.goBackTo(from.menus);
 		rulePace = from.rulePace;
 		cellMapping.takeOwed = from.takeOwed;
 		itemHolders.itemWait = from.itemWait;
@@ -1980,6 +1984,7 @@ namespace xge
 				if (reading->written) { object.drawn.picture = *reading->written; object.drawn.visualDirty = true; }
 				*reading = {};
 			}
+			if (Object::Menu* menu = parts.menus.find(object.id)) { menu->marked = 1.0f; }
 			parts.memories.remove(object.id);
 			if (Object::Picker* picker = parts.pickers.find(object.id))
 			{

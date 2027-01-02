@@ -46,6 +46,7 @@
     <header name="string" of="string to_string" />
     <header name="string_view" of="string_view" />
     <header name="tuple" of="tie tuple" />
+    <header name="type_traits" of="remove_reference_t" />
     <header name="utility" of="exchange move pair swap" />
     <header name="vector" of="erase erase_if vector" />
   </xsl:variable>

@@ -148,6 +148,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_entry.cpp"
 	"xge/tests/engine/test_letters.cpp"
 	"xge/tests/engine/test_bars.cpp"
+	"xge/tests/engine/test_menus.cpp"
 	"xge/tests/engine/test_orders.cpp"
 	"xge/tests/engine/test_particles.cpp"
 	"xge/tests/engine/test_computer.cpp"

@@ -597,6 +597,16 @@ namespace xge
 			}
 		}
 
+		void sayMenus(xmlNode* parent, MenuWay way)
+		{
+			for (xmlNode* node = parent->children; node; node = node->next)
+			{
+				if (node->type != XML_ELEMENT_NODE) { continue; }
+				if (xmlStrEqual(node->name, xml("menu"))) { sayMethod(node, nameIn(kMenuNames, way)); }
+				sayMenus(node, way);
+			}
+		}
+
 		// Hardware leaves nothing out of a line.
 		void sayScreen(xmlNode* game, DrawWay way)
 		{
@@ -619,6 +629,7 @@ namespace xge
 			if (xmlNode* const particles = childNamed(game, "particles"); particles && request.particles) { sayMethod(particles, nameIn(kParticleNames, *request.particles)); }
 			if (request.darkness) { sayDarknesses(game, *request.darkness); }
 			if (request.entry) { sayEntries(game, *request.entry); }
+			if (request.menu) { sayMenus(game, *request.menu); }
 			if (request.lookahead) { sayLookaheads(game, *request.lookahead); }
 			if (request.sums.directions || request.sums.distances || request.sums.pulls || request.sums.wholeSpeeds) { saySums(request.sums, game); }
 			const bool needsTicks = request.sums.wholeSpeeds.value_or(false) && !movesInTicks(game);

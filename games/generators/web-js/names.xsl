@@ -27,6 +27,7 @@
       substring(' particles flying within cloudOf howMany wayOf facedBy given throwSome burst breakUp colorIn ageParticles runStreams along wentTo dotsOf drawWithParticles drawCloud ', 1, 999 * boolean(/game/particles)),
       substring(' writePage turnPages turnPage alike setPages wordsOf across firstLines bestLines fontOf wide lineOf tallness readOn ', 1, 999 * boolean(//text[page or paragraph or content/@style])),
       substring(' fillBars fullness fill fillRow drawBar drawPart inColor ', 1, 999 * boolean(//objects//filled)),
+      substring(' menus menuAsked startMenus isHere menuNow markedOf mark menuHeld menuGoesOn menuKey choose moveMark turnDial choiceUnder pointedAt passMenus showMenus waysOfKeys wayOfKey pointer menuKeys ', 1, 999 * boolean(//menu)),
       substring(' capitals smalls digits asking byButtons ask asked askedKey letterBy isDone waysOfKeys wayOfKey goOn passAsking keepGoing turningKey turnLetter typingKey typeLetter keysAcross keysOn moveKey pickKey drawAsking keyboardPlace pointer keyUnder drawKeyboard ', 1, 999 * boolean(//entry)),
       substring(' deeds answering told nowhere obey obeyLine isMeant say putIn isHeldBy namesOf rollOut ', 1, 999 * boolean(/game/deeds)),
       substring(' nightCell night nightPen drawInItsDark fallDark shine beamOf isInBeam burning flickerNow coarsen dotOrder drawFaintly ', 1, 999 * boolean(//darkness or //opacity or //light/angle)),

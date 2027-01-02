@@ -428,6 +428,7 @@ namespace xge
 		// last one pressed was for the word. unrecorded: kept out of the
 		// recording, where the character typed is instead.
 		bool askedKey(KeyCode key);
+		bool menuKey(KeyCode key);   // of a <menu>
 		void handleTyped(char character);
 		static constexpr unsigned long kNoState = static_cast<unsigned long>(-1);
 		bool typedBeside{ false };

@@ -22,6 +22,7 @@
 #include "game/holders.h"
 #include "game/undo.h"
 #include "game/asking.h"
+#include "game/menus.h"
 #include "game/players.h"
 #include "game/sounds.h"
 #include "game/goals.h"
@@ -142,6 +143,8 @@ namespace xge
 		// <ask>: the word a person is typing.
 		Asking& asking() noexcept { return askingNow; }
 		const Asking& asking() const noexcept { return askingNow; }
+		// <menu>: which choice is marked, and what its keys do.
+		Menus& menus() noexcept { return menusNow; }
 		std::size_t stateDepth() const noexcept { return currentState.size(); }
 		// The views its maps are seen in.
 		Views& views() noexcept { return mapViews; }
@@ -893,6 +896,7 @@ namespace xge
 		Holders itemHolders{ *this };
 		Undoing undoKept{ *this };
 		Asking askingNow{ *this };
+		Menus menusNow{ *this };
 		Views mapViews;
 		friend class Undoing;
 		Players playerGroups{ *this };
@@ -1296,6 +1300,7 @@ namespace xge
 		int people{};
 		char typedLetter{};
 		Asking::Now asking;
+		Menus::Now menus;
 		RulePace rulePace;
 		bool takeOwed{};
 		float itemWait{};

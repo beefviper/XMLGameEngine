@@ -11,6 +11,7 @@
 #include "play/light.h"
 #include "play/particles.h"
 #include "game/asking.h"
+#include "game/object.h"
 #include "play/round.h"
 #include "play/search.h"
 #include "play/seeing.h"
@@ -62,6 +63,7 @@ namespace xge
 		std::optional<DarkWay> darkness{};
 		std::optional<ParticleWay> particles{};
 		std::optional<EntryWay> entry{};
+		std::optional<MenuWay> menu{};
 		bool answers{ false };             // not the program: what the game's tests ask of it (tests/answers.cpp)
 	};
 

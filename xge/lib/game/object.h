@@ -111,6 +111,10 @@ namespace xge
 	// always; or each letter turned up and down.
 	enum class EntryWay { Typed, Panel, Turned };
 	inline constexpr std::pair<std::string_view, EntryWay> kEntryMethods[]{ { "panel", EntryWay::Panel }, { "turned", EntryWay::Turned } };
+	// How a <menu>'s choices are chosen: by a mark moved among them, each by
+	// its number, or one shown at a time.
+	enum class MenuWay { Marked, Numbered, Turned };
+	inline constexpr std::pair<std::string_view, MenuWay> kMenuNames[]{ { "marked", MenuWay::Marked }, { "numbered", MenuWay::Numbered }, { "turned", MenuWay::Turned } };
 	inline constexpr std::pair<std::string_view, EntryWay> kEntryChoices[]{ { "typed", EntryWay::Typed }, { "panel", EntryWay::Panel }, { "turned", EntryWay::Turned } };
 
 	// A <collision edge="...">, as its commands in an edge's list: `count` of
@@ -999,6 +1003,7 @@ namespace xge
 				visit(filled->most);
 				for (WrittenFilled::Paint& each : filled->whens) { visit(each.against); }
 			}
+			if (dial) { for (WrittenValue* each : { &dial->min, &dial->max, &dial->step }) { visit(*each); } }
 			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenFluidDrag, &writtenDensity, &writtenTall, &writtenBodyBounce, &writtenLight, &writtenLightAngle, &writtenFlicker, &writtenOpacity, &writtenAngle, &writtenReach, &writtenGrip })
 			{
 				if (*each) { visit(**each); }
@@ -1184,6 +1189,28 @@ namespace xge
 			std::optional<WrittenValue> y;
 		};
 		std::optional<WrittenEntry> entry;
+		// <menu>, on a group: its members are choices. Read, it is an object
+		// of the group's name, and each member says which choice it is.
+		struct WrittenMenu
+		{
+			MenuWay way{ MenuWay::Marked };
+			std::string style;       // <marked>: how the marked one looks
+			std::string sprite;
+			std::string sound;
+			std::string pointer;     // <pointer object>
+			bool dials{ false };     // one of them has a <dial>
+		};
+		std::optional<WrittenMenu> menu;
+		std::size_t choice{ 0 };     // of its group's menu, from 1; 0 for none
+		// <dial>: a number a choice steps.
+		struct WrittenDial
+		{
+			std::string variable;
+			WrittenValue min;
+			WrittenValue max;
+			WrittenValue step{ WrittenValue::expression("1") };
+		};
+		std::optional<WrittenDial> dial;
 		// <sway>: turning back and forth about its pivot by itself.
 		struct WrittenSway
 		{
@@ -1911,6 +1938,37 @@ namespace xge
 			std::optional<float> y;
 		};
 		static inline const Name entryDone{ "@done" };
+
+		// <menu>: the object of its group's name; see Menus.
+		struct Menu
+		{
+			MenuWay way{ MenuWay::Marked };
+			Name sprite;             // the look of the marked one
+			Name sound;              // heard as the mark moves
+			Name pointer;            // kept beside the marked one
+			bool dials{ false };
+			float marked{ 1.0f };    // live: which is marked, from 1
+			// The one that shows it now, and the look it had before.
+			ObjectId shownOn;
+			Name before;
+		};
+		// A choice of the menu of its group. Its <chosen> is the action of
+		// that name.
+		struct Choice
+		{
+			std::size_t number{};    // from 1
+			int column{ 1 };
+			int row{ 1 };
+			struct Dial
+			{
+				VariableName variable;
+				float min{};
+				float max{};
+				float step{ 1.0f };
+			};
+			std::optional<Dial> dial;
+		};
+		static inline const Name choiceChosen{ "@chosen" };
 		// Those a <told> keeps its commands under: one for a deed, and one for
 		// anything else.
 		static std::string toldOf(const std::string& deed) { return deed.empty() ? "@told" : "@told " + deed; }

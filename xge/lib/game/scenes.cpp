@@ -531,6 +531,8 @@ namespace xge
 					value(strength, context);
 				}
 				object.seekTarget = names_.object(object.seekTarget, context);
+				if (object.menu) { object.menu->pointer = names_.object(object.menu->pointer, context); }
+				if (object.dial) { object.dial->variable = names_.variableTarget(object.dial->variable, context); }
 				object.shadowOf = names_.object(object.shadowOf, context);
 			}
 

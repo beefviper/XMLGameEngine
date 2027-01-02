@@ -1197,6 +1197,23 @@ namespace xge
 			}
 		}
 
+		// What a <menu> and the <dial> of a choice name is there.
+		void checkMenu(const CommandChecks& checks, const Object& object, const std::string& name)
+		{
+			const auto checking = [&](const std::string& where) { return Checking{ checks.states, checks.objects, checks.sounds, checks.paths, checks.styles, checks.wanted, where, checks.parts, checks.randoms, checks.particles, checks.deeds }; };
+			if (const Object::Menu* menu = checks.parts.menus.find(object.id))
+			{
+				const std::string where = "group '" + name + "' > <menu>";
+				if (!menu->sound.empty()) { checkSound(checking(where), "marked", menu->sound); }
+				if (!menu->pointer.empty()) { checkObject(checking(where), menu->pointer, "<pointer>"); }
+			}
+			if (const Object::Choice* choice = checks.parts.choices.find(object.id); choice && choice->dial)
+			{
+				const std::string where = "object '" + name + "'";
+				checkVariable(checking(where), choice->dial->variable, "<dial>");
+			}
+		}
+
 		void checkObjectCommands(const CommandChecks& checks)
 		{
 			const std::vector<Object>& objects = checks.objects;
@@ -1206,6 +1223,7 @@ namespace xge
 				{
 					const std::string where = "object '" + object.name + "'";
 
+					checkMenu(checks, object, object.name);
 					checkWalksAndHoles(object, objects, checks.parts, where);
 					checkBodyRules(object, objects, where);
 					checkUnderViews(object, objects, checks.parts, where);
@@ -1239,6 +1257,12 @@ namespace xge
 						if (name == Object::entryDone)
 						{
 							checks.stateCommands(commands, Place::Input, where + " > <entry> > <done>");
+							continue;
+						}
+						if (name == Object::choiceChosen)
+						{
+							if (!checks.parts.choices.has(object.id)) { throw std::runtime_error(where + " > <chosen>: it is in no menu; give its <group> a <menu>"); }
+							checks.stateCommands(commands, Place::Input, where + " > <chosen>");
 							continue;
 						}
 						const std::string here = where + " > " + Object::tagOfAction(name.str());

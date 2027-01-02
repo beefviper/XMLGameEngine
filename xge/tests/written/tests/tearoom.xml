@@ -1,0 +1,142 @@
+<!-- tearoom.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!-- What Tearoom should do. -->
+<tests game="tearoom" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+  <test name="round">
+    <says>the mark goes round, past what is not shown</says>
+    <wait>0.1</wait>
+    <expect object="lines" variable="marked"><equal>1</equal></expect>
+    <tap button="s" />
+    <tap button="s" />
+    <tap button="space" />
+    <expect object="order" variable="sugar"><equal>0</equal></expect>
+    <wait>0.1</wait>
+    <expect object="lines" variable="marked"><equal>4</equal></expect>
+    <tap button="w" />
+    <wait>0.1</wait>
+    <expect object="lines" variable="marked"><equal>2</equal></expect>
+    <tap button="down" />
+    <wait>0.1</wait>
+    <expect object="lines" variable="marked"><equal>4</equal></expect>
+    <tap button="s" />
+    <tap button="w" />
+    <wait>0.1</wait>
+    <expect object="lines" variable="marked"><equal>4</equal></expect>
+    <expect object="order" variable="rings"><equal>0</equal></expect>
+  </test>
+
+  <test name="held">
+    <says>a way held goes on</says>
+    <press button="d" />
+    <wait>1.2</wait>
+    <release button="d" />
+    <expect object="order" variable="cups"><equal>6</equal></expect>
+  </test>
+
+  <test name="dials">
+    <says>left and right turn a dial to its ends, and space round</says>
+    <tap button="a" />
+    <expect object="order" variable="cups"><equal>1</equal></expect>
+    <tap button="left" />
+    <expect object="order" variable="cups"><equal>1</equal></expect>
+    <tap button="s" />
+    <tap button="d" />
+    <expect object="order" variable="sugar"><equal>0.75</equal></expect>
+    <tap button="space" />
+    <expect object="order" variable="sugar"><equal>1</equal></expect>
+    <tap button="enter" />
+    <expect object="order" variable="sugar"><equal>0</equal></expect>
+  </test>
+
+  <test name="trays">
+    <says>the one asked for listens, by rows and columns, and its look is the marked one's</says>
+    <wait>0.1</wait>
+    <expect object="trays.1.1" sprite="bare" />
+    <tap button="tab" />
+    <wait>0.1</wait>
+    <expect object="trays.1.1" sprite="lit" />
+    <tap button="d" />
+    <tap button="d" />
+    <tap button="s" />
+    <wait>0.1</wait>
+    <expect object="trays.1.1" sprite="bare" />
+    <expect object="trays.3.2" sprite="lit" />
+    <tap button="d" />
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="order" variable="tray"><equal>4</equal></expect>
+    <tap button="d" />
+    <expect object="order" variable="cups"><equal>3</equal></expect>
+  </test>
+
+  <test name="pointed">
+    <says>the mouse marks the line it comes over, and its click turns or takes it</says>
+    <point><x>80</x><y>55</y></point>
+    <wait>0.1</wait>
+    <expect object="lines" variable="marked"><equal>2</equal></expect>
+    <tap button="mouse.left" />
+    <wait>0.1</wait>
+    <expect object="order" variable="sugar"><equal>0.75</equal></expect>
+    <tap button="s" />
+    <expect object="lines" variable="marked"><equal>3</equal></expect>
+    <point><x>80</x><y>110</y></point>
+    <tap button="mouse.left" />
+    <wait>0.1</wait>
+    <expect state="bell" />
+  </test>
+
+  <test name="set">
+    <says>which is marked is a number that can be set</says>
+    <tap button="r" />
+    <wait>0.1</wait>
+    <expect object="lines" variable="marked"><equal>2</equal></expect>
+    <tap button="d" />
+    <wait>0.1</wait>
+    <expect object="order" variable="sugar"><equal>0.75</equal></expect>
+  </test>
+
+  <test name="ordered">
+    <says>choosing leaves for the next menu</says>
+    <tap button="w" />
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect state="bell" />
+  </test>
+
+  <test name="numbers" from="ordered">
+    <says>a number chooses at once, and the ways are the game's</says>
+    <tap button="num1" />
+    <expect object="order" variable="rings"><equal>1</equal></expect>
+    <tap button="numpad2" />
+    <expect object="order" variable="rings"><equal>3</equal></expect>
+    <tap button="w" />
+    <expect object="order" variable="rings"><equal>103</equal></expect>
+  </test>
+
+  <test name="tunes" from="ordered">
+    <says>one shows at a time, turned to by left and right</says>
+    <tap button="num3" />
+    <wait>0.1</wait>
+    <expect state="music" />
+    <tap button="d" />
+    <wait>0.1</wait>
+    <expect object="tunes" variable="marked"><equal>2</equal></expect>
+    <tap button="a" />
+    <tap button="a" />
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect state="bell" />
+    <expect object="order" variable="tune"><equal>3</equal></expect>
+  </test>
+
+  <test name="back" from="ordered">
+    <says>a menu left is as it was</says>
+    <tap button="x" />
+    <wait>0.1</wait>
+    <expect state="ordering" />
+    <expect object="lines" variable="marked"><equal>4</equal></expect>
+  </test>
+</tests>

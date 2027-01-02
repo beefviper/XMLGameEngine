@@ -1,0 +1,148 @@
+<!-- tearoom.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  Tearoom: an order put together from four menus. The list of what there is has its
+  marked line in another color, and the cups are dials; the trays are pictures in two
+  rows, each with a look of its own when marked; the bell is rung by number; and the
+  tune is turned to, one shown at a time. Tab asks for the trays and back.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Tearoom">
+    <width>480</width>
+    <height>320</height>
+  </window>
+  <variables>
+    <variable name="most">6</variable>
+  </variables>
+  <styles>
+    <style name="line"><size>20</size><color>lightgrey</color></style>
+    <style name="bright"><size>20</size><color>yellow</color></style>
+  </styles>
+  <keeps>
+    <keep object="order" />
+  </keeps>
+  <states>
+    <objects>
+      <object name="order">
+        <variables>
+          <variable name="cups">2</variable>
+          <variable name="sugar">0.5</variable>
+          <variable name="tray">0</variable>
+          <variable name="rings">0</variable>
+          <variable name="tune">0</variable>
+        </variables>
+      </object>
+    </objects>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="ordering">
+      <objects>
+        <object name="hand">
+          <sprite><bitmap from="hand" /></sprite>
+          <position><x>0</x><y>0</y></position>
+        </object>
+        <group name="lines">
+          <sprite><text style="line" /></sprite>
+          <position><x>60</x></position>
+          <actions><action name="gone"><die /></action></actions>
+          <menu>
+            <marked style="bright" sound="tick" />
+            <pointer object="hand" />
+          </menu>
+          <member>
+            <sprite><text><content>cups:</content><number>order.cups</number></text></sprite>
+            <position><y>20</y></position>
+            <dial variable="order.cups"><min>1</min><max>most</max></dial>
+          </member>
+          <member>
+            <sprite><text><content>sugar:</content><number>order.sugar</number></text></sprite>
+            <position><y>48</y></position>
+            <dial variable="order.sugar"><min>0</min><max>1</max><step>0.25</step></dial>
+          </member>
+          <member name="bare">
+            <sprite><text><content>no sugar at all</content></text></sprite>
+            <position><y>76</y></position>
+            <chosen><set variable="order.sugar">0</set><trigger object="bare" action="gone" /></chosen>
+          </member>
+          <member>
+            <sprite><text><content>order</content></text></sprite>
+            <position><y>104</y></position>
+            <chosen><play sound="tick" /><push state="bell" /></chosen>
+          </member>
+        </group>
+        <group name="trays">
+          <columns>3</columns>
+          <rows>2</rows>
+          <padding><x>10</x><y>10</y></padding>
+          <sprite name="bare"><rectangle><width>40</width><height>24</height><color>brown</color></rectangle></sprite>
+          <sprite name="lit"><rectangle><width>40</width><height>24</height><color>gold</color></rectangle></sprite>
+          <position><x>60</x><y>180</y></position>
+          <chosen><set variable="order.tray">trays.marked</set><ask object="lines" /></chosen>
+          <menu>
+            <marked sprite="lit" />
+          </menu>
+        </group>
+      </objects>
+      <inputs>
+        <input button="tab"><ask object="trays" /></input>
+        <input button="r"><set variable="lines.marked">2</set></input>
+        <input button="w"><set variable="order.rings"><add><value>order.rings</value><value>100</value></add></set></input>
+        <input button="num1"><set variable="order.rings"><add><value>order.rings</value><value>10</value></add></set></input>
+      </inputs>
+    </state>
+    <state name="bell">
+      <objects>
+        <group name="rings">
+          <rows>3</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="line" /></sprite>
+          <position><x>60</x><y>20</y></position>
+          <menu method="numbered" />
+          <row number="1"><sprite><text><content>ring once</content></text></sprite><chosen><set variable="order.rings"><add><value>order.rings</value><value>1</value></add></set></chosen></row>
+          <row number="2"><sprite><text><content>ring twice</content></text></sprite><chosen><set variable="order.rings"><add><value>order.rings</value><value>2</value></add></set></chosen></row>
+          <row number="3"><sprite><text><content>listen</content></text></sprite><chosen><push state="music" /></chosen></row>
+        </group>
+      </objects>
+      <inputs>
+        <input button="w"><set variable="order.rings"><add><value>order.rings</value><value>100</value></add></set></input>
+        <input button="x"><pop /></input>
+      </inputs>
+    </state>
+    <state name="music">
+      <objects>
+        <group name="tunes">
+          <rows>3</rows>
+          <padding><y>28</y></padding>
+          <sprite><text style="line" /></sprite>
+          <position><x>60</x><y>120</y></position>
+          <chosen><set variable="order.tune">tunes.marked</set><pop /></chosen>
+          <menu method="turned"><marked sound="tick" /></menu>
+          <row number="1"><sprite><text><content>a waltz</content></text></sprite></row>
+          <row number="2"><sprite><text><content>a march</content></text></sprite></row>
+          <row number="3"><sprite><text><content>nothing</content></text></sprite></row>
+        </group>
+      </objects>
+    </state>
+  </states>
+  <sounds>
+    <sound name="tick"><note pitch="C6">0.03</note></sound>
+  </sounds>
+  <pictures>
+    <bitmap name="hand">
+      <row>....*...</row>
+      <row>....**..</row>
+      <row>*******.</row>
+      <row>********</row>
+      <row>*******.</row>
+      <row>....**..</row>
+      <row>....*...</row>
+      <scale>2</scale>
+      <color>yellow</color>
+    </bitmap>
+  </pictures>
+</game>

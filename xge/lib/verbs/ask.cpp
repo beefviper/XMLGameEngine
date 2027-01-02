@@ -13,7 +13,7 @@
 namespace xge
 {
 	// <ask object="you" />: a word is typed into it from now on, until it is
-	// done (Asking).
+	// done (Asking); of a menu, it is the one that listens (Menus).
 	static void readAsk(const XmlNode& node, const std::string& where, WrittenCommand&)
 	{
 		requireAttribute(node, "object", where);
@@ -29,14 +29,15 @@ namespace xge
 		checkObject(checking, ask.target, "<ask>", "object");
 		for (const Object& object : checking.objects)
 		{
-			if (object.name == ask.target && checking.parts.entries.has(object.id)) { return; }
+			if (object.name == ask.target && (checking.parts.entries.has(object.id) || checking.parts.menus.has(object.id))) { return; }
 		}
-		throw std::runtime_error(checking.where + ": <ask object=\"" + ask.target + "\" />: it has no <entry> to type in");
+		throw std::runtime_error(checking.where + ": <ask object=\"" + ask.target + "\" />: it has no <entry> to type in, and is no group with a <menu>");
 	}
 
 	static bool runAsk(const CmdAsk& ask, const Doer& doer)
 	{
 		Object* const object = doer.game().find(ask.target);
+		if (object && doer.game().parts().menus.has(object->id)) { return doer.game().menus().ask(*object); }
 		return object && doer.game().asking().ask(*object);
 	}
 

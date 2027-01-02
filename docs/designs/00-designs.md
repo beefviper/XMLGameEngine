@@ -90,7 +90,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [pages](80-pages.md) | Text set as a page: wrapped two ways, in styles, letter by letter, read on | Built |
 | [typing](81-typing.md) | A word entered by who plays: typed, turned a letter at a time, or picked on the engine's own keyboard; kept and ranked | Built |
 | [word games](82-word-games.md) | A word as a row of letters, lists of words, and a typed order found among deeds and things | Built; orders picked from a panel wait for menus |
-| [bars, menus and talk](83-bars-menus-talk.md) | A picture filled as far as a number goes; why the interface is ordinary objects | Bars built; menus, talk and things carried planned |
+| [bars, menus and talk](83-bars-menus-talk.md) | A picture filled as far as a number goes, choices with one marked; why the interface is ordinary objects | Bars and menus built; talk and things carried planned |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |
 
 ## Keeping these files

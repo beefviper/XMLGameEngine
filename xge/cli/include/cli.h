@@ -15,6 +15,7 @@
 #include "play/light.h"
 #include "play/particles.h"
 #include "game/asking.h"
+#include "game/object.h"
 #include "play/round.h"
 #include "play/search.h"
 #include "play/solver.h"
@@ -129,6 +130,9 @@ namespace xge
 		std::optional<DrawWay> screen;
 		// --entry NAME: how every word is entered.
 		std::optional<EntryWay> entry;
+
+		// --menu NAME: how every menu is chosen from.
+		std::optional<MenuWay> menu;
 		// --particles NAME: how sparks, smoke and rain are worked out.
 		std::optional<ParticleWay> particles;
 

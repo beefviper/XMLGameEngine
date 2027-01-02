@@ -31,6 +31,11 @@
   <xsl:variable name="one-on-a-map" select="false()" />
   <xsl:variable name="shared-maps-laid" select="false()" />
 
+  <!-- a style for the marked choice stays one: no row of words has looks -->
+  <xsl:template match="group[menu/marked/@style]/sprite | group[menu/marked/@style]/*[self::row or self::column or self::cell or self::member]/sprite | menu/marked/@style" mode="menus">
+    <xsl:copy><xsl:apply-templates select="@* | node()" mode="menus" /></xsl:copy>
+  </xsl:template>
+
   <!-- a condition says itself what it does first -->
   <xsl:template match="condition/first" mode="animated"><first><xsl:apply-templates select="node()" mode="animated" /></first></xsl:template>
 
@@ -619,7 +624,7 @@
   </xsl:template>
 
   <xsl:key name="named-things" match="become[@object] | reveal" use="@object" />
-  <xsl:key name="changed-things" match="inc | dec | set" use="substring-before(@variable, '.')" />
+  <xsl:key name="changed-things" match="inc | dec | set | dial" use="substring-before(@variable, '.')" />
   <xsl:template match="objects//group[(columns or rows) and not(group or member or @many or @copies or row[not(../rows) or *[not(self::number or self::odd or self::even or self::padding or self::variables and ../../sprite[2] or self::sprite[text] and not(../../sprite[2]))]] or ancestor::map)
       and string(number((columns | rows)[1])) != 'NaN' and string(number((columns | rows)[last()])) != 'NaN'
       and (sprite[2] or row[sprite/text or padding] or timers or (. | ancestor::group)/actions or (. | ancestor::group)/collisions//*[self::reset[not(@*)] or self::become[not(@object)]] or key('changed-things', @name) or key('named-things', @name)[self::become] or .//random

@@ -60,6 +60,8 @@ namespace xge
 		Store<Object::Sway> sways;
 		Store<Object::Word> words;
 		Store<Object::Entry> entries;
+		Store<Object::Menu> menus;
+		Store<Object::Choice> choices;
 		Store<Object::Lamp> lamps;
 		Store<Object::Stream> streams;
 		Store<Object::Sight> sights;

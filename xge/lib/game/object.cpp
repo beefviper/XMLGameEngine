@@ -32,6 +32,7 @@ namespace xge
 	std::string Object::tagOfAction(const std::string& name)
 	{
 		if (name == entryDone.str()) { return "<entry> > <done>"; }
+		if (name == choiceChosen.str()) { return "<chosen>"; }
 		if (!name.starts_with("@told")) { return "<action name=\"" + name + "\">"; }
 		return name == toldOf({}) ? "<told>" : "<told deed=\"" + name.substr(toldOf({}).size() + 1) + "\">";
 	}
@@ -709,6 +710,14 @@ namespace xge
 
 	namespace
 	{
+		bool isMenu(const Parts& parts, const Object& object) { return parts.menus.has(object.id); }
+		float& menuNumber(Parts& parts, Object& object)
+		{
+			if (Object::Menu* menu = parts.menus.find(object.id)) { return menu->marked; }
+			thread_local float none;
+			none = 1.0f;
+			return none;
+		}
 		bool isBar(const Parts&, const Object& object) { return object.drawn.filling != nullptr; }
 		bool hasTie(const Parts& parts, const Object& object) { return parts.ties.has(object.id); }
 		float& tieNumber(Parts& parts, Object& object, float Object::Tie::* number)
@@ -733,6 +742,7 @@ namespace xge
 			{ "light", [](Parts&, Object& o) -> float& { return o.light; }, true, nullptr },
 			{ "opacity", [](Parts&, Object& o) -> float& { return o.opacity; }, true, nullptr },
 			{ "filled", [](Parts&, Object& o) -> float& { return o.drawn.filled; }, true, isBar },
+			{ "marked", menuNumber, true, isMenu },
 			{ "stream", [](Parts& p, Object& o) -> float& { return streamNumber(p, o); }, true, hasStream },
 			{ "page", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::page); }, true, isPage },
 			{ "pages", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::pages); }, true, isPage },

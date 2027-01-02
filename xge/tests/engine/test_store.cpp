@@ -239,7 +239,7 @@ TEST_CASE("objects whose looks come out the same share one set of them", "[store
 	std::size_t withLooks = 0;
 	for (const Object& object : checkers.game.getCurrentObjects())
 	{
-		if (object.looks.all().empty()) { continue; }
+		if (object.looks.all().empty() || object.groupName.str() == "title.choices") { continue; } // the title's lines all differ
 		++withLooks;
 		sets.insert(object.looks.set.get());
 	}

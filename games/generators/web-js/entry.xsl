@@ -156,12 +156,6 @@ function isDone({ entry }) {
   entry.done?.();
 }
 
-// The way a key goes, whichever it is on.
-const waysOfKeys = [['Up', 'KeyW'], ['Down', 'KeyS'], ['Left', 'KeyA'], ['Right', 'KeyD']];
-function wayOfKey(key, byLetters) {
-  return waysOfKeys.find(([way, letter]) =&gt; key.replace(/^(Arrow|Pad\d?)/, '') === way || (byLetters &amp;&amp; key === letter))?.[0];
-}
-
 // A key that goes on while it is held.
 function goOn(thing, key) {
   keepGoing(thing, key);
@@ -331,16 +325,6 @@ function keyboardPlace({ entry, style: its }) {
   const width = key.width * Math.min(count, keysAcross);
   const height = key.height * Math.ceil(count / keysAcross);
   return { x: x ?? Math.round((windowWidth - width) / 2), y: y ?? windowHeight - height - style.size, width, height, key, style };
-}
-
-// The mouse over the picture, in its own pixels however large it is shown.
-const pointer = {};
-for (const moved of ['mousemove', 'mousedown']) {
-  canvas.addEventListener(moved, event =&gt; {
-    const scale = Math.min(canvas.clientWidth / windowWidth, canvas.clientHeight / windowHeight);
-    pointer.x = (event.offsetX - canvas.clientWidth / 2) / scale + windowWidth / 2;
-    pointer.y = (event.offsetY - canvas.clientHeight / 2) / scale + windowHeight / 2;
-  });
 }
 
 function keyUnder(thing) {

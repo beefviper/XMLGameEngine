@@ -5130,6 +5130,7 @@
           <xs:documentation><![CDATA[a word a person types, once an <ask> wants it; a <word /> in its text shows it, and its live number length counts its letters]]></xs:documentation>
         </xs:annotation>
       </xs:element>
+      <xs:group ref="choiceParts" />
       <xs:element name="sway" minOccurs="0">
         <xs:annotation>
           <xs:documentation><![CDATA[turns back and forth about its pivot by itself, <degrees> either side of its starting heading, there and back every <seconds>: still at the ends, fastest through the middle (a rope, a lamp on a chain); needs a <heading>]]></xs:documentation>
@@ -5249,6 +5250,7 @@
         </xs:annotation>
       </xs:element>
       <xs:element name="think" type="memberThinkType" minOccurs="0" />
+      <xs:group ref="choiceParts" />
     </xs:sequence>
     <xs:attribute name="name" type="xs:NMTOKEN" use="optional" />
   </xs:complexType>
@@ -5286,6 +5288,7 @@
       <xs:element name="velocity" type="partialVector2Type" minOccurs="0" />
       <xs:element name="padding" type="partialVector2Type" minOccurs="0" />
       <xs:element name="variables" type="variablesType" minOccurs="0" />
+      <xs:group ref="choiceParts" />
     </xs:sequence>
     <xs:attribute name="number" type="xs:positiveInteger" use="optional" />
   </xs:complexType>
@@ -5299,6 +5302,7 @@
       <xs:element name="animation" type="animationType" minOccurs="0" maxOccurs="unbounded" />
       <xs:element name="velocity" type="partialVector2Type" minOccurs="0" />
       <xs:element name="variables" type="variablesType" minOccurs="0" />
+      <xs:group ref="choiceParts" />
     </xs:sequence>
     <xs:attribute name="row" type="xs:positiveInteger" use="required" />
     <xs:attribute name="column" type="xs:positiveInteger" use="required" />
@@ -5355,8 +5359,75 @@
           <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="menu" type="menuType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[its members are choices, picked with the arrows, WASD, a pad or the mouse; each says in its <chosen> what it does. The group's live number marked counts which is marked, from 1]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
     </xs:sequence>
   </xs:group>
+  <xs:simpleType name="menuMethodType">
+    <xs:annotation>
+      <xs:documentation>marked: a mark is moved among the choices, and Space, Enter or a pad's A takes the marked one; numbered: each has a number, and its key takes it; turned: one shows at a time, and left and right turn to the next. Left out: marked</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="marked" />
+      <xs:enumeration value="numbered" />
+      <xs:enumeration value="turned" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="menuType">
+    <xs:sequence>
+      <xs:element name="marked" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>how the marked one looks: in another style, or in a look of its own by that name; sound=: heard as the mark moves</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="style" type="xs:NMTOKEN" use="optional" />
+          <xs:attribute name="sprite" type="xs:NMTOKEN" use="optional" />
+          <xs:attribute name="sound" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="pointer" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>an object kept at the left of the marked one</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="method" type="menuMethodType" use="optional" />
+  </xs:complexType>
+  <xs:group name="choiceParts">
+    <xs:annotation>
+      <xs:documentation><![CDATA[What the member of a group with a <menu> does as a choice.]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="dial" type="dialType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[in a <menu>: a number this choice turns, left down and right up between <min> and <max>; taking the choice turns it up too, and round]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="chosen" type="stateCommandsType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[in a <menu>: run as this choice is taken]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:group>
+  <xs:complexType name="dialType">
+    <xs:sequence>
+      <xs:element name="min" type="valueType" />
+      <xs:element name="max" type="valueType" />
+      <xs:element name="step" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>how far each press turns it; left out, 1</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
+  </xs:complexType>
 
   <xs:group name="groupMembers">
     <xs:annotation>

@@ -106,6 +106,7 @@ function open(file, localStorage = browserStorage(), { before = '', changed = sc
     requestFullscreen() { page.document.fullscreenElement = canvas; },
   };
   const pads = [null, null];
+  const over = {}; // where the mouse was last
   const page = {
     AudioContext,
     Path2D,
@@ -159,8 +160,8 @@ function open(file, localStorage = browserStorage(), { before = '', changed = sc
       this.key(code, false);
     },
     // the mouse over a place of the picture, in its own pixels
-    point: (x, y) => tell('mousemove', { offsetX: x / 2, offsetY: y / 2 }),
-    mouse: (button, isDown) => tell(isDown ? 'mousedown' : 'mouseup', { button }),
+    point(x, y) { tell('mousemove', Object.assign(over, { offsetX: x / 2, offsetY: y / 2 })); },
+    mouse: (button, isDown) => tell(isDown ? 'mousedown' : 'mouseup', { ...over, button }),
     click(button) {
       this.mouse(button, true);
       this.mouse(button, false);

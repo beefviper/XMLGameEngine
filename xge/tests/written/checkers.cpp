@@ -91,7 +91,8 @@ TEST_CASE("checkers: one that can jump must, and takes what it jumps over", "[ch
 TEST_CASE("checkers: the only piece that can move is taken up by itself, when asked", "[checkers]")
 {
 	Game game(1);
-	tap(game, Key::J);
+	tap(game, Key::W); // round to the last of the title's lines
+	tap(game, Key::Space);
 	tap(game, Key::Num2);
 	press(game, { 3, 6 });
 	press(game, { 4, 5 });

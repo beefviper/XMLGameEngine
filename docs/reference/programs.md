@@ -67,6 +67,7 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--darkness <name>` | in place of how each [`<darkness>`](pictures.md#darkness) looks, to compare: `smooth`, `bands`, `dither` or `tiles` |
 | `--particles <name>` | in place of how the game's [`<particles>`](pictures.md#particles) fly, to compare: `free`, `table` or `off`, none at all |
 | `--entry <name>` | in place of how each [`<entry>`](input.md#entering-a-word) is entered, to compare: `typed`, `panel` or `turned` |
+| `--menu <name>` | in place of how each [`<menu>`](input.md#menus) is chosen from, to compare: `marked`, `numbered` or `turned` |
 | `--screen <name>` | in place of the game's [`<screen>`](format.md#screen), to compare: `hardware`, `whole`, `changed` or `lines` |
 | `--view <name>` | how every map is shown, to try: `above` (as it is), `fronts`, `leaning`, `isometric` or `slanted` ([ways to show a map](maps.md#ways-to-show-a-map)), in place of the views it has. Only the drawing changes, so the game plays the same |
 | `--measure` | [what each frame takes and does](#what-a-frame-takes), as a table once the play is over. In a window, with `--frames` or with `--playtest` |
@@ -324,6 +325,7 @@ xgecli sapper --generate web-js --search astar          # with that search, what
 | [`<sums>`](format.md#sums) | the table of directions and the rough distance |
 | [`<page method=>`](pictures.md#pages) | both, each page by its own |
 | [`<entry method=>`](input.md#entering-a-word) | all three, and the keyboard on the screen |
+| [`<menu method=>`](input.md#menus) | all three, each menu by its own |
 | [`<particles method=>`](pictures.md#particles) | both; `off` leaves them out |
 | [`<lockstep method=>`](collisions.md#lockstep), [`<shifts>`](timers.md#timers) | all three; and the turns taken |
 

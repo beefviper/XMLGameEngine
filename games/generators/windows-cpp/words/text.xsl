@@ -12,7 +12,7 @@
     xmlns:exsl="http://exslt.org/common"
     exclude-result-prefixes="exsl">
 
-  <xsl:variable name="written" select="$objects[sprite/text[not(page or content/@style)]/*[self::number or self::choose or self::names or self::word[not(ancestor::*[@copies])]]]" />
+  <xsl:variable name="written" select="$objects[parent::group/menu/marked/@style and sprite/text or sprite/text[not(page or content/@style)]/*[self::number or self::choose or self::names or self::word[not(ancestor::*[@copies])]]]" />
   <!-- rows that each show numbers of their own -->
   <xsl:variable name="written-rows" select="$grids[not(ancestor::map)][count(sprite) = 1]/sprite[text/*[self::number or self::word[not(ancestor::*[@copies])] or self::place]]/.." />
 
@@ -35,7 +35,7 @@
       <xsl:when test="($written-rows | $written-looks)[count(. | current()/../..) = 1]"><xsl:if test="ancestor::group[1]/velocity or ancestor::group[1]/position//centered">numbers of a group that is centered, or moves</xsl:if></xsl:when>
       <xsl:when test="ancestor::group and not(ancestor::member)">words in a group, the same for all of it</xsl:when>
       <xsl:when test="ancestor::member and ../../sprite[2] and not(../../../turns)">words that one of a group changes</xsl:when>
-      <xsl:when test="ancestor::member and number">a number one of a group shows</xsl:when>
+      <xsl:when test="ancestor::member and number[starts-with(normalize-space(.), 'self.') or not(contains(., '.'))]">a number one of a group shows</xsl:when>
       <xsl:when test="not(@style) and not(size)">words with no size</xsl:when>
       <xsl:when test="number and ../../velocity">a number that moves</xsl:when>
     </xsl:choose>
@@ -139,10 +139,13 @@
     <xsl:text>);&#10;</xsl:text>
   </xsl:template>
   <xsl:template name="text-style">
+    <xsl:apply-templates select="." mode="marked-style" />
     <xsl:choose>
       <xsl:when test="@style and not(size | color | font)"><xsl:call-template name="style-name"><xsl:with-param name="name" select="@style" /></xsl:call-template></xsl:when>
+      <xsl:when test="ancestor::group[1]/menu/marked/@style">Style<xsl:call-template name="style" /></xsl:when>
       <xsl:otherwise><xsl:call-template name="style" /></xsl:otherwise>
     </xsl:choose>
+    <xsl:if test="ancestor::group[1]/menu/marked/@style">)</xsl:if>
   </xsl:template>
 
   <xsl:template name="write-numbers">

@@ -55,6 +55,7 @@
         <xsl:variable name="it"><xsl:apply-templates select="$owner" mode="called" /></xsl:variable>
         <xsl:call-template name="held-number"><xsl:with-param name="it" select="$it" /><xsl:with-param name="name" select="$field" /></xsl:call-template>
       </xsl:when>
+      <xsl:when test="$field = 'marked' and $menus[@name = substring-before($text, '.')]"><xsl:apply-templates select="$menus[@name = substring-before($text, '.')]" mode="menu-called" />.marked</xsl:when>
       <xsl:when test="$field = 'person' and $owner/parent::group/turns"><xsl:value-of select="concat('Number(people &gt;= ', count($owner/preceding-sibling::member) + 1, ')')" /></xsl:when>
       <xsl:when test="$field = 'speed' and $owner and not($owner[ancestor-or-self::*[count(. | $numbered-speed) = count($numbered-speed)]])">speedOf(<xsl:apply-templates select="$owner" mode="called" />)</xsl:when>
       <xsl:when test="/game/variables/variable[@name = $text]"><xsl:apply-templates select="/game/variables/variable[@name = $text]" mode="called" /><xsl:if test="/game/variables/variable[@name = $text]/@update = 'live'">()</xsl:if></xsl:when>

@@ -345,6 +345,7 @@ namespace xge
 		const UsingSums bySums(game.sumsBy());
 		game.tellStep(seconds);
 		game.asking().passed(seconds, [&](KeyCode key) { return heldKeys.isDown(key); });
+		game.menus().passed(seconds, [&](KeyCode key) { return heldKeys.isDown(key); });
 		if (demoPlaying) { playRecording(demoPlayback, seconds); }
 		else if (replaying) { playRecording(replayPlayback, seconds); }
 		else { step(seconds); }
@@ -700,6 +701,7 @@ namespace xge
 		tellKey(Did::Pressed, key);
 		if (computerPressing) { pressedByComputer.insert(key); }
 		if (asks && askedKey(key)) { return; }
+		if (!asks && !computerPressing && menuKey(key)) { return; }
 		if (!computerPressing) { game.asking().playedBy(key); }
 		pressedInState[index] = game.stateChangeCount();
 		game.typedLetter = key >= KeyCode::A && key <= KeyCode::Z ? static_cast<char>('A' + (static_cast<int>(key) - static_cast<int>(KeyCode::A))) : '\0';
@@ -735,6 +737,25 @@ namespace xge
 		{
 			const std::vector<Command> done = object->kind->action[Object::entryDone];
 			runAsPress(done);
+			syncHeldKeysToState();
+		}
+		return true;
+	}
+
+	// A key of the menu that listens now: the mark moved, a number stepped or
+	// a choice made.
+	bool Engine::menuKey(KeyCode key)
+	{
+		const Menus::Took took = game.menus().press(key);
+		if (!took.key) { return false; }
+		game.asking().playedBy(key);
+		const auto index = static_cast<std::size_t>(key);
+		pressedInState[index] = kNoState;
+		heldCommands[index].clear();
+		if (took.chosen && took.chosen->kind->action.count(Object::choiceChosen) != 0)
+		{
+			const std::vector<Command> chosen = took.chosen->kind->action[Object::choiceChosen];
+			runAsPress(chosen);
 			syncHeldKeysToState();
 		}
 		return true;

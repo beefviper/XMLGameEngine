@@ -101,6 +101,73 @@ So remapping a key is one edit in one state, a key can do different things in di
 - On a map with a [`<view>`](maps.md#keys-and-the-mouse-under-a-view) the mouse points at the ground that is seen there.
 - Every window library reads the mouse and pads; Qt (`xgegui`'s own window) reads the mouse only.
 
+## Menus
+
+A group with a `<menu>` is a list of things to choose from, one of them marked:
+
+```xml
+<group name="choices">
+  <rows>3</rows>
+  <padding><y>30</y></padding>
+  <sprite><text style="plain" /></sprite>
+  <position><x>200</x><y>150</y></position>
+  <menu>
+    <marked style="bright" sound="tick" />
+    <pointer object="hand" />
+  </menu>
+  <row number="1">
+    <sprite><text><content>play</content></text></sprite>
+    <chosen><push state="playing" /></chosen>
+  </row>
+  <row number="2">
+    <sprite><text><content>level:</content><number>tower.level</number></text></sprite>
+    <dial variable="tower.level"><min>1</min><max>9</max></dial>
+  </row>
+  <row number="3">
+    <sprite><text><content>how to play</content></text></sprite>
+    <chosen><push state="help" /></chosen>
+  </row>
+</group>
+```
+
+| On the group | |
+|---|---|
+| `<menu method="">` | how one chooses: [three ways](#three-ways-to-choose) |
+| `<marked style="bright" />`, or `sprite="lit"` | how the marked one looks: its text or bitmap in another style, or another of its looks |
+| `<marked sound="tick" />` | what is heard as the mark moves or a dial turns |
+| `<pointer object="hand" />` | an object of the state's, kept beside the marked one, and not shown while the menu does not listen |
+
+| On a row, column, cell or member, or on the group for all of them | |
+|---|---|
+| `<chosen>` | what is done when it is chosen: the commands a key may have |
+| `<dial variable="tower.level">` with `<min>`, `<max>`, and a `<step>` that is not 1 | left and right turn that number, to its ends; choosing it goes a step on, and from the last round to the first |
+
+**The keys** need not be said:
+
+| | |
+|---|---|
+| W, S, up, down, a pad's too | the mark goes to the choice above or below, round and round; held, it goes on |
+| A, D, left, right | turns the marked one's dial. In a menu of several columns, goes to the choice beside |
+| space, enter, a pad's A | chooses |
+| the mouse | marks what it comes over, and the left button chooses it |
+
+These are the menu's while it listens, and not the game's. Every other key is the game's as always, so a title can have 1 and 2 too.
+
+- **It listens while its state is the one played.** A menu under a menu is a state pushed over it, and back is a `<pop />`. It is found again as it was left; a new game marks the first.
+- **Of two menus in a state,** the first written listens, until [`<ask object="other" />`](commands.md#typing) names another.
+- **A choice out of play is passed over:** one `<waiting />`, or gone by a `<die />`.
+- **`choices.marked`** is the number of the marked one, counted along the rows from 1. It can be read and set.
+
+### Three ways to choose
+
+| `method=` | |
+|---|---|
+| `marked`, or none | all are shown, and a mark moves among them |
+| `numbered` | each has a number before its words, whose key chooses it at once. Nothing is marked |
+| `turned` | one is shown at a time, where the first is, between `<` and `>`; left and right turn to the next, up and down turn a dial |
+
+`xgecli --menu numbered` makes every menu choose that way, to compare.
+
 ## Held keys and state changes
 
 - **A held `<move>`** gives a velocity while the key is down. Up and Down held together cancel, and two axes make a diagonal. A key on one axis leaves the other alone: walking does not stop a fall.

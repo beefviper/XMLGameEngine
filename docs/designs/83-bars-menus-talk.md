@@ -1,6 +1,6 @@
 # Bars, menus and talk
 
-**Status:** Bars are built, in the engine and both generators ([use](../reference/pictures.md#bars)). The rest is in [the plan](../plan.md#i-bars-menus-and-talk).
+**Status:** [Bars](../reference/pictures.md#bars) and [menus](../reference/input.md#menus) are built, in the engine and both generators. The rest is in [the plan](../plan.md#i-bars-menus-and-talk).
 
 What a player reads off the screen and picks from it was made by tricks: Junk Storm's fuel gauge was a green strip, a black cover slid over it, a timer that moved the cover ten times a second and two numbers for the sum.
 
@@ -30,3 +30,19 @@ Many engines keep the interface apart from the game: a tree of boxes with its ow
 Left out is a bar that runs after its number, as the yellow behind the red in a fighting game: two bars over each other do it, one of them on a number that follows slowly.
 
 The engine makes a bar's picture afresh when its end moves by a pixel or its paint changes, and keeps it between. Every window library then shows a picture as any other. The programs written out cut as they draw instead, which a canvas and SFML can both do, and come out the same to the pixel.
+
+## Menus
+
+Checkers had three options on its title, each with a letter to remember. What made a menu of it before was a mark moved by the game: a number, four keys, and a look for every line in every place the mark could be.
+
+- **A group already is a list,** in rows or columns, with what its members share said once. `<menu>` says only that one of them is marked.
+- **The keys are the menu's own.** Every game wants the same ones, and a game that forgets the pad or the mouse is a game half its players cannot start. They are taken from the game while the menu listens, as a [typed word](81-typing.md) takes its keys, so a title with a demo or a ship behind the menu does not move by mistake.
+- **1, 2 and 0 stay.** Who knows the shipped games presses them without reading. A menu on a title is for what is not learned: options.
+- **A dial is a choice,** not a control beside one. Left and right suit it in a list, where they have nothing else to do, and choosing it goes round, for who has one button.
+- **No word for a menu under a menu.** A state pushed over another is one, and the one below is as it was left.
+- **The mouse marks as it moves,** not where it lies: one that lies on the third line would else hold the mark there against the keys.
+- **`marked` is a number of the group's,** so what is chosen from a grid of forty is one `<chosen>` on the group that reads it, not forty.
+
+Three ways to choose are there because three were used. A number beside each line is the oldest and the quickest, and needs no mark drawn; one line at a time suits a small screen and two buttons.
+
+Left out: a list longer than its place, which slides, comes with [a box to look through](57-ideas.md#a-box-to-look-through); and a ring of choices, which no game here has asked for.

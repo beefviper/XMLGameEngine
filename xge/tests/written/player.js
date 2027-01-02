@@ -260,6 +260,7 @@ function numberOf({ its, thing }, variable) {
   if (variable === 'covered' && thing.map) return Number(piecesOnMaps().some(other => other !== thing && other.column === thing.column && other.row === thing.row));
   if (isThere('taking') && has(thing) && variable === 'lead') return has(thing)[0]?.suit ?? 0;
   if (isThere('taking') && has(thing) && variable === 'winner') return page.at('players').indexOf(page.at('taking')(thing)?.by) + 1;
+  if (variable === 'marked' && its.menu) return page.at(its.menu).marked;
   if (variable === 'laidoff') return page.at('laidOff')(thing, holders().find(each => 'deadwood' in each && each !== thing));
   if (variable === 'calling') return Number(page.at('isCalling')(thing));
   if (variable === 'repeats') return page.at('repeats');
@@ -362,7 +363,8 @@ const told = {
   rows(map, ...lines) { rows[map] = lines; },
   press(button) { return press(button, true); },
   release(button) { return press(button, false); },
-  point(x, y) { page.point(Number(x), Number(y)); },
+  // words have a size once they are drawn
+  point(x, y) { page.draw(); page.point(Number(x), Number(y)); },
   stick(pad, x, y) {
     const [number, second] = pad.split('.');
     const its = pads[number];

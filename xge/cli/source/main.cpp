@@ -9,6 +9,7 @@
 #include "generate.h"
 #include "report.h"
 #include "game/game.h"
+#include "game/menus.h"
 #include "game/random.h"
 #include "load/xml.h"
 #include "engine/engine.h"
@@ -62,6 +63,7 @@ int main(int argc, char* argv[])
 		xge::giveDarkWay(options.darkness);
 		xge::giveParticleWay(options.particles);
 		xge::giveEntryWay(options.entry);
+		xge::giveMenuWay(options.menu);
 		xge::giveView(options.view);
 
 		// The games folder (descriptions/ and assets/) is looked for in the
@@ -212,6 +214,7 @@ int main(int argc, char* argv[])
 		request.darkness = options.darkness;
 		request.particles = options.particles;
 		request.entry = options.entry;
+		request.menu = options.menu;
 		request.generators = base / "generators";
 		request.dataFolder = base;
 		request.engineFolder = XGE_ENGINE_FOLDER;
