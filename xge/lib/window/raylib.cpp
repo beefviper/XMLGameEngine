@@ -156,12 +156,12 @@ namespace xge
 		ToggleFullscreen();
 	}
 
-	std::vector<std::pair<KeyCode, bool>> RaylibWindow::pollEvents()
+	std::vector<KeyChange> RaylibWindow::pollEvents()
 	{
 		// Raylib reads the keys itself at the end of EndDrawing(); calling
 		// PollInputEvents() too would read them twice and lose presses. So
 		// each key is compared with how it was at the last call.
-		std::vector<std::pair<KeyCode, bool>> events;
+		std::vector<KeyChange> events;
 
 		for (const auto& [rayKey, code] : keyTable)
 		{
@@ -172,6 +172,10 @@ namespace xge
 				keyWasDown[static_cast<std::size_t>(rayKey)] = down;
 				events.emplace_back(code, down);
 			}
+		}
+		for (int character = GetCharPressed(); character > 0; character = GetCharPressed())
+		{
+			addTyped(events, static_cast<std::uint32_t>(character));
 		}
 
 		return events;

@@ -182,11 +182,6 @@
         <xs:documentation>a live number: an owner.variable stays up to date as it changes</xs:documentation>
       </xs:annotation>
     </xs:element>
-    <xs:element name="letter" type="valueType">
-      <xs:annotation>
-        <xs:documentation>a number shown as a letter, 0 is A and 25 is Z, live the same way</xs:documentation>
-      </xs:annotation>
-    </xs:element>
     <xs:element name="choose" type="chooseWordType">
       <xs:annotation>
         <xs:documentation>one of its words, picked by a number (0 the first), live the same way</xs:documentation>
@@ -194,7 +189,12 @@
     </xs:element>
     <xs:element name="word" type="emptyType">
       <xs:annotation>
-        <xs:documentation><![CDATA[the object's word (its <words>), only the letters still to type]]></xs:documentation>
+        <xs:documentation><![CDATA[the word the object holds (its <entry> or <words>); of one a <type> is at, only the letters still to type]]></xs:documentation>
+      </xs:annotation>
+    </xs:element>
+    <xs:element name="place" type="emptyType">
+      <xs:annotation>
+        <xs:documentation><![CDATA[which member of its <group> the object is, 1 the first: its place in a table]]></xs:documentation>
       </xs:annotation>
     </xs:element>
     </xs:choice>
@@ -3088,10 +3088,11 @@
       </xs:element>
       <xs:element name="copy">
         <xs:annotation>
-          <xs:documentation>copy: the variable into= takes the number variable= holds now (both owner.variable)</xs:documentation>
+          <xs:documentation>copy: the variable into= takes the number variable= holds now (both owner.variable), or the object into= the word the object word= holds</xs:documentation>
         </xs:annotation>
         <xs:complexType>
-          <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
+          <xs:attribute name="variable" type="xs:NMTOKEN" use="optional" />
+          <xs:attribute name="word" type="xs:NMTOKEN" use="optional" />
           <xs:attribute name="into" type="xs:NMTOKEN" use="required" />
           <xs:attributeGroup ref="whoAttribute" />
         </xs:complexType>
@@ -3133,11 +3134,19 @@
       </xs:element>
       <xs:element name="rank">
         <xs:annotation>
-          <xs:documentation>rank: the entry variable= is of goes into the group into= (the best first), in place by that variable</xs:documentation>
+          <xs:documentation>rank: the entry variable= is of goes into the group into= (the best first), in place by that variable; its word goes along</xs:documentation>
         </xs:annotation>
         <xs:complexType>
           <xs:attribute name="variable" type="xs:NMTOKEN" use="required" />
           <xs:attribute name="into" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ask">
+        <xs:annotation>
+          <xs:documentation><![CDATA[ask: a word is typed into object= from now on (its <entry>), from its first letter; the keys that type are its own until it is done]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
         </xs:complexType>
       </xs:element>
       <xs:element name="play">
@@ -4050,6 +4059,57 @@
     </xs:attribute>
   </xs:complexType>
 
+  <xs:simpleType name="entryMethodType">
+    <xs:annotation>
+      <xs:documentation>panel: picked on the engine's own keyboard, always; turned: each letter turned up and down in its place; left out, typed, and on the engine's own keyboard when it was asked for with a pad or the mouse</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="panel" />
+      <xs:enumeration value="turned" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="entryType">
+    <xs:sequence>
+      <xs:element name="most" type="valueType">
+        <xs:annotation>
+          <xs:documentation>how many letters it takes; turned, how many it has</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <!-- what may be typed -->
+      <xs:element name="letters" type="emptyType" minOccurs="0" />
+      <xs:element name="capitals" type="emptyType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>capital letters; a small one typed becomes one</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="digits" type="emptyType" minOccurs="0" />
+      <xs:element name="spaces" type="emptyType" minOccurs="0" />
+      <xs:element name="keyboard" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>the engine's own keyboard: its letters' style, the text's left out, and its top left, the middle of the window's foot left out</xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="position" minOccurs="0">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="x" type="valueType" minOccurs="0" />
+                  <xs:element name="y" type="valueType" minOccurs="0" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="style" type="xs:NMTOKEN" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="done" type="stateCommandsType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>run once the word is done: Enter, or OK on the engine's own keyboard</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="method" type="entryMethodType" use="optional" />
+  </xs:complexType>
   <xs:complexType name="actionType">
     <xs:annotation>
       <xs:documentation><![CDATA[A named thing an object can do, run by a <trigger>.]]></xs:documentation>
@@ -4823,6 +4883,11 @@
             <xs:element name="word" type="xs:string" maxOccurs="unbounded" />
           </xs:sequence>
         </xs:complexType>
+      </xs:element>
+      <xs:element name="entry" type="entryType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[a word a person types, once an <ask> wants it; a <word /> in its text shows it, and its live number length counts its letters]]></xs:documentation>
+        </xs:annotation>
       </xs:element>
       <xs:element name="sway" minOccurs="0">
         <xs:annotation>

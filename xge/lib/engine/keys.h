@@ -7,6 +7,7 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -117,6 +118,23 @@ namespace xge
 	// Every name keyCodeFromString() knows, for the loader to say what there
 	// is when a game names another.
 	std::vector<std::string> keyNames();
+
+	// What a window says of its keys: one went down or came up, or a
+	// character was typed, which no key has for its own on every keyboard.
+	struct KeyChange
+	{
+		KeyChange(KeyCode changed, bool down) noexcept : key(changed), pressed(down) {}
+		explicit KeyChange(char character) noexcept : typed(character) {}
+		bool operator==(const KeyChange&) const = default;
+
+		KeyCode key{ KeyCode::Unknown };
+		bool pressed{ false };
+		char typed{ '\0' };
+	};
+
+	// A character typed, by its Unicode number, after the key that typed it.
+	// Only those of ASCII that are seen, and the space: what an <entry> takes.
+	void addTyped(std::vector<KeyChange>& changes, std::uint32_t character);
 
 	// Which keys are down. A held key repeats as press events on some window
 	// libraries; only the first counts, so a game hears each key go down

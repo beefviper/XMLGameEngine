@@ -26,6 +26,7 @@
       substring(' screenPen reaches sketch note sketches sketchOf overlap redraw within repeat limits shownWhole showings leaveOut rowsShown showFrame sketchesBefore changesSince isSame looksSame ', 1, 999 * boolean(/game/screen)),
       substring(' particles flying within cloudOf howMany wayOf facedBy given throwSome burst breakUp colorIn ageParticles runStreams along wentTo dotsOf drawWithParticles drawCloud ', 1, 999 * boolean(/game/particles)),
       substring(' writePage turnPages turnPage alike setPages wordsOf across firstLines bestLines fontOf wide lineOf tallness readOn ', 1, 999 * boolean(//text[page or paragraph or content/@style])),
+      substring(' capitals smalls digits asking byButtons ask asked askedKey letterBy isDone waysOfKeys wayOfKey goOn passAsking keepGoing turningKey turnLetter typingKey typeLetter keysAcross keysOn moveKey pickKey drawAsking keyboardPlace pointer keyUnder drawKeyboard ', 1, 999 * boolean(//entry)),
       substring(' nightCell night nightPen drawInItsDark fallDark shine beamOf isInBeam burning flickerNow coarsen dotOrder drawFaintly ', 1, 999 * boolean(//darkness or //opacity or //light/angle)),
       substring(' waves recorded bent drawn rattled plucked movedOn ', 1, 999 * boolean($made)),
       substring(' outlines standing goesOnFrom joinWalls waysRound drawWall pictureFor paintTile inwardIn colorAt ', 1, 999 * boolean($outlines)),
@@ -57,6 +58,7 @@
     <xsl:choose>
       <xsl:when test="$name = 'velocity.x'">velocityX</xsl:when>
       <xsl:when test="$name = 'velocity.y'">velocityY</xsl:when>
+      <xsl:when test="$name = 'length' and $wordy and not(//objects//variable/@name = $name)">word.length</xsl:when>
       <xsl:when test="$bodies and ($name = 'resting' or $name = 'struck') and not(//objects//variable/@name = $name)"><xsl:value-of select="concat('body.', $name)" /></xsl:when>
       <xsl:when test="$ties and ($name = 'pull' or $name = 'tied') and not(//objects//variable/@name = $name)"><xsl:value-of select="concat('tie.', $name)" /></xsl:when>
       <xsl:otherwise><xsl:call-template name="camel"><xsl:with-param name="name" select="$name" /></xsl:call-template></xsl:otherwise>

@@ -105,7 +105,7 @@ namespace xge
 
 		// Every key that changed since the last call. A close request closes
 		// the window; callers check isOpen().
-		virtual std::vector<std::pair<KeyCode, bool>> pollEvents() = 0;
+		virtual std::vector<KeyChange> pollEvents() = 0;
 
 		// What the mouse and the gamepads are doing now, asked for once a
 		// frame after pollEvents (Engine::handleControls makes presses of

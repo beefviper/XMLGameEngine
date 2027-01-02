@@ -30,7 +30,7 @@ namespace
 	public:
 		bool isOpen() const override { return true; }
 		void close() override {}
-		std::vector<std::pair<xge::KeyCode, bool>> pollEvents() override { return {}; }
+		std::vector<xge::KeyChange> pollEvents() override { return {}; }
 		void clear(const std::string& colorName) override { (void)colorName; }
 		void display() override {}
 

@@ -734,10 +734,6 @@ TEST_CASE("a state from= that cannot be made stops the load", "[scenes][states]"
 		fails(gameXml("<state name=\"youwin\" from=\"gameover\" />"
 			"<state name=\"gameover\">" + kSpace + "</state>"), "from=\"gameover\" names no state before it");
 	}
-	SECTION("a state of its own with no <inputs>")
-	{
-		fails(gameXml("<state name=\"youwin\" />"), "missing <inputs>");
-	}
 	SECTION("half a position on an object of its own")
 	{
 		fails(gameXml("<state name=\"youwin\"><objects><object name=\"rock\"><sprite><rectangle><width>10</width><height>10</height></rectangle></sprite>"

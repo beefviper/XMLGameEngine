@@ -133,6 +133,7 @@
       <xsl:when test="$part = 'width'">size.x</xsl:when>
       <xsl:when test="$part = 'height'">size.y</xsl:when>
       <xsl:when test="$part = 'untyped' and words">word.size()</xsl:when>
+      <xsl:when test="$part = 'length' and count((. | parent::group) | $wordy) = count($wordy)">length()</xsl:when>
       <xsl:when test="($part = 'angle' or $part = 'reach') and (. | parent::group)/sight"><xsl:value-of select="$part" /></xsl:when>
       <xsl:when test="($part = 'resting' or $part = 'struck') and (. | ancestor::group)/body"><xsl:value-of select="concat('body->', $part)" /></xsl:when>
       <xsl:when test="($part = 'pull' or $part = 'tied') and tie"><xsl:value-of select="concat('tie->', $part)" /></xsl:when>
@@ -166,6 +167,7 @@
         <xsl:variable name="from" select="substring-before(//rank[@into = $owner/@name]/@variable, '.')" />
         <xsl:apply-templates select="$objects[@name = $from]/variables/variable[@name = $name]" mode="is-count"><xsl:with-param name="asked" select="$asked | ." /></xsl:apply-templates>
       </xsl:when>
+      <xsl:when test="concat($owner/@name, '.', $name) = //rank/@variable and not($changes or * or contains(., '.') or string(number(.)) = 'NaN')">yes</xsl:when>
       <xsl:when test="count(. | $asked) = count($asked) or $owner/kinds and not($changes or $owner/kinds/variable[contains(., '.') or string(number(.)) = 'NaN'])">yes</xsl:when>
       <!-- of what piles hold, and how many are sent: whole when all it is ever told is -->
       <xsl:when test="($owner[count(. | $seen-pack) = count($seen-pack)][$accepting or $counting/atmost] or $read[self::send or self::most]) and not(($same | $same/ancestor::group//variables/variable[@name = $name] | $changes)[* or contains(., '.') or string(number(.)) = 'NaN'])">yes</xsl:when>

@@ -93,12 +93,11 @@ at('dragonfly.score = 90; dragonfly.lives = 1; dragonflyLose(dragonfly)');
 wait(1.3);
 
 // the second is out: its letters go in the table, and the first plays on
-assert.ok(stateIs('initial1'));
-assert.equal(at('entry.score'), 90);
+assert.ok(stateIs('naming'));
+assert.equal(at('initials.score'), 90);
 tap('KeyW');
 tap('KeyW');
 tap('Space');
-assert.ok(stateIs('initial2'));
 tap('KeyS');
 tap('KeyD');
 tap('Space');
@@ -113,7 +112,7 @@ wait(2.1);
 // and the first out too: a better score goes above, and there is a new game
 at('dragonfly.lives = 1; dragonflyLose(dragonfly)');
 wait(1.3);
-assert.ok(stateIs('initial1'));
+assert.ok(stateIs('naming'));
 tap('Space');
 tap('Space');
 tap('Space');

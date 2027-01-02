@@ -27,7 +27,7 @@
       <xsl:when test="ancestor::*[self::object][collisions]">as a page, that something can touch</xsl:when>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="paragraph/*[self::letter or self::choose or self::word]" mode="knows">in a paragraph</xsl:template>
+  <xsl:template match="paragraph/*[self::choose or self::word or self::place]" mode="knows">in a paragraph</xsl:template>
   <xsl:template match="paragraph/number[*[not(self::self or self::scene)]]" mode="knows" priority="2">worked out in the text</xsl:template>
   <xsl:template match="object[sprite/text[page or paragraph or content/@style]]/variables/variable[contains(' page pages unread reading paper ', concat(' ', @name, ' '))]" mode="knows" priority="5">named as a field of its own</xsl:template>
 
@@ -51,7 +51,7 @@
   <xsl:template name="page-pieces">
     <xsl:param name="it" />
     <xsl:variable name="mark"><xsl:choose><xsl:when test="*[not(self::content or self::page or self::size or self::color or self::font)]">`</xsl:when><xsl:otherwise>'</xsl:otherwise></xsl:choose></xsl:variable>
-    <xsl:variable name="pieces" select="content | number | letter | choose | word" />
+    <xsl:variable name="pieces" select="content | number | choose | word | place" />
     <xsl:for-each select="$pieces">
       <xsl:variable name="at" select="position()" />
       <xsl:variable name="begins" select="$at = 1 or not(string($pieces[$at - 1]/@style) = string(@style))" />

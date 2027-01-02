@@ -132,7 +132,7 @@ A `Window` (`window/window.h`) is everything a window library adds. It must:
 3. **Make ready** each object's pictures in `init()`, and again when `drawn.visualDirty` is set (`prepare()`), then clear it: `Window` does this, and calls `ready(shown)` for each. Sizes are the game's own (`Object::pictureSize`), never the window's.
 4. **Keep one texture a picture** (`Window::Textures`), by its `PictureId` from the game's `Resources`, however many objects show it. It is made again only when the picture's `version()` changes, and let go when the game lets go of the picture. When `pictureScale()` changes, objects that are `drawnAtScale()` are asked for again.
 5. **Show what it is given** (`show(shown)`), after `clear()` with the background colour and before `display()`. A `Shown` is a picture, its top left and its size in the game's pixels, turned clockwise about its middle by `degrees`, mirrored left to right if `flipped`, its colours times `tint` (whose alpha is the opacity), laid over what is there or, if it `multiplies`, each color of what is there times its own (the [dark](pictures.md#darkness) comes so), smoothed if `smooth` and hard edged if not. `cornersOf(shown)` gives the four corners for a library that takes those.
-6. **Report keys** that went down or up since the last call (`pollEvents()`), as `KeyCode`s, and close itself when asked to.
+6. **Report keys** that went down or up since the last call (`pollEvents()`), as `KeyCode`s, and, where the system says so, each character typed (`KeyChange::typed`), after the key that types it and again while that is held; and close itself when asked to.
 7. **Report the mouse and pads** (`controls()`), the mouse in the game's own pixels; a library without them reports nothing.
 8. **Say its size** (`fit()`): how many of its pixels show one of the game's now, and start `pictureScale()` at that when it opens.
 
@@ -238,6 +238,7 @@ Design: [build-and-layout](../designs/51-build-and-layout.md).
 | | `game/goals.*` | what a game's player wants, read from how it is written: the lives kept, the score raised, the states that lose one (`goalsOf`, `Game::goals()`); `Game::Snapshot`, the whole game kept and put back while a computer tries moves |
 | | `game/senses.cpp` | [noticing](states.md#noticing): the test of a `<sight>` and its cone drawn, noises heard, the place kept in mind |
 | | `game/cells.*` | maps of cells and board games (`CellMaps`, `Game::cellMaps()`) |
+| | `game/asking.*` | a [word entered](input.md#entering-a-word): whose, what each key does to it, the cursor and the engine's own keyboard (`Game::asking()`) |
 | | `game/holders.*` | cards in holders and hands (`Holders`, `Game::holders()`) |
 | | `game/players.*`, `game/sounds.*` | players as a group taking turns (`Players`); the sounds asked for and looping, which `Engine` plays (`Sounds`) |
 | | `game/think.*` | the board-game search (`Thinker`). The game holds one of each of these, and they read it through its public functions |

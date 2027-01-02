@@ -256,9 +256,9 @@ namespace xge
 		return controls;
 	}
 
-	std::vector<std::pair<KeyCode, bool>> SDL2Window::pollEvents()
+	std::vector<KeyChange> SDL2Window::pollEvents()
 	{
-		std::vector<std::pair<KeyCode, bool>> events;
+		std::vector<KeyChange> events;
 
 		SDL_Event event;
 		while (SDL_PollEvent(&event))
@@ -278,6 +278,10 @@ namespace xge
 				{
 					events.emplace_back(code, event.type == SDL_KEYDOWN);
 				}
+			}
+			else if (event.type == SDL_TEXTINPUT)
+			{
+				for (const char* byte = event.text.text; *byte != '\0'; ++byte) { addTyped(events, static_cast<unsigned char>(*byte)); }
 			}
 		}
 

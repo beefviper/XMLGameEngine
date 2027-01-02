@@ -15,9 +15,9 @@
     exclude-result-prefixes="exsl files">
 
   <xsl:template match="game/styles | styles/style | style/@name | style/size | style/color | style/font | text/font" mode="knows" />
-  <xsl:template match="sprite/text | text/@style | text/size | text/color | text/content | text/number | text/letter" mode="knows" />
+  <xsl:template match="sprite/text | text/@style | text/size | text/color | text/content | text/number | text/place" mode="knows" />
   <xsl:template match="sprite/text[not(@style) and not(size)]" mode="knows" priority="2">with no size and no style</xsl:template>
-  <xsl:template match="text/*[self::number or self::letter][*[not(self::self or self::scene)]]" mode="knows" priority="2">worked out in the text</xsl:template>
+  <xsl:template match="text/number[*[not(self::self or self::scene)]]" mode="knows" priority="2">worked out in the text</xsl:template>
   <xsl:template match="*[self::object or self::group][collisions]/sprite/text | *[self::object or self::group][collisions]/member/sprite/text" mode="knows" priority="3"><xsl:if test="not(ancestor::group[1]/@copies or ancestor::map/cells)">that something can touch</xsl:if></xsl:template>
   <!-- one made while the game runs is measured as it is made -->
   <xsl:variable name="measured" select="$kinds[@copies][collisions or words][sprite/text]" />
@@ -126,16 +126,15 @@
     <xsl:param name="it" />
     <xsl:variable name="mark">
       <xsl:choose>
-        <xsl:when test="choose and count(content | number | letter | choose | word) = 1" />
-        <xsl:when test="word and count(content | number | letter | choose | word) = 1" />
-        <xsl:when test="number or letter or choose or word">`</xsl:when>
+        <xsl:when test="choose and count(content | number | choose | word | place) = 1" />
+        <xsl:when test="word and count(content | number | choose | word | place) = 1" />
+        <xsl:when test="number or choose or word or place">`</xsl:when>
         <xsl:otherwise>'</xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <xsl:value-of select="$mark" />
-    <xsl:for-each select="content | number | letter | choose | word">
-      <!-- but letters are a word together -->
-      <xsl:if test="position() &gt; 1 and not(self::letter and preceding-sibling::*[1][self::letter])"><xsl:text> </xsl:text></xsl:if>
+    <xsl:for-each select="content | number | choose | word | place">
+      <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
       <xsl:apply-templates select="." mode="piece"><xsl:with-param name="it" select="$it" /><xsl:with-param name="mark" select="$mark" /></xsl:apply-templates>
     </xsl:for-each>
     <xsl:value-of select="$mark" />
@@ -148,15 +147,19 @@
     <xsl:choose>
       <!-- of the one of a group that shows it -->
       <xsl:when test="self and $it != ''">
-        <xsl:value-of select="concat(substring('${letterOf(', 1, 2 + 9 * boolean(self::letter)), $it, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(self)" /></xsl:call-template><xsl:value-of select="concat(substring(')', 1, number(boolean(self::letter))), '}')" />
+        <xsl:value-of select="concat('${', $it, '.')" /><xsl:call-template name="field-name"><xsl:with-param name="name" select="normalize-space(self)" /></xsl:call-template><xsl:text>}</xsl:text>
       </xsl:when>
-      <xsl:when test="self::letter"><xsl:text>${letterOf(</xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>)}</xsl:text></xsl:when>
+      <!-- which one of its group it is -->
+      <xsl:when test="self::place">
+        <xsl:text>${</xsl:text><xsl:apply-templates select="ancestor::group[1]" mode="called" /><xsl:text>.indexOf(</xsl:text>
+        <xsl:value-of select="$it" /><xsl:if test="$it = ''"><xsl:apply-templates select="ancestor::group[1]" mode="one" /></xsl:if><xsl:text>) + 1}</xsl:text>
+      </xsl:when>
       <xsl:when test="self::choose">
         <xsl:if test="$mark != ''">${</xsl:if><xsl:text>oneOf([</xsl:text>
         <xsl:for-each select="word"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:text>'</xsl:text><xsl:call-template name="quoted"><xsl:with-param name="text" select="normalize-space(.)" /><xsl:with-param name="marks" select="concat('\', &quot;'&quot;)" /></xsl:call-template><xsl:text>'</xsl:text></xsl:for-each>
         <xsl:text>], </xsl:text><xsl:apply-templates select="by" mode="value" /><xsl:text>)</xsl:text><xsl:if test="$mark != ''">}</xsl:if>
       </xsl:when>
-      <xsl:when test="self::word"><xsl:if test="$mark != ''">${</xsl:if><xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="one" />.word<xsl:if test="$mark != ''">}</xsl:if></xsl:when>
+      <xsl:when test="self::word"><xsl:if test="$mark != ''">${</xsl:if><xsl:value-of select="$it" /><xsl:if test="$it = '' or ancestor::*[@copies]"><xsl:apply-templates select="ancestor::*[self::object or self::group][1]" mode="one" /></xsl:if>.word<xsl:if test="$mark != ''">}</xsl:if></xsl:when>
       <xsl:when test="self::number"><xsl:text>${</xsl:text><xsl:apply-templates select="." mode="value" /><xsl:text>}</xsl:text></xsl:when>
       <xsl:otherwise>
         <xsl:variable name="first" select="substring(normalize-space(.), 1, 1)" />
@@ -218,14 +221,6 @@
   </xsl:template>
 
   <xsl:template name="writing">
-    <xsl:if test="$texts/letter">
-      <xsl:text>
-// A number as a letter: 0 is A and 25 Z, and then A again.
-function letterOf(number) {
-  return String.fromCharCode(65 + (Math.trunc(number) % 26 + 26) % 26);
-}
-</xsl:text>
-    </xsl:if>
     <xsl:if test="$texts/choose">
       <xsl:text>
 // One of some words, the first for 0 and the last for any more than there are.

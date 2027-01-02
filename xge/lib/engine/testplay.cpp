@@ -7,6 +7,7 @@
 
 #include "engine/keys.h"
 #include "engine/played.h"
+#include "game/asking.h"
 #include "game/game.h"
 #include "game/random.h"
 #include "load/check.h"
@@ -129,6 +130,7 @@ namespace xge
 				switch (each.kind)
 				{
 				case TestStep::Kind::Tap: tap(buttonOf(each), each.times); break;
+				case TestStep::Kind::Type: type(each.name); break;
 				case TestStep::Kind::Press: it.press(buttonOf(each)); break;
 				case TestStep::Kind::Release: it.release(buttonOf(each)); break;
 				case TestStep::Kind::Point:
@@ -145,6 +147,19 @@ namespace xge
 				case TestStep::Kind::Repeat: repeat(each); break;
 				case TestStep::Kind::Condition: run(whatIsWrong(each.asked.front()).empty() ? each.steps : each.otherwise); break;
 				default: expect(each); break;
+				}
+			}
+
+			// Each character by its key, a capital with Shift held.
+			void type(const std::string& text)
+			{
+				const std::string shift = keyCodeToString(KeyCode::LShift);
+				for (const char each : text)
+				{
+					const bool capital = each >= 'A' && each <= 'Z';
+					if (capital) { it.press(shift); }
+					tap(keyCodeToString(*keyTyping(each)), 1);
+					if (capital) { it.release(shift); }
 				}
 			}
 

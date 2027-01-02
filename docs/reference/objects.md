@@ -49,6 +49,7 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<hidden />` | in play but never drawn: an exit, a trigger zone |
 | `<most>` | how many [copies](#spawn-and-despawn) may be out at once |
 | `<words>` | `<word>`s it may hold, one drawn as it comes into play, for [typing](commands.md#typing) |
+| `<entry>` | its word is entered by who plays, when `<ask>`ed for: how many letters, which, how, and what is done with it ([entering a word](input.md#entering-a-word)) |
 | `<collisions>` | how and what it touches ([collisions](collisions.md)). Written, it is on unless it says `<off />`; `<collisions />` alone is something others touch |
 | `<hears class="hero">` | what it does when a [noise](states.md#noises) reaches it |
 | `<actions>` | named `<action>`s that a key or a rule runs |

@@ -1255,6 +1255,7 @@ namespace xge
 		into.fullscreenAsked = fullscreenAsked;
 		into.people = people;
 		into.typedLetter = typedLetter;
+		into.asking = askingNow.kept();
 		into.rulePace = rulePace;
 		into.takeOwed = cellMapping.takeOwed;
 		into.itemWait = itemHolders.itemWait;
@@ -1304,6 +1305,7 @@ namespace xge
 		fullscreenAsked = from.fullscreenAsked;
 		people = from.people;
 		typedLetter = from.typedLetter;
+		askingNow.goBackTo(from.asking);
 		rulePace = from.rulePace;
 		cellMapping.takeOwed = from.takeOwed;
 		itemHolders.itemWait = from.itemWait;
@@ -1488,6 +1490,7 @@ namespace xge
 				number << std::setprecision(std::numeric_limits<float>::max_digits10) << value;
 				out << "    <variable name=\"" << name << "\">" << number.str() << "</variable>\n";
 			}
+			if (const Object::Word* word = objectParts.words.find(object.id)) { out << "    <word>" << word->word << "</word>\n"; }
 			out << "  </object>\n";
 		}
 		out << "</kept>\n";
@@ -1578,6 +1581,7 @@ namespace xge
 		// program has none).
 		static const std::regex objectLine{ R"line(^\s*<object name="([^"]*)"(?: sprite="([^"]*)")?>\s*$)line" };
 		static const std::regex variableLine{ R"line(^\s*<variable name="([^"]*)">([^<]*)</variable>\s*$)line" };
+		static const std::regex wordLine{ R"line(^\s*<word>([A-Za-z0-9 ]*)</word>\s*$)line" };
 
 		Object* object = nullptr;
 		std::string line;
@@ -1595,6 +1599,7 @@ namespace xge
 					if (look != object->looks.all().end()) { object->showLook(static_cast<std::size_t>(look - object->looks.all().begin())); }
 				}
 			}
+			else if (object && std::regex_match(line, match, wordLine)) { giveWord(*object, match[1].str()); }
 			else if (object && std::regex_match(line, match, variableLine))
 			{
 				const auto variable = object->variable.findText(match[1].str());
@@ -1640,10 +1645,18 @@ namespace xge
 			return;
 		}
 
+		// Its word goes along, to a table that shows words.
+		const auto takeWord = [&](Object& object, const Object& of)
+		{
+			const Object::Word* const word = objectParts.words.find(of.id);
+			if (word && objectParts.words.has(object.id)) { giveWord(object, word->word); }
+		};
 		for (auto below = places.end() - 1; below != place; --below)
 		{
 			(*below)->variable = (*(below - 1))->variable;
+			takeWord(**below, **(below - 1));
 		}
+		takeWord(**place, *from);
 		for (auto& [name, value] : (*place)->variable)
 		{
 			if (const auto given = from->variable.find(name); given != from->variable.end())
@@ -2505,10 +2518,11 @@ namespace xge
 	bool Game::giveWord(Object& object, const std::string& word)
 	{
 		Object::Word* const holds = objectParts.words.find(object.id);
-		if (!holds || word.empty()) { return false; }
-		holds->word = word;
-		holds->left = static_cast<float>(word.size());
+		if (!holds) { return false; }
+		holds->hold(word);
 		relabel(object);
+		static const Name length{ "length" };
+		liveChanged(object, length);
 		return true;
 	}
 

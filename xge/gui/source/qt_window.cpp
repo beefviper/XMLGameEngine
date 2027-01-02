@@ -57,7 +57,7 @@ namespace xge
 		else { top->showFullScreen(); }
 	}
 
-	std::vector<std::pair<KeyCode, bool>> QtWindow::pollEvents()
+	std::vector<KeyChange> QtWindow::pollEvents()
 	{
 		return view.takeKeyEvents();
 	}

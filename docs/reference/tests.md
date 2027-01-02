@@ -48,6 +48,7 @@ FAIL  fourthhit: the fourth hit makes the ball faster
 |---|---|
 | `<tap button="space" />` | presses a key, or a button of the mouse or a pad (`pad1.start`), and lets it go; `<tap button="w">3</tap>` does so three times. While the demo plays, a key ends it and does nothing else, as it does for a player |
 | `<press button="up" />`, `<release button="up" />` | holds a key down until it is let go |
+| `<type>Beef 7</type>` | presses the key of each letter, digit and space, with a shift for a capital: for a word that is [entered](input.md#entering-a-word) |
 | `<point><x>430</x><y>330</y></point>` | moves the mouse there, in the game's own pixels; a click is `<tap button="mouse.left" />` |
 | `<point stick="pad1"><x>-0.5</x><y>0</y></point>` | pushes that pad's stick so far, each way from -1 (left, up) to 1, and leaves it there; past halfway it is that way's button too. `stick="pad1.2"` is its right stick |
 | `<wait>0.5</wait>` | plays for so many seconds |

@@ -67,6 +67,9 @@
        before them -->
   <xsl:template match="condition/first" mode="animated"><xsl:apply-templates select="node()" mode="animated" /></xsl:template>
 
+  <!-- what is done with a word once it is entered is done as by a key -->
+  <xsl:template match="entry/done[not(input)]" mode="animated"><done><input><xsl:apply-templates select="node()" mode="animated" /></input></done></xsl:template>
+
   <xsl:template match="@* | node()" mode="sized">
     <xsl:copy><xsl:apply-templates select="@* | node()" mode="sized" /></xsl:copy>
   </xsl:template>

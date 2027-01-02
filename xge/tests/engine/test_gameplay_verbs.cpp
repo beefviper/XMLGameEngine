@@ -6,7 +6,7 @@
 // Catch2 tests for timers (an object's and a state's, <every> and <after>),
 // <facing> and firing along it, a timed <hop>, <reverse />, <reset object> in a
 // collision, several keys to one <input>, a <text>
-// of pieces with <letter>s, and <rank>.
+// of pieces, and <rank>.
 //
 // Each game is written beside the shipped ones so that its schema path
 // resolves, and loaded with Xerces (full validation) or TinyXML2 (the built-in
@@ -869,26 +869,25 @@ TEST_CASE("a <copy> or <keep> that names nothing is turned away when the game lo
 	fails("<keeps><keep object=\"0\" /></keeps>", space, "<keep object=\"0\" />: names no object of the game (did you mean 'o'?)");
 }
 
-TEST_CASE("a <text> is its pieces: labels, numbers and letters, each following its variable", "[scores][text]")
+TEST_CASE("a <text> is its pieces: labels and numbers, each following its variable", "[scores][text]")
 {
 	const std::string owner = box("p", 0, 0, 10, 10, "<off />", {}, "<variables><variable name=\"score\">120</variable>"
-		"<variable name=\"a\">7</variable><variable name=\"b\">-1</variable><variable name=\"c\">27</variable></variables>");
+		"<variable name=\"a\">7</variable></variables>");
 	const std::string label = "<object name=\"label\"><sprite><text><content>SCORE</content><number>p.score</number>"
-		"<letter>p.a</letter><letter>p.b</letter><letter>p.c</letter><number><multiply><value>p.score</value><value>2</value></multiply></number><size>20</size></text></sprite>"
+		"<number>p.a</number><number><multiply><value>p.score</value><value>2</value></multiply></number><size>20</size></text></sprite>"
 		"<position><x>0</x><y>0</y></position></object>";
 
 	for (XmlBackend backend : { XmlBackend::Xerces, XmlBackend::PugiXml })
 	{
 		Loaded loaded(gameXml(owner + label, state("s", { "p", "label" })), backend);
 		Object& shown = loaded.game.object("label");
-		// A space between pieces, but letters side by side are one word; a
-		// letter goes round (-1 is Z, 27 is B); a sum is worked out once.
-		CHECK(shown.drawn.picture->text == "SCORE 120 HZB 240");
+		// A space between pieces; a sum is worked out once.
+		CHECK(shown.drawn.picture->text == "SCORE 120 7 240");
 		CHECK(loaded.game.showsVariable(shown, "p", "a"));
 
 		loaded.game.addTo({ "p", "a" });
 		loaded.game.addTo({ "p", "score" }, 5.0f);
-		CHECK(shown.drawn.picture->text == "SCORE 125 IZB 240");
+		CHECK(shown.drawn.picture->text == "SCORE 125 8 240");
 	}
 }
 
@@ -921,14 +920,14 @@ TEST_CASE("a <choose> piece shows one of its words, picked by a number as it is 
 
 TEST_CASE("a group's text naming the group's variables shows each member's own", "[scores][text][group]")
 {
-	const std::string group = "<group name=\"rows\"><sprite><text><letter>rows.l</letter><number>rows.n</number><size>20</size></text></sprite>"
+	const std::string group = "<group name=\"rows\"><sprite><text><place /><number>rows.l</number><number>rows.n</number><size>20</size></text></sprite>"
 		"<position><x>0</x></position><variables><variable name=\"l\">0</variable><variable name=\"n\">0</variable></variables>"
 		"<member><position><y>0</y></position></member><member><position><y>30</y></position></member></group>";
 	Loaded loaded(gameXml(group, state("s", { "rows" })));
 	loaded.game.addTo({ "rows.2", "n" }, 9.0f);
 	loaded.game.addTo({ "rows.2", "l" });
-	CHECK(loaded.game.object("rows.1").drawn.picture->text == "A 0");
-	CHECK(loaded.game.object("rows.2").drawn.picture->text == "B 9");
+	CHECK(loaded.game.object("rows.1").drawn.picture->text == "1 0 0");
+	CHECK(loaded.game.object("rows.2").drawn.picture->text == "2 1 9");
 }
 
 TEST_CASE("<rank> puts an entry into its place in a table, the rest moving down", "[scores][rank]")

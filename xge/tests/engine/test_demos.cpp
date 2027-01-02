@@ -30,22 +30,22 @@ namespace
 	class FakeWindow : public Window
 	{
 	public:
-		explicit FakeWindow(std::vector<std::pair<KeyCode, bool>>& keys) : typed(keys) {}
+		explicit FakeWindow(std::vector<KeyChange>& keys) : typed(keys) {}
 		bool isOpen() const override { return true; }
 		void close() override {}
 		void init(std::vector<Object>&) override {}
-		std::vector<std::pair<KeyCode, bool>> pollEvents() override { return std::exchange(typed, {}); }
+		std::vector<KeyChange> pollEvents() override { return std::exchange(typed, {}); }
 		void clear(const std::string&) override {}
 		void draw(Object&) override {}
 		void display() override {}
 
 	private:
-		std::vector<std::pair<KeyCode, bool>>& typed;
+		std::vector<KeyChange>& typed;
 	};
 
 	struct Play
 	{
-		std::vector<std::pair<KeyCode, bool>> typed;
+		std::vector<KeyChange> typed;
 		Game game;
 		Engine engine;
 
@@ -85,7 +85,7 @@ TEST_CASE("what Swarm Dive keeps lasts in a file from one run to the next", "[sw
 		play.engine.keepIn(file.string());
 		CHECK_FALSE(std::filesystem::exists(file)); // nothing to read yet
 		play.object("table.1").variable.at("score") = 500.0f;
-		play.object("table.1").variable.at("first") = 6.0f;
+		REQUIRE(play.game.giveWord(play.object("table.1"), "GAA"));
 		play.object("best").variable.at("score") = 500.0f;
 		play.game.resetAll();
 		play.frames(1); // a new game writes it

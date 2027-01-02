@@ -211,7 +211,7 @@ namespace xge
 		SettledFit settledFit;
 
 		// Keys let go while pumped that input() has not handled yet.
-		std::vector<std::pair<KeyCode, bool>> pumpedKeys;
+		std::vector<KeyChange> pumpedKeys;
 
 		// Which keys are down; a repeated press of a held key is not a new one.
 		HeldKeys heldKeys;
@@ -422,6 +422,17 @@ namespace xge
 		void playFor(float seconds);   // update, not measured
 		// One step of the game, of the time that passed or a tick.
 		void playStep(float seconds);
+
+		// <ask>: the keys of a word being typed. While a window's are read,
+		// what they type comes beside them (typedBeside); typingFor says the
+		// last one pressed was for the word. unrecorded: kept out of the
+		// recording, where the character typed is instead.
+		bool askedKey(KeyCode key);
+		void handleTyped(char character);
+		static constexpr unsigned long kNoState = static_cast<unsigned long>(-1);
+		bool typedBeside{ false };
+		bool typingFor{ false };
+		std::array<bool, static_cast<std::size_t>(KeyCode::Count)> unrecorded{};
 
 		TickClock ticksLeft;
 		// Where everything was before the last tick, and how fast it went,

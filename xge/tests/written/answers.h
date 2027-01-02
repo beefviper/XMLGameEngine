@@ -65,6 +65,7 @@ public:
 		auto& own = const_cast<std::remove_cvref_t<decltype(one)>&>(one);
 		parts[name].itself = const_cast<void*>(static_cast<const void*>(&own));
 		if constexpr (requires { own.position; own.size; own.velocity; }) { seen(name, own); }
+		if constexpr (requires { own.word; }) { live(name, "length", [&own] { return static_cast<float>(own.word.size()); }); }
 		if constexpr (requires { own.has; own.held(); }) { pile(name, own); }
 		if constexpr (requires { own.held.back()->look; }) { hand(name, own.held); }
 	}
@@ -1031,10 +1032,23 @@ private:
 			const auto key = keysByName().find(button);
 			if (key == keysByName().end()) { return "?"; }
 			game->key(key->second, pressed);
+			typed(button, pressed);
 		}
 		nameLists();
 		takeOutSurplus();
 		return "yes";
+	}
+
+	// A letter comes after the key that types it, if the game listens for any.
+	void typed([[maybe_unused]] const std::string& button, [[maybe_unused]] bool pressed)
+	{
+		if constexpr (requires { game->type('A'); })
+		{
+			if (button == "lshift" || button == "rshift") { isShifted = pressed; }
+			if (!pressed || (button.size() > 1 && button != "space" && button.compare(0, 3, "num") != 0)) { return; }
+			const char letter = button == "space" ? ' ' : button.back(); // the 7 of num7
+			game->type(isShifted ? static_cast<char>(std::toupper(static_cast<unsigned char>(letter))) : letter);
+		}
 	}
 
 	// A game that takes no pad does nothing with one.
@@ -1191,6 +1205,7 @@ private:
 	std::map<std::string, Part> parts;
 	std::vector<Holds> piles;
 	bool shrinks = false;
+	bool isShifted = false;
 	std::map<const Thing*, sf::Vector2f> sizes; // that those taken out had
 	std::map<std::string, std::function<void(int)>> revealing;
 	std::vector<Several> lists;

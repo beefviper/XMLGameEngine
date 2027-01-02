@@ -132,6 +132,8 @@ function open(file, localStorage = browserStorage(), { before = '', changed = sc
   vm.runInContext(script, page, { filename: file });
   const tell = (type, event) => (listeners[type] ?? []).forEach(listener => listener(event));
 
+  let shifted = false;
+
   // The names of the sounds played.
   const heard = [];
   const { playSound } = page;
@@ -148,7 +150,8 @@ function open(file, localStorage = browserStorage(), { before = '', changed = sc
     at: name => vm.runInContext(name, page),
     key(code, down) {
       let stopped = false;
-      tell(down ? 'keydown' : 'keyup', { code, preventDefault() { stopped = true; } });
+      if (code.startsWith('Shift')) shifted = down;
+      tell(down ? 'keydown' : 'keyup', { code, key: keyOf(code, shifted), preventDefault() { stopped = true; } });
       return stopped;
     },
     tap(code) {
@@ -175,6 +178,14 @@ function open(file, localStorage = browserStorage(), { before = '', changed = sc
     frame: seconds => page.frame(seconds),
     isFullscreen: () => page.document.fullscreenElement === canvas,
   };
+}
+
+// What the browser calls a key: the letter it types, if it types one.
+function keyOf(code, shifted) {
+  if (code === 'Space') return ' ';
+  const [, letter] = code.match(/^(?:Key|Digit|Numpad)(.)$/) ?? [];
+  if (!letter) return code;
+  return shifted ? letter : letter.toLowerCase();
 }
 
 function near(assert, value, wanted, within = 1e-6) {

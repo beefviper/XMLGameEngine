@@ -106,6 +106,13 @@ namespace xge
 	// (Pixel) - see play/collision.h.
 	enum class CollisionType { Box, Pixel };
 
+	// How a word is entered (an <entry>): typed, with the engine's own
+	// keyboard when it is asked for with a pad or the mouse; on that keyboard
+	// always; or each letter turned up and down.
+	enum class EntryWay { Typed, Panel, Turned };
+	inline constexpr std::pair<std::string_view, EntryWay> kEntryMethods[]{ { "panel", EntryWay::Panel }, { "turned", EntryWay::Turned } };
+	inline constexpr std::pair<std::string_view, EntryWay> kEntryChoices[]{ { "typed", EntryWay::Typed }, { "panel", EntryWay::Panel }, { "turned", EntryWay::Turned } };
+
 	// A <collision edge="...">, as its commands in an edge's list: `count` of
 	// them from `first`. A verb refused ends the rule there. With sprite= or
 	// unless= it runs only while the object shows that look and is not
@@ -280,18 +287,18 @@ namespace xge
 	// Which of the fields are used depends on `kind` (circle, rectangle, text,
 	// image, line, polygon, bitmap or svg).
 	// One piece of a <text>, in the order written: a fixed label
-	// (<content>), a number (<number>) or a number shown as a letter
-	// (<letter>, 0 is A, 25 is Z, and round again).
+	// (<content>), a number (<number>), or what its object is or holds.
 	struct WrittenTextPiece
 	{
-		enum class Kind { Words, Number, Letter, Choice, Word };
+		enum class Kind { Words, Number, Choice, Word, Place };
 		Kind kind{ Kind::Words };
 		std::string words;           // Words
-		WrittenValue value;              // Number, Letter, Choice (which, from 0)
+		WrittenValue value;              // Number, Choice (which, from 0)
 		std::vector<std::string> choices; // Choice: its <word>s
 		bool opens{ false };         // the first of a <paragraph>
 		std::string style;           // what it is drawn with in place of the text's own
-		// Word (<word />): the letters of its object's word still to type.
+		// Word (<word />): its object's word, of one that is typed off the
+		// letters still to type. Place (<place />): which of its group it is.
 	};
 
 	struct WrittenOutline;
@@ -350,9 +357,8 @@ namespace xge
 		WrittenValue height;             // rectangle; cell
 		WrittenValue size;               // text
 
-		// A text: its pieces, in order (see WrittenTextPiece); a <number> or a
-		// <letter> that is just an owner.variable stays live (see
-		// Object::BoundText).
+		// A text: its pieces, in order (see WrittenTextPiece); a <number>
+		// that is just an owner.variable stays live (see Object::BoundText).
 		std::vector<WrittenTextPiece> text;
 		std::optional<WrittenPage> page;
 		// Each style its pieces name, as applyStyles found it.
@@ -1121,6 +1127,20 @@ namespace xge
 			std::optional<WrittenValue> fuse;
 		};
 		std::optional<WrittenRider> rider;
+		// <entry>: a word typed by a person.
+		struct WrittenEntry
+		{
+			EntryWay way{ EntryWay::Typed };
+			std::optional<WrittenValue> most;
+			bool letters{ false };
+			bool capitals{ false };
+			bool digits{ false };
+			bool spaces{ false };
+			std::string keyboardStyle;
+			std::optional<WrittenValue> x;
+			std::optional<WrittenValue> y;
+		};
+		std::optional<WrittenEntry> entry;
 		// <sway>: turning back and forth about its pivot by itself.
 		struct WrittenSway
 		{
@@ -1247,8 +1267,8 @@ namespace xge
 	};
 
 	// A piece of a text as an object shows it (see WrittenTextPiece): what it
-	// shows now, and, for a number or a letter that follows a variable, its
-	// owner and name.
+	// shows now, and, for a number that follows a variable, its owner and
+	// name.
 	struct TextPiece
 	{
 		WrittenTextPiece::Kind kind{ WrittenTextPiece::Kind::Words };
@@ -1260,14 +1280,12 @@ namespace xge
 		std::size_t ink{ 0 };        // which of its page's (PageLook::inks)
 	};
 
-	// What a number shows as a piece of that kind: a whole number, a
-	// letter (0 is A, 25 is Z, and round again: 26 is A, -1 is Z), or the
-	// word of `choices` it picks (0 the first; below 0 the first, past the
+	// What a number shows as a piece of that kind: itself, or the word of
+	// `choices` it picks (0 the first; below 0 the first, past the
 	// end the last).
 	std::string showPiece(WrittenTextPiece::Kind kind, float value, const std::vector<std::string>& choices = {});
 
-	// What a text of these pieces reads: each piece a word, one space
-	// between, except that letters side by side make one word (initials).
+	// What a text of these pieces reads: one space between two.
 	std::string joinText(const std::vector<TextPiece>& pieces);
 	// The same for a page, with its marks (picture/page.h) and no space before
 	// a comma or what ends a sentence.
@@ -1828,12 +1846,39 @@ namespace xge
 			std::vector<std::string> list;
 			std::string word;
 			float left{};
+			float length{};
+
+			// This one instead, none of it typed.
+			void hold(const std::string& next);
 
 			// The letters still to type, the first of them next.
 			std::string rest() const;
 			// Another word of the list, none of it typed.
 			void draw();
 		};
+
+		// <entry>: its word is typed by a person once it is asked for
+		// (Asking). Its <done> is the action of that name.
+		struct Entry
+		{
+			// The look of the letters on the engine's own keyboard.
+			struct Letters
+			{
+				int size{};
+				std::string color;
+				std::string font;
+			};
+			EntryWay way{ EntryWay::Typed };
+			std::size_t most{};
+			bool letters{ false };
+			bool capitals{ false };
+			bool digits{ false };
+			bool spaces{ false };
+			Letters keys;
+			std::optional<float> x;   // where its keyboard is, if it was said
+			std::optional<float> y;
+		};
+		static inline const Name entryDone{ "@done" };
 
 		// How fast the point `at` of it is going: its velocity, and its spin
 		// about its turning point.

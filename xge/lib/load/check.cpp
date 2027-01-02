@@ -1167,6 +1167,11 @@ namespace xge
 					}
 					for (const auto& [name, commands] : object.kind->action)
 					{
+						if (name == Object::entryDone)
+						{
+							checks.stateCommands(commands, Place::Input, where + " > <entry> > <done>");
+							continue;
+						}
 						checks.all(commands, where);
 						checkPlace(commands, Place::Action, where + " > <action name=\"" + name + "\">");
 						std::vector<std::string> path;

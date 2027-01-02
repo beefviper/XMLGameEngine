@@ -402,6 +402,7 @@ namespace xge
 		};
 		inItsDark(true, [&](const Object& object) { return object.isDrawn && game.isStill(object); });
 		inItsDark(false, [&](const Object& object) { return object.isDrawn && game.isShown(object); });
+		game.asking().draw(window);
 		window.display();
 	}
 }

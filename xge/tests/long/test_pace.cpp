@@ -50,7 +50,7 @@ namespace
 		bool isOpen() const override { return !closed && Clock::now() < until; }
 		void close() override { closed = true; }
 
-		std::vector<std::pair<KeyCode, bool>> pollEvents() override
+		std::vector<KeyChange> pollEvents() override
 		{
 			++noted->steps;
 			noted->lastStep = Clock::now();

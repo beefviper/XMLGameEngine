@@ -52,6 +52,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     </xsl:if>
     <xsl:if test="$people-shown or $thinking"><xsl:call-template name="people-count" /></xsl:if>
     <xsl:call-template name="styles" />
+    <xsl:call-template name="letters-entered" />
     <xsl:call-template name="value-functions" />
     <xsl:call-template name="pictures" />
     <xsl:call-template name="outlines" />
@@ -76,6 +77,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="alternating" />
     <xsl:call-template name="choosing" />
     <xsl:call-template name="thinking" />
+    <xsl:call-template name="entering" />
     <xsl:call-template name="keys" />
     <xsl:call-template name="driving" />
     <xsl:call-template name="facing" />
@@ -181,6 +183,7 @@ function </xsl:text>
     <xsl:if test="$live"><xsl:text>  followAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$dark"><xsl:text>  lightAll();&#10;</xsl:text></xsl:if>
     <xsl:if test="$streams"><xsl:text>  runStreams(seconds);&#10;</xsl:text></xsl:if>
+    <xsl:if test="$entries"><xsl:text>  passAsking(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$paged"><xsl:text>  turnPages(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$darknesses and $kinds/light/flicker"><xsl:text>  burning += seconds;&#10;</xsl:text></xsl:if>
     <xsl:if test="$going-mirrored"><xsl:text>  turnToGo();&#10;</xsl:text></xsl:if>
@@ -215,6 +218,7 @@ canvas.height = windowHeight;
     <xsl:call-template name="drawing" />
     <xsl:call-template name="particles-drawn" />
     <xsl:call-template name="mirroring" />
+    <xsl:call-template name="entering-drawn" />
     <xsl:call-template name="pointing" />
     <xsl:text>
 // The browser calls this for each picture it shows. A page left and come back
@@ -322,6 +326,7 @@ function play(now) {
           <xsl:when test="$staged"><xsl:value-of select="concat('  ', $all-of, 'current().things', $flat, $to-each, ');&#10;')" /></xsl:when>
           <xsl:otherwise><xsl:value-of select="concat('  ', $all-of, 'things', $flat, $to-each, ');&#10;')" /></xsl:otherwise>
         </xsl:choose>
+        <xsl:if test="$entries"><xsl:text>  drawAsking();&#10;</xsl:text></xsl:if>
         <xsl:if test="$screen"><xsl:text>  showFrame();&#10;</xsl:text></xsl:if>
         <xsl:text>}
 

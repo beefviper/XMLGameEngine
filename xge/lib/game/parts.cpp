@@ -67,6 +67,7 @@ namespace xge
 		swings.remove(id);
 		sways.remove(id);
 		words.remove(id);
+		entries.remove(id);
 		lamps.remove(id);
 		streams.remove(id);
 		readings.remove(id);
@@ -121,6 +122,7 @@ namespace xge
 		copyPart(swings, from.swings, id);
 		copyPart(sways, from.sways, id);
 		copyPart(words, from.words, id);
+		copyPart(entries, from.entries, id);
 		copyPart(lamps, from.lamps, id);
 		copyPart(streams, from.streams, id);
 		copyPart(readings, from.readings, id);

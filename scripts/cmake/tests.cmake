@@ -145,6 +145,7 @@ add_executable(xgetest
 	"xge/tests/engine/test_dark.cpp"
 	"xge/tests/engine/test_light.cpp"
 	"xge/tests/engine/test_page.cpp"
+	"xge/tests/engine/test_entry.cpp"
 	"xge/tests/engine/test_particles.cpp"
 	"xge/tests/engine/test_computer.cpp"
 	"xge/tests/engine/test_spawn.cpp"

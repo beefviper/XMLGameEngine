@@ -162,6 +162,9 @@ namespace xge
 		case WM_SIZE:
 			resized = true;
 			return 0;
+		case WM_CHAR:
+			addTyped(keys, static_cast<std::uint32_t>(wParam));
+			return 0;
 		case WM_SYSCHAR:
 			return 0;   // Alt with a letter: no beep for a menu there is not
 		case WM_KEYDOWN:
@@ -184,7 +187,7 @@ namespace xge
 		return DefWindowProcW(from, message, wParam, lParam);
 	}
 
-	std::vector<std::pair<KeyCode, bool>> Win32Window::pollEvents()
+	std::vector<KeyChange> Win32Window::pollEvents()
 	{
 		MSG message{};
 		while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
@@ -192,7 +195,7 @@ namespace xge
 			TranslateMessage(&message);
 			DispatchMessageW(&message);
 		}
-		std::vector<std::pair<KeyCode, bool>> events;
+		std::vector<KeyChange> events;
 		events.swap(keys);
 		return events;
 	}

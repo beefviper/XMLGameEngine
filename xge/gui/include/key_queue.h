@@ -36,14 +36,15 @@ namespace xge
 		// Forgets everything: for a new game or window.
 		void clear();
 
-		// The keys that changed since the last call, as {key, pressed}.
-		std::vector<std::pair<KeyCode, bool>> take();
+		// The keys that changed since the last call, and what they typed.
+		std::vector<KeyChange> take();
 
 	private:
-		std::vector<std::pair<KeyCode, bool>> pending;
+		std::vector<KeyChange> pending;
 		std::array<bool, static_cast<std::size_t>(KeyCode::Count)> down{};
 
 		bool queueEvent(const QKeyEvent& event, bool pressed);
 		void queue(KeyCode key, bool pressed);
+		void queueTyped(const QKeyEvent& event);
 	};
 }

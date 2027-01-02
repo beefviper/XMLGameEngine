@@ -173,7 +173,7 @@
     <says>the last points of a game count for it too</says>
     <set variable="dragonfly.score">500</set>
     <set variable="dragonfly.lives">0</set>
-    <expect state="initial1"><within>0.2</within></expect>
+    <expect state="naming"><within>0.2</within></expect>
     <expect object="best" variable="score"><equal>500</equal></expect>
   </test>
 
@@ -183,19 +183,19 @@
     <expect object="table.1"><shown /></expect>
     <expect object="table.1"><reads>AAA 0</reads></expect>
     <tap button="num1" />
-    <set variable="dragonfly.score">240</set> <wait>0.02</wait> <set variable="dragonfly.lives">0</set> <expect state="initial1"><within>0.2</within></expect>
-    <expect object="entryscore"><reads>240</reads></expect>
+    <set variable="dragonfly.score">240</set> <wait>0.02</wait> <set variable="dragonfly.lives">0</set> <expect state="naming"><within>0.2</within></expect>
+    <expect object="newscore"><reads>240</reads></expect>
     <tap button="up">2</tap>
     <wait>0.02</wait>
-    <expect object="letter1"><reads>C</reads></expect>
+    <expect object="initials"><reads>CAA</reads></expect>
     <tap button="s">3</tap>
     <wait>0.02</wait>
-    <expect object="letter1"><reads>Z</reads></expect>
+    <expect object="initials"><reads>ZAA</reads></expect>
     <tap button="space" />
-    <expect state="initial2" />
     <tap button="w" />
     <tap button="space" />
-    <expect state="initial3" />
+    <expect object="initials"><reads>ZBA</reads></expect>
+    <expect state="naming" />
     <tap button="space" />
     <expect state="title" />
     <expect object="table.1"><reads>ZBA 240</reads></expect>
@@ -207,9 +207,9 @@
   <test name="lower" from="table">
     <says>a lower one goes below it, and leaves the best alone</says>
     <tap button="num1" />
-    <set variable="dragonfly.score">100</set> <wait>0.02</wait> <set variable="dragonfly.lives">0</set> <expect state="initial1"><within>0.2</within></expect>
+    <set variable="dragonfly.score">100</set> <wait>0.02</wait> <set variable="dragonfly.lives">0</set> <expect state="naming"><within>0.2</within></expect>
     <expect object="best" variable="score"><equal>240</equal></expect>
-    <expect object="letter1"><reads>A</reads></expect>
+    <expect object="initials"><reads>AAA</reads></expect>
     <tap button="space" />
     <tap button="space" />
     <tap button="space" />
@@ -221,7 +221,7 @@
   <test name="higher" from="lower">
     <says>a higher one above</says>
     <tap button="num1" />
-    <set variable="dragonfly.score">300</set> <wait>0.02</wait> <set variable="dragonfly.lives">0</set> <expect state="initial1"><within>0.2</within></expect>
+    <set variable="dragonfly.score">300</set> <wait>0.02</wait> <set variable="dragonfly.lives">0</set> <expect state="naming"><within>0.2</within></expect>
     <tap button="down" />
     <tap button="space" />
     <tap button="space" />
@@ -451,7 +451,7 @@
   <test name="everyletter">
     <says>each letter goes down and up</says>
     <tap button="num1" />
-    <set variable="dragonfly.score">240</set> <wait>0.02</wait> <set variable="dragonfly.lives">0</set> <expect state="initial1"><within>0.2</within></expect>
+    <set variable="dragonfly.score">240</set> <wait>0.02</wait> <set variable="dragonfly.lives">0</set> <expect state="naming"><within>0.2</within></expect>
     <tap button="space" />
     <tap button="s" />
     <tap button="space" />

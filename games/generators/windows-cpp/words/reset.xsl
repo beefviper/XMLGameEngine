@@ -17,10 +17,10 @@
   <xsl:variable name="ones-restarted" select="($kinds | $outer-groups)[self::group][*[self::collisions or self::actions]/*/reset[not(@*)]]" />
   <!-- the objects a rule starts again, in a function each -->
   <xsl:variable name="restarted" select="$bare-restarted | $objects[@name = //reset/@object]" />
-  <xsl:variable name="new-game" select="//state/inputs//reset[not(@*)] | //state/conditions//reset[not(@*)] | //state/timers//reset[not(@*)] | //state//demo | $scenes" />
+  <xsl:variable name="new-game" select="//state/inputs//reset[not(@*)] | //state/conditions//reset[not(@*)] | //state/timers//reset[not(@*)] | //entry/done//reset[not(@*)] | //state//demo | $scenes" />
   <!-- and those a new game does -->
   <xsl:variable name="again" select="$restarted | $objects[$new-game][count(. | $dying) = count($dying) or velocity or parent::group/velocity or sprite/bitmap/@scene or @looks or (. | parent::group)/actions/action/*[not(self::fire or self::spawn or self::play)] or light or opacity or sprite/text[page or paragraph] or parent::group/opacity or (. | parent::group)/dark[normalize-space(.) = 'unseen'] or count((. | parent::group) | $held-things) = count($held-things) + count(parent::group[count(. | $held-things) != count($held-things)]) or timers or ancestor::group/timers or (position | velocity | variables | parent::group/position | parent::group/velocity)/descendant::*[not(*)][key('scene-number', normalize-space(.))] or count(. | $untouching) = count($untouching) or tie or (. | ancestor::group)/body and (. | ancestor::group)/mass
-      or .//random or key('changed-by-name', @name) or key('counted-by-name', @name) or key('become-by-name', @name) or .//become
+      or count(. | $wordy-changing) = count($wordy-changing) or .//random or key('changed-by-name', @name) or key('counted-by-name', @name) or key('become-by-name', @name) or .//become
       or (. | parent::group)//*[self::inc or self::dec or self::set][not(contains(@variable, '.'))]][not(@name = /game/keeps/keep/@object)][not(parent::map)]" />
   <!-- of many that each have a place, those that nothing ever changes -->
   <xsl:variable name="standing" select="$starts-staying[count(. | $dying) != count($dying)] | $grids-staying[not(sprite[2] or sprite/bitmap/@scene or (. | ancestor::group)/*[self::timers or self::variables or self::heading or self::facing or self::altitude or self::actions]
@@ -81,7 +81,7 @@ bool among(const Thing&amp; thing, const Things&amp; things)
         <xsl:for-each select="$groups-restarted[@name = current()/@object]"><xsl:text>start</xsl:text><xsl:call-template name="capital"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text>();</xsl:text></xsl:for-each>
       </xsl:when>
       <xsl:when test="ancestor::group"><xsl:apply-templates select="ancestor::group[1]" mode="start-one"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates></xsl:when>
-      <xsl:when test="ancestor::object">
+      <xsl:when test="ancestor::object and not(ancestor::entry)">
         <xsl:choose><xsl:when test="$put-back[count(. | current()/ancestor::object) = 1]">putBack</xsl:when><xsl:otherwise>start</xsl:otherwise></xsl:choose><xsl:apply-templates select="ancestor::object" mode="title" /><xsl:text>();</xsl:text>
       </xsl:when>
       <xsl:otherwise>newGame();</xsl:otherwise>

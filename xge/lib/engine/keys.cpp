@@ -138,4 +138,11 @@ namespace xge
 		for (const auto& entry : axes) { names.emplace_back(entry.second); }
 		return names;
 	}
+
+	void addTyped(std::vector<KeyChange>& changes, std::uint32_t character)
+	{
+		constexpr std::uint32_t first = ' ';
+		constexpr std::uint32_t last = '~';
+		if (character >= first && character <= last) { changes.emplace_back(static_cast<char>(character)); }
+	}
 }

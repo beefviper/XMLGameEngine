@@ -29,7 +29,7 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="pass[not(@* or *)] | out[not(@* or *)]" mode="knows">
-    <xsl:if test="not($alternating) or ancestor::objects">in a game that is not played in turns so</xsl:if>
+    <xsl:if test="not($alternating) or ancestor::objects and not(ancestor::entry)">in a game that is not played in turns so</xsl:if>
   </xsl:template>
 
   <xsl:template match="alternate" mode="statement">takeTurns();</xsl:template>
@@ -122,6 +122,7 @@
       <xsl:text>&#10;&#9;// Into its place of the best, those below it one down.&#10;&#9;void Game::</xsl:text><xsl:apply-templates select="." mode="called" /><xsl:text>()&#10;&#9;{&#10;</xsl:text>
       <xsl:text>&#9;&#9;const auto write = [](</xsl:text><xsl:apply-templates select="$group" mode="type" /><xsl:text>&amp; row, const auto&amp; from)&#10;&#9;&#9;{&#10;</xsl:text>
       <xsl:for-each select="$group/variables/variable"><xsl:variable name="name"><xsl:call-template name="member-name" /></xsl:variable><xsl:value-of select="concat('&#9;&#9;&#9;row.', $name, ' = from.', $name, ';&#10;')" /></xsl:for-each>
+      <xsl:if test="$group/words"><xsl:text>&#9;&#9;&#9;row.word = from.word;&#10;</xsl:text></xsl:if>
       <xsl:text>&#9;&#9;};&#10;</xsl:text>
       <xsl:value-of select="concat('&#9;&#9;const auto place = std::find_if(', $field, '.begin(), ', $field, '.end(), [this](const ')" /><xsl:apply-templates select="$group" mode="type" /><xsl:value-of select="concat('&amp; row) { return row.', $score, ' &lt; ', $from, '.', $score, '; });&#10;')" />
       <xsl:value-of select="concat('&#9;&#9;if (place == ', $field, '.end()) { return; }&#10;&#9;&#9;for (auto row = ', $field, '.end() - 1; row != place; --row) { write(*row, *(row - 1)); }&#10;&#9;&#9;write(*place, ', $from, ');&#10;&#9;}&#10;')" />
@@ -129,7 +130,7 @@
   </xsl:template>
 
   <xsl:key name="rank" match="rank" use="concat(@variable, ' ', @into)" />
-  <xsl:variable name="ranks" select="$states//rank[generate-id() = generate-id(key('rank', concat(@variable, ' ', @into))[1])]" />
+  <xsl:variable name="ranks" select="/game/states//rank[generate-id() = generate-id(key('rank', concat(@variable, ' ', @into))[1])]" />
   <xsl:template match="rank | rank/@variable | rank/@into" mode="knows" />
   <xsl:template match="rank" mode="knows" priority="1">
     <xsl:variable name="from" select="$objects[@name = substring-before(current()/@variable, '.')]" />
@@ -137,6 +138,8 @@
     <xsl:choose>
       <xsl:when test="not($group)">among what is not in rows</xsl:when>
       <xsl:when test="$group/variables/variable[not(@name = $from/variables/variable/@name)]">among those with numbers it has not</xsl:when>
+      <xsl:when test="$new-game and count($group | $kept-rows) != count($kept-rows)">among what is not kept, in a game that starts again</xsl:when>
+      <xsl:when test="$group/words and not($from[count(. | $wordy) = count($wordy)])">among those with words, which it has not</xsl:when>
     </xsl:choose>
   </xsl:template>
   <xsl:template match="rank" mode="called"><xsl:call-template name="camel"><xsl:with-param name="name" select="concat('rank ', substring-before(@variable, '.'))" /></xsl:call-template></xsl:template>

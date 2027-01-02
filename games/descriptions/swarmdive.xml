@@ -48,9 +48,9 @@
     condition <reset scene>s it and sends the next swarm in at once, so it
     is never drawn sitting in its places first.
   * The best score and the table of the best five are <keeps>, written to
-    saves/swarmdive.xml. A game over above the fifth asks for initials, a
-    letter a state; the second and third letters are the first's state
-    (from=) with the cursor moved and their own keys.
+    saves/swarmdive.xml. A game over above the fifth asks for initials, an
+    <entry> whose three letters are turned up and down: done, they go into
+    the table with the score.
   * Two players take turns (<alternate>, <pass />, <out />); each turn begins
     with a screen saying whose it is, player 2's a copy of player 1's.
   * A hit dragonfly <spawn>s a wreck and <die>s: the wreck's burst plays
@@ -84,8 +84,6 @@
     <variable name="margin">12</variable>
     <variable name="tabletop">250</variable>
     <variable name="tablerow">36</variable>
-    <variable name="letters"><subtract><value><window><x><center /></x></window></value><value>80</value></subtract></variable>
-    <variable name="letterstep">60</variable>
     <variable name="startlives">3</variable>
   </variables>
   <paths>
@@ -289,21 +287,15 @@
       <group name="table">
         <sprite>
           <text>
-            <letter>table.first</letter>
-            <letter>table.second</letter>
-            <letter>table.third</letter>
+            <word />
             <number>table.score</number>
             <size>28</size>
             <color>yellow</color>
           </text>
         </sprite>
         <position><x><subtract><value><window><x><center /></x></window></value><value>60</value></subtract></x></position>
-        <variables>
-          <variable name="first">0</variable>
-          <variable name="second">0</variable>
-          <variable name="third">0</variable>
-          <variable name="score">0</variable>
-        </variables>
+        <words><word>AAA</word></words>
+        <variables><variable name="score">0</variable></variables>
         <member><position><y>tabletop</y></position></member>
         <member><position><y><add><value>tabletop</value><value>tablerow</value></add></y></position></member>
         <member><position><y>
@@ -326,36 +318,28 @@
         </y></position></member>
       </group>
       <!-- a score for the table, and the initials it is given -->
-      <object name="entry">
+      <object name="newbest">
         <sprite><text style="letter"><content>NEW BEST</content><color>gold</color></text></sprite>
         <position><x><centered /></x><y>120</y></position>
-        <variables>
-          <variable name="first">0</variable>
-          <variable name="second">0</variable>
-          <variable name="third">0</variable>
-          <variable name="score">0</variable>
-        </variables>
       </object>
-      <object name="entryscore">
-        <sprite><text style="hud"><number>entry.score</number></text></sprite>
+      <object name="newscore">
+        <sprite><text style="hud"><number>initials.score</number></text></sprite>
         <position><x><centered /></x><y>210</y></position>
       </object>
-      <object name="letter1">
-        <sprite><text style="letter"><letter>entry.first</letter></text></sprite>
-        <position><x>letters</x><y>300</y></position>
-      </object>
-      <object name="letter2">
-        <sprite><text style="letter"><letter>entry.second</letter></text></sprite>
-        <position><x><add><value>letters</value><value>letterstep</value></add></x><y>300</y></position>
-      </object>
-      <object name="letter3">
-        <sprite><text style="letter"><letter>entry.third</letter></text></sprite>
-        <position><x>
-          <add>
-            <value>letters</value>
-            <value><multiply><value>letterstep</value><value>2</value></multiply></value>
-          </add>
-        </x><y>300</y></position>
+      <object name="initials">
+        <sprite><text style="letter"><word /><size>56</size><font><pixel /></font></text></sprite>
+        <position><x><centered /></x><y>300</y></position>
+        <entry method="turned">
+          <most>3</most>
+          <capitals />
+          <!-- into their place in the table, and a new game -->
+          <done>
+            <rank variable="initials.score" into="table" />
+            <out />
+            <reset />
+          </done>
+        </entry>
+        <variables><variable name="score">0</variable></variables>
       </object>
       <object name="howto">
         <sprite><text><content>w and s, or up and down, change the letter; space for the next</content><size>18</size><color>lightgrey</color></text></sprite>
@@ -670,8 +654,9 @@
         <!-- above the fifth of the table: initials for it -->
         <condition object="dragonfly" variable="score">
           <above>table.5.score</above>
-          <copy variable="dragonfly.score" into="entry.score" />
-          <pop state="initial1" />
+          <copy variable="dragonfly.score" into="initials.score" />
+          <pop state="naming" />
+          <ask object="initials" />
         </condition>
       </conditions>
     </state>
@@ -700,57 +685,14 @@
         </object>
       </objects>
     </state>
-    <!-- the initials, a letter a state; the cursor shows which -->
-    <state name="initial1">
-      <objects>
-        <object name="cursor">
-          <sprite><rectangle><width>36</width><height>4</height><color>green</color></rectangle></sprite>
-          <position><x>letters</x><y>375</y></position>
-        </object>
-      </objects>
+    <!-- the initials for a score of the best five -->
+    <state name="naming">
       <shows>
-        <show object="entry" />
-        <show object="entryscore" />
-        <show object="letter1" />
-        <show object="letter2" />
-        <show object="letter3" />
+        <show object="newbest" />
+        <show object="newscore" />
+        <show object="initials" />
         <show object="howto" />
       </shows>
-      <inputs>
-        <input><button>w</button><button>up</button><inc variable="entry.first" /></input>
-        <input><button>s</button><button>down</button><dec variable="entry.first" /></input>
-        <input><button>space</button><button>d</button><button>right</button><pop state="initial2" /></input>
-      </inputs>
-    </state>
-    <state name="initial2" from="initial1">
-      <objects>
-        <object name="cursor"><position><x><add><value>letters</value><value>letterstep</value></add></x></position></object>
-      </objects>
-      <inputs>
-        <input><button>w</button><button>up</button><inc variable="entry.second" /></input>
-        <input><button>s</button><button>down</button><dec variable="entry.second" /></input>
-        <input><button>space</button><button>d</button><button>right</button><pop state="initial3" /></input>
-      </inputs>
-    </state>
-    <state name="initial3" from="initial1">
-      <objects>
-        <object name="cursor"><position><x>
-          <add>
-            <value>letters</value>
-            <value><multiply><value>letterstep</value><value>2</value></multiply></value>
-          </add>
-        </x></position></object>
-      </objects>
-      <inputs>
-        <input><button>w</button><button>up</button><inc variable="entry.third" /></input>
-        <input><button>s</button><button>down</button><dec variable="entry.third" /></input>
-        <!-- the entry into its place in the table, and a new game -->
-        <input><button>space</button><button>d</button><button>right</button>
-          <rank variable="entry.score" into="table" />
-          <out />
-          <reset />
-        </input>
-      </inputs>
     </state>
   </states>
   <sounds>

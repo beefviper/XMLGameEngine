@@ -74,7 +74,7 @@ namespace xge
 		void present();
 
 		// The keys that changed since the last call, as {key, pressed}.
-		std::vector<std::pair<KeyCode, bool>> takeKeyEvents();
+		std::vector<KeyChange> takeKeyEvents();
 
 		// The mouse, while the view has the keyboard: where it is on the
 		// picture, in the game's own pixels, and its buttons. No gamepads.

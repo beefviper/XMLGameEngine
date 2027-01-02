@@ -117,7 +117,7 @@ namespace xge
 		update();
 	}
 
-	std::vector<std::pair<KeyCode, bool>> GameView::takeKeyEvents()
+	std::vector<KeyChange> GameView::takeKeyEvents()
 	{
 		return keys.take();
 	}

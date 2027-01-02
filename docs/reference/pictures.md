@@ -223,11 +223,11 @@ A `<text>` is pieces, in any order, then `<size>`, `<color>` and `<font>` (or a 
 |---|---|
 | `<content>VOLLEY</content>` | the words as written |
 | `<number>paddle1.score</number>` | a number; one `owner.variable` is live and redraws when it changes (`<self>score</self>` is the object's own, also in a group's piece taken by `from=`), anything else is worked out once |
-| `<letter>entry.first</letter>` | a number as a letter, 0 is A and 25 Z, wrapping: initials are three variables |
 | `<choose><by>value</by><word>LOVE</word><word>15</word>...</choose>` | one of its words, the first for 0 (past either end, the end word), live like a number |
-| `<word />` | the object's own word, of its [`<words>`](commands.md#typing), only the letters still to type |
+| `<word />` | the object's own word: one of its [`<words>`](commands.md#typing), only the letters still to type, or what was entered in its [`<entry>`](input.md#entering-a-word) |
+| `<place />` | in a group, which of its members it is, 1 the first: the places of a [table of the best](states.md#a-table-of-the-best) |
 
-- Pieces are joined with a space; letters side by side make one word (`ABC 120`).
+- Pieces are joined with a space.
 - Several lines on a screen are a [group in rows](objects.md#lines-of-text), one text style for all.
 - In a group, a piece naming the group's own variable (`table.score` in the group `table`) shows each member's own.
 - A text whose look or width changes is measured again, so a centred one stays centred.

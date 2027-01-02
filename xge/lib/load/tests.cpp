@@ -5,6 +5,7 @@
 
 #include "load/tests.h"
 
+#include "game/asking.h"
 #include "load/reading.h"
 #include "load/spelling.h"
 #include "load/steps.h"
@@ -245,6 +246,13 @@ namespace xge
 				step.kind = tag == "tap" ? TestStep::Kind::Tap : tag == "press" ? TestStep::Kind::Press : TestStep::Kind::Release;
 				step.name = requireAttribute(node, "button", here);
 				if (tag == "tap") { step.times = readTimes(node, here); }
+			}
+			else if (tag == "type")
+			{
+				step.kind = TestStep::Kind::Type;
+				step.name = node.getText();
+				const auto other = std::find_if(step.name.begin(), step.name.end(), [](char each) { return !keyTyping(each); });
+				if (other != step.name.end()) { fail(here, std::string("no key types '") + *other + "' here; letters, digits and spaces are typed"); }
 			}
 			else if (tag == "wait")
 			{

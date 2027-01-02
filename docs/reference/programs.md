@@ -66,6 +66,7 @@ A short option takes its value attached or spaced (`-gvolley`, `-g volley`); a l
 | `--sight <name>` | in place of what each [`<sight>` and `<light>`](states.md#ways-to-see) says, to compare: `line`, `tiles`, `shadows` or `steps` |
 | `--darkness <name>` | in place of how each [`<darkness>`](pictures.md#darkness) looks, to compare: `smooth`, `bands`, `dither` or `tiles` |
 | `--particles <name>` | in place of how the game's [`<particles>`](pictures.md#particles) fly, to compare: `free`, `table` or `off`, none at all |
+| `--entry <name>` | in place of how each [`<entry>`](input.md#entering-a-word) is entered, to compare: `typed`, `panel` or `turned` |
 | `--screen <name>` | in place of the game's [`<screen>`](format.md#screen), to compare: `hardware`, `whole`, `changed` or `lines` |
 | `--view <name>` | how every map is shown, to try: `above` (as it is), `fronts`, `leaning`, `isometric` or `slanted` ([ways to show a map](maps.md#ways-to-show-a-map)), in place of the views it has. Only the drawing changes, so the game plays the same |
 | `--measure` | [what each frame takes and does](#what-a-frame-takes), as a table once the play is over. In a window, with `--frames` or with `--playtest` |
@@ -305,14 +306,14 @@ xgecli sapper --generate web-js --search astar          # with that search, what
 
 | Target | Writes |
 |---|---|
-| `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses), `main.cpp` (the window) and, when the game has them, `sounds.cpp`, `demo.h` and, for a [`<screen>`](format.md#screen), `canvas.cpp`, for [`<particles>`](pictures.md#particles), `particles.cpp`, for a [`<page>`](pictures.md#pages) of text, `pages.cpp`, and for a [`<view>`](maps.md#ways-to-show-a-map), `views.cpp` |
+| `windows-cpp` | a C++ program on SFML 3 with its own `CMakeLists.txt`: `<game>.h` (the numbers and the objects), `<game>.cpp` (where things start, the keys, the rules, a frame), `verbs.h` (what things do, only the verbs the game uses), `main.cpp` (the window) and, when the game has them, `sounds.cpp`, `demo.h` and, for a [`<screen>`](format.md#screen), `canvas.cpp`, for [`<particles>`](pictures.md#particles), `particles.cpp`, for a [`<page>`](pictures.md#pages) of text, `pages.cpp`, for an [`<entry>`](input.md#entering-a-word), `entry.cpp`, and for a [`<view>`](maps.md#ways-to-show-a-map), `views.cpp` |
 | `web-js` | one web page, `<game>.html`, in plain JavaScript on a canvas: a double click plays it. The numbers, a record per object, the verbs the game uses, its rules, its states and one `frame()`. A page with words holds the font too, at its end, and that font's licence, if it has one, is beside it |
 
 **A written game does what the engine does,** not to the last decimal, and uses none of its code.
 
 **Every shipped game is written by both,** and since every word of the language is in one of them, both know every word. `ctest --test-dir build/generated` writes each out, builds it and plays [the game's own tests](tests.md) in it.
 
-**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics`, `--physics-fraction`, `--nearby`, `--directions`, `--distances`, `--lookahead`, `--chase`, `--avoid`, `--sight`, `--darkness`, `--particles` and `--screen` say otherwise for one program, as they do for a game played.
+**The methods a program is made of** are those the game names, and only those are in it, as code to be read: so a game studied from an old machine can come out close to how it was first written. `--search`, `--physics`, `--physics-fraction`, `--nearby`, `--directions`, `--distances`, `--lookahead`, `--chase`, `--avoid`, `--sight`, `--darkness`, `--particles`, `--entry` and `--screen` say otherwise for one program, as they do for a game played.
 
 | | Written |
 |---|---|
@@ -322,6 +323,7 @@ xgecli sapper --generate web-js --search astar          # with that search, what
 | [`<lookahead method=>`](states.md#named-computers) | all three; computers may differ in one game |
 | [`<sums>`](format.md#sums) | the table of directions and the rough distance |
 | [`<page method=>`](pictures.md#pages) | both, each page by its own |
+| [`<entry method=>`](input.md#entering-a-word) | all three, and the keyboard on the screen |
 | [`<particles method=>`](pictures.md#particles) | both; `off` leaves them out |
 | [`<lockstep method=>`](collisions.md#lockstep), [`<shifts>`](timers.md#timers) | all three; and the turns taken |
 

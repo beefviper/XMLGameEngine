@@ -44,12 +44,12 @@ namespace
 	{
 	public:
 		bool isOpen() const override { return open; }
-		std::vector<std::pair<KeyCode, bool>> pollEvents() override { return std::exchange(queued, {}); }
+		std::vector<KeyChange> pollEvents() override { return std::exchange(queued, {}); }
 
 		void toggleFullscreen() override { ++fullscreenToggles; }
 
 		bool open{ true };
-		std::vector<std::pair<KeyCode, bool>> queued;
+		std::vector<KeyChange> queued;
 		int fullscreenToggles{ 0 };
 	};
 

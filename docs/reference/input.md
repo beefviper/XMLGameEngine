@@ -111,3 +111,59 @@ So remapping a key is one edit in one state, a key can do different things in di
 - **A `<reset object=>`** of what a held key moves does not lose the key: it goes again from where it started, the key still down.
 - **Facing.** An object with a `<facing>` faces the last key's way; with keys of both axes held, the diagonal, and a `<fire>` follows it.
 - **The current state decides what a held key means.** On a state change, held keys stop driving what the old state bound and start driving what the new one binds. Hold Left in Brickbat and pause: the bat stops; unpause with Left still down and it moves again. Only held bindings resume, so Space held through the title does not pause the game. A maze walker's `<go>` resumes too, being the way it is asked to go: the mouse of Crumbs held right through GET READY sets off right.
+
+## Entering a word
+
+A name, a guess, an answer. An object with an `<entry>` holds a word, shown by the [`<word />`](pictures.md#text) in its text, and `<ask object="you" />` has it entered:
+
+```xml
+<object name="you">
+  <sprite><text style="plain"><content>name:</content><word /></text></sprite>
+  <position><x>20</x><y>90</y></position>
+  <entry>
+    <most>8</most>
+    <capitals /><digits />
+    <done><rank variable="you.score" into="table" /><pop /></done>
+  </entry>
+  <variables><variable name="score">0</variable></variables>
+</object>
+...
+<input button="n"><push state="naming" /><ask object="you" /></input>
+```
+
+| In an `<entry>` | |
+|---|---|
+| `method=` | left out, it is typed; `panel`, picked on a [keyboard on the screen](#the-keyboard-on-the-screen); `turned`, the arcade's way, each letter turned up and down |
+| `<most>` | how many letters it may have; turned, how many it has |
+| `<letters />`, `<capitals />`, `<digits />`, `<spaces />` | what it takes, at least one: `a` to `z` and `A` to `Z`, `A` to `Z` only (a small letter typed becomes a capital), `0` to `9`, a space |
+| `<keyboard style="keys"><position>...</position></keyboard>` | how the letters of the keyboard on the screen look, and where its top left is, either half of it. Left out, as the text, along the bottom in the middle |
+| `<done>` | what is done once the word is there: the commands a key may have |
+
+The word is the object's own, as a number is:
+
+- its live number `length` counts its letters, so a condition can ask for a word that is not empty;
+- [`<copy word>`](commands.md#numbers) gives it to another object, [`<rank>`](states.md#a-table-of-the-best) puts it in a table with the score, and [`<keeps>`](states.md#keeps) keeps it;
+- what only holds a word and never asks for one has [`<words>`](commands.md#typing) with the one it starts with.
+
+**While it is asked for,** a bar blinks where the next letter comes, and these keys are the word's, not the game's:
+
+| | Typed | On the screen | Turned |
+|---|---|---|---|
+| letters, digits, space, signs | typed | typed | W, S, A, D are ways; space is right |
+| up, down | | the key above, below | the next letter, the one before |
+| left, right | | the key beside | the letter before; on to the next, and after the last it is done |
+| backspace, a pad's B | takes the last letter back | the same | the letter before |
+| enter, a pad's Start | done | done; enter picks once the arrows moved | done |
+| a pad's A | | picks the key | right |
+
+- F-keys, Escape and Tab stay the game's: a way to give up is an input of the state that `<pop />`s.
+- A key held goes on by itself: backspace, and the four ways.
+- It is asked for in one state. Another pushed over it has the keys until it is popped; once its own state is left, it is asked for no more.
+- The key that asked types nothing.
+- What a key types is what the keyboard it is on says, whatever its place: keys of a game are places, letters are letters.
+
+### The keyboard on the screen
+
+The engine's own, for who has no keyboard. It opens by itself when a typed word is asked for by a pad or the mouse, or when one of them is pressed while it is typed, and shows only what the word takes: digits, letters, `aA` for small ones and capitals, a bar for a space, `<` to take one back and `OK`. A game need not say anything of it.
+
+`xgecli --entry typed`, `panel` or `turned` enters every word that way, to compare.

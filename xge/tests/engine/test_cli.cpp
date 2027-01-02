@@ -407,6 +407,9 @@ TEST_CASE("physics picks how things move, and measure asks for what it took", "[
 	CHECK_THROWS_AS(parseCommandLine({ "stilllife", "--darkness", "gloomy" }), CliError);
 	CHECK_THROWS_AS(parseCommandLine({ "stilllife", "--darkness", "bands", "--darkness", "bands" }), CliError);
 
+	CHECK_FALSE(parseCommandLine({ "volley" }).entry);
+	CHECK(parseCommandLine({ "volley", "--entry", "panel" }).entry == EntryWay::Panel);
+	CHECK_THROWS_AS(parseCommandLine({ "volley", "--entry", "spoken" }), CliError);
 	CHECK_FALSE(parseCommandLine({ "volley" }).particles);
 	CHECK(parseCommandLine({ "volley", "--particles", "table" }).particles == ParticleWay::Table);
 	CHECK_THROWS_AS(parseCommandLine({ "volley", "--particles", "few" }), CliError);
@@ -544,7 +547,7 @@ TEST_CASE("keys plays back what record recorded and ends the same", "[cli][frame
 		Game game{ readGame("descriptions/volley.xml", XmlBackend::TinyXml2) };
 		Engine engine(game, WindowBackend::None, AudioBackend::None);
 		engine.record();
-		const std::vector<std::pair<int, std::pair<KeyCode, bool>>> keys = {
+		const std::vector<std::pair<int, KeyChange>> keys = {
 			{ 10, { KeyCode::Num1, true } }, { 14, { KeyCode::Num1, false } },
 			{ 60, { KeyCode::W, true } }, { 200, { KeyCode::W, false } },
 			{ 250, { KeyCode::S, true } }, { 420, { KeyCode::S, false } },
@@ -555,8 +558,8 @@ TEST_CASE("keys plays back what record recorded and ends the same", "[cli][frame
 		{
 			for (; next < keys.size() && keys[next].first == frame; ++next)
 			{
-				if (keys[next].second.second) { engine.handleKeyPressed(keys[next].second.first); }
-				else { engine.handleKeyReleased(keys[next].second.first); }
+				if (keys[next].second.pressed) { engine.handleKeyPressed(keys[next].second.key); }
+				else { engine.handleKeyReleased(keys[next].second.key); }
 			}
 			engine.input(); engine.update(xge::kSixtieth);
 		}

@@ -15,7 +15,7 @@ Every shipped game names its four states the same: `title`, `playing`, `paused` 
 | `<shows>` | `<show object="best" />` runs another's object as its own; `<show state="playing" />` draws that state's objects **still** underneath |
 | `<darkness>` | how dark it is where no light shines ([darkness](#darkness)) |
 | `<music sound>` | a looping sound plays while it is current (restarting after a pause); one that does not loop plays as it begins |
-| `<inputs>` | the keys ([input](input.md)). Needed unless the state is `from=` another |
+| `<inputs>` | the keys ([input](input.md)) |
 | `<conditions>` | tests checked every frame ([conditions](#conditions)) |
 | `<computer>` | a player the game plays itself ([computer players](#computer-players)) |
 | `<starts>` | done as it begins and on a full reset: the deal of a card game ([holders](cards.md#holders)) |
@@ -44,16 +44,13 @@ Every shipped game names its four states the same: `title`, `playing`, `paused` 
 
 ### A state from another
 
-`<state name="initial2" from="initial1">` is a copy of an earlier state with what it writes over it, by the [one change rule](objects.md#the-one-change-rule). Its objects are named by the new state (`initial2.cursor`). Its `<input>`s replace the copied ones of the same key, conditions and timers those of the same `name=`, music the copied. A state with scenes cannot be copied yet.
+`<state name="player2" from="player1">` is a copy of an earlier state with what it writes over it, by the [one change rule](objects.md#the-one-change-rule). Its objects are named by the new state (`player2.whose`). Its `<input>`s replace the copied ones of the same key, conditions and timers those of the same `name=`, music the copied. A state with scenes cannot be copied yet.
 
 ```xml
-<state name="initial2" from="initial1">     <!-- Swarm Dive: the second letter of a high score -->
+<state name="player2" from="player1">     <!-- Swarm Dive: whose turn it is -->
   <objects>
-    <object name="cursor"><position><x><add><value>letters</value><value>letterstep</value></add></x></position></object>
+    <object name="whose"><sprite><text style="banner"><content>PLAYER 2</content><color>green</color></text></sprite></object>
   </objects>
-  <inputs>
-    <input><button>space</button><pop state="initial3" /></input>
-  </inputs>
 </state>
 ```
 
@@ -393,20 +390,26 @@ A new game puts every object back as it started, except those named in the game'
 </condition>
 ```
 
-**On disk.** The programs write each kept object's variables and look to `saves/<game>.xml` in the games folder when a new game starts and when they close, and read it at load. A game that keeps nothing writes nothing; tests write nothing unless asked. Delete the file to start again.
+**On disk.** The programs write each kept object's variables, look and word to `saves/<game>.xml` in the games folder when a new game starts and when they close, and read it at load. A game that keeps nothing writes nothing; tests write nothing unless asked. Delete the file to start again.
 
 ### A table of the best
 
-A group whose members are the places, best first, and `<rank variable="entry.score" into="table" />`: the entry takes the first place whose `score` is below its own, all its variables going in, and the rest move down. A tie goes below. Whether a score makes it is a condition, `<above>table.5.score</above>`.
+A group whose members are the places, best first, and `<rank variable="entry.score" into="table" />`: the entry takes the first place whose `score` is below its own, all its variables and its word going in, and the rest move down. A tie goes below. Whether a score makes it is a condition, `<above>table.5.score</above>`.
 
 ```xml
 <group name="table">
-  <sprite><text><letter>table.first</letter><letter>table.second</letter><letter>table.third</letter><number>table.score</number></text></sprite>
+  <sprite><text><place /><word /><number>table.score</number></text></sprite>   <!-- 1 AAA 300 -->
+  <words><word>AAA</word></words>
+  <variables><variable name="score">0</variable></variables>
   ...
 </group>
 ...
-<input button="space"><rank variable="entry.score" into="table" /><reset /></input>
+<object name="entry">
+  ...
+  <entry method="turned"><most>3</most><capitals /><done><rank variable="entry.score" into="table" /><reset /></done></entry>
 ```
+
+The name is [entered](input.md#entering-a-word), or the table has none.
 
 ## Players as a group
 

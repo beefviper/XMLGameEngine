@@ -558,6 +558,21 @@ namespace xge
 			}
 		}
 
+		// Each word typed in: typed is what one that names no way is.
+		void sayEntries(xmlNode* parent, EntryWay way)
+		{
+			for (xmlNode* node = parent->children; node; node = node->next)
+			{
+				if (node->type != XML_ELEMENT_NODE) { continue; }
+				if (xmlStrEqual(node->name, xml("entry")))
+				{
+					if (way == EntryWay::Typed) { xmlUnsetProp(node, xml("method")); }
+					else { sayMethod(node, nameIn(kEntryMethods, way)); }
+				}
+				sayEntries(node, way);
+			}
+		}
+
 		// Hardware leaves nothing out of a line.
 		void sayScreen(xmlNode* game, DrawWay way)
 		{
@@ -579,6 +594,7 @@ namespace xge
 			if (request.screen) { sayScreen(game, *request.screen); }
 			if (xmlNode* const particles = childNamed(game, "particles"); particles && request.particles) { sayMethod(particles, nameIn(kParticleNames, *request.particles)); }
 			if (request.darkness) { sayDarknesses(game, *request.darkness); }
+			if (request.entry) { sayEntries(game, *request.entry); }
 			if (request.lookahead) { sayLookaheads(game, *request.lookahead); }
 			if (request.sums.directions || request.sums.distances || request.sums.pulls || request.sums.wholeSpeeds) { saySums(request.sums, game); }
 			const bool needsTicks = request.sums.wholeSpeeds.value_or(false) && !movesInTicks(game);

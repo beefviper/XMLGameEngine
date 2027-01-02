@@ -9,7 +9,7 @@ A text was one line. Anything longer was broken by hand, a row an object, and br
 ## What was chosen
 
 - **A `<page>` in a `<text>`**, not a new kind of picture: it is the same words in the same styles, wrapped. It holds the numbers (`<width>`, `<height>`, `<gap>`, `<apart>`, `<rate>`) and picks by attribute (`align=`, `method=`).
-- **`<paragraph>` holds the same pieces a text does**, so a number, a letter or a `<choose>` stays live inside a page. A page of one paragraph needs none.
+- **`<paragraph>` holds the same pieces a text does**, so a number, a word or a `<choose>` stays live inside a page. A page of one paragraph needs none.
 - **`style=` on a `<content>`** for a word of another color, size or font. It picks a style of the game's list, as a text does, rather than saying a color in the middle of a sentence. It works in a text with no page too.
 - **A page too long for its height goes on to a next one.** Which is shown is the object's live number `page`, so a game can set it, ask about it and keep it as it does any number; `pages` and `unread` are read only.
 - **`<read>`** does what a player means by one key: shows the rest of the letters, else turns the page, else is refused, which its `<otherwise>` answers. Made of conditions on the three numbers it would be six lines in every game with a story.

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logbook: a small game that is not shipped, for the tests of words that are
+  typed. A name goes into a table of three with a score, by each way a word
+  is entered: N types it, I turns three letters, K picks it on the engine's
+  own keyboard. R names the ship, capitals and small letters with spaces.
+-->
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Logbook">
+    <width>320</width>
+    <height>300</height>
+    <background>black</background>
+  </window>
+  <variables>
+    <variable name="most">8</variable>
+  </variables>
+  <styles>
+    <style name="square"><size>8</size><font><pixel /></font></style>
+    <style name="keys"><size>8</size><color>gold</color><font><pixel /></font></style>
+  </styles>
+  <states>
+    <objects>
+      <object name="typed">
+        <sprite><text style="square"><content>name:</content><word /></text></sprite>
+        <position><x>20</x><y>90</y></position>
+        <entry>
+          <most>most</most>
+          <capitals /><digits />
+          <done><rank variable="typed.score" into="table" /><inc variable="typed.score">10</inc><pop /></done>
+        </entry>
+        <variables><variable name="score">10</variable></variables>
+      </object>
+      <object name="turned">
+        <sprite><text style="square"><word /></text></sprite>
+        <position><x>20</x><y>110</y></position>
+        <entry method="turned">
+          <most>3</most>
+          <capitals />
+          <done><rank variable="turned.score" into="table" /><pop /></done>
+        </entry>
+        <variables><variable name="score">25</variable></variables>
+      </object>
+      <object name="picked">
+        <sprite><text style="square"><word /></text></sprite>
+        <position><x>20</x><y>130</y></position>
+        <entry method="panel">
+          <most>4</most>
+          <capitals />
+          <keyboard style="keys" />
+          <done><rank variable="picked.score" into="table" /><pop /></done>
+        </entry>
+        <variables><variable name="score">35</variable></variables>
+      </object>
+      <object name="ship">
+        <sprite><text style="square"><content>the</content><word /></text></sprite>
+        <position><x>20</x><y>150</y></position>
+        <words><word>GULL</word></words>
+      </object>
+      <object name="naming">
+        <sprite><text style="square"><word /><number>naming.length</number></text></sprite>
+        <position><x>20</x><y>170</y></position>
+        <entry>
+          <most>12</most>
+          <letters /><spaces />
+          <keyboard style="keys"><position><y>200</y></position></keyboard>
+          <!-- a ship without a name keeps the one it had -->
+          <done><trigger object="naming" action="christen" /><pop /></done>
+        </entry>
+        <actions>
+          <action name="christen">
+            <condition who="self" variable="length"><above>0</above>
+              <copy word="naming" into="ship" />
+            </condition>
+          </action>
+        </actions>
+      </object>
+      <object name="count">
+        <sprite><text style="square"><content>presses</content><number>count.presses</number></text></sprite>
+        <position><x>200</x><y>20</y></position>
+        <variables><variable name="presses">0</variable></variables>
+      </object>
+      <!-- the best three: a place, a name and a score each -->
+      <group name="table">
+        <sprite><text style="square"><place /><word /><number>table.score</number></text></sprite>
+        <position><x>20</x></position>
+        <words><word>NOBODY</word></words>
+        <variables><variable name="score">0</variable></variables>
+        <member><position><y>20</y></position></member>
+        <member><position><y>36</y></position></member>
+        <member><position><y>52</y></position></member>
+      </group>
+    </objects>
+    <state name="reading">
+      <shows>
+        <show object="ship" /><show object="count" /><show object="table" />
+      </shows>
+      <inputs>
+        <input button="n"><push state="typing" /><ask object="typed" /></input>
+        <input button="i"><push state="turning" /><ask object="turned" /></input>
+        <input button="k"><push state="picking" /><ask object="picked" /></input>
+        <input><button>r</button><button>pad1.a</button><push state="naming" /><ask object="naming" /></input>
+        <input button="p"><inc variable="count.presses" /></input>
+      </inputs>
+    </state>
+    <state name="typing">
+      <shows><show object="typed" /><show object="count" /><show object="table" /></shows>
+      <inputs>
+        <!-- a letter key is the word's while it is typed; escape is not -->
+        <input button="p"><inc variable="count.presses" /></input>
+        <input button="escape"><pop /></input>
+        <input button="f2"><push state="paused" /></input>
+      </inputs>
+    </state>
+    <state name="turning"><shows><show object="turned" /></shows></state>
+    <state name="picking"><shows><show object="picked" /></shows></state>
+    <state name="naming"><shows><show object="naming" /></shows></state>
+    <state name="paused">
+      <inputs>
+        <input button="p"><inc variable="count.presses" /></input>
+        <input button="f2"><pop /></input>
+      </inputs>
+    </state>
+  </states>
+</game>

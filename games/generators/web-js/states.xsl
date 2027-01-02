@@ -17,7 +17,7 @@
   <xsl:template match="keep[not(@object = //objects/object/@name)]" mode="knows" priority="2"><xsl:if test="not($kinds[@name = current()/@object][member][not(sprite[2])])">of a group</xsl:if></xsl:template>
 
   <xsl:variable name="states" select="/game/states/state" />
-  <xsl:variable name="staged" select="boolean($states[2] or $states/timers or $states/conditions or $states/scenes or $playing or //objects//group/@copies or //input[@axis] or //input//reset or //maze or /game/keeps or //darkness)" />
+  <xsl:variable name="staged" select="boolean($states[2] or $states/timers or $states/conditions or $states/scenes or $playing or //objects//group/@copies or //input[@axis] or //input//reset or //maze or /game/keeps or //darkness or //entry)" />
   <xsl:variable name="starts-over" select="boolean(//input//reset[not(@*)] or //condition//reset[not(@*)][ancestor::conditions] or //timers//demo)" />
   <xsl:variable name="kept" select="($objects | $kinds)[@name = /game/keeps/keep/@object]" />
 
@@ -176,6 +176,7 @@ function change(next) {
         <xsl:variable name="field"><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:variable>
         <xsl:value-of select="concat($field, ': ', $it, '.', $field)" />
       </xsl:for-each>
+      <xsl:if test="words or entry"><xsl:value-of select="concat(substring(', ', 1, 2 * boolean(variables/variable or sprite[2])), 'word: ', $it, '.word')" /></xsl:if>
       <xsl:text> },&#10;</xsl:text>
       </xsl:if>
     </xsl:for-each>

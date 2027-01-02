@@ -10,10 +10,11 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="worded" select="$kinds[words]" />
+  <xsl:variable name="worded" select="$kinds[words][@copies]" />
 
-  <xsl:template match="group/words | words/word" mode="knows"><xsl:if test="not(ancestor::group[1]/@copies)">of a thing that is not made while the game runs</xsl:if></xsl:template>
-  <xsl:template match="text/word" mode="knows"><xsl:if test="not(ancestor::*[self::object or self::group][1]/words) or ../../../sprite[2]">of a thing that has none, or several looks</xsl:if></xsl:template>
+  <xsl:template match="words/word" mode="knows" />
+  <xsl:template match="group/words | object/words" mode="knows"><xsl:if test="not(../@copies) and word[2]">of a thing that is not made while the game runs</xsl:if></xsl:template>
+  <xsl:template match="text/word" mode="knows"><xsl:if test="not(ancestor::*[self::object or self::group][1][words or entry]) or ../../../sprite[2]">of a thing that has none, or several looks</xsl:if></xsl:template>
   <xsl:template match="input/letters" mode="knows"><xsl:if test="../@on or ancestor::seat or //input[letters]//trigger[@action = $holds/../trigger/@action]">that go on, or of a seat</xsl:if></xsl:template>
   <xsl:template match="action/type" mode="knows">
     <xsl:if test="//trigger[@action = current()/../@name][not(parent::input/letters)]">that something else than a letter does</xsl:if>

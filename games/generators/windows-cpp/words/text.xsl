@@ -12,12 +12,12 @@
     xmlns:exsl="http://exslt.org/common"
     exclude-result-prefixes="exsl">
 
-  <xsl:variable name="written" select="$objects[sprite/text[not(page or content/@style)]/*[self::number or self::choose or self::letter]]" />
+  <xsl:variable name="written" select="$objects[sprite/text[not(page or content/@style)]/*[self::number or self::choose or self::word[not(ancestor::*[@copies])]]]" />
   <!-- rows that each show numbers of their own -->
-  <xsl:variable name="written-rows" select="$grids[not(ancestor::map)][count(sprite) = 1]/sprite[text/*[self::number or self::letter]]/.." />
+  <xsl:variable name="written-rows" select="$grids[not(ancestor::map)][count(sprite) = 1]/sprite[text/*[self::number or self::word[not(ancestor::*[@copies])] or self::place]]/.." />
 
   <!-- those with several looks, some of them words -->
-  <xsl:variable name="written-looks" select="$grids[@many][not(ancestor::map)][sprite[2]][sprite/text/*[self::number or self::letter]]" />
+  <xsl:variable name="written-looks" select="$grids[@many][not(ancestor::map)][sprite[2]][sprite/text/*[self::number]]" />
   <!-- and rows that each say something else -->
   <xsl:variable name="worded-rows" select="$grids[@many][rows][not(columns or sprite[2])][sprite/text][not(row[not(sprite/text/content)]) and count(row) = rows][not(row/sprite/*/*[not(self::content)] or row/sprite/*/@*)]" />
 
@@ -29,7 +29,7 @@
   <xsl:template match="style/size | text/size" mode="knows"><xsl:if test="string(number(.)) = 'NaN'">a size that is not a plain number</xsl:if></xsl:template>
   <xsl:template match="text" mode="knows" priority="1">
     <xsl:choose>
-      <xsl:when test="word and count(*) = 1 and @style" />
+      <xsl:when test="word and count(*) = 1 and @style and ancestor::*[@copies]" />
       <xsl:when test="ancestor::map and (@style or size) and (count(../../sprite) = 1 or not(number))" />
       <xsl:when test="($worded-rows | $worded-rows/row)[count(. | current()/../..) = 1]" />
       <xsl:when test="($written-rows | $written-looks)[count(. | current()/../..) = 1]"><xsl:if test="ancestor::group[1]/velocity or ancestor::group[1]/position//centered">numbers of a group that is centered, or moves</xsl:if></xsl:when>
@@ -43,18 +43,11 @@
   <xsl:template match="text/number" mode="knows">
     <xsl:variable name="count"><xsl:call-template name="count-named"><xsl:with-param name="name" select="normalize-space(.)" /></xsl:call-template></xsl:variable>
     <xsl:variable name="part" select="substring-after(normalize-space(.), '.')" />
-    <xsl:if test="$count = '' and not(self or scene and count(*) = 1) and not($holders[@name = substring-before(normalize-space(current()), '.')][$part = 'held' or $part = 'cards' or $part = 'hidden' or $part = 'worth' and holds/counts or $part = 'deadwood' and holds/score/melds or $part = 'pattern' and holds/score[not(melds)]]) and not($part = '@scene' and $objects[@name = substring-before(normalize-space(current()), '.')]) and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
+    <xsl:if test="$part != 'length' and $count = '' and not(self or scene and count(*) = 1) and not($holders[@name = substring-before(normalize-space(current()), '.')][$part = 'held' or $part = 'cards' or $part = 'hidden' or $part = 'worth' and holds/counts or $part = 'deadwood' and holds/score/melds or $part = 'pattern' and holds/score[not(melds)]]) and not($part = '@scene' and $objects[@name = substring-before(normalize-space(current()), '.')]) and not($objects[@name = substring-before(normalize-space(current()), '.')][(. | parent::group)/variables/variable/@name = $part or contains(' x y width height velocity.x velocity.y ', concat(' ', $part, ' '))])">a number nothing here has</xsl:if>
   </xsl:template>
 
-  <!-- <letter>: the letter that number is, A of 0 -->
-  <xsl:template match="text/letter" mode="knows"><xsl:if test="* and not(self)">worked out from others</xsl:if></xsl:template>
-  <xsl:template match="text/letter" mode="verb">
-// The letter that number stands for: A of 0, and round again after Z.
-inline std::string letterOf(int number)
-{
-	return std::string(1, static_cast&lt;char&gt;('A' + (number % 26 + 26) % 26));
-}
-</xsl:template>
+  <!-- <place />: which of its rows it is -->
+  <xsl:template match="text/place" mode="knows"><xsl:if test="not($written-rows[count(. | current()/ancestor::group[1]) = 1])">of what is not in rows</xsl:if></xsl:template>
 
   <!-- the files of the fonts, each once -->
   <xsl:template match="style/font | text/font" mode="knows" />
@@ -125,10 +118,10 @@ inline std::string letterOf(int number)
     <xsl:param name="thing" />
     <xsl:param name="indent" select="'&#9;&#9;'" />
     <xsl:value-of select="concat($indent, 'write(', $thing, ', ')" />
-    <xsl:for-each select="text/*[self::content or self::number or self::choose or self::word or self::letter]">
-      <xsl:if test="position() &gt; 1"><xsl:choose><xsl:when test="self::letter and preceding-sibling::*[1][self::letter]"> + </xsl:when><xsl:otherwise> + " " + </xsl:otherwise></xsl:choose></xsl:if>
+    <xsl:for-each select="text/*[self::content or self::number or self::choose or self::word or self::place]">
+      <xsl:if test="position() &gt; 1"> + " " + </xsl:if>
       <xsl:choose>
-        <xsl:when test="self::letter"><xsl:text>letterOf(</xsl:text><xsl:apply-templates select="." mode="value"><xsl:with-param name="self" select="$thing" /></xsl:apply-templates><xsl:text>)</xsl:text></xsl:when>
+        <xsl:when test="self::place"><xsl:value-of select="concat('std::to_string(&amp;', $thing, ' - ')" /><xsl:apply-templates select="ancestor::group[1]" mode="field" /><xsl:text>.data() + 1)</xsl:text></xsl:when>
         <xsl:when test="self::word"><xsl:value-of select="concat($thing, '.word')" /></xsl:when>
         <xsl:when test="self::choose"><xsl:apply-templates select="." mode="written" /></xsl:when>
         <xsl:when test="self::number">

@@ -16,6 +16,7 @@
   <xsl:variable name="shared-buttons" select="/game/states/inputs/input/@button | /game/states/inputs/input/button" />
   <xsl:variable name="buttons" select="$own-buttons | $shared-buttons[not(. = $own-buttons)]" />
   <xsl:variable name="pads" select="$buttons[starts-with(normalize-space(.), 'pad') and contains(., '.')]" />
+  <xsl:variable name="has-pads" select="$pads or $entries" />
   <xsl:variable name="holds" select="$buttons[../trigger[@action = ($kinds | $outer-groups)/actions/action[move or count(. | $held-on) = count($held-on)]/@name]]" />
 
   <!-- what walks a map is asked again by those still down -->
@@ -356,6 +357,7 @@
       <xsl:otherwise>&#10;&#9;void Game::key(Key key, bool pressed)&#10;</xsl:otherwise>
     </xsl:choose>
     <xsl:text>&#9;{&#10;</xsl:text>
+    <xsl:if test="$entries">&#9;&#9;if (isForWord(entryKeyOf(key, entering.isTurned()), pressed, false)) { return; }&#10;</xsl:if>
     <xsl:if test="$kept-down">
       <xsl:text>		if (pressed) { keys.insert(key); }
 		else { keys.erase(key); }
@@ -372,7 +374,7 @@
     <xsl:if test="$holds">&#9;&#9;steer();&#10;</xsl:if>
     <xsl:if test="$asking">&#9;&#9;if (!pressed<xsl:if test="$screens"> || screen() != before</xsl:if>) { askAgain(); }&#10;</xsl:if>
     <xsl:text>&#9;}&#10;</xsl:text>
-    <xsl:if test="$pads">
+    <xsl:if test="$has-pads">
       <xsl:text>
 	void Game::pad(int number, Pad button, bool pressed)
 	{
@@ -385,6 +387,7 @@
 		}
 </xsl:text>
       </xsl:if>
+      <xsl:if test="$entries">&#9;&#9;if (isForWord(entryKeyOf(button), pressed, true)) { return; }&#10;</xsl:if>
       <xsl:if test="$kept-down">
         <xsl:text>		std::set&lt;Pad&gt;&amp; held = pads.at(static_cast&lt;std::size_t&gt;(number - 1));
 		if (pressed) { held.insert(button); }

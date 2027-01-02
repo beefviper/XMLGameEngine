@@ -26,7 +26,7 @@ namespace xge
 		void setPosition(int x, int y) override;
 		void setTitle(const std::string& title) override;
 		void toggleFullscreen() override;
-		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
+		std::vector<KeyChange> pollEvents() override;
 		Controls controls() override;
 		void clear(const std::string& colorName) override;
 		void display() override;

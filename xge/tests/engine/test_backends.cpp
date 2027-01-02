@@ -30,6 +30,7 @@
 #include <catch2/matchers/catch_matchers_string.hpp>
 
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <memory>
 #include <string>
@@ -228,10 +229,13 @@ namespace
 	// The names these hand-made objects are given, held once.
 	NameStore heldNames;
 
-	// The key A pressed (or let go) in the window with this title, as a
-	// person would: XTest through xdotool on X, SendInput on Windows. False
-	// where neither is to hand, and the key is not tried.
-	bool sendKeyA(const std::string& title, bool down)
+	// A key pressed (or let go) in the window with this title, as a person
+	// would: XTest through xdotool on X, SendInput on Windows. False where
+	// neither is to hand, and the key is not tried. `key` is a capital letter,
+	// a digit or kShift.
+	constexpr char kShift = '^';
+
+	bool sendKey(const std::string& title, char key, bool down)
 	{
 #ifdef _WIN32
 		HWND found = FindWindowA(nullptr, title.c_str());
@@ -239,14 +243,15 @@ namespace
 		SetForegroundWindow(found);
 		INPUT input{};
 		input.type = INPUT_KEYBOARD;
-		input.ki.wVk = 'A';
+		input.ki.wVk = static_cast<WORD>(key == kShift ? VK_SHIFT : key);
 		// SDL2 reads a key by its scan code, not its virtual key: give both.
-		input.ki.wScan = static_cast<WORD>(MapVirtualKeyW('A', MAPVK_VK_TO_VSC));
+		input.ki.wScan = static_cast<WORD>(MapVirtualKeyW(input.ki.wVk, MAPVK_VK_TO_VSC));
 		input.ki.dwFlags = down ? 0 : KEYEVENTF_KEYUP;
 		return SendInput(1, &input, sizeof(INPUT)) == 1;
 #else
 		if (std::system("command -v xdotool > /dev/null 2>&1") != 0) { return false; }
-		const std::string command = "xdotool search --sync --name '^" + title + "$' windowfocus --sync " + (down ? "keydown" : "keyup") + " a > /dev/null 2>&1";
+		const std::string named = key == kShift ? "Shift_L" : std::string(1, static_cast<char>(std::tolower(key)));
+		const std::string command = "xdotool search --sync --name '^" + title + "$' windowfocus --sync " + (down ? "keydown " : "keyup ") + named + " > /dev/null 2>&1";
 		return std::system(command.c_str()) == 0;
 #endif
 	}
@@ -296,9 +301,9 @@ namespace
 
 	// Draws one frame and looks at what came of it: polls, clears, draws
 	// every object, and keeps what it was given back from the window.
-	std::vector<std::pair<KeyCode, bool>> frame(Window& window, std::vector<Object>& objects, Bitmap* shot = nullptr)
+	std::vector<KeyChange> frame(Window& window, std::vector<Object>& objects, Bitmap* shot = nullptr)
 	{
-		std::vector<std::pair<KeyCode, bool>> keys = window.pollEvents();
+		std::vector<KeyChange> keys = window.pollEvents();
 		window.clear("black");
 		for (Object& object : objects) { window.draw(object); }
 		if (shot) { *shot = window.capture(); }
@@ -306,9 +311,14 @@ namespace
 		return keys;
 	}
 
-	bool sawKey(const std::vector<std::pair<KeyCode, bool>>& keys, bool down)
+	bool sawKey(const std::vector<KeyChange>& keys, bool down)
 	{
-		return std::find(keys.begin(), keys.end(), std::make_pair(KeyCode::A, down)) != keys.end();
+		return std::find(keys.begin(), keys.end(), KeyChange{ KeyCode::A, down }) != keys.end();
+	}
+
+	bool typed(const std::vector<KeyChange>& keys, char character)
+	{
+		return std::find(keys.begin(), keys.end(), KeyChange{ character }) != keys.end();
 	}
 }
 
@@ -482,19 +492,40 @@ TEST_CASE("every window backend keeps the window contract", "[.][window]")
 			}
 
 			// Rule 6: a key pressed in the window is reported down, then up.
-			if (!sendKeyA(desc.name, true))
+			if (!sendKey(desc.name, 'A', true))
 			{
 				WARN("no way to press a key here (xdotool on X, SendInput on Windows); keys not tried");
 			}
 			else
 			{
 				bool pressed = false;
-				for (int i = 0; i < 120 && !pressed; ++i) { pressed = sawKey(frame(*window, objects), true); }
+				bool lower = false;
+				for (int i = 0; i < 120 && !(pressed && lower); ++i)
+				{
+					const std::vector<KeyChange> keys = frame(*window, objects);
+					pressed = pressed || sawKey(keys, true);
+					lower = lower || typed(keys, 'a');
+				}
 				CHECK(pressed);
-				REQUIRE(sendKeyA(desc.name, false));
+				CHECK(lower);
+				REQUIRE(sendKey(desc.name, 'A', false));
 				bool released = false;
 				for (int i = 0; i < 120 && !released; ++i) { released = sawKey(frame(*window, objects), false); }
 				CHECK(released);
+
+				// And what was typed, which is not the key: a capital, a digit.
+				const auto types = [&](char key, char character)
+				{
+					sendKey(desc.name, key, true);
+					bool came = false;
+					for (int i = 0; i < 120 && !came; ++i) { came = typed(frame(*window, objects), character); }
+					sendKey(desc.name, key, false);
+					return came;
+				};
+				CHECK(types('7', '7'));
+				sendKey(desc.name, kShift, true);
+				CHECK(types('A', 'A'));
+				sendKey(desc.name, kShift, false);
 			}
 
 			window->close();

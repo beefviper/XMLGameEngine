@@ -37,13 +37,7 @@ namespace xge
 			const long last = static_cast<long>(choices.size()) - 1;
 			return choices[static_cast<std::size_t>(std::clamp(std::lround(std::floor(value)), 0L, last))];
 		}
-		if (kind != WrittenTextPiece::Kind::Letter)
-		{
-			return formatDisplayNumber(value);
-		}
-		const long whole = std::lround(std::floor(value));
-		const long letter = ((whole % 26) + 26) % 26;
-		return std::string(1, static_cast<char>('A' + letter));
+		return formatDisplayNumber(value);
 	}
 
 	std::string Object::Word::rest() const
@@ -56,8 +50,14 @@ namespace xge
 	{
 		if (list.empty()) { return; }
 		const auto pick = static_cast<std::size_t>(std::floor(randomBetween(0.0f, static_cast<float>(list.size()))));
-		word = list[std::min(pick, list.size() - 1)];
-		left = static_cast<float>(word.size());
+		hold(list[std::min(pick, list.size() - 1)]);
+	}
+
+	void Object::Word::hold(const std::string& next)
+	{
+		word = next;
+		length = static_cast<float>(word.size());
+		left = length;
 	}
 
 	std::string joinText(const std::vector<TextPiece>& pieces)
@@ -65,8 +65,7 @@ namespace xge
 		std::string text;
 		for (std::size_t i = 0; i < pieces.size(); ++i)
 		{
-			const bool word = i > 0 && !(pieces[i].kind == WrittenTextPiece::Kind::Letter && pieces[i - 1].kind == WrittenTextPiece::Kind::Letter);
-			if (word) { text += ' '; }
+			if (i > 0) { text += ' '; }
 			text += pieces[i].shown;
 		}
 		return text;
@@ -79,10 +78,9 @@ namespace xge
 		for (std::size_t i = 0; i < pieces.size(); ++i)
 		{
 			const TextPiece& piece = pieces[i];
-			const bool letters = i > 0 && piece.kind == WrittenTextPiece::Kind::Letter && pieces[i - 1].kind == WrittenTextPiece::Kind::Letter;
 			const bool closes = !piece.shown.empty() && std::string_view(".,;:!?)").find(piece.shown.front()) != std::string_view::npos;
 			if (i > 0 && piece.opens) { text += kParagraphMark; }
-			else if (i > 0 && !letters && !closes) { text += ' '; }
+			else if (i > 0 && !closes) { text += ' '; }
 			if (piece.ink != ink) { text += inkMark(piece.ink); }
 			ink = piece.ink;
 			for (const char each : piece.shown) { text += std::isspace(static_cast<unsigned char>(each)) ? ' ' : each; }
@@ -537,6 +535,13 @@ namespace xge
 		}
 		bool hasField(const Parts& parts, const Object& object) { return parts.fields.has(object.id); }
 		bool hasWord(const Parts& parts, const Object& object) { return parts.words.has(object.id); }
+		float& lengthNumber(Parts& parts, Object& object)
+		{
+			if (Object::Word* word = parts.words.find(object.id)) { return word->length; }
+			static float none = 0.0f;
+			return none;
+		}
+
 		float& untypedNumber(Parts& parts, Object& object)
 		{
 			if (Object::Word* word = parts.words.find(object.id)) { return word->left; }
@@ -724,6 +729,7 @@ namespace xge
 			{ "pull", [](Parts& p, Object& o) -> float& { return tieNumber(p, o, &Object::Tie::pulling); }, true, hasTie },
 			{ "tied", [](Parts& p, Object& o) -> float& { return tieNumber(p, o, &Object::Tie::tied); }, true, hasTie },
 			{ "claimed", [](Parts& p, Object& o) -> float& { return claimedNumber(p, o); }, true, hasField },
+			{ "length", [](Parts& p, Object& o) -> float& { return lengthNumber(p, o); }, true, hasWord },
 			{ "untyped", [](Parts& p, Object& o) -> float& { return untypedNumber(p, o); }, true, hasWord },
 			{ "drawing", [](Parts& p, Object& o) -> float& { return drawingNumber(p, o); }, false, isRider },
 			{ "fused", [](Parts& p, Object& o) -> float& { return fusedNumber(p, o); }, false, isRider },

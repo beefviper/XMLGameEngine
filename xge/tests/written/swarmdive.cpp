@@ -15,10 +15,11 @@ using swarmdive::Screen;
 using Key = sf::Keyboard::Key;
 
 // Every letter half as wide as it is high: the font is main.cpp's.
-sf::Vector2f measured(const std::string& text, unsigned size)
+sf::Vector2f measured(const std::string& text, unsigned size, Font)
 {
 	return { static_cast<float>(text.size()) * static_cast<float>(size) / 2, static_cast<float>(size) };
 }
+float wide(char, const Style& style) { return static_cast<float>(style.size) / 2; }
 
 namespace
 {
@@ -97,7 +98,7 @@ TEST_CASE("swarmdive: a score among the best five asks for initials, and goes in
 	game.dragonfly.lives = 0;
 	play(game, 200);
 	if (game.screen() == Screen::Over) { tap(game, Key::Space); }
-	REQUIRE(game.screen() == Screen::Initial1);
+	REQUIRE(game.screen() == Screen::Naming);
 	const int score = game.dragonfly.score;
 	tap(game, Key::W);
 	tap(game, Key::Space);

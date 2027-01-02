@@ -255,7 +255,7 @@ const ofHolders = {
 function numberOf({ its, thing }, variable) {
   if (its.columns && variable === 'column') return page.at(its.list).indexOf(thing) % its.columns + 1;
   if (thing.ends) return boxOf(thing.ends())[variable];
-  if (variable === 'untyped') return thing.word?.length;
+  if ((variable === 'untyped' || variable === 'length') && thing[variable] === undefined) return thing.word?.length;
   if (variable === 'moves' && thing.map) return movesOf(thing);
   if (variable === 'covered' && thing.map) return Number(piecesOnMaps().some(other => other !== thing && other.column === thing.column && other.row === thing.row));
   if (isThere('taking') && has(thing) && variable === 'lead') return has(thing)[0]?.suit ?? 0;

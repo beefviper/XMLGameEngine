@@ -219,6 +219,7 @@ namespace xge
 			if (arg == "--screen") return 'U';
 			if (arg == "--darkness") return 'n';
 			if (arg == "--particles") return 'i';
+			if (arg == "--entry") return 'l';
 			if (arg == "--view") return 'v';
 			if (arg == "--nearby") return 'N';
 			if (arg == "--bodies") return 'Q';
@@ -282,6 +283,7 @@ namespace xge
 			case 'U': return "screen";
 			case 'n': return "darkness";
 			case 'i': return "particles";
+			case 'l': return "entry";
 			case 'v': return "view";
 			case 'k': return "file";
 			case 'd': return "file";
@@ -576,6 +578,13 @@ namespace xge
 					throw CliError("--darkness was given more than once");
 				}
 				options.darkness = methodNamed(kDarkNames, "darkness", value);
+				break;
+			case 'l':
+				if (options.entry)
+				{
+					throw CliError("--entry was given more than once");
+				}
+				options.entry = methodNamed(kEntryChoices, "entry", value);
 				break;
 			case 'i':
 				if (options.particles)
@@ -1101,6 +1110,10 @@ namespace xge
 			"                       the game's <particles> says: free (each for itself, the\n"
 			"                       usual one), table (sixteen ways to fly, a few bytes a\n"
 			"                       burst) or off (none)\n"
+			"  --entry <name>       how every word is entered, in place of what its <entry>\n"
+			"                       says: typed (with a pad, on the engine's own keyboard),\n"
+			"                       panel (on that keyboard always) or turned (each letter up\n"
+			"                       and down)\n"
 			"  --view <name>        how every map is shown: above (as it is, the usual one),\n"
 			"                       fronts, leaning, isometric or slanted\n"
 			"  --framerate <n>      in a window, at most n frames a second, in place of the\n"

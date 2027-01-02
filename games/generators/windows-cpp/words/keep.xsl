@@ -46,11 +46,13 @@
         <xsl:for-each select="variables/variable">
           <xsl:value-of select="concat('&#9;&#9;out &lt;&lt; ', $field, '.')" /><xsl:call-template name="member-name" /> &lt;&lt; '\n';&#10;<xsl:text />
         </xsl:for-each>
+        <xsl:if test="count(. | $wordy) = count($wordy)"><xsl:value-of select="concat('&#9;&#9;out &lt;&lt; std::quoted(', $field, '.word) &lt;&lt; &quot;\n&quot;;&#10;')" /></xsl:if>
       </xsl:for-each>
       <xsl:for-each select="$kept-rows">
         <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
         <xsl:text>&#9;&#9;for (const </xsl:text><xsl:apply-templates select="." mode="type" /><xsl:value-of select="concat('&amp; ', $one, ' : ')" /><xsl:apply-templates select="." mode="field" /><xsl:text>)&#10;</xsl:text><xsl:text>&#9;&#9;{&#10;</xsl:text>
         <xsl:for-each select="variables/variable"><xsl:value-of select="concat('&#9;&#9;&#9;out &lt;&lt; ', $one, '.')" /><xsl:call-template name="member-name" /> &lt;&lt; '\n';&#10;<xsl:text /></xsl:for-each>
+        <xsl:if test="words"><xsl:value-of select="concat('&#9;&#9;&#9;out &lt;&lt; std::quoted(', $one, '.word) &lt;&lt; &quot;\n&quot;;&#10;')" /></xsl:if>
         <xsl:text>&#9;&#9;}&#10;</xsl:text>
       </xsl:for-each>
       <xsl:text>	}
@@ -73,6 +75,7 @@
           <xsl:text>&#9;&#9;if (</xsl:text><xsl:choose><xsl:when test="$count != ''">int</xsl:when><xsl:otherwise>float</xsl:otherwise></xsl:choose>
           <xsl:value-of select="concat(' ', $read, ' = 0; in &gt;&gt; ', $read, ') { ', $field, '.', $name, ' = ', $read, '; }&#10;')" />
         </xsl:for-each>
+        <xsl:if test="count(. | $wordy) = count($wordy)"><xsl:value-of select="concat('&#9;&#9;if (std::string word; in &gt;&gt; std::quoted(word)) { ', $field, '.word = word; }&#10;')" /></xsl:if>
       </xsl:for-each>
       <xsl:for-each select="$kept-rows">
         <xsl:variable name="one"><xsl:apply-templates select="." mode="one" /></xsl:variable>
@@ -83,6 +86,7 @@
           <xsl:text>&#9;&#9;&#9;if (</xsl:text><xsl:choose><xsl:when test="$count != ''">int</xsl:when><xsl:otherwise>float</xsl:otherwise></xsl:choose>
           <xsl:value-of select="concat(' number = 0; in &gt;&gt; number) { ', $one, '.', $name, ' = number; }&#10;')" />
         </xsl:for-each>
+        <xsl:if test="words"><xsl:value-of select="concat('&#9;&#9;&#9;if (std::string word; in &gt;&gt; std::quoted(word)) { ', $one, '.word = word; }&#10;')" /></xsl:if>
         <xsl:text>&#9;&#9;}&#10;</xsl:text>
       </xsl:for-each>
       <xsl:if test="$written or $written-rows">&#9;&#9;writeNumbers();&#10;</xsl:if>

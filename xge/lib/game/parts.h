@@ -59,6 +59,7 @@ namespace xge
 		Store<Object::Swing> swings;
 		Store<Object::Sway> sways;
 		Store<Object::Word> words;
+		Store<Object::Entry> entries;
 		Store<Object::Lamp> lamps;
 		Store<Object::Stream> streams;
 		Store<Object::Sight> sights;

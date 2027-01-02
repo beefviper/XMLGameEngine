@@ -115,7 +115,7 @@
     <xsl:if test="$staged">in the inputs of every state</xsl:if>
   </xsl:template>
 
-  <xsl:variable name="pads" select="boolean($pointed-by-stick or $inputs/@button[starts-with(., 'pad')] or $inputs/button[starts-with(., 'pad')])" />
+  <xsl:variable name="pads" select="boolean($entries or $pointed-by-stick or $inputs/@button[starts-with(., 'pad')] or $inputs/button[starts-with(., 'pad')])" />
 
   <!-- What a held key goes on doing, and what a press does once. -->
   <xsl:variable name="holding" select="//action[move][not(ancestor::map[cells])]" />
@@ -501,6 +501,7 @@ addEventListener('blur', () => held.forEach(letGo));
 </xsl:text>
   </xsl:template>
 
+  <xsl:variable name="letter-too" select="substring(', letter', 1, 8 * boolean($entries))" />
   <!-- Each state has its own: playingSteer, playingPress. -->
   <xsl:template name="keys-by-state">
     <xsl:for-each select="$states">
@@ -578,9 +579,12 @@ function steerOn() {
 }
 </xsl:text></xsl:if>
     <xsl:text>
-// A key goes down or up, whoever presses it: the state played answers it.
-function keyChanged(key, down) {
-  if (</xsl:text><xsl:choose><xsl:when test="$stood">(held.has(key) || standing.has(key))</xsl:when><xsl:otherwise>held.has(key)</xsl:otherwise></xsl:choose><xsl:text> === down) return;
+// A key goes down or up, whoever presses it: the state played answers it</xsl:text>
+    <xsl:if test="$entries">, unless it is
+// one of a word being entered. `letter` is what it types</xsl:if>
+    <xsl:value-of select="concat('.&#10;function keyChanged(key, down', $letter-too, ') {&#10;')" />
+    <xsl:if test="$entries"><xsl:text>  if (askedKey(key, down, letter)) return;&#10;</xsl:text></xsl:if>
+    <xsl:text>  if (</xsl:text><xsl:choose><xsl:when test="$stood">(held.has(key) || standing.has(key))</xsl:when><xsl:otherwise>held.has(key)</xsl:otherwise></xsl:choose><xsl:text> === down) return;
   if (down) held.add(key);
   else </xsl:text><xsl:choose><xsl:when test="$stood">{
     moveAgain();
@@ -620,9 +624,14 @@ function keyChanged(key, down) {
       <xsl:if test="$seated"> One of a seat nobody has does nothing.</xsl:if>
       <xsl:if test="$in-turn"> Those of a turn that is the computer's do nothing.</xsl:if>
       <xsl:if test="$demo"> Any key ends the demo.</xsl:if>
-      <xsl:text>&#10;function personKey(key, down) {&#10;</xsl:text>
+      <xsl:value-of select="concat('&#10;function personKey(key, down', $letter-too, ') {&#10;')" />
       <xsl:if test="$demo"><xsl:text>  if (demoPlaying) {
     if (down) stopDemo();
+    return;
+  }
+</xsl:text></xsl:if>
+      <xsl:if test="$entries and ($in-turn or $seated)"><xsl:text>  if (asked()) {
+    keyChanged(key, down, letter);
     return;
   }
 </xsl:text></xsl:if>
@@ -641,17 +650,19 @@ function keyChanged(key, down) {
         <xsl:when test="$computers"><xsl:text>  if (seats[key] &gt; people &amp;&amp; (down || holding.has(key))) return;&#10;</xsl:text></xsl:when>
         <xsl:when test="$seated"><xsl:text>  if (seats[key] &gt; people &amp;&amp; down) return;&#10;</xsl:text></xsl:when>
       </xsl:choose>
-      <xsl:text>  keyChanged(key, down);&#10;}&#10;</xsl:text>
+      <xsl:value-of select="concat('  keyChanged(key, down', $letter-too, ');&#10;}&#10;')" />
     </xsl:if>
     <xsl:call-template name="own-keys" />
     <xsl:text>addEventListener('keydown', event => {
 </xsl:text>
+    <xsl:if test="$entries"><xsl:text>  const isForWord = asked() &amp;&amp; !event.ctrlKey &amp;&amp; !event.metaKey &amp;&amp; !/^(F\d+|Tab|Escape)$/.test(event.code);&#10;</xsl:text></xsl:if>
     <xsl:choose>
+      <xsl:when test="$entries"><xsl:text>  if (!keys.includes(event.code) &amp;&amp; !isForWord</xsl:text><xsl:if test="$demo"> &amp;&amp; !demoPlaying</xsl:if><xsl:text>) return;&#10;</xsl:text></xsl:when>
       <xsl:when test="$demo"><xsl:text>  if (!keys.includes(event.code) &amp;&amp; !demoPlaying) return;&#10;</xsl:text></xsl:when>
       <xsl:otherwise><xsl:text>  if (!keys.includes(event.code)) return;&#10;</xsl:text></xsl:otherwise>
     </xsl:choose>
     <xsl:text>  event.preventDefault();
-  if (!event.repeat) </xsl:text><xsl:value-of select="$change" /><xsl:text>(event.code, true);
+  if (!event.repeat) </xsl:text><xsl:value-of select="$change" /><xsl:text>(event.code, true</xsl:text><xsl:if test="$entries">, event.key</xsl:if><xsl:text>);
 });
 addEventListener('keyup', event => </xsl:text><xsl:value-of select="$change" /><xsl:text>(event.code, false));
 addEventListener('blur', () => </xsl:text><xsl:choose><xsl:when test="$stood">[...held, ...standing]</xsl:when><xsl:otherwise>held</xsl:otherwise></xsl:choose><xsl:text>.forEach(key => </xsl:text><xsl:value-of select="$change" /><xsl:text>(key, false)));
@@ -751,7 +762,7 @@ canvas.addEventListener('mousemove', event => {
   <xsl:template match="@button[starts-with(., 'mouse.')] | button[starts-with(., 'mouse.')]" mode="key-code" priority="2">
     <xsl:if test=". = 'mouse.left' or . = 'mouse.right' or . = 'mouse.middle'"><xsl:value-of select="concat('Mouse', translate(substring(., 7, 1), $lower, $upper), substring(., 8))" /></xsl:if>
   </xsl:template>
-  <xsl:variable name="clicked" select="boolean($inputs/@button[starts-with(., 'mouse.')] or $inputs/button[starts-with(., 'mouse.')])" />
+  <xsl:variable name="clicked" select="boolean($entered-by-typing or $inputs/@button[starts-with(., 'mouse.')] or $inputs/button[starts-with(., 'mouse.')])" />
   <xsl:template match="@button | button" mode="key-code">
     <xsl:variable name="key" select="normalize-space(.)" />
     <xsl:variable name="named" select="concat(' ', $key, '=')" />

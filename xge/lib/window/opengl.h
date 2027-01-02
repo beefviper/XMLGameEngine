@@ -31,7 +31,7 @@ namespace xge
 		void setPosition(int x, int y) override;
 		void setTitle(const std::string& title) override;
 		void toggleFullscreen() override;
-		std::vector<std::pair<KeyCode, bool>> pollEvents() override;
+		std::vector<KeyChange> pollEvents() override;
 		Controls controls() override;
 		void clear(const std::string& colorName) override;
 		void display() override;
@@ -52,13 +52,14 @@ namespace xge
 		int windowedY{ 100 };
 
 		// Keys the GLFW callback has seen since pollEvents() last looked.
-		std::vector<std::pair<KeyCode, bool>> pendingKeys;
+		std::vector<KeyChange> pendingKeys;
 
 		Textures<unsigned int> textures{ *this };
 		// The texture of its picture, which all that show it share.
 		unsigned int textureOf(const Shown& shown);
 
 		static void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
+		static void characterCallback(GLFWwindow* window, unsigned int character);
 
 		void setUpProjection() const;
 	};

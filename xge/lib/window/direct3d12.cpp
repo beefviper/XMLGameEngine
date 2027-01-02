@@ -519,7 +519,7 @@ float4 ps(Shaded shaded) : SV_TARGET
 		parts->frame.toggleFullscreen();
 	}
 
-	std::vector<std::pair<KeyCode, bool>> Direct3D12Window::pollEvents()
+	std::vector<KeyChange> Direct3D12Window::pollEvents()
 	{
 		return parts->frame.pollEvents();
 	}

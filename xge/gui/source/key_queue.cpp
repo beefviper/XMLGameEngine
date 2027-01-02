@@ -116,9 +116,11 @@ namespace xge
 	bool KeyQueue::queueEvent(const QKeyEvent& event, bool pressed)
 	{
 		const KeyCode key = keyCodeFromQt(event);
+		const std::size_t before = pending.size();
 		if (key == KeyCode::Unknown)
 		{
-			return false;
+			if (pressed) { queueTyped(event); }
+			return pending.size() > before;
 		}
 
 		// Held keys repeat as press events; the engine only wants the first.
@@ -126,8 +128,14 @@ namespace xge
 		{
 			queue(key, pressed);
 		}
+		if (pressed) { queueTyped(event); }
 
 		return true;
+	}
+
+	void KeyQueue::queueTyped(const QKeyEvent& event)
+	{
+		for (const QChar character : event.text()) { addTyped(pending, character.unicode()); }
 	}
 
 	void KeyQueue::releaseAll()
@@ -147,9 +155,9 @@ namespace xge
 		down.fill(false);
 	}
 
-	std::vector<std::pair<KeyCode, bool>> KeyQueue::take()
+	std::vector<KeyChange> KeyQueue::take()
 	{
-		std::vector<std::pair<KeyCode, bool>> events;
+		std::vector<KeyChange> events;
 		events.swap(pending);
 		return events;
 	}

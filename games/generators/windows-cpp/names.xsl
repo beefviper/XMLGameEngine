@@ -138,7 +138,7 @@
   <xsl:template match="group/group" mode="type"><xsl:apply-templates select="ancestor::group[last()]" mode="type" /></xsl:template>
   <xsl:template match="object | group" mode="type">
     <xsl:choose>
-      <xsl:when test="self::object[variables/variable or timers/timer or actions/action[move or thrust or turn or swing or play/@sound = $loops/@name] or sprite[2]] or self::group[.//variables/variable or .//timers/timer or .//action[move or thrust or turn or swing or play/@sound = $loops/@name] or sprite[2] or member/sprite[2] or .//group/sprite[2] or .//group/member/sprite[2]]">
+      <xsl:when test="(entry or words) and not(@copies) or self::object[variables/variable or timers/timer or actions/action[move or thrust or turn or swing or play/@sound = $loops/@name] or sprite[2]] or self::group[.//variables/variable or .//timers/timer or .//action[move or thrust or turn or swing or play/@sound = $loops/@name] or sprite[2] or member/sprite[2] or .//group/sprite[2] or .//group/member/sprite[2]]">
         <xsl:call-template name="free-name"><xsl:with-param name="name"><xsl:apply-templates select="." mode="title" /></xsl:with-param></xsl:call-template>
       </xsl:when>
       <xsl:otherwise><xsl:apply-templates select="." mode="base" /></xsl:otherwise>

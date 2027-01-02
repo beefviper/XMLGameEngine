@@ -23,6 +23,7 @@
     <header name="fstream" of="ifstream ofstream" />
     <header name="functional" of="function greater less less_equal hash reference_wrapper" />
     <header name="initializer_list" of="initializer_list" />
+    <header name="iomanip" of="quoted" />
     <header name="iostream" of="cerr cin cout" />
     <header name="istream" of="istream" />
     <header name="iterator" of="back_inserter distance next prev" />

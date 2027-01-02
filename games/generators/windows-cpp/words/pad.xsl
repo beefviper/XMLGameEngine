@@ -11,7 +11,7 @@
 
   <xsl:variable name="second-sticks" select="$buttons[starts-with(normalize-space(.), 'pad') and contains(' up2 down2 left2 right2 ', concat(' ', substring-after(normalize-space(.), '.'), ' '))]" />
   <xsl:template name="pad-type">
-    <xsl:if test="$pads">
+    <xsl:if test="$has-pads">
       <xsl:text>
 	// A pad's buttons, named for an Xbox pad's, and its directions.
 	enum class Pad { A, B, X, Y, LB, RB, Back, Start, Up, Down, Left, Right</xsl:text><xsl:if test="$second-sticks">, Up2, Down2, Left2, Right2</xsl:if><xsl:text> };
@@ -20,7 +20,7 @@
   </xsl:template>
 
   <xsl:template name="pad-prototypes">
-    <xsl:if test="$pads">std::set&lt;Pad&gt; padButtons(unsigned pad);&#10;</xsl:if>
+    <xsl:if test="$has-pads">std::set&lt;Pad&gt; padButtons(unsigned pad);&#10;</xsl:if>
     <xsl:if test="$sticks">sf::Vector2f stickOver(unsigned pad);&#10;</xsl:if>
   </xsl:template>
   <xsl:template name="pad-window">
@@ -34,7 +34,7 @@ sf::Vector2f stickOver(unsigned pad)
 }
 </xsl:text>
     </xsl:if>
-    <xsl:if test="$pads">
+    <xsl:if test="$has-pads">
       <xsl:text>
 // What is down on a pad: its buttons in SFML's order, and its directions, the
 // d-pad or a stick past halfway.

@@ -416,6 +416,11 @@
     </xs:annotation>
     <xs:choice>
       <xs:element name="tap" type="tapType" />
+      <xs:element name="type" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>types those letters, digits and spaces, a key each</xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="press" type="buttonType" />
       <xs:element name="release" type="buttonType" />
       <xs:element name="point" type="pointType" />

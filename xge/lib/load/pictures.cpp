@@ -201,11 +201,23 @@ namespace xge
 				pieces.push_back(std::move(piece));
 				continue;
 			}
+			if (written.kind == WrittenTextPiece::Kind::Place)
+			{
+				const std::string name = self ? self->name : std::string{};
+				const std::size_t point = name.rfind('.');
+				if (point == std::string::npos || point + 1 == name.size() || !std::all_of(name.begin() + static_cast<std::ptrdiff_t>(point) + 1, name.end(), [](unsigned char c) { return std::isdigit(c) != 0; }))
+				{
+					throw std::runtime_error(where + " > <place />: shows which of its group it is, but it is in no <group>");
+				}
+				piece.shown = name.substr(point + 1);
+				pieces.push_back(std::move(piece));
+				continue;
+			}
 			// Its own word, as typed so far: shown once the object is made
 			// (Game::relabel).
 			if (written.kind == WrittenTextPiece::Kind::Word)
 			{
-				if (!self || self->words.empty()) { throw std::runtime_error(where + " > <word />: shows the object's word, but it has no <words>"); }
+				if (!self || (self->words.empty() && !self->entry)) { throw std::runtime_error(where + " > <word />: shows the object's word, but it has no <words> or <entry>"); }
 				piece.owner = self->name;
 				pieces.push_back(std::move(piece));
 				continue;

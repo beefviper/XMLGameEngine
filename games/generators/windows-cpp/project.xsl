@@ -48,6 +48,7 @@ endif()
     <xsl:if test="$sounds">&#9;source/sounds.h&#10;&#9;source/sounds.cpp&#10;</xsl:if>
     <xsl:if test="$pieces">&#9;source/board.h&#10;&#9;source/board.cpp&#10;</xsl:if>
     <xsl:if test="$bodies">&#9;source/bodies.h&#10;&#9;source/bodies.cpp&#10;</xsl:if>
+    <xsl:if test="$entries">&#9;source/entry.h&#10;&#9;source/entry.cpp&#10;</xsl:if>
     <xsl:if test="$paged">&#9;source/pages.h&#10;&#9;source/pages.cpp&#10;</xsl:if>
     <xsl:if test="$particles">&#9;source/particles.h&#10;&#9;source/particles.cpp&#10;</xsl:if>
     <xsl:if test="$demo">&#9;source/demo.h&#10;</xsl:if>
@@ -116,6 +117,7 @@ endif()
     <xsl:if test="$sounds">| `source/sounds.h`, `source/sounds.cpp` | the sounds, made from their notes as it starts |&#10;</xsl:if>
     <xsl:if test="$pieces">| `source/board.h`, `source/board.cpp` | what each side can do on the board<xsl:if test="$looking-ahead">, and the computer looking ahead</xsl:if> |&#10;</xsl:if>
     <xsl:if test="$bodies">| `source/bodies.h`, `source/bodies.cpp` | how what stacks, topples and hangs pushes and turns |&#10;</xsl:if>
+    <xsl:if test="$entries">| `source/entry.h`, `source/entry.cpp` | how a word is typed, picked on a keyboard on the screen, or turned a letter at a time |&#10;</xsl:if>
     <xsl:if test="$paged">| `source/pages.h`, `source/pages.cpp` | how words are set on a page and read on |&#10;</xsl:if>
     <xsl:if test="$particles">| `source/particles.h`, `source/particles.cpp` | how sparks, smoke and rain fly |&#10;</xsl:if>
     <xsl:if test="$demo">| `source/demo.h` | the recorded game the title plays when it is left alone |&#10;</xsl:if>

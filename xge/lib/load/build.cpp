@@ -12,6 +12,7 @@
 #include "load/check.h"
 
 #include "load/spelling.h"
+#include "picture/font.h"
 #include "play/sums.h"
 
 #include <algorithm>
@@ -1072,6 +1073,7 @@ namespace xge
 			word.list = writtenObject.words;
 			word.draw();
 		}
+		if (writtenObject.entry) { buildEntry(writtenObject, object, where); }
 		if (writtenObject.sway)
 		{
 			if (!object.turning.hasHeading) { throw std::runtime_error(where + " > <sway>: it turns its heading, so give the object a <heading>"); }
@@ -1272,6 +1274,40 @@ namespace xge
 		{
 			for (EdgeGuard& guard : edge.guards) { guard.unlessShare = shareToRide(guard.unlessClass); }
 		}
+	}
+
+	// makeObject's <entry>: what it takes, and the look of the engine's own
+	// keyboard, which is its text's unless another style was named.
+	void Evaluator::buildEntry(const WrittenObject& writtenObject, Object& object, const std::string& objectIs)
+	{
+		const WrittenObject::WrittenEntry& written = *writtenObject.entry;
+		const std::string where = objectIs + " > <entry>";
+		Object::Entry& entry = parts->entries.add(object.id, parts->orderOf(object.id), {});
+		entry.way = written.way;
+		entry.letters = written.letters;
+		entry.capitals = written.capitals;
+		entry.digits = written.digits;
+		entry.spaces = written.spaces;
+		if (!(entry.letters || entry.capitals || entry.digits)) { throw std::runtime_error(where + ": say what may be typed: <letters />, <capitals />, <digits />"); }
+		constexpr float atMost = 200.0f;
+		const float most = written.most ? std::round(evaluate(*written.most, where + " > <most>")) : 0.0f;
+		if (!(most >= 1.0f && most <= atMost)) { throw std::runtime_error(where + " > <most>: how many letters it takes, 1 to 200"); }
+		entry.most = static_cast<std::size_t>(most);
+
+		const Picture& picture = object.drawn.picture;
+		const bool text = picture.kind == ShapeKind::Text;
+		entry.keys = { text ? picture.textSize : 16, text ? picture.color.str() : "white", text ? picture.font.str() : textFont({}) };
+		if (!written.keyboardStyle.empty())
+		{
+			const auto style = std::find_if(styles.begin(), styles.end(), [&](const WrittenStyle& each) { return each.name == written.keyboardStyle; });
+			if (style == styles.end()) { throw std::runtime_error(where + " > <keyboard>: there is no <style name=\"" + written.keyboardStyle + "\">"); }
+			if (!(style->size.kind == WrittenValue::Kind::Expression && style->size.text.empty())) { entry.keys.size = static_cast<int>(evaluate(style->size, where)); }
+			if (!style->color.empty()) { entry.keys.color = style->color; }
+			if (!style->font.empty()) { entry.keys.font = textFont(style->font); }
+		}
+		if (written.x) { entry.x = evaluate(*written.x, where + " > <keyboard> > <x>"); }
+		if (written.y) { entry.y = evaluate(*written.y, where + " > <keyboard> > <y>"); }
+		if (!parts->words.has(object.id)) { parts->words.add(object.id, parts->orderOf(object.id), {}); }
 	}
 
 	// makeObject's actions.

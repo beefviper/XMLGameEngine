@@ -65,6 +65,7 @@ namespace xge
 		setPictureScale(static_cast<float>(scale));
 		glfwSetWindowUserPointer(window, this);
 		glfwSetKeyCallback(window, &OpenGLWindow::keyCallback);
+		glfwSetCharCallback(window, &OpenGLWindow::characterCallback);
 
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -159,11 +160,11 @@ namespace xge
 		return controls;
 	}
 
-	std::vector<std::pair<KeyCode, bool>> OpenGLWindow::pollEvents()
+	std::vector<KeyChange> OpenGLWindow::pollEvents()
 	{
 		glfwPollEvents();
 
-		std::vector<std::pair<KeyCode, bool>> events;
+		std::vector<KeyChange> events;
 		events.swap(pendingKeys);
 		return events;
 	}
@@ -216,6 +217,11 @@ namespace xge
 	void OpenGLWindow::display()
 	{
 		glfwSwapBuffers(window);
+	}
+
+	void OpenGLWindow::characterCallback(GLFWwindow* window, unsigned int character)
+	{
+		if (auto* self = static_cast<OpenGLWindow*>(glfwGetWindowUserPointer(window))) { addTyped(self->pendingKeys, character); }
 	}
 
 	void OpenGLWindow::keyCallback(GLFWwindow* window, int key, int, int action, int)

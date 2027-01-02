@@ -88,6 +88,7 @@ Status words: **Built** is in the code. **Decided** is chosen, not built. **Open
 | [light](78-light.md) | Darkness by degrees, lights that glow, beams and shadows, four looks for the dark, and see-through things | Built |
 | [particles](79-particles.md) | Sparks, smoke and rain by the hundred that touch nothing, each free or sixteen ways from a table, and a thing that flies apart | Built |
 | [pages](80-pages.md) | Text set as a page: wrapped two ways, in styles, letter by letter, read on | Built |
+| [typing](81-typing.md) | A word entered by who plays: typed, turned a letter at a time, or picked on the engine's own keyboard; kept and ranked | Built |
 | [ideas](57-ideas.md) | Scrolling, target profiles, state export, game ideas, large pieces left out | Idea |
 
 ## Keeping these files

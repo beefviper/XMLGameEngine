@@ -21,6 +21,7 @@
 #include "game/cells.h"
 #include "game/holders.h"
 #include "game/undo.h"
+#include "game/asking.h"
 #include "game/players.h"
 #include "game/sounds.h"
 #include "game/goals.h"
@@ -137,6 +138,11 @@ namespace xge
 		CellMaps& cellMaps() noexcept { return cellMapping; }
 		// <undo />: the presses kept to take back.
 		Undoing& undoing() noexcept { return undoKept; }
+
+		// <ask>: the word a person is typing.
+		Asking& asking() noexcept { return askingNow; }
+		const Asking& asking() const noexcept { return askingNow; }
+		std::size_t stateDepth() const noexcept { return currentState.size(); }
 		// The views its maps are seen in.
 		Views& views() noexcept { return mapViews; }
 		Holders& holders() noexcept { return itemHolders; }
@@ -854,6 +860,7 @@ namespace xge
 		std::uint64_t outlinesJoined{ 0 };
 		Holders itemHolders{ *this };
 		Undoing undoKept{ *this };
+		Asking askingNow{ *this };
 		Views mapViews;
 		friend class Undoing;
 		Players playerGroups{ *this };
@@ -1250,6 +1257,7 @@ namespace xge
 		bool fullscreenAsked{};
 		int people{};
 		char typedLetter{};
+		Asking::Now asking;
 		RulePace rulePace;
 		bool takeOwed{};
 		float itemWait{};

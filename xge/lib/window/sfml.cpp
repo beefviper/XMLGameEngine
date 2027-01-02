@@ -115,9 +115,9 @@ namespace xge
 		fitView();
 	}
 
-	std::vector<std::pair<KeyCode, bool>> SFMLWindow::pollEvents()
+	std::vector<KeyChange> SFMLWindow::pollEvents()
 	{
-		std::vector<std::pair<KeyCode, bool>> events;
+		std::vector<KeyChange> events;
 
 		while (const std::optional event = window.pollEvent())
 		{
@@ -136,6 +136,10 @@ namespace xge
 			else if (const auto* keyReleased = event->getIf<sf::Event::KeyReleased>())
 			{
 				events.emplace_back(sfmlKeyToKeyCode(keyReleased->code), false);
+			}
+			else if (const auto* text = event->getIf<sf::Event::TextEntered>())
+			{
+				addTyped(events, static_cast<std::uint32_t>(text->unicode));
 			}
 		}
 

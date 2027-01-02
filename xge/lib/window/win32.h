@@ -51,7 +51,7 @@ namespace xge
 
 		// Hands every message waiting to the window; gives the keys that went
 		// down or up since the last call.
-		std::vector<std::pair<KeyCode, bool>> pollEvents();
+		std::vector<KeyChange> pollEvents();
 
 		// True once after the window changed size, when the game has been
 		// fitted to it again; the library then resizes what it draws into.
@@ -89,7 +89,7 @@ namespace xge
 		bool closeRequested{ false };
 		bool resized{ false };
 		WINDOWPLACEMENT windowed{ sizeof(WINDOWPLACEMENT) };   // the framed window to go back to
-		std::vector<std::pair<KeyCode, bool>> keys;
+		std::vector<KeyChange> keys;
 
 		void fitGame();
 		static LRESULT CALLBACK receive(HWND from, UINT message, WPARAM wParam, LPARAM lParam);

@@ -177,7 +177,7 @@ namespace xge
 		parts->frame.toggleFullscreen();
 	}
 
-	std::vector<std::pair<KeyCode, bool>> Direct3D9Window::pollEvents()
+	std::vector<KeyChange> Direct3D9Window::pollEvents()
 	{
 		return parts->frame.pollEvents();
 	}

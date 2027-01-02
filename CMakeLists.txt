@@ -79,6 +79,7 @@ set(ENGINE_SOURCES
 	"xge/lib/picture/image.cpp"
 	"xge/lib/picture/font.cpp"
 	"xge/lib/picture/page.cpp"
+	"xge/lib/game/asking.cpp"
 	"xge/lib/picture/shapes.cpp"
 	"xge/lib/picture/outline.cpp"
 	"xge/lib/engine/keys.cpp"

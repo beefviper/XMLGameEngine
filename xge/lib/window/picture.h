@@ -36,7 +36,7 @@ namespace xge
 		bool isOpen() const override { return open; }
 		void close() override { open = false; }
 		void init(std::vector<Object>& objects) override;
-		std::vector<std::pair<KeyCode, bool>> pollEvents() override { return {}; }
+		std::vector<KeyChange> pollEvents() override { return {}; }
 		void clear(const std::string& colorName) override;
 		void prepare(Object& object) override { object.drawn.visualDirty = false; }
 		void draw(Object& object) override;

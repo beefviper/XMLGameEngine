@@ -10,6 +10,12 @@
 
   <xsl:template match="collision/copy | action/copy | input/copy | condition/copy | timer/copy | then/copy | otherwise/copy | copy/@variable | copy/@into" mode="knows" />
 
+  <xsl:template match="copy/@word" mode="knows"><xsl:if test="not($objects[@name = current()][words or entry or parent::group/words] and $objects[@name = current()/../@into][words or entry or parent::group/words])">of what has none</xsl:if></xsl:template>
+  <!-- one thing's word to another -->
+  <xsl:template match="copy[@word]" mode="do" priority="3">
+    <xsl:apply-templates select="$objects[@name = current()/@into]" mode="called" /><xsl:text>.word = </xsl:text><xsl:apply-templates select="$objects[@name = current()/@word]" mode="called" /><xsl:text>.word;</xsl:text>
+  </xsl:template>
+
   <!-- who="self": of the one the rule or the action is of -->
   <xsl:template match="copy/@who[. = 'self'][ancestor::collision or ancestor::action or ancestor::timer[ancestor::objects]]" mode="knows">
     <xsl:variable name="its" select="ancestor::*[self::object or self::group][1]/descendant-or-self::*/variables/variable/@name" />

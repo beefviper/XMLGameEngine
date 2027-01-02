@@ -158,7 +158,7 @@ namespace
 		const PageFolder folder("xge_test_web_js_page");
 		const GeneratedProgram program = writePage(game, folder.path);
 		// a font under a licence of its own brings that along
-		const bool pressStart = game == "burrow" || game == "cellarpests" || game == "crumbs" || game == "cubehop" || game == "hailword" || game == "ravine" || game == "sapper" || game == "scaffold" || game == "shortorder" || game == "wicket";
+		const bool pressStart = game == "burrow" || game == "cellarpests" || game == "crumbs" || game == "cubehop" || game == "hailword" || game == "ravine" || game == "sapper" || game == "scaffold" || game == "shortorder" || game == "swarmdive" || game == "wicket";
 		REQUIRE(program.files.size() == (pressStart ? 3 : 2));
 		CHECK(program.files[0] == fs::path(game + ".html"));
 		CHECK(program.files[1] == fs::path("LICENSE"));

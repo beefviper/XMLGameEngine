@@ -1,0 +1,129 @@
+<!-- logbook.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!-- What Logbook should do. -->
+<tests game="logbook" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+  <test name="typed">
+    <says>a name is typed, taken back, and goes into the table with its score</says>
+    <wait>0.1</wait>
+    <expect object="table.1"><reads>1 NOBODY 0</reads></expect>
+    <expect object="table.3"><reads>3 NOBODY 0</reads></expect>
+    <tap button="n" /> <wait>0.1</wait>
+    <expect state="typing" />
+    <expect object="typed" variable="length"><equal>0</equal></expect>
+    <type>bexe</type>
+    <expect object="typed"><reads>name: BEXE</reads></expect>
+    <tap button="backspace">2</tap>
+    <type>ef7</type> <wait>0.05</wait>
+    <expect object="typed"><reads>name: BEEF7</reads></expect>
+    <expect object="typed" variable="length"><equal>5</equal></expect>
+    <tap button="enter" /> <wait>0.1</wait>
+    <expect state="reading" />
+    <expect object="table.1"><reads>1 BEEF7 10</reads></expect>
+    <expect object="table.2"><reads>2 NOBODY 0</reads></expect>
+    <tap button="n" /> <wait>0.1</wait>
+    <type>ann</type> <tap button="enter" /> <wait>0.1</wait>
+    <expect object="table.1"><reads>1 ANN 20</reads></expect>
+    <expect object="table.2"><reads>2 BEEF7 10</reads></expect>
+  </test>
+
+  <test name="most">
+    <says>it takes no more letters than its most, and nothing it was not told to</says>
+    <tap button="n" /> <wait>0.1</wait>
+    <type>a b</type>
+    <expect object="typed"><reads>name: AB</reads></expect>
+    <type>cdefghijkl</type>
+    <expect object="typed"><reads>name: ABCDEFGH</reads></expect>
+  </test>
+
+  <test name="keys">
+    <says>a letter is the word's while it is typed; escape is still the game's, and so is all once another state is over it</says>
+    <tap button="p" /> <wait>0.05</wait>
+    <expect object="count" variable="presses"><equal>1</equal></expect>
+    <tap button="n" /> <wait>0.1</wait>
+    <tap button="p" /> <wait>0.05</wait>
+    <expect object="typed"><reads>name: P</reads></expect>
+    <expect object="count" variable="presses"><equal>1</equal></expect>
+    <tap button="f2" /> <wait>0.05</wait>
+    <tap button="p" /> <wait>0.05</wait>
+    <expect object="count" variable="presses"><equal>2</equal></expect>
+    <tap button="f2" /> <wait>0.05</wait>
+    <tap button="o" /> <wait>0.05</wait>
+    <expect object="typed"><reads>name: PO</reads></expect>
+    <tap button="escape" /> <wait>0.05</wait>
+    <expect state="reading" />
+    <tap button="p" /> <wait>0.05</wait>
+    <expect object="count" variable="presses"><equal>3</equal></expect>
+    <expect object="table.1"><reads>1 NOBODY 0</reads></expect>
+  </test>
+
+  <test name="held">
+    <says>backspace held takes back one, and after a moment the rest</says>
+    <tap button="n" /> <wait>0.1</wait>
+    <type>abcdef</type>
+    <press button="backspace" /> <wait>0.2</wait>
+    <expect object="typed"><reads>name: ABCDE</reads></expect>
+    <wait>1</wait>
+    <expect object="typed" variable="length"><equal>0</equal></expect>
+    <release button="backspace" />
+  </test>
+
+  <test name="turned">
+    <says>each letter is turned up and down, round from A to Z, and after the last it is done</says>
+    <tap button="i" /> <wait>0.1</wait>
+    <expect object="turned"><reads>AAA</reads></expect>
+    <tap button="up">2</tap>
+    <tap button="right" />
+    <tap button="s" />
+    <tap button="space" />
+    <tap button="w" />
+    <expect object="turned"><reads>CZB</reads></expect>
+    <tap button="left" />
+    <tap button="down" />
+    <expect object="turned"><reads>CYB</reads></expect>
+    <tap button="d" /> <tap button="d" /> <wait>0.1</wait>
+    <expect state="reading" />
+    <expect object="table.1"><reads>1 CYB 25</reads></expect>
+  </test>
+
+  <test name="picked">
+    <says>on the engine's own keyboard the cursor goes round and picks; OK is its last key</says>
+    <tap button="k" /> <wait>0.1</wait>
+    <tap button="right" /> <tap button="enter" />
+    <tap button="down" /> <tap button="space" />
+    <expect object="picked"><reads>BL</reads></expect>
+    <tap button="down" /> <tap button="left">2</tap>
+    <tap button="enter" /> <wait>0.1</wait>
+    <expect state="reading" />
+    <expect object="table.1"><reads>1 BL 35</reads></expect>
+  </test>
+
+  <test name="pad">
+    <says>asked for with a pad the keyboard opens by itself: small letters too, and a name is kept by another object</says>
+    <tap button="pad1.a" /> <wait>0.1</wait>
+    <tap button="pad1.a" />
+    <tap button="pad1.up" /> <tap button="pad1.a" />
+    <wait>0.05</wait>
+    <expect object="naming"><reads>AU 2</reads></expect>
+    <tap button="pad1.b" />
+    <tap button="pad1.right">6</tap> <tap button="pad1.a" />
+    <tap button="pad1.down" /> <tap button="pad1.a" />
+    <wait>0.05</wait>
+    <expect object="naming"><reads>Ag 2</reads></expect>
+    <tap button="pad1.start" /> <wait>0.1</wait>
+    <expect object="ship"><reads>the Ag</reads></expect>
+  </test>
+
+  <test name="nothing">
+    <says>a ship given no name keeps its own</says>
+    <tap button="r" /> <wait>0.1</wait>
+    <tap button="enter" /> <wait>0.1</wait>
+    <expect object="ship"><reads>the GULL</reads></expect>
+    <tap button="r" /> <wait>0.1</wait>
+    <type>Salt Bell</type>
+    <tap button="enter" /> <wait>0.1</wait>
+    <expect object="ship"><reads>the Salt Bell</reads></expect>
+  </test>
+</tests>

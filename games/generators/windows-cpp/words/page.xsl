@@ -550,7 +550,7 @@ bool readOn(Thing&amp; thing)
 
   <!-- in the window: its letters measured, and its words drawn -->
   <xsl:template name="pages-window">
-    <xsl:if test="$paged">
+    <xsl:if test="$paged or $entries">
       <xsl:variable name="its-font"><xsl:text>font(</xsl:text><xsl:if test="$fonts[2]">style.font</xsl:if><xsl:text>)</xsl:text></xsl:variable>
       <xsl:text>
 float wide(char letter, const Style&amp; style)
@@ -585,7 +585,7 @@ float wide(char letter, const Style&amp; style)
 
   <!-- for its tests, which have no font -->
   <xsl:template name="pages-answers">
-    <xsl:if test="$paged">
+    <xsl:if test="$paged or $entries">
       <xsl:variable name="square"><xsl:for-each select="$fonts"><xsl:if test="contains(., 'pressstart2p')"><xsl:choose><xsl:when test="$fonts[2]">style.font == Font::<xsl:call-template name="font-name"><xsl:with-param name="path" select="string(.)" /></xsl:call-template></xsl:when></xsl:choose></xsl:if></xsl:for-each></xsl:variable>
       <xsl:text>
 float wide(char, const Style&amp; style) { return static_cast&lt;float&gt;(style.size)</xsl:text><xsl:choose><xsl:when test="$square != ''"><xsl:value-of select="concat(' * (', $square, ' ? 1.0f : 0.5f)')" /></xsl:when><xsl:otherwise> / 2</xsl:otherwise></xsl:choose><xsl:text>; }

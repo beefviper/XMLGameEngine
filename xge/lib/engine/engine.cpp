@@ -286,7 +286,7 @@ namespace xge
 		}
 
 		// A key pressed while the demo plays ends it, and is not played.
-		if (demoPlaying && std::any_of(events.begin(), events.end(), [](const auto& event) { return event.second; }))
+		if (demoPlaying && std::any_of(events.begin(), events.end(), [](const auto& event) { return event.pressed; }))
 		{
 			stopDemo();
 			events.clear();
@@ -295,11 +295,14 @@ namespace xge
 		// A recording's keys are pressed by update(), each at its own time.
 		if (!demoPlaying)
 		{
-			for (const auto& [key, pressed] : events)
+			typedBeside = true;
+			for (const KeyChange& event : events)
 			{
-				if (pressed) { handleKeyPressed(key); }
-				else { handleKeyReleased(key); }
+				if (event.typed != '\0') { handleTyped(event.typed); }
+				else if (event.pressed) { handleKeyPressed(event.key); }
+				else { handleKeyReleased(event.key); }
 			}
+			typedBeside = false;
 		}
 		handleControls(onWindow([&] { return window->controls(); }));
 	}
@@ -341,6 +344,7 @@ namespace xge
 	{
 		const UsingSums bySums(game.sumsBy());
 		game.tellStep(seconds);
+		game.asking().passed(seconds, [&](KeyCode key) { return heldKeys.isDown(key); });
 		if (demoPlaying) { playRecording(demoPlayback, seconds); }
 		else if (replaying) { playRecording(replayPlayback, seconds); }
 		else { step(seconds); }
@@ -539,7 +543,7 @@ namespace xge
 		// A key let go meanwhile is let go; one pressed is not pressed.
 		for (const auto& event : window->pollEvents())
 		{
-			if (!event.second) { pumpedKeys.push_back(event); }
+			if (!event.pressed && event.typed == '\0') { pumpedKeys.push_back(event); }
 		}
 	}
 
@@ -670,13 +674,17 @@ namespace xge
 		const UsingSums bySums(game.sumsBy());
 		const auto index = static_cast<std::size_t>(key);
 
-		if (recording && !demoPlaying && !trying && (!computerPressing || recordsComputer))
+		const bool asks = !computerPressing && game.asking().asked() != nullptr;
+		const bool heldBack = asks && typedBeside && characterOf(key, false) != '\0' && !game.asking().turning();
+		if (recording && !demoPlaying && !trying && !heldBack && (!computerPressing || recordsComputer))
 		{
 			recordedSoFar.keys.push_back({ keyCodeToString(key), true, recordedSoFar.seconds });
 		}
+		unrecorded[index] = heldBack;
+		typingFor = asks;
 
 		// A seat's key is its player's alone: a person's, or the computer's.
-		if (!game.seatAnswers(key, computerPressing))
+		if (!asks && !game.seatAnswers(key, computerPressing))
 		{
 			return;
 		}
@@ -691,6 +699,8 @@ namespace xge
 		}
 		tellKey(Did::Pressed, key);
 		if (computerPressing) { pressedByComputer.insert(key); }
+		if (asks && askedKey(key)) { return; }
+		if (!computerPressing) { game.asking().playedBy(key); }
 		pressedInState[index] = game.stateChangeCount();
 		game.typedLetter = key >= KeyCode::A && key <= KeyCode::Z ? static_cast<char>('A' + (static_cast<int>(key) - static_cast<int>(KeyCode::A))) : '\0';
 
@@ -707,6 +717,44 @@ namespace xge
 		runAsPress(heldCommands[index]);
 
 		syncHeldKeysToState();
+	}
+
+	// A key pressed while a word is being typed: the word's, or still the
+	// game's (F1, Escape).
+	bool Engine::askedKey(KeyCode key)
+	{
+		Object* const object = game.asking().asked();
+		const bool shifted = heldKeys.isDown(KeyCode::LShift) || heldKeys.isDown(KeyCode::RShift);
+		const Asking::Took took = game.asking().press(key, !typedBeside, shifted);
+		if (took == Asking::Took::Nothing) { return false; }
+		// Nothing of the game's starts with it, now or when it is let go.
+		const auto index = static_cast<std::size_t>(key);
+		pressedInState[index] = kNoState;
+		heldCommands[index].clear();
+		if (took == Asking::Took::Done && object->kind->action.count(Object::entryDone) != 0)
+		{
+			const std::vector<Command> done = object->kind->action[Object::entryDone];
+			runAsPress(done);
+			syncHeldKeysToState();
+		}
+		return true;
+	}
+
+	// A character a window typed, after the key it came by: for the word,
+	// unless that key was the game's (the N that asked for a name).
+	void Engine::handleTyped(char character)
+	{
+		if (!typingFor || !game.asking().asked() || !game.asking().isTyping()) { return; }
+		if (const std::optional<KeyCode> key = keyTyping(character); key && recording && !trying)
+		{
+			const bool capital = character >= 'A' && character <= 'Z';
+			const auto record = [&](KeyCode each, bool pressed) { recordedSoFar.keys.push_back({ keyCodeToString(each), pressed, recordedSoFar.seconds }); };
+			if (capital) { record(KeyCode::LShift, true); }
+			record(*key, true);
+			record(*key, false);
+			if (capital) { record(KeyCode::LShift, false); }
+		}
+		game.asking().type(character);
 	}
 
 	void Engine::handleKeyReleased(KeyCode key)
@@ -753,7 +801,7 @@ namespace xge
 		const auto index = static_cast<std::size_t>(key);
 
 		const bool wasDown = heldKeys.isDown(key);
-		if (recording && !demoPlaying && !trying && (!computerPressing || recordsComputer) && wasDown)
+		if (recording && !demoPlaying && !trying && (!computerPressing || recordsComputer) && wasDown && !unrecorded[index])
 		{
 			recordedSoFar.keys.push_back({ keyCodeToString(key), false, recordedSoFar.seconds });
 		}

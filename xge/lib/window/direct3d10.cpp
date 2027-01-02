@@ -297,7 +297,7 @@ float4 ps(Shaded shaded) : SV_TARGET { return picture.Sample(how, shaded.uv) * s
 		parts->frame.toggleFullscreen();
 	}
 
-	std::vector<std::pair<KeyCode, bool>> Direct3D10Window::pollEvents()
+	std::vector<KeyChange> Direct3D10Window::pollEvents()
 	{
 		return parts->frame.pollEvents();
 	}

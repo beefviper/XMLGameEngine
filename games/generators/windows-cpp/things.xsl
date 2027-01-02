@@ -36,7 +36,7 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="states/objects/*[self::object or self::group]" mode="knows" priority="1">
-    <xsl:if test="velocity | actions | collisions | .//random">one of every state that does more than stand there</xsl:if>
+    <xsl:if test="velocity | actions[not(../entry)] | collisions | .//random">one of every state that does more than stand there</xsl:if>
   </xsl:template>
   <xsl:template match="game/variables/variable" mode="knows"><xsl:if test=".//random">a game number drawn at &lt;random&gt;</xsl:if></xsl:template>
   <!-- A variable starts as its number, or is drawn as its object starts. -->
@@ -117,7 +117,8 @@
       </xsl:for-each>
       <xsl:call-template name="merge-field" />
       <xsl:call-template name="mind-field" />
-      <xsl:apply-templates select="self::group[words]" mode="word-fields" />
+      <xsl:apply-templates select="self::group[words][@copies]" mode="word-fields" />
+      <xsl:apply-templates select="." mode="word-held" />
       <xsl:call-template name="of-scene" />
       <xsl:apply-templates select="actions/action" mode="held" />
       <xsl:call-template name="same-field"><xsl:with-param name="type" select="string($type)" /></xsl:call-template>
@@ -136,7 +137,7 @@
         <xsl:if test="self::member"><xsl:value-of select="concat($field, ', ')" /></xsl:if>
         <xsl:value-of select="concat($field, '.look);&#10;')" />
       </xsl:when>
-      <xsl:when test="sprite/text[number or choose]" />
+      <xsl:when test="sprite/text[number or choose] or $written[count(. | current()) = 1]" />
       <!-- as it starts again -->
       <xsl:when test="$again[generate-id() = generate-id(current())] and not($bare-restarted[generate-id() = generate-id(current())]) and sprite/animation" />
       <xsl:otherwise><xsl:apply-templates select="(sprite | parent::group/sprite)[1]" mode="look"><xsl:with-param name="thing" select="$field" /></xsl:apply-templates></xsl:otherwise>
@@ -164,7 +165,7 @@
         <xsl:if test="not($new-game)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="start-one" /><xsl:text>&#10;</xsl:text></xsl:if>
       </xsl:when>
       <!-- placed with its words -->
-      <xsl:when test="$hangs != '' and sprite/text and (sprite[2] or sprite/text[number or choose])" />
+      <xsl:when test="$hangs != '' and sprite/text and (sprite[2] or sprite/text[number or choose] or $written[count(. | current()) = 1])" />
       <xsl:otherwise><xsl:apply-templates select="." mode="start" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -218,6 +219,7 @@
   </xsl:template>
   <xsl:template name="numbers-again">
     <xsl:variable name="here" select="." />
+    <xsl:if test="count(. | $wordy-changing) = count($wordy-changing)"><xsl:text>&#9;&#9;</xsl:text><xsl:apply-templates select="." mode="field" /><xsl:text>.word = </xsl:text><xsl:call-template name="cpp-string"><xsl:with-param name="text" select="normalize-space(words/word)" /></xsl:call-template><xsl:text>;&#10;</xsl:text></xsl:if>
     <xsl:variable name="names" select="@name | parent::group/@name" />
     <xsl:variable name="thing" select=". | parent::group" />
     <xsl:variable name="field"><xsl:apply-templates select="." mode="field" /></xsl:variable>

@@ -56,7 +56,7 @@ namespace
 	public:
 		using NullWindow::NullWindow;
 
-		std::vector<std::pair<KeyCode, bool>> pollEvents() override
+		std::vector<KeyChange> pollEvents() override
 		{
 			++asked;
 			if (asked == 2) { std::this_thread::sleep_for(kStall); }

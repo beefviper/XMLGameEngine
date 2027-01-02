@@ -69,7 +69,7 @@ namespace xge
 		}
 
 		// The pieces of a <text>, in the order written: each <content>,
-		// <number> and <letter>, and those of each <paragraph>.
+		// <number>, <word /> and the like, and those of each <paragraph>.
 		std::vector<WrittenTextPiece> readTextPieces(const XmlNode& shape, const std::string& where)
 		{
 			std::vector<WrittenTextPiece> pieces;
@@ -93,14 +93,18 @@ namespace xge
 					afterParagraph = true;
 					continue;
 				}
-				else if (tag == "number" || tag == "letter")
+				else if (tag == "number")
 				{
-					piece.kind = tag == "number" ? WrittenTextPiece::Kind::Number : WrittenTextPiece::Kind::Letter;
+					piece.kind = WrittenTextPiece::Kind::Number;
 					piece.value = readValue(*child, where + " > <" + tag + ">");
 				}
 				else if (tag == "word")
 				{
 					piece.kind = WrittenTextPiece::Kind::Word;
+				}
+				else if (tag == "place")
+				{
+					piece.kind = WrittenTextPiece::Kind::Place;
 				}
 				else if (tag == "choose")
 				{
@@ -2086,6 +2090,34 @@ namespace xge
 			}
 		}
 
+		// <entry>: what it takes, and where and how the engine's own keyboard
+		// shows. Its <done> becomes an action of the object, though what it
+		// holds is what a key's does.
+		void readEntry(const XmlNode& node, WrittenObject& into, const std::string& where)
+		{
+			const std::string here = where + " > <entry>";
+			if (!into.entry) { into.entry = WrittenObject::WrittenEntry{}; }
+			WrittenObject::WrittenEntry& entry = *into.entry;
+			entry.way = readNamed(node, "method", kEntryMethods, entry.way, here);
+			if (const auto most = findChild(&node, "most")) { entry.most = readValue(*most, here + " > <most>"); }
+			const std::array<std::pair<const char*, bool*>, 4> kinds{ { { "letters", &entry.letters }, { "capitals", &entry.capitals }, { "digits", &entry.digits }, { "spaces", &entry.spaces } } };
+			if (std::any_of(kinds.begin(), kinds.end(), [&](const auto& kind) { return findChild(&node, kind.first) != nullptr; }))
+			{
+				for (const auto& [tag, takes] : kinds) { *takes = findChild(&node, tag) != nullptr; }
+			}
+			if (const auto keyboard = findChild(&node, "keyboard"))
+			{
+				entry.keyboardStyle = keyboard->getAttribute("style");
+				if (const auto position = findChild(keyboard.get(), "position"))
+				{
+					const PartialVector2 given = readPartialVector2(*position, here + " > <keyboard> > <position>");
+					entry.x = given.x;
+					entry.y = given.y;
+				}
+			}
+			if (const auto done = findChild(&node, "done")) { into.action[Object::entryDone.str()] = readKeyCommands(done->getFirstChild(), here + " > <done>"); }
+		}
+
 		// <variables>: numbers the object owns, read elsewhere as name.variable.
 		void readObjectVariables(const XmlNode& object, const std::string& where, std::map<std::string, WrittenValue>& out)
 		{
@@ -2355,6 +2387,7 @@ namespace xge
 						if (word->getName() == "word") { into.words.push_back(readText(*word)); }
 					}
 				} },
+			{ "entry", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readEntry(node, into, where); } },
 			{ "sway", [](const XmlNode& node, WrittenObject& into, const std::string& where)
 				{
 					const std::string here = where + " > <sway>";
@@ -4027,7 +4060,6 @@ namespace xge
 
 			// <inputs>: its own <input>s, over those of the state it is from=.
 			const XmlNode* inputs = children.find("inputs");
-			if (!inputs && writtenState.from.empty()) { fail(where, "missing <inputs>"); }
 			if (inputs)
 			{
 				KeyBindings own;

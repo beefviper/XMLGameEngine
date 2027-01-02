@@ -10,10 +10,23 @@
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-  <xsl:variable name="worded" select="$kinds[words]" />
+  <xsl:variable name="worded" select="$kinds[words][@copies]" />
 
-  <xsl:template match="group/words | words/word" mode="knows"><xsl:if test="ancestor::group[not(@copies)]">of a thing that is not made while the game runs</xsl:if></xsl:template>
-  <xsl:template match="text/word" mode="knows"><xsl:if test="not(ancestor::*[self::object or self::group][1]/words)">of a thing that has none</xsl:if></xsl:template>
+  <xsl:template match="group/words | object/words" mode="knows"><xsl:if test="not(../@copies) and word[2]">of a thing that is not made while the game runs</xsl:if></xsl:template>
+  <xsl:template match="words/word" mode="knows" />
+  <xsl:template match="text/word" mode="knows"><xsl:if test="not(ancestor::*[self::object or self::group][1][words or entry])">of a thing that has none</xsl:if></xsl:template>
+  <!-- one that is there from the start has one -->
+  <xsl:template match="*" mode="word-held" />
+  <xsl:template match="*[words][not(@copies)]" mode="word-held">
+    <xsl:param name="indent" />
+    <xsl:value-of select="concat($indent, &quot;word: '&quot;, normalize-space(words/word), &quot;',&#10;&quot;)" />
+  </xsl:template>
+  <xsl:template match="*" mode="word-back" />
+  <xsl:template match="*[words or entry][not(@copies)]" mode="word-back">
+    <xsl:param name="it" />
+    <xsl:param name="indent" />
+    <xsl:value-of select="concat($indent, $it, &quot;.word = '&quot;, normalize-space(words/word), &quot;';&#10;&quot;)" />
+  </xsl:template>
   <xsl:template match="input/letters" mode="knows"><xsl:if test="../@on">that go on, or do something when let go</xsl:if></xsl:template>
   <xsl:template match="action/type" mode="knows">
     <xsl:if test="//trigger[@action = current()/../@name][not(parent::input)]">that something else than a key does</xsl:if>

@@ -190,7 +190,7 @@ namespace xge
 		float gameWidth{ 1.0f };
 		float gameHeight{ 1.0f };
 		bool resized{ false };
-		std::vector<std::pair<KeyCode, bool>> keys;
+		std::vector<KeyChange> keys;
 
 		// Where the game is drawn in the window: as large as fits with its
 		// proportions, centred on whole pixels (the rest is bars).
@@ -308,6 +308,11 @@ namespace xge
 			auto* self = static_cast<Parts*>(glfwGetWindowUserPointer(from));
 			const KeyCode code = keyFromGlfw(key);
 			if (self && code != KeyCode::Unknown) { self->keys.emplace_back(code, action == GLFW_PRESS); }
+		}
+
+		static void characterCallback(GLFWwindow* from, unsigned int character)
+		{
+			if (auto* self = static_cast<Parts*>(glfwGetWindowUserPointer(from))) { addTyped(self->keys, character); }
 		}
 
 		static void sizeCallback(GLFWwindow* from, int, int)
@@ -904,6 +909,7 @@ namespace xge
 		p.windowedHeight = static_cast<int>(p.gameHeight) * times;
 		glfwSetWindowUserPointer(p.window, &p);
 		glfwSetKeyCallback(p.window, &Parts::keyCallback);
+		glfwSetCharCallback(p.window, &Parts::characterCallback);
 		glfwSetFramebufferSizeCallback(p.window, &Parts::sizeCallback);
 
 		std::uint32_t extensionCount = 0;
@@ -977,10 +983,10 @@ namespace xge
 		glfwSetWindowMonitor(p.window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
 	}
 
-	std::vector<std::pair<KeyCode, bool>> VulkanWindow::pollEvents()
+	std::vector<KeyChange> VulkanWindow::pollEvents()
 	{
 		glfwPollEvents();
-		std::vector<std::pair<KeyCode, bool>> events;
+		std::vector<KeyChange> events;
 		events.swap(parts->keys);
 		return events;
 	}

@@ -14,6 +14,7 @@
     <xsl:choose>
       <xsl:when test="not($table/member)">of no members</xsl:when>
       <xsl:when test="not($objects[@name = substring-before(current()/../@variable, '.')]/variables/variable/@name = substring-after(../@variable, '.'))">of a number it does not have</xsl:when>
+      <xsl:when test="$table/words and not($objects[@name = substring-before(current()/../@variable, '.')][words or entry or parent::group/words])">of words, for what has none</xsl:when>
       <xsl:when test="//rank[substring-after(@variable, '.') != substring-after(current()/../@variable, '.') or @into != current()]">beside another table</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -38,7 +39,7 @@ function rank(entry, table) {
   </xsl:template>
   <!-- ({ first, score }) => ({ first, score }): only the numbers of one of a group -->
   <xsl:template match="group" mode="numbers-of">
-    <xsl:variable name="names"><xsl:for-each select="variables/variable"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:for-each></xsl:variable>
+    <xsl:variable name="names"><xsl:for-each select="variables/variable"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:call-template name="camel"><xsl:with-param name="name" select="@name" /></xsl:call-template></xsl:for-each><xsl:if test="words">, word</xsl:if></xsl:variable>
     <xsl:value-of select="concat('({ ', $names, ' }) =&gt; ({ ', $names, ' })')" />
   </xsl:template>
 </xsl:stylesheet>

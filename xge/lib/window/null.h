@@ -26,7 +26,7 @@ namespace xge
 
 		bool isOpen() const override { return open; }
 		void close() override { open = false; }
-		std::vector<std::pair<KeyCode, bool>> pollEvents() override { return {}; }
+		std::vector<KeyChange> pollEvents() override { return {}; }
 		void clear(const std::string& colorName) override { (void)colorName; }
 		// Its textures are counted, not made: one a picture, and one each
 		// time a text changes, which is not drawn to save the time.
