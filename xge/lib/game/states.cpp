@@ -128,6 +128,14 @@ namespace xge
 		}
 	}
 
+	std::string insideOf(const WrittenCondition& condition, const std::string& where)
+	{
+		if (condition.tries || condition.ofCommand) { return where; }
+		return where + (condition.talk == TalkPart::Answers ? " > <answers>" : condition.talk == TalkPart::Answer ? " > <answer>" : " > <condition>");
+	}
+
+	std::string tagOfTalk(const std::string& name) { return "<talk name=\"" + name + "\">"; }
+
 	std::string describe(const Condition& condition)
 	{
 		if (condition.on != WrittenCondition::Moment::Every)

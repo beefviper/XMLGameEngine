@@ -54,7 +54,7 @@
       </xsl:if>
       <xsl:apply-templates select="node()[not(self::variables)]" mode="orders" />
       <variables>
-        <xsl:if test="$told-by-variables"><variable name="carried">0</variable></xsl:if>
+        <xsl:if test="$told-by-variables and /game/deeds"><variable name="carried">0</variable></xsl:if>
         <xsl:apply-templates select="variables/variable" mode="orders" />
       </variables>
     </object>
@@ -69,11 +69,14 @@
   <xsl:template match="say" mode="orders">
     <say>
       <xsl:apply-templates select="@*[name() != 'style']" mode="orders" />
-      <xsl:choose>
-        <xsl:when test="*"><xsl:for-each select="*"><xsl:copy><xsl:copy-of select="../@style" /><xsl:apply-templates select="@* | node()" mode="orders" /></xsl:copy></xsl:for-each></xsl:when>
-        <xsl:otherwise><content><xsl:copy-of select="@style" /><xsl:value-of select="normalize-space(.)" /></content></xsl:otherwise>
-      </xsl:choose>
+      <xsl:call-template name="said-in-pieces" />
     </say>
+  </xsl:template>
+  <xsl:template name="said-in-pieces">
+    <xsl:choose>
+      <xsl:when test="*"><xsl:for-each select="*"><xsl:copy><xsl:copy-of select="../@style" /><xsl:apply-templates select="@* | node()" mode="orders" /></xsl:copy></xsl:for-each></xsl:when>
+      <xsl:otherwise><content><xsl:copy-of select="@style" /><xsl:value-of select="normalize-space(.)" /></content></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="place[@into or @scene or here]" mode="orders">

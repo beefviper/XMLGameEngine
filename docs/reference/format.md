@@ -109,6 +109,7 @@ A `<random>` is drawn at load and again whenever its object comes back into play
 | `gauge.filled` | how full a [bar](pictures.md#bars) is, 0 to 1 (read only) |
 | `choices.marked` | which choice of a [menu](input.md#menus) is marked, from 1 |
 | `story.page`, `story.pages`, `story.unread` | the [page](pictures.md#pages) of a text that is shown, how many there are (read only) and the letters of it still to come (read only) |
+| `box.talking` | 1 while a [talk](states.md#talk) is on in that text, else 0 (read only) |
 | `belt.flow.x`, `belt.flow.y` | how fast its [ground](pictures.md#surfaces), [air or water](objects.md#air-water-and-gravity) goes |
 
 An object's own `<variable>` named like a size or live number (`width`, `x`) wins over it.

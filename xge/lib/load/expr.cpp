@@ -564,10 +564,10 @@ namespace xge
 		{
 			auto* when = std::get_if<CmdWhen>(&command);
 			if (!when || !when->body) { continue; }
-			const std::string inside = when->body->ofCommand ? here : here + " > <condition>";
+			const std::string inside = insideOf(*when->body->written, here);
 			const std::string was = otherName;
 			if (!when->body->written->finds.empty()) { otherName = when->body->written->finds.front(); }
-			if (!when->body->tries) { when->body->test = makeTest(*when->body->written, inside, here, objects); }
+			if (!when->body->tries && when->body->talk == TalkPart::None) { when->body->test = makeTest(*when->body->written, inside, here, objects); }
 			makeWhenTests(when->body->commands, inside, objects);
 			for (std::vector<Command>& made : when->body->loadChecks) { makeWhenTests(made, inside, objects); }
 			otherName = was;
@@ -605,6 +605,20 @@ namespace xge
 			makeWhenTests(all.back().commands, here, objects);
 		}
 		return all;
+	}
+
+	TalksHeld Evaluator::makeTalks(const WrittenTalks& written, const std::string& where, const std::vector<Object>& objects)
+	{
+		TalksHeld talks{ Name::of(written.box), Name::of(written.answers), {} };
+		for (const WrittenTalks::Talk& each : written.all)
+		{
+			const std::string here = where + " > " + tagOfTalk(each.name);
+			auto body = std::make_shared<WhenBody>();
+			body->commands = processCommands(each.commands, here);
+			makeWhenTests(body->commands, here, objects);
+			talks.all.push_back({ Name::of(each.name), std::move(body), each.line });
+		}
+		return talks;
 	}
 
 	void Evaluator::makeStates(std::vector<WrittenState>& writtenStates, std::vector<State>& states, const std::vector<Object>& objects)
@@ -670,6 +684,7 @@ namespace xge
 			state.computerPlays = Name::of(writtenState.computerPlays);
 
 			state.told = makeTold(writtenState.told, where, objects);
+			state.talks = makeTalks(writtenState.talks, where, objects);
 			state.timers = processTimers(writtenState.timers, where);
 			for (Timer& timer : state.timers) { makeWhenTests(timer.commands, where + " > <timer>", objects); }
 
@@ -1636,10 +1651,12 @@ namespace xge
 					body->written = each.test;
 					body->tries = each.test->tries;
 					body->ofCommand = each.test->ofCommand;
+					body->talk = each.test->talk;
+					body->once = each.test->once;
 					commandValues = false;
 					// Those that name other are about each thing it finds: made
 					// for the first, and as the game loads, to be checked, for each.
-					const std::string inside = each.test->tries || each.test->ofCommand ? where : where + " > <condition>";
+					const std::string inside = insideOf(*each.test, where);
 					const std::vector<std::string>& finds = each.test->finds;
 					const std::string was = otherName;
 					if (!finds.empty()) { otherName = finds.front(); }

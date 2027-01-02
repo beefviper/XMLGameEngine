@@ -196,6 +196,8 @@ namespace xge
 
 	// The pieces of a <text> or a <say>, in the order written: each <content>,
 	// <number>, <word /> and the like, and those of each <paragraph>.
+	// <answers> in a <talk>, or an <answer> in those: WrittenCondition::talk.
+	WrittenCommand readAnswers(const XmlNode& node, const std::string& where);
 	std::vector<WrittenTextPiece> readTextPieces(const XmlNode& shape, const std::string& where);
 
 	// The <word>s among a tag's children.

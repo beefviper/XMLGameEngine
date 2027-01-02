@@ -19,6 +19,7 @@ Every shipped game names its four states the same: `title`, `playing`, `paused` 
 | `<conditions>` | tests checked every frame ([conditions](#conditions)) |
 | `<computer>` | a player the game plays itself ([computer players](#computer-players)) |
 | `<starts>` | done as it begins and on a full reset: the deal of a card game ([holders](cards.md#holders)) |
+| `<talks>` | what is [said](#talk) in it, and answered |
 | `<timers>` | timers that count while it is current |
 
 ```xml
@@ -398,6 +399,55 @@ A condition runs every frame it holds. **`on="start"`** runs it only the frame i
 - **Watched every frame** while its state is on top, even when an earlier condition is the one that runs; a start or end that comes on such a frame runs on the next frame the list gets to it. A scene's are watched while it is shown, and start afresh when it is entered or started again (`<reset scene>`).
 - **In a condition holding conditions**, `on=` is for the whole: a held condition with no `on=` of its own takes its holder's, and runs the first frame both hold.
 - Only a state's or a scene's condition says `on=`. One in an action, a rule, an `<any>` or `<computer>` holds or not as it is looked at, so there `on=` stops the load.
+
+## Talk
+
+What is said one piece after another, read on by whoever plays, with answers to choose from:
+
+```xml
+<talks in="box" answers="replies">
+  <talk name="keeper">
+    <say who="keeper">Nobody goes by without a word with me.</say>
+    <answers>
+      <answer>
+        <once />
+        <content>Who are you?</content>
+        <say who="keeper">The keeper.</say>
+        <again />
+      </answer>
+      <condition object="purse" variable="coins">
+        <atleast>toll</atleast>
+        <answer>
+          <content>Pay</content><number>toll</number>
+          <dec variable="purse.coins">toll</dec>
+          <say>The gate creaks.</say>
+        </answer>
+      </condition>
+      <answer><content>Leave</content></answer>
+    </answers>
+    <say who="keeper">Off you go.</say>
+    <pop />
+  </talk>
+</talks>
+```
+
+| | |
+|---|---|
+| `<talks in="box">` | the text what is said appears in: one with a [`<page>`](pictures.md#pages), which wraps it, shows it letter by letter and turns when it is full |
+| `<talks answers="replies">` | the group the answers appear in: a [`<menu>`](input.md#menus), each member a text with a `<word />`, as many as can be offered at once. Left out where nobody answers |
+| `<talk name="keeper">` | what happens, in order. The command [`<talk name="keeper" />`](commands.md#flow) begins it, in place of any that is on |
+| `<say who="keeper">` | shown in the box, in place of what was. It holds words, or the pieces a text has. `who=` is an object with a [`<called>`](commands.md#orders), whose name a [`<speaker />`](pictures.md#text) in any text shows; left out, nobody is named |
+| `<answers>` | one `<answer>` or more, which a `<condition>` may hold. They appear once what was said before them is read. With none to give, they are passed over |
+| `<answer>` | what it says (`<content>`, `<number>` or `<choose>`), then what comes of it. After that the talk goes on behind the `<answers>` |
+| `<once />`, first in an answer | once given, it is not offered again until a new game |
+| `<again />`, in an answer | back to the answers it is among |
+
+- **Any command** a key may have can stand between two sayings, and so can a `<condition>` with its `<otherwise>`. They are done as the talk reaches them: a door opens when it is spoken of, not when the talk begins.
+- **The keys that read on** are those that choose: space, enter, a pad's A, the left button. The first press shows the rest of the letters, the next turns the page, the next goes on. While something waits to be read they are not the game's; every other key is.
+- **The game goes on** behind a talk. To hold it still, the talk is in a state of its own, which shows the other: `<push state="talking" /><talk name="keeper" />`, and a `<pop />` last in the talk.
+- **A talk waits** while another state is over its own, and is over when its state is left.
+- **`box.talking`** is 1 while a talk is on in that text, else 0 (read only).
+- The box may have pieces of its own, shown while nobody talks.
 
 ## Keeps
 

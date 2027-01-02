@@ -222,6 +222,12 @@ namespace xge
 				continue;
 			}
 			// What is where, by name: known once all of it is made.
+			// Nobody, until a talk is on (Talks).
+			if (written.kind == WrittenTextPiece::Kind::Speaker)
+			{
+				pieces.push_back(std::move(piece));
+				continue;
+			}
 			if (written.kind == WrittenTextPiece::Kind::Names)
 			{
 				piece.names = { Name::of(written.objClass), Name::of(written.object), written.words };

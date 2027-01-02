@@ -47,6 +47,7 @@
   <xsl:include href="places.xsl" />
   <xsl:include href="scenes.xsl" />
   <xsl:include href="states.xsl" />
+  <xsl:include href="talks.xsl" />
   <xsl:include href="tiles.xsl" />
 
   <!-- The pieces and the scenes first. Then the sizes of the pictures, for places

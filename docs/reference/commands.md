@@ -9,7 +9,7 @@ Commands are sorted by what they need. Each place takes only the groups that mea
 | Group | Commands | Needs |
 |---|---|---|
 | changes | `inc`, `dec`, `set`, `copy`, `draw`, `rank`, `read object=`, `ask`, `play`, `silence`, `become`, `reveal`, `follow`, `shift`, `enter`, `reset`, `spawn`, `despawn object=`, `untouchable object=`, `touchable object=`, `switch`, `trigger`, `count`, `match`, and in a key's commands or an action [`type`](#typing); for [holders](cards.md#holders) `send`, `distribute`, `order` | nothing: they name what they change |
-| flow | `push`, `pop`, `alternate`, `pass`, `out`, `people`, `demo`, `fullscreen`, `undo` | the game's running order |
+| flow | `push`, `pop`, `talk`, `alternate`, `pass`, `out`, `people`, `demo`, `fullscreen`, `undo` | the game's running order |
 | self | `die`, `drop`, `hop`, `move`, `reverse`, `stop`, `fire`, `despawn`, `untouchable`, `touchable`; on cells `settle`, `slide`, `cycle`, `grow`, `split`, [`fill`](maps.md#trails-and-claiming-area), `pick`, `place`, [`put`](boards.md#pieces-put-not-moved), [`take`](maps.md#checks); a hand's [`call`](cards.md#holders), [`select`](cards.md#choosing-cards-to-give) | an object running it |
 | steering | `aim`, `chase`, `hunt`, `wander` | an object to steer |
 | touch | `carry`, `deflect`, `hole`, `knock`, `land`, `ride`; on cells `shove`, `merge`, `through` | another object touched |
@@ -28,6 +28,7 @@ Commands are sorted by what they need. Each place takes only the groups that mea
 | a path's `<step>` | changes, self, steering |
 | a state's or scene's `<timer>` | changes, flow, and `<condition>`s holding those |
 | a state's or scene's `<input>`, `<condition>` | changes, flow |
+| a [`<talk>`](states.md#talk) | changes, flow, its own `say who=`, `answers` and `again`, and `<condition>`s holding those |
 | a `<computer>`'s `<condition>` | press |
 
 ## A press that cannot be done
@@ -338,6 +339,7 @@ TAKE LAMP: a line that says what to do and to what. The game lists its **deeds**
 | `<pop state="over" />` | this state goes and that one takes its place |
 | `<trigger object="ship" action="fire" />` | runs an object's action as one press. On a group, each member. `from="normal"` only those showing that look (on a key, the look at the press). In an object's own places `object=` may be left out. In a key's input it may hold an [`<otherwise>`](input.md#keys). `class="square"` with [`<around />`](maps.md#pushing-merging-and-counting): those of the class in the cells round it, or in any other [places](states.md#which-things) |
 | `<alternate>`, `<pass />`, `<out />` | players taking turns, [each with a game of their own](states.md#alternating-games); `<pass />` also hands on a [players group](states.md#players-as-a-group)'s turn |
+| `<talk name="keeper" />` | that [talk](states.md#talk) begins, of the state played or else of one under it; refused when neither has it |
 | `<people>2</people>` | how many [seats](input.md#seats) people take |
 | `<undo />` | takes back the [last press that changed the game](maps.md#pushing-merging-and-counting) |
 | `<demo />` | plays the recorded [`<demo>`](states.md#attract-mode) |

@@ -601,6 +601,9 @@ namespace xge
 			}
 			made.timers = mergedByName(earlier->timers, state.timers);
 			made.told = mergedByName(earlier->told, state.told);
+			made.talks.all = mergedByName(earlier->talks.all, state.talks.all);
+			made.talks.box = state.talks.box.empty() ? earlier->talks.box : state.talks.box;
+			made.talks.answers = state.talks.answers.empty() ? earlier->talks.answers : state.talks.answers;
 			if (!state.music.empty()) { made.music = state.music; }
 			if (state.darkness) { made.darkness = state.darkness; }
 			made.scenes = std::move(state.scenes);
@@ -787,6 +790,9 @@ namespace xge
 				resolve.conditions(state.computer, context);
 				resolve.timers(state.timers, context);
 				for (WrittenTold& told : state.told) { resolve.commands(told.commands, context); }
+				for (WrittenTalks::Talk& talk : state.talks.all) { resolve.commands(talk.commands, context); }
+				state.talks.box = names.object(state.talks.box, context);
+				state.talks.answers = names.object(state.talks.answers, context);
 				nameAmount(state.darkness, context);
 				for (WrittenScene& scene : state.scenes)
 				{
@@ -816,7 +822,31 @@ namespace xge
 		}
 	}
 
+	// The choices of a menu that is a talk's answers hold the words of one
+	// each, and wait until there are any.
+	static void holdAnswers(GameData& data)
+	{
+		for (const WrittenState& state : data.states)
+		{
+			if (state.talks.answers.empty()) { continue; }
+			for (WrittenObject& object : data.objects)
+			{
+				if (object.groupName != state.talks.answers) { continue; }
+				object.isVisible = false;
+				if (!object.words) { object.words = WrittenObject::WrittenWords{}; }
+			}
+		}
+	}
+
+	static void layOutNames(GameData& data);
+
 	void layOutScenes(GameData& data)
+	{
+		layOutNames(data);
+		holdAnswers(data);
+	}
+
+	static void layOutNames(GameData& data)
 	{
 		const bool owns = std::any_of(data.states.begin(), data.states.end(), [](const WrittenState& state)
 			{

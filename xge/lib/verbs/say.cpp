@@ -18,12 +18,17 @@
 namespace xge
 {
 	// <say object="story">You take it.</say>: one more paragraph at the foot
-	// of a page.
+	// of a page. With no object=, in a <talk>: who= says it, or nobody.
 	static void readSay(const XmlNode& node, const std::string& where, WrittenCommand& command)
 	{
 		const std::string here = where + " > <say>";
-		requireAttribute(node, "object", where);
+		if (const std::string who = node.getAttribute("who"); !who.empty())
+		{
+			if (!command.object.empty()) { fail(here, "has object= and who=; what somebody says goes where its <talks> says"); }
+			command.object = who;
+		}
 		WrittenSay& own = command.own.emplace<WrittenSay>();
+		own.inTalk = node.getAttribute("object").empty();
 		own.pieces = readTextPieces(node, here);
 		if (const std::string words = trim(readText(node)); !words.empty())
 		{
@@ -40,8 +45,9 @@ namespace xge
 
 	static Command makeSay(const WrittenCommand& written, const ValueEvaluator& evaluate)
 	{
-		CmdSay say{ Name::of(written.object), {}, {} };
-		for (const WrittenTextPiece& each : ownOf<WrittenSay>(written).pieces)
+		const WrittenSay& own = ownOf<WrittenSay>(written);
+		CmdSay say{ Name::of(written.object), {}, {}, own.inTalk };
+		for (const WrittenTextPiece& each : own.pieces)
 		{
 			TextPiece piece;
 			piece.kind = each.kind;
@@ -63,8 +69,14 @@ namespace xge
 
 	static void checkSay(const CmdSay& say, const Checking& checking)
 	{
-		const std::string tag = "<say object=\"" + say.target + "\">";
-		checkSaidOn(checking, say.target, tag);
+		const std::string tag = !say.inTalk ? "<say object=\"" + say.target + "\">" : say.target.empty() ? std::string("<say>") : "<say who=\"" + say.target + "\">";
+		if (!say.inTalk) { checkSaidOn(checking, say.target, tag); }
+		else if (!say.target.empty())
+		{
+			checkObject(checking, say.target, tag);
+			const Object* const speaker = findObject(checking.objects, say.target.str());
+			if (speaker && speaker->kind->listed.empty()) { throw std::runtime_error(checking.where + ": " + tag + ": '" + say.target + "' has no name to be shown by; give it one in its <called>, as a <content>"); }
+		}
 		for (const TextPiece& piece : say.pieces)
 		{
 			if (piece.kind == TextPieceKind::Word && !holdsWord(checking, piece.owner)) { throw std::runtime_error(checking.where + ": " + tag + " > <word object=\"" + piece.owner + "\" />: names no object with <words> or an <entry>"); }
@@ -81,7 +93,7 @@ namespace xge
 
 	static bool runSay(const CmdSay& say, const Doer& doer)
 	{
-		return doer.game().say(say);
+		return say.inTalk ? doer.game().talks().say(say) : doer.game().say(say);
 	}
 
 	static void printSay(std::ostream& o, const CmdSay& say)
@@ -89,10 +101,16 @@ namespace xge
 		o << "say(" << say.target << ", \"" << joinText(say.pieces) << "\")";
 	}
 
+	static std::size_t formOfSay(const Command& command)
+	{
+		return std::get<CmdSay>(command).inTalk ? 1 : 0;
+	}
+
 	extern const Verb sayVerb;
 	const Verb sayVerb{
 		.name = "say",
-		.forms = { { "<say>", places::changes, kindOf<CmdSay>() } },
+		.forms = { { "<say object>", places::changes, kindOf<CmdSay>() }, { "<say>", places::talk, kindOf<CmdSay>() } },
+		.formOf = formOfSay,
 		.read = readSay,
 		.make = makeSay,
 		.check = checkAs<checkSay>,

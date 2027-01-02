@@ -104,6 +104,7 @@
   <xsl:include href="words/light.xsl" />
   <xsl:include href="words/filled.xsl" />
   <xsl:include href="words/menus.xsl" />
+  <xsl:include href="words/talks.xsl" />
   <xsl:include href="words/darkness.xsl" />
   <xsl:include href="words/page.xsl" />
   <xsl:include href="words/particles.xsl" />

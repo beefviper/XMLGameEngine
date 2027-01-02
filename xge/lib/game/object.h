@@ -3124,6 +3124,7 @@ namespace xge
 			float pages{ 1.0f };
 			float unread{};          // letters of this page still to come
 			float shown{};           // and those there are, with parts of one
+			float talking{};         // 1 while a talk is on in it
 			std::size_t at{ 0 };     // the page those are of
 			std::string text;        // what was read so far, with its marks
 			std::shared_ptr<const PageLook> look;

@@ -129,7 +129,7 @@
       <xsl:when test="$part = 'x' or $part = 'y'"><xsl:value-of select="concat('position.', $part)" /></xsl:when>
       <xsl:when test="$part = 'velocity.x' or $part = 'velocity.y'"><xsl:value-of select="$part" /></xsl:when>
       <xsl:when test="($part = 'column' or $part = 'row') and parent::map"><xsl:value-of select="concat('cell.', $part)" /></xsl:when>
-      <xsl:when test="contains(' page pages unread ', concat(' ', $part, ' ')) and count(. | $readers) = count($readers)"><xsl:value-of select="$part" /></xsl:when>
+      <xsl:when test="contains(' page pages unread talking ', concat(' ', $part, ' ')) and count(. | $readers) = count($readers)"><xsl:value-of select="$part" /></xsl:when>
       <xsl:when test="$part = 'carried' and called">carried</xsl:when>
       <xsl:when test="$part = '@scene'"><xsl:text>of</xsl:text><xsl:apply-templates select="$scenes" mode="scene-title" /><xsl:text>(</xsl:text><xsl:apply-templates select="$scenes" mode="scene-now" /><xsl:text>)</xsl:text></xsl:when>
       <xsl:when test="$part = 'width'">size.x</xsl:when>

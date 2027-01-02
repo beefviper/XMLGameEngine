@@ -29,8 +29,6 @@ namespace xge
 			}
 		}
 
-		bool isYes(KeyCode key) noexcept { return key == KeyCode::Space || key == KeyCode::Enter || key == KeyCode::Pad1A || key == KeyCode::Pad2A; }
-
 		// 1 to 9, then 0 for the tenth.
 		std::optional<std::size_t> numberOf(KeyCode key) noexcept
 		{

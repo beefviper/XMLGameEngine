@@ -197,6 +197,20 @@ namespace xge
 			}
 		};
 
+		// An answer is known by its line, as an action of no name.
+		const std::function<void(const std::vector<Command>&)> sayAnswers = [&](const std::vector<Command>& written)
+		{
+			for (const Command& command : written)
+			{
+				const auto* when = std::get_if<CmdWhen>(&command);
+				if (!when || !when->body) { continue; }
+				const int line = when->body->written->line;
+				if (when->body->talk == TalkPart::Answer && !actions.contains({ line, Name::of("<answer>") })) { say("answer", line, "never given"); }
+				sayAnswers(when->body->commands);
+				sayAnswers(when->body->otherwise);
+			}
+		};
+
 		const auto sayTold = [&](const std::vector<Told>& written)
 		{
 			for (const Told& told : written)
@@ -217,6 +231,11 @@ namespace xge
 			sayConditions(state.conditions);
 			sayTimers(state.timers);
 			sayTold(state.told);
+			for (const TalksHeld::Talk& talk : state.talks.all)
+			{
+				if (!actions.contains({ talk.line, Name::of(tagOfTalk(talk.name.str())) })) { say("talk", talk.line, tagOfTalk(talk.name.str()) + " never began"); continue; }
+				sayAnswers(talk.body->commands);
+			}
 			for (const Scene& scene : state.scenes)
 			{
 				if (!hasBegun(scene.name))

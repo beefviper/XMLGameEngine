@@ -44,6 +44,7 @@ namespace xge
 	// (<first>) runs as soon as it holds, before them, and its `commands`
 	// (<otherwise>) when none of them does. flattened() turns those into the
 	// plain list the engine checks.
+	enum class TalkPart { None, Answers, Answer };
 	struct WrittenCondition
 	{
 		enum class Test { AtLeast, AtMost, Remaining, Above, Below, Equal, Shows, Lowest, Highest, Unequal };
@@ -94,6 +95,10 @@ namespace xge
 		// <enter> with an <otherwise>: no test; its commands are tried, and
 		// `unheld` runs when one of them is refused.
 		bool tries{ false };
+		// <answers> and each <answer> in it, in a <talk>: no test; its
+		// `commands` are the answers, or what an answer says and then does.
+		TalkPart talk{ TalkPart::None };
+		bool once{ false }; // <once />: an answer given is not offered again
 		// A command that holds places (<count>, <trigger class>, <chase>):
 		// its things are looked for once and it is run about them, with no
 		// condition written, so none is told of.
@@ -102,6 +107,10 @@ namespace xge
 		// names of what it can find.
 		std::vector<std::string> finds;
 	};
+
+	// Where the commands of a condition, or of a talk's <answers>, are, for a
+	// message: `where` and its tag.
+	std::string insideOf(const WrittenCondition& condition, const std::string& where);
 
 	// The test in a condition of an action that finds things for its commands
 	// to name as other: the innermost that says class= or names an object
@@ -210,6 +219,8 @@ namespace xge
 		std::optional<Condition> test;
 		bool tries{ false }; // WrittenCondition::tries
 		bool ofCommand{ false }; // WrittenCondition::ofCommand
+		TalkPart talk{ TalkPart::None }; // WrittenCondition::talk
+		bool once{ false };
 		std::vector<bool> aboutFound;   // which commands name other: run for each thing found, the rest once after
 		// Its commands made, so checked, for each other thing it can find
 		// (WrittenCondition::finds), only until the load's checks.

@@ -29,7 +29,7 @@
   </xsl:template>
   <xsl:template match="text[page or content/@style]/*[self::letter or self::choose or self::word] | paragraph/*[self::letter or self::choose or self::word]" mode="knows" priority="5">in a page</xsl:template>
   <xsl:template match="paragraph/number[*] | text[page or content/@style]/number[*]" mode="knows" priority="5">worked out in a page</xsl:template>
-  <xsl:template match="object[sprite/text[page or paragraph or content/@style]]/variables/variable[contains(' page pages unread reading ', concat(' ', @name, ' '))]" mode="knows" priority="5">named as a field of its own</xsl:template>
+  <xsl:template match="object[sprite/text[page or paragraph or content/@style]]/variables/variable[contains(' page pages unread reading talking ', concat(' ', @name, ' '))]" mode="knows" priority="5">named as a field of its own</xsl:template>
 
   <!-- its words are written by turnPages -->
   <xsl:template match="sprite[text[page or paragraph or content/@style]]" mode="look" priority="5" />
@@ -73,6 +73,7 @@ struct Reading
 	float pages = 1;
 	float unread = 0; // letters of its page still to come
 </xsl:text>
+      <xsl:if test="$talks">&#9;float talking = 0; // whether somebody does, on it&#10;</xsl:if>
     </xsl:if>
   </xsl:template>
   <xsl:template name="page-again">
@@ -113,10 +114,11 @@ struct Reading
           <xsl:variable name="rolls" select="count($thing | $said-on) = count($said-on)" />
           <xsl:if test="$rolls"><xsl:value-of select="concat('rollPage(', $field, ', ')" /><xsl:for-each select="$thing"><xsl:call-template name="said-name" /></xsl:for-each></xsl:if>
           <xsl:if test="not($rolls)">
-          <xsl:value-of select="concat('turnPage(', $field, ', {&#10;')" />
+          <xsl:variable name="talked-on" select="$thing/@name = $talks/spoken/@object" />
+          <xsl:value-of select="concat('turnPage(', $field, ', ', substring(concat('wordsOn(', $field, ', '), 1, 99 * $talked-on), '{&#10;')" />
           <xsl:if test="not(paragraph)"><xsl:text>&#9;&#9;&#9;</xsl:text><xsl:call-template name="paragraph-said"><xsl:with-param name="text" select="." /><xsl:with-param name="thing" select="$field" /></xsl:call-template><xsl:text>,&#10;</xsl:text></xsl:if>
           <xsl:for-each select="paragraph"><xsl:text>&#9;&#9;&#9;</xsl:text><xsl:call-template name="paragraph-said"><xsl:with-param name="text" select=".." /><xsl:with-param name="thing" select="$field" /></xsl:call-template><xsl:text>,&#10;</xsl:text></xsl:for-each>
-          <xsl:text>&#9;&#9;}</xsl:text>
+          <xsl:text>&#9;&#9;}</xsl:text><xsl:if test="$talked-on">)</xsl:if>
           </xsl:if>
           <xsl:text>, </xsl:text><xsl:call-template name="text-style" /><xsl:text>, { </xsl:text>
           <xsl:variable name="paper">
@@ -269,7 +271,7 @@ void rollPage(Thing&amp; thing, std::vector&lt;Paragraph&gt;&amp; paragraphs, co
 </xsl:text></xsl:if>
     <xsl:text>void readAgain(Thing&amp; thing);
 </xsl:text>
-    <xsl:if test="//read"><xsl:text>
+    <xsl:if test="//read or $talks"><xsl:text>
 // The rest of the page's letters, else the next page. No, at the end of the last.
 bool readOn(Thing&amp; thing);
 </xsl:text></xsl:if>
@@ -592,7 +594,7 @@ void readAgain(Thing&amp; thing)
 	thing.unread = letters - reading.shown;
 }
 </xsl:text>
-    <xsl:if test="//read"><xsl:text>
+    <xsl:if test="//read or $talks"><xsl:text>
 bool readOn(Thing&amp; thing)
 {
 	if (!thing.visible || !thing.reading) { return false; }

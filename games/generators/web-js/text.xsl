@@ -143,12 +143,12 @@
       <xsl:choose>
         <xsl:when test="choose and count(content | number | choose | word | place) = 1" />
         <xsl:when test="word and count(content | number | choose | word | place) = 1" />
-        <xsl:when test="number or choose or word or place or names">`</xsl:when>
+        <xsl:when test="number or choose or word or place or names or speaker">`</xsl:when>
         <xsl:otherwise>'</xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <xsl:value-of select="$mark" />
-    <xsl:for-each select="content | number | choose | word | place | names">
+    <xsl:for-each select="content | number | choose | word | place | names | speaker">
       <xsl:if test="position() &gt; 1"><xsl:text> </xsl:text></xsl:if>
       <xsl:apply-templates select="." mode="piece"><xsl:with-param name="it" select="$it" /><xsl:with-param name="mark" select="$mark" /></xsl:apply-templates>
     </xsl:for-each>
@@ -156,7 +156,7 @@
   </xsl:template>
 
   <!-- One piece of it, where a text goes between such marks. -->
-  <xsl:template match="text/* | paragraph/* | say/*" mode="piece">
+  <xsl:template match="text/* | paragraph/* | say/* | says/* | answer/words/*" mode="piece">
     <xsl:param name="it" />
     <xsl:param name="mark" />
     <xsl:choose>

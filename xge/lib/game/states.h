@@ -63,6 +63,36 @@ namespace xge
 		std::string tag;
 	};
 
+	// <talks in="box" answers="replies">: a state's talks, where what is said
+	// in them goes, and the menu whose choices are the answers.
+	struct WrittenTalks
+	{
+		struct Talk
+		{
+			std::string name;
+			std::vector<WrittenCommand> commands;
+			int line{ 0 };
+		};
+		std::string box;
+		std::string answers;
+		std::vector<Talk> all;
+	};
+
+	struct TalksHeld
+	{
+		struct Talk
+		{
+			Name name;
+			std::shared_ptr<WhenBody> body;
+			int line{ 0 };
+		};
+		Name box;
+		Name answers;
+		std::vector<Talk> all;
+	};
+	// How a talk is written, for a message.
+	std::string tagOfTalk(const std::string& name);
+
 	// A <scene> as written: its name inside its state, the earlier scene it
 	// is from= (or empty), its <ways> (each a name and the scene it leads to,
 	// as written), its own <variables>, its objects (those of the scene it is
@@ -126,6 +156,7 @@ namespace xge
 		std::vector<WrittenCondition> conditions;
 		std::vector<WrittenTimer> timers;
 		std::vector<WrittenTold> told;
+		WrittenTalks talks;
 
 		// <computer>: conditions whose commands are only <hold>s, every one
 		// tested every frame; see State::computer.
@@ -219,6 +250,7 @@ namespace xge
 		// Its scenes, in the order written; the first is current at the start.
 		std::vector<Scene> scenes;
 		std::vector<Told> told;
+		TalksHeld talks;
 
 		// Counted while this is the current state (Game::updateTimers); the
 		// counts themselves are kept by Game, per state, so a state pushed

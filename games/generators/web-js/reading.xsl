@@ -29,7 +29,7 @@
   </xsl:template>
   <xsl:template match="paragraph/*[self::choose or self::word or self::place]" mode="knows">in a paragraph</xsl:template>
   <xsl:template match="paragraph/number[*[not(self::self or self::scene)]]" mode="knows" priority="2">worked out in the text</xsl:template>
-  <xsl:template match="object[sprite/text[page or paragraph or content/@style]]/variables/variable[contains(' page pages unread reading paper ', concat(' ', @name, ' '))]" mode="knows" priority="5">named as a field of its own</xsl:template>
+  <xsl:template match="object[sprite/text[page or paragraph or content/@style]]/variables/variable[contains(' page pages unread reading paper talking spoken ', concat(' ', @name, ' '))]" mode="knows" priority="5">named as a field of its own</xsl:template>
 
   <!-- words: () => [[`On day ${day.count}, take the `, [loud, 'lamp']], ['Tonight']],
        style: plain, paper: { width: 280, height: 70 } -->
@@ -51,7 +51,7 @@
   <xsl:template name="page-pieces">
     <xsl:param name="it" />
     <xsl:variable name="mark"><xsl:choose><xsl:when test="*[not(self::content or self::page or self::size or self::color or self::font)]">`</xsl:when><xsl:otherwise>'</xsl:otherwise></xsl:choose></xsl:variable>
-    <xsl:variable name="pieces" select="content | number | choose | word | place | names" />
+    <xsl:variable name="pieces" select="content | number | choose | word | place | names | speaker" />
     <xsl:for-each select="$pieces">
       <xsl:variable name="at" select="position()" />
       <xsl:variable name="begins" select="$at = 1 or not(string($pieces[$at - 1]/@style) = string(@style))" />
@@ -85,7 +85,7 @@
   <xsl:template match="*" mode="page-fields" />
   <xsl:template match="object[sprite/text[page or paragraph or content/@style]]" mode="page-fields">
     <xsl:param name="indent" />
-    <xsl:value-of select="concat($indent, 'page: 1, pages: 1, unread: 0,&#10;')" />
+    <xsl:value-of select="concat($indent, 'page: 1, pages: 1, unread: 0,', substring(' talking: 0,', 1, 99 * (@name = $talks/spoken/@object)), '&#10;')" />
   </xsl:template>
   <!-- As it starts, at its first page. -->
   <xsl:template match="*" mode="page-back" />
@@ -124,7 +124,7 @@
       <xsl:otherwise><xsl:value-of select="concat($reads, ';')" /></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-  <xsl:template match="read" mode="function-of">
+  <xsl:template match="read" mode="function-of" name="read-on">
     <xsl:text>
 // The rest of a page's letters, else the next page. No, at the end of the last.
 function readOn(thing) {
@@ -176,10 +176,10 @@ function turnPage(thing, seconds) {
     thing.page = 1;
   }
   const { reading } = thing;
-  const paragraphs = </xsl:text><xsl:if test="$says">thing.said ?? </xsl:if><xsl:text>words();
+  const paragraphs = </xsl:text><xsl:if test="$talks">thing.spoken ?? </xsl:if><xsl:if test="$says">thing.said ?? </xsl:if><xsl:text>words();
   const text = paragraphs.map(pieces =&gt; pieces.map(piece =&gt; typeof piece === 'string' ? piece : piece[1]).join('')).join('\n');
   if (reading.text !== text) {
-    reading.set = setPages(paragraphs, style, paper</xsl:text><xsl:if test="$says">, Boolean(thing.said)</xsl:if><xsl:text>);
+    reading.set = setPages(paragraphs, style, paper</xsl:text><xsl:if test="$says">, Boolean(<xsl:if test="$talks">!thing.spoken &amp;&amp; </xsl:if>thing.said)</xsl:if><xsl:text>);
 </xsl:text>
       <xsl:if test="$says"><xsl:text>    // what there is no room for any more is gone
     thing.said?.splice(0, paragraphs.length - reading.set.many);

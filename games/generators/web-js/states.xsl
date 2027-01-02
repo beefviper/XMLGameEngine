@@ -17,8 +17,8 @@
   <xsl:template match="keep[not(@object = //objects/object/@name)]" mode="knows" priority="2"><xsl:if test="not($kinds[@name = current()/@object][member][not(sprite[2])])">of a group</xsl:if></xsl:template>
 
   <xsl:variable name="states" select="/game/states/state" />
-  <xsl:variable name="staged" select="boolean($states[2] or $states/timers or $states/conditions or $states/scenes or $playing or //objects//group/@copies or //input[@axis] or //input//reset or //maze or /game/keeps or //darkness or //entry or //menu)" />
-  <xsl:variable name="starts-over" select="boolean(//input//reset[not(@*)] or //condition//reset[not(@*)][ancestor::conditions] or //timers//demo)" />
+  <xsl:variable name="staged" select="boolean($states[2] or $states/timers or $states/conditions or $states/scenes or $playing or //objects//group/@copies or //input[@axis] or //input//reset or //maze or /game/keeps or //darkness or //entry or //menu or //talks)" />
+  <xsl:variable name="starts-over" select="boolean(//input//reset[not(@*)] or //condition//reset[not(@*)][ancestor::conditions] or //timers//demo or //talks//reset[not(@*)])" />
   <xsl:variable name="kept" select="($objects | $kinds)[@name = /game/keeps/keep/@object]" />
 
   <!-- states.playing -->
@@ -153,6 +153,8 @@ function change(next) {
         <xsl:if test="$pips-read"><xsl:text>  countPips();&#10;</xsl:text></xsl:if>
         <xsl:if test="$turn-begins"><xsl:text>  startTurns();&#10;</xsl:text></xsl:if>
         <xsl:if test="$cards-back"><xsl:text>  undoSteps = [];&#10;</xsl:text></xsl:if>
+        <xsl:if test="$talks"><xsl:text>  endTalk();&#10;</xsl:text></xsl:if>
+        <xsl:if test="$talks//once"><xsl:text>  answersGiven.clear();&#10;</xsl:text></xsl:if>
         <xsl:if test="$menus"><xsl:text>  startMenus();&#10;</xsl:text></xsl:if>
         <xsl:if test="$alternating"><xsl:text>  turns = [];&#10;</xsl:text></xsl:if>
         <xsl:text>  change([</xsl:text><xsl:apply-templates select="$states[1]" mode="called" /><xsl:text>]);&#10;</xsl:text>

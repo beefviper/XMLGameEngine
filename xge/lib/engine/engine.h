@@ -429,6 +429,7 @@ namespace xge
 		// recording, where the character typed is instead.
 		bool askedKey(KeyCode key);
 		bool menuKey(KeyCode key);   // of a <menu>
+		bool talkKey(KeyCode key);   // of a <talk>
 		void handleTyped(char character);
 		static constexpr unsigned long kNoState = static_cast<unsigned long>(-1);
 		bool typedBeside{ false };

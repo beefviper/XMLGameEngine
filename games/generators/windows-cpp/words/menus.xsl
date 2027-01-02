@@ -15,13 +15,15 @@
   <xsl:variable name="menus-numbered" select="$menus[menu/@method = 'numbered']" />
   <xsl:variable name="menus-turned" select="$menus[menu/@method = 'turned']" />
   <xsl:variable name="menus-in-columns" select="$menus[columns &gt; 1]" />
+  <!-- a style for the marked one of some rows -->
+  <xsl:variable name="menus-in-rows" select="$menus[rows][menu/marked/@style]" />
   <xsl:variable name="menus-chosen" select="$menus/chosen | $menus/member/chosen" />
   <xsl:variable name="menus-looked" select="$menus[menu/marked/@sprite]" />
   <xsl:variable name="menu-dials" select="$menus/dial | $menus/member/dial" />
   <xsl:variable name="menu-marks" select="$menu-dials[@variable = $board-marks/@variable]" />
   <xsl:variable name="menu-pointers" select="$menus/menu/pointer" />
   <xsl:variable name="menu-sounds" select="$menus/menu/marked/@sound" />
-  <xsl:variable name="menus-asked" select="//ask[@object = $menus/@name]" />
+  <xsl:variable name="menus-asked" select="//ask[@object = $menus/@name] | $talks[$menus[2]]/offered" />
 
   <xsl:template match="group/menu" mode="knows">
     <xsl:choose>
@@ -33,7 +35,7 @@
       <xsl:when test="../row or ../column or ../cell">of a group with rows and columns of their own</xsl:when>
       <xsl:when test="@method = 'turned' and (../columns or ../@many)">turned, and laid out in columns</xsl:when>
       <xsl:when test="pointer and not($objects[@name = current()/pointer/@object])">with no one thing for its pointer</xsl:when>
-      <xsl:when test="marked/@style and (../@many or ../columns or ../rows or ..//sprite/*[not(self::text)])">with a style for the marked one that is no row of words</xsl:when>
+      <xsl:when test="marked/@style and (../@many or ../columns or ../rows or ..//sprite/*[not(self::text)]) and not(count(.. | $written-rows) = count($written-rows) and not(../columns or ../@many))">with a style for the marked one that is no row of words</xsl:when>
       <xsl:when test="marked/@sprite and (../sprite[3] or ../member/sprite[3])">of things with more than two looks</xsl:when>
       <xsl:when test="marked/@sprite and (..//sprite/text or count(.. | $with-looks) != count($with-looks))">with a look for the marked one of a grid, or of words</xsl:when>
     </xsl:choose>
@@ -57,7 +59,12 @@
   <!-- its style as it is marked: (choicesMenu.shown == 2 ? bright : line) -->
   <xsl:template match="text" mode="marked-style">
     <xsl:variable name="text" select="." />
-    <xsl:for-each select="ancestor::group[1][menu/marked/@style]">
+    <xsl:for-each select="ancestor::group[1][menu/marked/@style][rows]">
+      <xsl:text>(isShown(</xsl:text><xsl:apply-templates select="." mode="menu-field" /><xsl:text>, </xsl:text><xsl:apply-templates select="." mode="one" /><xsl:text>) ? </xsl:text>
+      <xsl:call-template name="style-name"><xsl:with-param name="name" select="menu/marked/@style" /></xsl:call-template>
+      <xsl:text> : </xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="ancestor::group[1][menu/marked/@style][not(rows)]">
       <xsl:text>(</xsl:text><xsl:apply-templates select="." mode="menu-field" /><xsl:value-of select="concat('.shown == ', count($text/ancestor::member/preceding-sibling::member) + 1, ' ? ')" />
       <xsl:call-template name="style-name"><xsl:with-param name="name" select="menu/marked/@style" /></xsl:call-template>
       <xsl:text> : </xsl:text>
@@ -108,6 +115,7 @@
 		void showMenus();
 		void takeChoice(Menu&amp; menu, std::size_t which);
 </xsl:text>
+      <xsl:if test="$menus-in-rows">&#9;&#9;static bool isShown(const Menu&amp; menu, const Thing&amp; choice);&#10;</xsl:if>
       <xsl:if test="$menu-dials">&#9;&#9;void turnDial(const Menu&amp; menu, float by, bool isRound = false);&#10;</xsl:if>
     </xsl:if>
   </xsl:template>
@@ -414,11 +422,17 @@
       </xsl:for-each>
       <xsl:text>	}
 
-	// What comes of each choice.
+</xsl:text><xsl:if test="$menus-in-rows"><xsl:text>	bool Game::isShown(const Menu&amp; menu, const Thing&amp; choice)
+	{
+		return menu.shown &gt; 0 &amp;&amp; menu.choices[menu.shown - 1] == &amp;choice;
+	}
+
+</xsl:text></xsl:if><xsl:text>	// What comes of each choice.
 	void Game::takeChoice(Menu&amp; menu, std::size_t which)
 	{
 		mark(menu, which);
 </xsl:text>
+      <xsl:if test="$talk-rows">&#9;&#9;if (isAnswer(menu, which)) { return; }&#10;</xsl:if>
       <xsl:if test="$menu-dials">&#9;&#9;turnDial(menu, 1, true);&#10;</xsl:if>
       <xsl:for-each select="$menus[chosen or member/chosen]">
         <xsl:text>&#9;&#9;</xsl:text><xsl:if test="position() &gt; 1">else </xsl:if><xsl:text>if (&amp;menu == &amp;</xsl:text><xsl:apply-templates select="." mode="menu-field" /><xsl:text>)

@@ -31,7 +31,7 @@ namespace xge
 	// In and out of play.
 	extern const Verb dieVerb, resetVerb, spawnVerb, despawnVerb, cutVerb, untouchableVerb, touchableVerb, fireVerb, revealVerb, dropVerb;
 	// Numbers.
-	extern const Verb incVerb, decVerb, setVerb, copyVerb, countVerb, matchVerb, rankVerb, typeVerb, spellVerb, askVerb, drawVerb, obeyVerb;
+	extern const Verb incVerb, decVerb, setVerb, copyVerb, countVerb, matchVerb, rankVerb, typeVerb, spellVerb, askVerb, drawVerb, obeyVerb, talkVerb, againVerb;
 	// Look and sound.
 	extern const Verb becomeVerb, playVerb, silenceVerb, switchVerb, burstVerb, readVerb, sayVerb;
 	// Flow.
@@ -50,7 +50,7 @@ namespace xge
 			&throwVerb, &moveVerb, &hopVerb, &jumpVerb, &climbVerb, &goVerb, &turnVerb, &thrustVerb, &swingVerb, &stopVerb, &reverseVerb, &trackVerb, &followVerb, &shiftVerb,
 			&chaseVerb, &flockVerb, &aimVerb, &huntVerb, &wanderVerb, &noiseVerb, &rememberVerb, &forgetVerb,
 			&dieVerb, &resetVerb, &spawnVerb, &despawnVerb, &cutVerb, &untouchableVerb, &touchableVerb, &fireVerb, &revealVerb, &dropVerb,
-			&incVerb, &decVerb, &setVerb, &copyVerb, &countVerb, &matchVerb, &rankVerb, &typeVerb, &spellVerb, &askVerb, &drawVerb, &obeyVerb,
+			&incVerb, &decVerb, &setVerb, &copyVerb, &countVerb, &matchVerb, &rankVerb, &typeVerb, &spellVerb, &askVerb, &drawVerb, &obeyVerb, &talkVerb, &againVerb,
 			&becomeVerb, &playVerb, &silenceVerb, &switchVerb, &burstVerb, &readVerb, &sayVerb,
 			&pushVerb, &popVerb, &enterVerb, &triggerVerb, &alternateVerb, &passVerb, &outVerb, &demoVerb, &fullscreenVerb, &peopleVerb, &undoVerb,
 			&settleVerb, &slideVerb, &cycleVerb, &growVerb, &splitVerb, &fillVerb, &clearVerb, &collapseVerb, &fallVerb,
@@ -166,6 +166,7 @@ namespace xge
 	{
 		if (isForRemembered(node)) { return readForRemembered(node, where); }
 		if (isAboutFound(node)) { return readAboutFound(node, where); }
+		if (node.getName() == "answers" || node.getName() == "answer") { return readAnswers(node, where); }
 		WrittenCommand command;
 		command.verb = node.getName();
 		command.line = node.line();
@@ -192,7 +193,8 @@ namespace xge
 
 		// who= says whose its variables are, or, naming none, the object it
 		// is about: <inc who="other" variable="score" />, <reset who="other" />.
-		if (const std::string who = readWho(node, where); !who.empty())
+		// A <say>'s is who says it.
+		if (const std::string who = command.verb == "say" ? std::string{} : readWho(node, where); !who.empty())
 		{
 			if (!command.object.empty()) { fail(where, "<" + command.verb + "> has object= and who=; who= says which object, so give one"); }
 			if (command.variable.empty() && command.into.empty()) { command.object = who; }

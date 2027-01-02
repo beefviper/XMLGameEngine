@@ -253,6 +253,7 @@ constexpr float slack = 0.0001f;
     <xsl:apply-templates select="$maps | $tile-maps" mode="record" />
     <xsl:call-template name="shape-records" />
     <xsl:call-template name="menu-type" />
+    <xsl:call-template name="talk-types" />
     <xsl:text>
 	class Game
 	{
@@ -274,6 +275,7 @@ constexpr float slack = 0.0001f;
     <xsl:text>&#9;&#9;void frame(float elapsed);&#10;</xsl:text>
     <xsl:call-template name="entry-members" />
     <xsl:call-template name="menu-members" />
+    <xsl:call-template name="talk-members" />
     <xsl:if test="$part-way">&#9;&#9;std::vector&lt;std::pair&lt;Thing*, sf::Vector2f&gt;&gt; goPartWay();&#10;</xsl:if>
     <xsl:if test="$keeping">&#10;&#9;&#9;void keep(std::ostream&amp; out) const;&#10;&#9;&#9;void recall(std::istream&amp; in);&#10;</xsl:if>
     <xsl:if test="$screens">
@@ -382,6 +384,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="noise-names" />
     <xsl:call-template name="entry-names" />
     <xsl:call-template name="menu-names" />
+    <xsl:call-template name="talk-names" />
     <xsl:call-template name="order-names" />
     <xsl:if test="$demo"><xsl:text>&#10;</xsl:text><xsl:call-template name="demo-names" /></xsl:if>
     <xsl:if test="$kept-down">&#10;&#9;&#9;std::set&lt;Key&gt; keys; // down now&#10;</xsl:if>
@@ -394,6 +397,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="noise-field" />
     <xsl:call-template name="entry-field" />
     <xsl:call-template name="menu-fields" />
+    <xsl:call-template name="talk-fields" />
     <xsl:call-template name="order-fields" />
     <xsl:if test="$mouse"><xsl:if test="not($kept-down)">&#10;</xsl:if>&#9;&#9;sf::Vector2f pointer{ -1, -1 }; // where the mouse was last&#10;</xsl:if>
     <xsl:if test="$sticks">&#9;&#9;std::array&lt;sf::Vector2f, 2&gt; sticks{ sf::Vector2f{ windowWidth, windowHeight } / 2.0f, sf::Vector2f{ windowWidth, windowHeight } / 2.0f }; // where each pad's was&#10;</xsl:if>
@@ -526,6 +530,7 @@ constexpr float slack = 0.0001f;
       <xsl:if test="$alternating">&#9;&#9;turns.clear();&#10;</xsl:if>
       <xsl:variable name="elsewhere"><xsl:call-template name="pressed-elsewhere" /></xsl:variable>
       <xsl:if test="$elsewhere != ''"><xsl:value-of select="concat('&#9;&#9;', normalize-space($elsewhere), '&#10;')" /></xsl:if>
+      <xsl:call-template name="talks-again" />
       <xsl:call-template name="menus-started" />
       <xsl:call-template name="shown-again" />
       <xsl:call-template name="pages-turned"><xsl:with-param name="elapsed" select="'0'" /></xsl:call-template><xsl:call-template name="bars-filled" />
@@ -576,6 +581,7 @@ constexpr float slack = 0.0001f;
     <xsl:apply-templates select="$kinds | $outer-groups" mode="steer" />
     <xsl:call-template name="entry-functions" />
     <xsl:call-template name="menu-functions" />
+    <xsl:call-template name="talk-functions" />
     <xsl:call-template name="order-functions" />
     <xsl:call-template name="key-functions" />
     <xsl:call-template name="mouse-function" />
@@ -661,6 +667,7 @@ constexpr float slack = 0.0001f;
         <xsl:call-template name="bars-filled" />
         <xsl:if test="$holds and $states/*[self::conditions or self::timers]//*[self::push or self::pop]">&#9;&#9;steer(); // the screen may be another&#10;</xsl:if>
         <xsl:if test="$asking and $screens">&#9;&#9;if (screen() != before) { askAgain(); }&#10;</xsl:if>
+        <xsl:call-template name="talk-passes" />
         <xsl:call-template name="menus-pass" />
         <xsl:call-template name="shown-again" />
         </xsl:variable>
@@ -907,6 +914,7 @@ int main(int, char* argv[])
     <xsl:if test="$entries"><xsl:text>			if (const auto* typed = event->getIf&lt;sf::Event::TextEntered>(); typed &amp;&amp; typed->unicode &lt; 128) { game.type(static_cast&lt;char&gt;(typed->unicode)); }
 			if (const auto* click = event->getIf&lt;sf::Event::MouseButtonPressed>(); click &amp;&amp; game.clickKey(window.mapPixelToCoords(click->position), click->button == sf::Mouse::Button::Left)) { continue; }
 </xsl:text></xsl:if>
+    <xsl:call-template name="talk-events" />
     <xsl:call-template name="menu-events" />
     <xsl:if test="$clicks">&#9;&#9;&#9;if (const auto* click = event->getIf&lt;sf::Event::MouseButtonPressed>()) { game.click(click->button, true); }&#10;&#9;&#9;&#9;if (const auto* click = event->getIf&lt;sf::Event::MouseButtonReleased>()) { game.click(click->button, false); }&#10;</xsl:if>
     <xsl:text>			if (const auto* key = event->getIf&lt;sf::Event::KeyReleased>()) { game.key(key->code, false); }

@@ -346,6 +346,7 @@ namespace xge
 		game.tellStep(seconds);
 		game.asking().passed(seconds, [&](KeyCode key) { return heldKeys.isDown(key); });
 		game.menus().passed(seconds, [&](KeyCode key) { return heldKeys.isDown(key); });
+		game.talks().passed(commandExecutor);
 		if (demoPlaying) { playRecording(demoPlayback, seconds); }
 		else if (replaying) { playRecording(replayPlayback, seconds); }
 		else { step(seconds); }
@@ -701,7 +702,7 @@ namespace xge
 		tellKey(Did::Pressed, key);
 		if (computerPressing) { pressedByComputer.insert(key); }
 		if (asks && askedKey(key)) { return; }
-		if (!asks && !computerPressing && menuKey(key)) { return; }
+		if (!asks && !computerPressing && (talkKey(key) || menuKey(key))) { return; }
 		if (!computerPressing) { game.asking().playedBy(key); }
 		pressedInState[index] = game.stateChangeCount();
 		game.typedLetter = key >= KeyCode::A && key <= KeyCode::Z ? static_cast<char>('A' + (static_cast<int>(key) - static_cast<int>(KeyCode::A))) : '\0';
@@ -742,6 +743,22 @@ namespace xge
 		return true;
 	}
 
+	// A key that reads on in the talk that is on now.
+	bool Engine::talkKey(KeyCode key)
+	{
+		if (!Menus::isYes(key) && key != KeyCode::MouseLeft) { return false; }
+		if (!game.talks().isReadOnNow()) { return false; }
+		game.asking().playedBy(key);
+		const auto index = static_cast<std::size_t>(key);
+		pressedInState[index] = kNoState;
+		heldCommands[index].clear();
+		game.undoing().pressBegins();
+		game.talks().readOn(commandExecutor);
+		game.undoing().pressEnds();
+		syncHeldKeysToState();
+		return true;
+	}
+
 	// A key of the menu that listens now: the mark moved, a number stepped or
 	// a choice made.
 	bool Engine::menuKey(KeyCode key)
@@ -756,6 +773,13 @@ namespace xge
 		{
 			const std::vector<Command> chosen = took.chosen->kind->action[Object::choiceChosen];
 			runAsPress(chosen);
+			syncHeldKeysToState();
+		}
+		if (took.chosen && game.talks().isOffering(*took.chosen))
+		{
+			game.undoing().pressBegins();
+			game.talks().answer(*took.chosen, commandExecutor);
+			game.undoing().pressEnds();
 			syncHeldKeysToState();
 		}
 		return true;

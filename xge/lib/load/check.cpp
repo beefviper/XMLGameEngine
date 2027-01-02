@@ -115,7 +115,7 @@ namespace xge
 		{
 			static const char* const names[] = {
 				"a screen-edge <collision>", "a <collision> with another object", "an <input>", "a <condition>", "a state's <timer>",
-				"an object's <timer>", "an <action>", "a path's <step>", "a <computer>'s <condition>", "a map's check", "a <hears>", "a <told> with no class=", "a <told>",
+				"an object's <timer>", "an <action>", "a path's <step>", "a <computer>'s <condition>", "a map's check", "a <hears>", "a <told> with no class=", "a <told>", "a <talk>",
 			};
 			return names[static_cast<std::size_t>(place)];
 		}
@@ -132,7 +132,7 @@ namespace xge
 				}
 			}
 			// A condition among an action's commands.
-			if (place == Place::Action || place == Place::Told || place == Place::ThingTold) { tags.push_back("<condition>"); }
+			if (place == Place::Action || place == Place::Told || place == Place::ThingTold || place == Place::Talk) { tags.push_back("<condition>"); }
 			return tags;
 		}
 
@@ -190,7 +190,8 @@ namespace xge
 				{
 					if (when->body)
 					{
-						checkPlace(when->body->commands, place, where + " > <condition>");
+						if (when->body->talk != TalkPart::None && place != Place::Talk) { throw std::runtime_error(where + ": <answers> are part of a <talk>"); }
+						checkPlace(when->body->commands, place, insideOf(*when->body->written, where));
 						checkPlace(when->body->otherwise, place, where);
 					}
 					continue;
@@ -462,7 +463,7 @@ namespace xge
 			if (const auto* when = std::get_if<CmdWhen>(&command))
 			{
 				if (!when->body) { return; }
-				const std::string inside = when->body->ofCommand ? checking.where : checking.where + " > <condition>";
+				const std::string inside = insideOf(*when->body->written, checking.where);
 				if (when->body->ofCommand) { checkFoundAct(*when->body, checking); }
 				for (const Command& inner : when->body->commands)
 				{
@@ -473,7 +474,7 @@ namespace xge
 					for (const Command& inner : made) { checkCommand(inner, { checking.states, checking.objects, checking.sounds, checking.paths, checking.styles, checking.wanted, inside, checking.parts, checking.randoms, checking.particles, checking.deeds }); }
 				}
 				for (const Command& inner : when->body->otherwise) { checkCommand(inner, checking); }
-				if (!when->body->test && !when->body->tries)
+				if (!when->body->test && !when->body->tries && when->body->talk == TalkPart::None)
 				{
 					throw std::runtime_error(checking.where + ": a command here cannot look for things by where they are; it can in an action, a timer, a key, a <condition> or a <collision>");
 				}
@@ -523,6 +524,7 @@ namespace xge
 			}
 			for (const Timer& timer : state.timers) { visit(timer.commands, nullptr); }
 			for (const Told& told : state.told) { visit(told.commands, nullptr); }
+			for (const TalksHeld::Talk& talk : state.talks.all) { visit(talk.body->commands, nullptr); }
 			for (const Scene& scene : state.scenes)
 			{
 				for (const Condition& condition : scene.conditions) { visit(condition.commands, nullptr); }
@@ -836,7 +838,7 @@ namespace xge
 					{
 						if (when->body)
 						{
-							ownLooks(when->body->commands, self, where + " > <condition>");
+							ownLooks(when->body->commands, self, insideOf(*when->body->written, where));
 							ownLooks(when->body->otherwise, self, where);
 						}
 						continue;
@@ -927,6 +929,74 @@ namespace xge
 			}
 		}
 
+		// How many answers <answers> can hold at once.
+		std::size_t mostAnswers(const std::vector<Command>& list)
+		{
+			std::size_t most = 0;
+			for (const Command& command : list)
+			{
+				const auto* when = std::get_if<CmdWhen>(&command);
+				if (!when || !when->body) { continue; }
+				most += when->body->talk == TalkPart::Answer ? 1 : std::max(mostAnswers(when->body->commands), mostAnswers(when->body->otherwise));
+			}
+			return most;
+		}
+
+		// What is said, asked and gone back to, where it can be.
+		void checkTalking(const std::vector<Command>& list, const TalksHeld& talks, std::size_t rows, bool amongAnswers, const std::string& where)
+		{
+			for (const Command& command : list)
+			{
+				if (std::holds_alternative<CmdAgain>(command) && !amongAnswers) { throw std::runtime_error(where + ": <again /> goes back to the answers it is among, and this is in no <answer>"); }
+				const auto* when = std::get_if<CmdWhen>(&command);
+				if (!when || !when->body) { continue; }
+				const WhenBody& body = *when->body;
+				if (body.talk == TalkPart::Answers)
+				{
+					const std::string here = where + " > <answers>";
+					if (talks.answers.empty()) { throw std::runtime_error(here + ": its <talks> names no answers=\"...\", the <menu> they are chosen from"); }
+					if (const std::size_t most = mostAnswers(body.commands); most > rows)
+					{
+						throw std::runtime_error(here + ": there can be " + std::to_string(most) + " at once, and '" + talks.answers + "' has room for " + std::to_string(rows));
+					}
+				}
+				const bool named = std::find(body.aboutFound.begin(), body.aboutFound.end(), true) != body.aboutFound.end();
+				if (named && std::any_of(body.commands.begin(), body.commands.end(), [](const Command& each) { const auto* say = std::get_if<CmdSay>(&shapeOf(each)); return say && say->inTalk; }))
+				{
+					throw std::runtime_error(where + " > <condition>: does something about each thing it finds, so nothing is said in it");
+				}
+				checkTalking(body.commands, talks, rows, amongAnswers || body.talk == TalkPart::Answer, insideOf(*body.written, where));
+				checkTalking(body.otherwise, talks, rows, amongAnswers, where);
+			}
+		}
+
+		void checkTalks(const CommandChecks& checks, const TalksHeld& talks, const std::string& where)
+		{
+			if (talks.all.empty()) { return; }
+			const std::string here = where + " > <talks>";
+			const Checking checking{ checks.states, checks.objects, checks.sounds, checks.paths, checks.styles, checks.wanted, here, checks.parts, checks.randoms, checks.particles, checks.deeds };
+			checkObject(checking, talks.box, "in=\"" + talks.box + "\"");
+			const Object* const box = findObject(checks.objects, talks.box.str());
+			if (!box || !checks.parts.readings.has(box->id)) { throw std::runtime_error(here + ": in=\"" + talks.box + "\" is no text with a <page>"); }
+			std::size_t rows = 0;
+			if (!talks.answers.empty())
+			{
+				checkObject(checking, talks.answers, "answers=\"" + talks.answers + "\"", "group");
+				const Object* const menu = findObject(checks.objects, talks.answers.str());
+				if (!menu || !checks.parts.menus.has(menu->id)) { throw std::runtime_error(here + ": answers=\"" + talks.answers + "\" is no group with a <menu>"); }
+				rows = static_cast<std::size_t>(std::count_if(checks.objects.begin(), checks.objects.end(), [&](const Object& object) { return object.groupName == talks.answers; }));
+			}
+			for (const TalksHeld::Talk& talk : talks.all)
+			{
+				onLine(talk.line, [&]
+				{
+					const std::string inTalk = where + " > " + tagOfTalk(talk.name.str());
+					checks.stateCommands(talk.body->commands, Place::Talk, inTalk);
+					checkTalking(talk.body->commands, talks, rows, false, inTalk);
+				});
+			}
+		}
+
 		void checkStateCommands(const CommandChecks& checks)
 		{
 			const std::vector<State>& states = checks.states;
@@ -973,6 +1043,7 @@ namespace xge
 						checks.stateCommands(timer.commands, Place::StateTimer, here);
 					}
 					checkTold(checks, state.told, where);
+					checkTalks(checks, state.talks, where);
 					for (const auto& scene : state.scenes)
 					{
 						const std::string sceneWhere = "scene '" + scene.name + "'";

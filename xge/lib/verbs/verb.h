@@ -33,7 +33,8 @@ namespace xge
 	// Where a list of commands runs.
 	enum class Place { Edge, Touch, Input, Condition, StateTimer, ObjectTimer, Action, PathStep, Computer, Check, Hears,
 		Told,     // a scene's or a state's, about no thing
-		ThingTold // about one: its own, or one with class=
+		ThingTold, // about one: its own, or one with class=
+		Talk      // a state's, about no thing
 	};
 
 	// Some of the places, added up.
@@ -46,11 +47,11 @@ namespace xge
 	{
 		// What changes the game: anywhere but a <computer>.
 		constexpr Places changes = in(Place::Edge) | in(Place::Touch) | in(Place::Input) | in(Place::Condition) | in(Place::StateTimer)
-			| in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Check) | in(Place::Hears) | in(Place::Told) | in(Place::ThingTold);
+			| in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Check) | in(Place::Hears) | in(Place::Told) | in(Place::ThingTold) | in(Place::Talk);
 		// The game's own: a state's lists.
-		constexpr Places flow = in(Place::Input) | in(Place::Condition) | in(Place::StateTimer) | in(Place::Told) | in(Place::ThingTold);
+		constexpr Places flow = in(Place::Input) | in(Place::Condition) | in(Place::StateTimer) | in(Place::Told) | in(Place::ThingTold) | in(Place::Talk);
 		// What answers an order, which an answer does not give.
-		constexpr Places order = in(Place::Input) | in(Place::Condition) | in(Place::StateTimer);
+		constexpr Places order = in(Place::Input) | in(Place::Condition) | in(Place::StateTimer) | in(Place::Talk);
 		// About the object running it.
 		constexpr Places self = in(Place::Edge) | in(Place::Touch) | in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Hears) | in(Place::ThingTold);
 		constexpr Places steering = in(Place::Touch) | in(Place::ObjectTimer) | in(Place::Action) | in(Place::PathStep) | in(Place::Hears);
@@ -61,6 +62,8 @@ namespace xge
 		constexpr Places controls = in(Place::Action);
 		// What a <computer> does.
 		constexpr Places press = in(Place::Computer);
+		// What is said in a conversation.
+		constexpr Places talk = in(Place::Talk);
 		// About what a map's check found.
 		constexpr Places cells = in(Place::Check);
 	}

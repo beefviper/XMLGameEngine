@@ -23,6 +23,7 @@
 #include "game/undo.h"
 #include "game/asking.h"
 #include "game/menus.h"
+#include "game/talks.h"
 #include "game/players.h"
 #include "game/sounds.h"
 #include "game/goals.h"
@@ -145,6 +146,9 @@ namespace xge
 		const Asking& asking() const noexcept { return askingNow; }
 		// <menu>: which choice is marked, and what its keys do.
 		Menus& menus() noexcept { return menusNow; }
+		Talks& talks() noexcept { return talksNow; }
+		// On the stack: played, or under what is.
+		bool isUnderway(Name state) const;
 		std::size_t stateDepth() const noexcept { return currentState.size(); }
 		// The views its maps are seen in.
 		Views& views() noexcept { return mapViews; }
@@ -582,6 +586,12 @@ namespace xge
 		// <say> and <clear>, on the page of each text of that name; false for
 		// none. See game/orders.cpp for these and the rest about orders.
 		bool say(const CmdSay& say);
+		// Its pieces as they are now.
+		std::vector<TextPiece> piecesNow(const CmdSay& say);
+		// On that page alone: after what is there, or in place of it.
+		void sayOn(Object& page, const CmdSay& say, bool inPlace);
+		// Every text with a <speaker /> made again.
+		void relabelSpeaker();
 		bool clearPage(Name target);
 		// Whether that is a page something was said on.
 		static bool isSaidOn(const Object& object) { return object.drawn.picture->page && object.drawn.picture->page->rolls; }
@@ -897,6 +907,7 @@ namespace xge
 		Undoing undoKept{ *this };
 		Asking askingNow{ *this };
 		Menus menusNow{ *this };
+		Talks talksNow{ *this };
 		Views mapViews;
 		friend class Undoing;
 		Players playerGroups{ *this };
@@ -1178,6 +1189,8 @@ namespace xge
 		void runStreams(float seconds);
 		// Every text with <names> made again, as what they list comes and goes.
 		void listNames(void);
+		// Every text with a piece of that kind made again.
+		void relabelWith(TextPieceKind kind);
 		// A text with new words, as large as they are.
 		void sizeText(Object& object);
 		// What is shown of every text on a page, letter by letter.
@@ -1301,6 +1314,7 @@ namespace xge
 		char typedLetter{};
 		Asking::Now asking;
 		Menus::Now menus;
+		Talks::Now talks;
 		RulePace rulePace;
 		bool takeOwed{};
 		float itemWait{};

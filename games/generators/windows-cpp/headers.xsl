@@ -19,6 +19,7 @@
     <header name="cctype" of="tolower toupper" />
     <header name="cmath" of="abs asin atan2 ceil cos exp exp2 expm1 floor fmod hypot copysign llround log lround pow remainder round sin sqrt tan trunc" />
     <header name="compare" of="strong_ordering partial_ordering weak_ordering" />
+    <header name="coroutine" of="coroutine_handle suspend_always" />
     <header name="cstdint" of="int64_t uint8_t uint32_t uint64_t" />
     <header name="filesystem" of="filesystem" />
     <header name="fstream" of="ifstream ofstream" />

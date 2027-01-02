@@ -20,7 +20,7 @@
 
 namespace xge
 {
-	bool Game::say(const CmdSay& say)
+	std::vector<TextPiece> Game::piecesNow(const CmdSay& say)
 	{
 		std::vector<TextPiece> pieces = say.pieces;
 		for (TextPiece& piece : pieces)
@@ -31,38 +31,60 @@ namespace xge
 			const Object::Word* const word = owner ? objectParts.words.find(owner->id) : nullptr;
 			piece.shown = word ? word->rest() : std::string{};
 		}
+		return pieces;
+	}
 
+	bool Game::say(const CmdSay& say)
+	{
 		bool any = false;
 		for (Object& object : objects)
 		{
-			Object::Reading* const reading = object.named(say.target) ? objectParts.readings.find(object.id) : nullptr;
-			if (!reading || !object.drawn.picture->page) { continue; }
+			if (!object.named(say.target) || !objectParts.readings.has(object.id) || !object.drawn.picture->page) { continue; }
 			any = true;
-			if (!reading->written) { reading->written = object.drawn.picture; }
+			sayOn(object, say, false);
+		}
+		return any;
+	}
 
-			// The styles it is said in, among the page's own inks.
-			auto look = std::make_shared<PageLook>(*object.drawn.picture->page);
-			look->rolls = true;
-			std::vector<std::size_t> inks{ 0 };
-			for (const Name style : say.styles)
-			{
-				const Ink ink = expr.inkOf(style.str(), look->inks.front(), "<say>");
-				const auto known = std::find(look->inks.begin(), look->inks.end(), ink);
-				inks.push_back(static_cast<std::size_t>(known - look->inks.begin()));
-				if (known == look->inks.end()) { look->inks.push_back(ink); }
-			}
-			look->nameIt();
+	void Game::sayOn(Object& object, const CmdSay& say, bool inPlace)
+	{
+		Object::Reading* const reading = objectParts.readings.find(object.id);
+		if (!reading) { return; }
+		if (!reading->written) { reading->written = object.drawn.picture; }
 
-			std::vector<TextPiece> here = pieces;
-			for (TextPiece& piece : here) { piece.ink = inks[piece.ink]; }
-			Picture& picture = object.drawn.picture.edit();
-			if (picture.page->key != look->key) { picture.page = std::move(look); }
+		// The styles it is said in, among the page's own inks.
+		auto look = std::make_shared<PageLook>(*object.drawn.picture->page);
+		look->rolls = !inPlace;
+		std::vector<std::size_t> inks{ 0 };
+		for (const Name style : say.styles)
+		{
+			const Ink ink = expr.inkOf(style.str(), look->inks.front(), "<say>");
+			const auto known = std::find(look->inks.begin(), look->inks.end(), ink);
+			inks.push_back(static_cast<std::size_t>(known - look->inks.begin()));
+			if (known == look->inks.end()) { look->inks.push_back(ink); }
+		}
+		look->nameIt();
+
+		std::vector<TextPiece> here = piecesNow(say);
+		for (TextPiece& piece : here) { piece.ink = inks[piece.ink]; }
+		Picture& picture = object.drawn.picture.edit();
+		if (picture.page->key != look->key) { picture.page = std::move(look); }
+		if (inPlace)
+		{
+			picture.text = joinPage(here);
+			// Read from its first letter.
+			Object::Reading afresh;
+			afresh.written = std::move(reading->written);
+			afresh.talking = reading->talking;
+			*reading = std::move(afresh);
+		}
+		else
+		{
 			if (!picture.text.empty()) { picture.text += std::string(1, kParagraphMark) + inkMark(0); }
 			picture.text += joinPage(here);
 			picture.text = withoutFirst(picture.text, layOutPage(picture.text, *picture.page)->gone);
-			sizeText(object);
 		}
-		return any;
+		sizeText(object);
 	}
 
 	bool Game::clearPage(Name target)
@@ -89,14 +111,17 @@ namespace xge
 		return all.empty() ? names.none : all;
 	}
 
-	void Game::listNames(void)
+	void Game::relabelWith(TextPieceKind kind)
 	{
 		objectParts.boundTexts.each([&](ObjectId id, const Object::BoundText& bound)
 		{
-			if (std::none_of(bound.pieces.begin(), bound.pieces.end(), [](const TextPiece& piece) { return piece.kind == TextPieceKind::Names; })) { return; }
+			if (std::none_of(bound.pieces.begin(), bound.pieces.end(), [&](const TextPiece& piece) { return piece.kind == kind; })) { return; }
 			if (Object* const object = find(id)) { relabel(*object); }
 		});
 	}
+
+	void Game::listNames(void) { relabelWith(TextPieceKind::Names); }
+	void Game::relabelSpeaker() { relabelWith(TextPieceKind::Speaker); }
 
 	bool Game::place(Object& thing, const CmdPlace& where)
 	{

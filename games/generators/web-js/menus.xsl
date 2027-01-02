@@ -17,7 +17,7 @@
   <xsl:variable name="menus-in-columns" select="$menus[columns &gt; 1]" />
   <xsl:variable name="menu-dials" select="$menus//dial" />
   <xsl:variable name="menu-pointers" select="$menus/menu/pointer" />
-  <xsl:variable name="menus-asked" select="//ask[@object = $menus/@name]" />
+  <xsl:variable name="menus-asked" select="//ask[@object = $menus/@name] | $talks[$menus[2]]/offered" />
 
   <xsl:template match="group/menu" mode="knows">
     <xsl:choose>

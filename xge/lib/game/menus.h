@@ -40,6 +40,9 @@ namespace xge
 		};
 		Took press(KeyCode key);
 
+		// The keys that choose what is marked.
+		static bool isYes(KeyCode key) noexcept { return key == KeyCode::Space || key == KeyCode::Enter || key == KeyCode::Pad1A || key == KeyCode::Pad2A; }
+
 		// A way that is held goes on, and the mouse marks what it comes over.
 		template <typename IsDown>
 		void passed(float seconds, IsDown&& isDown)

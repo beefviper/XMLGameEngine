@@ -333,16 +333,17 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
     <xsl:param name="indent" />
     <xsl:variable name="depth" select="count(ancestor-or-self::condition[first or otherwise])" />
     <xsl:variable name="above" select="count(ancestor-or-self::condition)" />
+    <xsl:variable name="apart" select="count(ancestor::otherwise | ancestor::answers)" />
     <xsl:variable name="before" select="boolean(key('asked-before', generate-id()))" />
     <xsl:if test="$before"><xsl:for-each select="condition"><xsl:value-of select="concat($indent, 'const bool goesOn = ')" /><xsl:call-template name="tests-below"><xsl:with-param name="above" select="$above" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template><xsl:text>; // as it was before&#10;</xsl:text></xsl:for-each></xsl:if>
     <xsl:call-template name="lines"><xsl:with-param name="commands" select="first/*" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
-    <xsl:for-each select=".//condition[not(ancestor::any)][not(condition) or first or otherwise][count(ancestor::condition[first or otherwise]) = $depth]">
+    <xsl:for-each select=".//condition[not(ancestor::any)][not(condition) or first or otherwise][count(ancestor::condition[first or otherwise]) = $depth][count(ancestor::otherwise | ancestor::answers) = $apart]">
       <xsl:variable name="test"><xsl:choose><xsl:when test="$before">goesOn</xsl:when><xsl:otherwise><xsl:call-template name="tests-below"><xsl:with-param name="above" select="$above" /><xsl:with-param name="thing" select="$thing" /></xsl:call-template></xsl:otherwise></xsl:choose></xsl:variable>
       <xsl:apply-templates select="." mode="if"><xsl:with-param name="test" select="string($test)" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /><xsl:with-param name="word" select="substring('else ', 1, 5 * (position() &gt; 1))" /></xsl:apply-templates>
     </xsl:for-each>
     <xsl:if test="otherwise">
       <xsl:choose>
-        <xsl:when test="count(otherwise/*) = 1 and not(otherwise/*[self::condition or self::found])"><xsl:value-of select="concat($indent, 'else { ')" /><xsl:apply-templates select="otherwise/*" mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text> }&#10;</xsl:text></xsl:when>
+        <xsl:when test="count(otherwise/*) = 1 and not(otherwise/*[self::condition or self::found or self::answers])"><xsl:value-of select="concat($indent, 'else { ')" /><xsl:apply-templates select="otherwise/*" mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates><xsl:text> }&#10;</xsl:text></xsl:when>
         <xsl:otherwise>
           <xsl:value-of select="concat($indent, 'else&#10;', $indent, '{&#10;')" />
           <xsl:call-template name="lines"><xsl:with-param name="commands" select="otherwise/*" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="concat($indent, '&#9;')" /></xsl:call-template>
@@ -398,7 +399,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
       <xsl:when test="$test = ''">
         <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       </xsl:when>
-      <xsl:when test="count($commands) &lt; 2 and not($commands[self::condition or self::collision or self::found or self::enter/otherwise])">
+      <xsl:when test="count($commands) &lt; 2 and not($commands[self::condition or self::collision or self::found or self::answers or self::enter/otherwise])">
         <xsl:value-of select="concat($indent, $word, 'if (', $test, ') { ')" />
         <xsl:apply-templates select="$commands" mode="statement"><xsl:with-param name="thing" select="$thing" /></xsl:apply-templates>
         <xsl:text> }&#10;</xsl:text>
@@ -428,7 +429,7 @@ inline float speedOf(const Thing&amp; thing) { return std::hypot(thing.velocity.
         <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands[position() &gt; 1]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="concat($indent, '&#9;')" /></xsl:call-template>
         <xsl:value-of select="concat($indent, '}&#10;')" />
       </xsl:when>
-      <xsl:when test="$commands[1][self::found]">
+      <xsl:when test="$commands[1][self::found or self::answers]">
         <xsl:apply-templates select="$commands[1]" mode="lines"><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:apply-templates>
         <xsl:call-template name="lines"><xsl:with-param name="commands" select="$commands[position() &gt; 1]" /><xsl:with-param name="thing" select="$thing" /><xsl:with-param name="indent" select="$indent" /></xsl:call-template>
       </xsl:when>

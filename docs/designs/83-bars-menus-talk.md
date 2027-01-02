@@ -1,6 +1,6 @@
 # Bars, menus and talk
 
-**Status:** [Bars](../reference/pictures.md#bars) and [menus](../reference/input.md#menus) are built, in the engine and both generators. The rest is in [the plan](../plan.md#i-bars-menus-and-talk).
+**Status:** [Bars](../reference/pictures.md#bars), [menus](../reference/input.md#menus) and [talk](../reference/states.md#talk) are built, in the engine and both generators. The rest is in [the plan](../plan.md#i-bars-menus-and-talk).
 
 What a player reads off the screen and picks from it was made by tricks: Junk Storm's fuel gauge was a green strip, a black cover slid over it, a timer that moved the cover ten times a second and two numbers for the sum.
 
@@ -46,3 +46,15 @@ Checkers had three options on its title, each with a letter to remember. What ma
 Three ways to choose are there because three were used. A number beside each line is the oldest and the quickest, and needs no mark drawn; one line at a time suits a small screen and two buttons.
 
 Left out: a list longer than its place, which slides, comes with [a box to look through](57-ideas.md#a-box-to-look-through); and a ring of choices, which no game here has asked for.
+
+## Talk
+
+- **A talk is a list of commands that waits.** Most tools keep talk in a tree apart from the game, with its own tests and its own memory, and a bridge between the two. Here the door opens with the command every key has, between two sayings, and a condition is the one a state has.
+- **What is said is read where it is written.** An answer holds what comes of it, so a talk reads down the page as it goes. Branches by name, as in a list of numbered lines, were the other way; a talk that leads to another names it, which is all that is left of them.
+- **`<again />` rather than a loop,** since asking one thing after another is what most answers do. The talk is otherwise always at its end when the file is.
+- **`<once />`** is the one memory it has. Whatever else is to be remembered is a number, which the rest of the game can read too.
+- **The box and the answers are a page and a menu,** the game's own, placed and colored as it likes. `<talks>` names them once, for all that is said in the state.
+- **The speaker is the thing,** not a name in the text: the name comes from its `<called>`, and a picture of who speaks can follow from the same.
+- **It does not stop the game.** A bird that chatters while the cart rolls needs that; a talk that stops it is in a state pushed over, which every pause already is.
+
+Written out, a talk is a function that waits where its sayings do: a generator in the page, a coroutine in C++. Both read as the description does, where a table of steps with a number for where it is would not.

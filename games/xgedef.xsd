@@ -183,7 +183,7 @@
   </xs:complexType>
   <xs:complexType name="sayType" mixed="true">
     <xs:annotation>
-      <xs:documentation><![CDATA[what is said: its words, or pieces as a <text> has, <word object=> being the word of that object]]></xs:documentation>
+      <xs:documentation><![CDATA[what is said: its words, or pieces as a <text> has, <word object=> being the word of that object; onto the foot of the page object=, or in a <talk> by who=, or by nobody, in the talk's own box]]></xs:documentation>
     </xs:annotation>
     <xs:choice minOccurs="0" maxOccurs="unbounded">
       <xs:element name="content" type="contentType" />
@@ -196,7 +196,8 @@
       </xs:element>
       <xs:element name="names" type="namesType" />
     </xs:choice>
-    <xs:attribute name="object" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="object" type="xs:NMTOKEN" />
+    <xs:attribute name="who" type="xs:NMTOKEN" />
     <xs:attribute name="style" type="xs:NMTOKEN" />
   </xs:complexType>
   <!-- what a text is made of -->
@@ -230,6 +231,11 @@
     <xs:element name="names" type="namesType">
       <xs:annotation>
         <xs:documentation><![CDATA[the things that are <called> something, of a class if it has class=, by name with commas between: those <here />, or those kept by the object holder=]]></xs:documentation>
+      </xs:annotation>
+    </xs:element>
+    <xs:element name="speaker" type="emptyType">
+      <xs:annotation>
+        <xs:documentation><![CDATA[what the one who speaks in the <talk> that is on is <called>; nothing when nobody does]]></xs:documentation>
       </xs:annotation>
     </xs:element>
     </xs:choice>
@@ -3461,6 +3467,14 @@
           <xs:attribute name="object" type="xs:NMTOKEN" use="optional" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="talk">
+        <xs:annotation>
+          <xs:documentation><![CDATA[talk: that <talk> of the state's <talks> begins, in place of any that is on]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
       <xs:element name="say" type="sayType">
         <xs:annotation>
           <xs:documentation><![CDATA[say: one more paragraph at the foot of a text's <page> (one with a <height>), its words or its pieces as they are now, in the <style> style=; the oldest lines go when the page is full]]></xs:documentation>
@@ -3560,6 +3574,119 @@
       </xs:element>
     </xs:choice>
   </xs:group>
+
+  <xs:group name="talkCommands">
+    <xs:annotation>
+      <xs:documentation>What a talk holds: what is said (say) and asked, and the game's commands.</xs:documentation>
+    </xs:annotation>
+    <xs:choice>
+      <xs:group ref="changesCommands" />
+      <xs:group ref="flowCommands" />
+      <xs:element name="answers" type="answersType">
+        <xs:annotation>
+          <xs:documentation><![CDATA[answers: what can be said back, each a choice of the menu its <talks> names; the one chosen runs, and the talk goes on after these]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="again" type="emptyType">
+        <xs:annotation>
+          <xs:documentation><![CDATA[again: back to the <answers> this <answer> is among]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:choice>
+  </xs:group>
+  <xs:complexType name="talkCommandsType">
+    <xs:group ref="talkCommands" minOccurs="0" maxOccurs="unbounded" />
+  </xs:complexType>
+  <xs:complexType name="talkConditionType">
+    <xs:annotation>
+      <xs:documentation>A condition in a talk: as one in a state's timer.</xs:documentation>
+    </xs:annotation>
+    <xs:sequence minOccurs="0">
+      <xs:group ref="conditionHead" minOccurs="0" />
+      <xs:choice>
+        <xs:sequence>
+          <xs:element name="first" type="talkCommandsType" minOccurs="0" />
+          <xs:element name="condition" type="talkConditionType" maxOccurs="unbounded" />
+          <xs:element name="otherwise" type="talkCommandsType" minOccurs="0" />
+        </xs:sequence>
+        <xs:group ref="talkCommands" minOccurs="0" maxOccurs="unbounded" />
+      </xs:choice>
+    </xs:sequence>
+    <xs:attributeGroup ref="conditionAttributes" />
+  </xs:complexType>
+  <xs:complexType name="answersType">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="answer" type="answerType" />
+      <xs:element name="condition" type="answersConditionType">
+        <xs:annotation>
+          <xs:documentation>answers that can be given only while it holds</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:choice>
+  </xs:complexType>
+  <xs:complexType name="answersConditionType">
+    <xs:annotation>
+      <xs:documentation>A condition among answers: a test, then the answers there are while it holds.</xs:documentation>
+    </xs:annotation>
+    <xs:sequence minOccurs="0">
+      <xs:group ref="conditionHead" minOccurs="0" />
+      <xs:choice>
+        <xs:sequence>
+          <xs:element name="condition" type="answersConditionType" maxOccurs="unbounded" />
+          <xs:element name="otherwise" type="onlyAnswersType" minOccurs="0" />
+        </xs:sequence>
+        <xs:element name="answer" type="answerType" minOccurs="0" maxOccurs="unbounded" />
+      </xs:choice>
+    </xs:sequence>
+    <xs:attributeGroup ref="conditionAttributes" />
+  </xs:complexType>
+  <xs:complexType name="onlyAnswersType">
+    <xs:sequence>
+      <xs:element name="answer" type="answerType" maxOccurs="unbounded" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="answerType">
+    <xs:annotation>
+      <xs:documentation>What is chosen, in its words, then what comes of it.</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="once" type="emptyType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>given once, it is not offered again in this game</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="content" type="contentType" />
+        <xs:element name="number" type="valueType" />
+        <xs:element name="choose" type="chooseWordType" />
+      </xs:choice>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:group ref="talkCommands" />
+        <xs:element name="condition" type="talkConditionType" />
+      </xs:choice>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="talksType">
+    <xs:annotation>
+      <xs:documentation><![CDATA[the talks of a state: in= is the text with a <page> that shows what is said, answers= the group with a <menu> whose choices show what can be said back]]></xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="talk" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation><![CDATA[what is said and done, in order, once a <talk name=> begins it]]></xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:group ref="talkCommands" />
+            <xs:element name="condition" type="talkConditionType" />
+          </xs:choice>
+          <xs:attribute name="name" type="xs:NMTOKEN" use="required" />
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="in" type="xs:NMTOKEN" use="required" />
+    <xs:attribute name="answers" type="xs:NMTOKEN" />
+  </xs:complexType>
 
   <xs:group name="flowCommands">
     <xs:annotation>
@@ -6457,6 +6584,7 @@
                       </xs:annotation>
                     </xs:element>
                     <xs:element name="told" type="toldType" minOccurs="0" maxOccurs="unbounded" />
+                    <xs:element name="talks" type="talksType" minOccurs="0" />
                     <xs:element name="timers" type="stateTimersType" minOccurs="0" />
                   </xs:sequence>
                   <xs:attribute name="name" type="xs:NMTOKEN" use="required" />

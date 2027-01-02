@@ -574,6 +574,10 @@ namespace xge
 			{
 				piece.kind = WrittenTextPiece::Kind::Place;
 			}
+			else if (tag == "speaker")
+			{
+				piece.kind = WrittenTextPiece::Kind::Speaker;
+			}
 			else if (tag == "names")
 			{
 				piece.kind = WrittenTextPiece::Kind::Names;

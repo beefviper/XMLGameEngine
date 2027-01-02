@@ -1,0 +1,159 @@
+<!-- tollgate.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!-- What Tollgate should do. -->
+<tests game="tollgate" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+  <test name="said">
+    <says>who speaks is named, and a key reads on: the rest of the letters, the next page, what comes next</says>
+    <tap button="t" />
+    <wait>0.3</wait>
+    <expect state="talking" />
+    <expect object="talking.speaker"><reads>The keeper</reads></expect>
+    <expect object="talking.box" variable="talking"><equal>1</equal></expect>
+    <expect object="talking.box" variable="unread"><above>0</above></expect>
+    <expect object="talking.replies" variable="marked"><equal>1</equal></expect>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="talking.box" variable="unread"><equal>0</equal></expect>
+    <expect object="talking.box" variable="page"><equal>1</equal></expect>
+    <tap button="enter" />
+    <wait>0.1</wait>
+    <expect object="talking.box" variable="page"><equal>2</equal></expect>
+  </test>
+
+  <test name="asked" from="said">
+    <says>the answers come by themselves once all is read, and the keys go to them</says>
+    <repeat>
+      <until object="talking.box" variable="page"><equal>talking.box.pages</equal><within>5</within></until>
+      <tap button="space" />
+      <wait>0.1</wait>
+    </repeat>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="talking.replies.1"><reads>Who are you?</reads></expect>
+    <expect object="talking.replies.2"><reads>Pay 2</reads></expect>
+    <expect object="talking.replies.3"><reads>Leave</reads></expect>
+    <tap button="s" />
+    <wait>0.1</wait>
+    <expect object="talking.replies" variable="marked"><equal>2</equal></expect>
+    <tap button="w" />
+  </test>
+
+  <test name="once" from="asked">
+    <says>an answer given once is not offered again</says>
+    <tap button="space" />
+    <wait>1</wait>
+    <expect object="talking.box"><reads>The keeper.</reads></expect>
+    <expect object="talking.replies.1"><reads>Pay 2</reads></expect>
+    <expect object="talking.replies.2"><reads>Leave</reads></expect>
+  </test>
+
+  <test name="among" from="once">
+    <says>an answer can ask in turn, and what comes after the first answers comes after those too</says>
+    <tap button="space" />
+    <wait>0.5</wait>
+    <expect object="talking.box"><reads>Sure?</reads></expect>
+    <expect object="talking.replies.1"><reads>Yes</reads></expect>
+    <tap button="space" />
+    <wait>1</wait>
+    <expect object="road.purse" variable="coins"><equal>1</equal></expect>
+    <expect object="talking.speaker"><reads></reads></expect>
+    <expect object="talking.box"><reads>The gate creaks.</reads></expect>
+    <tap button="space" />
+    <wait>1</wait>
+    <expect object="talking.box"><reads>Off you go.</reads></expect>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect state="road" />
+    <expect object="talking.box" variable="talking"><equal>0</equal></expect>
+    <tap button="t" />
+    <wait>2</wait>
+    <expect object="talking.box"><reads>You again? The gate is open.</reads></expect>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect state="road" />
+  </test>
+
+  <test name="poor">
+    <says>an answer is there only while its condition holds</says>
+    <set variable="road.purse.coins">1</set>
+    <tap button="t" />
+    <repeat>
+      <until object="talking.box" variable="page"><equal>talking.box.pages</equal><within>5</within></until>
+      <tap button="space" />
+      <wait>0.1</wait>
+    </repeat>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="talking.replies.2"><reads>Leave</reads></expect>
+    <tap button="s" />
+    <tap button="space" />
+    <wait>1</wait>
+    <expect object="talking.box"><reads>Off you go.</reads></expect>
+  </test>
+
+  <test name="afresh" from="once">
+    <says>a new game can ask it again</says>
+    <tap button="s" />
+    <tap button="space" />
+    <wait>1</wait>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect state="road" />
+    <tap button="n" />
+    <tap button="t" />
+    <repeat>
+      <until object="talking.box" variable="page"><equal>talking.box.pages</equal><within>5</within></until>
+      <tap button="space" />
+      <wait>0.1</wait>
+    </repeat>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="talking.replies.1"><reads>Who are you?</reads></expect>
+  </test>
+
+  <test name="bird">
+    <says>a talk in the state played leaves the game going, and takes only the keys that read on</says>
+    <tap button="space" />
+    <expect object="road.purse" variable="hops"><equal>1</equal></expect>
+    <tap button="c" />
+    <tap button="b" />
+    <wait>0.5</wait>
+    <expect object="road.cart" variable="x"><above>5</above></expect>
+    <expect object="road.who"><reads>bird</reads></expect>
+    <expect object="road.song"><reads>Peep.</reads></expect>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="road.purse" variable="hops"><equal>1</equal></expect>
+    <expect object="road.song"><reads>I see 4 coins!</reads></expect>
+    <tap button="mouse.left" />
+    <wait>0.1</wait>
+    <expect object="road.who"><reads></reads></expect>
+    <expect object="road.song"><reads>It hops closer.</reads></expect>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="road.purse" variable="coins"><equal>3</equal></expect>
+    <expect object="road.song"><reads>Bye.</reads></expect>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="road.song"><reads></reads></expect>
+    <tap button="space" />
+    <expect object="road.purse" variable="hops"><equal>2</equal></expect>
+  </test>
+
+  <test name="under">
+    <says>a talk waits under a state pushed over it</says>
+    <tap button="b" />
+    <wait>0.1</wait>
+    <tap button="h" />
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="road.song"><reads>Peep.</reads></expect>
+    <tap button="h" />
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="road.song"><reads>I see 3 coins!</reads></expect>
+  </test>
+</tests>

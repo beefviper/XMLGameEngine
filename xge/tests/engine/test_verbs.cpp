@@ -87,12 +87,13 @@ namespace
 		case Place::Check: return "checkCommands";
 		case Place::Told:
 		case Place::ThingTold: return "toldCommands";
+		case Place::Talk: return "talkCommands";
 		}
 		return "";
 	}
 
 	const Place everyPlace[] = { Place::Edge, Place::Touch, Place::Input, Place::Condition, Place::StateTimer,
-		Place::ObjectTimer, Place::Action, Place::PathStep, Place::Computer, Place::Check, Place::Hears, Place::Told, Place::ThingTold };
+		Place::ObjectTimer, Place::Action, Place::PathStep, Place::Computer, Place::Check, Place::Hears, Place::Told, Place::ThingTold, Place::Talk };
 }
 
 TEST_CASE("verbs: the list and the schema name the same commands", "[verbs]")
@@ -100,6 +101,8 @@ TEST_CASE("verbs: the list and the schema name the same commands", "[verbs]")
 	const std::map<std::string, Group> groups = schemaGroups();
 	std::set<std::string> inSchema;
 	for (const auto& [name, group] : groups) { inSchema.insert(group.commands.begin(), group.commands.end()); }
+	// A part of a talk, as a condition is of a list: it holds commands.
+	inSchema.erase("answers");
 
 	std::set<std::string> listed;
 	for (const Verb* verb : allVerbs())
@@ -162,7 +165,7 @@ TEST_CASE("verbs: every command a verb makes has a verb", "[verbs]")
 	{
 		const std::string name = verb->name;
 		INFO("<" << name << ">");
-		const bool runElsewhere = name == "track" || name == "hold" || name == "think" || name == "distribute";
+		const bool runElsewhere = name == "track" || name == "hold" || name == "think" || name == "distribute" || name == "again";
 		CHECK((verb->run == nullptr) == runElsewhere);
 		for (const Form& form : verb->forms)
 		{

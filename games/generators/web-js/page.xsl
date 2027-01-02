@@ -81,6 +81,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="ways-of-keys" />
     <xsl:call-template name="entering" />
     <xsl:call-template name="menus" />
+    <xsl:call-template name="talks" />
     <xsl:call-template name="keys" />
     <xsl:call-template name="driving" />
     <xsl:call-template name="facing" />
@@ -189,6 +190,7 @@ function </xsl:text>
     <xsl:if test="$entries"><xsl:text>  passAsking(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$paged"><xsl:text>  turnPages(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$bars"><xsl:text>  fillBars();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$talks"><xsl:text>  passTalk();&#10;</xsl:text></xsl:if>
     <xsl:if test="$menus"><xsl:text>  passMenus(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$menus[menu/@method = 'turned' or menu/pointer or menu/marked/@sprite]"><xsl:text>  showMenus();&#10;</xsl:text></xsl:if>
     <xsl:if test="$darknesses and $kinds/light/flicker"><xsl:text>  burning += seconds;&#10;</xsl:text></xsl:if>

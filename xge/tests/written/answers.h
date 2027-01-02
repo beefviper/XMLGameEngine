@@ -1019,6 +1019,7 @@ private:
 		static const std::map<std::string, sf::Mouse::Button> clicks{ { "mouse.left", sf::Mouse::Button::Left }, { "mouse.right", sf::Mouse::Button::Right }, { "mouse.middle", sf::Mouse::Button::Middle } };
 		if (const auto click = clicks.find(button); click != clicks.end())
 		{
+			if constexpr (requires { game->isForTalk(true, pressed); }) { if (button == "mouse.left" && game->isForTalk(true, pressed)) { nameLists(); return "yes"; } }
 			if constexpr (requires { game->clickChoice(pointer); }) { if (pressed && button == "mouse.left" && game->clickChoice(pointer)) { nameLists(); return "yes"; } }
 			if constexpr (requires { game->click(click->second, pressed); }) { game->click(click->second, pressed); }
 			else if constexpr (!requires { game->clickChoice(pointer); }) { return "?"; }

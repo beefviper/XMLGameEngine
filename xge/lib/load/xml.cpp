@@ -2110,6 +2110,25 @@ namespace xge
 			}
 		}
 
+		// <talks in="box" answers="replies">: a state's.
+		void readTalks(const Children& parts, const std::string& where, WrittenTalks& into)
+		{
+			const XmlNode* const node = parts.find("talks");
+			if (!node) { return; }
+			into.box = node->getAttribute("in");
+			into.answers = node->getAttribute("answers");
+			for (const auto& [tag, child] : Children(*node))
+			{
+				WrittenTalks::Talk talk;
+				talk.name = requireAttribute(*child, "name", where + " > <talks>");
+				talk.line = child->line();
+				const std::string here = where + " > " + tagOfTalk(talk.name);
+				if (std::any_of(into.all.begin(), into.all.end(), [&](const WrittenTalks::Talk& other) { return other.name == talk.name; })) { fail(here, "is there twice"); }
+				talk.commands = readActionCommands(child->getFirstChild(), here);
+				into.all.push_back(std::move(talk));
+			}
+		}
+
 		// <entry>: what it takes, and where and how the engine's own keyboard
 		// shows. Its <done> becomes an action of the object, though what it
 		// holds is what a key's does.
@@ -4140,6 +4159,7 @@ namespace xge
 				plain(writtenState.computer);
 			}
 			readTold(children, where, writtenState.told);
+			readTalks(children, where, writtenState.talks);
 			writtenState.timers = readTimers(children.find("timers"), where, false);
 			return writtenState;
 		}
@@ -5094,6 +5114,42 @@ namespace xge
 
 		readStates(*states, writtenStates, kit, gameNames);
 		return data;
+	}
+
+	WrittenCommand readAnswers(const XmlNode& node, const std::string& where)
+	{
+		auto held = std::make_shared<WrittenCondition>();
+		held->line = node.line();
+		const bool all = node.getName() == "answers";
+		held->talk = all ? TalkPart::Answers : TalkPart::Answer;
+		const std::string here = where + " > <" + node.getName() + ">";
+
+		std::unique_ptr<XmlNode> first = node.getFirstChild();
+		if (!all)
+		{
+			if (first && first->getName() == "once")
+			{
+				held->once = true;
+				first = first->getNextSibling();
+			}
+			// What it says: a <content>, a <number> or a <choose>, one or more.
+			WrittenCommand said;
+			said.verb = "say";
+			said.line = node.line();
+			WrittenSay& own = said.own.emplace<WrittenSay>();
+			own.inTalk = true;
+			own.pieces = readTextPieces(node, here);
+			if (own.pieces.empty()) { fail(here, "says nothing; it starts with a <content>, what is chosen"); }
+			held->commands.push_back(std::move(said));
+			while (first && (first->getName() == "content" || first->getName() == "number" || first->getName() == "choose")) { first = first->getNextSibling(); }
+		}
+		for (WrittenCommand& command : readActionCommands(std::move(first), here)) { held->commands.push_back(std::move(command)); }
+
+		WrittenCommand answers;
+		answers.verb = "condition";
+		answers.line = node.line();
+		answers.test = std::move(held);
+		return answers;
 	}
 
 	WrittenDemo readDemo(const XmlNode& demo)

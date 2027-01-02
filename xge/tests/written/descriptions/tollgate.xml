@@ -1,0 +1,157 @@
+<!-- tollgate.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  Tollgate: a keeper talked to at a gate. T talks in a state of its own, over the
+  road: answers asked once, answers that come and go, answers among answers, and
+  back again. B is a bird that talks while the cart rolls on. N is a new game.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Tollgate">
+    <width>480</width>
+    <height>320</height>
+  </window>
+  <variables>
+    <variable name="toll">2</variable>
+  </variables>
+  <styles>
+    <style name="line"><size>20</size><color>lightgrey</color></style>
+    <style name="bright"><size>20</size><color>yellow</color></style>
+    <style name="loud"><size>20</size><color>red</color></style>
+  </styles>
+  <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="road">
+      <objects>
+        <object name="keeper">
+          <sprite><rectangle><width>20</width><height>40</height><color>brown</color></rectangle></sprite>
+          <position><x>400</x><y>40</y></position>
+          <called><word>keeper</word><content>The keeper</content></called>
+          <variables><variable name="paid">0</variable></variables>
+        </object>
+        <object name="bird">
+          <sprite><rectangle><width>10</width><height>10</height><color>white</color></rectangle></sprite>
+          <position><x>440</x><y>20</y></position>
+          <called><word>bird</word></called>
+        </object>
+        <object name="purse">
+          <sprite><text style="line"><content>coins:</content><number>purse.coins</number></text></sprite>
+          <position><x>10</x><y>10</y></position>
+          <variables>
+            <variable name="coins">3</variable>
+            <variable name="hops">0</variable>
+          </variables>
+        </object>
+        <object name="cart">
+          <sprite><rectangle><width>30</width><height>20</height><color>green</color></rectangle></sprite>
+          <position><x>0</x><y>60</y></position>
+          <velocity><x>20</x><y>0</y></velocity>
+        </object>
+        <object name="who">
+          <sprite><text style="line"><speaker /></text></sprite>
+          <position><x>10</x><y>100</y></position>
+        </object>
+        <object name="song">
+          <sprite><text style="line"><page><width>300</width></page></text></sprite>
+          <position><x>10</x><y>124</y></position>
+        </object>
+      </objects>
+      <inputs>
+        <input button="t"><push state="talking" /><talk name="keeper" /></input>
+        <input button="b"><talk name="bird" /></input>
+        <input button="c"><inc variable="purse.coins" /></input>
+        <input button="n"><reset /></input>
+        <input button="h"><push state="held" /></input>
+        <input button="space"><inc variable="purse.hops" /></input>
+      </inputs>
+      <talks in="song">
+        <talk name="bird">
+          <say who="bird">Peep.</say>
+          <say who="bird"><content>I see</content><number>purse.coins</number><content style="loud">coins!</content></say>
+          <condition object="purse" variable="coins">
+            <above>3</above>
+            <say>It hops closer.</say>
+            <set variable="purse.coins">3</set>
+          </condition>
+          <talk name="end" />
+          <say>Never said.</say>
+        </talk>
+        <talk name="end"><say who="bird">Bye.</say></talk>
+      </talks>
+    </state>
+    <state name="held">
+      <shows><show state="road" /></shows>
+      <inputs>
+        <input button="h"><pop /></input>
+      </inputs>
+    </state>
+    <state name="talking">
+      <objects>
+        <object name="speaker">
+          <sprite><text style="bright"><speaker /></text></sprite>
+          <position><x>20</x><y>150</y></position>
+        </object>
+        <object name="box">
+          <sprite><text style="line"><page><width>440</width><height>48</height><rate>20</rate></page></text></sprite>
+          <position><x>20</x><y>176</y></position>
+        </object>
+        <group name="replies">
+          <rows>4</rows>
+          <padding><y>22</y></padding>
+          <sprite><text style="line"><word /></text></sprite>
+          <position><x>40</x><y>230</y></position>
+          <menu><marked style="bright" /></menu>
+        </group>
+      </objects>
+      <shows><show state="road" /></shows>
+      <inputs>
+        <input button="h"><push state="held" /></input>
+      </inputs>
+      <talks in="box" answers="replies">
+        <talk name="keeper">
+          <condition>
+            <condition object="road.keeper" variable="paid"><equal>1</equal><say who="road.keeper">You again? The gate is open.</say></condition>
+            <otherwise>
+              <say who="road.keeper">Halt! Nobody goes by without a word with me, and it has been a long, long day with nobody at all to have one with, so you had better make it a good one.</say>
+              <answers>
+                <answer>
+                  <once />
+                  <content>Who are you?</content>
+                  <say who="road.keeper">The keeper.</say>
+                  <again />
+                </answer>
+                <condition object="road.purse" variable="coins">
+                  <atleast>toll</atleast>
+                  <answer>
+                    <content>Pay</content><number>toll</number>
+                    <say who="road.keeper">Sure?</say>
+                    <answers>
+                      <answer>
+                        <content>Yes</content>
+                        <dec variable="road.purse.coins">toll</dec>
+                        <set variable="road.keeper.paid">1</set>
+                        <say>The gate creaks.</say>
+                      </answer>
+                      <answer>
+                        <content>No</content>
+                        <say who="road.keeper">Hm.</say>
+                      </answer>
+                    </answers>
+                  </answer>
+                </condition>
+                <answer><content>Leave</content></answer>
+              </answers>
+              <say who="road.keeper">Off you go.</say>
+            </otherwise>
+          </condition>
+          <pop />
+        </talk>
+      </talks>
+    </state>
+  </states>
+</game>

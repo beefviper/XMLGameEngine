@@ -1138,7 +1138,7 @@ namespace xge
 		std::string none;  // said when there is none
 	};
 
-	enum class TextPieceKind { Words, Number, Choice, Word, Place, Names };
+	enum class TextPieceKind { Words, Number, Choice, Word, Place, Names, Speaker };
 
 	// A piece of a text as an object shows it (see WrittenTextPiece): what it
 	// shows now, and, for a number that follows a variable, its owner and
@@ -1169,12 +1169,20 @@ namespace xge
 	// <say object="story">You take it.</say>: one more paragraph at the foot of
 	// a text's page, whose oldest lines go when it is full. A piece's ink is
 	// which of `styles` it is drawn with, from 1; 0: the text's own.
+	// In a <talk> it is what `target` says (<say who="cook">), or nobody, in
+	// the talk's own box (Talks).
 	struct CmdSay
 	{
 		Name target;
 		std::vector<TextPiece> pieces;
 		std::vector<Name> styles;
+		bool inTalk{ false };
 	};
+
+	// <talk name="cook" />: that talk begins (game/talks.h).
+	struct CmdTalk { Name name; };
+	// <again />: back to the answers this one is among.
+	struct CmdAgain {};
 
 	// <obey word="you" with="bag" />: the deed and the thing in a typed line
 	// found, and what they are <told> done (Game::answerTo). With deed=, that
@@ -1188,7 +1196,7 @@ namespace xge
 
 	using Command = std::variant<
 		CmdBounce, CmdStick, CmdReset, CmdDie, CmdWrap, CmdRide, CmdCarry, CmdDrop, CmdTrack, CmdDeflect, CmdKnock, CmdHole, CmdReverse,
-		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdFlock, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdCopyWord, CmdSpell, CmdSay, CmdObey, CmdAsk, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdDraw, CmdSwitch, CmdPushState, CmdPopState,
+		CmdMove, CmdHop, CmdHuntHop, CmdLand, CmdJump, CmdClimb, CmdChase, CmdFlock, CmdGo, CmdHunt, CmdWander, CmdAim, CmdThrustAcross, CmdTurn, CmdThrust, CmdSwing, CmdStop, CmdIncrement, CmdDecrement, CmdCopy, CmdCopyWord, CmdSpell, CmdSay, CmdTalk, CmdAgain, CmdObey, CmdAsk, CmdRank, CmdAlternate, CmdPass, CmdOut, CmdDemo, CmdFullscreen, CmdPeople, CmdDraw, CmdSwitch, CmdPushState, CmdPopState,
 		CmdFire, CmdCut, CmdBurst, CmdRead, CmdTriggerAction, CmdResetObject, CmdPlay, CmdSilence, CmdBecome, CmdReveal, CmdFollow, CmdShift, CmdEnterScene, CmdResetScene, CmdSet, CmdSpawn, CmdSend, CmdDespawn, CmdUntouchable, CmdTouchable, CmdHold, CmdSettle, CmdSlide, CmdClear, CmdCollapse, CmdFall, CmdCycle, CmdGrow, CmdSplit, CmdFill, CmdThrough, CmdShove, CmdMerge, CmdUndo, CmdWhen, CmdPick, CmdPlace, CmdTake, CmdSelect, CmdPut, CmdOrder, CmdCount, CmdMatch, CmdThink, CmdCall, CmdLive, CmdType, CmdNoise, CmdRemember, CmdForget, CmdThrow>;
 
 	struct LoadedCommand
@@ -1639,7 +1647,8 @@ namespace xge
 		static auto values(auto& own) { return std::tie(own.row); }
 	};
 	struct WrittenPlacing { bool here{ false }; static auto values(auto&) { return std::tie(); } };
-	struct WrittenSay { std::vector<WrittenTextPiece> pieces; static auto values(auto& own) { return std::tie(own.pieces); } };
+	struct WrittenSay { std::vector<WrittenTextPiece> pieces; bool inTalk{ false }; static auto values(auto& own) { return std::tie(own.pieces); } };
+	struct WrittenTalkNamed { std::string name; static auto values(auto&) { return std::tie(); } };
 	struct WrittenObey { std::string word; std::string deed; std::string with; static auto values(auto&) { return std::tie(); } };
 	struct WrittenSpell { std::optional<WrittenValue> row; static auto values(auto& own) { return std::tie(own.row); } };
 
@@ -1661,7 +1670,7 @@ namespace xge
 	using WrittenOwn = std::variant<std::monostate, WrittenBounce, WrittenHop, WrittenSpawn,
 		WrittenInc, WrittenDec, WrittenSet, WrittenJump, WrittenKnock, WrittenPass, WrittenReveal, WrittenGo, WrittenWander, WrittenClimb,
 		WrittenFollow, WrittenMove, WrittenTurn, WrittenThrust, WrittenDeflect, WrittenHole, WrittenSwing, WrittenChase, WrittenFlock, WrittenAim, WrittenShift,
-		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenSpell, WrittenPlacing, WrittenSay, WrittenObey, WrittenPeople, WrittenScenePlace, WrittenDraw, WrittenSwitch, WrittenNoise, WrittenThrow, WrittenRide, WrittenBurst>;
+		WrittenHunt, WrittenSend, WrittenPick, WrittenThink, WrittenHold, WrittenAlternate, WrittenTrack, WrittenTrigger, WrittenSettle, WrittenSlide, WrittenMatch, WrittenSpell, WrittenPlacing, WrittenSay, WrittenTalkNamed, WrittenObey, WrittenPeople, WrittenScenePlace, WrittenDraw, WrittenSwitch, WrittenNoise, WrittenThrow, WrittenRide, WrittenBurst>;
 
 	// Each number among a verb's own parts that was written: a WrittenValue, or
 	// an optional one, or pair, that holds something.

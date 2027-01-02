@@ -747,6 +747,7 @@ namespace xge
 			{ "page", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::page); }, true, isPage },
 			{ "pages", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::pages); }, true, isPage },
 			{ "unread", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::unread); }, true, isPage },
+			{ "talking", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::talking); }, true, isPage },
 			{ "angle", [](Parts& p, Object& o) -> float& { return sightNumber(p, o, &Object::Sight::angle); }, true, hasSight },
 			{ "reach", [](Parts& p, Object& o) -> float& { return sightNumber(p, o, &Object::Sight::reach); }, true, hasSight },
 			{ "flow.x", [](Parts& p, Object& o) -> float& { return flowNumber(p, o, &Vector2f::x); }, false, hasFlow },
@@ -1212,6 +1213,7 @@ namespace xge
 	{
 		for (WrittenState& state : states)
 		{
+			for (WrittenTalks::Talk& talk : state.talks.all) { nameFoundIn(talk.commands, state.name, objects, "state '" + state.name + "' > " + tagOfTalk(talk.name)); }
 			for (WrittenTold& told : state.told) { nameFoundIn(told.commands, state.name, objects, "state '" + state.name + "' > " + told.tag()); }
 			for (WrittenTimer& timer : state.timers) { nameFoundIn(timer.commands, state.name, objects, "state '" + state.name + "' > <timer>"); }
 			for (WrittenScene& scene : state.scenes)

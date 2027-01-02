@@ -1025,6 +1025,12 @@ namespace xge
 		startFor(object).velocity = { expr.evaluate(written->writtenVelocity.x, where), expr.evaluate(written->writtenVelocity.y, where) };
 	}
 
+	bool Game::isUnderway(Name state) const
+	{
+		const auto& pushed = currentState.all();
+		return std::any_of(pushed.begin(), pushed.end(), [&](const State& each) { return each.name == state; });
+	}
+
 	void Game::popState(Name name)
 	{
 		if (name.empty())
@@ -1264,6 +1270,7 @@ namespace xge
 		into.typedLetter = typedLetter;
 		into.asking = askingNow.kept();
 		into.menus = menusNow.kept();
+		into.talks = talksNow.kept();
 		into.rulePace = rulePace;
 		into.takeOwed = cellMapping.takeOwed;
 		into.itemWait = itemHolders.itemWait;
@@ -1315,6 +1322,7 @@ namespace xge
 		typedLetter = from.typedLetter;
 		askingNow.goBackTo(from.asking);
 		menusNow.goBackTo(from.menus);
+		talksNow.goBackTo(from.talks);
 		rulePace = from.rulePace;
 		cellMapping.takeOwed = from.takeOwed;
 		itemHolders.itemWait = from.itemWait;
@@ -2437,6 +2445,7 @@ namespace xge
 		noises.clear();
 		mapViews.startAgain();
 		particlesInPlay.startAgain();
+		talksNow.startAgain();
 		expr.startSeeded();
 		++resets;
 		if (isHeard()) { tell({ Topic::State, Did::Began, Name::of("a new game") }); }
@@ -2586,7 +2595,7 @@ namespace xge
 		// A look that says the same always, or is no text.
 		if (bound->pieces.empty()) { return; }
 		// What was said on it stays.
-		if (object.drawn.picture->kind != ShapeKind::Text || isSaidOn(object))
+		if (object.drawn.picture->kind != ShapeKind::Text || isSaidOn(object) || talksNow.isBox(object))
 		{
 			return;
 		}
@@ -2594,6 +2603,7 @@ namespace xge
 		for (TextPiece& piece : bound->pieces)
 		{
 			if (piece.kind == TextPieceKind::Names) { piece.shown = namesOf(piece.names); continue; }
+			if (piece.kind == TextPieceKind::Speaker) { piece.shown = talksNow.speaker(); continue; }
 			if (piece.owner.empty())
 			{
 				continue;
@@ -2679,6 +2689,7 @@ namespace xge
 				Object::Reading afresh;
 				afresh.look = picture.page;
 				afresh.written = std::move(reading.written);
+				afresh.talking = reading.talking;
 				reading = std::move(afresh);
 			}
 			reading.pages = static_cast<float>(laid->letters.size());
