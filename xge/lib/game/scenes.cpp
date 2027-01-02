@@ -532,6 +532,7 @@ namespace xge
 				}
 				object.seekTarget = names_.object(object.seekTarget, context);
 				if (object.menu) { object.menu->pointer = names_.object(object.menu->pointer, context); }
+				if (object.things) { object.things->holder = names_.object(object.things->holder, context); }
 				if (object.dial) { object.dial->variable = names_.variableTarget(object.dial->variable, context); }
 				object.shadowOf = names_.object(object.shadowOf, context);
 			}
@@ -823,9 +824,14 @@ namespace xge
 	}
 
 	// The choices of a menu that is a talk's answers hold the words of one
-	// each, and wait until there are any.
+	// each, and wait until there are any. A place of <things> that is a text
+	// holds what its thing is called.
 	static void holdAnswers(GameData& data)
 	{
+		for (WrittenObject& object : data.objects)
+		{
+			if (object.things && object.sprite.kind == "text" && !object.words) { object.words = WrittenObject::WrittenWords{}; }
+		}
 		for (const WrittenState& state : data.states)
 		{
 			if (state.talks.answers.empty()) { continue; }

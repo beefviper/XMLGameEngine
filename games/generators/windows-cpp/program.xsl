@@ -131,6 +131,7 @@ struct Thing
     <xsl:call-template name="bar-fields" />
     <xsl:if test="$menus-turned or $menu-pointers">&#9;bool aside = false; // not shown, for a menu&#10;</xsl:if>
     <xsl:call-template name="order-thing-fields" />
+    <xsl:call-template name="lying-fields" />
     <xsl:call-template name="sight-fields" />
     <xsl:call-template name="limit-field" />
     <xsl:call-template name="foot-fields" />
@@ -386,6 +387,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="menu-names" />
     <xsl:call-template name="talk-names" />
     <xsl:call-template name="order-names" />
+    <xsl:call-template name="lying-names" />
     <xsl:if test="$demo"><xsl:text>&#10;</xsl:text><xsl:call-template name="demo-names" /></xsl:if>
     <xsl:if test="$kept-down">&#10;&#9;&#9;std::set&lt;Key&gt; keys; // down now&#10;</xsl:if>
     <xsl:if test="$has-pads and $kept-down">&#9;&#9;std::array&lt;std::set&lt;Pad&gt;, 2&gt; pads;&#10;</xsl:if>
@@ -488,7 +490,7 @@ constexpr float slack = 0.0001f;
     </xsl:if>
     <xsl:choose>
       <xsl:when test="$new-game">&#10;&#9;&#9;newGame();&#10;</xsl:when>
-      <xsl:otherwise><xsl:call-template name="menus-started" /><xsl:call-template name="shown-again" /><xsl:call-template name="pages-turned"><xsl:with-param name="elapsed" select="'0'" /></xsl:call-template><xsl:call-template name="bars-filled" /></xsl:otherwise>
+      <xsl:otherwise><xsl:call-template name="things-shown" /><xsl:call-template name="menus-started" /><xsl:call-template name="shown-again" /><xsl:call-template name="pages-turned"><xsl:with-param name="elapsed" select="'0'" /></xsl:call-template><xsl:call-template name="bars-filled" /></xsl:otherwise>
     </xsl:choose>
     <!-- what starts where it touches something has not come to it -->
     <xsl:if test="$placing"><xsl:for-each select="$states[objects//collision]"><xsl:call-template name="rest"><xsl:with-param name="list"><xsl:apply-templates select="." mode="list" /></xsl:with-param></xsl:call-template></xsl:for-each></xsl:if>
@@ -531,6 +533,7 @@ constexpr float slack = 0.0001f;
       <xsl:variable name="elsewhere"><xsl:call-template name="pressed-elsewhere" /></xsl:variable>
       <xsl:if test="$elsewhere != ''"><xsl:value-of select="concat('&#9;&#9;', normalize-space($elsewhere), '&#10;')" /></xsl:if>
       <xsl:call-template name="talks-again" />
+      <xsl:call-template name="things-shown" />
       <xsl:call-template name="menus-started" />
       <xsl:call-template name="shown-again" />
       <xsl:call-template name="pages-turned"><xsl:with-param name="elapsed" select="'0'" /></xsl:call-template><xsl:call-template name="bars-filled" />
@@ -583,6 +586,7 @@ constexpr float slack = 0.0001f;
     <xsl:call-template name="menu-functions" />
     <xsl:call-template name="talk-functions" />
     <xsl:call-template name="order-functions" />
+    <xsl:call-template name="lying-functions" />
     <xsl:call-template name="key-functions" />
     <xsl:call-template name="mouse-function" />
     <xsl:call-template name="click-function" />
@@ -668,6 +672,7 @@ constexpr float slack = 0.0001f;
         <xsl:if test="$holds and $states/*[self::conditions or self::timers]//*[self::push or self::pop]">&#9;&#9;steer(); // the screen may be another&#10;</xsl:if>
         <xsl:if test="$asking and $screens">&#9;&#9;if (screen() != before) { askAgain(); }&#10;</xsl:if>
         <xsl:call-template name="talk-passes" />
+        <xsl:call-template name="things-shown" />
         <xsl:call-template name="menus-pass" />
         <xsl:call-template name="shown-again" />
         </xsl:variable>
@@ -1021,6 +1026,7 @@ void draw(</xsl:text><xsl:value-of select="$canvas-given" /><xsl:text>, const Th
 </xsl:text>
     <xsl:if test="$blinking">&#9;if (blinkedOut(thing)) { return; }&#10;</xsl:if>
     <xsl:if test="$menus-turned or $menu-pointers">&#9;if (thing.aside) { return; }&#10;</xsl:if>
+    <xsl:call-template name="draw-lying" />
     <xsl:call-template name="draw-bar" />
     <xsl:if test="$flying or $arcs">&#9;const sf::Vector2f position = thing.position - sf::Vector2f{ 0, thing.altitude };&#10;</xsl:if>
     <xsl:call-template name="draw-page" />

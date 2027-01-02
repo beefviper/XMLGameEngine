@@ -21,6 +21,7 @@
        name would be hidden or hide it. -->
   <xsl:variable name="used" select="concat(
       substring(' Deed Called DeedWord deedWords isMeant called tell obey obeyLine anywhereTold putIn usedUp namesOf say rollPage oneWord into ', 1, 999 * boolean(/game/deeds)),
+      substring(' showThings layIn isAbout isHeldOrHere calledOf isThere lies bare taken place places held sort alike ', 1, 999 * boolean(//group/things)),
       substring(' Steps Offer Talk talk beginTalk endTalk talkOn passTalk isForTalk says asks offers putOffersUp isAnswer answer answered speaker talksBegun wordsOn untilRead untilAnswered textBox saidBy itsWords putInto rows ', 1, 999 * boolean(//talks)),
       substring(' Menu MenuKey Way menus menuNow startMenus mark isForMenu moveMark passMenus showMenus takeChoice turnDial pointAt clickChoice menuAsked menuHeld menuGoesOn menuKeyOf digitOf markedOf choiceUnder turnNumber choices columns way marked shown aside which ', 1, 999 * boolean(//group/menu)),
       substring(' FillsFrom Paint fullness fill fillRow fillBars inColor drawPart drawBar ', 1, 999 * boolean(//objects//filled)),

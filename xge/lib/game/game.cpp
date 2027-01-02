@@ -246,6 +246,7 @@ namespace xge
 		// What follows something, from where everything starts.
 		follow();
 		fillBars();
+		thingsNow.show();
 		menusNow.show();
 		// Positions made from a text's size, from the text it shows now.
 		resolveSizeDependentPositions();
@@ -342,6 +343,7 @@ namespace xge
 		runStreams(seconds);
 		listNames();
 		fillBars();
+		thingsNow.show();
 		menusNow.show();
 		turnPages(seconds);
 		showDrawn();

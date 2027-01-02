@@ -138,6 +138,15 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- choice.visible, or isThere(choice) where a place may be empty -->
+  <xsl:template name="is-there">
+    <xsl:param name="choice" />
+    <xsl:choose>
+      <xsl:when test="$choices-empty"><xsl:value-of select="concat('isThere(', $choice, ')')" /></xsl:when>
+      <xsl:when test="starts-with($choice, '*')"><xsl:value-of select="concat(substring($choice, 2), '-&gt;visible')" /></xsl:when>
+      <xsl:otherwise><xsl:value-of select="concat($choice, '.visible')" /></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template name="menu-helpers">
     <xsl:if test="$menus">
       <xsl:text>
@@ -180,17 +189,22 @@
 	}
 </xsl:text></xsl:if>
       <xsl:text>
-	// The one that is marked, or the next of them that is there; 0 when none is.
+</xsl:text>
+      <xsl:if test="$choices-empty"><xsl:text>	// Whether a choice can be made: one that shows things, not without any.
+	bool isThere(const Thing&amp; choice) { return choice.visible &amp;&amp; !choice.bare; }
+
+</xsl:text></xsl:if>
+      <xsl:text>	// The one that is marked, or the next of them that is there; 0 when none is.
 	std::size_t markedOf(const Menu&amp; menu)
 	{
 		const std::size_t count = menu.choices.size();
 		for (std::size_t which = menu.marked; which &lt;= count; ++which)
 		{
-			if (menu.choices[which - 1]-&gt;visible) { return which; }
+			if (</xsl:text><xsl:call-template name="is-there"><xsl:with-param name="choice" select="'*menu.choices[which - 1]'" /></xsl:call-template><xsl:text>) { return which; }
 		}
 		for (std::size_t which = count; which &gt; 0; --which)
 		{
-			if (menu.choices[which - 1]-&gt;visible) { return which; }
+			if (</xsl:text><xsl:call-template name="is-there"><xsl:with-param name="choice" select="'*menu.choices[which - 1]'" /></xsl:call-template><xsl:text>) { return which; }
 		}
 		return 0;
 	}
@@ -200,7 +214,7 @@
 		for (std::size_t i = 0; i &lt; menu.choices.size(); ++i)
 		{
 			const Thing&amp; choice = *menu.choices[i];
-			if (</xsl:text><xsl:if test="$menus-turned">!choice.aside &amp;&amp; </xsl:if><xsl:text>choice.visible &amp;&amp; sf::FloatRect(choice.position, choice.size).contains(at)) { return i + 1; }
+			if (</xsl:text><xsl:if test="$menus-turned">!choice.aside &amp;&amp; </xsl:if><xsl:text></xsl:text><xsl:call-template name="is-there"><xsl:with-param name="choice" select="'choice'" /></xsl:call-template><xsl:text> &amp;&amp; sf::FloatRect(choice.position, choice.size).contains(at)) { return i + 1; }
 		}
 		return 0;
 	}
@@ -289,7 +303,7 @@
 </xsl:text>
       <xsl:if test="$menus-numbered"><xsl:text>		if (menu-&gt;way == Menu::Way::Numbered)
 		{
-			if (number == 0 || number &gt; menu-&gt;choices.size() || !menu-&gt;choices[number - 1]-&gt;visible) { return false; }
+			if (number == 0 || number &gt; menu-&gt;choices.size() || !</xsl:text><xsl:call-template name="is-there"><xsl:with-param name="choice" select="'*menu-&gt;choices[number - 1]'" /></xsl:call-template><xsl:text>) { return false; }
 			takeChoice(*menu, number);
 			return true;
 		}
@@ -335,7 +349,7 @@
 </xsl:text></xsl:otherwise>
       </xsl:choose>
       <xsl:text>			}
-			while (!menu.choices[at]-&gt;visible);
+			while (!</xsl:text><xsl:call-template name="is-there"><xsl:with-param name="choice" select="'*menu.choices[at]'" /></xsl:call-template><xsl:text>);
 			mark(menu, at + 1);
 			return true;
 		}

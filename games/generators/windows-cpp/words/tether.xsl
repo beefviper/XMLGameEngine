@@ -40,7 +40,7 @@
 
   <!-- what is written again each frame: words that show numbers, and lines -->
   <xsl:template name="shown-again">
-    <xsl:if test="$written">&#9;&#9;writeNumbers();&#10;</xsl:if>
+    <xsl:if test="$written or $written-rows">&#9;&#9;writeNumbers();&#10;</xsl:if>
     <xsl:if test="$lines">&#9;&#9;tieLines();&#10;</xsl:if>
     <xsl:call-template name="shadow-lines" />
   </xsl:template>

@@ -772,6 +772,7 @@ namespace xge
 		if (took.chosen && took.chosen->kind->action.count(Object::choiceChosen) != 0)
 		{
 			const std::vector<Command> chosen = took.chosen->kind->action[Object::choiceChosen];
+			const Things::Choosing about(game.things(), *took.chosen);
 			runAsPress(chosen);
 			syncHeldKeysToState();
 		}

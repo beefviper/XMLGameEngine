@@ -415,13 +415,6 @@ namespace xge
 		return order;
 	}
 
-	// The objects `which` says, in drawingOrder.
-	template <typename Which>
-	void drawInOrder(Window& window, std::vector<Object>& objects, Which which)
-	{
-		for (Object* object : drawingOrder(objects, which)) { drawObject(window, *object); }
-	}
-
 	enum class WindowBackend
 	{
 		SFML3,

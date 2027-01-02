@@ -62,6 +62,8 @@ namespace xge
 		Store<Object::Entry> entries;
 		Store<Object::Menu> menus;
 		Store<Object::Choice> choices;
+		Store<Object::ThingPlace> thingPlaces;
+		Store<Object::Room> rooms;
 		Store<Object::Lamp> lamps;
 		Store<Object::Stream> streams;
 		Store<Object::Sight> sights;

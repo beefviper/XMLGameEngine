@@ -80,6 +80,8 @@ namespace
 		{ "talk", "a talk's own, until a shipped game has one" },
 		{ "answers", "a talk's own, until a shipped game has one" },
 		{ "answer", "a talk's own, until a shipped game has one" },
+		{ "things", "a bag's own, until a shipped game has one" },
+		{ "room", "a bag's own, until a shipped game has one" },
 		{ "speaker", "a talk's own, until a shipped game has one" },
 		{ "digits", "an entry's own; the shipped games with one take letters alone" },
 		{ "angles", "sums' own; how a much weaker machine would do them, which changes where a shot goes" },
@@ -161,4 +163,3 @@ TEST_CASE("every word of the schema is in the reference docs", "[vocabulary]")
 		CHECK(named);
 	}
 }
-

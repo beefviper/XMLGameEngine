@@ -5257,6 +5257,16 @@
           <xs:documentation><![CDATA[a word a person types, once an <ask> wants it; a <word /> in its text shows it, and its live number length counts its letters]]></xs:documentation>
         </xs:annotation>
       </xs:element>
+      <xs:element name="things" type="thingsType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[the members of this group show one each of the things holder= keeps, or that are here: its picture over their own, or in a text what it is <called>, its <word />; live count says how many a member stands for. An <obey deed=> in its <chosen> is about the one that lies there]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="room" type="valueType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[the most things it keeps; a <place into=> is refused once it is full]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:group ref="choiceParts" />
       <xs:element name="sway" minOccurs="0">
         <xs:annotation>
@@ -5543,6 +5553,22 @@
       </xs:element>
     </xs:sequence>
   </xs:group>
+  <xs:complexType name="thingsType">
+    <xs:sequence>
+      <xs:element name="here" type="emptyType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[what the scene played shows that is <called> something, in place of holder=]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="alike" type="emptyType" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation><![CDATA[things <called> alike share a member]]></xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="holder" type="xs:NMTOKEN" use="optional" />
+    <xs:attribute name="class" type="xs:NMTOKEN" use="optional" />
+  </xs:complexType>
   <xs:complexType name="dialType">
     <xs:sequence>
       <xs:element name="min" type="valueType" />

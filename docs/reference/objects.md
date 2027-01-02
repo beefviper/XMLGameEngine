@@ -52,6 +52,8 @@ An object is anything drawn, moved or touched. `name` is required; `class` is op
 | `<words>` | `<word>`s it may hold, one drawn as it comes into play, for [typing](commands.md#typing) |
 | `<entry>` | its word is entered by who plays, when `<ask>`ed for: how many letters, which, how, and what is done with it ([entering a word](input.md#entering-a-word)) |
 | `<menu>`, with `<chosen>` and `<dial>` | on a group: its members are [choices](input.md#menus), one of them marked |
+| `<things>` | on a group: its members show [what is carried](commands.md#showing-what-is-carried), or what lies here |
+| `<room>` | the most things it [keeps](commands.md#showing-what-is-carried) |
 | `<called>`, `<told deed="take">` | the words a typed order knows it by, and what happens when it is ordered ([orders](commands.md#orders)) |
 | `<collisions>` | how and what it touches ([collisions](collisions.md)). Written, it is on unless it says `<off />`; `<collisions />` alone is something others touch |
 | `<hears class="hero">` | what it does when a [noise](states.md#noises) reaches it |

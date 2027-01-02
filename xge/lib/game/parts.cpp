@@ -70,6 +70,8 @@ namespace xge
 		entries.remove(id);
 		menus.remove(id);
 		choices.remove(id);
+		thingPlaces.remove(id);
+		rooms.remove(id);
 		lamps.remove(id);
 		streams.remove(id);
 		readings.remove(id);
@@ -127,6 +129,8 @@ namespace xge
 		copyPart(entries, from.entries, id);
 		copyPart(menus, from.menus, id);
 		copyPart(choices, from.choices, id);
+		copyPart(thingPlaces, from.thingPlaces, id);
+		copyPart(rooms, from.rooms, id);
 		copyPart(lamps, from.lamps, id);
 		copyPart(streams, from.streams, id);
 		copyPart(readings, from.readings, id);

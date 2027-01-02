@@ -85,7 +85,10 @@
         <xsl:text>obeyLine(</xsl:text><xsl:apply-templates select="$objects[@name = current()/@word]" mode="field" /><xsl:text>.word</xsl:text>
         <xsl:for-each select="@with">, <xsl:call-template name="holds-name"><xsl:with-param name="name" select="." /></xsl:call-template></xsl:for-each>
       </xsl:when>
-      <xsl:otherwise><xsl:text>obey(</xsl:text><xsl:call-template name="deed-name"><xsl:with-param name="name" select="@deed" /></xsl:call-template></xsl:otherwise>
+      <xsl:otherwise>
+        <xsl:text>obey(</xsl:text><xsl:call-template name="deed-name"><xsl:with-param name="name" select="@deed" /></xsl:call-template>
+        <xsl:if test="ancestor::chosen[parent::group/things]">, calledOf(menu.choices[which - 1]->lies)</xsl:if>
+      </xsl:otherwise>
     </xsl:choose>
     <xsl:text>)</xsl:text>
     <xsl:choose>
@@ -151,6 +154,7 @@
 </xsl:text>
       <xsl:if test="//obey[@word]">&#9;&#9;bool obeyLine(const std::string&amp; line, const std::vector&lt;Thing*&gt;&amp; held<xsl:if test="not(//obey[@word][@with])"> = {}</xsl:if>);&#10;</xsl:if>
       <xsl:if test="$lays">&#9;&#9;bool putIn(Thing&amp; thing, std::vector&lt;Thing*&gt;&amp; into);&#10;</xsl:if>
+      <xsl:if test="//names or $showing">&#9;&#9;static bool isAbout(const Called&amp; one, std::string_view sort, const std::vector&lt;Thing*&gt;* held);&#10;</xsl:if>
       <xsl:if test="//names">&#9;&#9;std::string namesOf(std::string_view sort, const std::vector&lt;Thing*&gt;* held, std::string_view none) const;&#10;</xsl:if>
       <xsl:if test="$said-on">&#9;&#9;static void say(std::vector&lt;Paragraph&gt;&amp; page, const Paragraph&amp; words);&#10;</xsl:if>
     </xsl:if>
@@ -280,11 +284,15 @@
       </xsl:if>
       <xsl:if test="$lays">
         <xsl:text>
-	// A thing into a room, or to who holds it. No, if it is there.
+	// A thing into a room, or to who holds it. No, if it is there</xsl:text><xsl:if test="$roomy">, or there is no room for it</xsl:if><xsl:text>.
 	bool Game::putIn(Thing&amp; thing, std::vector&lt;Thing*&gt;&amp; into)
 	{
 		if (std::ranges::find(into, &amp;thing) != into.end()) { return false; }
-		thing.carried = 1;
+</xsl:text>
+        <xsl:for-each select="$roomy">
+          <xsl:text>&#9;&#9;if (&amp;into == &amp;</xsl:text><xsl:call-template name="holds-name"><xsl:with-param name="name" select="@name" /></xsl:call-template><xsl:text> &amp;&amp; static_cast&lt;float&gt;(into.size()) >= </xsl:text><xsl:call-template name="number-of-an-object"><xsl:with-param name="name" select="concat(@name, '.room')" /></xsl:call-template><xsl:text>) { return false; }&#10;</xsl:text>
+        </xsl:for-each>
+        <xsl:text>		thing.carried = 1;
 		for (std::vector&lt;Thing*&gt;&amp; room : inRooms)
 		{
 			std::erase(room, &amp;thing);
@@ -299,6 +307,14 @@
 	}
 </xsl:text>
       </xsl:if>
+      <xsl:if test="//names or $showing"><xsl:text>
+	// Whether it is of a sort, and here, or held.
+	bool Game::isAbout(const Called&amp; one, std::string_view sort, const std::vector&lt;Thing*&gt;* held)
+	{
+		const bool isHeldOrHere = held ? std::ranges::find(*held, one.thing) != held->end() : one.thing->here;
+		return isHeldOrHere &amp;&amp; one.thing->visible &amp;&amp; (sort.empty() || one.sort == sort);
+	}
+</xsl:text></xsl:if>
       <xsl:if test="//names"><xsl:text>
 	// The things of a sort that are here, or held: a box of matches, a coil of rope
 	std::string Game::namesOf(std::string_view sort, const std::vector&lt;Thing*&gt;* held, std::string_view none) const
@@ -306,8 +322,7 @@
 		std::string all;
 		for (const Called&amp; each : called)
 		{
-			const bool isThere = held ? std::ranges::find(*held, each.thing) != held->end() : each.thing->here;
-			if (!isThere || !each.thing->visible || (!sort.empty() &amp;&amp; each.sort != sort)) { continue; }
+			if (!isAbout(each, sort, held)) { continue; }
 			if (!all.empty()) { all += ", "; }
 			all += each.listed;
 		}

@@ -718,6 +718,14 @@ namespace xge
 			none = 1.0f;
 			return none;
 		}
+		bool isThingPlace(const Parts& parts, const Object& object) { return parts.thingPlaces.has(object.id); }
+		float& thingsNumber(Parts& parts, Object& object)
+		{
+			if (Object::ThingPlace* place = parts.thingPlaces.find(object.id)) { return place->count; }
+			thread_local float none;
+			none = 0.0f;
+			return none;
+		}
 		bool isBar(const Parts&, const Object& object) { return object.drawn.filling != nullptr; }
 		bool hasTie(const Parts& parts, const Object& object) { return parts.ties.has(object.id); }
 		float& tieNumber(Parts& parts, Object& object, float Object::Tie::* number)
@@ -743,6 +751,7 @@ namespace xge
 			{ "opacity", [](Parts&, Object& o) -> float& { return o.opacity; }, true, nullptr },
 			{ "filled", [](Parts&, Object& o) -> float& { return o.drawn.filled; }, true, isBar },
 			{ "marked", menuNumber, true, isMenu },
+			{ "count", thingsNumber, true, isThingPlace },
 			{ "stream", [](Parts& p, Object& o) -> float& { return streamNumber(p, o); }, true, hasStream },
 			{ "page", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::page); }, true, isPage },
 			{ "pages", [](Parts& p, Object& o) -> float& { return readingNumber(p, o, &Object::Reading::pages); }, true, isPage },

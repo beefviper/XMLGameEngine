@@ -2187,6 +2187,18 @@ namespace xge
 			into.dial = std::move(dial);
 		}
 
+		// <things holder="bag" class="food"><alike /></things>
+		void readThings(const XmlNode& node, WrittenObject& into, const std::string& where)
+		{
+			WrittenObject::WrittenThings things;
+			things.holder = node.getAttribute("holder");
+			things.objClass = node.getAttribute("class");
+			things.here = findChild(&node, "here") != nullptr;
+			things.alike = findChild(&node, "alike") != nullptr;
+			if (things.here == !things.holder.empty()) { fail(where + " > <things>", "shows what holder=\"...\" keeps, or what is <here />, one of them"); }
+			into.things = std::move(things);
+		}
+
 		// A sprite named as a look, when it is the only one and has no name.
 		constexpr const char* kPlainChoice = "plain";
 		constexpr const char* kMarkedChoice = "marked";
@@ -2529,6 +2541,8 @@ namespace xge
 				} },
 			{ "entry", [](const XmlNode& node, WrittenObject& into, const std::string& where) { readEntry(node, into, where); } },
 			{ "dial", readDial },
+			{ "things", readThings },
+			{ "room", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.room = readValue(node, where + " > <room>"); } },
 			{ "chosen", [](const XmlNode& node, WrittenObject& into, const std::string& where) { into.action[Object::choiceChosen.str()] = readKeyCommands(node.getFirstChild(), where + " > <chosen>"); } },
 			{ "sway", [](const XmlNode& node, WrittenObject& into, const std::string& where)
 				{
@@ -2632,7 +2646,7 @@ namespace xge
 				writtenObject.sprite = nothingSprite();
 				writtenObject.isDrawn = false;
 				if (children.find("hidden")) { fail(where, "has no <sprite>, so it is never drawn; <hidden /> is for something with a picture"); }
-				if (!children.find("variables") && !children.find("timers") && !children.find("holds") && !children.find("called")) { fail(where, "has no <sprite> and no <variables>, <timers>, <holds> or <called>, so it is nothing"); }
+				if (!children.find("variables") && !children.find("timers") && !children.find("holds") && !children.find("called") && !children.find("room")) { fail(where, "has no <sprite> and no <variables>, <timers>, <holds>, <called> or <room>, so it is nothing"); }
 			}
 			else
 			{

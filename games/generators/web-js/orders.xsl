@@ -61,7 +61,7 @@
           <xsl:text>obeyLine(</xsl:text><xsl:apply-templates select="//objects//object[@name = current()/@word]" mode="called" /><xsl:text>.word</xsl:text>
           <xsl:for-each select="@with"><xsl:text>, </xsl:text><xsl:apply-templates select="//objects//object[@name = current()]" mode="called" /></xsl:for-each><xsl:text>)</xsl:text>
         </xsl:when>
-        <xsl:otherwise><xsl:text>obey('</xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@deed" /></xsl:call-template><xsl:text>')</xsl:text></xsl:otherwise>
+        <xsl:otherwise><xsl:text>obey('</xsl:text><xsl:call-template name="camel"><xsl:with-param name="name" select="@deed" /></xsl:call-template><xsl:text>'</xsl:text><xsl:if test="ancestor::chosen/ancestor::group[1]/things">, thing</xsl:if><xsl:text>)</xsl:text></xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
     <xsl:choose>
@@ -225,7 +225,7 @@ const nowhere = { things: [] }; // where what is used up goes
 
 // A thing into a </xsl:text><xsl:value-of select="$scene-one" /><xsl:text>, or to who holds it. No, if it is there.
 function putIn(thing, place) {
-  if (place.things.includes(thing)) return false;
+  if (place.things.includes(thing)</xsl:text><xsl:if test="$order-holders/variables/variable/@name = 'room'"> || place.things.length &gt;= place.room</xsl:if><xsl:text>) return false;
 </xsl:text>
         <xsl:value-of select="concat('  const all = Object.values(', $scenes[1]/../@many, ');&#10;  const from = [...all, ')" /><xsl:call-template name="holder-list" /><xsl:text>].find(each =&gt; each.things.includes(thing));
   from.things = from.things.filter(each =&gt; each !== thing);
@@ -237,7 +237,7 @@ function putIn(thing, place) {
 }
 </xsl:text>
       </xsl:if>
-      <xsl:if test="//names/@holder or //obey/@with"><xsl:text>
+      <xsl:if test="//names/@holder or //obey/@with or //things/@holder"><xsl:text>
 // Whether one has it, and it could be seen.
 function isHeldBy(thing, holder) {
   return holder.things.includes(thing) &amp;&amp; thing.asLeft;

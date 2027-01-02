@@ -321,6 +321,40 @@ TAKE LAMP: a line that says what to do and to what. The game lists its **deeds**
 
 [The Salt Bell](games.md) is a whole adventure of eight rooms made so.
 
+### Showing what is carried
+
+A group with `<things>` shows them, one in each of its members, in the order they are in the file:
+
+```xml
+<object name="bag"><room>4</room></object>
+...
+<group name="places">
+  <columns>2</columns>
+  <rows>2</rows>
+  <sprite name="dim"><rectangle><width>48</width><height>48</height><color>darkblue</color></rectangle></sprite>
+  <sprite name="lit"><rectangle><width>48</width><height>48</height><color>blue</color></rectangle></sprite>
+  <position><x>300</x><y>130</y></position>
+  <things holder="bag"><alike /></things>
+  <chosen><obey deed="use" /></chosen>
+  <menu><marked sprite="lit" /></menu>
+</group>
+```
+
+| | |
+|---|---|
+| `<room>4</room>`, on the object that keeps them | the most it keeps, a number of the game's start. Once it is full, `<place into="bag" />` is refused, so the next `<told>` can say "No more room." |
+| `<things holder="bag">`, on a group | the things that object keeps, of those that are `<called>` something |
+| `<things><here /></things>` | the things the scene played shows |
+| `class="food"`, on either | only those of that class |
+| `<alike />` in it | things with the same `<content>` share a member |
+| `places.2.count`, or `<self>count</self>` in the member's text | how many lie there, 0 when none does |
+
+- **A member with a picture** is the place: it is always drawn, and the thing's own picture in the middle of it.
+- **A member that is a text** writes the thing's name with `<word />`, or how many there are. It is not shown while nothing lies there.
+- **In a [menu](input.md#menus)** a member with nothing in it is passed over. An `<obey deed="use" />` in the group's `<chosen>` is about the thing that lies in the chosen one, as if it had been typed.
+- **A thing that is used up** is gone with a `<despawn />` in its `<told>`.
+- There are as many as the group has members; a thing more than that is kept, and not shown.
+
 ## Look and sound
 
 | Command | Does |

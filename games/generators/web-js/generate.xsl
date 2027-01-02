@@ -91,6 +91,7 @@
   <xsl:include href="marks.xsl" />
   <xsl:include href="menus.xsl" />
   <xsl:include href="talks.xsl" />
+  <xsl:include href="things.xsl" />
   <xsl:include href="pieces.xsl" />
   <xsl:include href="takings.xsl" />
   <xsl:include href="routes.xsl" />

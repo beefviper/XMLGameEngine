@@ -1115,6 +1115,7 @@ namespace xge
 		object.kind->listed = writtenObject.listed;
 		if (writtenObject.entry) { buildEntry(writtenObject, object, where); }
 		buildMenu(writtenObject, object, where);
+		buildKeeping(writtenObject, object, where);
 		if (writtenObject.sway)
 		{
 			if (!object.turning.hasHeading) { throw std::runtime_error(where + " > <sway>: it turns its heading, so give the object a <heading>"); }
@@ -1329,6 +1330,24 @@ namespace xge
 			const auto room = static_cast<int>(std::min(window.x / 26.0f, window.y / 2.0f / (1.75f * rows + 1.0f)));
 			return std::max(8, entry.keys.size % 8 == 0 ? room - room % 8 : room);
 		}
+	}
+
+	// makeObject's <things> and <room>.
+	void Evaluator::buildKeeping(const WrittenObject& writtenObject, const Object& object, const std::string& where)
+	{
+		if (writtenObject.things)
+		{
+			const WrittenObject::WrittenThings& written = *writtenObject.things;
+			Object::ThingPlace& place = parts->thingPlaces.add(object.id, parts->orderOf(object.id), {});
+			place.holder = Name::of(written.holder);
+			place.objClass = Name::of(written.objClass);
+			place.alike = written.alike;
+			place.words = object.drawn.picture->kind == ShapeKind::Text;
+		}
+		if (!writtenObject.room) { return; }
+		const float most = evaluate(*writtenObject.room, where + " > <room>");
+		if (most < 1.0f) { throw std::runtime_error(where + " > <room>: is 1 or more"); }
+		parts->rooms.add(object.id, parts->orderOf(object.id), { most });
 	}
 
 	// makeObject's <menu>, or the choice of one it is.

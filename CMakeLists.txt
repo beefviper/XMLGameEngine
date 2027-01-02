@@ -82,6 +82,7 @@ set(ENGINE_SOURCES
 	"xge/lib/game/asking.cpp"
 	"xge/lib/game/menus.cpp"
 	"xge/lib/game/talks.cpp"
+	"xge/lib/game/things.cpp"
 	"xge/lib/game/wordlist.cpp"
 	"xge/lib/game/orders.cpp"
 	"xge/lib/picture/shapes.cpp"

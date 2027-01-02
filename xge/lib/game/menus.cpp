@@ -44,13 +44,16 @@ namespace xge
 	std::optional<MenuWay> givenMenuWay() noexcept { return given; }
 	void giveMenuWay(std::optional<MenuWay> way) noexcept { given = way; }
 
+	// In play, and if it shows one of the things in a bag, not without one.
+	bool Menus::isThere(const Object& choice) const { return game.isShown(choice) && !game.things().isEmpty(choice); }
+
 	std::vector<Menus::Listed> Menus::choicesOf(const Object& menu, bool inPlay)
 	{
 		std::vector<Listed> listed;
 		game.parts().choices.each([&](ObjectId id, Object::Choice& choice)
 		{
 			Object* const object = game.find(id);
-			if (object && object->groupName == menu.name && (!inPlay || game.isShown(*object))) { listed.push_back({ object, &choice }); }
+			if (object && object->groupName == menu.name && (!inPlay || isThere(*object))) { listed.push_back({ object, &choice }); }
 		});
 		return listed;
 	}
@@ -115,6 +118,8 @@ namespace xge
 		const auto number = static_cast<float>(which.choice->number);
 		if (!own || own->marked == number) { return; }
 		own->marked = number;
+		static const Name marked{ "marked" };
+		game.liveChanged(menu, marked);
 		if (!own->sound.empty() && own->way != MenuWay::Numbered) { game.sounds().request(own->sound); }
 	}
 
@@ -150,7 +155,7 @@ namespace xge
 			column = (column - 1 + across + columns) % columns + 1;
 			row = (row - 1 + down + rows) % rows + 1;
 			const auto there = std::find_if(choices.begin(), choices.end(), [&](const Listed& each) { return each.choice->column == column && each.choice->row == row; });
-			if (there == choices.end() || !game.isShown(*there->object)) { continue; }
+			if (there == choices.end() || !isThere(*there->object)) { continue; }
 			mark(menu, *there);
 			return;
 		}

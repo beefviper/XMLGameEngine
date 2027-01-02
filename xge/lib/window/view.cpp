@@ -139,6 +139,19 @@ namespace xge
 			return found == all.end() ? nullptr : &*found;
 		}
 
+		// An object, and what lies in it if it is a place of <things>: its
+		// picture, in the middle.
+		void drawWithThing(Window& window, Game& game, Object& object)
+		{
+			drawObject(window, object);
+			Object* const thing = object.dark.hidden || object.blinkedOut() ? nullptr : game.things().shownIn(object);
+			if (!thing) { return; }
+			const Vector2f place = thing->position;
+			thing->position = object.position + (object.size - thing->pictureSize()) * 0.5f;
+			window.draw(*thing);
+			thing->position = place;
+		}
+
 		bool staysFlat(const Object& object) { return object.underView.flat || object.drawn.picture->kind == ShapeKind::Text; }
 		// The drawing of an outline is a plan of the ground already.
 		bool liesDown(const Object& object) { return object.underView.lies || object.drawn.outline || object.underView.tall > 0.0f; }
@@ -159,7 +172,7 @@ namespace xge
 			void draw(const std::vector<Object*>& order)
 			{
 				const auto firstPiece = std::find_if(order.begin(), order.end(), [&](const Object* object) { return !game.mapOf(*object).name.empty() || object->underView.lies || object->underView.tall > 0.0f; });
-				std::for_each(order.begin(), firstPiece, [&](Object* object) { drawObject(window, *object); });
+				std::for_each(order.begin(), firstPiece, [&](Object* object) { drawWithThing(window, game, *object); });
 
 				struct Standing
 				{
@@ -179,7 +192,7 @@ namespace xge
 				for (const Standing& each : standing) { drawIn(*each.object); }
 				for (auto at = firstPiece; at != order.end(); ++at)
 				{
-					if (staysFlat(**at)) { drawObject(window, **at); }
+					if (staysFlat(**at)) { drawWithThing(window, game, **at); }
 				}
 			}
 
@@ -356,7 +369,7 @@ namespace xge
 			for (Object* object : drawingOrder(game.getCurrentObjects(), [&](const Object& each) { return which(each) || here.have(each); }))
 			{
 				draw(*object, true);
-				if (which(*object)) { drawObject(window, *object); }
+				if (which(*object)) { drawWithThing(window, game, *object); }
 				draw(*object, false);
 			}
 		}
@@ -375,7 +388,10 @@ namespace xge
 				OnGround(window, game, *ground, window.laid()).draw(drawingOrder(game.getCurrentObjects(), which));
 				for (const CloudsHere::Cloud& each : here.clouds) { window.drawParticles(*each.cloud, [&](Vector2f place) { return ground->onScreen(place, 0.0f); }); }
 			}
-			else if (here.clouds.empty()) { drawInOrder(window, game.getCurrentObjects(), which); }
+			else if (here.clouds.empty())
+			{
+				for (Object* object : drawingOrder(game.getCurrentObjects(), which)) { drawWithThing(window, game, *object); }
+			}
 			else { drawWithClouds(window, game, here, which); }
 		};
 		const auto everyClass = [](Name) { return true; };

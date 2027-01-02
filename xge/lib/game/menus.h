@@ -79,7 +79,8 @@ namespace xge
 			Object* object;
 			Object::Choice* choice;
 		};
-		// Its choices in the order written, and only those in play.
+		bool isThere(const Object& choice) const;
+		// Its choices in the order written, and only those that are there.
 		std::vector<Listed> choicesOf(const Object& menu, bool inPlay);
 		std::optional<Listed> markedOf(Object& menu);
 		std::optional<Listed> underPointer(const Object& menu);

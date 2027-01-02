@@ -1,0 +1,87 @@
+<!-- satchel.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!-- What Satchel should do. -->
+<tests game="satchel" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgetests.xsd">
+  <test name="lying">
+    <says>what lies here is listed by what it is called, one to a place, and a place with none is not there</says>
+    <wait>0.1</wait>
+    <expect object="house.lying.1"><reads>a candle</reads></expect>
+    <expect object="house.lying.3"><reads>a candle</reads></expect>
+    <expect object="house.lying.4"><reads>a lantern</reads></expect>
+    <expect object="house.lying.5"><reads>key</reads></expect>
+    <expect object="house.lying.5" variable="count"><equal>1</equal></expect>
+    <expect object="house.places.1.1" variable="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="taken" from="lying">
+    <says>choosing one is an order about it, and things called alike share a place of the bag</says>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="house.lying.3"><reads>a lantern</reads></expect>
+    <expect object="house.places.1.1" variable="count"><equal>1</equal></expect>
+    <expect object="house.hall.candle1" variable="carried"><equal>1</equal></expect>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="house.lying.1"><reads>a lantern</reads></expect>
+    <expect object="house.places.1.1" variable="count"><equal>3</equal></expect>
+    <expect object="house.counts.1.1"><reads>3</reads></expect>
+    <expect object="house.places.2.1" variable="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="full" from="taken">
+    <says>a bag with no more room takes nothing, so the next that is told answers</says>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="house.places.2.1" variable="count"><equal>1</equal></expect>
+    <tap button="space" />
+    <wait>0.1</wait>
+    <expect object="house.said"><reads>No more room.</reads></expect>
+    <expect object="house.lying.1"><reads>key</reads></expect>
+    <expect object="house.hall.key" variable="carried"><equal>0</equal></expect>
+    <expect object="house.you" variable="asked"><equal>0</equal></expect>
+  </test>
+
+  <test name="used" from="full">
+    <says>one chosen in the bag is used, and the mark passes over places with none</says>
+    <tap button="tab" />
+    <tap button="enter" />
+    <wait>0.1</wait>
+    <expect object="house.you" variable="light"><equal>1</equal></expect>
+    <expect object="house.places.1.1" variable="count"><equal>2</equal></expect>
+    <tap button="s" />
+    <wait>0.1</wait>
+    <expect object="house.places" variable="marked"><equal>1</equal></expect>
+    <tap button="d" />
+    <tap button="enter" />
+    <wait>0.1</wait>
+    <expect object="house.places" variable="marked"><equal>2</equal></expect>
+    <expect object="house.said"><reads>It does nothing here.</reads></expect>
+  </test>
+
+  <test name="elsewhere" from="used">
+    <says>what is carried goes along to another scene, and can be put down there</says>
+    <tap button="b" />
+    <wait>0.1</wait>
+    <expect object="house.lying.1"><reads>rope</reads></expect>
+    <expect object="house.places.2.1" variable="count"><equal>1</equal></expect>
+    <tap button="x" />
+    <wait>0.1</wait>
+    <expect object="house.lying.1"><reads>a lantern</reads></expect>
+    <expect object="house.lying.2"><reads>rope</reads></expect>
+    <expect object="house.places.2.1" variable="count"><equal>0</equal></expect>
+  </test>
+
+  <test name="anew" from="elsewhere">
+    <says>a new game begins with an empty bag</says>
+    <tap button="n" />
+    <wait>0.1</wait>
+    <expect object="house.places.1.1" variable="count"><equal>0</equal></expect>
+    <expect object="house.lying.1"><reads>a candle</reads></expect>
+    <expect object="house.lying.5"><reads>key</reads></expect>
+  </test>
+</tests>

@@ -1,6 +1,6 @@
 # Bars, menus and talk
 
-**Status:** [Bars](../reference/pictures.md#bars), [menus](../reference/input.md#menus) and [talk](../reference/states.md#talk) are built, in the engine and both generators. The rest is in [the plan](../plan.md#i-bars-menus-and-talk).
+**Status:** [Bars](../reference/pictures.md#bars), [menus](../reference/input.md#menus) and [talk](../reference/states.md#talk) are built, in the engine and both generators. What is carried, and picked from a menu, is in [its own file](84-things-carried.md).
 
 What a player reads off the screen and picks from it was made by tricks: Junk Storm's fuel gauge was a green strip, a black cover slid over it, a timer that moved the cover ten times a second and two numbers for the sum.
 

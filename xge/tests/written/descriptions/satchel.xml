@@ -1,0 +1,136 @@
+<!-- satchel.xml -->
+<!-- XML Game Engine -->
+<!-- author: beefviper -->
+<!-- date: Jan 2, 2027 -->
+
+<!--
+  Satchel: things taken from a room and used out of a bag with room for four,
+  by a menu of each. Three of them are called alike, and share a place. Tab goes
+  from one menu to the other, B goes to the cellar and back.
+-->
+
+<game xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../games/xgedef.xsd">
+  <window name="Satchel">
+    <width>480</width>
+    <height>320</height>
+  </window>
+  <variables>
+    <variable name="most">4</variable>
+  </variables>
+  <deeds>
+    <deed name="take"><word>take</word></deed>
+    <deed name="use"><word>use</word></deed>
+    <deed name="drop"><word>drop</word></deed>
+  </deeds>
+  <styles>
+    <style name="line"><size>18</size><color>lightgrey</color></style>
+    <style name="bright"><size>18</size><color>yellow</color></style>
+    <style name="small"><size>12</size><color>white</color></style>
+  </styles>
+  <objects>
+    <object name="candle" class="thing">
+      <sprite><rectangle><width>8</width><height>24</height><color>white</color></rectangle></sprite>
+      <position><x>0</x><y>40</y></position>
+      <called><word>candle</word><content>a candle</content></called>
+      <told deed="use"><despawn /><inc variable="you.light" /></told>
+    </object>
+  </objects>
+  <states>
+    <inputs>
+      <input><button>f11</button><fullscreen /></input>
+    </inputs>
+    <state name="house">
+      <objects>
+        <object name="bag"><room>most</room></object>
+        <object name="said">
+          <sprite><text style="line"><page><width>440</width><height>24</height></page></text></sprite>
+          <position><x>16</x><y>286</y></position>
+        </object>
+        <object name="you">
+          <variables>
+            <variable name="light">0</variable>
+            <variable name="asked">0</variable>
+          </variables>
+        </object>
+        <group name="lying">
+          <rows>5</rows>
+          <padding><y>24</y></padding>
+          <sprite><text style="line"><word /></text></sprite>
+          <position><x>16</x><y>140</y></position>
+          <things class="thing"><here /></things>
+          <chosen><obey deed="take"><otherwise><set variable="you.asked">9</set></otherwise></obey></chosen>
+          <menu><marked style="bright" /></menu>
+        </group>
+        <group name="places">
+          <columns>2</columns>
+          <rows>2</rows>
+          <padding><x>8</x><y>8</y></padding>
+          <sprite name="dim"><rectangle><width>48</width><height>48</height><color>darkblue</color></rectangle></sprite>
+          <sprite name="lit"><rectangle><width>48</width><height>48</height><color>blue</color></rectangle></sprite>
+          <position><x>300</x><y>130</y></position>
+          <things holder="bag"><alike /></things>
+          <chosen><obey deed="use" /></chosen>
+          <menu><marked sprite="lit" /></menu>
+        </group>
+        <group name="counts">
+          <columns>2</columns>
+          <rows>2</rows>
+          <padding><x>56</x><y>56</y></padding>
+          <sprite><text style="small"><number><self>count</self></number></text></sprite>
+          <position><x>336</x><y>160</y></position>
+          <things holder="bag"><alike /></things>
+        </group>
+      </objects>
+      <scenes>
+        <scene name="hall">
+          <objects>
+            <object name="candle1" from="candle"><position><x>20</x></position></object>
+            <object name="candle2" from="candle"><position><x>50</x></position></object>
+            <object name="candle3" from="candle"><position><x>80</x></position></object>
+            <object name="lantern" class="thing">
+              <sprite><circle><radius>12</radius><color>gold</color></circle></sprite>
+              <position><x>120</x><y>40</y></position>
+              <called><word>lantern</word><content>a lantern</content></called>
+            </object>
+            <object name="key" class="thing">
+              <sprite><rectangle><width>20</width><height>8</height><color>grey</color></rectangle></sprite>
+              <position><x>160</x><y>50</y></position>
+              <called><word>key</word></called>
+              <told deed="use"><say object="said">Nothing to open.</say></told>
+            </object>
+            <object name="door">
+              <sprite><rectangle><width>30</width><height>70</height><color>brown</color></rectangle></sprite>
+              <position><x>220</x><y>10</y></position>
+              <called><word>door</word><content>the door</content></called>
+            </object>
+          </objects>
+        </scene>
+        <scene name="cellar">
+          <objects>
+            <object name="rope" class="thing">
+              <sprite><rectangle><width>24</width><height>14</height><color>orange</color></rectangle></sprite>
+              <position><x>40</x><y>60</y></position>
+              <called><word>rope</word></called>
+            </object>
+          </objects>
+        </scene>
+      </scenes>
+      <inputs>
+        <input button="tab"><ask object="places" /></input>
+        <input button="q"><ask object="lying" /></input>
+        <input button="b"><enter scene="cellar" /></input>
+        <input button="v"><enter scene="hall" /></input>
+        <input button="n"><reset /></input>
+        <input button="x"><place object="lantern"><here /></place></input>
+        <input button="h"><push state="paused" /></input>
+      </inputs>
+      <told deed="take" class="thing"><place into="bag" /><clear object="said" /></told>
+      <told deed="take"><say object="said">No more room.</say></told>
+      <told><say object="said">It does nothing here.</say></told>
+    </state>
+    <state name="paused">
+      <shows><show state="house" /></shows>
+      <inputs><input button="h"><pop /></input></inputs>
+    </state>
+  </states>
+</game>

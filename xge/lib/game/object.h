@@ -1003,6 +1003,7 @@ namespace xge
 				visit(filled->most);
 				for (WrittenFilled::Paint& each : filled->whens) { visit(each.against); }
 			}
+			if (room) { visit(*room); }
 			if (dial) { for (WrittenValue* each : { &dial->min, &dial->max, &dial->step }) { visit(*each); } }
 			for (std::optional<WrittenValue>* each : { &writtenHeading, &writtenDrag, &writtenFriction, &writtenMass, &writtenSurfaceDrag, &writtenSurfaceGrip, &writtenFluidDrag, &writtenDensity, &writtenTall, &writtenBodyBounce, &writtenLight, &writtenLightAngle, &writtenFlicker, &writtenOpacity, &writtenAngle, &writtenReach, &writtenGrip })
 			{
@@ -1202,6 +1203,17 @@ namespace xge
 		};
 		std::optional<WrittenMenu> menu;
 		std::size_t choice{ 0 };     // of its group's menu, from 1; 0 for none
+		// <things holder="bag">: shows one of the things kept there, in its
+		// place among those of its group.
+		struct WrittenThings
+		{
+			std::string holder;      // or <here />: those the scene played shows
+			bool here{ false };
+			std::string objClass;
+			bool alike{ false };     // those called alike share a place
+		};
+		std::optional<WrittenThings> things;
+		std::optional<WrittenValue> room;    // <room>: the most things it keeps
 		// <dial>: a number a choice steps.
 		struct WrittenDial
 		{
@@ -1967,6 +1979,21 @@ namespace xge
 				float step{ 1.0f };
 			};
 			std::optional<Dial> dial;
+		};
+		// <things>: a place that shows one of them; see Things.
+		struct ThingPlace
+		{
+			Name holder;             // none: those the scene played shows
+			Name objClass;
+			bool alike{ false };
+			bool words{ false };     // a text, which says what it is called
+			ObjectId thing;          // the one it shows now, the first of those alike
+			float count{};           // live: how many it stands for, 0 when empty
+		};
+		// <room>: the most things it keeps.
+		struct Room
+		{
+			float most{};
 		};
 		static inline const Name choiceChosen{ "@chosen" };
 		// Those a <told> keeps its commands under: one for a deed, and one for

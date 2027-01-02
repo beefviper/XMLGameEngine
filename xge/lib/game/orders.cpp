@@ -131,7 +131,7 @@ namespace xge
 			warn("<place>: '", thing.name, "' is the whole game's, not a state's, so it stays where it is");
 			return false;
 		}
-		if (thing.ownerScene == to) { return false; }
+		if (thing.ownerScene == to || (!where.into.empty() && things().isFull(where.into))) { return false; }
 		thing.ownerScene = to;
 		static const Name carried{ "carried" };
 		if (thing.variable.count(carried)) { setVariable(thing.name, carried, isHeld(thing) ? 1.0f : 0.0f); }
@@ -144,7 +144,7 @@ namespace xge
 		// The first word that is a deed's, then the first other that is a
 		// thing's, here or held.
 		Name deed = obey.deed;
-		Object* thing = nullptr;
+		Object* thing = obey.word.empty() ? things().chosen() : nullptr;
 		if (const Object* const typed = obey.word.empty() ? nullptr : find(obey.word))
 		{
 			const Object::Word* const line = objectParts.words.find(typed->id);

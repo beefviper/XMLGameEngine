@@ -80,6 +80,7 @@ const windowHeight = </xsl:text><xsl:apply-templates select="window/height" mode
     <xsl:call-template name="thinking" />
     <xsl:call-template name="ways-of-keys" />
     <xsl:call-template name="entering" />
+    <xsl:call-template name="showing" />
     <xsl:call-template name="menus" />
     <xsl:call-template name="talks" />
     <xsl:call-template name="keys" />
@@ -191,6 +192,7 @@ function </xsl:text>
     <xsl:if test="$paged"><xsl:text>  turnPages(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$bars"><xsl:text>  fillBars();&#10;</xsl:text></xsl:if>
     <xsl:if test="$talks"><xsl:text>  passTalk();&#10;</xsl:text></xsl:if>
+    <xsl:if test="$showing"><xsl:text>  showThings();&#10;</xsl:text></xsl:if>
     <xsl:if test="$menus"><xsl:text>  passMenus(seconds);&#10;</xsl:text></xsl:if>
     <xsl:if test="$menus[menu/@method = 'turned' or menu/pointer or menu/marked/@sprite]"><xsl:text>  showMenus();&#10;</xsl:text></xsl:if>
     <xsl:if test="$darknesses and $kinds/light/flicker"><xsl:text>  burning += seconds;&#10;</xsl:text></xsl:if>
@@ -342,6 +344,13 @@ function play(now) {
 
 function drawThing(thing) {
 </xsl:text>
+        <xsl:if test="$things-seen"><xsl:text>  if (thing.lies &amp;&amp; thing.visible</xsl:text><xsl:if test="$showing/sprite/text"> &amp;&amp; thing.word === undefined</xsl:if><xsl:text>) {
+    const { lies } = thing;
+    drawThing({ ...thing, lies: undefined });
+    drawThing({ ...lies, x: thing.x + (thing.width - lies.width) / 2, y: thing.y + (thing.height - lies.height) / 2, visible: true });
+    return;
+  }
+</xsl:text></xsl:if>
         <xsl:if test="$aloft"><xsl:text>  if (thing.altitude) {
     drawThing({ ...thing, y: thing.y - thing.altitude, altitude: 0 });
     return;

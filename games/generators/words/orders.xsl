@@ -12,7 +12,7 @@
      - A thing that is only called something is a dot too small to see.
      - Every piece of a <say> has its style itself.
      - <place> of a thing is <lay to="bag">, <lay to="@here"> or <lay scene="yard">,
-       and <despawn> of one that is called something <lay to="@nowhere">. -->
+       and <despawn> of one that is called something, or that is told, <lay to="@nowhere">. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -55,6 +55,7 @@
       <xsl:apply-templates select="node()[not(self::variables)]" mode="orders" />
       <variables>
         <xsl:if test="$told-by-variables and /game/deeds"><variable name="carried">0</variable></xsl:if>
+        <xsl:apply-templates select="room" mode="room" />
         <xsl:apply-templates select="variables/variable" mode="orders" />
       </variables>
     </object>
@@ -89,6 +90,7 @@
       <xsl:apply-templates select="otherwise" mode="orders" />
     </lay>
   </xsl:template>
+  <xsl:template match="told//despawn[not(@object)]" mode="orders"><lay to="@nowhere" /></xsl:template>
   <xsl:template match="despawn[@object]" mode="orders">
     <xsl:variable name="name"><xsl:call-template name="last-name"><xsl:with-param name="path" select="@object" /></xsl:call-template></xsl:variable>
     <xsl:choose>

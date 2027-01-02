@@ -30,6 +30,7 @@
       substring(' menus menuAsked startMenus isHere menuNow markedOf mark menuHeld menuGoesOn menuKey choose moveMark turnDial choiceUnder pointedAt passMenus showMenus waysOfKeys wayOfKey pointer menuKeys ', 1, 999 * boolean(//menu)),
       substring(' talk nobody says asks offers answersGiven beginTalk endTalk talkOn offer talkKey passTalk ', 1, 999 * boolean(//talks)),
       substring(' capitals smalls digits asking byButtons ask asked askedKey letterBy isDone waysOfKeys wayOfKey goOn passAsking keepGoing turningKey turnLetter typingKey typeLetter keysAcross keysOn moveKey pickKey drawAsking keyboardPlace pointer keyUnder drawKeyboard ', 1, 999 * boolean(//entry)),
+      substring(' showing showThings isThere ', 1, 99 * boolean(//things)),
       substring(' deeds answering told nowhere obey obeyLine isMeant say putIn isHeldBy namesOf rollOut ', 1, 999 * boolean(/game/deeds)),
       substring(' nightCell night nightPen drawInItsDark fallDark shine beamOf isInBeam burning flickerNow coarsen dotOrder drawFaintly ', 1, 999 * boolean(//darkness or //opacity or //light/angle)),
       substring(' waves recorded bent drawn rattled plucked movedOn ', 1, 999 * boolean($made)),

@@ -23,6 +23,7 @@
 #include "game/undo.h"
 #include "game/asking.h"
 #include "game/menus.h"
+#include "game/things.h"
 #include "game/talks.h"
 #include "game/players.h"
 #include "game/sounds.h"
@@ -144,6 +145,8 @@ namespace xge
 		// <ask>: the word a person is typing.
 		Asking& asking() noexcept { return askingNow; }
 		const Asking& asking() const noexcept { return askingNow; }
+		// <things>: what each place of a bag shows.
+		Things& things() noexcept { return thingsNow; }
 		// <menu>: which choice is marked, and what its keys do.
 		Menus& menus() noexcept { return menusNow; }
 		Talks& talks() noexcept { return talksNow; }
@@ -906,6 +909,7 @@ namespace xge
 		Holders itemHolders{ *this };
 		Undoing undoKept{ *this };
 		Asking askingNow{ *this };
+		Things thingsNow{ *this };
 		Menus menusNow{ *this };
 		Talks talksNow{ *this };
 		Views mapViews;

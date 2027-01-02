@@ -1268,7 +1268,7 @@ namespace xge
 			}
 		}
 
-		// What a <menu> and the <dial> of a choice name is there.
+		// What a <menu>, the <dial> of a choice and a <things> name is there.
 		void checkMenu(const CommandChecks& checks, const Object& object, const std::string& name)
 		{
 			const auto checking = [&](const std::string& where) { return Checking{ checks.states, checks.objects, checks.sounds, checks.paths, checks.styles, checks.wanted, where, checks.parts, checks.randoms, checks.particles, checks.deeds }; };
@@ -1277,6 +1277,10 @@ namespace xge
 				const std::string where = "group '" + name + "' > <menu>";
 				if (!menu->sound.empty()) { checkSound(checking(where), "marked", menu->sound); }
 				if (!menu->pointer.empty()) { checkObject(checking(where), menu->pointer, "<pointer>"); }
+			}
+			if (const Object::ThingPlace* place = checks.parts.thingPlaces.find(object.id); place && !place->holder.empty())
+			{
+				checkObject(checking("object '" + name + "'"), place->holder, "<things holder=\"" + place->holder + "\">");
 			}
 			if (const Object::Choice* choice = checks.parts.choices.find(object.id); choice && choice->dial)
 			{

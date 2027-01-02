@@ -155,7 +155,7 @@ These are the menu's while it listens, and not the game's. Every other key is th
 
 - **It listens while its state is the one played.** A menu under a menu is a state pushed over it, and back is a `<pop />`. It is found again as it was left; a new game marks the first.
 - **Of two menus in a state,** the first written listens, until [`<ask object="other" />`](commands.md#typing) names another.
-- **A choice out of play is passed over:** one `<waiting />`, or gone by a `<die />`.
+- **A choice out of play is passed over:** one `<waiting />`, or gone by a `<die />`, or a place where [nothing lies](commands.md#showing-what-is-carried).
 - **`choices.marked`** is the number of the marked one, counted along the rows from 1. It can be read and set.
 
 ### Three ways to choose

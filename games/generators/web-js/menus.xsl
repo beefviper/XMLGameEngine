@@ -88,7 +88,7 @@ for (const moved of ['mousemove', 'mousedown']) {
     <xsl:variable name="asides" select="$menus-turned or $menu-pointers" />
     <xsl:variable name="there"><xsl:if test="$hides">.visible</xsl:if></xsl:variable>
     <xsl:for-each select="$menus/chosen | $menus/member/chosen">
-      <xsl:text>&#10;function </xsl:text><xsl:apply-templates select=".." mode="chosen-name" /><xsl:text>() {&#10;</xsl:text>
+      <xsl:text>&#10;function </xsl:text><xsl:apply-templates select=".." mode="chosen-name" /><xsl:text>(</xsl:text><xsl:if test="ancestor::group[1]/things and .//obey/@deed">thing</xsl:if><xsl:text>) {&#10;</xsl:text>
       <xsl:call-template name="commands"><xsl:with-param name="things" select="input/*" /></xsl:call-template>
       <xsl:text>}&#10;</xsl:text>
     </xsl:for-each>
@@ -126,7 +126,11 @@ function startMenus() {
 </xsl:text></xsl:if>
       <xsl:text>}
 
-const isHere = menu =&gt; current().things.flat().some(thing =&gt; menu.choices.includes(thing)</xsl:text><xsl:if test="$hides"> &amp;&amp; thing.visible</xsl:if><xsl:text>);
+</xsl:text>
+      <xsl:if test="$choices-empty"><xsl:text>// Whether a choice can be made: one that shows things, not without any.
+const isThere = choice =&gt; Boolean(choice?.visible) &amp;&amp; choice.count !== 0;
+</xsl:text></xsl:if>
+      <xsl:text>const isHere = menu =&gt; current().things.flat().some(thing =&gt; menu.choices.includes(thing)</xsl:text><xsl:choose><xsl:when test="$choices-empty"> &amp;&amp; isThere(thing)</xsl:when><xsl:when test="$hides"> &amp;&amp; thing.visible</xsl:when></xsl:choose><xsl:text>);
 
 // The one that answers to the keys now.
 function menuNow() {
@@ -136,9 +140,14 @@ function menuNow() {
 // The marked choice</xsl:text><xsl:if test="$hides">, or the next one that is there</xsl:if><xsl:text>.
 function markedOf(menu) {
 </xsl:text>
-      <xsl:if test="$hides"><xsl:text>  const next = menu.choices.findIndex((choice, i) =&gt; choice.visible &amp;&amp; i &gt;= menu.marked - 1);
+      <xsl:choose>
+        <xsl:when test="$choices-empty"><xsl:text>  const next = menu.choices.findIndex((choice, i) =&gt; isThere(choice) &amp;&amp; i &gt;= menu.marked - 1);
+  menu.marked = (next &gt;= 0 ? next : menu.choices.findLastIndex(isThere)) + 1;
+</xsl:text></xsl:when>
+        <xsl:when test="$hides"><xsl:text>  const next = menu.choices.findIndex((choice, i) =&gt; choice.visible &amp;&amp; i &gt;= menu.marked - 1);
   menu.marked = (next &gt;= 0 ? next : menu.choices.findLastIndex(choice =&gt; choice.visible)) + 1;
-</xsl:text></xsl:if>
+</xsl:text></xsl:when>
+      </xsl:choose>
       <xsl:text>  return menu.choices[menu.marked - 1];
 }
 
@@ -173,12 +182,12 @@ function menuKey(key, down) {
 }
 
 function choose(menu, choice) {
-  if (!choice</xsl:text><xsl:if test="$hides">?.visible</xsl:if><xsl:text>) return false;
+  if (!</xsl:text><xsl:choose><xsl:when test="$choices-empty">isThere(choice)</xsl:when><xsl:when test="$hides">choice?.visible</xsl:when><xsl:otherwise>choice</xsl:otherwise></xsl:choose><xsl:text>) return false;
   mark(menu, choice);
 </xsl:text>
       <xsl:if test="$menu-dials"><xsl:text>  if (choice.dial) turnDial(menu, 1, true);
 </xsl:text></xsl:if>
-      <xsl:text>  choice.chosen?.();
+      <xsl:text>  choice.chosen?.(</xsl:text><xsl:if test="$menus[things]/chosen//obey/@deed">choice.lies</xsl:if><xsl:text>);
   return true;
 }
 
@@ -210,7 +219,7 @@ function moveMark(menu, way) {
       </xsl:variable>
       <xsl:choose>
         <xsl:when test="$hides"><xsl:text>do </xsl:text><xsl:value-of select="$next" /><xsl:text>
-    while (!choices[at].visible);</xsl:text></xsl:when>
+    while (!</xsl:text><xsl:choose><xsl:when test="$choices-empty">isThere(choices[at])</xsl:when><xsl:otherwise>choices[at].visible</xsl:otherwise></xsl:choose><xsl:text>);</xsl:text></xsl:when>
         <xsl:otherwise><xsl:value-of select="$next" /></xsl:otherwise>
       </xsl:choose>
       <xsl:text>
