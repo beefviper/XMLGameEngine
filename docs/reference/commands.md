@@ -351,9 +351,11 @@ A group with `<things>` shows them, one in each of its members, in the order the
 
 - **A member with a picture** is the place: it is always drawn, and the thing's own picture in the middle of it.
 - **A member that is a text** writes the thing's name with `<word />`, or how many there are. It is not shown while nothing lies there.
-- **In a [menu](input.md#menus)** a member with nothing in it is passed over. An `<obey deed="use" />` in the group's `<chosen>` is about the thing that lies in the chosen one, as if it had been typed.
-- **A thing that is used up** is gone with a `<despawn />` in its `<told>`.
+- **In a [menu](input.md#menus)** a member with nothing in it is passed over, and with nothing in any of them nothing is marked. An `<obey deed="use" />` in the group's `<chosen>` is about the thing that lies in the chosen one, as if it had been typed.
+- **A thing that is used up** is gone with a `<despawn />` in its `<told>`, or a `<despawn object="playing.cellar.candle" />` in a [talk](states.md#talk), and is `carried` no more.
 - There are as many as the group has members; a thing more than that is kept, and not shown.
+
+In [The Long Evening](games.md#platforms-and-rooms) the same places are seen as the game is played, and with a menu on them in a state of their own.
 
 ## Look and sound
 

@@ -13,7 +13,9 @@
          { deed: 'north', answer() { enterRoom('path'); } },
        ]; -->
 <xsl:stylesheet version="1.0"
-    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:exsl="http://exslt.org/common"
+    exclude-result-prefixes="exsl">
 
   <xsl:variable name="deeds" select="/game/deeds" />
   <xsl:variable name="answering" select="//objects//object[called]" />
@@ -41,7 +43,7 @@
   <xsl:template match="lay" mode="knows"><xsl:if test="not($rooms)">where there are no rooms gone back to</xsl:if></xsl:template>
   <xsl:template match="lay/@object | lay/@to | lay/@scene" mode="knows" />
   <xsl:template match="lay/otherwise" mode="knows">of a thing put where it is</xsl:template>
-  <xsl:template match="lay[not(../../self::told and not(preceding-sibling::*) or ancestor::action and not(ancestor::found))][@to != '@nowhere'][following-sibling::*]" mode="knows" priority="2">that may be there, with more after it</xsl:template>
+  <xsl:template match="lay[not(../../self::told and not(preceding-sibling::*) or ancestor::action and not(ancestor::found or ancestor::*[ancestor::action][following-sibling::*[not(self::otherwise)]]))][@to != '@nowhere'][following-sibling::*]" mode="knows" priority="2">that may be there, with more after it</xsl:template>
   <!-- an answer refused at its first verb is no answer; these never are -->
   <xsl:template match="told/action[*[1][not(self::lay or self::say or self::condition or self::set or self::inc or self::dec or self::play or self::trigger or self::become or self::clear or self::ask or self::enter[@scene] or self::push or self::pop)]]" mode="knows" priority="2">that begins with what may be refused</xsl:template>
 
@@ -113,7 +115,7 @@
   <!-- { deed: 'north', answer() { ... } } -->
   <xsl:template match="told" mode="answer">
     <xsl:param name="it" select="'thing'" />
-    <xsl:variable name="uses-it" select="@class and action//*[self::lay[not(@object)] or @object = 'self' or self::condition[not(@object or @class or @on)]]" />
+    <xsl:variable name="uses-it" select="(@class or parent::object and $it = 'thing') and action//*[self::lay[not(@object)] or @object = 'self' or self::condition[not(@object or @class or @on)]]" />
     <xsl:choose>
     <!-- one thing to do: { deed: 'west', answer: () => enterRoom('shed') } -->
     <xsl:when test="count(action/*) = 1 and action/*[self::say or self::enter or self::trigger or self::play or self::set or self::inc or self::dec]">
@@ -168,10 +170,20 @@
 // other, and one that says false could not do it.
 </xsl:text>
       <xsl:for-each select="$answering[told]">
-        <xsl:variable name="it"><xsl:apply-templates select="." mode="called" /></xsl:variable>
-        <xsl:value-of select="concat($it, '.told = [&#10;')" />
-        <xsl:apply-templates select="told" mode="answer"><xsl:with-param name="it" select="$it" /></xsl:apply-templates>
-        <xsl:text>];&#10;</xsl:text>
+        <!-- those of one piece that answer the same: log1.told = log2.told = [ -->
+        <xsl:variable name="its"><xsl:apply-templates select="told" mode="as-text" /></xsl:variable>
+        <xsl:variable name="same"><xsl:for-each select="parent::group/object[told][generate-id() != generate-id(current())]">
+          <xsl:variable name="others"><xsl:apply-templates select="told" mode="as-text" /></xsl:variable>
+          <xsl:if test="string($others) = string($its)"><one name="{@name}" /></xsl:if>
+        </xsl:for-each></xsl:variable>
+        <xsl:variable name="all-same" select=". | parent::group/object[@name = exsl:node-set($same)/one/@name]" />
+        <xsl:if test="count($all-same[1] | .) = 1">
+          <xsl:variable name="it"><xsl:choose><xsl:when test="$all-same[2]">thing</xsl:when><xsl:otherwise><xsl:apply-templates select="." mode="called" /></xsl:otherwise></xsl:choose></xsl:variable>
+          <xsl:for-each select="$all-same"><xsl:apply-templates select="." mode="called" /><xsl:text>.told = </xsl:text></xsl:for-each>
+          <xsl:text>[&#10;</xsl:text>
+          <xsl:apply-templates select="told" mode="answer"><xsl:with-param name="it" select="string($it)" /></xsl:apply-templates>
+          <xsl:text>];&#10;</xsl:text>
+        </xsl:if>
       </xsl:for-each>
       <xsl:if test="$scenes/told"><xsl:value-of select="concat('&#10;// What each ', $scene-one, ' does.&#10;')" /></xsl:if>
       <xsl:for-each select="$scenes[told]">

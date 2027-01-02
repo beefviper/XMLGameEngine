@@ -1,6 +1,6 @@
 # Word games
 
-**Status:** Built. Orders picked from a panel wait for menus: [the plan](../plan.md#y-words).
+**Status:** Built. Orders picked from a panel come next: [the plan](../plan.md#y-words).
 
 ## What was wanted
 

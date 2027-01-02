@@ -204,7 +204,7 @@ They go in:
 | a `<condition>` | it holds for the things left, and with none it does not hold |
 | `<count>`, as a command or a [value](format.md#counts-and-distances) | how many are left |
 | `<distance>` as a [value](format.md#counts-and-distances) | how far the nearest of them is |
-| `<trigger class="..." action="..." />` | the action is run by each |
+| `<trigger class="..." action="..." />` | the action is run by each; with `<nearest />`, by the one nearest the object asking: `<trigger class="spot" action="meet"><nearest /></trigger>` is one key for every door, guest and thing on the floor |
 | `<chase>`, `<aim>`, `<hunt>` | it goes for the nearest of them: `<chase class="moth">70<seen><past class="hedge" /></seen></chase>`; with none it is refused |
 
 **What a command does to them.** In an action or a timer, what a condition with a place finds is `other` to its commands, which run once for each. Lampkeeper's flash reaches every moth near it, but none behind a hedge:
