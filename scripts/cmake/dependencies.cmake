@@ -218,15 +218,15 @@ xge_dependency(RapidXML WHEN XGE_WITH_RAPIDXML
 # Box2D and Chipmunk2D play a game's bodies in place of our own solver
 # (play/solvers/), to see what ours ought to do and to cost. Box2D 3 is another
 # library than 2, so the version is asked for. Chipmunk2D has no CMake package of
-# its own, so it is always fetched, and only its sources are wanted: its own
-# CMakeLists.txt builds a file that no longer compiles on Linux, so the target is
-# made below.
+# its own, but vcpkg adds one and calls it unofficial-chipmunk. Fetched, only its
+# sources are wanted: its own CMakeLists.txt builds a file that no longer compiles
+# on Linux, so the target is made below. With vcpkg: vcpkg install box2d chipmunk
 xge_dependency(box2d WHEN XGE_WITH_BOX2D
 	PACKAGE box2d 3.1
 	REPO https://github.com/erincatto/box2d.git TAG v3.1.1)
 
 xge_dependency(Chipmunk WHEN XGE_WITH_CHIPMUNK
-	PACKAGE Chipmunk
+	PACKAGE unofficial-chipmunk
 	REPO https://github.com/slembcke/Chipmunk2D.git TAG Chipmunk-7.0.3
 	SOURCES_ONLY)
 
@@ -353,23 +353,25 @@ if (FETCHED_LIBRARIES)
 	endforeach()
 endif()
 
-# RapidXML (see above) has no upstream CMakeLists.txt, so nothing above
-# already defined a rapidxml::rapidxml target the way FetchContent_MakeAvailable
-# did for every other fetched library - synthesize a plain INTERFACE target
-# (add_library(rapidxml INTERFACE ...) + an ALIAS), pointed at whichever
-# include dir was found above - a system install (RAPIDXML_PACKAGE_FOUND)
-# or the FetchContent source dir (rapidxml_SOURCE_DIR).
-# Without its solver of many threads, which needs headers Linux has dropped.
-if (XGE_WITH_CHIPMUNK)
+# Chipmunk2D fetched, under the name vcpkg's package gives it. Without its solver
+# of many threads, which needs headers Linux has dropped.
+if (XGE_WITH_CHIPMUNK AND NOT TARGET unofficial::chipmunk::chipmunk)
 	file(GLOB chipmunk_sources "${chipmunk_SOURCE_DIR}/src/*.c")
 	list(FILTER chipmunk_sources EXCLUDE REGEX "cpHastySpace")
 	add_library(chipmunk STATIC EXCLUDE_FROM_ALL ${chipmunk_sources})
+	add_library(unofficial::chipmunk::chipmunk ALIAS chipmunk)
 	target_include_directories(chipmunk SYSTEM PUBLIC "${chipmunk_SOURCE_DIR}/include")
 	set_target_properties(chipmunk PROPERTIES POSITION_INDEPENDENT_CODE ON FOLDER "CMakeFetchedLibraries")
 	target_compile_definitions(chipmunk PRIVATE $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
 	target_compile_options(chipmunk PRIVATE $<IF:$<C_COMPILER_ID:MSVC>,/W0,-w>)
 endif()
 
+# RapidXML (see above) has no upstream CMakeLists.txt, so nothing above
+# already defined a rapidxml::rapidxml target the way FetchContent_MakeAvailable
+# did for every other fetched library - synthesize a plain INTERFACE target
+# (add_library(rapidxml INTERFACE ...) + an ALIAS), pointed at whichever
+# include dir was found above - a system install (RAPIDXML_PACKAGE_FOUND)
+# or the FetchContent source dir (rapidxml_SOURCE_DIR).
 if (XGE_WITH_RAPIDXML AND NOT TARGET rapidxml::rapidxml)
 	add_library(rapidxml INTERFACE)
 	add_library(rapidxml::rapidxml ALIAS rapidxml)

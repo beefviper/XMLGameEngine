@@ -138,7 +138,7 @@ endif()
 
 if (XGE_WITH_CHIPMUNK)
 	xge_backend(CHIPMUNK)
-	target_link_libraries(xgelib PRIVATE chipmunk)
+	target_link_libraries(xgelib PRIVATE unofficial::chipmunk::chipmunk)
 endif()
 
 if (XGE_WITH_TINYXML2)
